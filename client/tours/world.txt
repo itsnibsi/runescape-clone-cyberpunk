@@ -1,0 +1,21 @@
+# The places `studio look` photographs: a name, the tile to stand on, and the camera (yaw, pitch, metres away).
+# The first of each town is what a player sees on arriving there.
+cross          37,30    0,42,20
+cross_yard     21,24    0,28,22
+cross_alley    55,24    0,28,16
+cross_station  36,42    60,30,20
+tower          33,76    -20,26,26
+causeway       27,62    0,28,22
+market         156,21   0,42,20
+market_canal   150,16   -30,32,22
+road_east      96,31    0,40,22
+road_solar     224,31   0,40,22
+cokeworks      281,50   0,36,26
+canteen        294,37   -30,42,18
+road_far       350,31   0,40,22
+acres          473,22   0,42,20
+acres_gate     473,40   0,30,26
+road_west      -40,32   0,40,22
+road_wild      -96,32   0,40,22
+grainhold      -414,14  0,36,28
+grain_square   -414,27  0,42,20

@@ -24,6 +24,9 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--fast] [--godot <exe>] [game args]  build, then start the game as F5 does (--fast: release server, starts in 0.16 s)
   studio edit [--godot <exe>]                 open the Godot editor on the client project
+  studio look [name...] [--tour=<file>]       photograph the places of client/tours/world.txt (or those whose names begin so) into
+                                              target/look/, with one sheet of them all and what each costs to draw
+  studio art neon [kit...]                    build the neon kits from tools/blender/neon and import them (needs Blender: BLENDER=<exe>)
   studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|editor|shot|arena|route (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
 
 fn main() -> ExitCode {
@@ -212,6 +215,10 @@ fn main() -> ExitCode {
                     !written
                 }
             }
+        }
+        Some("look") => !studio::art::look(&root, &args[1..]),
+        Some("art") if args.get(1).map(String::as_str) == Some("neon") => {
+            !studio::art::neon(&root, &args[2..])
         }
         Some("doctor") => doctor::run(&root, flag("--strict"), flag("--json")),
         Some("edit") => play::edit(&root, &args[1..]),
