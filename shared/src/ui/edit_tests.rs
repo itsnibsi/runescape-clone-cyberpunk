@@ -478,3 +478,87 @@ fn nothing_is_lost_or_written_over() {
     fs::write(dir.path().join("ui/pack.toml"), TOP).unwrap();
     assert_eq!(doc.refresh().unwrap(), ["ui/pack.toml"]);
 }
+
+/// A window with `wrong` written over `right`, opened.
+fn with(right: &str, wrong: &str) -> (TempDir, UiDocument) {
+    let dir = content();
+    assert!(TOP.contains(right));
+    let text = TOP.replacen(right, wrong, 1);
+    fs::write(dir.path().join("ui/pack.toml"), text).unwrap();
+    let doc = open(&dir);
+    (dir, doc)
+}
+
+#[test]
+fn a_part_that_is_nowhere_can_be_hung_back_in() {
+    let (_dir, mut doc) = with("\"head\", \"find\", \"pages\"", "\"head\", \"pages\"");
+    doc.rename("pack", "find", "seek").unwrap();
+    assert!(pack(&doc).contains("root = \"frame\""));
+    assert!(doc.wrap("pack", "seek", "row").is_err());
+    assert!(doc.duplicate("pack", "seek").is_err());
+    assert!(!doc.problems().is_empty());
+    doc.move_to("pack", "seek", "frame", 1).unwrap();
+    assert_eq!(
+        inside(&read(&doc).windows["pack"], "frame"),
+        ["head", "seek", "pages"]
+    );
+}
+
+#[test]
+fn a_part_listed_twice_goes_and_is_renamed_everywhere() {
+    let twice = "\"head\", \"find\", \"find\", \"pages\"";
+    let once = "\"head\", \"find\", \"pages\"";
+    let (_dir, mut doc) = with(once, twice);
+    doc.rename("pack", "find", "seek").unwrap();
+    assert!(!pack(&doc).contains("\"find\""), "{}", pack(&doc));
+    doc.move_to("pack", "seek", "frame", 4).unwrap();
+    assert_eq!(
+        inside(&read(&doc).windows["pack"], "frame"),
+        ["head", "pages", "seek"]
+    );
+    let (_dir, mut doc) = with(once, twice);
+    doc.remove("pack", "find").unwrap();
+    assert_eq!(
+        inside(&read(&doc).windows["pack"], "frame"),
+        ["head", "pages"]
+    );
+    // One in a part that goes and in one that stays.
+    let (_dir, mut doc) = with(once, "\"head\", \"find\", \"many\", \"pages\"");
+    doc.remove("pack", "pages").unwrap();
+    assert_eq!(
+        inside(&read(&doc).windows["pack"], "frame"),
+        ["head", "find"]
+    );
+}
+
+#[test]
+fn comments_in_a_list_go_where_their_part_goes() {
+    let list = "[\n    \"head\", # the top\n    # over it\n    \"find\",\n    \"pages\",\n]";
+    let once = "[\"head\", \"find\", \"pages\"]";
+    let (_dir, mut doc) = with(
+        &format!("frame = {{ type = \"column\", gap = \"gap\", children = {once} }}"),
+        &format!("frame.type = \"column\"\nframe.children = {list}"),
+    );
+    doc.move_to("pack", "head", "frame", 2).unwrap();
+    doc.move_to("pack", "find", "words", 0).unwrap();
+    let now = pack(&doc);
+    for said in ["\"head\", # the top", "# over it\nfind = "] {
+        assert!(now.contains(said), "{said}:\n{now}");
+    }
+    // Written in pieces, it cannot be renamed by its first piece only.
+    let before = pack(&doc);
+    assert!(
+        doc.rename("pack", "frame", "all")
+            .unwrap_err()
+            .contains("in pieces")
+    );
+    assert_eq!(pack(&doc), before);
+}
+
+#[test]
+fn a_new_window_does_not_take_the_place_of_a_file_made_meanwhile() {
+    let dir = content();
+    let mut doc = open(&dir);
+    fs::write(dir.path().join("ui/notes.toml"), "# mine\n").unwrap();
+    assert!(doc.create("notes").is_err());
+}

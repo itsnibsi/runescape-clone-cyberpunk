@@ -7,7 +7,7 @@ use super::raw::RawType;
 use crate::content::{ContainerDef, load_defs, valid_name};
 use crate::data_edit::toml_ops::{self, WIDTH, bare, last_position, pin, table_of};
 use crate::data_edit::{Problem, SaveReport, Step, Value};
-use crate::edited::{EditedFiles, Recovery, read_folder};
+use crate::edited::{EditedFiles, Recovery, read_folder, read_if_there};
 use std::collections::BTreeMap;
 use std::path::Path;
 use toml_edit::{Decor, Document, DocumentMut, InlineTable, Item, RawString, Table};
@@ -62,7 +62,21 @@ struct Hung {
     at: usize,
 }
 
+impl Hung {
+    fn path(&self) -> Vec<Step> {
+        let steps = vec![field(self.key), Step::At(self.at)];
+        [node_path(&self.parent), steps].concat()
+    }
+}
+
 impl Written {
+    /// Whether a page has a title of its own.
+    fn titled(&self, hung: &Hung) -> bool {
+        let titles = self.node(&hung.parent).and_then(|n| n.get("titles"));
+        let titles = titles.and_then(toml::Value::as_array);
+        hung.key == "pages" && titles.is_some_and(|t| t.len() > hung.at)
+    }
+
     fn node(&self, name: &str) -> Option<&toml::Table> {
         self.nodes.iter().find(|(n, _)| n == name).map(|(_, t)| t)
     }
@@ -78,20 +92,43 @@ impl Written {
     }
 
     fn inside(&self, name: &str) -> Vec<&str> {
+        self.places(name).into_iter().map(|(_, n)| n).collect()
+    }
+
+    /// The names a node lists, each with its place in the list.
+    fn places(&self, name: &str) -> Vec<(usize, &str)> {
         let list = list_of(self.kind(name)).and_then(|key| self.node(name)?.get(key)?.as_array());
-        let names = list.into_iter().flatten();
-        names.filter_map(toml::Value::as_str).collect()
+        let names = list.into_iter().flatten().enumerate();
+        names.filter_map(|(i, n)| Some((i, n.as_str()?))).collect()
     }
 
     fn hung(&self, name: &str) -> Option<Hung> {
-        self.nodes.iter().find_map(|(parent, _)| {
-            let at = self.inside(parent).iter().position(|n| *n == name)?;
-            Some(Hung {
+        self.listings(name).into_iter().next()
+    }
+
+    /// Everywhere a node is listed: once, unless the file is wrong.
+    fn listings(&self, name: &str) -> Vec<Hung> {
+        let mut out = Vec::new();
+        for (parent, _) in &self.nodes {
+            let Some(key) = list_of(self.kind(parent)) else {
+                continue;
+            };
+            let there = self.places(parent).into_iter();
+            out.extend(there.filter(|(_, n)| *n == name).map(|(at, _)| Hung {
                 parent: parent.clone(),
-                key: list_of(self.kind(parent))?,
+                key,
                 at,
-            })
-        })
+            }));
+        }
+        out
+    }
+
+    fn not_in_a_list(&self, name: &str) -> String {
+        if name == self.root {
+            format!("`{name}` holds the whole window")
+        } else {
+            format!("`{name}` is in no part of the window")
+        }
     }
 
     /// A node and everything in it, each before what is inside it.
@@ -355,7 +392,14 @@ impl UiDocument {
         let owner = format!("window.{window}");
         let gone = written.under(name);
         self.edit(&owner, format!("Remove {name}"), None, |doc| {
-            unhang(doc, &owner, &written, name)?;
+            let gone_too = |hung: &Hung| gone.contains(&hung.parent);
+            let listings = gone.iter().flat_map(|n| written.listings(n));
+            unhang(
+                doc,
+                &owner,
+                &written,
+                listings.filter(|h| !gone_too(h)).collect(),
+            )?;
             for name in &gone {
                 for path in written.mentions(name) {
                     let within = matches!(path.get(1), Some(Step::Field(n)) if gone.contains(n));
@@ -384,26 +428,41 @@ impl UiDocument {
         if written.under(name).iter().any(|n| n == parent) {
             return Err(format!("`{name}` cannot go inside itself"));
         }
-        let hung = written
-            .hung(name)
-            .ok_or_else(|| format!("`{name}` holds the whole window"))?;
+        if name == written.root {
+            return Err(written.not_in_a_list(name));
+        }
+        let listings = written.listings(name);
         let owner = format!("window.{window}");
-        let title = written
-            .node(&hung.parent)
-            .and_then(|n| n.get("titles")?.get(hung.at)?.as_str())
+        let title = listings
+            .first()
+            .and_then(|h| written.node(&h.parent)?.get("titles")?.get(h.at)?.as_str())
             .map_or_else(|| words(name), str::to_string);
         // Once it is taken out, those after it are one place further on.
-        let at = if hung.parent == parent && at > hung.at {
-            at - 1
-        } else {
-            at
-        };
-        if hung.parent == parent && at == hung.at {
-            return Ok(());
+        let before = |h: &&Hung| h.parent == parent && h.at < at;
+        let at = at - listings.iter().filter(before).count();
+        if let [hung] = listings.as_slice()
+            && hung.parent == parent
+        {
+            if at == hung.at {
+                return Ok(());
+            }
+            return self.edit(&owner, format!("Move {name}"), None, |doc| {
+                let mut lists = vec![hung.key];
+                if written.titled(hung) {
+                    lists.push("titles");
+                }
+                for key in lists {
+                    let list = [node_path(parent), vec![field(key)]].concat();
+                    let last = list_length(doc, &owner, &list).saturating_sub(1);
+                    toml_ops::shift(doc, &owner, &list, hung.at, at.min(last))?;
+                }
+                Ok(())
+            });
         }
         self.edit(&owner, format!("Move {name}"), None, |doc| {
-            unhang(doc, &owner, &written, name)?;
-            hang(doc, &owner, &written, name, parent, at, &title)
+            let said = unhang(doc, &owner, &written, listings)?;
+            hang(doc, &owner, &written, name, parent, at, &title)?;
+            say_over(doc, &owner, name, &said)
         })
     }
 
@@ -426,14 +485,16 @@ impl UiDocument {
             for path in written.mentions(old) {
                 toml_ops::set(doc, &owner, &path, Some(&value))?;
             }
-            match written.hung(old) {
-                Some(hung) => {
-                    let list = [node_path(&hung.parent), vec![field(hung.key)]].concat();
-                    let place = [list, vec![Step::At(hung.at)]].concat();
-                    toml_ops::set(doc, &owner, &place, Some(&value))?;
-                }
-                None => toml_ops::set(doc, &owner, &[field("root")], Some(&value))?,
+            for hung in written.listings(old) {
+                toml_ops::set(doc, &owner, &hung.path(), Some(&value))?;
             }
+            if old == written.root {
+                toml_ops::set(doc, &owner, &[field("root")], Some(&value))?;
+            }
+            let whole = |doc: &DocumentMut, name: &str| {
+                Some(bare(&node_item(doc, &owner, name)?.clone().into_value().ok()?).to_string())
+            };
+            let before = whole(doc, old);
             let text = doc.to_string();
             let node = format!("{owner}.node");
             let headed = toml_ops::replace_headers(
@@ -449,6 +510,12 @@ impl UiDocument {
             *doc = text
                 .parse()
                 .map_err(|e: toml_edit::TomlError| e.to_string())?;
+            // Written in pieces (`old.type = ...`), only one of them has the new name now.
+            if node_item(doc, &owner, old).is_some() || whole(doc, new) != before {
+                return Err(format!(
+                    "`{old}` is written in pieces; put it in one table first"
+                ));
+            }
             Ok(())
         })
     }
@@ -458,7 +525,7 @@ impl UiDocument {
         let written = self.written(window)?;
         let hung = written
             .hung(name)
-            .ok_or_else(|| format!("`{name}` holds the whole window"))?;
+            .ok_or_else(|| written.not_in_a_list(name))?;
         let owner = format!("window.{window}");
         let mut names: Vec<(String, String)> = Vec::new();
         for old in written.under(name) {
@@ -483,9 +550,8 @@ impl UiDocument {
             for (old, new) in &names {
                 let value = Value::from(new.as_str());
                 let mut paths = written.mentions(old);
-                if let Some(hung) = written.hung(old).filter(|_| old != name) {
-                    let steps = vec![field(hung.key), Step::At(hung.at)];
-                    paths.push([node_path(&hung.parent), steps].concat());
+                if old != name {
+                    paths.extend(written.listings(old).iter().map(Hung::path));
                 }
                 for mut path in paths {
                     let Some(Step::Field(within)) = path.get_mut(1) else {
@@ -535,11 +601,9 @@ impl UiDocument {
         self.edit(&owner, format!("Put {name} in a {kind}"), None, |doc| {
             put_node(doc, &owner, &outer, fields)?;
             let place = match written.hung(name) {
-                Some(hung) => {
-                    let steps = vec![field(hung.key), Step::At(hung.at)];
-                    [node_path(&hung.parent), steps].concat()
-                }
-                None => vec![field("root")],
+                Some(hung) => hung.path(),
+                None if name == written.root => vec![field("root")],
+                None => return Err(written.not_in_a_list(name)),
             };
             toml_ops::set(doc, &owner, &place, Some(&Value::from(outer.as_str())))
         })?;
@@ -555,6 +619,9 @@ impl UiDocument {
         let owner = format!("window.{id}");
         if self.held.text(&file).is_some() || self.file_of(&owner).is_some() {
             return Err(format!("there is already a window or a file called `{id}`"));
+        }
+        if read_if_there(&self.held.root.join(&file))?.is_some() {
+            return Err(format!("{file} is there already, made by something else"));
         }
         let text = format!(
             "# {title} (docs/design/ui-format.md).\n\n[window.{id}]\ntitle = \"{title}\"\nplace = \"dock\"\n\
@@ -733,19 +800,57 @@ fn hang(
     Ok(())
 }
 
-fn unhang(doc: &mut DocumentMut, owner: &str, written: &Written, name: &str) -> Result<(), String> {
-    let Some(hung) = written.hung(name) else {
+/// Take names out of the lists they are in. Answers the comments that were about them there.
+fn unhang(
+    doc: &mut DocumentMut,
+    owner: &str,
+    written: &Written,
+    mut listings: Vec<Hung>,
+) -> Result<Vec<String>, String> {
+    listings.sort_by_key(|hung| std::cmp::Reverse(hung.at)); // so that the places before stay as they are
+    let mut said = Vec::new();
+    for hung in listings {
+        if written.titled(&hung) {
+            let title = vec![field("titles"), Step::At(hung.at)];
+            let path = [node_path(&hung.parent), title].concat();
+            said.extend(toml_ops::comments_of(doc, owner, &path));
+            toml_ops::set(doc, owner, &path, None)?;
+        }
+        said.extend(toml_ops::comments_of(doc, owner, &hung.path()));
+        toml_ops::set(doc, owner, &hung.path(), None)?;
+    }
+    Ok(said)
+}
+
+fn list_length(doc: &DocumentMut, owner: &str, path: &[Step]) -> usize {
+    let list = path
+        .iter()
+        .try_fold(toml_ops::entry(doc, owner), |item, step| match step {
+            Step::Field(name) => Some(item?.get(name.as_str())),
+            Step::At(_) => None,
+        });
+    let list = list.flatten().and_then(Item::as_array);
+    list.map_or(0, toml_edit::Array::len)
+}
+
+/// Put comments right over a node.
+fn say_over(
+    doc: &mut DocumentMut,
+    owner: &str,
+    name: &str,
+    comments: &[String],
+) -> Result<(), String> {
+    if comments.is_empty() {
         return Ok(());
-    };
-    let mut take = |key: &str| {
-        let steps = vec![field(key), Step::At(hung.at)];
-        toml_ops::set(doc, owner, &[node_path(&hung.parent), steps].concat(), None)
-    };
-    take(hung.key)?;
-    let titles = written.node(&hung.parent).and_then(|n| n.get("titles"));
-    let titled = titles.and_then(toml::Value::as_array);
-    if hung.key == "pages" && titled.is_some_and(|t| t.len() > hung.at) {
-        take("titles")?;
+    }
+    let said = comments.join("\n");
+    let nodes = node_table(doc, owner)?;
+    if let Some(table) = nodes.get_mut(name).and_then(Item::as_table_mut) {
+        let above = text_of(table.decor().prefix()).to_string();
+        table.decor_mut().set_prefix(format!("{above}{said}\n"));
+    } else if let Some(mut key) = nodes.key_mut(name) {
+        let above = text_of(key.leaf_decor().prefix()).to_string();
+        key.leaf_decor_mut().set_prefix(format!("{above}{said}\n"));
     }
     Ok(())
 }

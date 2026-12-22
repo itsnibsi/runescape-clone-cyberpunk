@@ -339,6 +339,24 @@ struct Row {
 /// Rearrange a list so that comments go with their elements. In the document, what follows an element's comma belongs
 /// to the next.
 fn with_comments(list: &mut Array, work: impl FnOnce(&mut Vec<Row>)) {
+    let (mut rows, tail) = rows_of(list);
+    work(&mut rows);
+    let comma = list.trailing_comma();
+    list.clear();
+    let mut before = String::new();
+    for mut row in rows {
+        row.value
+            .decor_mut()
+            .set_prefix(format!("{before}{}", row.above));
+        before = row.after;
+        list.push_formatted(row.value);
+    }
+    list.set_trailing(format!("{before}{tail}"));
+    list.set_trailing_comma(comma);
+}
+
+/// The elements with their comments, and what stands after the last.
+fn rows_of(list: &Array) -> (Vec<Row>, String) {
     let split = |text: &str| {
         let at = text.find('\n').unwrap_or(0);
         (text[..at].to_string(), text[at..].to_string())
@@ -359,19 +377,26 @@ fn with_comments(list: &mut Array, work: impl FnOnce(&mut Vec<Row>)) {
     if let Some(last) = rows.last_mut() {
         last.after = after;
     }
-    work(&mut rows);
-    let comma = list.trailing_comma();
-    list.clear();
-    let mut before = String::new();
-    for mut row in rows {
-        row.value
-            .decor_mut()
-            .set_prefix(format!("{before}{}", row.above));
-        before = row.after;
-        list.push_formatted(row.value);
-    }
-    list.set_trailing(format!("{before}{tail}"));
-    list.set_trailing_comma(comma);
+    (rows, tail)
+}
+
+/// The comments that are an inline list's element's own: those over it, and the one after it.
+pub(crate) fn comments_of(doc: &DocumentMut, key: &str, path: &[Step]) -> Vec<String> {
+    let Some((Step::At(at), list)) = path.split_last() else {
+        return Vec::new();
+    };
+    let found = list
+        .iter()
+        .try_fold(entry(doc, key), |item, step| match step {
+            Step::Field(name) => Some(item?.get(name.as_str())),
+            Step::At(i) => Some(item?.get(*i)),
+        });
+    let list = found.flatten().and_then(Item::as_array);
+    let row = list.and_then(|list| rows_of(list).0.into_iter().nth(*at));
+    let text = row.map_or_else(String::new, |row| format!("{}\n{}", row.above, row.after));
+    let lines = text.lines().map(str::trim);
+    let comments = lines.filter(|line| line.starts_with('#'));
+    comments.map(str::to_string).collect()
 }
 
 /// A table with a header out of plain values; tables and lists of tables in it stay inline.
