@@ -294,3 +294,112 @@ says = [
     "Kaa.",
     "It eyes your pockets.",
 ]
+
+[npc.road_harpist]
+name = "Harp tuner"
+examine = "Strings old cable between two poles and listens to what the wind makes of it."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "That one's the low one. It used to carry a hospital.",
+    "Windy tonight. It's showing off.",
+    "I don't compose. I tighten.",
+]
+
+[npc.road_projectionist]
+name = "Projectionist"
+examine = "Keeps a cracked screen lit for whoever turns up."
+options = ["Talk to"]
+model = "characters/mechanic.tscn"
+says = [
+    "Same advert since before the rain. Good ending, though.",
+    "Projector's fine. It's the screen that's shy.",
+    "Full house. Well. Two.",
+]
+
+[npc.road_viewer]
+name = "Filmgoer"
+examine = "Has seen the advert four hundred times and still has notes."
+options = ["Talk to"]
+model = "characters/punk_a.tscn"
+says = [
+    "Shh. She's about to open the fridge.",
+    "It was better last week. Same one. Better.",
+    "The car's not ours. The car's not anyone's.",
+]
+
+[npc.road_viewer_b]
+name = "Filmgoer"
+examine = "Came for the company, mostly."
+options = ["Talk to"]
+model = "characters/dancer.tscn"
+says = [
+    "We walk in from town. Don't tell anyone, they'd come.",
+    "I like the blue bit.",
+    "Pass the tin.",
+]
+
+[npc.road_drone]
+name = "Nesting drone"
+examine = "It has built a home out of other drones. Nobody taught it that."
+options = ["Talk to"]
+model = "neon/machines/drone_lamp.tscn"
+says = [
+    "Bzz.",
+    "It circles you once and files something.",
+]
+
+[npc.road_surgeon]
+name = "Roadside surgeon"
+examine = "Operates out of a van. The van has done this before."
+options = ["Talk to"]
+model = "characters/medic.tscn"
+says = [
+    "Sit. Is it attached? Then it can wait.",
+    "I take scrip, batteries and soup.",
+    "Clean hands, mostly clean van.",
+]
+
+[npc.road_patient]
+name = "Patient"
+examine = "Holding one arm with the other, politely."
+options = ["Talk to"]
+model = "characters/hauler.tscn"
+says = [
+    "It's the elbow. It was a good elbow.",
+    "Been waiting since the lamp came on.",
+    "The surgeon's kind. Don't watch.",
+]
+
+[npc.road_data_monk]
+name = "Data monk"
+examine = "Stacks dead drives into a cairn and reads none of them."
+options = ["Talk to"]
+model = "characters/monk.tscn"
+says = [
+    "Each one was somebody's everything.",
+    "We don't recover them. We keep them company.",
+    "Add a drive, if you're carrying one. Label optional.",
+]
+
+[npc.road_queuer]
+name = "In the queue"
+examine = "Queuing for a checkpoint that lets everyone through."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = [
+    "Don't go round. People who go round have to come back.",
+    "Been standing long enough to like it.",
+    "The line moves on Fridays.",
+]
+
+[npc.road_queuer_b]
+name = "In the queue"
+examine = "Holds a form, filled in twice to be safe."
+options = ["Talk to"]
+model = "characters/umbrella_a.tscn"
+says = [
+    "They stamp it. There's no ink.",
+    "What's on the other side? Road. I checked.",
+    "After you. No, the queue says after me.",
+]

@@ -46,13 +46,13 @@ rows = [
   "aaaaaaggggaaaaggggaaaaaaaaaaaaddddddddagggggaadddddaaaaaaaaaaaaa",
   "dddddddddddddddddddddddddddddddddddddddddddddddddddddmmdddmddmdd",
   "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddmmmmmmmm",
-  "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddmmmmmm",
-  "mdmddddddddddddddddddddddddddddddddddddddddddddddddddddddddmmmmm",
-  "mmmdddddddddddddddddddddddddddddddddddddddddddddddddddddddddmmmm",
-  "mmmdddddddddddddddddddddddddddddddddddddddddddddddddddddddddmmmm",
-  "mmddddddddddddddddddddddddddddddddddmdddddddddddddddddddddmmmmmm",
-  "mddddddddddddddddddddddddddddddddddmmmdddddddddddddddddddmmmmmmm",
-  "ddddddddmmdddddddddddddddddddddddmdddmdddddddddddddddddmmmmmmmmm",
+  "dddddddddddddddcddcdcdcdccdddcdcddddddddddddddddddddddddddmmmmmm",
+  "mdmddddddddddddcccccccccccccccccdddddddddddddddddddddddddddmmmmm",
+  "mmmdddddddddddcccccccccccccccccdddddddddddddddddddddddddddddmmmm",
+  "mmmddddddddddddccccccccccccccccdddddddddddddddddddddddddddddmmmm",
+  "mmdddddddddddddccccccccccccccccdddddmdddddddddddddddddddddmmmmmm",
+  "mddddddddddddddccccccccccccccccddddmmmdddddddddddddddddddmmmmmmm",
+  "ddddddddmmddddccccddcdddccccdcdddmdddmdddddddddddddddddmmmmmmmmm",
   "mdddmmmmmmmmddmmmdmmmmdddddddmmmdddddmmdddddddddddddmmmmmmmmmmmm",
   "ddmmmmmmmmddddmmmddmmdmmddmdmmmmdddmmdmdddddddmmdmmmmmdmmmmmmmmm",
   "dddddddddddddddddddmdddddmmddddddddddddddddddddddddddddddddddddd",
@@ -649,12 +649,6 @@ y = 15
 rot = 1
 
 [[object]]
-key = "object.fern"
-x = -42
-y = 15
-rot = 0
-
-[[object]]
 key = "object.chain_fence"
 x = -31
 y = 15
@@ -683,12 +677,6 @@ key = "object.chain_fence"
 x = -52
 y = 16
 rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = -47
-y = 16
-rot = 0
 
 [[object]]
 key = "object.chain_fence"
@@ -757,12 +745,6 @@ y = 18
 rot = 0
 
 [[object]]
-key = "object.fern"
-x = -47
-y = 18
-rot = 0
-
-[[object]]
 key = "object.chain_fence"
 x = -31
 y = 18
@@ -778,36 +760,6 @@ rot = 1
 key = "object.grass_tuft"
 x = -23
 y = 18
-rot = 0
-
-[[object]]
-key = "object.pine_small"
-x = -61
-y = 19
-rot = 1
-
-[[object]]
-key = "object.bush"
-x = -59
-y = 19
-rot = 3
-
-[[object]]
-key = "object.fern"
-x = -51
-y = 19
-rot = 0
-
-[[object]]
-key = "object.grass_b"
-x = -37
-y = 19
-rot = 0
-
-[[object]]
-key = "object.fern"
-x = -34
-y = 19
 rot = 0
 
 [[object]]
@@ -835,33 +787,9 @@ y = 19
 rot = 0
 
 [[object]]
-key = "object.grass_b"
-x = -37
-y = 20
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = -36
-y = 20
-rot = 0
-
-[[object]]
 key = "object.grass_tuft"
 x = -25
 y = 20
-rot = 0
-
-[[object]]
-key = "object.grass_b"
-x = -49
-y = 21
-rot = 0
-
-[[object]]
-key = "object.grass_b"
-x = -34
-y = 21
 rot = 0
 
 [[object]]
@@ -3158,8 +3086,8 @@ rot = 0
 
 [[object]]
 key = "object.wreck_bus_nk"
-x = -55
-y = 29
+x = -62
+y = 19
 rot = 0
 yaw = 4
 
@@ -3260,13 +3188,6 @@ rot = 0
 yaw = 12
 
 [[object]]
-key = "object.road_slab"
-x = -21
-y = 20
-rot = 0
-yaw = -11
-
-[[object]]
 key = "object.street_lamp_nk"
 x = -35
 y = 29
@@ -3282,6 +3203,90 @@ rot = 0
 key = "object.street_lamp_nk"
 x = -19
 y = 29
+rot = 0
+
+[[object]]
+key = "object.car_taxi"
+x = -49
+y = 16
+rot = 1
+yaw = -4
+
+[[object]]
+key = "object.car_wedge"
+x = -45
+y = 16
+rot = 1
+yaw = -3
+
+[[object]]
+key = "object.wreck_car"
+x = -41
+y = 16
+rot = 1
+yaw = -3
+
+[[object]]
+key = "object.car_boxy"
+x = -37
+y = 16
+rot = 1
+yaw = -6
+
+[[object]]
+key = "object.low_shack_c"
+x = -36
+y = 19
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -48
+y = 22
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -40
+y = 22
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = -39
+y = 16
+rot = 0
+
+[[object]]
+key = "object.notice_board_nk"
+x = -46
+y = 22
+rot = 0
+
+[[object]]
+key = "object.tyres"
+x = -34
+y = 15
+rot = 0
+yaw = 10
+
+[[object]]
+key = "object.tyres"
+x = -33
+y = 15
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = -34
+y = 16
+rot = 0
+yaw = 14
+
+[[object]]
+key = "object.pallets"
+x = -43
+y = 22
 rot = 0
 
 [[npc]]
@@ -3317,4 +3322,15 @@ wander = 2
 key = "npc.road_cat"
 x = -53
 y = 32
+wander = 3
+
+[[npc]]
+key = "npc.road_toller"
+x = -39
+y = 20
+
+[[npc]]
+key = "npc.road_cat"
+x = -44
+y = 20
 wander = 3
