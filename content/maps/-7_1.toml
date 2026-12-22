@@ -4,70 +4,70 @@ square = { x = -7, y = 1 }
 
 [ground]
 rows = [
-  "mmmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmm",
-  "mmmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddd",
-  "mmmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
-  "mmmmmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
-  "mmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
-  "mmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
-  "mmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmddddddd",
-  "mmmmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmddddddd",
-  "mmmmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmddddddd",
-  "mmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddd",
-  "mmmmmmmmmmmmmmmmddmmmmmmmmmmmmdddddddmmmmmmmmmmmmmmmmmdddddddddd",
-  "mmmmmmmmmmmmmmmmddmmmdddddmdddddddddddmmmmmmmmmmmmmmmmdddddddddd",
-  "mmmmmmmmmmmmmmmdddddddddddddddddddddddmmmmmmmmmmmmmmmmdddddddddd",
-  "mmmmmmmmmmmddddddddddddddddddddddddddddmmmmmmmmmmmmmmddddddddddd",
-  "mmmmmmmmmddddddddddddddddddddddddddddddmmmmmmmmmmmmmmdmddddddddd",
-  "mmmmmmmmddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmdmddddddddd",
-  "mmmmmmmdddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmdmddddddddd",
-  "mmmmmmmddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmdddddddddddd",
-  "mmmmmmmddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmdddddddddddd",
-  "mmmmdddddddddddddddddddddddddddddddddmmmmmmmmmmmmmmmdddddddddddd",
-  "mmddmmmmddddddddddddddddddddddddddddmmmmmmmmmmmmmmmmdddddddddddd",
-  "ddmmmmmmmmddddddddddddddddddddddddddmmmmmmmmmmmmmmmmdddddddddddd",
-  "mmmmmmmmmmmmmdddddddddddddddddddddddmmmmmmmmmmmmmmmdmddddddddddd",
-  "mmmmmmmmmmmmmddmmmmmddddddddddddddddmmmmmmmmmmmmmmmdmddddddddddd",
-  "mmmmmmmmmmmmmddmmmmmmddddddddddddddmmmmmmmmmmmmmmmmdmddddddddddd",
-  "mmmmmmmmmmmmdddmmmmmmdddddddddddddmmmmmmmmmmmmmmmmmdmddddddddddd",
-  "mmmmmmmmmmmmdddmmmmmmmdddddddddmmmmmmmmmmmmmmmmmmmmdmddddddddddd",
-  "mmmmmmmmmmmmddmmmmmmmmmmdmdddmmmmmmmmmmmmmmmmmmmmmdddddddddddddd",
-  "mmmmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdddddddddddddd",
-  "mmmmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdddddddddddddd",
-  "mmmmmmmmmmmdddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdddddddddddddd",
-  "mmmmmmmmmmmdddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdddddddddddddd",
-  "mmmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmddddddddddddd",
-  "mmmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmm",
-  "mmmmmmmmmmdddmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmm",
-  "mmmmmmmmmmdddmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmm",
-  "mmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmm",
-  "mmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmm",
-  "mmmmmmmmmdddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmm",
-  "mmmmmmmmmdddmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmm",
-  "mmmmmmmmmddmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmm",
-  "mmmmmmmmmddmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmm",
-  "mmmmmmmmmddmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmm",
-  "mmmmmmmmmddmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmgggggggggggggggggggggg",
-  "mmmmmmmmmddmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmgggggggggggggggggggggg",
-  "mmmmmmmmmddmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmgggggggggggggggggggggg",
-  "mmmmmmmmmddmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmgggggggggggggggggdddgg",
-  "mmmmmmmmmddmmmmmmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmdddmm",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmdddmm",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmdddmm",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmdddddddddddddmd",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmdddddddddddddmd",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmdddddddddddddmd",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmdddddddddddddmd",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmddddddddmmdddmm",
-  "mmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmddddddddmmdddmm",
-  "mmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmmdddmm",
-  "mmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmm",
-  "mmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccccccm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppddddddddddddddddddddddddddddd",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmdddddddddddddddddddddddppdddddddddmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdppdmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdppdmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
 ]
 
 [[object]]
@@ -95,20 +95,6 @@ y = 65
 rot = 0
 
 [[object]]
-key = "object.bush_b"
-x = -393
-y = 66
-rot = 0
-yaw = 22
-
-[[object]]
-key = "object.bush"
-x = -391
-y = 66
-rot = 2
-yaw = 25
-
-[[object]]
 key = "object.wheat"
 x = -447
 y = 67
@@ -129,114 +115,6 @@ rot = 1
 [[object]]
 key = "object.wheat"
 x = -441
-y = 67
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -437
-y = 67
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 67
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 67
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 67
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -429
-y = 67
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -427
-y = 67
-rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -425
-y = 67
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -423
-y = 67
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -421
-y = 67
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 67
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 67
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 67
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 67
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 67
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 67
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 67
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 67
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -403
 y = 67
 rot = 0
 
@@ -272,13 +150,6 @@ y = 67
 rot = 1
 
 [[object]]
-key = "object.bramble"
-x = -388
-y = 67
-rot = 2
-yaw = -24
-
-[[object]]
 key = "object.wheat"
 x = -447
 y = 69
@@ -301,114 +172,6 @@ key = "object.wheat"
 x = -441
 y = 69
 rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -437
-y = 69
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 69
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 69
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 69
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -429
-y = 69
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -427
-y = 69
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -425
-y = 69
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -423
-y = 69
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -421
-y = 69
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 69
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 69
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 69
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 69
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 69
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 69
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 69
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 69
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 69
-rot = 0
 
 [[object]]
 key = "object.furrow"
@@ -467,114 +230,6 @@ rot = 2
 [[object]]
 key = "object.wheat"
 x = -441
-y = 71
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -437
-y = 71
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 71
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 71
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 71
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -429
-y = 71
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -427
-y = 71
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -425
-y = 71
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -423
-y = 71
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -421
-y = 71
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 71
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 71
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 71
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 71
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 71
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 71
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 71
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 71
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -403
 y = 71
 rot = 1
 
@@ -640,96 +295,6 @@ rot = 3
 
 [[object]]
 key = "object.wheat"
-x = -437
-y = 73
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 73
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 73
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 73
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -429
-y = 73
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -427
-y = 73
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -425
-y = 73
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -423
-y = 73
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -421
-y = 73
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 73
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 73
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 73
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 73
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 73
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 73
-rot = 1
-
-[[object]]
-key = "object.wheat"
 x = -447
 y = 75
 rot = 0
@@ -749,78 +314,6 @@ rot = 3
 [[object]]
 key = "object.wheat"
 x = -441
-y = 75
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -437
-y = 75
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 75
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 75
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 75
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 75
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -427
-y = 75
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 75
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 75
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 75
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 75
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 75
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -409
 y = 75
 rot = 1
 
@@ -850,79 +343,6 @@ rot = 3
 
 [[object]]
 key = "object.wheat"
-x = -437
-y = 77
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 77
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 77
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 77
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 77
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -427
-y = 77
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 77
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 77
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 77
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 77
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 77
-rot = 1
-
-[[object]]
-key = "object.poplar"
-x = -420
-y = 78
-rot = 2
-yaw = -14
-
-[[object]]
-key = "object.wheat"
 x = -447
 y = 79
 rot = 1
@@ -942,73 +362,6 @@ rot = 0
 [[object]]
 key = "object.wheat"
 x = -441
-y = 79
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -437
-y = 79
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 79
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 79
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 79
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 79
-rot = 0
-
-[[object]]
-key = "object.poplar_old"
-x = -427
-y = 79
-rot = 2
-yaw = -22
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 79
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 79
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 79
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 79
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -409
 y = 79
 rot = 3
 
@@ -1044,87 +397,6 @@ rot = 2
 
 [[object]]
 key = "object.wheat"
-x = -437
-y = 81
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 81
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 81
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 81
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 81
-rot = 0
-
-[[object]]
-key = "object.market_sign"
-x = -418
-y = 81
-rot = 3
-yaw = -26
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 81
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 81
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 81
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 81
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 81
-rot = 0
-
-[[object]]
-key = "object.poplar_old"
-x = -427
-y = 82
-rot = 1
-yaw = -1
-
-[[object]]
-key = "object.poplar_old"
-x = -420
-y = 82
-rot = 3
-yaw = 25
-
-[[object]]
-key = "object.wheat"
 x = -447
 y = 83
 rot = 0
@@ -1144,60 +416,6 @@ rot = 0
 [[object]]
 key = "object.stubble"
 x = -441
-y = 83
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 83
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 83
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 83
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 83
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 83
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 83
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 83
-rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -411
-y = 83
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -409
 y = 83
 rot = 0
 
@@ -1233,78 +451,6 @@ rot = 0
 
 [[object]]
 key = "object.wheat"
-x = -435
-y = 85
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 85
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 85
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 85
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -427
-y = 85
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -421
-y = 85
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 85
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 85
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 85
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 85
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -411
-y = 85
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -409
-y = 85
-rot = 2
-
-[[object]]
-key = "object.wheat"
 x = -447
 y = 87
 rot = 3
@@ -1335,73 +481,6 @@ rot = 0
 
 [[object]]
 key = "object.wheat"
-x = -435
-y = 87
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 87
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 87
-rot = 1
-
-[[object]]
-key = "object.poplar"
-x = -428
-y = 87
-rot = 0
-yaw = -31
-
-[[object]]
-key = "object.wheat"
-x = -421
-y = 87
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 87
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 87
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 87
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 87
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 87
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -409
-y = 87
-rot = 3
-
-[[object]]
-key = "object.wheat"
 x = -447
 y = 89
 rot = 2
@@ -1427,78 +506,6 @@ rot = 1
 [[object]]
 key = "object.stubble"
 x = -439
-y = 89
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 89
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 89
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 89
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 89
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -427
-y = 89
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -421
-y = 89
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 89
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 89
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 89
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 89
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 89
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -409
 y = 89
 rot = 0
 
@@ -1534,73 +541,6 @@ rot = 0
 
 [[object]]
 key = "object.wheat"
-x = -435
-y = 91
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 91
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 91
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 91
-rot = 0
-
-[[object]]
-key = "object.poplar"
-x = -427
-y = 91
-rot = 2
-yaw = -15
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 91
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 91
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 91
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 91
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 91
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 91
-rot = 3
-
-[[object]]
-key = "object.wheat"
 x = -447
 y = 93
 rot = 3
@@ -1626,72 +566,6 @@ rot = 0
 [[object]]
 key = "object.wheat"
 x = -439
-y = 93
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 93
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 93
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 93
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 93
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -427
-y = 93
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 93
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 93
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 93
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 93
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 93
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -409
 y = 93
 rot = 1
 
@@ -1724,84 +598,6 @@ key = "object.wheat"
 x = -439
 y = 95
 rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 95
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 95
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 95
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 95
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 95
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 95
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 95
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 95
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 95
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 95
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 95
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 95
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 95
-rot = 2
 
 [[object]]
 key = "object.wheat"
@@ -1852,13 +648,6 @@ y = 95
 rot = 1
 
 [[object]]
-key = "object.poplar"
-x = -426
-y = 96
-rot = 3
-yaw = 36
-
-[[object]]
 key = "object.wheat"
 x = -447
 y = 97
@@ -1887,78 +676,6 @@ key = "object.wheat"
 x = -439
 y = 97
 rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 97
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 97
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 97
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 97
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 97
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 97
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 97
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 97
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 97
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 97
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 97
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 97
-rot = 2
 
 [[object]]
 key = "object.wheat"
@@ -2043,85 +760,6 @@ key = "object.wheat"
 x = -439
 y = 99
 rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -437
-y = 99
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 99
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -431
-y = 99
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 99
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -427
-y = 99
-rot = 3
-
-[[object]]
-key = "object.poplar"
-x = -418
-y = 99
-rot = 1
-yaw = 36
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 99
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 99
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 99
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 99
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 99
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 99
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 99
-rot = 1
 
 [[object]]
 key = "object.wheat"
@@ -2185,13 +823,6 @@ y = 99
 rot = 1
 
 [[object]]
-key = "object.poplar"
-x = -425
-y = 100
-rot = 0
-yaw = 21
-
-[[object]]
 key = "object.wheat"
 x = -447
 y = 101
@@ -2208,48 +839,6 @@ key = "object.wheat"
 x = -443
 y = 101
 rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 101
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 101
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 101
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 101
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 101
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 101
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 101
-rot = 2
 
 [[object]]
 key = "object.wheat"
@@ -2319,18 +908,6 @@ rot = 1
 
 [[object]]
 key = "object.wheat"
-x = -405
-y = 103
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 103
-rot = 2
-
-[[object]]
-key = "object.wheat"
 x = -401
 y = 103
 rot = 3
@@ -2376,12 +953,6 @@ key = "object.furrow"
 x = -385
 y = 103
 rot = 1
-
-[[object]]
-key = "object.windpump"
-x = -411
-y = 104
-rot = 0
 
 [[object]]
 key = "object.wheat"
@@ -2402,25 +973,6 @@ y = 105
 rot = 2
 
 [[object]]
-key = "object.market_lantern"
-x = -424
-y = 105
-rot = 0
-yaw = 35
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 105
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 105
-rot = 0
-
-[[object]]
 key = "object.wheat"
 x = -401
 y = 105
@@ -2469,1363 +1021,865 @@ y = 105
 rot = 1
 
 [[object]]
-key = "object.market_baskets"
-x = -416
-y = 106
-rot = 2
-yaw = -3
-
-[[object]]
 key = "object.wheat"
 x = -447
 y = 107
 rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 107
-rot = 1
-
-[[object]]
-key = "object.market_sacks"
-x = -431
-y = 107
-rot = 2
-yaw = 21
 
 [[object]]
 key = "object.stubble"
-x = -405
-y = 107
-rot = 3
+x = -447
+y = 109
+rot = 0
+
+[[object]]
+key = "object.stubble"
+x = -447
+y = 111
+rot = 1
+
+[[object]]
+key = "object.stubble"
+x = -447
+y = 113
+rot = 0
 
 [[object]]
 key = "object.wheat"
-x = -403
-y = 107
+x = -447
+y = 115
 rot = 2
 
 [[object]]
 key = "object.wheat"
-x = -401
-y = 107
+x = -447
+y = 117
+rot = 2
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = 119
+rot = 1
+
+[[object]]
+key = "object.wheat"
+x = -447
+y = 121
 rot = 0
 
 [[object]]
 key = "object.wheat"
-x = -399
-y = 107
-rot = 3
+x = -447
+y = 123
+rot = 2
 
 [[object]]
 key = "object.wheat"
-x = -397
-y = 107
-rot = 3
-
-[[object]]
-key = "object.wire_fence"
-x = -396
-y = 107
-rot = 1
-yaw = 16
-
-[[object]]
-key = "object.furrow"
-x = -395
-y = 107
+x = -447
+y = 125
 rot = 1
 
 [[object]]
-key = "object.furrow"
-x = -393
-y = 107
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -391
-y = 107
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 107
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 107
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 107
-rot = 1
-
-[[object]]
-key = "object.wire_fence"
-x = -444
-y = 108
+key = "object.greenhouse"
+x = -436
+y = 68
 rot = 0
-yaw = -20
 
 [[object]]
-key = "object.farmhouse_b"
+key = "object.greenhouse"
 x = -426
+y = 68
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -412
+y = 68
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -436
+y = 77
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -426
+y = 77
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -412
+y = 77
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -436
+y = 86
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -426
+y = 86
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -412
+y = 86
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -436
+y = 95
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -426
+y = 95
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -412
+y = 95
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -401
+y = 70
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -390
+y = 70
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -401
+y = 95
+rot = 0
+
+[[object]]
+key = "object.greenhouse"
+x = -390
+y = 95
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -416
+y = 66
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -413
+y = 75
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -416
+y = 84
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -413
+y = 93
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -416
+y = 102
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -436
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -434
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -432
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -430
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -428
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -426
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -424
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -422
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -420
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -412
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -410
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -408
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -406
+y = 74
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -436
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -434
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -432
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -430
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -428
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -426
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -424
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -422
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -420
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -412
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -410
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -408
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -406
+y = 83
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -436
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -434
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -432
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -430
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -428
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -426
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -424
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -422
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -420
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -412
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -410
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -408
+y = 92
+rot = 0
+
+[[object]]
+key = "object.crop_greens"
+x = -406
+y = 92
+rot = 0
+
+[[object]]
+key = "object.beehive_server"
+x = -440
+y = 72
+rot = 0
+
+[[object]]
+key = "object.beehive_server"
+x = -440
+y = 74
+rot = 0
+
+[[object]]
+key = "object.beehive_server"
+x = -440
+y = 90
+rot = 0
+
+[[object]]
+key = "object.beehive_server"
+x = -440
+y = 92
+rot = 0
+
+[[object]]
+key = "object.irrigation_arm"
+x = -434
+y = 102
+rot = 0
+
+[[object]]
+key = "object.irrigation_arm"
+x = -400
+y = 76
+rot = 0
+
+[[object]]
+key = "object.irrigation_arm"
+x = -400
+y = 92
+rot = 0
+
+[[object]]
+key = "object.scarecrow_a"
+x = -421
+y = 102
+rot = 0
+
+[[object]]
+key = "object.scarecrow_a"
+x = -408
+y = 66
+rot = 0
+
+[[object]]
+key = "object.scarecrow_a"
+x = -388
+y = 68
+rot = 0
+
+[[object]]
+key = "object.barn_arch"
+x = -442
 y = 108
 rot = 0
 
 [[object]]
-key = "object.stubble"
-x = -447
-y = 109
+key = "object.farm_prefab"
+x = -429
+y = 108
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -445
-y = 109
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 109
-rot = 1
-
-[[object]]
-key = "object.market_crates"
-x = -415
-y = 109
-rot = 2
-yaw = -38
-
-[[object]]
-key = "object.stubble"
-x = -409
-y = 109
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -407
-y = 109
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -405
-y = 109
+key = "object.farm_stacked"
+x = -408
+y = 108
 rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -403
-y = 109
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -401
-y = 109
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -399
-y = 109
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -397
-y = 109
-rot = 2
-
-[[object]]
-key = "object.furrow"
-x = -395
-y = 109
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -393
-y = 109
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -391
-y = 109
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 109
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 109
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 109
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -447
-y = 111
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 111
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 111
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -407
-y = 111
-rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -405
-y = 111
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -403
-y = 111
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -401
-y = 111
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -399
-y = 111
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -397
-y = 111
-rot = 0
-
-[[object]]
-key = "object.wire_fence"
-x = -395
-y = 111
-rot = 1
-yaw = 13
-
-[[object]]
-key = "object.furrow"
-x = -393
-y = 111
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -391
-y = 111
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 111
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 111
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 111
-rot = 1
-
-[[object]]
-key = "object.barn"
-x = -439
-y = 112
-rot = 3
 
 [[object]]
 key = "object.grain_bin"
-x = -413
+x = -421
+y = 111
+rot = 0
+
+[[object]]
+key = "object.grain_bin"
+x = -397
+y = 110
+rot = 0
+
+[[object]]
+key = "object.windpump_new"
+x = -419
+y = 103
+rot = 0
+
+[[object]]
+key = "object.windpump_new"
+x = -408
+y = 100
+rot = 0
+
+[[object]]
+key = "object.wind_turbine"
+x = -446
+y = 122
+rot = 0
+
+[[object]]
+key = "object.wind_turbine"
+x = -433
+y = 122
+rot = 0
+
+[[object]]
+key = "object.wind_turbine"
+x = -402
+y = 122
+rot = 0
+
+[[object]]
+key = "object.wind_turbine"
+x = -388
+y = 122
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -436
+y = 117
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -434
+y = 117
+rot = 0
+
+[[object]]
+key = "object.farm_wreck"
+x = -395
+y = 103
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = -419
+y = 107
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -432
+y = 106
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -398
+y = 107
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -411
 y = 112
 rot = 0
 
 [[object]]
-key = "object.stubble"
-x = -447
-y = 113
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 113
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 113
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -407
-y = 113
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -405
-y = 113
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 113
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -401
-y = 113
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -399
-y = 113
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -397
-y = 113
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -393
-y = 113
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -391
-y = 113
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 113
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 113
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 113
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 115
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 115
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 115
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 115
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -439
+key = "object.lamp_low"
+x = -418
 y = 115
 rot = 0
 
 [[object]]
-key = "object.stubble"
-x = -407
-y = 115
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -405
-y = 115
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 115
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -401
-y = 115
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -399
-y = 115
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -397
-y = 115
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -395
-y = 115
-rot = 3
-
-[[object]]
-key = "object.furrow"
-x = -393
-y = 115
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -391
-y = 115
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 115
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 115
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 115
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 117
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 117
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 117
+key = "object.table_umbrella"
+x = -412
+y = 116
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -441
-y = 117
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 117
+key = "object.bench_pipe"
+x = -412
+y = 115
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -437
-y = 117
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 117
+key = "object.poplar_young"
+x = -446
+y = 66
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -433
-y = 117
+key = "object.poplar_young"
+x = -446
+y = 71
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -429
-y = 117
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 117
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 117
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 117
+key = "object.poplar_young"
+x = -446
+y = 76
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -401
-y = 117
+key = "object.poplar_young"
+x = -446
+y = 81
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -399
-y = 117
+key = "object.poplar_young"
+x = -446
+y = 86
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -397
-y = 117
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -395
-y = 117
-rot = 2
-
-[[object]]
-key = "object.furrow"
-x = -393
-y = 117
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -391
-y = 117
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 117
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 117
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 117
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 119
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 119
+key = "object.poplar_young"
+x = -446
+y = 91
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -443
-y = 119
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 119
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 119
+key = "object.poplar_young"
+x = -446
+y = 96
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -437
-y = 119
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 119
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 119
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -429
-y = 119
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -427
-y = 119
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -425
-y = 119
+key = "object.poplar_young"
+x = -446
+y = 101
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -423
-y = 119
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -421
-y = 119
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 119
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 119
+key = "object.planter"
+x = -418
+y = 67
 rot = 0
 
 [[object]]
-key = "object.wheat"
+key = "object.planter"
+x = -412
+y = 67
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -418
+y = 75
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -412
+y = 75
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -418
+y = 76
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -412
+y = 76
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -418
+y = 84
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -412
+y = 84
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -418
+y = 85
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -412
+y = 85
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -418
+y = 93
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -412
+y = 93
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -418
+y = 94
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -412
+y = 94
+rot = 0
+
+[[object]]
+key = "object.holo_lotus"
 x = -415
-y = 119
+y = 118
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -413
-y = 119
-rot = 1
+key = "object.food_crates"
+x = -417
+y = 83
+rot = 0
 
 [[object]]
-key = "object.wheat"
+key = "object.crates_b"
 x = -411
+y = 83
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = -417
+y = 101
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = -411
+y = 101
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = -422
+y = 107
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = -421
+y = 115
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = -422
+y = 115
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -406
+y = 115
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -404
+y = 117
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = -399
+y = 116
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = -418
 y = 119
 rot = 0
 
 [[object]]
-key = "object.wheat"
+key = "object.bench_pipe"
 x = -409
 y = 119
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 119
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 119
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 119
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -401
-y = 119
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -399
-y = 119
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -397
-y = 119
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -395
-y = 119
+key = "object.table_umbrella"
+x = -414
+y = 113
 rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -391
-y = 119
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 119
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 119
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 119
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 121
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 121
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 121
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 121
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 121
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -437
-y = 121
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -435
-y = 121
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -433
-y = 121
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -429
-y = 121
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -427
-y = 121
-rot = 0
-
-[[object]]
-key = "object.stubble"
+key = "object.loader"
 x = -425
-y = 121
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -423
-y = 121
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -421
-y = 121
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -419
-y = 121
+y = 116
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -417
-y = 121
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 121
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 121
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 121
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 121
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 121
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 121
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 121
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -401
-y = 121
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -399
-y = 121
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -397
-y = 121
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -395
-y = 121
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -391
-y = 121
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 121
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 121
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 121
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 123
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 123
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 123
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 123
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 123
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -437
-y = 123
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -435
-y = 123
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -433
-y = 123
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -429
-y = 123
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -427
-y = 123
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -425
-y = 123
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -423
-y = 123
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -421
-y = 123
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -419
-y = 123
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 123
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -415
-y = 123
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -413
-y = 123
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -411
-y = 123
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -409
-y = 123
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 123
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 123
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 123
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -401
-y = 123
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -399
-y = 123
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -397
-y = 123
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -395
-y = 123
-rot = 0
-
-[[object]]
-key = "object.wheat"
+key = "object.lamp_work"
 x = -393
-y = 123
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -391
-y = 123
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 123
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 123
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 123
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 125
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 125
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 125
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 125
+y = 115
 rot = 0
 
 [[object]]
-key = "object.wheat"
-x = -439
-y = 125
+key = "object.lamp_low"
+x = -440
+y = 118
 rot = 0
 
-[[object]]
-key = "object.wheat"
-x = -437
-y = 125
-rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -435
-y = 125
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -433
-y = 125
-rot = 1
-
-[[object]]
-key = "object.stubble"
-x = -431
-y = 125
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -427
-y = 125
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -425
-y = 125
-rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -423
-y = 125
-rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -421
-y = 125
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -419
-y = 125
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -417
-y = 125
-rot = 3
-
-[[object]]
-key = "object.wheat"
+[[npc]]
+key = "npc.grainhold_grower"
 x = -415
-y = 125
-rot = 2
+y = 66
+route = [[-415, 93], [-428, 93], [-415, 93], [-415, 66]]
 
-[[object]]
-key = "object.wheat"
-x = -413
-y = 125
-rot = 3
+[[npc]]
+key = "npc.grainhold_grower"
+x = -402
+y = 77
+wander = 4
 
-[[object]]
-key = "object.wheat"
-x = -411
-y = 125
-rot = 0
+[[npc]]
+key = "npc.grainhold_beekeeper"
+x = -438
+y = 73
+route = [[-438, 91], [-438, 73]]
 
-[[object]]
-key = "object.wheat"
-x = -409
-y = 125
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -407
-y = 125
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -405
-y = 125
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -403
-y = 125
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -401
-y = 125
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -399
-y = 125
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -397
-y = 125
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -395
-y = 125
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -393
-y = 125
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -391
-y = 125
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -389
-y = 125
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -387
-y = 125
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -385
-y = 125
-rot = 1
+[[npc]]
+key = "npc.grainhold_porter"
+x = -415
+y = 100
+route = [[-415, 68], [-415, 100]]

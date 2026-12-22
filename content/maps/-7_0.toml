@@ -4,700 +4,77 @@ square = { x = -7, y = 0 }
 
 [ground]
 rows = [
-  "mmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmm",
-  "mdmddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mdmddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmccccccccccc",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmccccccccccc",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggccccccccccc",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "mmmmmmmmmmmmmmmmmmmmgggggggggggggggggggggggggggggggggggggggggggg",
-  "dddddddddddmmmmmmmmmgggggggggggggggggggggggggggggggggggggggggggg",
-  "dddddddddddmmmmmmmmmgggggggggggggggggggggggggggggggggggggggggggg",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "ddddmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "ddmddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "ddmmmmmddddmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "ddddddddddddddmmmmmmmmmmcccccccccccccccccccccccccccggggggggggggg",
-  "ddddddddddddddmmmmmmmmmmcccccccccccccccccccccccccccggggggggggggg",
-  "ddddddddddddddmmmmmmmmmmcccccccccccccccccccccccccccggggggggggggg",
-  "dddmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccggggggggggggg",
-  "dddmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mddmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mddmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mddmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mddmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mddmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mdddmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mdddmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mmddmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mmddmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mmddmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mmddmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mmdddmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmmmm",
-  "mmmddmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmddd",
-  "mmmddmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccmmmmmmmmmmddd",
-  "mmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmddmmmmmmdddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "mmmmddmmmmmmdddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "mmmmdddmmmmmdddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "mmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
-  "mmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccmmmmmmmmmmm",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccmmmmmmmmmmm",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccmmmmmmmmmmm",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccmmmmmmmmmmm",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccmmmmmmmmmmm",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccmmmmmmmmmmm",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "mmmmmmmmmmdddddccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "mmmmmmmmmmdddddccccccccccccccccpppppppcccccccccccccccccccccccccc",
+  "mmmmmmmmmmdddddccccccccccccccccpppppppcccccccccccccccccccccccccc",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "dddddddddddddddddddddddddddddddddppppppddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddddddddddddppppppddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddddddddddddppppppddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddddddddddddppppppddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddddddddddddppppppddddddddddddddddddddddddd",
+  "dddddddddddddddddddddddddddddddddppppppddddddddddddddddddddddddd",
+  "cccccccccccccccccccccccccccccccccppppppccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccppppppccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccppppppccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccppppppccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccppppppccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccppppppccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccppppppccccccccccccccccccccccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "pppppdddpppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+  "mmmmmdddmmmmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmcccccccccpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmmmmmmmmmmpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmmmmmmmmmmpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmmmmmmmmmmpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmmmmmmmmmmpppppppppppppppppppppppppppcccccccccccccmmm",
+  "dddddddddddmmmmmmmmmmggggggggggggggggggggggggggggggmmmmmmmmmmmmm",
+  "mmmdddddmmmmmmmmmmmmmggggggggggggggggggggggggggggggmmmmmmmmmmmmm",
+  "mmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmddddmmmmdddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "mmmmddddmmmmdddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "mmmmddddmmmmdddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "mmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
 ]
 
 [[object]]
-key = "object.stubble"
-x = -447
-y = 1
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -445
-y = 1
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 1
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 1
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -447
-y = 3
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -445
-y = 3
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 3
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 3
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -447
-y = 5
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -445
-y = 5
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 5
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 5
-rot = 2
-
-[[object]]
-key = "object.street_lamp"
-x = -432
-y = 5
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 7
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 7
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 7
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 9
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 9
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 9
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 9
-rot = 1
-
-[[object]]
-key = "object.street_lamp"
-x = -424
-y = 10
-rot = 0
-
-[[object]]
-key = "object.street_lamp"
-x = -398
-y = 10
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 11
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 11
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 11
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 11
-rot = 1
-
-[[object]]
-key = "object.market_lantern"
-x = -391
-y = 12
-rot = 0
-yaw = 13
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 13
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 13
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 13
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 13
-rot = 3
-
-[[object]]
-key = "object.seed_exchange"
-x = -395
-y = 13
-rot = 0
-
-[[object]]
-key = "object.market_bench"
-x = -419
-y = 14
-rot = 0
-
-[[object]]
-key = "object.market_bench"
-x = -404
-y = 14
-rot = 0
-yaw = 8
-
-[[object]]
-key = "object.market_crates"
-x = -387
-y = 14
-rot = 0
-yaw = 2
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 15
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 15
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 15
-rot = 3
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 15
-rot = 0
-
-[[object]]
-key = "object.market_barrels"
-x = -434
-y = 15
-rot = 0
-yaw = -8
-
-[[object]]
-key = "object.market_baskets"
-x = -396
-y = 15
-rot = 0
-yaw = 15
-
-[[object]]
-key = "object.grain_clinic"
-x = -433
-y = 16
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 17
-rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -441
-y = 17
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -439
-y = 17
-rot = 2
-
-[[object]]
-key = "object.village_pump"
-x = -412
-y = 17
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 19
-rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -443
-y = 19
-rot = 0
-
-[[object]]
-key = "object.stubble"
-x = -441
-y = 19
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -439
-y = 19
-rot = 0
-
-[[object]]
 key = "object.armoured_hulk"
-x = -420
-y = 20
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 21
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -443
-y = 21
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -441
-y = 21
-rot = 2
-
-[[object]]
-key = "object.stubble"
-x = -439
+x = -425
 y = 21
 rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 23
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 23
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 23
-rot = 3
-
-[[object]]
-key = "object.stubble"
-x = -439
-y = 23
-rot = 3
-
-[[object]]
-key = "object.weeds_dry"
-x = -438
-y = 23
-rot = 3
-
-[[object]]
-key = "object.market_sign"
-x = -398
-y = 24
-rot = 0
-yaw = 11
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 25
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 25
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -441
-y = 25
-rot = 1
-
-[[object]]
-key = "object.wheat"
-x = -439
-y = 25
-rot = 2
-
-[[object]]
-key = "object.market_crates"
-x = -402
-y = 27
-rot = 0
-
-[[object]]
-key = "object.street_lamp"
-x = -424
-y = 28
-rot = 0
-
-[[object]]
-key = "object.market_lantern"
-x = -419
-y = 28
-rot = 0
-yaw = 17
-
-[[object]]
-key = "object.market_baskets"
-x = -417
-y = 28
-rot = 0
-yaw = -24
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 29
-rot = 0
-
-[[object]]
-key = "object.wheat"
-x = -443
-y = 29
-rot = 1
-
-[[object]]
-key = "object.market_crates"
-x = -422
-y = 29
-rot = 0
-yaw = -14
-
-[[object]]
-key = "object.market_sacks"
-x = -411
-y = 29
-rot = 0
-yaw = 22
-
-[[object]]
-key = "object.street_lamp"
-x = -398
-y = 29
-rot = 0
-
-[[object]]
-key = "object.coop_hall"
-x = -421
-y = 30
-rot = 0
-
-[[object]]
-key = "object.freight_bank"
-x = -408
-y = 30
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -439
-y = 31
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -447
-y = 33
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -445
-y = 33
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -443
-y = 33
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -441
-y = 33
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -439
-y = 33
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -447
-y = 35
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -445
-y = 35
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -443
-y = 35
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -441
-y = 35
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -439
-y = 35
-rot = 1
-
-[[object]]
-key = "object.market_barrels"
-x = -410
-y = 36
-rot = 0
-yaw = 22
-
-[[object]]
-key = "object.furrow"
-x = -447
-y = 37
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -445
-y = 37
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -443
-y = 37
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -441
-y = 37
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -439
-y = 37
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -447
-y = 39
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -445
-y = 39
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -443
-y = 39
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -441
-y = 39
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -439
-y = 39
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -447
-y = 41
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -445
-y = 41
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -443
-y = 41
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -441
-y = 41
-rot = 1
-
-[[object]]
-key = "object.furrow"
-x = -439
-y = 41
-rot = 1
 
 [[object]]
 key = "object.line_rail"
@@ -1432,261 +809,922 @@ y = 46
 rot = 0
 
 [[object]]
-key = "object.market_pallets"
-x = -422
-y = 47
-rot = 0
-yaw = -24
-
-[[object]]
-key = "object.market_sacks"
-x = -424
-y = 48
-rot = 0
-yaw = 9
-
-[[object]]
-key = "object.market_sacks"
-x = -423
-y = 49
-rot = 0
-yaw = 11
-
-[[object]]
 key = "object.cookfire"
 x = -394
 y = 49
 rot = 0
 
 [[object]]
-key = "object.market_crates"
-x = -393
-y = 49
+key = "object.village_pump"
+x = -415
+y = 16
 rot = 0
-yaw = -6
 
 [[object]]
-key = "object.market_lantern"
-x = -385
-y = 49
+key = "object.bench_nk"
+x = -418
+y = 17
+rot = 1
+
+[[object]]
+key = "object.bench_nk"
+x = -410
+y = 17
+rot = 3
+
+[[object]]
+key = "object.lamp_low"
+x = -417
+y = 20
 rot = 0
-yaw = 17
+
+[[object]]
+key = "object.lamp_low"
+x = -411
+y = 20
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -417
+y = 14
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -411
+y = 14
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -415
+y = 21
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -415
+y = 13
+rot = 0
+
+[[object]]
+key = "object.power_pole"
+x = -426
+y = 12
+rot = 0
+
+[[object]]
+key = "object.power_pole"
+x = -416
+y = 12
+rot = 0
+
+[[object]]
+key = "object.lanterns_10"
+x = -425
+y = 12
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = -424
+y = 10
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = -421
+y = 10
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = -418
+y = 10
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -424
+y = 9
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -421
+y = 9
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -418
+y = 9
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -424
+y = 12
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -421
+y = 12
+rot = 0
+
+[[object]]
+key = "object.noodle_cart"
+x = -427
+y = 9
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = -426
+y = 14
+rot = 0
+
+[[object]]
+key = "object.notice_board_nk"
+x = -408
+y = 22
+rot = 0
+
+[[object]]
+key = "object.stall_tea"
+x = -404
+y = 20
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = -407
+y = 11
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = -407
+y = 10
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = -407
+y = 13
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = -402
+y = 17
+rot = 0
+
+[[object]]
+key = "object.lamp_double"
+x = -401
+y = 23
+rot = 0
+
+[[object]]
+key = "object.lamp_double"
+x = -426
+y = 23
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = -404
+y = 14
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = -402
+y = 9
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = -402
+y = 10
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = -403
+y = 9
+rot = 0
+
+[[object]]
+key = "object.clinic"
+x = -435
+y = 15
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -430
+y = 13
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -435
+y = 13
+rot = 0
+
+[[object]]
+key = "object.farm_prefab"
+x = -397
+y = 15
+rot = 0
+
+[[object]]
+key = "object.stall_greens"
+x = -397
+y = 9
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -393
+y = 9
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -390
+y = 10
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -390
+y = 12
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = -391
+y = 14
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = -390
+y = 14
+rot = 0
+
+[[object]]
+key = "object.workshop"
+x = -446
+y = 29
+rot = 0
+
+[[object]]
+key = "object.barn_arch"
+x = -437
+y = 29
+rot = 0
+
+[[object]]
+key = "object.general_store"
+x = -425
+y = 29
+rot = 0
+
+[[object]]
+key = "object.stall_greens"
+x = -418
+y = 30
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = -418
+y = 29
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = -415
+y = 33
+rot = 0
+
+[[object]]
+key = "object.strongbox_bank"
+x = -409
+y = 29
+rot = 0
+
+[[object]]
+key = "object.farm_stacked"
+x = -399
+y = 29
+rot = 0
+
+[[object]]
+key = "object.farm_prefab"
+x = -389
+y = 29
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = -442
+y = 24
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = -430
+y = 24
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = -419
+y = 24
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = -410
+y = 24
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = -400
+y = 24
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = -390
+y = 24
+rot = 0
+
+[[object]]
+key = "object.lamp_double"
+x = -415
+y = 36
+rot = 0
+
+[[object]]
+key = "object.lamp_double"
+x = -410
+y = 36
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -415
+y = 39
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -411
+y = 39
+rot = 0
+
+[[object]]
+key = "object.vending_nk"
+x = -426
+y = 29
+rot = 0
+
+[[object]]
+key = "object.charge_post"
+x = -400
+y = 28
+rot = 0
+
+[[object]]
+key = "object.cables_8"
+x = -418
+y = 32
+rot = 0
+
+[[object]]
+key = "object.lanterns_10"
+x = -419
+y = 34
+rot = 0
+
+[[object]]
+key = "object.low_shack_a"
+x = -444
+y = 17
+rot = 1
+
+[[object]]
+key = "object.drums"
+x = -385
+y = 20
+rot = 0
+
+[[object]]
+key = "object.tyres"
+x = -385
+y = 21
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = -385
+y = 19
+rot = 0
+
+[[object]]
+key = "object.trike"
+x = -445
+y = 22
+rot = 0
+
+[[object]]
+key = "object.neon_arch"
+x = -386
+y = 29
+rot = 3
+
+[[object]]
+key = "object.neon_arch"
+x = -439
+y = 29
+rot = 3
+
+[[object]]
+key = "object.laundry_line"
+x = -445
+y = 38
+rot = 0
+
+[[object]]
+key = "object.laundry_line"
+x = -428
+y = 38
+rot = 0
+
+[[object]]
+key = "object.laundry_line"
+x = -397
+y = 38
+rot = 0
+
+[[object]]
+key = "object.laundry_line"
+x = -385
+y = 38
+rot = 0
+
+[[object]]
+key = "object.dumpster"
+x = -441
+y = 36
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = -439
+y = 36
+rot = 0
+
+[[object]]
+key = "object.cardboard"
+x = -438
+y = 36
+rot = 0
+
+[[object]]
+key = "object.generator"
+x = -423
+y = 36
+rot = 0
+
+[[object]]
+key = "object.cable_reel"
+x = -421
+y = 36
+rot = 0
+
+[[object]]
+key = "object.gas_bottles"
+x = -420
+y = 36
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = -404
+y = 37
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = -402
+y = 37
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = -400
+y = 37
+rot = 0
+
+[[object]]
+key = "object.battery_wall"
+x = -391
+y = 36
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = -389
+y = 36
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -434
+y = 39
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -421
+y = 40
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -404
+y = 40
+rot = 0
 
 [[object]]
 key = "object.elevator"
-x = -432
+x = -418
 y = 50
 rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -447
-y = 51
-rot = 1
+key = "object.grain_bin"
+x = -424
+y = 53
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -445
-y = 51
-rot = 1
+key = "object.grain_bin"
+x = -407
+y = 53
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -443
-y = 51
-rot = 1
+key = "object.silo"
+x = -429
+y = 54
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -441
-y = 51
-rot = 1
+key = "object.silo"
+x = -401
+y = 54
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -439
-y = 51
-rot = 1
+key = "object.lamp_double"
+x = -421
+y = 49
+rot = 0
 
 [[object]]
-key = "object.station_kitchen"
+key = "object.lamp_double"
+x = -407
+y = 49
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -431
+y = 50
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -397
+y = 50
+rot = 0
+
+[[object]]
+key = "object.scales"
+x = -427
+y = 49
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = -424
+y = 49
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = -423
+y = 49
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = -406
+y = 50
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = -404
+y = 50
+rot = 0
+
+[[object]]
+key = "object.loader"
+x = -404
+y = 58
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -430
+y = 59
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -428
+y = 60
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -422
+y = 60
+rot = 0
+
+[[object]]
+key = "object.water_tower_nk"
+x = -398
+y = 58
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = -421
+y = 58
+rot = 0
+
+[[object]]
+key = "object.noodle_house"
 x = -392
 y = 51
 rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -447
-y = 53
-rot = 1
+key = "object.noodle_cart"
+x = -392
+y = 49
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -445
-y = 53
-rot = 1
+key = "object.lamp_low"
+x = -385
+y = 49
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -443
-y = 53
-rot = 1
+key = "object.lamp_double"
+x = -396
+y = 49
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -441
-y = 53
-rot = 1
+key = "object.scarecrow_a"
+x = -446
+y = 7
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -439
-y = 53
-rot = 1
+key = "object.scarecrow_a"
+x = -440
+y = 5
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -447
-y = 55
-rot = 1
+key = "object.scarecrow_a"
+x = -399
+y = 6
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -445
-y = 55
-rot = 1
+key = "object.irrigation_arm"
+x = -436
+y = 1
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -443
-y = 55
-rot = 1
+key = "object.beehive_server"
+x = -437
+y = 9
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -441
-y = 55
-rot = 1
+key = "object.beehive_server"
+x = -435
+y = 9
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -439
-y = 55
-rot = 1
+key = "object.beehive_server"
+x = -433
+y = 9
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -447
-y = 57
-rot = 1
+key = "object.low_shack_b"
+x = -434
+y = 3
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -445
-y = 57
-rot = 1
+key = "object.lamp_work"
+x = -428
+y = 6
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -443
-y = 57
-rot = 1
+key = "object.lamp_low"
+x = -440
+y = 9
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -441
-y = 57
-rot = 1
+key = "object.lamp_low"
+x = -440
+y = 18
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -439
-y = 57
-rot = 1
+key = "object.hay_bales"
+x = -390
+y = 3
+rot = 0
 
 [[object]]
-key = "object.water_tower"
+key = "object.hay_bales"
+x = -388
+y = 5
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -393
+y = 2
+rot = 0
+
+[[object]]
+key = "object.bed_greens"
+x = -424
+y = 1
+rot = 0
+
+[[object]]
+key = "object.bed_beans"
+x = -418
+y = 1
+rot = 0
+
+[[object]]
+key = "object.bed_squash"
+x = -410
+y = 1
+rot = 0
+
+[[object]]
+key = "object.bed_greens"
+x = -403
+y = 1
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -413
+y = 6
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -418
+y = 6
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
 x = -404
-y = 57
+y = 6
 rot = 0
-
-[[object]]
-key = "object.market_pallets"
-x = -386
-y = 58
-rot = 0
-yaw = 7
 
 [[object]]
 key = "object.wire_fence"
-x = -447
-y = 59
-rot = 1
-yaw = 20
+x = -426
+y = 6
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -445
-y = 59
-rot = 1
+key = "object.wire_fence"
+x = -397
+y = 6
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -443
-y = 59
-rot = 1
+key = "object.beehive_server"
+x = -396
+y = 3
+rot = 0
 
 [[object]]
-key = "object.furrow"
+key = "object.beehive_server"
+x = -396
+y = 1
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -423
+y = 7
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -416
+y = 7
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -405
+y = 7
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -400
+y = 7
+rot = 0
+
+[[object]]
+key = "object.bed_beans"
+x = -446
+y = 11
+rot = 0
+
+[[object]]
+key = "object.bed_squash"
+x = -446
+y = 2
+rot = 0
+
+[[object]]
+key = "object.hay_bales"
+x = -440
+y = 14
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -439
+y = 12
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = -440
+y = 20
+rot = 0
+
+[[object]]
+key = "object.drums"
 x = -441
-y = 59
-rot = 1
+y = 20
+rot = 0
 
 [[object]]
-key = "object.furrow"
-x = -439
-y = 59
-rot = 1
-
-[[object]]
-key = "object.bush"
-x = -447
-y = 61
-rot = 1
-yaw = 16
-
-[[object]]
-key = "object.dead_tree"
-x = -445
-y = 62
-rot = 3
-yaw = 5
-
-[[object]]
-key = "object.bush"
-x = -442
-y = 62
-rot = 3
-yaw = 6
-
-[[object]]
-key = "object.bush_b"
-x = -439
-y = 62
-rot = 2
-yaw = -44
-
-[[object]]
-key = "object.wheat"
-x = -447
-y = 63
-rot = 2
-
-[[object]]
-key = "object.wheat"
-x = -445
-y = 63
-rot = 3
+key = "object.lamp_low"
+x = -395
+y = 57
+rot = 0
 
 [[npc]]
 key = "npc.grainhold_farmhand"
@@ -1741,3 +1779,98 @@ key = "npc.slag_rat"
 x = -421
 y = 62
 wander = 4
+
+[[npc]]
+key = "npc.grainhold_chair"
+x = -409
+y = 20
+route = [[-412, 22], [-412, 12], [-406, 16], [-409, 20]]
+
+[[npc]]
+key = "npc.grainhold_delegate"
+x = -405
+y = 12
+wander = 3
+
+[[npc]]
+key = "npc.grainhold_dissenter"
+x = -404
+y = 22
+wander = 2
+
+[[npc]]
+key = "npc.grainhold_baker"
+x = -426
+y = 11
+
+[[npc]]
+key = "npc.grainhold_tinker"
+x = -434
+y = 28
+route = [[-443, 28], [-434, 28]]
+
+[[npc]]
+key = "npc.grainhold_beekeeper"
+x = -434
+y = 8
+wander = 3
+
+[[npc]]
+key = "npc.grainhold_kid"
+x = -420
+y = 15
+route = [[-408, 18], [-408, 27], [-428, 27], [-420, 15]]
+
+[[npc]]
+key = "npc.grainhold_kid"
+x = -424
+y = 63
+wander = 4
+
+[[npc]]
+key = "npc.grainhold_lamplighter"
+x = -397
+y = 26
+route = [[-428, 26], [-397, 26]]
+
+[[npc]]
+key = "npc.grainhold_drover"
+x = -425
+y = 48
+route = [[-412, 48], [-412, 30], [-412, 48], [-425, 48]]
+
+[[npc]]
+key = "npc.grainhold_delegate"
+x = -413
+y = 23
+wander = 3
+
+[[npc]]
+key = "npc.grainhold_walker"
+x = -436
+y = 38
+route = [[-436, 49], [-436, 61], [-436, 38]]
+
+[[npc]]
+key = "npc.grainhold_porter"
+x = -395
+y = 26
+route = [[-381, 26], [-395, 26]]
+
+[[npc]]
+key = "npc.grainhold_cat"
+x = -420
+y = 37
+wander = 4
+
+[[npc]]
+key = "npc.grainhold_dog"
+x = -413
+y = 14
+wander = 5
+
+[[npc]]
+key = "npc.grainhold_gull"
+x = -392
+y = 24
+wander = 3
