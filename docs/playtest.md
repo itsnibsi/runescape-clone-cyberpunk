@@ -1,11 +1,25 @@
 # Playtest
 
-Two things wait on you: **combat** and **gathering and making**, now that their rules are Luau scripts
+Three things wait on you: the **map editor**, **combat** and **gathering and making**. The rules of the last two are now
+Luau scripts
 (`plans/2026-12-21-cut4-combat-to-luau.md`, `plans/2026-12-21-cut5-work-to-luau.md`). Tests hold the numbers to the
 ones the game had; what only you can judge is whether they still feel the same.
 
 Start: `studio build`, then F5 in Godot on `client/` (or `studio` per `docs/tech/commands.md`). Dev commands work on a
 dev server.
+
+## Map editor
+Press `F4` in the game. Keys are listed in `docs/design/map-editor.md`. Commit first if you want an easy way back: saving
+writes `content/maps/`.
+1. **One market corner.** Pick things in the palette (`/` searches), click to place, `Shift`+drag for a row, `4` to paint
+   the ground.
+2. **One mirrored tower wing.** `M` for the mirror, `3` and drag a room, then a doorway on one of its edges. Both sides
+   should follow; `Alt` edits one.
+3. **Play it.** `F5` saves and stands you where the pointer was, without a restart. `F4` brings you back to the same view.
+4. **Lose something on purpose.** Make an edit, end the game from Task Manager, start again and press `F4`: it should
+   offer the work back.
+
+Did you have to open a file? What was slow, hidden or annoying? "Appears when" is saved but does nothing in the game yet.
 
 ## Combat
 

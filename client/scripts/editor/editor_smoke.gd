@@ -329,6 +329,8 @@ func run(args: PackedStringArray) -> void:
 	# Saving writes the maps, so it is only done on a copy.
 	var save_wanted := Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--content="))
 	if save_wanted:
+		if not await _recovers():
+			return
 		var spot := at + Vector2i(13, 0)
 		_move_to(spot)
 		await _frames(2)
@@ -590,6 +592,36 @@ func _copy_starters(to: String) -> void:
 	for file in DirAccess.get_files_at(from):
 		if file.ends_with(".json"):
 			DirAccess.copy_absolute(from.path_join(file), to.path_join(file))
+
+## As if the game had died here: a second editor on the same files is offered the unsaved work and takes it.
+func _recovers() -> bool:
+	_progress("Recovering unsaved work.")
+	var state: RefCounted = _editor.state.get_script().new()
+	state.doc = ClassDB.instantiate("MapDocument")
+	state.content_dir = _editor.state.content_dir
+	if not state.doc.open(_world.content_path()):
+		_fail("a second document does not open: %s" % state.doc.last_error())
+		return false
+	var dialogs: Node = _editor.dialogs.get_script().new()
+	add_child(dialogs)
+	dialogs.setup(state)
+	await _frames(3)
+	if not is_instance_valid(dialogs.modal):
+		_fail("the unsaved work was not offered back")
+		return false
+	await _shot("7b_recovery")
+	for button: Button in dialogs.modal.buttons.get_children():
+		if button.text == "Recover":
+			button.pressed.emit()
+			break
+	await _frames(2)
+	if state.doc.dirty() != _doc.dirty() or state.doc.zones() != _doc.zones():
+		_fail("recovering gave %s, not %s" % [state.doc.dirty(), _doc.dirty()])
+		return false
+	dialogs.queue_free()
+	await _frames(2)
+	get_tree().auto_accept_quit = false  # as the editor's own dialogs had it
+	return true
 
 ## Build a corner of everything a stamp holds, save it as one, read it back from disk and place it, plain and
 ## mirrored. Undone again at the end.

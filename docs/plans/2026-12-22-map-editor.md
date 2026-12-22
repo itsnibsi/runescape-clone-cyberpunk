@@ -1,13 +1,12 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-21-editor-suite.md]
 updated: 2026-12-22
 ---
 # The map editor, release 1
 
-Status: spec written 2026-12-22 (`docs/design/map-editor.md`), on the user's "free will" for a top-notch editor. No
-code yet. Replaces steps 3 to 7 of `2026-12-21-editor-1-spine.md` (edit intents are dropped for save and reload).
+Status: all 14 steps built 2026-12-22 (`docs/design/map-editor.md`); waits for the user's playtest. Replaces steps 3 to 7 of `2026-12-21-editor-1-spine.md` (edit intents are dropped for save and reload).
 
 ## Goal
 Lay out a town and a mirrored tower floor inside the running game, never editing a file by hand.
@@ -50,3 +49,4 @@ playtest: one mirrored tower wing and one market corner, built by the user in th
 - 2026-12-22 spec and plan written; nothing built or run.
 - 2026-12-22 level-designer critique taken into R1; builders are now A, B and C.
 - 2026-12-22 core and window built on `feat/map-editor-core` and `-ui`, not merged; reload, recovery and polish left (see STATUS).
+- 2026-12-22 reload, recovery, polish and the strict smoke done and merged. Two Rust timings miss their budget (see STATUS).
