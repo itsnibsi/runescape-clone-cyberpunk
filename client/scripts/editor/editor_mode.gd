@@ -10,6 +10,7 @@ const State := preload("res://scripts/editor/editor_state.gd")
 const EditorCamera := preload("res://scripts/editor/editor_camera.gd")
 const EditView := preload("res://scripts/editor/edit_view.gd")
 const Gizmos := preload("res://scripts/editor/gizmos.gd")
+const GridLines := preload("res://scripts/editor/grid_lines.gd")
 const Shell := preload("res://scripts/editor/shell.gd")
 const Underlay := preload("res://scripts/editor/underlay.gd")
 const Dialogs := preload("res://scripts/editor/panels/dialogs.gd")
@@ -61,7 +62,8 @@ var axis2 := Vector2i.ZERO
 
 var _world: Node3D
 var _opened := false
-var _grid: Gizmos
+var _grid: Gizmos  # the overlays
+var _lines: GridLines
 var _marks: Gizmos  # the mirror line, problems and overlays
 var _draw_due := true
 var _grid_due := true
@@ -84,6 +86,7 @@ var _saved_since_entry := false
 var _settings := {"squares": {}}
 var _hidden: Array = []  # game nodes hidden while editing, to show again
 var _work_light := true
+var _left_with_heights := false
 var _filled_checks: Array = []
 
 func _init(world: Node3D) -> void:
@@ -124,6 +127,9 @@ func _open() -> bool:
 	_marks = Gizmos.new()
 	for drawn: Gizmos in [_grid, _marks, gizmos]:
 		add_child(drawn)
+	_lines = GridLines.new(_grid_color)
+	add_child(_lines)
+	view.reshaped.connect(_lines.touch)
 	underlay = Underlay.new(content.path_join("..").simplify_path())
 	underlay.changed.connect(_keep_square_settings)
 	add_child(underlay)
@@ -258,6 +264,8 @@ func enter() -> void:
 	visible = true
 	shell.visible = true
 	camera.camera.current = true
+	if _left_with_heights:
+		view.restore_heights()
 	_set_level_look()
 	_grid_due = true
 	_draw_due = true
@@ -274,6 +282,8 @@ func leave() -> void:
 		if is_instance_valid(node):
 			node.visible = true
 	_hidden.clear()
+	view.keep_heights()
+	_left_with_heights = true
 	for id: int in _world.views:
 		_world.views[id].visible = true
 	_world.rig.locked = false
@@ -311,6 +321,8 @@ func _set_level_look() -> void:
 	camera.look(camera.focus_tile(), level)
 	for drawn: Gizmos in [gizmos, _grid, _marks]:
 		drawn.level = level
+	_lines.level = level
+	_lines.redraw()
 	underlay.level = level
 	underlay.show_data(underlay.data)
 	var env: Environment = _world._env
@@ -361,15 +373,13 @@ func _on_document_changed(delta: Dictionary) -> void:
 	view.apply(delta)
 	_draw_due = true
 	_problem_wait = PROBLEM_DELAY
-	if delta.squares.any(func(s: Dictionary) -> bool: return s.heights):
-		heights_changed()
-	elif _overlay != 0:
+	if _overlay != 0:
 		_grid_due = true
 	if OS.is_debug_build() and Time.get_ticks_usec() - started > 50000:
 		print("[hitch] editor redraw: %d ms" % ((Time.get_ticks_usec() - started) / 1000))
 
 func heights_changed() -> void:
-	_grid_due = true
+	_grid_due = _grid_due or _overlay != 0
 	_draw_due = true
 
 func _refresh_document() -> void:
@@ -798,14 +808,9 @@ func _mirror_lines(g: Gizmos, at2: Vector2i, axes: int) -> void:
 func _draw_grid() -> void:
 	_grid_at = Vector2i(camera.focus_tile().round())
 	_grid.clear()
-	var low := _grid_at - Vector2i.ONE * GRID_REACH
-	var high := _grid_at + Vector2i.ONE * GRID_REACH
-	for x in range(low.x, high.x + 1):
-		_grid.ground_line(Vector2(x, low.y), Vector2(x, high.y), _grid_color(x), 0.02)
-	for y in range(low.y, high.y + 1):
-		_grid.ground_line(Vector2(low.x, y), Vector2(high.x, y), _grid_color(y), 0.02)
+	_lines.show_around(_grid_at, GRID_REACH)
 	if _overlay != 0:
-		_draw_overlay(Rect2i(low, high - low))
+		_draw_overlay(Rect2i(_grid_at - Vector2i.ONE * GRID_REACH, Vector2i.ONE * GRID_REACH * 2))
 	_grid.commit()
 
 func _grid_color(line: int) -> Color:
