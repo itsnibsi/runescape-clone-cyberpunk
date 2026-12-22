@@ -14,6 +14,7 @@ mod world;
 use diag::{Category, Diagnostic, from_errors};
 use shared::content::{Content, Defs, IdLock, Kind, LOCK_FILE, load_defs};
 use shared::map::load_maps;
+use shared::map_edit::{FileStyle, write_square};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -26,7 +27,7 @@ const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | -
   --index      print the content index (every definition, its file, and what refers to it) as JSON
   --quests     print one graph per quest (stages, script sites, advance edges) as JSON
   --init       create ids.lock (only when there is none)
-  --write      give new keys their ids and rewrite the script typings and the schemas
+  --write      give new keys their ids, rewrite the script typings and the schemas, and tidy hand-edited maps
   --rename     move an id to a renamed key (rename it in the data first)
   --retire     park the id of a removed key for good";
 
@@ -160,6 +161,23 @@ fn read_lock(root: &Path) -> Result<IdLock, Vec<Diagnostic>> {
 }
 
 /// Replace the lock in one step, so an interrupted run cannot leave half a file.
+/// Write every map square that a hand or a script edited the way the editor would, and say which.
+fn tidy_maps(root: &Path) -> Result<Vec<String>, Vec<Diagnostic>> {
+    let mut tidied = Vec::new();
+    for map in shared::map::read_squares(root).map_err(from_errors)? {
+        let name = shared::map::file_name_of(map.square.0, map.square.1, map.level);
+        let path = root.join("maps").join(&name);
+        let fail = |e: std::io::Error| vec![lock_problem(format!("maps/{name}: {e}"))];
+        let text = fs::read_to_string(&path).map_err(fail)?;
+        let written = write_square(&map, &FileStyle::of(&text));
+        if written != text {
+            fs::write(&path, written).map_err(fail)?;
+            tidied.push(name);
+        }
+    }
+    Ok(tidied)
+}
+
 fn write_lock(root: &Path, lock: &IdLock) -> Result<(), Vec<Diagnostic>> {
     let temp = root.join(format!("{LOCK_FILE}.tmp"));
     fs::write(&temp, lock.to_text())
@@ -255,6 +273,8 @@ fn run(
             out.extend(added.iter().map(|(key, id)| format!("{key} = {id}")));
             scripts::write_typings(root)?;
             schemas::write(root)?;
+            let tidied = tidy_maps(root)?;
+            out.extend(tidied.iter().map(|name| format!("tidied maps/{name}")));
             out.push(format!("OK: {} new id(s)", added.len()));
         }
         Action::Rename(old, new) => {
