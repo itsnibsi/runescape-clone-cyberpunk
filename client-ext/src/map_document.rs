@@ -3,6 +3,7 @@
 
 mod values;
 
+use godot::classes::Time;
 use godot::prelude::*;
 use shared::map::{HEIGHT_STEP_METRES, loose_limits};
 use shared::map_edit::{
@@ -14,11 +15,6 @@ use values::{
     area_of, clip_dict, clip_of, kind_name, level_of, surface_of, thing_from, tiles_of, uids_of,
     vec3_of, world_tile, zone_of,
 };
-
-/// What a stubbed edit answers.
-fn not_yet(method: &str) -> VarDictionary {
-    failed(&format!("MapDocument.{method} is not implemented yet"))
-}
 
 /// The Delta of an edit that changed nothing because it could not.
 fn failed(error: &str) -> VarDictionary {
@@ -36,6 +32,25 @@ fn strings(of: &[String]) -> PackedStringArray {
     of.iter().map(|s| GString::from(s.as_str())).collect()
 }
 
+/// `2026-12-22 14:05`, local time.
+fn local_time(millis: u64) -> String {
+    let time = Time::singleton();
+    let minutes_east = time
+        .get_time_zone_from_system()
+        .get("bias")
+        .and_then(|bias| bias.try_to::<i64>().ok())
+        .unwrap_or(0);
+    let seconds = i64::try_from(millis / 1000).unwrap_or(0);
+    let local = seconds.saturating_add(minutes_east.saturating_mul(60));
+    let text = time
+        .get_datetime_string_from_unix_time_ex(local)
+        .use_space(true)
+        .done()
+        .to_string();
+    // Without the seconds.
+    text.get(..16).unwrap_or(&text).to_string()
+}
+
 fn uid_array(of: impl IntoIterator<Item = u32>) -> PackedInt64Array {
     of.into_iter().map(i64::from).collect()
 }
@@ -46,6 +61,8 @@ pub struct MapDocument {
     document: Option<Document>,
     error: String,
     recovery_dir: Option<String>,
+    /// The last failure of the recovery journal logged, so that each is logged once.
+    journal_error: String,
     base: Base<RefCounted>,
 }
 
@@ -99,9 +116,26 @@ impl MapDocument {
         let Some(document) = &mut self.document else {
             return failed("no content folder is open");
         };
-        match edit(document) {
+        let out = match edit(document) {
             Ok(delta) => Self::delta_dict(document, &delta),
             Err(error) => failed(&error.0),
+        };
+        self.log_journal();
+        out
+    }
+
+    /// A journal that cannot be written does not stop the edit, but is not silent.
+    fn log_journal(&mut self) {
+        let Some(error) = self
+            .document
+            .as_mut()
+            .and_then(Document::take_journal_error)
+        else {
+            return;
+        };
+        if error != self.journal_error {
+            godot_warn!("unsaved map work is not being kept for recovery: {error}");
+            self.journal_error = error;
         }
     }
 
@@ -412,6 +446,7 @@ impl MapDocument {
         if let Some(document) = &mut self.document {
             document.commit();
         }
+        self.log_journal();
     }
 
     #[func]
@@ -626,12 +661,14 @@ impl MapDocument {
     #[func]
     fn save(&mut self, force: bool) -> VarDictionary {
         let report = self.document.as_mut().map(|d| d.save(force));
+        self.log_journal();
         self.save_dict(report)
     }
 
     #[func]
     fn save_over(&mut self) -> VarDictionary {
         let report = self.document.as_mut().map(Document::save_over);
+        self.log_journal();
         self.save_dict(report)
     }
 
@@ -710,14 +747,28 @@ impl MapDocument {
 
     #[func]
     fn recovery(&self) -> VarDictionary {
-        VarDictionary::new()
+        let Some(found) = self.document.as_ref().and_then(Document::recovery) else {
+            return VarDictionary::new();
+        };
+        let mut squares: Array<Vector3i> = Array::new();
+        found.squares.iter().for_each(|&k| squares.push(vec3_of(k)));
+        vdict! {
+            "when" => local_time(found.when).as_str(),
+            "squares" => &squares,
+            "stale" => found.stale,
+        }
     }
 
     #[func]
     fn recover(&mut self) -> VarDictionary {
-        not_yet("recover")
+        self.edit(|d| d.recover().map_err(EditError))
     }
 
     #[func]
-    fn discard_recovery(&mut self) {}
+    fn discard_recovery(&mut self) {
+        if let Some(document) = &mut self.document {
+            document.discard_recovery();
+        }
+        self.log_journal();
+    }
 }

@@ -2,7 +2,8 @@
 
 use super::change::{Change, Delta};
 use super::{
-    Base, Document, FileStyle, Key, Problem, Severity, ZoneDoc, label_of, read_square, write_square,
+    Base, Document, FileStyle, Key, Part, Problem, Severity, ZoneDoc, label_of, read_square,
+    write_square,
 };
 use std::collections::BTreeSet;
 use std::fs;
@@ -79,11 +80,13 @@ impl Document {
     /// Whether the disk differs from what was read for this square.
     fn moved_on(&self, key: Key) -> Result<bool, String> {
         let now = read_if_there(&self.map_path(key))?;
-        Ok(now.as_deref() != self.base.get(&key).map(|b| b.text.as_str()))
+        Ok(self.is_stale(Part::Square(key))
+            || now.as_deref() != self.base.get(&key).map(|b| b.text.as_str()))
     }
 
     fn zones_moved_on(&self) -> Result<bool, String> {
-        Ok(read_if_there(&self.zones_path())? != self.zones_base.0)
+        let now = read_if_there(&self.zones_path())?;
+        Ok(self.is_stale(Part::Zones) || now != self.zones_base.0)
     }
 
     /// The squares whose files changed, appeared or went since they were read.
@@ -124,6 +127,7 @@ impl Document {
             Ok(()) => report.ok = true,
             Err(error) => report.error = error,
         }
+        self.journal_all_later();
         self.committed();
         report
     }
@@ -178,12 +182,14 @@ impl Document {
                 }
                 self.base.remove(&key);
             }
+            self.settle(Part::Square(key));
             report.written.push(label_of(key));
         }
         if zones {
             let text = self.zones.write();
             write_whole(&self.zones_path(), &text)?;
             self.zones_base = (Some(text), self.zones.clone());
+            self.settle(Part::Zones);
             report.written.push(ZONES.into());
         }
         Ok(())
@@ -222,7 +228,7 @@ impl Document {
             read.push((key, found));
         }
         let zones_text = read_if_there(&self.zones_path())?;
-        let zones = if zones_text == self.zones_base.0 {
+        let zones = if zones_text == self.zones_base.0 && !self.is_stale(Part::Zones) {
             None
         } else {
             let doc = zones_text.as_deref().map(ZoneDoc::parse).transpose()?;
@@ -238,6 +244,7 @@ impl Document {
             }
             self.base.remove(&key);
             self.odd.remove(&key);
+            self.settle(Part::Square(key));
             if let Some((text, map)) = found {
                 let square = self.adopt(map.clone(), FileStyle::of(&text));
                 if write_square(&map, &square.style) != text {
@@ -250,6 +257,7 @@ impl Document {
         }
         if let Some(after) = zones {
             self.zones_base = (zones_text, after.clone());
+            self.settle(Part::Zones);
             let before = Box::new(self.zones.clone());
             let after = Box::new(after);
             self.act(Change::Zones { before, after }, &mut done);
@@ -262,7 +270,7 @@ impl Document {
         Ok(delta)
     }
 
-    fn back_up_document(&self, keys: &[Key], zones: bool) -> Result<String, String> {
+    pub(super) fn back_up_document(&self, keys: &[Key], zones: bool) -> Result<String, String> {
         let dirty: Vec<Key> = self
             .dirty()
             .into_iter()
