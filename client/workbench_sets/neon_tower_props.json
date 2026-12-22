@@ -1,0 +1,1 @@
+{"look": "night", "lights": [], "items": [{"model": "neon/tower/causeway_8.glb", "at": [-3.5, 3.5]}, {"model": "neon/tower/causeway_lamp.glb", "at": [6, 0]}, {"model": "neon/tower/statue_resident.glb", "at": [9, 0]}, {"model": "neon/tower/gate_banner.glb", "at": [14, 1]}, {"model": "characters/traveller.tscn", "at": [5.5, 2]}]}

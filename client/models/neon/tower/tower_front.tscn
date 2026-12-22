@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/tower/tower_front.glb" id="1"]
+[ext_resource type="Script" path="res://scripts/flicker.gd" id="2"]
+
+[node name="TowerFront" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Light0" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 4.500, -10.500)
+light_color = Color(0.878, 0.290, 0.227, 1)
+light_energy = 2.2
+omni_range = 12.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+
+[node name="Flicker" type="Node" parent="Light0"]
+script = ExtResource("2")
+depth = 0.6
+now_and_then = true
+
+[node name="Light1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.000, 6.000, 1.500)
+light_color = Color(1.000, 0.549, 0.220, 1)
+light_energy = 2.4
+omni_range = 14.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
