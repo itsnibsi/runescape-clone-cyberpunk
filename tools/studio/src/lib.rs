@@ -36,7 +36,8 @@ pub fn split_root(args: &[String]) -> Result<(Option<PathBuf>, &[String]), Strin
     }
 }
 
-fn is_root(dir: &Path) -> bool {
+/// Whether `dir` itself is a project folder.
+pub fn is_root(dir: &Path) -> bool {
     dir.join("Cargo.toml").is_file() && dir.join("tools").join("studio").is_dir()
 }
 

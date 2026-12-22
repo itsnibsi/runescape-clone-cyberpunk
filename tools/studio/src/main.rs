@@ -40,7 +40,15 @@ fn main() -> ExitCode {
     };
     let args = args.to_vec();
     let found = match given {
-        Some(dir) => studio::find_root_from(&dir),
+        // Only that folder: climbing from it to another project would write in the wrong one.
+        Some(dir) if studio::is_root(&dir) => Some(dir),
+        Some(dir) => {
+            eprintln!(
+                "studio: {} is not a project folder (it needs Cargo.toml and tools/studio)",
+                dir.display()
+            );
+            return ExitCode::from(2);
+        }
         None => find_root(),
     };
     let Some(root) = found else {
