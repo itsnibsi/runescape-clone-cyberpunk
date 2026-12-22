@@ -1,26 +1,26 @@
 [item.pipe_wrench]
-model = "items/pipe_wrench.tscn"
+model = "neon/items/pipe_wrench.glb"
 name = "Pipe wrench"
 examine = "Heavier than any argument it has settled."
 value = 18
 weight_g = 2400
 tradeable = true
 actions = ["Equip"]
-wear = { slot = "main_hand", model = "worn/pipe_wrench.tscn" }
+wear = { slot = "main_hand", model = "neon/items/worn_pipe_wrench.tscn" }
 
 [item.pry_bar]
-model = "items/pry_bar.tscn"
+model = "neon/items/pry_bar.glb"
 name = "Pry bar"
 examine = "Opens most things, and argues with the rest."
 value = 8
 weight_g = 1500
 tradeable = true
 actions = ["Equip"]
-wear = { slot = "main_hand", model = "worn/pry_bar.tscn" }
+wear = { slot = "main_hand", model = "neon/items/worn_pry_bar.tscn" }
 gear = { accuracy = 2, damage = 6, speed = 4 }
 
 [item.hand_line]
-model = "items/hand_line.tscn"
+model = "neon/items/hand_line.glb"
 name = "Hand line"
 examine = "A hook, some twine, and a toy truck's wheel to wind it on."
 value = 5
@@ -28,7 +28,7 @@ weight_g = 100
 tradeable = true
 
 [item.eel_trap]
-model = "items/eel_trap.tscn"
+model = "neon/items/eel_trap.glb"
 name = "Eel trap"
 examine = "One way in. Eels never read the small print."
 value = 12
@@ -36,18 +36,18 @@ weight_g = 800
 tradeable = true
 
 [item.nail_gun]
-model = "items/nail_gun.tscn"
+model = "neon/items/nail_gun.glb"
 name = "Nail gun"
 examine = "Built to hold a roof on. The safety guard is long gone."
 value = 40
 weight_g = 2400
 tradeable = true
 actions = ["Equip"]
-wear = { slot = "main_hand", model = "worn/nail_gun.tscn" }
+wear = { slot = "main_hand", model = "neon/items/worn_nail_gun.tscn" }
 gear = { accuracy = 4, damage = 4, speed = 4, range = 7 }
 
 [item.fish_net]
-model = "items/eel_trap.tscn"
+model = "neon/items/fish_net.glb"
 name = "Fish net"
 examine = "Wire mesh on a pipe frame. The fish consider it a rumour."
 value = 25
@@ -55,7 +55,7 @@ weight_g = 900
 tradeable = true
 
 [item.cutting_torch]
-model = "items/pipe_wrench.tscn"
+model = "neon/items/cutting_torch.glb"
 name = "Cutting torch"
 examine = "Cuts what the pry bar only argues with."
 value = 110
@@ -63,7 +63,7 @@ weight_g = 2200
 tradeable = true
 
 [item.cage_pot]
-model = "items/eel_trap.tscn"
+model = "neon/items/cage_pot.glb"
 name = "Cage pot"
 examine = "One way in. Rather more confidence than the eel trap, and a bigger door."
 value = 40
@@ -71,7 +71,7 @@ weight_g = 2800
 tradeable = true
 
 [item.hydraulic_spreader]
-model = "items/pipe_wrench.tscn"
+model = "neon/items/hydraulic_spreader.glb"
 name = "Hydraulic spreader"
 examine = "Opens a hull like a sigh. Slower than a sigh."
 value = 260
@@ -79,7 +79,7 @@ weight_g = 5200
 tradeable = true
 
 [item.longline_rig]
-model = "items/hand_line.tscn"
+model = "neon/items/longline_rig.glb"
 name = "Longline rig"
 examine = "Two hundred hooks and a plan. The plan is mostly the hooks."
 value = 150
@@ -87,7 +87,7 @@ weight_g = 3200
 tradeable = true
 
 [item.thermal_lance]
-model = "items/pipe_wrench.tscn"
+model = "neon/items/thermal_lance.glb"
 name = "Thermal lance"
 examine = "Does not ask permission, and the walls do not ask questions."
 value = 520
@@ -95,7 +95,7 @@ weight_g = 3600
 tradeable = true
 
 [item.drift_trawl]
-model = "items/eel_trap.tscn"
+model = "neon/items/drift_trawl.glb"
 name = "Drift trawl"
 examine = "A net with ambitions, and the winch to back them."
 value = 360

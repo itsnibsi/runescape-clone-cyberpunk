@@ -1,5 +1,5 @@
 [item.raw_canal_fish]
-model = "items/raw_canal_fish.tscn"
+model = "neon/items/raw_canal_fish.glb"
 name = "Raw canal fish"
 examine = "The right number of eyes. Round here that's worth mentioning."
 value = 6
@@ -7,7 +7,7 @@ weight_g = 400
 tradeable = true
 
 [item.ration_bar]
-model = "items/ration_bar.tscn"
+model = "neon/items/ration_bar.glb"
 name = "Ration bar"
 examine = "Best before a date nobody can read."
 value = 5
@@ -17,7 +17,7 @@ heal = 20
 actions = ["Eat"]
 
 [item.raw_eel]
-model = "items/raw_eel.tscn"
+model = "neon/items/raw_eel.glb"
 name = "Raw eel"
 examine = "Still weighing its options."
 value = 10
@@ -25,7 +25,7 @@ weight_g = 350
 tradeable = true
 
 [item.raw_mudcarp]
-model = "items/raw_mudcarp.tscn"
+model = "neon/items/raw_mudcarp.glb"
 name = "Raw mudcarp"
 examine = "Tastes of canal bed. Improves with heat and low expectations."
 value = 18
@@ -33,7 +33,7 @@ weight_g = 900
 tradeable = true
 
 [item.cooked_canal_fish]
-model = "items/cooked_canal_fish.tscn"
+model = "neon/items/cooked_canal_fish.glb"
 name = "Canal fish"
 examine = "Cooked right through. Several times, to be sure."
 value = 9
@@ -43,7 +43,7 @@ heal = 30
 actions = ["Eat"]
 
 [item.cooked_eel]
-model = "items/cooked_eel.tscn"
+model = "neon/items/cooked_eel.glb"
 name = "Eel"
 examine = "Smoky, rich, and finally holding still."
 value = 15
@@ -53,7 +53,7 @@ heal = 50
 actions = ["Eat"]
 
 [item.cooked_mudcarp]
-model = "items/cooked_mudcarp.tscn"
+model = "neon/items/cooked_mudcarp.glb"
 name = "Mudcarp"
 examine = "The mud is now a crust. People call this a recipe."
 value = 27
@@ -63,7 +63,7 @@ heal = 80
 actions = ["Eat"]
 
 [item.burnt_fish]
-model = "items/burnt_fish.tscn"
+model = "neon/items/burnt_fish.glb"
 name = "Burnt fish"
 examine = "Was a fish. Is now a lesson."
 value = 0
@@ -72,7 +72,7 @@ stackable = true
 tradeable = true
 
 [item.raw_silverfin]
-model = "items/raw_canal_fish.tscn"
+model = "neon/items/raw_silverfin.glb"
 name = "Raw silverfin"
 examine = "Catches the light, which at least is something they have in common with the canal's other residents."
 value = 26
@@ -80,7 +80,7 @@ weight_g = 450
 tradeable = true
 
 [item.cooked_silverfin]
-model = "items/cooked_canal_fish.tscn"
+model = "neon/items/cooked_silverfin.glb"
 name = "Silverfin"
 examine = "Crisp skin, grey inside. Tastes mostly of what it was cooked over."
 value = 39
@@ -90,7 +90,7 @@ heal = 110
 actions = ["Eat"]
 
 [item.raw_ditch_crab]
-model = "items/raw_mudcarp.tscn"
+model = "neon/items/raw_ditch_crab.glb"
 name = "Raw ditch crab"
 examine = "All claws and no apology. Moves sideways, like anyone who has dealt with the council."
 value = 38
@@ -98,7 +98,7 @@ weight_g = 600
 tradeable = true
 
 [item.cooked_ditch_crab]
-model = "items/cooked_mudcarp.tscn"
+model = "neon/items/cooked_ditch_crab.glb"
 name = "Ditch crab"
 examine = "Cracked open and eaten with whatever is handy. Mostly a spoon."
 value = 57
@@ -108,7 +108,7 @@ heal = 145
 actions = ["Eat"]
 
 [item.raw_sluice_catfish]
-model = "items/raw_mudcarp.tscn"
+model = "neon/items/raw_sluice_catfish.glb"
 name = "Raw sluice catfish"
 examine = "Whiskers, no eyes to speak of, and a firm view on the outfall."
 value = 52
@@ -116,7 +116,7 @@ weight_g = 1200
 tradeable = true
 
 [item.cooked_sluice_catfish]
-model = "items/cooked_mudcarp.tscn"
+model = "neon/items/cooked_sluice_catfish.glb"
 name = "Sluice catfish"
 examine = "Firm, pale, and faintly tastes of the pipe it came out of."
 value = 78
@@ -126,7 +126,7 @@ heal = 190
 actions = ["Eat"]
 
 [item.raw_underpass_pike]
-model = "items/raw_eel.tscn"
+model = "neon/items/raw_underpass_pike.glb"
 name = "Raw underpass pike"
 examine = "Grew long in the dark. Resents the light and the person holding it."
 value = 70
@@ -134,7 +134,7 @@ weight_g = 1500
 tradeable = true
 
 [item.cooked_underpass_pike]
-model = "items/cooked_eel.tscn"
+model = "neon/items/cooked_underpass_pike.glb"
 name = "Underpass pike"
 examine = "Lean, bony, and honest about it."
 value = 105
@@ -144,7 +144,7 @@ heal = 245
 actions = ["Eat"]
 
 [item.raw_lamp_eel]
-model = "items/raw_eel.tscn"
+model = "neon/items/raw_lamp_eel.glb"
 name = "Raw lamp eel"
 examine = "Glows faintly along the flank. The glow is the part not to think about."
 value = 92
@@ -152,7 +152,7 @@ weight_g = 800
 tradeable = true
 
 [item.cooked_lamp_eel]
-model = "items/cooked_eel.tscn"
+model = "neon/items/cooked_lamp_eel.glb"
 name = "Lamp eel"
 examine = "Still glows a little. Eat it before it has opinions."
 value = 138
@@ -162,7 +162,7 @@ heal = 310
 actions = ["Eat"]
 
 [item.raw_pond_ray]
-model = "items/raw_mudcarp.tscn"
+model = "neon/items/raw_pond_ray.glb"
 name = "Raw pond ray"
 examine = "Flat, grey, and warm from the cooling pond. A little too warm."
 value = 118
@@ -170,7 +170,7 @@ weight_g = 1800
 tradeable = true
 
 [item.cooked_pond_ray]
-model = "items/cooked_mudcarp.tscn"
+model = "neon/items/cooked_pond_ray.glb"
 name = "Pond ray"
 examine = "Thick as a boot sole and nearly as hard-wearing. Very filling."
 value = 177
@@ -180,7 +180,7 @@ heal = 385
 actions = ["Eat"]
 
 [item.raw_old_sturgeon]
-model = "items/raw_mudcarp.tscn"
+model = "neon/items/raw_old_sturgeon.glb"
 name = "Raw old sturgeon"
 examine = "Older than the atrium it lives in. Looks at you as if you were the newcomer."
 value = 150
@@ -188,7 +188,7 @@ weight_g = 4000
 tradeable = true
 
 [item.cooked_old_sturgeon]
-model = "items/cooked_mudcarp.tscn"
+model = "neon/items/cooked_old_sturgeon.glb"
 name = "Old sturgeon"
 examine = "Rich, dark and slow to eat. Worth the wait, if you have it."
 value = 225
@@ -198,7 +198,7 @@ heal = 470
 actions = ["Eat"]
 
 [item.raw_brinefin]
-model = "items/raw_canal_fish.tscn"
+model = "neon/items/raw_brinefin.glb"
 name = "Raw brinefin"
 examine = "Comes up the tide gate with the salt still on. Fights like it has a booking."
 value = 190
@@ -206,7 +206,7 @@ weight_g = 3000
 tradeable = true
 
 [item.cooked_brinefin]
-model = "items/cooked_canal_fish.tscn"
+model = "neon/items/cooked_brinefin.glb"
 name = "Brinefin"
 examine = "Salt-crusted and very good. The crust is not optional."
 value = 285
@@ -216,7 +216,7 @@ heal = 570
 actions = ["Eat"]
 
 [item.raw_trench_ray]
-model = "items/raw_mudcarp.tscn"
+model = "neon/items/raw_trench_ray.glb"
 name = "Raw trench ray"
 examine = "Pale as paper, wide as a door. The trench is not on any current map."
 value = 240
@@ -224,7 +224,7 @@ weight_g = 5000
 tradeable = true
 
 [item.cooked_trench_ray]
-model = "items/cooked_mudcarp.tscn"
+model = "neon/items/cooked_trench_ray.glb"
 name = "Trench ray"
 examine = "Heavy, sweet, and entirely unlike anything you were warned about."
 value = 360
@@ -234,7 +234,7 @@ heal = 690
 actions = ["Eat"]
 
 [item.tinned_silverfin]
-model = "items/empty_tin.tscn"
+model = "neon/items/tinned_silverfin.glb"
 name = "Tinned silverfin"
 examine = "Sealed, dated and trusted over fresh. Keeps for years, which is the whole pitch."
 value = 41
@@ -244,7 +244,7 @@ heal = 138
 actions = ["Eat"]
 
 [item.tinned_sluice_catfish]
-model = "items/empty_tin.tscn"
+model = "neon/items/tinned_sluice_catfish.glb"
 name = "Tinned sluice catfish"
 examine = "Sealed, dated and trusted over fresh. Keeps for years, which is the whole pitch."
 value = 80
@@ -254,7 +254,7 @@ heal = 238
 actions = ["Eat"]
 
 [item.tinned_lamp_eel]
-model = "items/empty_tin.tscn"
+model = "neon/items/tinned_lamp_eel.glb"
 name = "Tinned lamp eel"
 examine = "Sealed, dated and trusted over fresh. Keeps for years, which is the whole pitch."
 value = 140
@@ -264,7 +264,7 @@ heal = 388
 actions = ["Eat"]
 
 [item.tinned_old_sturgeon]
-model = "items/empty_tin.tscn"
+model = "neon/items/tinned_old_sturgeon.glb"
 name = "Tinned old sturgeon"
 examine = "Sealed, dated and trusted over fresh. Keeps for years, which is the whole pitch."
 value = 227

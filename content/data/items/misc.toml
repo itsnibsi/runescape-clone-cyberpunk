@@ -1,5 +1,5 @@
 [item.scrip]
-model = "items/scrip.tscn"
+model = "neon/items/scrip.glb"
 name = "Scrip"
 examine = "Soft from other people's pockets."
 value = 1
@@ -7,7 +7,7 @@ stackable = true
 tradeable = true
 
 [item.gnawed_bone]
-model = "items/plank.tscn"
+model = "neon/items/gnawed_bone.glb"
 name = "Gnawed bone"
 examine = "Chewed by something that wasn't hungry, just thorough."
 value = 4

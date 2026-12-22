@@ -1,4 +1,0 @@
-[gd_scene format=3]
-
-[node name="CanvasPack" type="Node3D" unique_id=1357949832]
-metadata/body_part = "Backpack"

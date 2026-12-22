@@ -1,35 +1,35 @@
 [item.bin_lid]
-model = "items/bin_lid.tscn"
+model = "neon/items/bin_lid.glb"
 name = "Bin lid"
 examine = "Not a shield. It has been told this."
 value = 4
 weight_g = 1200
 tradeable = true
 actions = ["Equip"]
-wear = { slot = "off_hand", model = "worn/bin_lid.tscn" }
+wear = { slot = "off_hand", model = "neon/items/worn_bin_lid.tscn" }
 
 [item.hard_hat]
-model = "items/hard_hat.tscn"
+model = "neon/items/hard_hat.glb"
 name = "Hard hat"
 examine = "Cracked once. Somebody's skull sends its thanks."
 value = 14
 weight_g = 400
 tradeable = true
 actions = ["Wear"]
-wear = { slot = "head", model = "worn/hard_hat.tscn" }
+wear = { slot = "head", model = "neon/items/worn_hard_hat.tscn" }
 
 [item.canvas_pack]
-model = "items/canvas_pack.tscn"
+model = "neon/items/canvas_pack.glb"
 name = "Canvas pack"
 examine = "More patch than pack."
 value = 12
 weight_g = 900
 tradeable = true
 actions = ["Wear"]
-wear = { slot = "back", model = "worn/canvas_pack.tscn" }
+wear = { slot = "back", model = "neon/items/worn_canvas_pack.tscn" }
 
 [item.work_gloves]
-model = "items/work_gloves.tscn"
+model = "neon/items/work_gloves.glb"
 name = "Work gloves"
 examine = "Still shaped like the last owner."
 value = 6
@@ -39,29 +39,29 @@ actions = ["Wear"]
 wear = { slot = "hands" }
 
 [item.shiv]
-model = "items/shiv.tscn"
+model = "neon/items/shiv.glb"
 name = "Shiv"
 examine = "Scrap with an opinion and a tape grip."
 value = 6
 weight_g = 300
 tradeable = true
 actions = ["Equip"]
-wear = { slot = "main_hand", model = "worn/shiv.tscn" }
+wear = { slot = "main_hand", model = "neon/items/worn_shiv.tscn" }
 gear = { accuracy = 6, damage = 3, speed = 3 }
 
 [item.welding_mask]
-model = "items/welding_mask.tscn"
+model = "neon/items/welding_mask.glb"
 name = "Welding mask"
 examine = "The world, through a very small, very dark window."
 value = 40
 weight_g = 1100
 tradeable = true
 actions = ["Wear"]
-wear = { slot = "head", model = "worn/welding_mask.tscn" }
+wear = { slot = "head", model = "neon/items/worn_welding_mask.tscn" }
 gear = { armour = 6 }
 
 [item.grip_brace]
-model = "items/grip_brace.tscn"
+model = "neon/items/grip_brace.glb"
 name = "Refit Grip Brace"
 examine = "Somebody else's arm wore it first. Dr. Lask cleaned it. Mostly."
 value = 100
@@ -70,56 +70,56 @@ tradeable = true
 implant = { slot = "arms", load = 2, accuracy = 6, ability = "ability.clamp" }
 
 [item.riveted_vest]
-model = "items/welding_mask.tscn"
+model = "neon/items/riveted_vest.glb"
 name = "Riveted vest"
 examine = "Two springs and a lot of rivets. It stops most things, in time."
 value = 40
 weight_g = 2600
 tradeable = true
 actions = ["Wear"]
-wear = { slot = "body" }
+wear = { slot = "body", model = "neon/items/worn_riveted_vest.tscn" }
 gear = { armour = 10 }
 
 [item.armour_vest]
-model = "items/welding_mask.tscn"
+model = "neon/items/armour_vest.glb"
 name = "Armour vest"
 examine = "Plate over a canvas back. You will feel every step of it."
 value = 110
 weight_g = 4200
 tradeable = true
 actions = ["Wear"]
-wear = { slot = "body" }
+wear = { slot = "body", model = "neon/items/worn_armour_vest.tscn" }
 gear = { armour = 22 }
 
 [item.plate_helm]
-model = "items/hard_hat.tscn"
+model = "neon/items/plate_helm.glb"
 name = "Plate helm"
 examine = "The visor slit is narrow enough to hide a bad mood."
 value = 95
 weight_g = 2400
 tradeable = true
 actions = ["Wear"]
-wear = { slot = "head", model = "worn/hard_hat.tscn" }
+wear = { slot = "head", model = "neon/items/worn_plate_helm.tscn" }
 gear = { armour = 14 }
 
 [item.vibro_blade]
-model = "items/shiv.tscn"
+model = "neon/items/vibro_blade.glb"
 name = "Vibro blade"
 examine = "Cuts by humming at the problem until it gives up."
 value = 650
 weight_g = 1900
 tradeable = true
 actions = ["Equip"]
-wear = { slot = "main_hand", model = "worn/shiv.tscn" }
+wear = { slot = "main_hand", model = "neon/items/worn_vibro_blade.tscn" }
 gear = { accuracy = 14, damage = 18, speed = 4 }
 
 [item.fabricators_apron]
-model = "items/canvas_pack.tscn"
+model = "neon/items/fabricators_apron.glb"
 name = "Fabricator's apron"
 examine = "Scorched in all the right places. Tells everyone you have stopped asking if it will work."
 value = 900
 weight_g = 1100
 tradeable = true
 actions = ["Wear"]
-wear = { slot = "back", model = "worn/canvas_pack.tscn" }
+wear = { slot = "back", model = "neon/items/worn_fabricators_apron.tscn" }
 gear = { armour = 4 }

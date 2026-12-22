@@ -150,5 +150,5 @@ relative to `client/`. Prefer `studio godot <mode>`, which also enforces a time 
 - Area templates: `client/areas/templates/<name>.json` (logic in `client/addons/map_export/palette/templates.gd`). Nothing
   stamps them until the in-game editor does (`../plans/2026-12-21-editor-suite.md`).
 - After adding third-party textures: `... --headless --path client -s res://tools/stylize_textures.gd`.
-- Item art after adding an item: `... --headless --path client -s res://tools/make_item_models.gd`, then
+- Item art after adding an item: `blender -b --python tools/blender/neon/items.py -- <name>`, import, then
   `... --path client -s res://tools/render_item_icons.gd` (opens a window), then `... --headless --path client --import`.

@@ -42,3 +42,10 @@ A set in `client/workbench_sets/<file>.json` (`{"look": "night", "lights": [], "
     $GODOT --path client --resolution 1600x900 res://workbench.tscn -- --set=<file>.json --shot=<absolute.png>
 
 The workbench reads the `.glb` straight from disk, so nothing needs importing first.
+
+## Items
+`items.py` builds every item (`neon/items/<name>.glb`, the key without `item.`) and what players wear or hold
+(`worn_<name>.glb` with the `.tscn` that names its bone). Other rules than for props: 60 to 600 triangles (worn vests a
+little over), up to about 1.6 times life size, lying as dropped, and told apart by outline and colour. Cooked fish is the
+raw fish's shape, browned, on something (a skewer, a pan, a bowl). After a change, redraw the icons
+(`client/tools/render_item_icons.gd`) and look at them side by side.

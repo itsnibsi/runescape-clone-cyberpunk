@@ -94,10 +94,11 @@ dermal and OS core. They stay in you through a death.
 What a knocked-out player carried waits where they fell (the recovery cache: `combat.md`).
 
 An item is a table in `content/data/items/` with a `model` under `client/models/`. Gear also has
-`wear = { slot, model }`, whose model (under `client/models/worn/`) is needed in the slots that show.
+`wear = { slot, model }`, whose model (`neon/items/worn_<name>.tscn`) is needed in the slots that show.
 
 After adding one:
-1. Build its model (`client/tools/make_item_models.gd` makes the simple ones).
+1. Build its model: a function in `tools/blender/neon/items.py` (`art-wishlist.md`, `neon-kit.md`), then
+   `blender -b --python tools/blender/neon/items.py -- <name>` and import.
 2. `godot --path client -s res://tools/render_item_icons.gd` (opens a window), then
    `godot --headless --path client --import`.
 3. `cargo run -p content-check -- --write`.

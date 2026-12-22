@@ -1,5 +1,5 @@
 [item.panel_cell]
-model = "items/charge_cell.tscn"
+model = "neon/items/panel_cell.glb"
 name = "Solar cell"
 examine = "Still believes in the sun. Gets a little for it, most days."
 value = 10
@@ -7,7 +7,7 @@ weight_g = 300
 tradeable = true
 
 [item.gear_set]
-model = "items/pipe_length.tscn"
+model = "neon/items/gear_set.glb"
 name = "Gear set"
 examine = "Still meshes. Grinds a bit, like everything with a past."
 value = 22
@@ -15,7 +15,7 @@ weight_g = 2200
 tradeable = true
 
 [item.armour_plate]
-model = "items/bin_lid.tscn"
+model = "neon/items/armour_plate.glb"
 name = "Armour plate"
 examine = "Someone's idea of safe. It lasted longer than the someone."
 value = 40
@@ -23,7 +23,7 @@ weight_g = 3500
 tradeable = true
 
 [item.servo_motor]
-model = "items/pipe_length.tscn"
+model = "neon/items/servo_motor.glb"
 name = "Servo motor"
 examine = "Twitches when the cold gets in. Otherwise perfectly polite."
 value = 70
@@ -31,7 +31,7 @@ weight_g = 1600
 tradeable = true
 
 [item.capacitor_bank]
-model = "items/charge_cell.tscn"
+model = "neon/items/capacitor_bank.glb"
 name = "Capacitor bank"
 examine = "Heavy with an old charge. Hold it by the label."
 value = 110
@@ -39,7 +39,7 @@ weight_g = 2600
 tradeable = true
 
 [item.coil_winding]
-model = "items/copper_wire.tscn"
+model = "neon/items/coil_winding.glb"
 name = "Coil winding"
 examine = "Kilometres of fine copper, wound by a machine that never once got bored."
 value = 160
@@ -47,7 +47,7 @@ weight_g = 2000
 tradeable = true
 
 [item.logic_board]
-model = "items/spent_cell.tscn"
+model = "neon/items/logic_board.glb"
 name = "Logic board"
 examine = "The green has gone grey. The part numbers still read clearly, which is more than can be said for the rest."
 value = 230
@@ -55,7 +55,7 @@ weight_g = 500
 tradeable = true
 
 [item.turbine_blade]
-model = "items/spring_steel.tscn"
+model = "neon/items/turbine_blade.glb"
 name = "Turbine blade"
 examine = "Cut for a wind that stopped blowing. Edge still keeps."
 value = 330
@@ -63,7 +63,7 @@ weight_g = 2800
 tradeable = true
 
 [item.sealed_core]
-model = "items/charge_cell.tscn"
+model = "neon/items/sealed_core.glb"
 name = "Sealed core"
 examine = "Warm to the touch, which nobody can explain and nobody has tried very hard to."
 value = 480
@@ -71,7 +71,7 @@ weight_g = 4000
 tradeable = true
 
 [item.fish_tin]
-model = "items/empty_tin.tscn"
+model = "neon/items/fish_tin.glb"
 name = "Fish tin"
 examine = "Lid, seam and a whole afternoon of someone's patience."
 value = 2
@@ -80,7 +80,7 @@ stackable = true
 tradeable = true
 
 [item.fish_oil]
-model = "items/empty_tin.tscn"
+model = "neon/items/fish_oil.glb"
 name = "Fish oil"
 examine = "Lamp fuel, lubricant, cough cure. Smells like all three in turn."
 value = 3
@@ -89,7 +89,7 @@ stackable = true
 tradeable = true
 
 [item.power_pack]
-model = "items/charge_cell.tscn"
+model = "neon/items/power_pack.glb"
 name = "Power pack"
 examine = "A solar cell and some wire, taped into something that holds charge."
 value = 18
@@ -100,7 +100,7 @@ charge = 100
 actions = ["Charge"]
 
 [item.drive_unit]
-model = "items/pipe_length.tscn"
+model = "neon/items/drive_unit.glb"
 name = "Drive unit"
 examine = "Gears in a box, oiled for life. The life is not specified."
 value = 42
@@ -108,7 +108,7 @@ weight_g = 3000
 tradeable = true
 
 [item.servo_actuator]
-model = "items/pipe_length.tscn"
+model = "neon/items/servo_actuator.glb"
 name = "Servo actuator"
 examine = "A servo with its manners improved by oil."
 value = 113
@@ -116,7 +116,7 @@ weight_g = 1700
 tradeable = true
 
 [item.heavy_cell]
-model = "items/charge_cell.tscn"
+model = "neon/items/heavy_cell.glb"
 name = "Heavy cell"
 examine = "A capacitor bank cut down to something you can carry. Just."
 value = 160
@@ -124,7 +124,7 @@ weight_g = 1500
 tradeable = true
 
 [item.field_coil]
-model = "items/pipe_length.tscn"
+model = "neon/items/field_coil.glb"
 name = "Field coil"
 examine = "Hums when you are not looking. Stops when you are."
 value = 270
@@ -132,7 +132,7 @@ weight_g = 2600
 tradeable = true
 
 [item.logic_module]
-model = "items/spent_cell.tscn"
+model = "neon/items/logic_module.glb"
 name = "Logic module"
 examine = "Tested twice, by someone who then stopped talking about it."
 value = 510
