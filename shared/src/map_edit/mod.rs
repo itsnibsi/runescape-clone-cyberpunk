@@ -2,7 +2,9 @@
 //! small reversible changes, and written back as the files they were read from.
 
 mod change;
+mod checks;
 mod ops;
+mod save;
 mod thing;
 mod writer;
 mod zones;
@@ -11,18 +13,25 @@ mod zones;
 mod testing;
 
 pub use change::{Delta, SquareDelta};
-pub use ops::{Fields, Kinds};
+pub use checks::{Problem, Severity};
+pub use ops::{Fields, Kinds, short_name};
+pub use save::SaveReport;
 pub use thing::{Edge, Mirror, Motion, Thing, Tiles, edge};
 pub use writer::{FileStyle, write_square};
 pub use zones::ZoneDoc;
 
 use crate::constants::MAP_SQUARE_SIZE;
 use crate::content::{Defs, load_defs};
-use crate::map::{EntryKind, MapSquare};
+use crate::map::{EntryKind, Finding, MapSquare, file_name_of};
 use change::{Change, Step};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
+
+/// The square's name in the content folder, such as `maps/0_0.toml`.
+pub(crate) fn label_of((sx, sy, level): Key) -> String {
+    format!("maps/{}", file_name_of(sx, sy, level))
+}
 
 pub(crate) const SIZE: i32 = MAP_SQUARE_SIZE;
 
@@ -142,7 +151,6 @@ impl Square {
 /// A square as it is on disk, as far as the document knows.
 #[derive(Clone, Debug)]
 pub(crate) struct Base {
-    #[expect(dead_code, reason = "read by save, the next commit")]
     pub text: String,
     pub map: MapSquare,
 }
@@ -152,6 +160,12 @@ pub struct Document {
     defs: Defs,
     squares: BTreeMap<Key, Square>,
     zones: ZoneDoc,
+    /// `zones.toml` as read: its text (`None` if there is no file) and what it holds.
+    zones_base: (Option<String>, ZoneDoc),
+    /// Where the recovery journal and the backups go.
+    recovery_dir: Option<PathBuf>,
+    /// What the last checks found, by square position.
+    found: BTreeMap<(i32, i32), Vec<Finding>>,
     base: BTreeMap<Key, Base>,
     /// Which square each entry is in. Only ever looked up.
     home: HashMap<u32, (Key, EntryKind)>,
@@ -210,6 +224,9 @@ impl Document {
             defs,
             squares: BTreeMap::new(),
             zones: ZoneDoc::default(),
+            zones_base: (None, ZoneDoc::default()),
+            recovery_dir: None,
+            found: BTreeMap::new(),
             base: BTreeMap::new(),
             home: HashMap::new(),
             next_uid: 1,
@@ -236,8 +253,19 @@ impl Document {
                 Err(message) => errors.push(message),
             }
         }
+        match save::read_if_there(&document.zones_path()) {
+            Ok(Some(text)) => match ZoneDoc::parse(&text) {
+                Ok(zones) => {
+                    document.zones = zones.clone();
+                    document.zones_base = (Some(text), zones);
+                }
+                Err(message) => errors.push(format!("zones.toml: {message}")),
+            },
+            Ok(None) => {}
+            Err(message) => errors.push(message),
+        }
         if let Some(first) = errors.first() {
-            return Err(format!("{first} ({} unreadable maps)", errors.len()));
+            return Err(format!("{first} ({} unreadable files)", errors.len()));
         }
         Ok(document)
     }
@@ -415,6 +443,14 @@ impl Document {
             .and_then(|r| r.get(column))
             .copied()
             .unwrap_or(0)
+    }
+
+    pub fn set_recovery_dir(&mut self, dir: &Path) {
+        self.recovery_dir = Some(dir.to_path_buf());
+    }
+
+    pub fn zones(&self) -> &ZoneDoc {
+        &self.zones
     }
 
     pub fn mirror(&self) -> Mirror {

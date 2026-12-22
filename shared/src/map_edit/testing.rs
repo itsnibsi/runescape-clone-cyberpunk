@@ -274,6 +274,86 @@ fn what_is_done_with_the_mirror_on_is_done_to_the_twin() {
     assert!(doc.get(uids[1]).is_none());
 }
 
+#[test]
+fn problems_are_the_servers_and_follow_the_edits() {
+    let dir = four();
+    let mut doc = open(&dir);
+    assert_eq!(doc.problems(), Vec::new());
+    let delta = doc
+        .place(&[object("heap", 62, 5, 0), object("crate", 63, 6, 0)])
+        .unwrap();
+    let last = delta.added().last().unwrap();
+    let problems = doc.problems();
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_eq!((problems[0].code, problems[0].uid), ("overlap", Some(last)));
+    assert_eq!(problems[0].square, Some((0, 0, 0)));
+    assert_eq!(doc.save(false).error, "the maps have 1 errors");
+    assert!(doc.save(true).ok);
+    // The same words as the server would use on the saved files.
+    let server = crate::map::load_maps(dir.path(), doc.defs()).err().unwrap();
+    assert_eq!(server.len(), 1);
+    assert!(server[0].to_string().contains("overlaps"), "{}", server[0]);
+    doc.undo();
+    assert_eq!(doc.problems(), Vec::new());
+}
+
+#[test]
+fn save_writes_what_differs_and_never_over_someone_elses_work() {
+    let dir = four();
+    let recovery = TempDir::new().unwrap();
+    let mut doc = open(&dir);
+    doc.set_recovery_dir(recovery.path());
+    let path = dir.path().join("maps/0_0.toml");
+    let original = fs::read_to_string(&path).unwrap();
+    assert_eq!(doc.save(false).written, Vec::<String>::new());
+    doc.place(&[object("crate", 1, 1, 0)]).unwrap();
+    let report = doc.save(false);
+    assert_eq!(report.written, vec!["maps/0_0.toml"]);
+    assert!(doc.dirty().is_empty());
+    assert_eq!(open(&dir).render((0, 0, 0)), doc.render((0, 0, 0)));
+
+    fs::write(&path, &original).unwrap();
+    assert_eq!(doc.changed_on_disk(), vec![(0, 0, 0)]);
+    doc.place(&[object("crate", 2, 1, 0)]).unwrap();
+    let refused = doc.save(true);
+    assert!(!refused.ok);
+    assert_eq!(refused.conflicts, vec!["maps/0_0.toml"]);
+    assert_eq!(fs::read_to_string(&path).unwrap(), original);
+
+    let over = doc.save_over();
+    assert!(over.ok, "{}", over.error);
+    let backup = Path::new(&over.backup).join("maps/0_0.toml");
+    assert_eq!(fs::read_to_string(backup).unwrap(), original);
+
+    fs::write(&path, &original).unwrap();
+    doc.place(&[object("crate", 3, 1, 0)]).unwrap();
+    let ours = doc.render((0, 0, 0)).unwrap();
+    let delta = doc.reload_from_disk(&[(0, 0, 0)]).unwrap();
+    assert_eq!(delta.squares[0].removed.len(), 3);
+    assert_eq!(doc.render((0, 0, 0)).unwrap(), original);
+    assert_eq!(doc.undo_label(), "");
+    assert!(doc.dirty().is_empty());
+    let backup = Path::new(&delta.backup).join("maps/0_0.toml");
+    assert_eq!(fs::read_to_string(backup).unwrap(), ours);
+}
+
+#[test]
+fn the_zones_file_keeps_its_comments() {
+    let dir = four();
+    let text = "# Header.\n\n# The yard.\n[[zone]]\nkind = \"safe\"\nmin = [1, 2]\nmax = [3, 4]\n\n# The pier.\n[[zone]]\nkind = \"safe\"\nmin = [5, 6]\nmax = [7, 8]\n";
+    fs::write(dir.path().join("zones.toml"), text).unwrap();
+    let doc = open(&dir);
+    assert_eq!(doc.zones().zones.len(), 2);
+    assert_eq!(doc.zones().zones[1].0, "# The pier.\n");
+    assert_eq!(doc.zones().write(), text);
+    let crlf = text.replace('\n', "\r\n");
+    assert_eq!(ZoneDoc::parse(&crlf).unwrap().write(), crlf);
+    let shipped =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../content/zones.toml"))
+            .unwrap();
+    assert_eq!(ZoneDoc::parse(&shipped).unwrap().write(), shipped);
+}
+
 #[derive(Clone, Debug)]
 pub(super) enum Op {
     Place(u8, i32, i32, u8),

@@ -5,10 +5,7 @@ use super::{Document, Key, Square, Thing, ZoneDoc};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug)]
-#[expect(
-    dead_code,
-    reason = "the ground, height, spawn and zone edits come next"
-)]
+#[expect(dead_code, reason = "the ground, height and spawn edits come next")]
 pub(super) enum Change {
     /// `index` is the place in the square's list of that kind.
     Insert {
