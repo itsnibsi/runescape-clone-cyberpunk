@@ -60,9 +60,9 @@ note = "Feral dogs roam around here."
 
 [[anchor]]
 key = "anchor.junction.bank"
-x = 31
+x = 50
 y = 34
-note = "In front of Odile, at the ticket office."
+note = "In front of Odile, at the Strongbox."
 
 [[anchor]]
 key = "anchor.junction.clinic"

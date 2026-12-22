@@ -9,6 +9,8 @@ const AmountRow := preload("res://scripts/ui/amount_row.gd")
 const ItemIcons := preload("res://scripts/ui/item_icons.gd")
 const ICON := 32.0
 const WIDTH := 380.0
+## What is left of the screen above and below a long list, for the title, the amounts and a margin.
+const AROUND := 160.0
 const DIMMED := Color(1.0, 1.0, 1.0, 0.45)
 
 signal menu_requested(entries: Array, at: Vector2)
@@ -24,6 +26,7 @@ var picks := AmountRow.new("Make")
 
 var _library: RefCounted
 var _list := VBoxContainer.new()
+var _scroll := ScrollContainer.new()
 var _lines := {}  # name -> {button, note label, recipe}
 var _levels := {}  # skill name -> level
 var _held := {}  # item id -> how many are carried
@@ -39,10 +42,24 @@ func _init(library: RefCounted) -> void:
 	add_child(all)
 	all.add_child(UiTheme.header(title_label, close_button))
 	_list.add_theme_constant_override(&"separation", UiTheme.TIGHT)
-	all.add_child(_list)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.add_child(_list)
+	all.add_child(_scroll)
 	all.add_child(HSeparator.new())
 	all.add_child(picks)
 	close_button.pressed.connect(dismiss)
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_fit)
+
+## As tall as its lines, or as the screen allows: the rest scrolls.
+func _fit() -> void:
+	if not visible or not is_inside_tree():
+		return
+	var room := maxf(get_viewport_rect().size.y - AROUND, ICON + 10.0)
+	_scroll.custom_minimum_size.y = minf(_list.get_combined_minimum_size().y, room)
+	reset_size()
 
 ## No click or scroll on the panel reaches the world behind it.
 func _gui_input(event: InputEvent) -> void:
@@ -61,8 +78,9 @@ func open(station: int) -> void:
 		_add(recipe)
 	picks.stop_typing()
 	visible = true
-	reset_size()
+	_scroll.scroll_vertical = 0
 	_refresh()
+	_fit()
 
 func close() -> void:
 	picks.stop_typing()

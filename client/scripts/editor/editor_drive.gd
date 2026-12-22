@@ -7,7 +7,7 @@ extends "res://scripts/editor/editor_smoke.gd"
 ##   origin 10,520          at 32,23            stand there first (before F4)
 ##   key ctrl+S             type some words     click 3,4 [shift|alt|ctrl|right]
 ##   drag 1,1 6,1 [shift]   corners 1,1 5,5     from tile corner to tile corner
-##   press Save             the visible button, tick box, tab, list row or menu item with that text
+##   press Save             the visible button, tick box, tab, list row or menu item with that text, or an icon with that tooltip
 ##   pickfrom Label > Item  the choice `Item` of the list that follows `Label`, or shows it
 ##   look 10,520 14 [top]   the camera there, about so many tiles across; not counted
 ##   shot name              wait 0.5            size 1280x720
@@ -15,6 +15,7 @@ extends "res://scripts/editor/editor_smoke.gd"
 ##   say ::var pump 1       a chat line; not counted
 ##   point Old Tamsin       the pointer over someone in the game, by name
 ##   talk Old Tamsin        a click on them in the game
+##   use Cooked canal fish  a click on it in the inventory; `on Cookfire` a click on the nearest thing of that name
 ##   caret 7 words          in the script shown: select `words` on line 7, so that typing replaces them
 ##   outside data/shops.toml | old | new    another program changes that file of the copy; not counted
 ## Ends with `DRIVE_OK steps=<n> clicks=<n> keys=<n> typed=<n> seconds=<s>` or `EDITOR_FAIL:line <n>: <why>`.
@@ -125,6 +126,10 @@ func _step(text: String) -> String:
 			await _frames(30)
 		"point", "talk":
 			return await _at_person(rest, words[0] == "talk")
+		"use":
+			return _click_carried(rest)
+		"on":
+			return _click_thing(rest)
 		"caret":
 			_counts.clicks += 1
 			return _select_in_script(int(words[1]), rest.substr(words[1].length()).strip_edges())
@@ -159,6 +164,26 @@ func _at_person(called: String, click: bool) -> String:
 			_click_screen_with(at, [])
 		return ""
 	return "nobody of that name is about"
+
+func _click_carried(called: String) -> String:
+	var bag: Control = _world.slot_panels.inventory
+	for slot: int in bag.items:
+		if _world._library.item(bag.items[slot].item).name == called:
+			_counts.clicks += 1
+			_click_screen_with(bag.slot_rect(slot).get_center(), [])
+			return ""
+	return "nothing of that name is carried"
+
+func _click_thing(called: String) -> String:
+	var me: Vector3 = _world.views[_world.conn.own_id()].position
+	var things: Array = _world.map.targets().filter(func(t: Dictionary) -> bool: return t.name == called)
+	things.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return me.distance_squared_to(a.bounds.get_center()) < me.distance_squared_to(b.bounds.get_center()))
+	if things.is_empty():
+		return "nothing of that name is about"
+	_counts.clicks += 1
+	_click_screen_with(_world.rig.camera.unproject_position(things[0].bounds.get_center()), [])
+	return ""
 
 func _select_in_script(line: int, what: String) -> String:
 	for edit: Control in _controls():
@@ -244,6 +269,15 @@ func _press_text(wanted: String) -> String:
 					popup.index_pressed.emit(i)
 					return ""
 	var found := _controls()
+	# A row that is a button with its words in labels of its own.
+	for control: Control in found:
+		if control is BaseButton and _text_of(control).is_empty() \
+				and control.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == wanted):
+			return "it is greyed out" if control.disabled else await _hit(control, control.size / 2.0)
+	# An icon, by its tooltip.
+	for control: Control in found:
+		if control.tooltip_text == wanted and not wanted.is_empty():
+			return "it is greyed out" if control is BaseButton and control.disabled else await _hit(control, control.size / 2.0)
 	for exact: bool in [true, false]:
 		for control: Control in found:
 			if control is MenuButton and _text_of(control) == wanted:
