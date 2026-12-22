@@ -1,7 +1,7 @@
 //! Edits of entries: place, erase, move, turn and set fields. With the mirror on, each applies to the twin too.
 
 use super::change::{Change, Delta};
-use super::{Document, EditError, Mirror, Motion, Thing, Tiles, key_of};
+use super::{Document, EditError, Mirror, Motion, Thing, key_of};
 use crate::content::Defs;
 use crate::map::EntryKind;
 use std::collections::BTreeSet;
@@ -196,14 +196,7 @@ impl Document {
         let Some(edge) = wall.edge(&self.defs) else {
             return Vec::new();
         };
-        let (x, y) = wall.tile();
-        let near = Tiles {
-            x: x.saturating_sub(1),
-            y: y.saturating_sub(1),
-            width: 3,
-            length: 3,
-        };
-        let mut found = self.things_in(near, wall.level());
+        let mut found = self.beside(wall);
         found.retain(|(_, t)| {
             t.edge(&self.defs) == Some(edge) && t.condition().coexists(&wall.condition())
         });
@@ -246,7 +239,7 @@ impl Document {
     fn insert_new(&mut self, thing: Thing, done: &mut Vec<Change>) -> Result<(), EditError> {
         self.validate(&thing)?;
         if let Thing::Object(o) = &thing {
-            let near = self.things_in(thing.tiles(&self.defs), thing.level());
+            let near = self.beside(&thing);
             let there = near.iter().any(|(_, t)| {
                 matches!(t, Thing::Object(p)
                     if p.key == o.key && (p.x, p.y, p.rot) == (o.x, o.y, o.rot)

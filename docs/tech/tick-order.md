@@ -14,6 +14,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
    Ability presses are heard after the orders, so one sent with an attack has a target.
    Then: close conversations ended by the new orders, run `interrupt` handlers, apply reloaded scripts, send notices.
 2. **Scripts and actions.**
+   - `stage_exhaustion`: objects that were picked clean and whose time is up can be worked again.
    - `stage_timers`: NPC timers count down, in entity-id then name order, and due ones run (ADR 0014). Before actions, so
      nobody works at something that has just moved.
    - `stage_actions`: paths follow a moving target; a player in reach with no step under way gets the answer (and `Facing`):

@@ -20,25 +20,27 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   engine work in `plans/2026-12-22-tower-engine.md`.
 - Parked: the interface as data (`plans/2026-12-22-ui-from-data.md`) and client performance.
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
+- **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
+  peopled, new light, rain and traffic. Unfinished: "appears when" (above); `design/art-wishlist.md`.
 
-## Open branches (not merged, nothing pushed)
+
+## Open branches (nothing pushed)
+- **`feat/neon-rework`** waits for your playtest, then merges into `rework/fresh-start`.
 - All `feat/map-editor*` and `feat/editor-*` branches are merged; their worktrees can go.
 - `art/tower-grey` (grey tower and town kit), `art/cutting-torch`, `art/server-stack`.
 
 ## Last session
-2026-12-22: finished the map editor. `::reload maps` (`server/src/world/reload.rs`, reviewed), crash recovery
-(`shared/src/map_edit/journal.rs`), redraws of 95 ms down to 1-4, thumbnails, wall edges from above; the editor smoke is
-in `studio check --godot` and CI. Over budget still: moving 500 things (about 160 ms, limit 50) and the problem check
-(37-50 ms, limit 30), both in Rust. The town needs the sky camera: the default one cannot see the tower.
+2026-12-22: the neon rework. Kits are built by `studio art neon` (ADR 0035), checked with `studio look` (a tour of pictures
+with frame times). Also: heaps run dry for a while (protocol 38), a driverless freight, a dev server that reads content faster,
+and a map editor nearer its budgets: moving 500 mirrored things takes 75 to 110 ms (limit 50; the rest is redrawing), the problem check 31 to 34
+(limit 30).
 
 ## Content volume (`cargo run -q -p content-check` prints it)
-86 items, 80 NPCs, 571 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 156 map squares, 12 Luau scripts. All of it
-carries over as TOML.
+86 items, 230 NPCs, 788 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 156 map squares, 12 Luau scripts.
 
 ## Waiting for you
-**Review** the Dead Tower draft (`world/tower/content.md`). Grey shapes are approved (cutting torch A, server stack B),
-not placed yet.
-**Playtest the map editor** (`docs/playtest.md`, first section).
-**Play check** for combat, gathering and making, and bank and shops
-(`docs/playtest.md`). Open questions: final title and region names (placeholders); whether to merge the rework
+**Walk the new world** (`docs/playtest.md`, first section): does it look and feel right? Then the map editor, and a play check
+of combat, gathering and making, bank and shops.
+**Review** the Dead Tower draft (`world/tower/content.md`).
+Open questions: final title and region names (placeholders, now also Concord and the Constant Clerk); whether to merge the rework
 back over `art-direction-reassessment` or keep them apart.

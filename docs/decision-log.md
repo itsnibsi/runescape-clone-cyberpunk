@@ -153,5 +153,7 @@ layout. **All of it is reversible in git** (branch `feat/neon-rework`).
 - **Stalls trade** with the market's own shop lists, so the plaza's sellers are not scenery.
 - **A driverless freight runs the Line** now and then (`client/scripts/freight.gd`), as proposed on 2026-12-20: black engine, one red eye, stops for
   nobody. Where it comes from is not said. Decoration only, easy to take out.
+- **The City's square** is a processional way: ministry arches, a colossus called the Constant Clerk, ration gates, a protest, storefronts. The
+  tall ones go transparent when they hide the player, in the City only; elsewhere scenery stays solid, as the user decided.
 - **Heaps run dry** by chance per item (`data.gather.runs_dry`), 1 in 8 for beginners' heaps to 1 in 17 at the top, for 12 to 45 seconds. **Revisit** after
   a play check: too often reads as punishment.

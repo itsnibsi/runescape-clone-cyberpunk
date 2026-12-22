@@ -1,12 +1,23 @@
 # Playtest
 
-Three things wait on you: the **map editor**, **combat** and **gathering and making**. The rules of the last two are now
+Four things wait on you: the **new look of the world**, the **map editor**, **combat** and **gathering and making**. The rules of the last two are now
 Luau scripts
 (`plans/2026-12-21-cut4-combat-to-luau.md`, `plans/2026-12-21-cut5-work-to-luau.md`). Tests hold the numbers to the
 ones the game had; what only you can judge is whether they still feel the same.
 
 Start: `studio build`, then F5 in Godot on `client/` (or `studio` per `docs/tech/commands.md`). Dev commands work on a
 dev server.
+
+## The new world
+`::tele x y` takes you to a place. Every place was looked at in pictures; nobody has walked it for an hour.
+1. **Brakeman's Cross** (the spawn): walk the alleys and the yard. Busy or cluttered? Can you tell what is clickable?
+2. **The market** (`::tele 149 18`) and **the City** (`::tele 958 46`, then walk east under the arch to the Clerk and the storefronts;
+   `::tele 1001 140` is the lane under it). Tall things there turn transparent when they hide you.
+3. **Quiet places**: Pleasant Acres, Grainhold, the Cokeworks and the roads between. Are they different enough from each other?
+4. **Wait by the Line** for a few trams: a black freight with one red eye comes through now and then and does not stop.
+5. **Salvage one heap** until it is picked clean. Too often, too long, or fine? (`runs_dry` in the object's TOML.)
+
+Yes or no: the constant light rain; this much neon in towns; the player's glow through walls; the names Concord and the Constant Clerk.
 
 ## Map editor
 Press `F4` in the game. Keys are listed in `docs/design/map-editor.md`. Commit first if you want an easy way back: saving

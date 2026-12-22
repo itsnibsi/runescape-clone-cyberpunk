@@ -129,7 +129,8 @@ frame (ADR 0017). Budget: 60 fps on a mid-range card; `studio godot route` lists
 models per stop.
 
 **Indoors**, when walls stand on at least three sides of the player, the walls on the camera's side are lowered
-(`client/scripts/cutaway.gd`); in the City whole objects between camera and player are lowered (`whole_cutaway.gd`).
+(`client/scripts/cutaway.gd`); in the City whole objects between camera and player are lowered (`whole_cutaway.gd`),
+and placed things over 5 m (arches, the colossus, screen masts) go transparent (`MapView.step_aside`).
 Outdoors scenery does not fade to show the player: you turn the camera (the user's call). Trees and town pieces dissolve
 only close to the lens (`client/models/near_fade.gdshaderinc`).
 

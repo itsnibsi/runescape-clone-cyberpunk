@@ -27,11 +27,7 @@ name = "Gate officer"
 examine = "Looks at your hands first, your face if there is time."
 options = ["Talk to"]
 model = "characters/guard.tscn"
-says = [
-    "Papers ready. Not now. When asked.",
-    "Keep the yellow line between us.",
-    "Move along. Slower. Not that slow.",
-]
+says = ["Papers ready. Not now. When asked.", "Keep the yellow line between us.", "Move along. Slower. Not that slow."]
 
 [npc.city_inspector]
 name = "Inspector"
@@ -126,11 +122,7 @@ name = "Sleeper"
 examine = "Awake, technically. Does not wish to discuss it."
 options = ["Talk to"]
 model = "characters/drifter.tscn"
-says = [
-    "Not your step. My step.",
-    "Wake me if the water gets to the second stair.",
-    "Mm. Tomorrow.",
-]
+says = ["Not your step. My step.", "Wake me if the water gets to the second stair.", "Mm. Tomorrow."]
 
 [npc.city_night_worker]
 name = "Night shift"

@@ -797,6 +797,62 @@ func _clear_if_set(holder: Node3D) -> void:
 		if holder.has_meta("target"):
 			holder.remove_meta("target")
 
+## Things this tall (metres) can fill the screen when they stand between the camera and the player; thinner ones never do.
+const TALL := 5.0
+const TALL_WIDE := 1.5
+## Seconds for one to fade out of the way, and how far from the player one is looked at.
+const ASIDE_TIME := 0.35
+const ASIDE_WITHIN := 45.0
+var _aside := {}  # holder -> how far gone, 0 to 1
+var _tall: Array[Node3D] = []
+var _tall_wait := 0.0
+
+## In the City, whose old buildings are lowered for the player (whole_cutaway.gd), the tall placed things fade instead.
+func step_aside(delta: float, eye: Vector3, chest: Vector3, on: bool) -> void:
+	_tall_wait -= delta
+	if not on:
+		_tall.clear()
+		_tall_wait = 0.0
+	elif _tall_wait <= 0.0:
+		_tall_wait = 0.5
+		_tall = _tall_near(chest)
+	var hiding := {}
+	for holder: Node3D in _tall:
+		if not is_instance_valid(holder) or not holder.is_inside_tree():
+			continue
+		var box: AABB = holder.global_transform * (holder.get_meta("tall") as AABB)
+		var edge := minf(0.9, minf(box.size.x, box.size.z) * 0.2)
+		var body := AABB(box.position + Vector3(edge, 0.0, edge), box.size - Vector3(edge, 0.0, edge) * 2.0)
+		if body.has_point(eye) or body.intersects_segment(chest, eye) != null:
+			hiding[holder] = true
+			if not _aside.has(holder):
+				_aside[holder] = 0.0
+	for holder: Variant in _aside.keys():
+		if not is_instance_valid(holder):
+			_aside.erase(holder)
+			continue
+		var gone := move_toward(_aside[holder], 1.0 if hiding.has(holder) else 0.0, delta / ASIDE_TIME)
+		_aside[holder] = gone
+		(holder as Node3D).visible = gone < 1.0
+		for part: GeometryInstance3D in (holder as Node3D).find_children("*", "GeometryInstance3D", true, false):
+			part.transparency = gone
+		if gone == 0.0:
+			_aside.erase(holder)
+
+func _tall_near(chest: Vector3) -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	for key: Vector3i in _targets:
+		for target: Dictionary in _targets[key]:
+			var holder := target.get("node") as Node3D
+			if target.kind != "object" or holder == null or holder.global_position.distance_to(chest) > ASIDE_WITHIN:
+				continue
+			if not holder.has_meta("tall"):
+				holder.set_meta("tall", _extent(holder, Transform3D.IDENTITY))
+			var box: AABB = holder.get_meta("tall")
+			if box.end.y > TALL and minf(box.size.x, box.size.z) > TALL_WIDE:
+				found.append(holder)
+	return found
+
 ## What the server says is picked clean: `(object id, x, y, level)` -> true.
 var _exhausted := {}
 

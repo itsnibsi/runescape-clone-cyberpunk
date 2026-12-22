@@ -1173,6 +1173,7 @@ func _process(delta: float) -> void:
 		for place in _places:
 			place.update(TileSpace.to_tile(at), plane, rig.camera, people, delta)
 		var night := plane >= 0 and _district.near(TileSpace.to_tile(at))
+		map.step_aside(delta, rig.camera.global_position, at + Vector3.UP * 1.2, night)
 		if night != _night:
 			_night = night
 			_set_plane(plane)
