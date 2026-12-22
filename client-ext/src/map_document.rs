@@ -6,10 +6,14 @@ mod values;
 use godot::prelude::*;
 use shared::map::{HEIGHT_STEP_METRES, loose_limits};
 use shared::map_edit::{
-    Delta, Document, EditError, Key, Kinds, Mirror, Problem, SaveReport, Severity, Thing, Tiles,
+    Delta, Document, EditError, HeightMode, Key, Kinds, MAX_HEIGHT, Mirror, Problem, SaveReport,
+    Severity, Thing,
 };
 use std::path::Path;
-use values::{kind_name, level_of, thing_from, uids_of, vec3_of, world_tile};
+use values::{
+    area_of, clip_dict, clip_of, kind_name, level_of, surface_of, thing_from, tiles_of, uids_of,
+    vec3_of, world_tile, zone_of,
+};
 
 /// What a stubbed edit answers.
 fn not_yet(method: &str) -> VarDictionary {
@@ -286,12 +290,7 @@ impl MapDocument {
             npcs: wanted("npc"),
             items: wanted("item"),
         };
-        let area = Tiles {
-            x: rect.position.x,
-            y: rect.position.y,
-            width: rect.size.x,
-            length: rect.size.y,
-        };
+        let area = area_of(rect);
         self.document
             .as_ref()
             .map_or_else(PackedInt64Array::new, |d| {
@@ -452,85 +451,113 @@ impl MapDocument {
     #[func]
     fn paint_ground(
         &mut self,
-        _tiles: Array<Vector2i>,
-        _level: i64,
-        _surface: GString,
+        tiles: Array<Vector2i>,
+        level: i64,
+        surface: GString,
     ) -> VarDictionary {
-        not_yet("paint_ground")
+        let surface = surface_of(&surface).map_err(EditError);
+        self.edit(|d| d.paint_ground(&tiles_of(&tiles), level_of(level), surface?))
     }
 
     #[func]
-    fn fill_ground(&mut self, _tile: Vector2i, _level: i64, _surface: GString) -> VarDictionary {
-        not_yet("fill_ground")
+    fn fill_ground(&mut self, tile: Vector2i, level: i64, surface: GString) -> VarDictionary {
+        let surface = surface_of(&surface).map_err(EditError);
+        self.edit(|d| d.fill_ground((tile.x, tile.y), level_of(level), surface?))
     }
 
     #[func]
     fn paint_height(
         &mut self,
-        _corners: Array<Vector2i>,
-        _mode: GString,
-        _amount: i64,
+        corners: Array<Vector2i>,
+        mode: GString,
+        amount: i64,
     ) -> VarDictionary {
-        not_yet("paint_height")
+        let mode = match mode.to_string().as_str() {
+            "add" => Ok(HeightMode::Add),
+            "set" => Ok(HeightMode::Set),
+            "smooth" => Ok(HeightMode::Smooth),
+            other => Err(EditError(format!("there is no height mode {other:?}"))),
+        };
+        let limit = i64::from(MAX_HEIGHT);
+        let amount = i16::try_from(amount.clamp(-2 * limit, 2 * limit)).unwrap_or(0);
+        self.edit(|d| d.paint_height(&tiles_of(&corners), mode?, amount))
     }
 
     #[func]
     fn wall_line(
         &mut self,
-        _key: GString,
-        _from: Vector2i,
-        _to: Vector2i,
-        _level: i64,
+        key: GString,
+        from: Vector2i,
+        to: Vector2i,
+        level: i64,
     ) -> VarDictionary {
-        not_yet("wall_line")
+        self.edit(|d| {
+            d.wall_line(
+                &key.to_string(),
+                (from.x, from.y),
+                (to.x, to.y),
+                level_of(level),
+            )
+        })
     }
 
     #[func]
-    fn wall_room(&mut self, _key: GString, _rect: Rect2i, _level: i64) -> VarDictionary {
-        not_yet("wall_room")
+    fn wall_room(&mut self, key: GString, rect: Rect2i, level: i64) -> VarDictionary {
+        self.edit(|d| d.wall_room(&key.to_string(), area_of(rect), level_of(level)))
     }
 
     #[func]
-    fn set_spawn(&mut self, _tile: Vector2i) -> VarDictionary {
-        not_yet("set_spawn")
+    fn set_spawn(&mut self, tile: Vector2i) -> VarDictionary {
+        self.edit(|d| d.set_spawn((tile.x, tile.y)))
     }
 
     #[func]
-    fn create_square(&mut self, _square: Vector2i, _level: i64) -> VarDictionary {
-        not_yet("create_square")
+    fn create_square(&mut self, square: Vector2i, level: i64) -> VarDictionary {
+        self.edit(|d| d.create_square((square.x, square.y), level_of(level)))
     }
 
     #[func]
     fn copy(
         &self,
-        _uids: PackedInt64Array,
-        _rect: Rect2i,
-        _level: i64,
-        _with_ground: bool,
+        uids: PackedInt64Array,
+        rect: Rect2i,
+        level: i64,
+        with_ground: bool,
     ) -> VarDictionary {
-        VarDictionary::new()
+        self.document.as_ref().map_or_else(VarDictionary::new, |d| {
+            let clip = d.copy(&uids_of(&uids), area_of(rect), level_of(level), with_ground);
+            if clip.things.is_empty() && clip.ground.is_empty() {
+                VarDictionary::new()
+            } else {
+                clip_dict(&clip)
+            }
+        })
     }
 
     #[func]
-    fn clip_entries(
-        &self,
-        _clip: VarDictionary,
-        _at: Vector2i,
-        _level: i64,
-        _turns: i64,
-    ) -> VarArray {
-        VarArray::new()
+    fn clip_entries(&self, clip: VarDictionary, at: Vector2i, level: i64, turns: i64) -> VarArray {
+        let (Some(document), Ok(clip)) = (&self.document, clip_of(&clip)) else {
+            return VarArray::new();
+        };
+        let turns = i32::try_from(turns.rem_euclid(4)).unwrap_or(0);
+        document
+            .clip_entries(&clip, (at.x, at.y), level_of(level), turns)
+            .iter()
+            .map(|thing| values::fields_of(thing).to_variant())
+            .collect()
     }
 
     #[func]
     fn stamp(
         &mut self,
-        _clip: VarDictionary,
-        _at: Vector2i,
-        _level: i64,
-        _turns: i64,
+        clip: VarDictionary,
+        at: Vector2i,
+        level: i64,
+        turns: i64,
     ) -> VarDictionary {
-        not_yet("stamp")
+        let clip = clip_of(&clip).map_err(EditError);
+        let turns = i32::try_from(turns.rem_euclid(4)).unwrap_or(0);
+        self.edit(|d| d.stamp(&clip?, (at.x, at.y), level_of(level), turns))
     }
 
     #[func]
@@ -622,8 +649,8 @@ impl MapDocument {
     }
 
     #[func]
-    fn reflect(&mut self, _uids: PackedInt64Array) -> VarDictionary {
-        not_yet("reflect")
+    fn reflect(&mut self, uids: PackedInt64Array) -> VarDictionary {
+        self.edit(|d| d.reflect(&uids_of(&uids)))
     }
 
     #[func]
@@ -636,18 +663,14 @@ impl MapDocument {
     }
 
     #[func]
-    fn replace_key(
-        &mut self,
-        _from: GString,
-        _to: GString,
-        _uids: PackedInt64Array,
-    ) -> VarDictionary {
-        not_yet("replace_key")
+    fn replace_key(&mut self, from: GString, to: GString, uids: PackedInt64Array) -> VarDictionary {
+        self.edit(|d| d.replace_key(&from.to_string(), &to.to_string(), &uids_of(&uids)))
     }
 
     #[func]
-    fn create_region(&mut self, _squares: Rect2i, _level: i64, _surface: GString) -> VarDictionary {
-        not_yet("create_region")
+    fn create_region(&mut self, squares: Rect2i, level: i64, surface: GString) -> VarDictionary {
+        let surface = surface_of(&surface).map_err(EditError);
+        self.edit(|d| d.create_region(area_of(squares), level_of(level), surface?))
     }
 
     #[func]
@@ -669,8 +692,11 @@ impl MapDocument {
     }
 
     #[func]
-    fn set_zone(&mut self, _index: i64, _zone: VarDictionary) -> VarDictionary {
-        not_yet("set_zone")
+    fn set_zone(&mut self, index: i64, zone: VarDictionary) -> VarDictionary {
+        let zone = zone_of(&zone).map_err(EditError);
+        // -1 adds.
+        let index = usize::try_from(index).ok();
+        self.edit(|d| d.set_zone(index, zone?))
     }
 
     #[func]

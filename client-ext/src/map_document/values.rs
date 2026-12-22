@@ -3,7 +3,8 @@
 
 use godot::prelude::*;
 use shared::map::{EntryKind, ItemSpawn, NpcSpawn, Placement};
-use shared::map_edit::{Fields, Key, Thing};
+use shared::map_edit::{Clip, Fields, Key, Thing, Tiles};
+use shared::zones::{Zone, ZoneKind};
 
 pub(super) fn kind_name(kind: EntryKind) -> &'static str {
     match kind {
@@ -176,4 +177,145 @@ pub(super) fn thing_from(value: &Variant) -> Result<Thing, String> {
             plane,
         }),
     })
+}
+
+pub(super) fn surface_of(surface: &GString) -> Result<char, String> {
+    let surface = surface.to_string();
+    let mut letters = surface.chars();
+    match (letters.next(), letters.next()) {
+        (Some(letter), None) => Ok(letter),
+        _ => Err(format!("unknown surface {surface:?}")),
+    }
+}
+
+pub(super) fn tiles_of(list: &Array<Vector2i>) -> Vec<(i32, i32)> {
+    list.iter_shared().map(|t| (t.x, t.y)).collect()
+}
+
+pub(super) fn area_of(rect: Rect2i) -> Tiles {
+    Tiles {
+        x: rect.position.x,
+        y: rect.position.y,
+        width: rect.size.x,
+        length: rect.size.y,
+    }
+}
+
+/// `{kind, rect}`; an empty Dictionary is no zone.
+pub(super) fn zone_of(dict: &VarDictionary) -> Result<Option<Zone>, String> {
+    if dict.is_empty() {
+        return Ok(None);
+    }
+    let kind = dict
+        .get("kind")
+        .map_or_else(|| "safe".into(), |v| v.to_string());
+    if kind != "safe" {
+        return Err(format!("there is no zone kind {kind:?}"));
+    }
+    let rect = dict
+        .get("rect")
+        .and_then(|v| v.try_to::<Rect2i>().ok())
+        .filter(|r| r.size.x > 0 && r.size.y > 0)
+        .ok_or("a zone needs a rect with an extent")?;
+    let last = rect.position + rect.size - Vector2i::ONE;
+    Ok(Some(Zone {
+        kind: ZoneKind::Safe,
+        min: [rect.position.x, rect.position.y],
+        max: [last.x, last.y],
+    }))
+}
+
+const PARTS: [(&str, EntryKind); 3] = [
+    ("objects", EntryKind::Object),
+    ("npcs", EntryKind::Npc),
+    ("items", EntryKind::Item),
+];
+
+/// `{name, size: [w, h], objects, npcs, items, ground}`, entries told by `dx` and `dy` from the south-west corner.
+pub(super) fn clip_of(dict: &VarDictionary) -> Result<Clip, String> {
+    let mut clip = Clip {
+        name: dict.get("name").map_or_else(String::new, |v| v.to_string()),
+        ..Clip::default()
+    };
+    for (part, _) in PARTS {
+        let Some(list) = dict.get(part) else { continue };
+        let list = list
+            .try_to::<VarArray>()
+            .map_err(|_| format!("{part} must be an array"))?;
+        for entry in list.iter_shared() {
+            let entry = entry
+                .try_to::<VarDictionary>()
+                .map_err(|_| "a stamp entry must be a Dictionary".to_string())?;
+            let at = |name: &str| {
+                let value = entry
+                    .get(name)
+                    .ok_or_else(|| format!("a stamp entry needs {name}"))?;
+                number::<i32>(&value, name)
+            };
+            let mut placed = entry.duplicate_shallow();
+            placed.set("tile", Vector2i::new(at("dx")?, at("dy")?));
+            clip.things.push(thing_from(&placed.to_variant())?);
+        }
+    }
+    if let Some(rows) = dict.get("ground") {
+        let rows = rows
+            .try_to::<PackedStringArray>()
+            .map(|a| a.as_slice().iter().map(ToString::to_string).collect())
+            .or_else(|_| {
+                rows.try_to::<VarArray>().map(|a| {
+                    a.iter_shared()
+                        .map(|row| row.to_string())
+                        .collect::<Vec<_>>()
+                })
+            })
+            .map_err(|_| "ground must be an array of rows".to_string())?;
+        clip.ground = rows;
+    }
+    (clip.width, clip.length) = match dict.get("size") {
+        Some(size) => vec2_of(&size, "size")?,
+        None => clip.things.iter().fold((1, 1), |(w, l), t| {
+            (
+                w.max(t.tile().0.saturating_add(1)),
+                l.max(t.tile().1.saturating_add(1)),
+            )
+        }),
+    };
+    if !(0..=192).contains(&clip.width) || !(0..=192).contains(&clip.length) {
+        return Err("a stamp is at most 192 tiles a side".into());
+    }
+    Ok(clip)
+}
+
+pub(super) fn clip_dict(clip: &Clip) -> VarDictionary {
+    let mut out = vdict! { "name" => clip.name.as_str() };
+    let size: VarArray = [clip.width, clip.length]
+        .iter()
+        .map(|&n| i64::from(n).to_variant())
+        .collect();
+    out.set("size", &size);
+    for (part, kind) in PARTS {
+        let list: VarArray = clip
+            .things
+            .iter()
+            .filter(|t| t.kind() == kind)
+            .map(|thing| {
+                let mut entry = fields_of(thing);
+                let (x, y) = thing.tile();
+                entry.remove("tile");
+                entry.remove("level");
+                entry.remove("kind");
+                entry.set("dx", i64::from(x));
+                entry.set("dy", i64::from(y));
+                entry.to_variant()
+            })
+            .collect();
+        out.set(part, &list);
+    }
+    let ground: PackedStringArray = clip
+        .ground
+        .iter()
+        .map(|r| GString::from(r.as_str()))
+        .collect();
+    out.set("ground", &ground);
+    out
 }
