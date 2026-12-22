@@ -29,21 +29,21 @@ rows = [
   "gggddddddddddddddddddddddddddddgggggggdddddddddddddddddddddddddd",
   "gggddddddddddddddddddddddddddddgggggggdddddddddddddddddddddddddd",
   "ddddddggggddddddddddddddddddddddddddddgggggggddddddddddddddddddd",
-  "ddddddggggddddddddddddddddddddddddddddgggggggddddddddddddddddddd",
-  "ddddddggggddddddddddddddddddddddddddddgggggggddddddddddddddddddd",
-  "ddddddggggddddddddddddddddddddddddddddgggggggddddddddddddddddddd",
-  "ddddddggggddddddddddddddddddddddddddddgggggggddddddddddddddddddd",
-  "ddddddddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddd",
-  "ddddddddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddd",
-  "ddddddddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddd",
-  "ddddddddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddd",
-  "ddddddddddgggggggddddddddddddddddddddddddddddgggggggdddddddddddd",
-  "dddddddddddddddddgggggggddddddddddddddddddddddddddddgggggggddddd",
-  "dddddddddddddddddgggggggddddddddddddddddddddddddddddgggggggddddd",
-  "dddddddddddddddddgggggggddddddddddddddddddddddddddddgggggggddddd",
-  "dddddddddddddddddgggggggddddddddddddddddddddddddddddgggggggdgggg",
-  "dddddddddddddddddgggggggddddddddddddddddddddddddddddgggggggggggg",
-  "ddddddddddddddddddddddddgggggggdddddddddddddddgggggggggggggggggg",
+  "ddddddggggdddddddddddddddggggdddgggggdgggggggddddddddddddddddddd",
+  "ddddddggggdddddddddddddddggggggggggggggggggggddddddddddddddddddd",
+  "dddpdpgpggpddddddddddddddggggggggggggdgggggggddddddddddddddddddd",
+  "ddddpppppppppppddddddddddggggggggggggggggggggddddddddddddddddddd",
+  "ddddpppppppppppggdddddddddggggggggggggdddddddgggggggdddddddddddd",
+  "ddddpppppppppppggdddddddddgggggggggggddddddddgggggggdddddddddddd",
+  "ddddppppppppppppgddddddddggggggggggggddddddddgggggggdddddddddddd",
+  "ddddppppppppppppgddddddddggggggggggggddddddddgggggggdddddddddddd",
+  "dddpppppppppppppgdddddddddggggggggggggdddddddgggggggdddddddddddd",
+  "dddddppddddpdpdddgggggggdgddgggdgdgdgdddddddddddddddgggggggddddd",
+  "dddddddddddaaaaaaaaaaaagggggggggggaddaaaggaaaagggggggggggaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaggggggaaaaaaaadddaaaaaaadddgaaaaaaaaaggaddddd",
   "ddddddddddddddddddddddddgggggggdddddddddgggggggggggggggggggggggg",
   "ddddddddddddddddddddddddgggggggddggggggggggggggggggggggggggggggg",
   "gggdddggggggggggggggggggggggggggggggggggggggggggggggggggggdggggg",
@@ -1285,13 +1285,6 @@ rot = 2
 yaw = -25
 
 [[object]]
-key = "object.weeds_dry"
-x = -150
-y = 22
-rot = 1
-yaw = -37
-
-[[object]]
 key = "object.broken_glass"
 x = -190
 y = 23
@@ -1383,129 +1376,10 @@ rot = 1
 yaw = -37
 
 [[object]]
-key = "object.weeds_dry"
-x = -191
-y = 25
-rot = 3
-yaw = -44
-
-[[object]]
-key = "object.broken_glass"
-x = -181
-y = 25
-rot = 1
-yaw = -38
-
-[[object]]
-key = "object.broken_glass"
-x = -179
-y = 25
-rot = 0
-yaw = -9
-
-[[object]]
-key = "object.broken_glass"
-x = -172
-y = 25
-rot = 2
-yaw = 41
-
-[[object]]
-key = "object.dead_cable"
-x = -166
-y = 25
-rot = 2
-yaw = -11
-
-[[object]]
-key = "object.broken_glass"
-x = -179
-y = 26
-rot = 1
-yaw = -21
-
-[[object]]
-key = "object.weeds_dry"
-x = -165
-y = 26
-rot = 2
-yaw = 29
-
-[[object]]
-key = "object.weeds_dry"
-x = -163
-y = 26
-rot = 2
-yaw = -19
-
-[[object]]
-key = "object.weeds_dry"
-x = -158
-y = 26
-rot = 1
-yaw = -11
-
-[[object]]
-key = "object.weeds_dry"
-x = -150
-y = 26
-rot = 0
-yaw = 8
-
-[[object]]
-key = "object.weeds_dry"
-x = -148
-y = 26
-rot = 2
-yaw = -44
-
-[[object]]
-key = "object.weeds_dry"
-x = -147
-y = 26
-rot = 1
-yaw = 11
-
-[[object]]
-key = "object.weeds_dry"
-x = -187
-y = 27
-rot = 1
-yaw = 42
-
-[[object]]
-key = "object.broken_glass"
-x = -178
-y = 27
-rot = 2
-yaw = 16
-
-[[object]]
-key = "object.weeds_dry"
-x = -157
-y = 27
-rot = 0
-yaw = 23
-
-[[object]]
-key = "object.weeds_dry"
-x = -153
-y = 27
-rot = 2
-yaw = 4
-
-[[object]]
 key = "object.wreck_truck"
 x = -143
-y = 27
+y = 29
 rot = 0
-
-[[object]]
-key = "object.weeds_dry"
-x = -137
-y = 27
-rot = 2
-yaw = -7
 
 [[object]]
 key = "object.weeds_dry"
@@ -1529,25 +1403,6 @@ rot = 3
 yaw = 33
 
 [[object]]
-key = "object.weeds_dry"
-x = -187
-y = 29
-rot = 3
-yaw = -8
-
-[[object]]
-key = "object.solar_fallen_a"
-x = -171
-y = 29
-rot = 0
-
-[[object]]
-key = "object.solar_fallen_b"
-x = -165
-y = 29
-rot = 0
-
-[[object]]
 key = "object.dead_cable"
 x = -149
 y = 29
@@ -1555,57 +1410,11 @@ rot = 3
 yaw = 34
 
 [[object]]
-key = "object.weeds_dry"
-x = -136
-y = 29
-rot = 3
-yaw = 38
-
-[[object]]
-key = "object.solar_table_c"
-x = -187
-y = 30
-rot = 0
-
-[[object]]
-key = "object.weeds_dry"
-x = -180
-y = 30
-rot = 2
-yaw = 10
-
-[[object]]
-key = "object.solar_table_d"
-x = -175
-y = 30
-rot = 0
-
-[[object]]
 key = "object.broken_glass"
 x = -174
 y = 30
 rot = 0
 yaw = 9
-
-[[object]]
-key = "object.broken_glass"
-x = -157
-y = 30
-rot = 3
-yaw = -6
-
-[[object]]
-key = "object.solar_table_a"
-x = -157
-y = 30
-rot = 0
-
-[[object]]
-key = "object.dead_cable"
-x = -153
-y = 30
-rot = 3
-yaw = 35
 
 [[object]]
 key = "object.solar_table_a"
@@ -1621,13 +1430,6 @@ rot = 1
 yaw = 2
 
 [[object]]
-key = "object.weeds_dry"
-x = -136
-y = 30
-rot = 2
-yaw = -37
-
-[[object]]
 key = "object.broken_glass"
 x = -134
 y = 30
@@ -1636,73 +1438,10 @@ yaw = 43
 
 [[object]]
 key = "object.weeds_dry"
-x = -184
-y = 31
-rot = 0
-yaw = 29
-
-[[object]]
-key = "object.weeds_dry"
-x = -183
-y = 31
-rot = 1
-yaw = -35
-
-[[object]]
-key = "object.weeds_dry"
-x = -180
-y = 31
-rot = 1
-yaw = -38
-
-[[object]]
-key = "object.dead_cable"
-x = -177
-y = 31
-rot = 0
-yaw = 25
-
-[[object]]
-key = "object.weeds_dry"
-x = -175
-y = 31
-rot = 0
-yaw = -11
-
-[[object]]
-key = "object.weeds_dry"
-x = -158
-y = 31
-rot = 3
-yaw = -42
-
-[[object]]
-key = "object.broken_glass"
-x = -156
-y = 31
-rot = 2
-yaw = 3
-
-[[object]]
-key = "object.weeds_dry"
-x = -154
-y = 31
-rot = 1
-yaw = 13
-
-[[object]]
-key = "object.weeds_dry"
 x = -150
 y = 31
 rot = 1
 yaw = 23
-
-[[object]]
-key = "object.weeds_dry"
-x = -138
-y = 31
-rot = 0
-yaw = -4
 
 [[object]]
 key = "object.weeds_dry"
@@ -1720,13 +1459,6 @@ yaw = 5
 
 [[object]]
 key = "object.weeds_dry"
-x = -177
-y = 32
-rot = 0
-yaw = 25
-
-[[object]]
-key = "object.weeds_dry"
 x = -171
 y = 32
 rot = 0
@@ -1740,81 +1472,11 @@ rot = 2
 yaw = 20
 
 [[object]]
-key = "object.broken_glass"
-x = -169
-y = 32
-rot = 3
-yaw = -37
-
-[[object]]
-key = "object.weeds_dry"
-x = -166
-y = 32
-rot = 0
-yaw = -11
-
-[[object]]
-key = "object.dead_cable"
-x = -161
-y = 32
-rot = 3
-yaw = 9
-
-[[object]]
 key = "object.weeds_dry"
 x = -150
 y = 32
 rot = 3
 yaw = 38
-
-[[object]]
-key = "object.weeds_dry"
-x = -139
-y = 32
-rot = 0
-yaw = 5
-
-[[object]]
-key = "object.weeds_dry"
-x = -138
-y = 32
-rot = 2
-yaw = -32
-
-[[object]]
-key = "object.dead_cable"
-x = -169
-y = 33
-rot = 2
-yaw = -34
-
-[[object]]
-key = "object.weeds_dry"
-x = -168
-y = 33
-rot = 3
-yaw = 37
-
-[[object]]
-key = "object.broken_glass"
-x = -158
-y = 33
-rot = 0
-yaw = -1
-
-[[object]]
-key = "object.broken_glass"
-x = -154
-y = 33
-rot = 3
-yaw = 24
-
-[[object]]
-key = "object.broken_glass"
-x = -153
-y = 33
-rot = 1
-yaw = -21
 
 [[object]]
 key = "object.dead_cable"
@@ -1829,48 +1491,6 @@ x = -132
 y = 33
 rot = 3
 yaw = -39
-
-[[object]]
-key = "object.broken_glass"
-x = -179
-y = 34
-rot = 3
-yaw = -11
-
-[[object]]
-key = "object.weeds_dry"
-x = -176
-y = 34
-rot = 2
-yaw = 35
-
-[[object]]
-key = "object.weeds_dry"
-x = -175
-y = 34
-rot = 1
-yaw = -36
-
-[[object]]
-key = "object.broken_glass"
-x = -164
-y = 34
-rot = 1
-yaw = 27
-
-[[object]]
-key = "object.dead_cable"
-x = -159
-y = 34
-rot = 3
-yaw = 29
-
-[[object]]
-key = "object.broken_glass"
-x = -155
-y = 34
-rot = 1
-yaw = -9
 
 [[object]]
 key = "object.weeds_dry"
@@ -1893,25 +1513,6 @@ y = 34
 rot = 2
 
 [[object]]
-key = "object.solar_fallen_b"
-x = -183
-y = 35
-rot = 0
-
-[[object]]
-key = "object.solar_fallen_b"
-x = -171
-y = 35
-rot = 0
-
-[[object]]
-key = "object.weeds_dry"
-x = -153
-y = 35
-rot = 1
-yaw = 39
-
-[[object]]
 key = "object.weeds_dry"
 x = -144
 y = 35
@@ -1922,30 +1523,6 @@ yaw = 22
 key = "object.solar_fallen_b"
 x = -135
 y = 35
-rot = 0
-
-[[object]]
-key = "object.solar_table_b"
-x = -187
-y = 36
-rot = 0
-
-[[object]]
-key = "object.solar_table_d"
-x = -175
-y = 36
-rot = 0
-
-[[object]]
-key = "object.solar_table_d"
-x = -163
-y = 36
-rot = 0
-
-[[object]]
-key = "object.solar_table_b"
-x = -157
-y = 36
 rot = 0
 
 [[object]]
@@ -1995,32 +1572,11 @@ rot = 2
 yaw = -21
 
 [[object]]
-key = "object.dead_cable"
-x = -187
-y = 37
-rot = 3
-yaw = 25
-
-[[object]]
 key = "object.weeds_dry"
 x = -171
 y = 37
 rot = 1
 yaw = -26
-
-[[object]]
-key = "object.weeds_dry"
-x = -158
-y = 37
-rot = 2
-yaw = 41
-
-[[object]]
-key = "object.weeds_dry"
-x = -153
-y = 37
-rot = 3
-yaw = -27
 
 [[object]]
 key = "object.weeds_dry"
@@ -2056,34 +1612,6 @@ x = -192
 y = 38
 rot = 3
 yaw = 4
-
-[[object]]
-key = "object.weeds_dry"
-x = -188
-y = 38
-rot = 1
-yaw = 6
-
-[[object]]
-key = "object.broken_glass"
-x = -178
-y = 38
-rot = 2
-yaw = -32
-
-[[object]]
-key = "object.weeds_dry"
-x = -167
-y = 38
-rot = 1
-yaw = -35
-
-[[object]]
-key = "object.weeds_dry"
-x = -157
-y = 38
-rot = 3
-yaw = -43
 
 [[object]]
 key = "object.dead_cable"
@@ -2136,45 +1664,10 @@ yaw = -18
 
 [[object]]
 key = "object.weeds_dry"
-x = -169
-y = 39
-rot = 1
-yaw = -16
-
-[[object]]
-key = "object.broken_glass"
-x = -165
-y = 39
-rot = 3
-yaw = -44
-
-[[object]]
-key = "object.broken_glass"
-x = -160
-y = 39
-rot = 2
-yaw = 29
-
-[[object]]
-key = "object.dead_cable"
-x = -158
-y = 39
-rot = 1
-yaw = 25
-
-[[object]]
-key = "object.weeds_dry"
 x = -150
 y = 39
 rot = 3
 yaw = 2
-
-[[object]]
-key = "object.weeds_dry"
-x = -158
-y = 40
-rot = 2
-yaw = 15
 
 [[object]]
 key = "object.broken_glass"
@@ -3406,3 +2899,237 @@ x = -136
 y = 63
 rot = 1
 yaw = -36
+
+[[object]]
+key = "object.wreck_van"
+x = -188
+y = 33
+rot = 0
+yaw = 4
+
+[[object]]
+key = "object.battery_wall"
+x = -182
+y = 34
+rot = 0
+
+[[object]]
+key = "object.generator"
+x = -179
+y = 34
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = -185
+y = 30
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -181
+y = 30
+rot = 0
+
+[[object]]
+key = "object.phone_pod"
+x = -178
+y = 31
+rot = 0
+
+[[object]]
+key = "object.gas_bottles"
+x = -183
+y = 33
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = -181
+y = 32
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -188
+y = 36
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -182
+y = 31
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -189
+y = 29
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = -176
+y = 33
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = -177
+y = 29
+rot = 0
+
+[[object]]
+key = "object.server_chunk"
+x = -162
+y = 34
+rot = 0
+
+[[object]]
+key = "object.server_stack_nk"
+x = -162
+y = 37
+rot = 0
+
+[[object]]
+key = "object.server_chunk"
+x = -165
+y = 36
+rot = 0
+
+[[object]]
+key = "object.server_chunk"
+x = -159
+y = 36
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = -164
+y = 33
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = -159
+y = 33
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = -163
+y = 32
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = -160
+y = 32
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = -167
+y = 35
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = -156
+y = 35
+rot = 0
+
+[[object]]
+key = "object.tree_wired"
+x = -157
+y = 37
+rot = 0
+
+[[object]]
+key = "object.tree_glow"
+x = -167
+y = 38
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -166
+y = 30
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = -156
+y = 31
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -163
+y = 29
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -145
+y = 29
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -137
+y = 29
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = -135
+y = 30
+rot = 0
+
+[[object]]
+key = "object.tree_glow"
+x = -173
+y = 19
+rot = 0
+
+[[object]]
+key = "object.sign_road"
+x = -150
+y = 22
+rot = 0
+
+[[npc]]
+key = "npc.road_surgeon"
+x = -183
+y = 31
+wander = 2
+
+[[npc]]
+key = "npc.road_patient"
+x = -184
+y = 29
+
+[[npc]]
+key = "npc.road_data_monk"
+x = -163
+y = 31
+wander = 2
+
+[[npc]]
+key = "npc.road_data_monk"
+x = -159
+y = 30
+wander = 2
+
+[[npc]]
+key = "npc.road_salvager"
+x = -137
+y = 30
+wander = 2
+
+[[npc]]
+key = "npc.road_drifter"
+x = -132
+y = 26
+route = [[-158, 26], [-184, 26], [-158, 26]]

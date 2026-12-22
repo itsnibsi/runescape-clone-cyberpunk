@@ -3744,13 +3744,6 @@ rot = 0
 yaw = -12
 
 [[object]]
-key = "object.road_slab"
-x = -277
-y = 30
-rot = 0
-yaw = 11
-
-[[object]]
 key = "object.lamp_low"
 x = -305
 y = 29
