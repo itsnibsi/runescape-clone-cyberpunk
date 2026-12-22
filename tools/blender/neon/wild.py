@@ -601,20 +601,20 @@ def bush_dead():
 
 def bramble():
     m = model("bramble", 139, soft=True)
-    for i in range(9):
-        a = i * 0.71 + m.rng.uniform(-0.2, 0.2)
+    for i in range(6):
+        a = i * 1.07 + m.rng.uniform(-0.2, 0.2)
         x, y = math.cos(a) * 0.34, math.sin(a) * 0.34
         top = Vector((m.rng.uniform(-0.2, 0.2), m.rng.uniform(-0.2, 0.2), m.rng.uniform(0.35, 0.6)))
         end = Vector((-x * 1.3, -y * 1.3, 0.04))
-        pts = [Vector((x, y, 0)), Vector((x * 0.7, y * 0.7, top.z * 0.8)), top, end.lerp(top, 0.4) + Vector((0, 0, 0.06)), end]
+        pts = [Vector((x, y, 0)), top, end.lerp(top, 0.4) + Vector((0, 0, 0.06)), end]
         limb(m, pts, 0.026, 0.016, ["#6A3C40", "#543234"], 3)
-        for c in (pts[1], pts[2], pts[3]):  # leaves grow on the canes
+        for c in (pts[0].lerp(pts[1], 0.6), pts[1], pts[2]):  # leaves grow on the canes
             b = m.rng.uniform(0, TAU)
             two(m, [c, c + Vector((0.14 * math.cos(b), 0.14 * math.sin(b), 0.04)),
                     c + Vector((0.14 * math.cos(b + 1.1), 0.14 * math.sin(b + 1.1), -0.02))],
                 m.rng.choice(["#66704A", "#7A8254", "#6E5644"]))
         if i % 2:
-            gem(m, pts[3] + Vector((0, -0.02, 0.03)), 0.03, "plastic_red", 1.0)
+            gem(m, pts[2] + Vector((0, -0.02, 0.03)), 0.03, "plastic_red", 1.0)
     return m
 
 
@@ -808,7 +808,7 @@ def crop_furrow():
             tri(m, [a[1], b[1], b[2], a[2]], "#4E3C2F", nk.MATTE)
     for i in range(8):
         x, y = m.rng.uniform(-0.42, 0.42), -0.5 + (m.rng.randrange(3) + 0.5) / 3 + m.rng.uniform(-0.05, 0.05)
-        blob(m, (x, y, 0.15), (0.06, 0.05, 0.045), ("#9A7C62", "#7A604C", "#4E3C2F"), 0.35, cls=nk.MATTE)
+        gem(m, (x, y, 0.15), 0.06, "#8A6E56", 0.7)
     for x, y in ((-0.2, 0.3), (0.28, -0.35)):
         tuft(m, x, y, 3, 0.11, 0.07, "#46523A", "#8C9C62", 0.04, z=0.08)
     return m
@@ -821,10 +821,12 @@ def crop_greens():
         flat(m, -0.5, y - 0.11, 0.5, y + 0.11, 0.025, "#453829")
         for x in rows(3):
             col = ("#6F8A64", "#4F6A4C", "#2F4234") if j != 1 else ("#8A6472", "#6A4658", "#3E2C3A")
-            blob(m, (x, y, 0.09), (0.11, 0.11, 0.09), col, 0.3, floor=0.02)
-            for k in range(4):
-                a = k * TAU / 4 + m.rng.uniform(-0.3, 0.3)
-                two(m, [(x, y, 0.04), (x + 0.16 * math.cos(a - 0.45), y + 0.16 * math.sin(a - 0.45), 0.1),
+            ring = [(x + 0.12 * math.cos(k * TAU / 5 + x), y + 0.12 * math.sin(k * TAU / 5 + x), 0.08) for k in range(5)]
+            for k in range(5):  # the head
+                tri(m, [ring[k], ring[(k + 1) % 5], (x, y, 0.19)], col[k % 2])
+            for k in range(3):
+                a = k * TAU / 3 + m.rng.uniform(-0.3, 0.3)
+                tri(m, [(x, y, 0.04), (x + 0.16 * math.cos(a - 0.45), y + 0.16 * math.sin(a - 0.45), 0.1),
                         (x + 0.16 * math.cos(a + 0.45), y + 0.16 * math.sin(a + 0.45), 0.1)], col[1])
     return m
 
