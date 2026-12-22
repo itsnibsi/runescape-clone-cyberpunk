@@ -45,6 +45,7 @@ shape = "wall"
 # nearest to a board. Rails are the `rail` objects that do not block walking.
 [object.station_junction]
 model = "neon/street/departures.glb"
+width = 2
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. The junction. A list of places the tram goes, in the order it feels like."
@@ -53,6 +54,7 @@ stop = "The junction"
 
 [object.station_cokeworks]
 model = "neon/street/departures.glb"
+width = 2
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. The cokeworks. A list of places the tram goes, in the order it feels like."
@@ -61,6 +63,7 @@ stop = "The cokeworks"
 
 [object.station_acres]
 model = "neon/street/departures.glb"
+width = 2
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. Pleasant Acres. A list of places the tram goes, in the order it feels like."
@@ -164,6 +167,7 @@ category = "rail"
 
 [object.station_city]
 model = "neon/street/departures.glb"
+width = 2
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. The City. Every other line on the board has been painted over."

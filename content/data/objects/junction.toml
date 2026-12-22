@@ -162,10 +162,11 @@ reach_over = true
 
 [object.cot]
 model = "neon/street/cot.glb"
+width = 2
+length = 2
 category = "buildings"
 name = "Cot"
 examine = "The sheet is clean. The mattress has history."
-width = 2
 
 [object.bench]
 model = "neon/street/bench.glb"

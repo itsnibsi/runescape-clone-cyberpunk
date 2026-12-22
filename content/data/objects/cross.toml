@@ -722,11 +722,11 @@ blocks_projectiles = true
 
 [object.server_stack_nk]
 model = "neon/works/server_stack.glb"
+width = 3
+length = 3
 category = "yard"
 name = "Server stack"
 examine = "One light still blinks. It is waiting for a reply."
-width = 2
-length = 2
 blocks_projectiles = true
 
 [object.strongbox_bank]

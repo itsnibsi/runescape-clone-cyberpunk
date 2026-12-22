@@ -552,6 +552,7 @@ length = 32
 
 [object.station_array]
 model = "neon/street/departures.glb"
+width = 2
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. Array Halt. Someone has drawn a sun next to the name, and then crossed it out."
@@ -560,6 +561,7 @@ stop = "Array Halt"
 
 [object.station_grainhold]
 model = "neon/street/departures.glb"
+width = 2
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. Grainhold. The times are written in pencil, out of respect."
@@ -568,6 +570,7 @@ stop = "Grainhold"
 
 [object.station_last_siding]
 model = "neon/street/departures.glb"
+width = 2
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. Last Siding. Below the list, in another hand: that's all of them."

@@ -5,8 +5,9 @@
 const Models := preload("res://scripts/models.gd")
 const Catalogue := preload("res://addons/map_export/catalogue.gd")
 
-## Heaviest on 2026-12-16: 22 lights (Brakeman's Cross), 253 000 triangles (square 2, 1), 858 objects (square -1, 1).
-const MAX_LIGHTS := 45
+## Heaviest on 2026-12-22 (`studio look`, 1600x900): 54 lights and 436 000 triangles at Brakeman's Cross (0, 0), 10.8 ms a
+## frame once settled and 15 in its yard; 53 lights at the cokeworks (4, 0), 11.0 ms; 49 in the market (2, 0), 11.9 ms.
+const MAX_LIGHTS := 55
 const MAX_TRIANGLES := 500_000
 const MAX_OBJECTS := 1500
 

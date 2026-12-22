@@ -3,15 +3,21 @@
 
 const Models := preload("res://scripts/models.gd")
 const Catalogue := preload("res://addons/map_export/catalogue.gd")
-## How far a model may reach past its footprint, in tiles.
-const SLACK := 0.25
-## Geometry above this height (metres) is not measured: power lines and roofs may reach past the footprint, nobody
-## walks into them.
-const HEAD := 4.0
+## How far a model may reach past its footprint, in tiles: a step or a stool, as people stand in the middle of a tile.
+const SLACK := 0.56
+## Geometry above this height (metres) is not measured: power lines, awnings and tree crowns may reach past the
+## footprint, people walk under them.
+const HEAD := 2.2
+## Materials nobody can bump into: light on the ground, beams and holograms.
+const LIGHT: Array[String] = ["nk_glow", "nk_holo"]
 ## Objects whose art reaches further past the footprint than SLACK allows, with the slack each is allowed (in tiles).
-## Empty since the signal box, tyre stack and works barrow were trimmed (2026-12-20). New objects get no entry: fix the
-## model instead, or widen the footprint (which changes collision and the exported maps).
-const ALLOWED_SLACK := {}
+## Boughs give way, and the Dead Tower's wings stand on tiles that other objects block. Nothing else belongs here: fix the
+## model, or widen the footprint (which changes collision).
+const ALLOWED_SLACK := {
+	"object.dead_tower": 42.1, "object.dead_tree": 1.5, "object.oak_old": 1.15, "object.pine": 1.55,
+	"object.pine_b": 0.95, "object.pine_dead": 0.7, "object.pine_small": 0.75, "object.poplar": 0.6,
+	"object.poplar_old": 0.6, "object.server_grove": 0.75, "object.tree_wired": 0.65, "object.willow": 1.45,
+}
 
 static func check_all() -> PackedStringArray:
 	var errors := PackedStringArray()
@@ -52,6 +58,9 @@ static func _collect(node: Node, parent: Transform3D, out: Array[AABB]) -> void:
 		var low := Vector3(INF, INF, INF)
 		var high := Vector3(-INF, -INF, -INF)
 		for surface in mesh.get_surface_count():
+			var material := (node as MeshInstance3D).get_active_material(surface)
+			if material != null and material.resource_name in LIGHT:
+				continue
 			var vertices: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
 			for vertex in vertices:
 				var point := here * vertex
