@@ -391,5 +391,246 @@ def city_tram_shed(m):
         m.light((x, 0, 4.4), "sodium", 2.0, 9.0)
 
 
+# -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------
+# The footprint is 2 deep: the street face is at y -1, the back against the building at y +1.
+def carcass(m, w, wall="concrete_dark", trim="concrete", roof=5.0):
+    """Plinth, piers every four metres, the slab over the pavement and the band above it, with what hangs there."""
+    half = w / 2
+    m.box((0, 0.1, 0.06), (w, 1.8, 0.12), "concrete_dark", 0.02)
+    m.box((0, 0.85, roof / 2), (w, 0.3, roof), wall, 0)
+    for k in range(w // 4 + 1):
+        x = max(-half + 0.22, min(half - 0.22, -half + k * 4))
+        m.box((x, -0.55, 1.75), (0.42, 0.7, 3.5), trim, 0.05)
+        m.box((x, -0.55, 0.3), (0.5, 0.8, 0.6), "concrete_dark", 0.05)
+        m.box((x, 0.25, 1.75), (0.3, 0.9, 3.5), wall, 0)
+        m.rod((x + 0.14, -0.93, 0.1), (x + 0.14, -0.93, 5.1), 0.035, "rust", 5)
+    m.box((0, 0.0, 3.65), (w, 1.95, 0.3), trim, 0.04)
+    m.box((0, 0.2, 4.4), (w, 1.3, 1.2), wall, 0.03)
+    m.box((0, 0.1, roof + 0.08), (w, 1.7, 0.16), trim, 0.04)
+    for y, z, r, what in ((-0.5, 3.95, 0.07, "galv"), (-0.55, 4.14, 0.035, "copper"), (-0.48, 4.9, 0.05, "black")):
+        m.rod((-half, y, z), (half, y, z), r, what, 6)
+    for k in range(w // 4):
+        x = -half + 2 + k * 4
+        m.fan_unit((x + m.rng.uniform(-1.4, 1.4), -0.88, 4.45 + m.rng.uniform(-0.1, 0.15)), m.rng.uniform(0.6, 0.85), "-y")
+        m.window((x + m.rng.uniform(-0.6, 0.6), -0.47, 4.45), 1.1, 0.8, cells=(2, 1), lit=0.35,
+                 light=m.rng.choice(["warm", "amber", "cyan", "white"]))
+        m.cable((x - 2, -0.9, 5.05), (x + 2, -0.9, 4.95), 0.3, 0.015, 3)
+
+
+def awning(m, x, width, surface, z=3.05):
+    m.quad((x - width / 2, -0.65, z + 0.4), (x + width / 2, -0.65, z + 0.4), (x + width / 2, -1.5, z),
+           (x - width / 2, -1.5, z), surface, True)
+    m.box((x, -1.5, z - 0.12), (width, 0.03, 0.22), surface, 0)
+    for s in (-1, 1):
+        m.rod((x + s * width / 2, -0.65, z - 0.25), (x + s * width / 2, -1.48, z), 0.02, "gunmetal", 4)
+
+
+def shutter(m, x, width, height=3.1, y=-0.35, surface="corrugated"):
+    m.box((x, y, height / 2), (width, 0.08, height), surface, 0)
+    for k in range(int(height / 0.22)):
+        m.box((x, y - 0.06, 0.16 + k * 0.22), (width, 0.04, 0.05), "gunmetal", 0)
+    m.box((x, y - 0.05, height + 0.14), (width + 0.1, 0.25, 0.28), "gunmetal", 0.03)
+
+
+def tag(m, name, x, z, width=1.4, y=-0.46):
+    m.sign(name, (x, y, z), width=width, housing=None, power=0)
+
+
+def blade(m, name, x, z=2.7, power=1.4):
+    m.rod((x, -0.9, z + 0.85), (x, -1.55, z + 0.85), 0.025, "gunmetal", 4)
+    m.sign(name, (x, -1.3, z), height=1.6, facing="+x", power=power, depth=0.1, back=True)
+
+
+def spill(m, x, colour="warm", width=3.2, power=0.25):
+    m.pool((x, -1.6, 0.02), width, colour, power)
+
+
+@prop(8, 2)
+def city_front_shutter(m):
+    """Three shops that did not make it and a hatch that still might."""
+    carcass(m, 8)
+    for x, what in ((-2.05, "corrugated"), (0.75, "corrugated_rust")):
+        shutter(m, x, 2.75 if x < 0 else 2.3, surface=what)
+    tag(m, "graffiti_0", -2.4, 1.6, 1.9)
+    tag(m, "graffiti_2", 0.6, 1.1, 1.5)
+    tag(m, "poster_missing", -1.1, 1.8, 0.55)
+    tag(m, "poster_union", 1.35, 1.9, 0.6)
+    m.box((2.85, -0.3, 1.55), (1.6, 0.1, 3.1), "panels_dark", 0.02)
+    m.window((2.85, -0.38, 1.7), 1.1, 0.8, cells=(1, 1), lit=1.0, light="amber")
+    m.box((2.85, -0.55, 1.2), (1.4, 0.35, 0.07), "steel", 0.01)
+    m.sign("shop_loans", (2.85, -0.47, 2.65), width=1.5, power=1.1)
+    m.sign("shop_closed", (-2.05, -0.62, 4.0), width=2.2, power=0.8, depth=0.1)
+    m.junction_box((1.95, -0.42, 2.2))
+    for x, r in ((-3.3, 0.38), (-2.75, 0.3), (1.9, 0.33)):
+        m.ball((x, -0.75, 0.3), r, "cloth_black" if x > 0 else "plastic_black", 7, 4)
+    blade(m, "blade_loans", 3.75, power=0.9)
+    spill(m, 2.85, "amber", 2.6)
+
+
+@prop(8, 2)
+def city_front_noodle(m):
+    """A counter, steam, stools, and a queue that knows each other."""
+    carcass(m, 8)
+    m.box((0, 0.6, 1.9), (7.2, 0.1, 3.0), "tiles_white", 0)
+    for x in (-2.0, 2.0):
+        m.box((x, 0.5, 2.0), (2.9, 0.05, 1.5), "glow:amber*1.1", 0)
+        m.sign("shop_noodles" if x < 0 else "shop_broth", (x, -0.95, 3.5), width=2.9, power=1.5)
+        m.box((x, -0.35, 0.55), (3.3, 0.5, 1.1), "wood", 0.03)
+        m.box((x, -0.55, 1.13), (3.4, 0.45, 0.07), "steel", 0.01)
+        for dx in (-1.1, 0.0, 1.1):
+            m.cyl((x + dx, -1.05, 0.55), 0.2, 0.09, "paint_red", sides=8)
+            m.rod((x + dx, -1.05, 0.1), (x + dx, -1.05, 0.55), 0.035, "gunmetal", 4)
+        for dx in (-0.8, 0.5):
+            m.cyl((x + dx, 0.15, 1.55), 0.28, 0.45, "steel", sides=10)
+            m.halo((x + dx, -0.1, 2.15), 1.0, "white", 0.09)
+        for dx in (-1.4, -0.7, 0.0, 0.7, 1.4):
+            m.box((x + dx, -0.72, 2.75), (0.5, 0.02, 0.62), "cloth_red" if dx else "cloth_cream", 0)
+        spill(m, x, "amber", 3.6, 0.35)
+    for x in (-3.4, 0.0, 3.4):
+        m.ball((x, -1.05, 3.05), 0.2, "glow:red*2.5", 8, 5)
+        m.halo((x, -1.2, 3.05), 0.9, "red", 0.3)
+    blade(m, "blade_noodle", -3.75)
+    m.light((0, -1.2, 2.6), "amber", 2.0, 7.0)
+
+
+@prop(8, 2)
+def city_front_chrome(m):
+    """Pawn on the left, the clinic that fits what was pawned on the right."""
+    carcass(m, 8, wall="panels_dark")
+    m.window((-2.0, -0.3, 1.75), 3.2, 2.3, cells=(2, 2), lit=0.8, light="amber")
+    for k in range(9):
+        m.rod((-3.55 + k * 0.39, -0.5, 0.55), (-3.55 + k * 0.39, -0.5, 2.95), 0.016, "black", 3)
+    for z in (0.6, 1.8, 2.95):
+        m.rod((-3.6, -0.5, z), (-0.4, -0.5, z), 0.02, "black", 3)
+    m.box((-2.0, -0.3, 0.3), (3.4, 0.2, 0.6), "gunmetal", 0.02)
+    m.sign("shop_loans", (-2.0, -0.95, 3.5), width=2.8, power=1.3)
+    m.window((1.45, -0.3, 1.8), 1.9, 2.2, cells=(1, 1), lit=1.0, light="cyan")
+    m.box((1.45, -0.36, 0.35), (2.0, 0.14, 0.7), "paint_white", 0.02)
+    m.sign("shop_clinic", (1.6, -0.45, 1.4), width=1.2, power=0.9)
+    m.box((3.1, -0.3, 1.45), (1.0, 0.1, 2.75), "steel", 0.03)
+    m.box((3.1, -0.36, 1.9), (0.5, 0.03, 0.25), "pulse:cyan*3", 0)
+    m.sign("shop_chrome", (2.0, -0.95, 3.5), width=2.9, power=1.5)
+    awning(m, -2.0, 3.5, "cloth_black")
+    blade(m, "blade_parts", 0.05)
+    blade(m, "blade_eye", 3.75, power=1.2)
+    spill(m, -2.0, "amber")
+    spill(m, 2.0, "cyan")
+    m.light((2.0, -1.2, 2.6), "cyan", 1.5, 6.0)
+
+
+@prop(8, 2)
+def city_front_dream(m):
+    """Lie down, be somewhere else, pay by the hour. Curtains and no windows."""
+    carcass(m, 8, wall="brick_dark", trim="panels_dark")
+    m.box((0, 0.3, 1.7), (7.2, 0.1, 3.3), "black", 0)
+    for k in range(34):
+        x = -3.5 + k * 0.212
+        if abs(x) > 0.85:
+            m.box((x, -0.18 - 0.07 * (k % 2), 1.62), (0.2, 0.06, 3.1), "paint_purple" if k % 2 else "cloth_red", 0)
+    for x in (-0.85, 0.85):
+        m.box((x, -0.42, 1.55), (0.12, 0.2, 3.1), "brass", 0.02)
+        m.box((x, -0.54, 1.55), (0.05, 0.03, 3.0), "glow:violet*5", 0)
+    m.box((0, -0.42, 3.15), (1.85, 0.2, 0.12), "brass", 0.02)
+    m.box((0, 0.2, 1.4), (1.5, 0.04, 2.7), "glow:violet*0.7", 0)
+    m.sign("sign_dream", (0, -1.0, 3.55), width=3.6, power=1.6)
+    for x in (-2.5, 2.5):
+        m.sign("holo_lotus" if x < 0 else "blade_moon", (x, -0.62, 1.9), height=1.5, power=1.0, depth=0.08)
+        m.box((x, -0.62, 0.45), (1.3, 0.35, 0.9), "panels_dark", 0.05)
+        m.halo((x, -0.8, 1.9), 2.4, "violet", 0.14)
+    blade(m, "blade_hotel", -3.75)
+    spill(m, 0, "violet", 4.0, 0.35)
+    m.light((0, -1.3, 2.4), "violet", 2.2, 7.0)
+
+
+def counter_window(m, x, number):
+    m.box((x, -0.4, 1.6), (1.7, 0.14, 2.6), "concrete", 0.03)
+    m.window((x, -0.5, 1.75), 1.15, 0.95, cells=(1, 1), lit=1.0 if number != 2 else 0.0, light="white", frame="steel")
+    for k in range(5):
+        m.rod((x - 0.46 + k * 0.23, -0.6, 1.27), (x - 0.46 + k * 0.23, -0.6, 2.23), 0.012, "steel", 3)
+    m.box((x, -0.62, 1.15), (1.4, 0.3, 0.07), "steel", 0.01)
+    m.box((x, -0.5, 2.55), (0.55, 0.05, 0.26), "screen:red*3" if number == 2 else "screen:green*3", 0)
+    for s in (-1, 1):
+        m.rod((x + s * 0.75, -1.4, 0.0), (x + s * 0.75, -1.4, 1.0), 0.03, "galv", 5)
+    m.rod((x - 0.75, -1.4, 0.95), (x - 0.75, -0.7, 0.95), 0.02, "cloth_red", 4)
+
+
+@prop(8, 2)
+def city_front_ministry(m):
+    """Three windows. One is open."""
+    carcass(m, 8, wall="concrete_dark", trim="concrete")
+    for i, x in enumerate((-2.55, 0.0, 2.55)):
+        counter_window(m, x, i + 1)
+    m.box((0, -0.92, 3.6), (7.6, 0.2, 0.75), "black", 0.02)
+    m.sign("sign_ministry", (-0.9, -1.04, 3.6), width=3.0, housing=None, power=1.4)
+    m.sign("ministry_seal", (1.5, -1.04, 3.6), height=0.7, housing=None, power=1.2)
+    m.sign("screen_cctv", (3.0, -1.0, 3.55), width=0.9, power=0.9, depth=0.08)
+    for x in (-3.78, 3.78):
+        m.box((x, -0.94, 2.3), (0.08, 0.04, 2.0), "glow:white*3", 0)
+        m.ball((x, -0.9, 3.25), 0.12, "gunmetal", 8, 4)
+    spill(m, -1.3, "white", 3.5, 0.18)
+    spill(m, 2.55, "white", 2.5, 0.18)
+    m.light((0, -1.3, 2.9), "white", 1.4, 7.0)
+
+
+@prop(16, 2)
+def city_front_arcade(m):
+    """A sixteen-metre run of small trade: bar, parts, a shut one, and a hole that sells power."""
+    carcass(m, 16)
+    bays = (-6.0, -2.0, 2.0, 6.0)
+    for x, (kind, sign, light) in zip(bays, (("glass", "shop_bar", "red"), ("stall", "shop_parts", "white"),
+                                             ("shut", "shop_rooms", "amber"), ("glass", "shop_charge", "green"))):
+        if kind == "shut":
+            shutter(m, x, 3.4)
+            tag(m, "graffiti_1", x - 0.4, 1.5, 2.0)
+        elif kind == "glass":
+            m.window((x - 0.45, -0.3, 1.75), 2.2, 2.0, cells=(2, 1), lit=0.9, light=light)
+            m.box((x - 0.45, -0.34, 0.37), (2.35, 0.2, 0.74), "panels_dark", 0.02)
+            m.box((x + 1.2, -0.3, 1.4), (0.9, 0.1, 2.8), "wood", 0.02)
+            awning(m, x, 3.5, "tarp_orange" if light == "red" else "tarp_green")
+        else:
+            m.box((x, 0.55, 1.7), (3.4, 0.06, 2.9), "glow:white*0.55", 0)
+            for z in (1.2, 1.9, 2.6):
+                m.box((x, 0.35, z), (3.4, 0.35, 0.05), "steel", 0)
+                for _ in range(9):
+                    s = m.rng.uniform(0.15, 0.34)
+                    m.box((x + m.rng.uniform(-1.55, 1.55), 0.32, z + s / 2), (s, 0.22, s),
+                          m.rng.choice(["gunmetal", "paint_blue", "paint_yellow", "plastic_black", "copper"]), 0)
+            m.box((x, -0.5, 0.5), (3.2, 0.55, 1.0), "panels_dark", 0.03)
+            awning(m, x, 3.5, "tarp_blue")
+        m.sign(sign, (x, -0.95, 3.5), width=2.6, power=1.4)
+        spill(m, x, light, 3.2, 0.22)
+    for x, name in ((-4.0, "blade_glyph_b"), (4.0, "blade_glyph_d")):
+        blade(m, name, x)
+    m.sign("board_volt", (-4.5, -0.62, 4.45), width=2.4, power=1.0)
+    m.light((-4.0, -1.2, 2.6), "amber", 1.6, 7.0)
+    m.light((4.0, -1.2, 2.6), "white", 1.4, 7.0)
+
+
+@prop(16, 2)
+def city_front_hall(m):
+    """The noodle hall: one long room, one long counter, everybody's lunch."""
+    carcass(m, 16, wall="brick_dark")
+    m.window((0, 0.5, 2.0), 14.8, 2.2, cells=(12, 2), lit=0.95, light="amber", frame=None)
+    m.box((0, -0.3, 0.55), (15.0, 0.45, 1.1), "tiles_teal", 0.03)
+    m.box((0, -0.5, 1.13), (15.2, 0.42, 0.07), "steel", 0.01)
+    for k in range(13):
+        x = -6.6 + k * 1.1
+        m.cyl((x, -1.05, 0.55), 0.2, 0.09, "paint_red", sides=8)
+        m.rod((x, -1.05, 0.1), (x, -1.05, 0.55), 0.035, "gunmetal", 4)
+        if k % 2 == 0:
+            m.box((x + 0.3, -0.66, 2.8), (0.95, 0.02, 0.55), "cloth_red", 0)
+    for x in (-6, -2, 2, 6):
+        m.ball((x + 0.9, -1.05, 3.1), 0.2, "glow:red*2.5", 8, 5)
+        m.halo((x + 0.9, -1.2, 3.1), 0.9, "red", 0.3)
+        spill(m, x, "amber", 4.0, 0.3)
+    m.sign("shop_noodles", (-4.0, -0.95, 3.55), width=4.2, power=1.6)
+    m.sign("shop_broth", (4.0, -0.95, 3.55), width=4.2, power=1.6)
+    m.sign("board_halcyon", (0, -0.62, 4.45), width=2.4, power=1.1)
+    blade(m, "blade_noodle", -7.75)
+    blade(m, "blade_glyph_a", 7.75)
+    for x in (-4.0, 4.0):
+        m.light((x, -1.2, 2.6), "amber", 2.0, 8.0)
+
+
 if __name__ == "__main__":
     nk.run("city", BUILDERS)
