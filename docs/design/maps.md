@@ -4,8 +4,10 @@ The world is `content/maps/<sx>_<sy>.toml`, one file per 64x64 map square and le
 source**: the server and the game client read them, and nothing generates them. Edit them by hand.
 
 ## Editing the world
-The in-game editor is being built (`docs/design/map-editor.md`). Until then make only small hand edits, then
-`cargo run -p content-check`. Object and NPC keys must exist in the content data. A **loose** object keeps its owning
+The in-game editor is being built (`docs/design/map-editor.md`). Small changes by hand are fine, then
+`cargo run -p content-check -- --write`, which also puts a hand-edited map in the editor's own format. To dress a whole place
+from a script you wrote for that place, use `tools/mapkit/mapkit.py` (its docstring is the manual): it clears, paints, places,
+refuses overlaps, checks that people can still get about, and draws a plan picture. Object and NPC keys must exist in the content data. A **loose** object keeps its owning
 tile plus `nudge` (cm), `yaw` (degrees) and `scale` (percent), which only the client reads (`too_loose` in
 `shared/src/map.rs` says how far). Reusable arrangements are JSON in `client/areas/templates/`
 (`addons/map_export/palette/templates.gd`). `godot --headless --path client -s res://addons/map_export/cli.gd` checks that
@@ -87,6 +89,17 @@ neighbours). Each tile is two triangles split north-west to south-east.
   height of the tile's middle.
 - Upper floors stand on top of the ground's height; below ground is flat.
 
+## Ground letters
+`d` dirt, `g` grass, `m` gravel, `c` concrete slabs, `a` asphalt, `p` paving, `w` water (`shared/src/map.rs`,
+`client/scripts/surfaces.gd`). Rain gathers on asphalt and paving most, and on grass least.
+
+## What makes a town alive
+- `client/life/<place>.json`: flying traffic, steam and sounds, in map tiles, each file loaded for as long as its squares are
+  drawn (`world_view.gd`, `PLACE_LIFE`). The keys are those of a district's `life` below.
+- People are NPCs on the map with a `route` or `wander`; `cross_people.toml` is the pattern. Passers-by are named only within
+  5 m, people with a shop, a role or a quest within 17 m.
+- Someone behind a building shows through it as an amber outline if they are the player (`seen_through.gdshader`).
+
 ## District data
 A district is a dense piece of the world drawn from one JSON file, `client/models/<name>/district.json` (only the City
 has one; the generator that wrote it has been deleted, so change it by hand if at all), drawn by
@@ -122,7 +135,7 @@ only close to the lens (`client/models/near_fade.gdshaderinc`).
 
 **Water** is one transparent mesh per square (`water.gdshader`) with a shore mask read from the neighbouring squares, so
 joins have no seam. It is looks only; the tile grid decides where you can walk. **Sky and horizon:** `sky.gdshader` and
-`horizon.gd` (hills, the megacity skyline due east, matching the fog colour so far land has no edge).
+`horizon.gd` (hills, the Dead Tower and its dead neighbours, matching the fog colour so far land has no edge).
 
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after

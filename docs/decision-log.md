@@ -141,3 +141,13 @@ Under the user's waiver of "ask first" for names and placement. **All 17 positio
   sources; 17 new nodes (`Salvage_*`, `Fish_*` under `Objects`) go on free level ground found by script (2 tiles clear on every side).
 - **Tiers by distance:** salvage 30..50 and 99 go west along the Line, 60..90 east; fishing 20..50 on the canal, the rest on lakes and rivers.
 - **Not judged by eye:** only the exporter, content-check and the world doctor have seen these tiles. **Revisit** after the playtest.
+
+## 2026-12-22: The neon rework
+The user asked for the whole model repertoire, a stronger cyberpunk look and a busier world, and gave leave to change the
+layout. **All of it is reversible in git** (branch `feat/neon-rework`).
+- **The junction was rebuilt** at the foot of the Dead Tower rather than redecorated: the old square was too open to feel busy.
+- **More neon than the older art direction allowed**, inside towns only (`world/art-direction.md` > The neon kit).
+- **It always rains lightly** for now: wet ground is what carries the light. **Revisit** when weather exists.
+- **Names made up on the way:** Concord (the Tower's company), Strongbox (bank), Last Shift (bar), Pell, Imre, Old Brush. Placeholders.
+- **The player glows through walls** when hidden, instead of buildings fading, which the user had turned down before.
+- **Stalls trade** with the market's own shop lists, so the plaza's sellers are not scenery.

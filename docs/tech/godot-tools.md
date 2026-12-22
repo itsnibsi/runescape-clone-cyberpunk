@@ -85,7 +85,7 @@ For a run of its own, prefer the cropped kind (cheaper to look at): `studio godo
   `--chat`, `--items`, `--gear`, `--bank`, `--shop` (`--sell`), `--talk`/`--line`, `--skills` (`--at=41,12`), `--make`
   (`--at=22,22`), `--cache`, `--journal`, `--commands`, `--settings` (`--page=Display`), `--opacity=0.5`,
   `--show=grid,ids`, `--dev`, `--tram`, `--departures`, `--map`, `--fight`, `--abilities`, `--implant`, `--say="::cmd"`,
-  `--select=<name>`. The full list heads `client/scripts/dev_screenshot.gd`. Also prints frame and hover cost.
+  `--select=<name>`. The full list heads `client/scripts/dev_screenshot.gd`. Also prints frame and hover cost; `--costs` says what each part of the picture costs (`dev_costs.gd`).
 - Raw: `... --path client --resolution 1920x1080 -- --screenshot=<file.png> --server=../target/debug/server.exe [flags]`.
 - Give an **absolute path** (relative ones are saved from the launch directory; `../target/...` silently wrote
   nothing). One screenshot at a time, with a timeout; check the file exists before the next. In PowerShell, quote

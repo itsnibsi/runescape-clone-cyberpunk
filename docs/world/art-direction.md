@@ -282,8 +282,20 @@ A frame fails if any of these fail; a caption must never be needed to pass:
 - Not a reason to stop being RuneScape-readable.
 - Not new lore or factions invented for the look; it dresses what `factions.md` and `world-map.md` already have.
 
+## The neon kit (2026-12-22): what changed
+The user asked for a stronger cyberpunk look, so signs and light carry more than the older sections above allow; where
+they disagree, this section wins.
+- **A town is an island of light.** Inside one, neon signs, lanterns, screens and pools overlap; between towns it is dark,
+  with one small light ahead at all times. The rule "neon is an accent" now holds for the world, not for each frame.
+- **Every town has its own light:** the Cross amber and cyan, the market lantern red and gold with jade, the cokeworks
+  molten orange, Pleasant Acres clean white with advertising pink, Grainhold violet and leaf green, the Dead Tower red.
+- **Signs are pictures and invented script first**, words second, and never a real brand (`tools/art/make_signs.py`).
+- **It rains.** Wet asphalt and paving mirror the street, which is where most of the colour comes from.
+- **Still true:** most of any surface is concrete, rust and faded paint; a light has a housing; dark windows are a rule;
+  no scanlines or stickers in the interface.
+
 ## Where it is implemented
+`../design/neon-kit.md` (the models and materials), `client/scripts/atmosphere.gd` (sky, fog, moon), `brakemans-cross.md`,
 `world.md` (tone and the short version), `../design/assets.md` (pipeline, prop kit, dressing), `../design/models.md`
 (what a model must check), `../design/characters.md` (people), `../design/interface.md` (UI skin),
-`market-town.md` (the pilot), `junction.md` (the first area), `world-map.md` (regions),
 git history (phases) and `../backlog.md` (parked).
