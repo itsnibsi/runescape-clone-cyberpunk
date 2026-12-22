@@ -37,7 +37,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Stats and skills: declared in `content/data/core/stats.toml` (`shared/src/stats.rs`); XP and levels `world::skills`. `docs/design/skills.md`.
 - Gathering and making: scripts in `content/scripts/server/skills/` read `data.gather` and `[recipe.*.data]` (engine side `shared/src/content/work.rs`); Make window `world::station`, `ui/make_panel.gd`, `ui/skills_panel.gd`.
 - Containers and items: rows declared in `content/data/core/containers.toml` (`shared/src/containers.rs`, `inventory.rs`); carried and ground items and the audit log `world::items`; `ui/inventory_panel.gd`, `scripts/ground_items.gd`. `docs/design/items.md`, `economy.md`.
-- Equipment: `world::equipment`; `ui/equipment_panel.gd`; worn gear drawn by `scripts/character.gd` from `client/models/worn/`.
+- Equipment: `world::equipment`; `ui/equipment_panel.gd`; worn gear drawn by `scripts/character.gd` from `client/models/neon/items/worn_*.tscn`.
 - Implants: `shared/src/implant.rs`, `world::implants`, script `content/scripts/server/npcs/lask.luau`, `ui/implants_page.gd`.
 - Bank: `world::stored`, `scripts/server/objects/bank.luau`, `ui/bank_panel.gd`. ADR 0012.
 - Shops: `content/data/shops.toml`, `scripts/server/shops/trade.luau` and `shared/prices.luau` (client copy `shared/src/shop.rs`),
@@ -61,7 +61,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Jig (editor panel): `client/addons/jig/`; runs `studio` and shows its JSON. ADRs 0023, 0026.
 - Repro bundles: `server/src/repro.rs`, `server/src/bin/replay.rs` (`studio replay`). `commands.md`.
 - Balance labs: `tools/sim` (`studio sim`); world checks `tools/content-check/src/world.rs`, layout lint `layout.rs`.
-- Item art: `client/tools/make_item_models.gd`, `render_item_icons.gd`, icons in `client/icons/`. Licences: `client/assets/third_party/THIRD_PARTY.md`, `docs/design/assets.md`.
+- Item art: `tools/blender/neon/items.py` (models in `client/models/neon/items/`), `client/tools/render_item_icons.gd`, icons in `client/icons/`. Licences: `client/assets/third_party/THIRD_PARTY.md`, `docs/design/assets.md`.
 
 ## Architecture
 | Layer | Choice |

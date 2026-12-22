@@ -7,7 +7,7 @@
 ## Example (from `items/food.toml`)
 ```toml
 [item.ration_bar]
-model = "items/ration_bar.tscn"
+model = "neon/items/ration_bar.glb"
 name = "Ration bar"
 examine = "Best before a date nobody can read."
 value = 5
@@ -23,7 +23,7 @@ Only `name` and `examine` are required. Also: `stackable`, `value` (Scrip).
 - **Food:** `heal` above 0 and exactly `actions = ["Eat"]`.
 - **Worn:** `actions = ["Wear"]` or `["Equip"]`, plus `wear` and optionally `gear`:
   ```toml
-  wear = { slot = "main_hand", model = "worn/pry_bar.tscn" }
+  wear = { slot = "main_hand", model = "neon/items/worn_pry_bar.tscn" }
   gear = { accuracy = 2, damage = 6, speed = 4 }
   ```
   Slots are listed in `data/core/containers.toml`. `head`, `main_hand`, `off_hand` and `back` need a `wear.model`.
@@ -33,14 +33,14 @@ Only `name` and `examine` are required. Also: `stackable`, `value` (Scrip).
 Any other option (say "Read") is refused: a new kind of item action **needs Rust**.
 
 ## Model and icon
-The quickest way: point `model` at an existing scene in `client/models/items/`. The icon is named after the **key**, so a
+The quickest way: point `model` at an existing model in `client/models/neon/items/`. The icon is named after the **key**, so a
 new key still needs `client/icons/<name>.png`:
 ```
 & $env:GODOT --path client -s res://tools/render_item_icons.gd     # opens a window, renders every item
 & $env:GODOT --headless --path client --import
 ```
-Check `git status` afterwards: it re-renders all icons. A new shape is GDScript in `client/tools/make_item_models.gd`, or a
-`.tscn` you make yourself. Without a `model` the check passes, but the item has no picture in the pack.
+Check `git status` afterwards: it re-renders all icons. A new shape is a function in `tools/blender/neon/items.py`
+(`docs/design/neon-kit.md`). Without a `model` the check passes, but the item has no picture in the pack.
 
 ## Check
 ```

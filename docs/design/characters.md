@@ -11,7 +11,7 @@
 - **Feet:** each model's `STRIDE` entry is the ground speed its clips were made for, measured from the planted foot. A
   new model needs its own entry, or its clips play unscaled and the feet skate.
 - **Gear:** `character.gd`'s `wear` takes the worn models; each says in its metadata where it goes
-  (`client/tools/make_item_models.gd` builds them):
+  (players' gear is built by `tools/blender/neon/items.py`, what townsfolk wear by `people.py`):
   - `bone`: hung on that bone, placed in the bone's own space (from the wrist: +y down the hand, +z away from the body).
   - `fitted`: instead placed around the body as the mesh was skinned, for things shaped to it (the hard hat). The bind
     pose has the arms straight out, so this is no use for hands.
