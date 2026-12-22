@@ -138,8 +138,8 @@ exclude_filter="native/*,*_smoke.gd,scripts/editor/editor_drive.gd,workbench.tsc
 
 [preset.0.options]
 
-{abis}version/code=1
-version/name="0.0.1-demo"
+{abis}version/code=2
+version/name="0.0.2-demo"
 package/unique_name="{PACKAGE}"
 package/name="Last Neon"
 package/signed=true

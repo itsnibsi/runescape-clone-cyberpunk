@@ -4,6 +4,7 @@ extends RefCounted
 
 const CONTENT_ZIP := "res://content.zip"
 const CONTENT_DIR := "user://content"
+const UNPACKING := "user://content.zip"
 ## The interface is laid out for at least this many lines (`MIN_WINDOW` in `main.gd` is 640).
 const LINES := 680.0
 
@@ -20,13 +21,24 @@ static func interface_scale(window: Vector2i) -> int:
 ## The unpacked game data. Unpacked again whenever the package carries other data than was unpacked last.
 static func content_dir() -> String:
 	var folder := ProjectSettings.globalize_path(CONTENT_DIR)
-	var stamp := FileAccess.get_md5(CONTENT_ZIP)
+	# Read once, start to end. The package compresses the zip again, so every seek in it there unpacks it from the start:
+	# opening it in place took most of a minute on a fast computer.
+	var packed := FileAccess.get_file_as_bytes(CONTENT_ZIP)
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_MD5)
+	hashing.update(packed)
+	var stamp := hashing.finish().hex_encode()
 	var stamp_file := CONTENT_DIR + ".md5"
 	if FileAccess.file_exists(stamp_file) and FileAccess.get_file_as_string(stamp_file) == stamp:
 		return folder
 	_clear(CONTENT_DIR)
+	var copy := FileAccess.open(UNPACKING, FileAccess.WRITE)
+	if copy == null or not copy.store_buffer(packed):
+		push_error("The packaged game data could not be copied out")
+		return folder
+	copy.close()
 	var zip := ZIPReader.new()
-	var error := zip.open(CONTENT_ZIP)
+	var error := zip.open(UNPACKING)
 	if error != OK:
 		push_error("The packaged game data cannot be read: %s" % error_string(error))
 		return folder
@@ -39,6 +51,8 @@ static func content_dir() -> String:
 		if file == null or not file.store_buffer(zip.read_file(path)):
 			push_error("The game data could not be unpacked: %s" % target)
 			return folder  # without the stamp, so the next start tries again
+	zip.close()
+	DirAccess.remove_absolute(UNPACKING)
 	var done := FileAccess.open(stamp_file, FileAccess.WRITE)
 	if done != null:
 		done.store_string(stamp)

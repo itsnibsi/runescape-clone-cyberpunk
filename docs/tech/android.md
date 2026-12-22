@@ -24,5 +24,7 @@ are not compiled into the package.
 
 ## Known (2026-12-22)
 - Tested on an emulator only; the frame rate there is the emulator's own graphics pipe, not the game.
-- The first start takes 35 to 45 s there. Godot rejects some of the baked shaders (`header != shader_file_header`); not looked into.
+- The first start takes about 10 s there. Godot rejects some of the baked shaders (`header != shader_file_header`); not looked into.
+- Never seek in a packaged file that is itself compressed: Android unpacks it from the start each time. Opening `content.zip` in
+  place took 44 s there and hung a real phone on "Loading..." (fixed in 0.0.2).
 - Pinch zoom is untested, and there is no app icon.
