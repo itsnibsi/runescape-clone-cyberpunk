@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/city/city_tram_shed.glb" id="1"]
+
+[node name="CityTramShed" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Light0" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.100, 4.400, -3.500)
+light_color = Color(1.000, 0.549, 0.220, 1)
+light_energy = 2.0
+omni_range = 9.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+
+[node name="Light1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.900, 4.400, -3.500)
+light_color = Color(1.000, 0.549, 0.220, 1)
+light_energy = 2.0
+omni_range = 9.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
