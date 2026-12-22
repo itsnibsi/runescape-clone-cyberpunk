@@ -32,8 +32,7 @@ they can judge fast. Skills: `/plan`, `/playtest`, `/handoff`.
 ## 5. Parallel sessions
 - Independent plans (no shared files, neither needs the other's result) may run in their own worktree session while
   the user plays. Propose each as a session card; the user starts it. Inside one change, work stays in one session.
-- Subagents are fine for wide read-only searches and for the blueprint/review prompts in
-  git history; never for two writers on the same files.
+- Subagents: see CLAUDE.md > How to work. Two writers never share files.
 - Branches: one per theme. Merge or close a branch before starting the next theme on top of it.
 
 ## 6. Art loop (cheap before costly)

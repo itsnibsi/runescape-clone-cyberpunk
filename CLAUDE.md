@@ -96,8 +96,9 @@ Netrunning and other regions come later.
 - Plans go in `docs/plans/YYYY-MM-DD-<feature>.md` with frontmatter status, and are deleted (`git rm`) when
   finished: git history is the archive.
 - Workflow rules (WIP limit, commit per step, playtest pack, decision sheet, parallel sessions): `docs/tech/workflow.md`.
-- **Use subagents for independent workstreams** (own worktree, at most three at once on a 4-core machine), and merge
-  and verify their work yourself. Never trust a report without re-running its checks on the merged tree.
+- **Use Sonnet subagents where they help**: self-contained work (building, searching, reviewing, testing) with a full
+  brief: goal, files, constraints, checks to run, what to report. Skip them where doing it yourself is cheaper. Writers get
+  their own worktree and files. Merge and verify their work yourself. Never trust a report without re-running its checks on the merged tree.
 - Small Conventional Commits (`feat(server): …`). Never commit secrets, local databases or build output.
 - Update the docs (and this brief, if affected) in the same commit as the change. While working on a system, correct
   what its docs get wrong, and tick milestone boxes only once the user is satisfied in play.
