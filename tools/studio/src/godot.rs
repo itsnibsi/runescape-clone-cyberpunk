@@ -25,10 +25,12 @@ pub enum Mode {
     Net,
     /// Every model stays inside its footprint and no map square is heavier than the renderer holds.
     Maps,
+    /// The map editor, driven by clicks and keys on a copy of the content (`editor_smoke.gd`).
+    Editor,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 15] = [
+    pub const ALL: [Mode; 16] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
@@ -44,6 +46,7 @@ impl Mode {
         Mode::Route,
         Mode::Net,
         Mode::Maps,
+        Mode::Editor,
     ];
 
     pub fn name(self) -> &'static str {
@@ -63,6 +66,7 @@ impl Mode {
             Mode::Route => "route",
             Mode::Net => "net",
             Mode::Maps => "maps",
+            Mode::Editor => "editor",
         }
     }
 
@@ -151,6 +155,24 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             "MAPS_OK",
             120,
         ),
+        // The folder comes from `editor_folder`: the smoke saves maps, lists and stamps, none of them the author's.
+        Mode::Editor => {
+            let Some(folder) = rest.first() else {
+                return Err("editor needs a scratch folder".to_string());
+            };
+            let mut args = quit("--quit-after-editor-smoke");
+            args.push(server_arg());
+            for (flag, file) in [
+                ("content", "content"),
+                ("editor-settings", "editor.json"),
+                ("editor-lists", "lists.json"),
+                ("editor-stamps", "stamps"),
+            ] {
+                args.push(format!("--{flag}={folder}/{file}"));
+            }
+            args.extend(rest[1..].iter().cloned());
+            headless(args, "EDITOR_OK", 240)
+        }
         Mode::World => {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());
@@ -208,6 +230,30 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             }
         }
     })
+}
+
+/// A fresh folder under `target/` with a copy of the content, for the editor smoke to write in.
+pub fn editor_folder(root: &Path) -> std::io::Result<String> {
+    let folder = root.join("target").join("editor-smoke");
+    if folder.exists() {
+        std::fs::remove_dir_all(&folder)?;
+    }
+    copy_folder(&root.join("content"), &folder.join("content"))?;
+    Ok(folder.to_string_lossy().replace('\\', "/"))
+}
+
+fn copy_folder(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_folder(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -423,6 +469,25 @@ mod tests {
             strings(&["-s", "res://tools/check_scripts.gd"])
         );
         assert!(!scripts.headed);
+    }
+
+    #[test]
+    fn the_editor_smoke_writes_only_in_its_own_folder() {
+        assert!(spec(Mode::Editor, &[]).is_err());
+        let editor = spec(Mode::Editor, &rest(&["C:/scratch"])).unwrap();
+        assert_eq!(editor.ok_marker, Some("EDITOR_OK"));
+        assert!(!editor.headed);
+        let ours = editor.args.iter().filter(|a| a.contains("=C:/scratch/"));
+        assert_eq!(ours.count(), 4, "{:?}", editor.args);
+        let root = tempfile::tempdir().unwrap();
+        let map = root.path().join("content/maps/0_0.toml");
+        std::fs::create_dir_all(map.parent().unwrap()).unwrap();
+        std::fs::write(&map, "map").unwrap();
+        let folder = editor_folder(root.path()).unwrap();
+        let copy = Path::new(&folder).join("content/maps/0_0.toml");
+        std::fs::write(&copy, "edited").unwrap();
+        editor_folder(root.path()).unwrap();
+        assert_eq!(std::fs::read_to_string(&copy).unwrap(), "map", "fresh each time");
     }
 
     #[test]

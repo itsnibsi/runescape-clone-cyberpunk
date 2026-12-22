@@ -1,8 +1,19 @@
-//! Picking up edited scripts on a dev server. Content is not reread: a new key needs a restart.
+//! Picking up edited scripts and maps on a dev server. Content is not reread: a new key needs a restart.
 
 use super::{ScriptHost, read_sources};
+use crate::world::WorldConfig;
+use crate::world::scene::Scene;
+use shared::collision::CollisionMap;
 use shared::content::Content;
 use std::path::{Path, PathBuf};
+
+/// The maps as they are on disk now.
+pub struct ReadMaps {
+    pub collision: CollisionMap,
+    pub scene: Scene,
+    pub settings: WorldConfig,
+    pub fingerprint: u64,
+}
 
 pub struct Reloader {
     content_dir: PathBuf,
@@ -21,6 +32,25 @@ impl Reloader {
         };
         let _ = reloader.poll(true);
         reloader
+    }
+
+    /// Read every map and the zones, by the rules the server starts by, or the first thing wrong with them.
+    pub fn maps(&self) -> Result<ReadMaps, String> {
+        let map =
+            shared::map::load_maps(&self.content_dir, &self.content.defs).map_err(|errors| {
+                for error in &errors {
+                    tracing::error!("{error}");
+                }
+                let first = errors.first().map(ToString::to_string);
+                first.unwrap_or_else(|| "unknown problem".to_string())
+            })?;
+        let settings = crate::setup::world_config(&self.content_dir, &self.content, &map, true)?;
+        Ok(ReadMaps {
+            scene: Scene::new(&self.content, &map),
+            fingerprint: map.fingerprint,
+            collision: map.collision,
+            settings,
+        })
     }
 
     /// The scripts loaded afresh, if any file changed since the last call or `forced`.

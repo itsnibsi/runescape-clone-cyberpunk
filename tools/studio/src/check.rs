@@ -120,6 +120,7 @@ pub fn godot_steps() -> Vec<Step> {
         mode("smoke"),
         mode("net"),
         mode("world"),
+        mode("editor"),
         mode("login"),
         mode("ui"),
         mode("workbench"),

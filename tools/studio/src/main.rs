@@ -24,7 +24,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--fast] [--godot <exe>] [game args]  build, then start the game as F5 does (--fast: release server, starts in 0.16 s)
   studio edit [--godot <exe>]                 open the Godot editor on the client project
-  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|shot|arena|route (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
+  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|editor|shot|arena|route (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
 
 fn main() -> ExitCode {
     let all: Vec<String> = std::env::args().skip(1).collect();
@@ -232,6 +232,15 @@ fn main() -> ExitCode {
             let trace = root.join("target").join("route_client.json");
             if mode == godot::Mode::Route && rest.is_empty() {
                 rest.push(trace.to_string_lossy().into_owned());
+            }
+            if mode == godot::Mode::Editor {
+                match godot::editor_folder(&root) {
+                    Ok(folder) => rest.insert(0, folder),
+                    Err(error) => {
+                        eprintln!("cannot copy the content for the editor smoke: {error}");
+                        return ExitCode::from(1);
+                    }
+                }
             }
             let outcome = godot::run(&godot::godot_binary(), &root, mode, &rest, timeout);
             for line in &outcome.output {

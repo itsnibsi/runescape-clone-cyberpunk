@@ -90,6 +90,10 @@ impl Shelf {
         Some(line.count)
     }
 
+    pub(super) fn set_keeper(&mut self, keeper: String) {
+        self.keeper = keeper;
+    }
+
     /// How many of this item are on the shelf.
     fn count_of(&self, item: u32) -> u32 {
         let line = self.lines.iter().find(|l| l.item == item);

@@ -10,6 +10,7 @@ use crate::repro::Recorder;
 use crate::script::Reloader;
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{Outbound, World, WorldInput};
+use shared::coords::TileCoord;
 use shared::numeric::sat_u64;
 use shared::protocol::{ClientMessage, ServerMessage};
 use std::collections::HashMap;
@@ -17,10 +18,25 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc as std_mpsc};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, watch};
 
 /// Most network events drained per tick; the rest wait for the next tick (order is kept).
 pub const MAX_EVENTS_PER_TICK: usize = 8192;
+
+/// What a login needs to know of the maps; `::reload maps` changes it.
+#[derive(Clone, Copy, Debug)]
+pub struct Entry {
+    /// Of the maps the world runs on.
+    pub fingerprint: u64,
+    /// Where a new character starts.
+    pub spawn: TileCoord,
+}
+
+/// What a dev server needs to take up edited scripts and maps.
+pub struct Reloading {
+    pub reloader: Reloader,
+    pub entry: watch::Sender<Entry>,
+}
 
 /// What the network layer tells the tick thread.
 // A character arrives once per login; the many small messages after it are what the size matters for.
@@ -265,14 +281,14 @@ impl TickRunner {
         Self::spawn_reloading(world, events, interval, budget, persist, None)
     }
 
-    /// [`Self::spawn`], also rereading scripts as they change: for a dev server.
+    /// [`Self::spawn`], also rereading scripts as they change and maps when asked: for a dev server.
     pub fn spawn_reloading(
         world: World,
         events: mpsc::Receiver<NetEvent>,
         interval: Duration,
         budget: TickBudget,
         persist: Option<PersistHandle>,
-        reloader: Option<Reloader>,
+        reloading: Option<Reloading>,
     ) -> TickHandle {
         let (stop, stop_rx) = std_mpsc::channel();
         let ticks = Arc::new(AtomicU64::new(0));
@@ -293,7 +309,7 @@ impl TickRunner {
             persist,
             claims: HashMap::new(),
             leaving: Vec::new(),
-            reloader,
+            reloading,
             recorder,
             inputs: Vec::new(),
             paused: false,
@@ -331,7 +347,7 @@ struct LoopState {
     leaving: Vec<ConnId>,
     /// Only a dev server tells clients how long its ticks take.
     stats: Option<TickStats>,
-    reloader: Option<Reloader>,
+    reloading: Option<Reloading>,
     /// What the world was given each tick, kept on a dev server for `::trace capture`.
     recorder: Option<Recorder>,
     /// Waiting for the next tick that runs.
@@ -349,7 +365,7 @@ const RELOAD_EVERY: u64 = 10;
 impl LoopState {
     fn reload_scripts(&mut self) {
         let asked = self.world.take_reload_request();
-        let Some(reloader) = &mut self.reloader else {
+        let Some(Reloading { reloader, .. }) = &mut self.reloading else {
             return;
         };
         if (asked || self.world.tick_count().is_multiple_of(RELOAD_EVERY))
@@ -512,10 +528,43 @@ impl LoopState {
                 Some("::tick") => self.tick_command(conn, TickCommand::parse(words)),
                 Some("::trace") => self.trace_command(conn, words.next(), words.next()),
                 Some("::speed") => self.speed_command(conn, words.next()),
+                Some("::reload") if words.next() == Some("maps") => self.reload_maps(conn),
                 _ => theirs.push(one),
             }
         }
         theirs.join(";")
+    }
+
+    /// Reread the maps and put them under the running world. Broken ones are reported and change nothing.
+    fn reload_maps(&mut self, conn: ConnId) {
+        let read = match &self.reloading {
+            Some(with) => with.reloader.maps().map(|maps| (maps, &with.entry)),
+            None => Err("this server does not reread its files".to_string()),
+        };
+        let text = match read {
+            Ok((maps, entry)) => {
+                self.world
+                    .apply_maps(maps.collision, maps.scene, maps.settings);
+                entry.send_replace(Entry {
+                    fingerprint: maps.fingerprint,
+                    spawn: self.world.spawn(),
+                });
+                // The world changed, not through its inputs.
+                if let Some(recorder) = &mut self.recorder {
+                    recorder.lose_track();
+                }
+                tracing::info!("maps reloaded");
+                "Maps reloaded.".to_string()
+            }
+            Err(why) => format!("Maps not reloaded: {why}"),
+        };
+        if let Some(tx) = self.conns.get(&conn) {
+            // A full queue only misses the answer.
+            let _ = tx.try_send(ServerMessage::GameMessage {
+                text,
+                speaker: None,
+            });
+        }
     }
 
     fn speed_command(&mut self, conn: ConnId, word: Option<&str>) {
@@ -661,16 +710,10 @@ mod tests {
 
     const MS: fn(u64) -> Duration = Duration::from_millis;
 
-    #[test]
-    fn speed_shortens_the_wait_between_ticks_and_a_chain_is_split() {
-        let (_tx, events) = mpsc::channel(1);
-        let cfg = WorldConfig {
-            dev: true,
-            ..WorldConfig::default()
-        };
-        let mut state = LoopState {
-            world: World::new(cfg, open_map()),
-            events,
+    fn loop_state(world: World, reloading: Option<Reloading>) -> LoopState {
+        LoopState {
+            world,
+            events: mpsc::channel(1).1,
             interval: MS(100),
             budget: TickBudget::default(),
             stop_rx: std_mpsc::channel().1,
@@ -682,13 +725,93 @@ mod tests {
             claims: HashMap::new(),
             leaving: Vec::new(),
             stats: None,
-            reloader: None,
+            reloading,
             recorder: None,
             inputs: Vec::new(),
             paused: false,
             steps: 0,
             speed: 1,
+        }
+    }
+
+    fn copy_folder(from: &std::path::Path, to: &std::path::Path) {
+        std::fs::create_dir_all(to).unwrap();
+        for entry in std::fs::read_dir(from).unwrap() {
+            let entry = entry.unwrap();
+            let target = to.join(entry.file_name());
+            if entry.file_type().unwrap().is_dir() {
+                copy_folder(&entry.path(), &target);
+            } else {
+                std::fs::copy(entry.path(), target).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn reload_maps_takes_the_files_as_they_are_and_refuses_broken_ones() {
+        let dir = tempfile::tempdir().unwrap();
+        let shipped = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+        copy_folder(&shipped, dir.path());
+        let content = shared::content::Content::load(dir.path()).unwrap();
+        let world = crate::setup::build_world(dir.path(), 1, true).unwrap();
+        let entry = watch::Sender::new(Entry {
+            fingerprint: 0,
+            spawn: world.spawn(),
+        });
+        let told = entry.subscribe();
+        let reloader = Reloader::new(dir.path(), content);
+        let mut state = loop_state(world, Some(Reloading { reloader, entry }));
+        let conn = ConnId(1);
+        let (tx, mut rx) = mpsc::channel(8);
+        state.conns.insert(conn, tx);
+        let mut answer = |state: &mut LoopState| {
+            assert_eq!(state.runner_commands(conn, "::reload maps"), "");
+            match rx.try_recv().unwrap() {
+                ServerMessage::GameMessage { text, .. } => text,
+                other => panic!("{other:?}"),
+            }
         };
+
+        let before = state.world.digest();
+        assert_eq!(answer(&mut state), "Maps reloaded.");
+        assert_eq!(state.world.digest(), before, "the same maps change nothing");
+        let first = told.borrow().fingerprint;
+        assert_ne!(first, 0);
+
+        let spawn = state.world.spawn();
+        let (sx, sy) = spawn.map_square();
+        let file = dir.path().join(format!("maps/{sx}_{sy}.toml"));
+        let good = std::fs::read_to_string(&file).unwrap();
+        let line = good.lines().find(|l| l.starts_with("spawn = ")).unwrap();
+        let moved = format!(
+            "spawn = {{ x = {}, y = {} }}",
+            spawn.x.rem_euclid(64) + 1,
+            spawn.y.rem_euclid(64)
+        );
+        std::fs::write(&file, good.replace(line, &moved)).unwrap();
+        assert_eq!(answer(&mut state), "Maps reloaded.");
+        assert_eq!(
+            told.borrow().spawn.x,
+            spawn.x + 1,
+            "new characters start there"
+        );
+        assert_eq!(state.world.spawn(), told.borrow().spawn);
+
+        std::fs::write(&file, good.replace(line, "spawn = nowhere")).unwrap();
+        let refused = answer(&mut state);
+        assert!(refused.starts_with("Maps not reloaded: "), "{refused}");
+        assert_eq!(state.world.spawn().x, spawn.x + 1, "nothing changed");
+        // Plain `::reload` is still the world's.
+        assert_eq!(state.runner_commands(conn, "::reload"), "::reload");
+    }
+
+    #[test]
+    fn speed_shortens_the_wait_between_ticks_and_a_chain_is_split() {
+        let cfg = WorldConfig {
+            dev: true,
+            ..WorldConfig::default()
+        };
+        let mut state = loop_state(World::new(cfg, open_map()), None);
         let conn = ConnId(1);
         let rest = state.runner_commands(conn, "::item scrip 5; ::speed 10;::god");
         assert_eq!(rest, "::item scrip 5;::god");

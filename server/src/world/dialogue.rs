@@ -39,7 +39,7 @@ enum Waiting {
 #[derive(Debug)]
 pub(super) struct Talk {
     /// Entity id of who speaks: the NPC, or for an object's script the player.
-    npc: u32,
+    pub(super) npc: u32,
     script: Script,
     seq: u16,
     waiting: Waiting,

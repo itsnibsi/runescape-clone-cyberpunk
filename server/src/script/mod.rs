@@ -9,7 +9,7 @@ mod request;
 mod tests;
 mod typings;
 
-pub use reload::Reloader;
+pub use reload::{ReadMaps, Reloader};
 pub use typings::{TYPINGS_FILE, definitions};
 
 use mlua::thread::ThreadStatus;

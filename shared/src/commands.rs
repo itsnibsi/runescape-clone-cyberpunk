@@ -106,7 +106,11 @@ pub const COMMANDS: [(&str, &str, &str); 39] = [
         "<name> [value]",
         "Read or set quest state: ::var crossing 0 or ::var mara_errand 0 starts one over.",
     ),
-    ("::reload", "", "Reload the server's scripts."),
+    (
+        "::reload",
+        "[maps]",
+        "Reload the server's scripts, or the maps and zones.",
+    ),
     (
         "::spawn",
         "<npc> [count] | clear",

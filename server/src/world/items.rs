@@ -173,7 +173,7 @@ impl World {
         });
     }
 
-    fn lay(&mut self, lying: Lying) {
+    pub(super) fn lay(&mut self, lying: Lying) {
         self.ground.insert(self.next_ground, lying);
         self.next_ground += 1;
     }

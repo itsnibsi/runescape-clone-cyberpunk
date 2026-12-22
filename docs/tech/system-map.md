@@ -14,7 +14,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 | `tools/` | `studio` (the CLI, ADR 0021), `content-check`, `sim` (balance labs), `blender/` and `audio/` (asset generators) | `commands.md` |
 
 ## Server core
-- Tick: `World::tick` in `world::mod` is a deterministic state machine; `server/src/tick.rs` paces it on its own thread and hands over `NetEvent`s (and answers `::tick`, `::trace`, `::speed`). `tick-order.md`, ADRs 0004, 0010.
+- Tick: `World::tick` in `world::mod` is a deterministic state machine; `server/src/tick.rs` paces it on its own thread and hands over `NetEvent`s (and answers `::tick`, `::trace`, `::speed`, `::reload maps`: `world::reload`). `tick-order.md`, ADRs 0004, 0010.
 - Network: TCP listener and handshake `server/src/net.rs`; wire messages `shared/src/protocol/`; who is logged in `server/src/online.rs`; command line `server/src/cli.rs`; a world from a content folder `server/src/setup.rs`. `protocol.md`.
 - Persistence: repositories, `CharacterSnapshot` and the persistence actor in `server/src/persist/`; migrations `server/migrations/`; what goes into a save `world::save`. `docs/design/persistence.md`, ADR 0006.
 - Interest: who sees what (radius 40, cell grid) `world::interest`, what is sent `world::views`. ADRs 0029, 0030.
@@ -56,6 +56,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Minimap and world map: `scripts/minimap*.gd`, `ui/world_map.gd`.
 - Settings and dev views: `ui/options_panel.gd`, `scripts/preferences.gd`, `dev_view.gd` (`F1`), `dev_overlays.gd`, `dev_render.gd`, `ui_inspector.gd` (`::show ui`), `ui/plan_view.gd` (`::plan`).
 - Workbench and gallery: `client/workbench.tscn` with `scripts/workbench/`; `client/gallery.tscn` with `scripts/gallery/`. `godot-tools.md` > Workbench.
+- Map editor (`F4` in a developer build): document, writer, checks and undo `shared/src/map_edit/`; binding `client-ext/src/map_document.rs`; window, tools and panels `client/scripts/editor/` (its `README.md`). `docs/design/map-editor.md`, ADR 0034.
 - Jig (editor panel): `client/addons/jig/`; runs `studio` and shows its JSON. ADRs 0023, 0026.
 - Repro bundles: `server/src/repro.rs`, `server/src/bin/replay.rs` (`studio replay`). `commands.md`.
 - Balance labs: `tools/sim` (`studio sim`); world checks `tools/content-check/src/world.rs`, layout lint `layout.rs`.

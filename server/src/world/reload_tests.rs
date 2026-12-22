@@ -44,7 +44,11 @@ fn unchanged_things_keep_their_state_and_new_ones_appear() {
     apply(&mut w, next, open_map());
     assert_eq!(w.world.npcs.len(), 2);
     assert_eq!(w.world.npcs[&DOG].creature.health, 7, "the same dog");
-    assert_eq!(w.world.npcs[&DOG].pos, t(HOME.0 + 2, HOME.1), "where it was");
+    assert_eq!(
+        w.world.npcs[&DOG].pos,
+        t(HOME.0 + 2, HOME.1),
+        "where it was"
+    );
     let added = *w.world.npcs.keys().find(|&&id| id != DOG).unwrap();
     assert!(
         added > w.world.player_for(c).unwrap().0,
@@ -89,7 +93,9 @@ fn a_dead_creature_that_was_removed_does_not_respawn_and_one_that_stayed_does() 
         let mut w = world_with(dog(), 1);
         let npc = w.world.npcs.remove(&DOG).unwrap();
         let at = w.world.tick_count() + 5;
-        w.world.respawning.push(combat::Respawn { at, id: DOG, npc });
+        w.world
+            .respawning
+            .push(combat::Respawn { at, id: DOG, npc });
         let next = if keep { scene(dog()) } else { Scene::default() };
         apply(&mut w, next, open_map());
         assert!(w.world.npcs.is_empty(), "still dead");
@@ -122,7 +128,10 @@ fn work_at_a_removed_object_or_creature_ends() {
         apply(&mut w, next, map);
         w.step(2);
         assert_eq!(w.world.working_at(id).is_some(), !object && !npc);
-        assert_eq!(w.world.players[&id].animating.is_some() && (object || npc), false);
+        assert_eq!(
+            w.world.players[&id].animating.is_some() && (object || npc),
+            false
+        );
         assert_eq!(w.world.objects.len(), usize::from(!object));
         assert_eq!(w.world.npcs.contains_key(&SPOT), !npc);
         assert_eq!(w.world.objects.keys().any(|k| k.0 == HEAP), !object);
@@ -145,7 +154,8 @@ fn a_player_under_a_new_wall_is_moved_to_the_nearest_free_tile() {
     assert_eq!((at.x - 10).abs().max((at.y - 10).abs()), 2, "{at:?}");
     let out = w.step(1);
     assert!(
-        out.iter().any(|o| o.conn == c && o.msg == ServerMessage::Teleported { at }),
+        out.iter()
+            .any(|o| o.conn == c && o.msg == ServerMessage::Teleported { at }),
         "the client is told"
     );
 }

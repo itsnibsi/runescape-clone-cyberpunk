@@ -106,7 +106,7 @@ One handler for the whole game. Branch on `event.key`, the key of what was stopp
 | `closed` | the player closed the window | conversations |
 | `moved` | walked off, teleported, rode or was moved | conversations, work |
 | `started` | set off to do something else, or began a fight | conversations, work |
-| `target_lost` | what was worked at or fought is gone, moved, or out of bounds (safe zone) | work, swing runs |
+| `target_lost` | what was worked at, talked to or fought is gone, moved, or out of bounds (safe zone) | work, swing runs; conversations when `::reload maps` took it away |
 | `stunned` | the attacker was stunned | swing runs |
 
 `event.actor` is the owner, which for a swing run can be a creature. A handler that finished or failed is not

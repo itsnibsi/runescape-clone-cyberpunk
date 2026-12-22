@@ -8,13 +8,12 @@ use crate::online::OnlineSet;
 use crate::persist::snapshot::CharacterSnapshot;
 use crate::persist::{PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore};
 use crate::script::{Reloader, ScriptHost};
-use crate::tick::{NetEvent, TickBudget, TickHandle, TickRunner};
+use crate::tick::{Entry, NetEvent, Reloading, TickBudget, TickHandle, TickRunner};
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
 use crate::world::{World, WorldConfig};
 use serde::de::DeserializeOwned;
 use shared::collision::CollisionMap;
-use shared::coords::TileCoord;
 use shared::names::{canonical_key, validate_name};
 use shared::protocol::{
     ClientMessage, CodecError, DisconnectReason, FrameBuffer, HelloReply, LoginRejection,
@@ -74,7 +73,7 @@ pub struct ServerConfig {
     pub scene: Scene,
     /// Loaded server scripts.
     pub scripts: Option<ScriptHost>,
-    /// Set on a dev server, to pick up edited scripts.
+    /// Set on a dev server, to pick up edited scripts and maps.
     pub reload: Option<Reloader>,
 }
 
@@ -100,10 +99,9 @@ impl Default for ServerConfig {
 /// What a connection task needs to log a player in.
 #[derive(Clone)]
 pub struct LoginContext {
-    pub fingerprint: u64,
+    pub entry: watch::Receiver<Entry>,
     pub persist: PersistHandle,
     pub online: OnlineSet,
-    pub spawn: TileCoord,
 }
 
 /// A listener plus a tick thread.
@@ -145,11 +143,14 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
     let listener = TcpListener::bind(("127.0.0.1", cfg.port)).await?;
     let addr = listener.local_addr()?;
     let (events_tx, events_rx) = mpsc::channel(EVENT_QUEUE);
-    let login = LoginContext {
+    let (entry, entry_rx) = watch::channel(Entry {
         fingerprint: cfg.fingerprint,
+        spawn: cfg.world.spawn,
+    });
+    let login = LoginContext {
+        entry: entry_rx,
         persist: persist.clone(),
         online: OnlineSet::default(),
-        spawn: cfg.world.spawn,
     };
     let mut world = World::with_scene(cfg.world, collision, cfg.scene);
     if let Some(scripts) = cfg.scripts {
@@ -161,7 +162,7 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
         cfg.tick_interval,
         cfg.budget,
         Some(persist),
-        cfg.reload,
+        cfg.reload.map(|reloader| Reloading { reloader, entry }),
     );
     let (shutdown, shutdown_rx) = watch::channel(false);
     tokio::spawn(accept_loop(
@@ -297,7 +298,7 @@ async fn log_in(
         skills: Vec::new(),
         pools: Vec::new(),
         cache: None,
-        position: login.spawn,
+        position: login.entry.borrow().spawn,
         run_energy: shared::constants::RUN_ENERGY_MAX,
         layout: String::new(),
     };
@@ -397,7 +398,7 @@ pub async fn handle_connection<S>(
         }
     };
     let accepted = ServerMessage::LoginReply(LoginReply::Accepted {
-        fingerprint: login.fingerprint,
+        fingerprint: login.entry.borrow().fingerprint,
     });
     if write_message(&mut wr, &accepted, cfg.write_timeout)
         .await
@@ -517,10 +518,13 @@ mod tests {
             .unwrap();
         let (persist, _persistence) = Persistence::start(store);
         let login = LoginContext {
-            fingerprint: 0,
+            entry: watch::channel(Entry {
+                fingerprint: 0,
+                spawn: cfg_world.spawn,
+            })
+            .1,
             persist: persist.clone(),
             online: OnlineSet::default(),
-            spawn: cfg_world.spawn,
         };
         let world = World::new(cfg_world, open_map());
         let handle = TickRunner::spawn(

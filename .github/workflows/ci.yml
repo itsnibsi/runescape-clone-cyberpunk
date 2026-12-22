@@ -176,6 +176,17 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then server="$server.exe"; fi
           "$GODOT_BIN" --headless --path client -- --quit-after-world-smoke --server="$server" 2>&1 | tee world-smoke.log
           grep -q "WORLD_OK" world-smoke.log
+      - name: Map editor smoke test (edits, saves and reloads a copy of the content)
+        run: |
+          server=../target/debug/server
+          if [ "$RUNNER_OS" = "Windows" ]; then server="$server.exe"; fi
+          here=$(pwd -W 2>/dev/null || pwd)/target/editor-smoke
+          mkdir -p target/editor-smoke && cp -r content target/editor-smoke/content
+          "$GODOT_BIN" --headless --path client -- --quit-after-editor-smoke --server="$server" \
+            --content="$here/content" --editor-settings="$here/editor.json" --editor-lists="$here/lists.json" \
+            --editor-stamps="$here/stamps" 2>&1 | tee editor-smoke.log
+          grep -q "EDITOR_OK" editor-smoke.log
+          if grep -q "SCRIPT ERROR" editor-smoke.log; then exit 1; fi
       - name: Login screen smoke test (validation, nothing sent for a bad name)
         run: |
           "$GODOT_BIN" --headless --path client -- --quit-after-login-smoke 2>&1 | tee login-smoke.log
