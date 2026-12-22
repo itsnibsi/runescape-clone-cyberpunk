@@ -17,8 +17,9 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio bench-route [--json] [--both]       time the server tick along Junction to Acres (release build) against the 50 ms budget
   studio world-doctor [--json]                reachability across levels, broken ladders and stairs, anchors (also part of `studio check`)
   studio replay <bundle.json>                 run a `::trace capture` bundle again and check the world ends the same
-  studio new <item|npc|object|recipe|quest> <name>
-                                              starter content that passes content-check (a quest is data + script + scenario)
+  studio new <item|npc|object|resource|recipe|shop|ability|skill|quest> <name> [--at x y]
+                                              starter content that passes content-check; --at also stands it on the map
+                                              (npc, object, resource, shop). A quest is data + script + scenario
   studio plans [--open]                       every plan in docs/plans with its frontmatter status
   studio doctor [--strict] [--json]           installed tool versions against the pins in .github/workflows/ci.yml
   studio play [--fast] [--godot <exe>] [game args]  build, then start the game as F5 does (--fast: release server, starts in 0.16 s)
@@ -174,7 +175,21 @@ fn main() -> ExitCode {
                 eprintln!("{USAGE}");
                 return ExitCode::from(2);
             };
-            match studio::new::create(&root, kind, name) {
+            let at = match &args[3..] {
+                [] => None,
+                [flag, x, y] if flag == "--at" => match (x.parse(), y.parse()) {
+                    (Ok(x), Ok(y)) => Some((x, y)),
+                    _ => {
+                        eprintln!("studio: --at takes two whole numbers");
+                        return ExitCode::from(2);
+                    }
+                },
+                _ => {
+                    eprintln!("{USAGE}");
+                    return ExitCode::from(2);
+                }
+            };
+            match studio::new::create(&root, kind, name, at) {
                 Err(why) => {
                     eprintln!("studio: {why}");
                     true
@@ -188,7 +203,13 @@ fn main() -> ExitCode {
                         .args(["run", "-q", "-p", "content-check", "--", "--write"])
                         .current_dir(&root)
                         .status();
-                    !status.is_ok_and(|s| s.success())
+                    let written = status.is_ok_and(|s| s.success());
+                    if written {
+                        for line in studio::new::next_steps(kind, name, at.is_some()) {
+                            println!("{line}");
+                        }
+                    }
+                    !written
                 }
             }
         }

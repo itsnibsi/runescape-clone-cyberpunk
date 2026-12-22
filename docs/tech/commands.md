@@ -7,7 +7,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 ## Check (pick by the size of the change; `quality.md`)
 | Command | Does |
 |---|---|
-| `studio check --changed` | only the checks the working-tree diff touches (crates, content, TOML, Luau, GDScript). Changes under `tools/sim/` are not picked up: run `cargo test -p sim` |
+| `studio check --changed` | only the checks the working-tree diff touches (crates, content, TOML, Luau, GDScript). Any change under `content/` also runs the tests that read it |
 | `studio check` | fmt, clippy `-D warnings`, `cargo test --workspace`, content-check, plus taplo (format and schemas), stylua, luau-lsp and cargo-deny when installed |
 | `studio check --godot` | builds server and client extension, then `studio godot` scripts, smoke, net, world, login, ui, workbench, gallery, jig and maps. Needs Godot 4.8 (`GODOT=<exe>`). Run it when `client/`, `client-ext` or maps changed, and before a push |
 | `studio check --ci` | like `check`, but a missing tool is a failure |
@@ -71,8 +71,9 @@ CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `ca
 ## Content
 - `cargo run -p content-check` checks content and scripts; `-- --write` after adding content (ids, typings, schemas);
   `-- --rename <old> <new>`, `-- --retire <key>`; never edit `ids.lock` by hand. `--json`, `--index`, `--quests`.
-- `studio new <item|npc|object|recipe|quest> <name>` writes starter content that passes `content-check` (into
-  `content/data/<kind>s/unsorted.toml`; a quest also gets a script and a scenario).
+- `studio new <item|npc|object|resource|recipe|shop|ability|skill|quest> <name> [--at x y]` writes starter content that
+  passes `content-check` (into `content/data/`; a quest also gets a script and a scenario). `--at` also stands an npc,
+  object, resource or shopkeeper on that tile of the map. A new item gets a placeholder model and icon.
 - `studio content-index`, `studio quest-graph`: JSON for the Jig Content and Quests tabs.
 - `studio sim combat npc.feral_dog --attack 10 --strength 10 --defence 8 [--accuracy N --damage N --armour N --speed BEATS --constitution N] [--json]`: hit chances, damage per swing and seconds to win or lose, worked out from the shipped combat scripts' formulas (`combat/formulas.luau`, asked through `ScriptHost::formula`; an average, not a seeded run). `studio sim loot npc.feral_dog`: chance and count per drop, value per kill, kills for even odds. `studio sim progression fabrication --from 1 --to 30 [--json]`: turns and minutes per level, taking the best XP-per-beat method open at each level (gathers and recipes, burns counted; chances are the game scripts' `gather_chance` and `burn_chance` formulas, from `shared/chances.luau`). For recipe skills it adds `materials`: the turns of other skills the recipes eat (a gather costed at the chance it has where it opens, so the slowest case; made inputs walked back to what feeds them), what is only bought or dropped, and `dead_ends`, inputs nothing gathers, makes, sells or drops. Tools and the supplier skill's own level are not counted yet. `studio sim progression --for quest.crossing [--have salvaging=3 ...]`: the time to meet a quest's skill checks, read from "<Skill> <level>" in its `requires` lines (journal text, so only what those say) from the levels given (default 1). `studio sim verify [--seed N --count N]`: rolls that many seeded kills of every placed creature that drops something through the real server (`World::sample_drops`), and compares them with the labs' averages within 5 standard errors. Exit 2 and a list of what drifted if they disagree. Same seed, same answer. Also a unit test in `tools/sim`, so `studio check` runs it. Crate `tools/sim`.
 - Luau types: `luau-lsp analyze --definitions=@server=content/scripts/types/server.d.luau content/scripts/server`.

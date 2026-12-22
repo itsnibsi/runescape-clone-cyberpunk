@@ -229,14 +229,23 @@ mod tests {
     fn the_shipped_stats_are_in_the_order_the_engine_names_them() {
         let content = shipped();
         let table = StatTable::new(&content.defs).unwrap();
-        assert_eq!(table.len(), 9);
+        assert_eq!(table.len(), content.defs.stats.len());
         assert_eq!(table.name(StatId::CONSTITUTION), "Constitution");
         assert_eq!(table.id("stat.fishing"), Some(StatId::FISHING));
         assert_eq!(table.id_named("fishing"), Some(StatId::FISHING));
         assert_eq!(table.id_named("Fishing"), None);
         assert_eq!(table.id("stat.sailing"), None);
         let ids: Vec<usize> = table.ids().map(StatId::index).collect();
-        assert_eq!(ids, (0..9).collect::<Vec<_>>());
+        assert_eq!(ids, (0..table.len()).collect::<Vec<_>>());
+        // Saves and the protocol hold a skill by its number: `order` runs 0, 1, 2 ... with no gap.
+        for id in table.ids() {
+            assert_eq!(
+                table.def(id).map(|d| usize::from(d.order)),
+                Some(id.index()),
+                "{:?}: take the next free `order`",
+                table.key(id)
+            );
+        }
     }
 
     #[test]
@@ -246,7 +255,7 @@ mod tests {
         let level = |id| crate::xp::level_for_xp(table.start_xp(id));
         assert_eq!(level(StatId::CONSTITUTION), 10);
         assert_eq!(level(StatId::ATTACK), 1);
-        assert_eq!(table.start_xp_all().len(), 9);
+        assert_eq!(table.start_xp_all().len(), table.len());
     }
 
     #[test]

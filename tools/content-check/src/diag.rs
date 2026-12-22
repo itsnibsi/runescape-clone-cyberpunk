@@ -2,7 +2,10 @@
 
 use serde_json::{Value, json};
 use shared::content::{ContentError, ErrorKind};
+use std::collections::BTreeMap;
 use std::fmt;
+use std::fs;
+use std::path::Path;
 
 /// What sort of problem. Each has one code that never changes meaning; add new ones at the end.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,10 +72,14 @@ impl Category {
                 "Run `cargo run -p content-check -- --write` to regenerate the schemas."
             }
             Category::Syntax => "Fix the TOML syntax at the line shown.",
-            Category::Definition => "Fix the definition so it matches docs/design/content.md.",
+            Category::Definition => {
+                "Fix the field named; docs/guides/ has a worked example of each kind."
+            }
             Category::Key => "Use a lowercase key (letters, digits, _) and define it only once.",
             Category::Reference => "Define the missing thing, or point at one that exists.",
-            Category::Map => "Re-export the map from client/areas/ (it is generated).",
+            Category::Map => {
+                "Fix the entry in the map file named (edited by hand, see docs/design/maps.md)."
+            }
             Category::Lock => {
                 "Run `cargo run -p content-check -- --write` (new keys), or --rename / --retire."
             }
@@ -81,13 +88,15 @@ impl Category {
             Category::Assets => {
                 "List the file in THIRD_PARTY.md, or remove the entry (docs/design/assets.md)."
             }
-            Category::World => "Open a way to it in client/areas/, or move it, then re-export.",
+            Category::World => {
+                "Move it in the map file named, or open a way to it there (docs/design/maps.md)."
+            }
             Category::Climb => {
-                "Clear the landing tile (in front of a ladder, past the top of stairs), or fix the pair, then re-export."
+                "Clear the landing tile (in front of a ladder, past the top of stairs) in the map file, or fix the pair."
             }
             Category::Cycle => "Break the loop: an item cannot be made, even in part, from itself.",
             Category::Models => {
-                "Add the model or icon under client/ (render the icons), or fix the path."
+                "Add the file under client/, or point `model` at one that exists (icons: docs/guides/item.md)."
             }
         }
     }
@@ -172,6 +181,64 @@ impl From<ContentError> for Diagnostic {
     }
 }
 
+/// Say which file to open: the map square for something wrong at a tile, else the data file that defines the key.
+pub fn locate(root: &Path, problems: &mut [Diagnostic]) {
+    let mut defined = None;
+    for d in problems.iter_mut().filter(|d| d.file.is_none()) {
+        if let (Category::World | Category::Climb, Some((x, y, level))) = (d.category, d.tile) {
+            let (sx, sy) = (x.div_euclid(64), y.div_euclid(64));
+            let floor = if level == 0 {
+                String::new()
+            } else {
+                format!(".L{level}")
+            };
+            d.file = Some(format!("maps/{sx}_{sy}{floor}.toml"));
+            continue;
+        }
+        let Some(key) = &d.key else { continue };
+        let defined = defined.get_or_insert_with(|| headers(root, "data"));
+        if let Some((file, line)) = defined.get(key) {
+            d.file = Some(file.clone());
+            d.line = Some(*line);
+        }
+    }
+}
+
+/// Where each `kind.name` has its first table header: the file under `root` and the 1-based line.
+fn headers(root: &Path, folder: &str) -> BTreeMap<String, (String, u32)> {
+    let mut found = BTreeMap::new();
+    let Ok(entries) = fs::read_dir(root.join(folder)) else {
+        return found;
+    };
+    let mut paths: Vec<_> = entries.flatten().map(|e| e.path()).collect();
+    paths.sort();
+    for path in paths {
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        let label = format!("{folder}/{name}");
+        if path.is_dir() {
+            for (key, at) in headers(root, &label) {
+                found.entry(key).or_insert(at);
+            }
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap_or_default();
+        for (line, number) in text.lines().zip(1..) {
+            let Some(header) = line.trim().strip_prefix('[') else {
+                continue;
+            };
+            let mut parts = header.trim_start_matches('[').split(['.', ']']);
+            if let (Some(kind), Some(name)) = (parts.next(), parts.next()) {
+                found
+                    .entry(format!("{kind}.{name}"))
+                    .or_insert((label.clone(), number));
+            }
+        }
+    }
+    found
+}
+
 /// The plain line people read: `file: key: message`, leaving out what is not there.
 impl fmt::Display for Diagnostic {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -200,6 +267,27 @@ mod tests {
             Diagnostic::new(Category::Script, "oops").to_string(),
             "oops"
         );
+    }
+
+    #[test]
+    fn a_problem_says_which_file_to_open() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("data/npcs")).unwrap();
+        fs::write(
+            root.path().join("data/npcs/a.toml"),
+            "# x\n[npc.b]\nname = \"B\"\n",
+        )
+        .unwrap();
+        let mut problems = [
+            Diagnostic::new(Category::Models, "no model").for_key("npc.b"),
+            Diagnostic::new(Category::World, "cannot be reached")
+                .for_key("npc.b")
+                .at_tile(70, -3, -1),
+        ];
+        locate(root.path(), &mut problems);
+        assert_eq!(problems[0].file.as_deref(), Some("data/npcs/a.toml"));
+        assert_eq!(problems[0].line, Some(2));
+        assert_eq!(problems[1].file.as_deref(), Some("maps/1_-1.L-1.toml"));
     }
 
     #[test]
