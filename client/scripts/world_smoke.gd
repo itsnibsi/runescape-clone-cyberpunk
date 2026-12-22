@@ -1929,7 +1929,9 @@ func _bare_ground(world: Node3D, own: int) -> Vector2:
 		for turn in 8:
 			at = world.rig.camera.unproject_position(world.views[own].position + Vector3.LEFT.rotated(Vector3.UP, turn * PI / 4.0) * away)
 			var targets: Array = world.targets_at(at).filter(func(t: Dictionary) -> bool: return not t.options.is_empty())
-			if targets.is_empty() and world.tile_at_screen(at) != null and world.pointer_in_world(at):
+			var tile: Variant = world.tile_at_screen(at)
+			if targets.is_empty() and tile != null and world.pointer_in_world(at) \
+					and world._library.can_walk(TileSpaceOf.to_tile(world.views[own].position), tile, world.plane):
 				return at
 	return at
 
