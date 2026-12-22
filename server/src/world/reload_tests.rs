@@ -137,6 +137,40 @@ fn work_at_a_removed_object_or_creature_ends() {
 }
 
 #[test]
+fn work_ends_when_a_wall_comes_between_or_the_creature_is_sent_home() {
+    // A fence on the edge between the worker at (32, 32) and the heap east of it.
+    let mut w = world(1, 1);
+    let c = ready(&mut w);
+    let id = w.world.player_for(c).unwrap();
+    salvage(&mut w, c);
+    w.beats(2);
+    assert!(w.world.working_at(id).is_some());
+    let (next, mut map) = parts();
+    map.add(t(32, 32), CollisionFlags::WALL_E);
+    map.add(t(33, 32), CollisionFlags::WALL_W);
+    apply(&mut w, next, map);
+    assert!(w.world.working_at(id).is_none());
+
+    // The spot is at another of its places, which the new map does not have.
+    let mut w = world(1, 1);
+    let c = ready(&mut w);
+    let id = w.world.player_for(c).unwrap();
+    let home = w.world.npcs[&SPOT].pos;
+    let spot = w.world.npcs.get_mut(&SPOT).unwrap();
+    spot.scene.life.movement = Movement::Places(vec![t(32, 31)]);
+    spot.pos = t(32, 31);
+    w.tele(c, 32, 30);
+    fish(&mut w, c);
+    w.beats(2);
+    assert!(w.world.working_at(id).is_some());
+    let (next, map) = parts();
+    assert_eq!(next.npcs[0].life.movement, Movement::Still);
+    apply(&mut w, next, map);
+    assert_eq!(w.world.npcs[&SPOT].pos, home);
+    assert!(w.world.working_at(id).is_none());
+}
+
+#[test]
 fn a_player_under_a_new_wall_is_moved_to_the_nearest_free_tile() {
     let mut w = world_with(dog(), 1);
     let (c, id) = joined(&mut w);

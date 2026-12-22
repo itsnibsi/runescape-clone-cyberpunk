@@ -1238,8 +1238,12 @@ func _handle_event(event: Dictionary) -> void:
 			_late = _late.filter(func(e: Array) -> bool: return e[0] != event.id)
 			_remove_view(event.id)
 		"message":
+			# The editor takes the new maps up itself when it is left.
+			var editing := editing_map()
 			if editor != null:
 				editor.on_server_message(event.text)
+			if not editing and event.text == "Maps reloaded.":
+				reload_maps()
 			_answered = true
 			# Someone speaking: their name in the box, the words over their head, and they turn to you.
 			if npcs.has(event.speaker):

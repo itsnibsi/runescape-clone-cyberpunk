@@ -11,7 +11,6 @@ use super::{World, WorldConfig, scene_npc_keeping};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::{Direction, TileCoord};
-use shared::pathfinding::find_path;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// How far around a tile that is now blocked a free one is looked for, before giving up on staying near.
@@ -48,6 +47,7 @@ impl World {
 
         self.settle_npcs();
         self.settle_players(line_changed);
+        self.stop_work_out_of_reach();
         self.settle_ground();
     }
 
@@ -105,11 +105,11 @@ impl World {
         npc.stop = 0;
         npc.blocked = 0;
         npc.path.clear();
-        // One that now stands still goes back to where it was put.
+        // One that now stands still is where it was put: nothing would ever walk it back.
         if npc.scene.life.movement == Movement::Still && npc.pos != npc.scene.pos {
-            npc.path = find_path(&self.collision, npc.pos, npc.scene.pos)
-                .steps
-                .into();
+            npc.pos = npc.scene.pos;
+            npc.busy = 0;
+            self.jumped.insert(id);
         }
     }
 
@@ -154,6 +154,10 @@ impl World {
                 player.chasing = None;
                 player.path.clear();
             }
+            // The bank does not say what it was opened at.
+            if !npcs.is_empty() || !objects.is_empty() {
+                player.bank_open = false;
+            }
             if player.station.is_some_and(|key| objects.contains(&key)) {
                 player.station = None;
             }
@@ -168,7 +172,10 @@ impl World {
     /// Shops keep their stock. One whose keeper was taken away closes.
     fn name_keepers(&mut self) {
         for (&id, shelf) in &mut self.shops {
-            shelf.set_keeper(scene_npc_keeping(&self.npcs, id));
+            // One who is dead for now still keeps it.
+            let placed = self.npcs.values();
+            let placed = placed.chain(self.respawning.iter().map(|r| &r.npc));
+            shelf.set_keeper(scene_npc_keeping(placed, id));
         }
         let kept: BTreeSet<u32> = self
             .npcs
@@ -274,6 +281,16 @@ impl World {
             self.move_player(id, free, &mut out);
         }
         self.pending_out.append(&mut out);
+    }
+
+    /// Work goes on by itself, so nothing else would notice a wall put in between or a creature sent home.
+    fn stop_work_out_of_reach(&mut self) {
+        let ids: Vec<PlayerId> = self.players.keys().copied().collect();
+        for id in ids {
+            if self.working_at(id).is_some_and(|at| !self.at_hand(id, at)) {
+                self.end_work(id, "target_lost");
+            }
+        }
     }
 
     /// Things lying where nobody can reach them now, and what was left behind by someone knocked out.

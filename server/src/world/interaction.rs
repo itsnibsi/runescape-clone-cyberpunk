@@ -152,6 +152,14 @@ impl World {
         }
     }
 
+    /// Whether the player stands where they can put their hands on the target.
+    pub(super) fn at_hand(&self, id: PlayerId, target: Target) -> bool {
+        self.players
+            .get(&id)
+            .zip(self.find(target))
+            .is_some_and(|(player, found)| self.reaches(player.pos, &found))
+    }
+
     fn reaches(&self, tile: TileCoord, found: &Found<'_>) -> bool {
         let fp = &found.footprint;
         if found.on_top {

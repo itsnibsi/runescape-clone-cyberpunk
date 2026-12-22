@@ -341,7 +341,7 @@ impl World {
             .shops
             .iter()
             .map(|(&id, stock)| {
-                let keeper = scene_npc_keeping(&npcs, id);
+                let keeper = scene_npc_keeping(npcs.values(), id);
                 let times = scene.shop_times.get(&id).copied();
                 (id, shelf::Shelf::new(keeper, stock, times))
             })
@@ -565,7 +565,7 @@ impl World {
 }
 
 /// The name of whoever keeps shop `id`, for its messages.
-fn scene_npc_keeping(npcs: &BTreeMap<u32, Npc>, id: u32) -> String {
-    let keeper = npcs.values().find(|n| n.scene.life.shop == Some(id));
+fn scene_npc_keeping<'a>(npcs: impl IntoIterator<Item = &'a Npc>, id: u32) -> String {
+    let keeper = npcs.into_iter().find(|n| n.scene.life.shop == Some(id));
     keeper.map_or_else(|| "The shop".to_string(), |n| n.scene.name.clone())
 }
