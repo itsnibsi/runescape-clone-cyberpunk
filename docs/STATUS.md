@@ -19,7 +19,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
 - **The interface as data** (`plans/2026-12-22-ui-from-data.md`): steps 1 to 6 done: the look, the bank and the inventory
-  are made from `content/ui` and follow it while the game runs. Next is step 7, the interface editor. Parked: client performance.
+  are made from `content/ui` and follow it while the game runs. Next is step 7, the interface editor
+  (`plans/2026-12-23-ui-editor.md`, proposed). Parked: client performance.
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, newest on `feat/android-demo`; Claude played the tour (`playtest.md`, first section), your own is still welcome.
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
@@ -40,6 +41,7 @@ line and suggestion, checks that run side by side. Then loose ends: a race in th
 86 items, 230 NPCs, 788 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 156 map squares, 12 Luau scripts.
 
 ## Waiting for you
+**Approve the interface editor's plan** (`plans/2026-12-23-ui-editor.md`).
 **Tour the developer tools** (`docs/playtest.md`, first section). **Walk the new world** (second section): does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.
 **Review** the Dead Tower draft (`world/tower/content.md`).
