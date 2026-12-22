@@ -28,7 +28,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Open branches (nothing pushed)
 - **`feat/dev-tools`** (on top of `feat/neon-rework`) waits for your tour.
 - **`feat/neon-rework`** waits for your playtest, then merges into `rework/fresh-start`.
-- Nine worktrees hold only merged branches and can go once the user says so (`.claude/worktrees` is 33 GB).
 - `art/tower-grey` (grey tower and town kit), `art/cutting-torch`, `art/server-stack`.
 
 ## Last session
