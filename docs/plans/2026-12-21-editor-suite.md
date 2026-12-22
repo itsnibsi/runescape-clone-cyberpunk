@@ -2,7 +2,7 @@
 status: approved
 milestone: m4
 depends: []
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # The editor suite: in-game world editor, UI editor, data editor
 
@@ -56,3 +56,6 @@ Risky class: tests first for the edit intents and the TOML round-trip, `studio c
 launch for the user. Pass test (piece 1):
 Start the game, press the editor key, move a lamp and a stall, paint terrain, save, restart: the change is there and
 `studio check` is green.
+
+## Log
+- 2026-12-22 pieces 1 to 3 (map editor, world tools, data editor with scripts) are built; piece 4, the interface, is `2026-12-22-ui-from-data.md`, not started.

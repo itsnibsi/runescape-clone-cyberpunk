@@ -1,12 +1,28 @@
 # Playtest
 
-Four things wait on you: the **new look of the world**, the **map editor**, **combat** and **gathering and making**. The rules of the last two are now
+Five things wait on you: the **developer tools** (a 15-minute tour), the **new look of the world**, the **map editor**, **combat** and **gathering and making**. The rules of the last two are now
 Luau scripts
 (`plans/2026-12-21-cut4-combat-to-luau.md`, `plans/2026-12-21-cut5-work-to-luau.md`). Tests hold the numbers to the
 ones the game had; what only you can judge is whether they still feel the same.
 
 Start: `studio build`, then F5 in Godot on `client/` (or `studio` per `docs/tech/commands.md`). Dev commands work on a
 dev server.
+
+## The developer tools, 15 minutes
+On `feat/dev-tools`. Commit first, or run it on a copy: these write to `content/`. Afterwards `git status` shows what you made.
+1. **An item (3 min).** `F6`, Items, `Ctrl+N`, type a name, `Enter`, type what examining it says. Click the model and pick another.
+   "Recipe for it", go back (`Alt+Left`), "Sell it in", pick a shop. `F5`: it is saved and in your bag.
+2. **A person with a quest (4 min).** `F6`, People, `Ctrl+N`, a name. "Quest from them". Write over the red TODOs in the script and
+   misspell a word such as `say` on purpose: saving should name the line. "Place on the map", click a tile, `Ctrl+S`. Then `F6`, Quests,
+   `F5`: you stand beside them with the quest at its start. Talk to them.
+3. **What is that? (1 min)** Point at anything in the world and press `F6`. Follow "Used by" to whatever names it.
+4. **A street corner (4 min).** `F4`. `Ctrl+P` finds any command by name. `9` scatters what is in hand over a brushed area. Hide and lock
+   in the Layers tab. Watch the light and triangle meters at the bottom right.
+5. **Something that comes and goes (2 min).** Select a thing, give it "appears when" a var in the inspector, `F5`, then `::var <name> 1`.
+6. **Edit outside (1 min).** With the game running, change a price in `content/data/` in your own editor and save. Messages should say
+   "Data reloaded." Now break the line: it should say which one, and the game goes on.
+
+Did you have to open a file? Where did you wait or guess? Is `F4` for maps and `F6` for data easy to remember?
 
 ## The new world
 `::tele x y` takes you to a place. Every place was looked at in pictures; nobody has walked it for an hour.
@@ -33,7 +49,7 @@ writes `content/maps/`.
 5. **Click among crowded things.** Hover the platform by the spawn and the poles beside it: what lights up is what a click
    takes. Click again on the same spot for what is behind; `Alt`+click lists everything there.
 
-Did you have to open a file? What was slow, hidden or annoying? "Appears when" is saved but does nothing in the game yet.
+Did you have to open a file? What was slow, hidden or annoying?
 
 ## Combat
 

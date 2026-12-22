@@ -101,7 +101,8 @@ release builds (there is no release pipeline; do it when there is one).
 
 ## UI gallery
 Build `client-ext` first; no server needed. The Jig **UI** tab, then Open stage (or `client/gallery.tscn` with F6).
-Contact sheet of every state: `studio godot gallery --sheet <absolute.png>` (`GALLERY_SHEET_OK`).
+Contact sheet of every state: `studio godot gallery --sheet <absolute.png>` (`GALLERY_SHEET_OK`);
+`--only=shop` draws only the states with that in their name, about 4 s from an edit to the picture.
 
 ## Workbench
 Look at a model, character, creature, animation or effect before it is in the game. No server.

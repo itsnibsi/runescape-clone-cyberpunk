@@ -22,4 +22,5 @@ Status: accepted 2026-12-14. Part of Milestone 3.
 ## Consequences
 - The editor needs `cargo` on its PATH. A missing one is shown in the panel, not a crash.
 - Windows opens `.toml` and `.luau` through `cmd /c code --goto file:line` (setting `jig/external_editor`, empty means the OS default).
-- No `export_presets.cfg` exists yet. When one does, exclude `addons/jig/*` from it.
+- No `export_presets.cfg` exists yet. When one does, exclude `addons/jig/*` and `scripts/editor/*` from it: until then the in-game editors are shut out of a
+  release only by `OS.is_debug_build()`.

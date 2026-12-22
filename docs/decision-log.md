@@ -168,3 +168,13 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **Checks run four at a time** and print every problem. Four, because eight cores also carry the compiler and Godot.
 - **`studio godot drive <steps>`** does an editor job from a list of steps on a copy of the content, so a workflow can
   be counted and timed before and after a change.
+- **Data editor in the game (`F6`)**, not in Godot or a browser: it is beside what it changes, and `F5` tries it. It edits the
+  TOML in place, so comments and order stay. Undo is its own, apart from the map's.
+- **Scripts open beside the data they serve**, as text with completion. A: only a link to your own editor; B: visual blocks. Neither
+  gives an error on the line you just wrote; blocks would be a second language.
+- **A save is taken up by the running game**, all of it or none. A dev server also takes up files changed outside the game, a second
+  after the last write.
+- **A new quest's texts say TODO** in red and are listed by `content-check`, which does not fail on them. **Revisit if** one ships.
+- **`F6` opens on what is under the pointer**, so "New" then makes one of that kind.
+- **Tooltips wait 0.01 s, not 0**, in the whole client: Godot's code editor refuses 0.
+- **The interface as data was not started**: finishing four pieces beat starting a fifth.

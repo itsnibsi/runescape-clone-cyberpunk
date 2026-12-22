@@ -19,27 +19,28 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
 - Parked: the interface as data (`plans/2026-12-22-ui-from-data.md`) and client performance.
+- **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, waits for your 15-minute tour.
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 
 
 ## Open branches (nothing pushed)
+- **`feat/dev-tools`** (on top of `feat/neon-rework`) waits for your tour.
 - **`feat/neon-rework`** waits for your playtest, then merges into `rework/fresh-start`.
 - All `feat/map-editor*` and `feat/editor-*` branches are merged; their worktrees can go.
 - `art/tower-grey` (grey tower and town kit), `art/cutting-torch`, `art/server-stack`.
 
 ## Last session
-2026-12-22: the neon rework. Kits are built by `studio art neon` (ADR 0035), checked with `studio look` (a tour of pictures
-with frame times). Also: heaps run dry for a while (protocol 38), a driverless freight, a dev server that reads content faster,
-and a map editor nearer its budgets: moving 500 mirrored things takes 75 to 110 ms (limit 50; the rest is redrawing), the problem check 31 to 34
-(limit 30).
+2026-12-22: developer tools (`plans/2026-12-22-dev-tools.md`, branch `feat/dev-tools` on top of `feat/neon-rework`): map editor release 2,
+"appears when", a data editor with scripts (`F6`), `F5` from an edit to playing it, live reload of data, maps and scripts, errors with
+line and suggestion, checks that run side by side. The game is called Last Neon everywhere. Pick up at `plans/2026-12-22-ui-from-data.md`, step 1.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 86 items, 230 NPCs, 788 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 156 map squares, 12 Luau scripts.
 
 ## Waiting for you
-**Walk the new world** (`docs/playtest.md`, first section): does it look and feel right? Then the map editor, and a play check
+**Tour the developer tools** (`docs/playtest.md`, first section). **Walk the new world** (second section): does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.
 **Review** the Dead Tower draft (`world/tower/content.md`).
 Open questions: region names (placeholders, now also Concord and the Constant Clerk); whether to merge the rework
