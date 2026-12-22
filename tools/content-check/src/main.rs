@@ -27,7 +27,8 @@ const USAGE: &str = "usage: content-check [--content <dir>] [--json] [--init | -
   --index      print the content index (every definition, its file, and what refers to it) as JSON
   --quests     print one graph per quest (stages, script sites, advance edges) as JSON
   --init       create ids.lock (only when there is none)
-  --write      give new keys their ids, rewrite the script typings and the schemas, and tidy hand-edited maps
+  --write      give new keys their ids, rewrite the script typings and the schemas, tidy
+               hand-edited maps, then check everything
   --rename     move an id to a renamed key (rename it in the data first)
   --retire     park the id of a removed key for good";
 
@@ -160,7 +161,6 @@ fn read_lock(root: &Path) -> Result<IdLock, Vec<Diagnostic>> {
     IdLock::parse(&text).map_err(|errors| errors.iter().map(|e| lock_problem(e.clone())).collect())
 }
 
-/// Replace the lock in one step, so an interrupted run cannot leave half a file.
 /// Write every map square that a hand or a script edited the way the editor would, and say which.
 fn tidy_maps(root: &Path) -> Result<Vec<String>, Vec<Diagnostic>> {
     let mut tidied = Vec::new();
@@ -178,6 +178,7 @@ fn tidy_maps(root: &Path) -> Result<Vec<String>, Vec<Diagnostic>> {
     Ok(tidied)
 }
 
+/// Replace the lock in one step, so an interrupted run cannot leave half a file.
 fn write_lock(root: &Path, lock: &IdLock) -> Result<(), Vec<Diagnostic>> {
     let temp = root.join(format!("{LOCK_FILE}.tmp"));
     fs::write(&temp, lock.to_text())
@@ -275,7 +276,13 @@ fn run(
             schemas::write(root)?;
             let tidied = tidy_maps(root)?;
             out.extend(tidied.iter().map(|name| format!("tidied maps/{name}")));
-            out.push(format!("OK: {} new id(s)", added.len()));
+            if matches!(action, Action::Init) {
+                out.push(format!("OK: {} new id(s)", added.len()));
+            } else {
+                // Written is not the same as right: say OK only once everything has been checked.
+                out.push(format!("{} new id(s)", added.len()));
+                out.extend(run(root, Action::Check, json_counts)?);
+            }
         }
         Action::Rename(old, new) => {
             let mut lock = read_lock(root)?;
