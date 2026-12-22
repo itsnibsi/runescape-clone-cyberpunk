@@ -1392,7 +1392,7 @@ func _fighting() -> Variant:
 	view.queue_free()
 	var dog: Node3D = load("res://scripts/entity_view.gd").new()
 	add_child(dog)
-	dog.setup(8, false, "Feral dog", "creatures/feral_dog.tscn")
+	dog.setup(8, false, "Feral dog", "neon/machines/hound.tscn")
 	if dog.bounds().size.y > 1.0:
 		return "the dog is as tall as a person: %s" % dog.bounds().size
 	dog.set_motion(2)

@@ -387,8 +387,8 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	if world.energy >= 100.0:
 		return "running cost no energy"
 	var weather: GDScript = load("res://scripts/town_weather.gd")
-	if weather.reach(Vector2(150, 25)) != 1.0 or weather.reach(Vector2(30, 30)) != 0.0:
-		return "the town's rain reaches %s in the square and %s at the junction" % [weather.reach(Vector2(150, 25)), weather.reach(Vector2(30, 30))]
+	if weather.reach(Vector2(150, 25)) != 1.0 or weather.reach(Vector2(-60, 30)) != 0.0:
+		return "the town's rain reaches %s in the square and %s far out" % [weather.reach(Vector2(150, 25)), weather.reach(Vector2(-60, 30))]
 	if weather.spell(100.0) != 1.0 or weather.spell(400.0) != 0.0:
 		return "the spell of rain is %s at 100 s and %s at 400 s" % [weather.spell(100.0), weather.spell(400.0)]
 	var jolt: RefCounted = load("res://scripts/work_jolt.gd").new()

@@ -1,7 +1,8 @@
 // What every neon kit shader shares. The globals are declared in project.godot > [shader_globals] and set by
-// `client/scripts/atmosphere.gd`: how wet the street is, and whether lights may flicker (the accessibility setting).
+// `client/scripts/atmosphere.gd`: how wet the street is, how hard it is raining, and whether lights may flicker (the accessibility setting).
 global uniform float nk_wet;
 global uniform float nk_flicker;
+global uniform float nk_rain;
 
 float nk_hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));

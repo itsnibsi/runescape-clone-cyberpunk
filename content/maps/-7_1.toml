@@ -95,7 +95,7 @@ y = 65
 rot = 0
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -393
 y = 66
 rot = 0
@@ -272,7 +272,7 @@ y = 67
 rot = 1
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -388
 y = 67
 rot = 2

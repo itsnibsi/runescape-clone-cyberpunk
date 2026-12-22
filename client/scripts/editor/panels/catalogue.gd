@@ -116,7 +116,7 @@ static func _entry(kind: String, key: String, def: Dictionary, category: String,
 static func _npc_category(def: Dictionary) -> String:
 	if int(def.get("level", 0)) > 0:
 		return "fighters"
-	return "creatures" if str(def.get("model", "")).begins_with("creatures/") else "people"
+	return "people" if str(def.get("model", "")).begins_with("characters/") else "creatures"
 
 static func _item_category(def: Dictionary) -> String:
 	if int(def.get("implant_slot", -1)) >= 0:

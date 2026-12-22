@@ -177,7 +177,7 @@ fn a_mark_wins_over_a_built_in_place_which_stays_reachable_by_prefix() {
     say(&mut w, c, "::tele hill");
     assert_eq!(w.pos(c), here);
     say(&mut w, c, "::tele place:hill");
-    assert_eq!(w.pos(c), TileCoord::new(28, 73, 0));
+    assert_eq!(w.pos(c), TileCoord::new(44, 78, 0));
 }
 
 #[test]

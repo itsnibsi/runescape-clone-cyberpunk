@@ -736,7 +736,7 @@ pub(crate) fn parse(file_name: &str, text: &str) -> Result<MapSquare, String> {
     if let Some(other) = rows
         .iter()
         .flat_map(|r| r.chars())
-        .find(|c| !".dgcmw".contains(*c))
+        .find(|c| !".dgcmapw".contains(*c))
     {
         return Err(format!("unknown surface {other:?}"));
     }

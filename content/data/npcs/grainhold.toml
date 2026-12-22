@@ -21,28 +21,28 @@ says = ["Members first. You can be second.", "We voted on these prices. Twice."]
 name = "Sheep"
 examine = "Its lips are moving."
 options = ["Talk to"]
-model = "creatures/sheep.tscn"
+model = "neon/machines/sheep.tscn"
 says = ["Four hundred and eleven."]
 
 [npc.grainhold_sheep_b]
 name = "Sheep"
 examine = "Its lips are moving."
 options = ["Talk to"]
-model = "creatures/sheep.tscn"
+model = "neon/machines/sheep.tscn"
 says = ["Four hundred and twelve. That is you."]
 
 [npc.grainhold_sheep_c]
 name = "Sheep"
 examine = "Its lips are moving."
 options = ["Talk to"]
-model = "creatures/sheep.tscn"
+model = "neon/machines/sheep.tscn"
 says = ["Baa."]
 
 [npc.grainhold_sheep_d]
 name = "Sheep"
 examine = "Its lips are moving."
 options = ["Talk to"]
-model = "creatures/sheep.tscn"
+model = "neon/machines/sheep.tscn"
 says = ["Please do not interrupt. We will have to start again."]
 
 [npc.grainhold_cook]

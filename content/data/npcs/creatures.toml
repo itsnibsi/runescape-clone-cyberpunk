@@ -5,7 +5,7 @@ name = "Feral dog"
 examine = "Used to belong to someone. Has since revised the arrangement."
 options = ["Attack"]
 combat_level = 3
-model = "creatures/feral_dog.tscn"
+model = "neon/machines/hound.tscn"
 fight = { health = 28, attack = 2, strength = 1, defence = 1, speed = 4, leash = 8, respawn = 30, sight = 4, drops = { always = [
     { item = "item.gnawed_bone" },
 ], main = [
@@ -24,7 +24,7 @@ name = "Slag rat"
 examine = "Warm to the touch, you imagine. Don't."
 options = ["Attack"]
 combat_level = 2
-model = "creatures/slag_rat.tscn"
+model = "neon/machines/slag_rat.tscn"
 fight = { health = 25, attack = 2, strength = 2, defence = 1, speed = 4, leash = 6, respawn = 25, drops = { main = [
     { item = "item.copper_wire", count = [
         1,

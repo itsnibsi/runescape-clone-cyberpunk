@@ -6,7 +6,7 @@ use shared::pathfinding::find_path;
 use std::path::PathBuf;
 
 /// The west column of each crossing; a deck is three tiles wide.
-const BRIDGES: [i32; 5] = [-32, 37, 128, 226, 300];
+const BRIDGES: [i32; 4] = [-32, 128, 226, 300];
 
 #[test]
 fn every_bridge_takes_you_straight_over_the_canal() {

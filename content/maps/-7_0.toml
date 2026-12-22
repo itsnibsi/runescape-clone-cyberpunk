@@ -1670,7 +1670,7 @@ rot = 3
 yaw = 6
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -439
 y = 62
 rot = 2

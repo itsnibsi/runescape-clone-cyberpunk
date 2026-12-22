@@ -12,7 +12,8 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb * vec3(1.75, 1.5, 1.1);
-	BACKLIGHT = COLOR.rgb * 0.8;  // ears and straw let the low sun through
+	vec3 straw = COLOR.rgb * COLOR.rgb;  // the kit stores the square roots of its colours
+	ALBEDO = straw;
+	BACKLIGHT = straw * 0.5;  // ears and straw let the low sun through
 	ROUGHNESS = 0.95;
 }

@@ -21,7 +21,7 @@ category = "station"
 blocks_walk = false
 
 [object.derailed_wagon]
-model = "world/rail_wagon.tscn"
+model = "neon/works/derailed_wagon.glb"
 category = "salvage"
 name = "Derailed wagon"
 examine = "Left the line some time ago. Gave no reason."
@@ -44,7 +44,7 @@ shape = "wall"
 # The Line: departures boards at each stop, and the platform each stop is dressed with. The tram stops at the rail tile
 # nearest to a board. Rails are the `rail` objects that do not block walking.
 [object.station_junction]
-model = "cross/departures.tscn"
+model = "neon/street/departures.glb"
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. The junction. A list of places the tram goes, in the order it feels like."
@@ -52,7 +52,7 @@ options = ["Departures"]
 stop = "The junction"
 
 [object.station_cokeworks]
-model = "world/station_board_cokeworks.tscn"
+model = "neon/street/departures.glb"
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. The cokeworks. A list of places the tram goes, in the order it feels like."
@@ -60,7 +60,7 @@ options = ["Departures"]
 stop = "The cokeworks"
 
 [object.station_acres]
-model = "world/station_board_acres.tscn"
+model = "neon/street/departures.glb"
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. Pleasant Acres. A list of places the tram goes, in the order it feels like."
@@ -163,7 +163,7 @@ model = "line/none.tscn"
 category = "rail"
 
 [object.station_city]
-model = "cross/departures.tscn"
+model = "neon/street/departures.glb"
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. The City. Every other line on the board has been painted over."

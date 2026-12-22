@@ -23,13 +23,13 @@ const SKY_LOOK_BY := 18.0
 const SKY_PITCH := deg_to_rad(-22.0)
 const SKY_HEIGHT := 3.2
 
-## Set in places with something overhead: the City.
+## Set wherever there is a sky: everywhere but below ground.
 var sky_look := false:
 	set(value):
 		sky_look = value
 		_apply()
 var yaw := 0.0
-var pitch := deg_to_rad(52.0)
+var pitch := deg_to_rad(42.0)
 var distance := 14.0
 var camera: Camera3D
 ## Set while a screen is open over the game. Mouse input is blocked by the screen itself; held keys are not.

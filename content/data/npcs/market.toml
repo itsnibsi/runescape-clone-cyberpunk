@@ -63,4 +63,4 @@ model = "characters/medic.tscn"
 [npc.market_dog]
 name = "Dog"
 examine = "Belongs to the whole street. Has been fed by all of it, today."
-model = "creatures/feral_dog.tscn"
+model = "neon/machines/hound.tscn"

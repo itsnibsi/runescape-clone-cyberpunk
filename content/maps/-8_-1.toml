@@ -560,7 +560,7 @@ y = -59
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = -509
 y = -58
 rot = 3
@@ -1070,7 +1070,7 @@ y = -51
 rot = 1
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -509
 y = -50
 rot = 2
@@ -1272,7 +1272,7 @@ rot = 3
 yaw = -18
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -510
 y = -46
 rot = 3
@@ -1377,7 +1377,7 @@ y = -45
 rot = 2
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -510
 y = -44
 rot = 3
@@ -1481,7 +1481,7 @@ y = -43
 rot = 2
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.fern"
 x = -512
 y = -41
 rot = 3
@@ -1710,7 +1710,7 @@ y = -39
 rot = 2
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -453
 y = -39
 rot = 0

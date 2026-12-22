@@ -5,16 +5,26 @@ extends Node3D
 ## larger the nearer you are to it. The sky itself is `sky.gdshader`.
 ## Colours are matched to the sky's horizon and the fog so the land fades into the glow without a line.
 
-const HORIZON := Color(0.30, 0.18, 0.21)
+const Atmosphere := preload("res://scripts/atmosphere.gd")
+const HORIZON := Atmosphere.HORIZON
 const RING := 430.0
 const SEED := 20261209
-const CITY_SPAN := 0.62  # radians of the ring, seen from the junction
 ## Where the landmarks stand, in tiles east and north: the middles of their map squares.
 const CITY_AT := Vector2(17 * 64 + 32, 1 * 64 + 32)
 const MOUNTAIN_AT := Vector2(8 * 64 + 32, -2 * 64 + 32)
-## The fallen thing north of the market town. Its place and shape are placeholders until the town's story is told.
-const ARC_AT := Vector2(3 * 64 + 32, 9 * 64 + 32)
-const ARC_RING := RING - 10.0
+## The middle of the Dead Tower's front, and the furthest it is drawn.
+const DEAD_TOWER_AT := Vector2(22, 116)
+const TOWER_RING := 330.0
+## The other towers: model, where it stands (tiles east and north), the furthest it is drawn, its size and its turn.
+const FAR: Array[Array] = [
+	["far_needle", Vector2(1120, 110), 340.0, 1.0, 0.4], ["far_slab", Vector2(1080, 330), 330.0, 1.0, -1.1],
+	["far_twins", Vector2(1150, -120), 345.0, 1.0, -1.6], ["far_billboard", Vector2(980, 230), 300.0, 0.9, -1.4],
+	["far_stack", Vector2(1010, -10), 310.0, 1.0, -1.5], ["far_slab", Vector2(1200, -300), 350.0, 0.8, -0.6],
+	["far_crane", Vector2(900, 480), 320.0, 1.0, -0.9], ["far_ziggurat", Vector2(760, 700), 340.0, 1.1, -0.7],
+	["far_arch", Vector2(224, 608), 330.0, 1.0, 0.1], ["far_wreck", Vector2(-420, 560), 320.0, 1.0, 0.7],
+	["far_dome", Vector2(-330, 190), 300.0, 0.9, 1.3], ["far_stack", Vector2(-190, 420), 310.0, 0.8, 0.5],
+	["far_wreck", Vector2(420, -520), 330.0, 0.8, 2.8], ["far_dome", Vector2(-120, -420), 320.0, 0.8, 3.4],
+]
 ## The Western Range, where the Line comes from, past the end of the map.
 const RANGE_AT := Vector2(-15 * 64 + 32, 32)
 const RANGE_RING := RING + 20.0  # behind the near hills, in front of the far ones
@@ -23,8 +33,7 @@ const SEEN_FROM := Vector2(32, 32)
 ## How far a landmark may shrink and grow from that size.
 const SMALLEST := 0.6
 const LARGEST := 2.6
-const CITY_RING := RING + 10.0
-## In front of the City, which is further off, and of the hills.
+## In front of the hills.
 const MOUNTAIN_RING := RING - 5.0
 const GULLS := 7
 const BATS := 6
@@ -33,9 +42,10 @@ const DRONES := 3
 const DRONE_LANE := 130.0
 const FLYERS := 7
 const FLYER_LANE := 700.0
-const SHADER_LIGHTS := preload("res://scripts/far_lights.gdshader")
 
 var _bats: Array = []  # [node, radius, height, speed, phase, wobble]
+var _far_towers: Array = []  # [node, where it stands, the furthest it is drawn, size]
+var _dead_tower: Node3D
 var _landmarks: Array = []  # [node, where it really is, how far out it is drawn]
 var _gulls: Array = []  # [node, radius, height, speed, phase]
 var _crossing: Array = []  # [node, start along x, z, height, speed, lane length, beacon or null]
@@ -47,10 +57,9 @@ func _ready() -> void:
 	rng.seed = SEED
 	_hills(rng, RING + 40.0, 18.0, 40.0, HORIZON * Color(0.50, 0.50, 0.62), 0.0, 3.0)
 	_hills(rng, RING, 8.0, 24.0, HORIZON * Color(0.28, 0.28, 0.38), 0.0, 4.5)
-	_skyline(rng)
 	_mountain(rng)
 	_western_range()
-	_arc()
+	_towers()
 	_make_bats(rng)
 	_make_traffic(rng)
 	_make_embers()
@@ -65,6 +74,7 @@ static func placement(landmark: Vector2, from: Vector2) -> Dictionary:
 func follow(target: Vector3, delta: float) -> void:
 	position = Vector3(target.x, 0.0, target.z)
 	_clock += delta
+	_place_towers(Vector2(target.x, -target.z))
 	for landmark: Array in _landmarks:
 		var seen := placement(landmark[1], Vector2(target.x, -target.z))
 		var node: Node3D = landmark[0]
@@ -162,104 +172,41 @@ func _hills(rng: RandomNumberGenerator, radius: float, low: float, high: float, 
 		indices.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
 	_mesh(verts, colors, indices, _material())
 
-# ---- the megacity ----
+# ---- the far towers ----
 
-func _skyline(rng: RandomNumberGenerator) -> void:
-	var verts := PackedVector3Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
-	var lights := PackedVector3Array()
-	var light_colors := PackedColorArray()
-	var light_indices := PackedInt32Array()
-	var city := _landmark(CITY_AT, CITY_RING)
-	var radius := CITY_RING
-	var a := -CITY_SPAN / 2.0
-	var end := CITY_SPAN / 2.0
-	while a < end:
-		var width := rng.randf_range(5.0, 14.0)
-		var da := width / radius
-		# Taller in the middle, so the skyline has a heart.
-		var middle := 1.0 - absf(a / (CITY_SPAN / 2.0))
-		var h := rng.randf_range(18.0, 46.0) + middle * rng.randf_range(10.0, 70.0)
-		var shade := rng.randf_range(0.7, 1.0)
-		var body := Color(0.055, 0.05, 0.085) * shade
-		var left := Vector3(cos(a) * radius, 0.0, sin(a) * radius)
-		var right := Vector3(cos(a + da) * radius, 0.0, sin(a + da) * radius)
-		var k := verts.size()
-		verts.append_array([left + Vector3.DOWN * 30.0, right + Vector3.DOWN * 30.0, right + Vector3.UP * h, left + Vector3.UP * h])
-		for c in 4:
-			colors.append(Color(body, 1.0) if c >= 2 else Color(HORIZON * 0.55, 1.0))
-		indices.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
-		# A spire on some, with a red light that blinks.
-		if rng.randf() < 0.22:
-			var mid := (left + right) / 2.0
-			var spire := rng.randf_range(10.0, 26.0)
-			var s := verts.size()
-			verts.append_array([mid + Vector3(0, h, 0) + (left - right).normalized() * 0.6, mid + Vector3(0, h, 0) - (left - right).normalized() * 0.6, mid + Vector3(0, h + spire, 0)])
-			colors.append_array([Color(body, 1.0), Color(body, 1.0), Color(body, 1.0)])
-			indices.append_array([s, s + 1, s + 2])
-			_window(lights, light_colors, light_indices, mid + Vector3(0, h + spire, 0), (right - left).normalized(), 1.6, Color(1.0, 0.18, 0.12, 0.93))
-		# Windows in rows.
-		var cols := int(width / 2.0)
-		var rows := int(h / 4.0)
-		for row in range(1, rows):
-			for col in cols:
-				if rng.randf() > 0.32:
-					continue
-				var t := (col + 0.5) / cols
-				var at := left.lerp(right, t) + Vector3(0, row * 4.0 + 1.0, 0)
-				var warm := rng.randf() < 0.7
-				var tint := Color(1.0, 0.72, 0.34) if warm else Color(0.45, 0.85, 0.95)
-				_window(lights, light_colors, light_indices, at, (right - left).normalized(), 1.1, Color(tint, rng.randf()))
-		a += da + rng.randf_range(0.0, 0.004)
-	_hang(_mesh(verts, colors, indices, _material()), city, radius)
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = lights
-	arrays[Mesh.ARRAY_COLOR] = light_colors
-	arrays[Mesh.ARRAY_INDEX] = light_indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	var shader := ShaderMaterial.new()
-	shader.shader = SHADER_LIGHTS
-	node.material_override = shader
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.extra_cull_margin = 4000.0
+## The City in the east, ruins all round, and the Dead Tower itself once its own square is too far away to be drawn.
+func _towers() -> void:
+	for far: Array in FAR:
+		var tower := _model(far[0])
+		tower.rotation.y = far[4]
+		_far_towers.append([tower, far[1], far[2], far[3]])
+	_dead_tower = _model("tower_far")
+
+func _model(kind: String) -> Node3D:
+	var node := (load("res://models/neon/tower/%s.glb" % kind) as PackedScene).instantiate() as Node3D
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
-	_hang(node, city, radius)
-	_hang(_glow(radius + 15.0), city, radius)
+	return node
 
-func _window(verts: PackedVector3Array, colors: PackedColorArray, indices: PackedInt32Array, at: Vector3, along: Vector3, size: float, color: Color) -> void:
-	var k := verts.size()
-	var w := along * size * 0.5
-	var h := Vector3(0, size * 0.7, 0)
-	verts.append_array([at - w, at + w, at + w + h, at - w + h])
-	for i in 4:
-		colors.append(color)
-	indices.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
-
-## The dome of light over the city: warm at the rooftops, fading up into the sky.
-func _glow(radius: float) -> MeshInstance3D:
-	var verts := PackedVector3Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
-	var steps := 24
-	var span := CITY_SPAN * 1.6
-	for i in steps + 1:
-		var a := -span / 2.0 + span * i / steps
-		var edge := 1.0 - absf(a / (span / 2.0))
-		var x := cos(a) * radius
-		var z := sin(a) * radius
-		verts.append(Vector3(x, 0.0, z))
-		verts.append(Vector3(x, 30.0 + 130.0 * sqrt(edge), z))
-		colors.append(Color(0.95, 0.42, 0.30, 0.50 * smoothstep(0.0, 0.45, edge)))
-		colors.append(Color(0.55, 0.25, 0.40, 0.0))
-	for i in steps:
-		var k := i * 2
-		indices.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
-	return _mesh(verts, colors, indices, _material(true))
+## A tower stands where it stands until that is too far to draw; from there it is drawn on `edge`, as much smaller as
+## it would look, though never so small that it stops being a landmark.
+func _place_towers(from: Vector2) -> void:
+	for far: Array in _far_towers:
+		var to: Vector2 = (far[1] as Vector2) - from
+		var away := maxf(to.length(), 1.0)
+		var size := clampf(far[2] / away, SMALLEST, 1.6) * float(far[3])
+		var at := to / away * minf(away, far[2])
+		(far[0] as Node3D).position = Vector3(at.x, -3.0, -at.y)
+		(far[0] as Node3D).scale = Vector3.ONE * size
+	var square := Vector2i((from / 64.0).floor())
+	_dead_tower.visible = maxi(absi(square.x), absi(square.y - 1)) > 1
+	if _dead_tower.visible:
+		var to := DEAD_TOWER_AT - from
+		var away := to.length()
+		var at := to / away * minf(away, TOWER_RING)
+		_dead_tower.position = Vector3(at.x, -1.0, -at.y)
+		_dead_tower.scale = Vector3.ONE * clampf(TOWER_RING / away, 0.45, 1.0)
 
 # ---- the Mountain ----
 
@@ -316,40 +263,6 @@ func _mountain(rng: RandomNumberGenerator) -> void:
 		var way := 1.0 if rng.randf() < 0.5 else -1.0
 		_gulls.append([gull, rng.randf_range(16.0, 42.0), rng.randf_range(62.0, 88.0), way * rng.randf_range(0.12, 0.25),
 			rng.randf() * TAU])
-
-# ---- the fallen arc ----
-
-## A broken span of hull standing out of the land, too big and too regular, with one light on in it.
-func _arc() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = SEED + 1
-	var arc := _landmark(ARC_AT, ARC_RING)
-	var verts := PackedVector3Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
-	var body := HORIZON * Color(0.34, 0.34, 0.48)
-	var radius := 115.0
-	var segments := 26
-	for i in segments:
-		if i in [9, 19, 20]:  # where it has broken
-			continue
-		var from := 0.10 + i * 0.094
-		var to := from + 0.098
-		var thick := rng.randf_range(15.0, 23.0)
-		var inner := radius - thick / 2.0 + rng.randf_range(-3.0, 3.0)
-		var outer := inner + thick
-		var k := verts.size()
-		for corner: Vector2 in [Vector2(inner, from), Vector2(outer, from), Vector2(outer, to), Vector2(inner, to)]:
-			var up := sin(corner.y) * corner.x - 30.0
-			verts.append(Vector3(ARC_RING, up, cos(corner.y) * corner.x))
-			colors.append(Color(HORIZON.lerp(body, smoothstep(0.0, 55.0, up)), 1.0))
-		indices.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
-	_hang(_mesh(verts, colors, indices, _material()), arc, ARC_RING)
-	var lit := _box(self, Vector3(1.0, 2.2, 3.4), Vector3.ZERO, _light(Color(1.0, 0.66, 0.30), 4.0))
-	lit.extra_cull_margin = 4000.0
-	lit.reparent(arc, false)
-	var at := 0.10 + 13.5 * 0.094
-	lit.position = Vector3(-2.0, sin(at) * radius - 30.0, cos(at) * radius)
 
 # ---- life ----
 
@@ -439,7 +352,7 @@ func _make_embers() -> void:
 	process.color = Color(1.0, 0.55, 0.2)
 	_embers.process_material = process
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.07, 0.07)
+	quad.size = Vector2(0.028, 0.028)
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
@@ -450,7 +363,7 @@ func _make_embers() -> void:
 	material.emission_energy_multiplier = 2.5
 	quad.material = material
 	_embers.draw_pass_1 = quad
-	_embers.amount = 70
+	_embers.amount = 36
 	_embers.lifetime = 9.0
 	_embers.preprocess = 9.0
 	_embers.visibility_aabb = AABB(Vector3(-40, -2, -40), Vector3(80, 30, 80))

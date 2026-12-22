@@ -145,13 +145,13 @@ y = 0
 rot = 1
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 313
 y = 0
 rot = 1
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = 315
 y = 0
 rot = 1
@@ -241,7 +241,7 @@ y = 15
 rot = 2
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 259
 y = 16
 rot = 1
@@ -313,7 +313,7 @@ y = 17
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 299
 y = 17
 rot = 3
@@ -331,7 +331,7 @@ y = 18
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 307
 y = 18
 rot = 0
@@ -343,13 +343,13 @@ y = 18
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_tall"
 x = 318
 y = 19
 rot = 3
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = 256
 y = 20
 rot = 0
@@ -361,7 +361,7 @@ y = 21
 rot = 2
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 279
 y = 21
 rot = 0
@@ -481,7 +481,7 @@ y = 24
 rot = 2
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_tall"
 x = 264
 y = 25
 rot = 3
@@ -505,7 +505,7 @@ yaw = -32
 scale = 122
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 272
 y = 26
 rot = 0
@@ -663,7 +663,7 @@ yaw = -41
 scale = 123
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.fern"
 x = 299
 y = 29
 rot = 3
@@ -1649,7 +1649,7 @@ yaw = 20
 scale = 81
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 317
 y = 49
 rot = 0
@@ -2206,7 +2206,7 @@ y = 56
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 319
 y = 56
 rot = 3
@@ -2523,7 +2523,7 @@ yaw = -17
 scale = 108
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 259
 y = 61
 rot = 2

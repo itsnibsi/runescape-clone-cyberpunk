@@ -1,0 +1,339 @@
+# The people of Brakeman's Cross who are just living there: who fills the streets, stalls and the causeway. Nobody here
+# holds a quest or a shop. Lines are drafts (tone: dry, tired, kind when nobody is looking).
+
+[npc.cross_umbrella_a]
+name = "Commuter"
+examine = "Going home, or going to work. Same coat either way."
+options = ["Talk to"]
+model = "characters/umbrella_a.tscn"
+says = [
+    "Rain until further notice, they said. That was in spring.",
+    "Can't stop. Well, I can. I'd rather not.",
+    "Mind the puddles. Some of them are deep.",
+]
+
+[npc.cross_umbrella_b]
+name = "Commuter"
+examine = "The umbrella glows so the trams can see it. The trams do not look."
+options = ["Talk to"]
+model = "characters/umbrella_b.tscn"
+says = [
+    "Four transfers and a walk. Each way.",
+    "I used to have a window. I mean, at work.",
+    "Is it always this wet? No, really, I forget.",
+]
+
+[npc.cross_umbrella_c]
+name = "Commuter"
+examine = "Walks like the pavement owes them something."
+options = ["Talk to"]
+model = "characters/umbrella_c.tscn"
+says = [
+    "The Line's late. The Line's always late. I love the Line.",
+    "Don't look up at it too long. You start counting windows.",
+    "Excuse me. Excuse me. Thank you.",
+]
+
+[npc.cross_courier]
+name = "Courier"
+examine = "The box says URGENT. The box has said URGENT for a week."
+options = ["Talk to"]
+model = "characters/courier.tscn"
+says = [
+    "Signed for, paid for, no idea what's in it.",
+    "Top floor. It's always the top floor.",
+    "I don't open them. I shake them a bit.",
+]
+
+[npc.cross_salvager_a]
+name = "Salvager"
+examine = "Carrying more than they weigh."
+options = ["Talk to"]
+model = "characters/salvager_a.tscn"
+says = [
+    "Tower's shut. Doesn't mean the walls are.",
+    "Good copper on the causeway, if you're quick.",
+    "Rule one: if it hums, leave it.",
+]
+
+[npc.cross_salvager_b]
+name = "Salvager"
+examine = "Knows the price of everything and has the scars to show it."
+options = ["Talk to"]
+model = "characters/salvager_b.tscn"
+says = [
+    "Pry bar first, questions after.",
+    "Everything's worth something. Mostly not much.",
+    "I found a door last week. Just the door.",
+]
+
+[npc.cross_corpo]
+name = "Assessor"
+examine = "Clean shoes. In this town that's a uniform."
+options = ["Talk to"]
+model = "characters/corpo.tscn"
+says = [
+    "I'm only here to count things.",
+    "Your settlement is very authentic.",
+    "Is there somewhere dry I could stand? Anywhere?",
+]
+
+[npc.cross_chromer]
+name = "Chromer"
+examine = "The arm cost more than the flat."
+options = ["Talk to"]
+model = "characters/chromer.tscn"
+says = [
+    "It itches where the hand used to be. Nobody warns you.",
+    "Second Skin does payment plans. Read the plan.",
+    "Go on, shake it. Gently.",
+]
+
+[npc.cross_punk_a]
+name = "Wire kid"
+examine = "Forty minutes on the hair. Worth it."
+options = ["Talk to"]
+model = "characters/punk_a.tscn"
+says = [
+    "You're standing in my light.",
+    "We're a band. We haven't got instruments yet.",
+    "Tower's not dead. It's ignoring us.",
+]
+
+[npc.cross_punk_b]
+name = "Wire kid"
+examine = "Leaning. Professionally."
+options = ["Talk to"]
+model = "characters/punk_b.tscn"
+says = ["What.", "It's not loitering if you live here.", "Nice boots. Are they yours?"]
+
+[npc.cross_kid]
+name = "Errand kid"
+examine = "Small, fast, and late for something they made up."
+options = ["Talk to"]
+model = "characters/kid_runner.tscn"
+says = [
+    "Bet you can't catch me. You can't, I've checked.",
+    "There's two hundred floors. I've done one.",
+    "The fish isn't real. I threw a bun at it.",
+]
+
+[npc.cross_monk]
+name = "Counter"
+examine = "Counts the Tower's lit windows every night, and writes the number down."
+options = ["Talk to"]
+model = "characters/monk.tscn"
+says = [
+    "Eleven tonight. It was twelve.",
+    "We do not worship it. We keep it company.",
+    "Someone should be counting. So.",
+]
+
+[npc.cross_mechanic]
+name = "Mechanic"
+examine = "Mostly grease. The rest is opinions about bearings."
+options = ["Talk to"]
+model = "characters/mechanic.tscn"
+says = ["It's not broken. It's between repairs.", "Righty tighty. Unless Concord made it.", "Hand me that. No. That."]
+
+[npc.cross_elder]
+name = "Old-timer"
+examine = "Was here before the rain."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "I had a flat in there. Floor ninety. Lovely lift.",
+    "They said an hour. Bring a coat, they said.",
+    "Sit down a minute. It costs nothing, for now.",
+]
+
+[npc.cross_resident]
+name = "Neighbour"
+examine = "Has lived over the noodle place so long they no longer smell it."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = [
+    "Upstairs has got a goat. I'm sure of it.",
+    "Power's good tonight. Don't say it out loud.",
+    "If you hear three bells, that's just the kettle.",
+]
+
+[npc.cross_drifter]
+name = "Drifter"
+examine = "Everything they own is warm, folded and within reach."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = [
+    "Fire's free. Sit if you're sitting.",
+    "I'm waiting for the gate. Somebody has to be first.",
+    "Walked from the coast. Wouldn't again.",
+]
+
+[npc.cross_guard]
+name = "Cross watch"
+examine = "Paid to look at things. Looking at you."
+options = ["Talk to"]
+model = "characters/guard.tscn"
+says = [
+    "Keep it moving. Or don't. Just keep it quiet.",
+    "Dogs over the Line, rats under it. That's the briefing.",
+    "Nothing comes out of that tower. Doesn't mean I turn my back.",
+]
+
+[npc.cross_noodle_cook]
+name = "Pell"
+examine = "Has not looked up from the pot since you arrived, and knows exactly where you are."
+options = ["Trade", "Talk to"]
+shop = "shop.market_food"
+role = "Noodles"
+model = "characters/noodle_cook.tscn"
+says = [
+    "Broth, noodles, egg. Egg's extra. Egg's imaginary.",
+    "Eat standing up. The stools are for regulars.",
+    "It's not spicy. It's honest.",
+]
+
+[npc.cross_fishmonger]
+name = "Fishmonger"
+examine = "Smells like the canal, only more so."
+options = ["Talk to"]
+role = "Fish"
+model = "characters/fisher.tscn"
+says = [
+    "Fresh this morning. Which morning is my business.",
+    "If it glows, cook it longer.",
+    "Two eyes, that one. Premium.",
+]
+
+[npc.cross_grower]
+name = "Grower"
+examine = "The only person here with a tan. It is green."
+options = ["Talk to"]
+role = "Greens"
+model = "characters/elder.tscn"
+says = [
+    "Actual leaves. Look. You can look for free.",
+    "They like music. I hum.",
+    "Never saw the sun. Tastes of it, though.",
+]
+
+[npc.cross_parts_trader]
+name = "Imre"
+examine = "Could rebuild you from the left half of the stall."
+options = ["Trade", "Talk to"]
+shop = "shop.market_parts"
+role = "Parts"
+model = "characters/mechanic.tscn"
+says = [
+    "Bring me the broken one, I'll sell you the other broken one.",
+    "Thread's metric. Probably.",
+    "Touch it, you've bought it. Drop it, you've bought two.",
+]
+
+[npc.cross_cloth_trader]
+name = "Coat seller"
+examine = "Wearing most of the stock."
+options = ["Trade", "Talk to"]
+shop = "shop.market_cloth"
+role = "Coats"
+model = "characters/chromer.tscn"
+says = [
+    "Waterproof. Water-resistant. Water-aware.",
+    "One careful owner. He was very careful, near the end.",
+    "It suits you. It suited him.",
+]
+
+[npc.cross_tea_seller]
+name = "Tea seller"
+examine = "Pours without looking. Never spills. Never explains."
+options = ["Talk to"]
+role = "Tea"
+model = "characters/elder.tscn"
+says = [
+    "Black, green, or hot.",
+    "First cup's for warmth. Second's for gossip.",
+    "Hold it with both hands. It's that kind of night.",
+]
+
+[npc.cross_diner]
+name = "Regular"
+examine = "Eating slowly, so as to stay under the awning."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+says = [
+    "Don't ask what's in it. I asked once.",
+    "Best seat in town. It's nearly dry.",
+    "I come for the fish. The one up there.",
+]
+
+[npc.cross_drinker]
+name = "Off shift"
+examine = "Off shift since Tuesday."
+options = ["Talk to"]
+model = "characters/hauler.tscn"
+says = [
+    "One for the Line, one for the road, one for the car in the roof.",
+    "Who parks like that?",
+    "I'm not drunk. The street's uneven. Look at it.",
+]
+
+[npc.cross_netrunner]
+name = "Runner"
+examine = "Here in body. The rest is somewhere faster."
+options = ["Talk to"]
+model = "characters/netrunner.tscn"
+says = ["Shh. It's talking.", "There's a door open in there. Not a door door.", "I'd shake hands, but I'm using them."]
+
+[npc.cross_dancer]
+name = "Dancer"
+examine = "Dancing to something only they can hear. It sounds good from here."
+options = ["Talk to"]
+model = "characters/dancer.tscn"
+says = ["You hear it? No? Shame.", "Boss pays me to look like people come here.", "Rain's a drum if you're not fussy."]
+
+[npc.cross_preacher]
+name = "The Attendant"
+examine = "A concierge's face, bolted over somebody's own. It smiles, because that is how it was made."
+options = ["Talk to"]
+model = "characters/preacher_bot.tscn"
+says = [
+    "Welcome home, resident. The lifts are resting.",
+    "All forty thousand are accounted for. Please do not ask me where.",
+    "Kindly wait. Everyone is waiting.",
+]
+
+[npc.cross_porter_bot]
+name = "Porter unit"
+examine = "Its face is a cracked screen. The face is trying its best."
+options = ["Talk to"]
+model = "neon/machines/porter_bot.tscn"
+says = [
+    "MAY I CARRY THAT. MAY I CARRY ANYTHING.",
+    "HAVE A PRODUCTIVE EVENING.",
+    "I HAVE BEEN TO THE STATION FOUR THOUSAND TIMES.",
+]
+
+[npc.cross_sweeper_bot]
+name = "Old Brush"
+examine = "A concourse sweeper that somebody talked round. It has a hat for festivals."
+options = ["Talk to"]
+model = "neon/machines/porter_bot.tscn"
+says = [
+    "FLOOR IS WET. FLOOR IS ALWAYS WET.",
+    "PLEASE LIFT YOUR FEET.",
+    "THIS UNIT WAS UPSTAIRS. THIS UNIT PREFERS IT HERE.",
+]
+
+[npc.cross_cat]
+name = "Cat"
+examine = "Owns the street. Lets you use it."
+options = ["Talk to"]
+model = "neon/machines/cat.tscn"
+says = ["Mrow.", "It looks at you, then at the noodle cart, then at you."]
+
+[npc.cross_gull]
+name = "Gull"
+examine = "Two kilos of malice and a chip."
+options = ["Talk to"]
+model = "neon/machines/gull.tscn"
+says = ["Kraa.", "It is thinking about your lunch."]

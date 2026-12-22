@@ -177,7 +177,7 @@ y = 0
 rot = 0
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -69
 y = 0
 rot = 0
@@ -224,7 +224,7 @@ rot = 0
 yaw = 24
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -95
 y = 1
 rot = 0
@@ -292,13 +292,13 @@ rot = 3
 yaw = 41
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -96
 y = 2
 rot = 0
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -68
 y = 2
 rot = 0
@@ -459,7 +459,7 @@ rot = 2
 yaw = 19
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -97
 y = 8
 rot = 0
@@ -539,7 +539,7 @@ rot = 3
 yaw = 44
 
 [[object]]
-key = "object.broadleaf"
+key = "object.willow"
 x = -92
 y = 11
 rot = 0
@@ -597,7 +597,7 @@ rot = 3
 yaw = -3
 
 [[object]]
-key = "object.broadleaf"
+key = "object.tree_glow"
 x = -66
 y = 13
 rot = 0
@@ -631,7 +631,7 @@ rot = 2
 yaw = -29
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -95
 y = 14
 rot = 0
@@ -699,7 +699,7 @@ rot = 1
 yaw = -26
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -92
 y = 17
 rot = 0
@@ -763,7 +763,7 @@ rot = 3
 yaw = -19
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -67
 y = 19
 rot = 0
@@ -983,7 +983,7 @@ y = 30
 rot = 0
 
 [[object]]
-key = "object.broadleaf"
+key = "object.birch"
 x = -91
 y = 30
 rot = 0
@@ -1024,7 +1024,7 @@ rot = 1
 yaw = 1
 
 [[object]]
-key = "object.broadleaf"
+key = "object.birch"
 x = -95
 y = 31
 rot = 0
@@ -1198,7 +1198,7 @@ rot = 0
 yaw = 42
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -94
 y = 39
 rot = 0
@@ -2104,7 +2104,7 @@ y = 54
 rot = 0
 
 [[object]]
-key = "object.broadleaf"
+key = "object.birch"
 x = -97
 y = 54
 rot = 0
@@ -2145,7 +2145,7 @@ rot = 2
 yaw = -43
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -95
 y = 56
 rot = 0
@@ -2333,7 +2333,7 @@ y = 62
 rot = 0
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -90
 y = 62
 rot = 0

@@ -1,7 +1,7 @@
 # Rectangles of tiles with a rule. `safe`: no fighting, and health comes back fast. Tiles `min` to `max`, both included.
 
-# The rail-junction town: the yard, bank, shop, clinic and the stationmaster's platform.
+# Brakeman's Cross: the plaza, Market Road, the yard, Wire Alley and the station.
 [[zone]]
 kind = "safe"
-min = [16, 20]
-max = [55, 50]
+min = [0, 8]
+max = [63, 49]

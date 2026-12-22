@@ -97,7 +97,7 @@ width = 4
 length = 3
 
 [object.market_lamp]
-model = "town/lamp_tall.tscn"
+model = "neon/street/lamp_double.glb"
 category = "lights"
 name = "Street lamp"
 examine = "Sodium orange. Someone climbs up and keeps it alive."
@@ -135,27 +135,27 @@ blocks_walk = false
 # Clutter and ground dressing: placed loose, walked over or piled on tiles that are already blocked.
 
 [object.market_crates]
-model = "town/clutter_crates.glb"
+model = "neon/street/crates_b.glb"
 category = "props"
 blocks_walk = false
 
 [object.market_sacks]
-model = "town/clutter_sacks.glb"
+model = "neon/street/trash_bags.glb"
 category = "props"
 blocks_walk = false
 
 [object.market_barrels]
-model = "town/clutter_barrels.glb"
+model = "neon/street/drums.glb"
 category = "props"
 blocks_walk = false
 
 [object.market_baskets]
-model = "town/clutter_baskets.glb"
+model = "neon/street/food_crates.glb"
 category = "props"
 blocks_walk = false
 
 [object.market_pallets]
-model = "town/clutter_pallets.glb"
+model = "neon/street/pallets.glb"
 category = "props"
 blocks_walk = false
 
@@ -165,17 +165,17 @@ category = "props"
 blocks_walk = false
 
 [object.market_debris]
-model = "town/clutter_debris.glb"
+model = "neon/street/paper_litter.glb"
 category = "props"
 blocks_walk = false
 
 [object.market_weeds]
-model = "town/clutter_weeds.glb"
+model = "neon/wild/weeds_a.glb"
 category = "props"
 blocks_walk = false
 
 [object.market_drain]
-model = "town/clutter_drain.glb"
+model = "neon/street/drain.glb"
 category = "props"
 blocks_walk = false
 

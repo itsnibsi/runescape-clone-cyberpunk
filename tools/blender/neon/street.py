@@ -29,8 +29,8 @@ def street_lamp():
     m.sign("poster_missing", (0, -0.085, 1.75), width=0.3, housing=None, power=0)
     m.beam((0, -1.3, 5.18), 1.9, 5.0, "sodium", 0.05)
     m.halo((0, -1.3, 5.1), 1.5, "sodium", 0.5)
-    m.pool((0, -1.3, 0), 7.5, "sodium", 0.22)
-    m.light((0, -1.3, 4.7), "sodium", 2.6, 8.5)
+    m.pool((0, -1.3, 0), 6.5, "sodium", 0.13)
+    m.light((0, -1.3, 4.7), "sodium", 1.5, 8.0)
     return m
 
 

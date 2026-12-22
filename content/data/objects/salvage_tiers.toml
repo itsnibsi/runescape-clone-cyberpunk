@@ -1,7 +1,7 @@
 # Salvage sources above level 20. Placed on the maps (docs/design/progression-ladders.md, Placement).
 
 [object.gearbox_pile]
-model = "town/scrap_heap.tscn"
+model = "neon/works/gearbox_pile.glb"
 category = "salvage"
 name = "Gearbox pile"
 examine = "Every gearbox the combines ever shed, stacked by someone who liked the sound."
@@ -15,7 +15,7 @@ data.gather = { stat = "stat.salvaging", level = 30, xp = 51, item = "item.gear_
 ] }
 
 [object.armoured_hulk]
-model = "west/wreck_truck.tscn"
+model = "neon/works/armoured_hulk.glb"
 category = "salvage"
 name = "Armoured hulk"
 examine = "Cash-in-transit, once. The cash left first, at speed."
@@ -29,7 +29,7 @@ data.gather = { stat = "stat.salvaging", level = 40, xp = 57, item = "item.armou
 ] }
 
 [object.crane_carcass]
-model = "west/combine_wreck.tscn"
+model = "neon/works/crane_carcass.glb"
 category = "salvage"
 name = "Crane carcass"
 examine = "Reached for the sky for forty years and still does, in a bent sort of way."
@@ -43,7 +43,7 @@ data.gather = { stat = "stat.salvaging", level = 50, xp = 63, item = "item.servo
 ] }
 
 [object.substation_cabinet]
-model = "cross/cable_spool.tscn"
+model = "neon/works/substation_cabinet.glb"
 category = "salvage"
 name = "Substation cabinet"
 examine = "Grey door, red triangle, a sticker that says someone was here in a better year."
@@ -57,7 +57,7 @@ data.gather = { stat = "stat.salvaging", level = 60, xp = 70, item = "item.capac
 ] }
 
 [object.dead_transformer]
-model = "west/combine_wreck.tscn"
+model = "neon/works/dead_transformer.glb"
 category = "salvage"
 name = "Dead transformer"
 examine = "Hums when the wind is right. That should not be possible and nobody is checking."
@@ -71,7 +71,7 @@ data.gather = { stat = "stat.salvaging", level = 70, xp = 78, item = "item.coil_
 ] }
 
 [object.server_stack]
-model = "west/panel_stack.tscn"
+model = "neon/works/server_stack.glb"
 category = "salvage"
 name = "Server stack"
 examine = "Sixty racks, one still blinking. Whatever it is waiting for, it has been patient."
@@ -85,7 +85,7 @@ data.gather = { stat = "stat.salvaging", level = 80, xp = 86, item = "item.logic
 ] }
 
 [object.turbine_casing]
-model = "world/rail_wagon.tscn"
+model = "neon/works/turbine_casing.glb"
 category = "salvage"
 name = "Turbine casing"
 examine = "Wind farm, third row. The blades went one at a time over the years, like a rota."
@@ -99,7 +99,7 @@ data.gather = { stat = "stat.salvaging", level = 90, xp = 95, item = "item.turbi
 ] }
 
 [object.sealed_hulk]
-model = "west/combine_wreck.tscn"
+model = "neon/works/sealed_hulk.glb"
 category = "salvage"
 name = "Sealed hulk"
 examine = "Welded shut from the inside, and then from the outside, which is the part that worries people."

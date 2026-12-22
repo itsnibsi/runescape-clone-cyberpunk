@@ -20,23 +20,21 @@ const SkillBook := preload("res://scripts/ui/skill_book.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 const Horizon := preload("res://scripts/horizon.gd")
+const Atmosphere := preload("res://scripts/atmosphere.gd")
 const TownWeather := preload("res://scripts/town_weather.gd")
 var _weather := TownWeather.new()
 const AreaLook := preload("res://scripts/area_look.gd")
 const District := preload("res://scripts/district/district.gd")
 const DISTRICT_DATA := "res://models/city/district.json"
+## What flies, steams and sounds over the towns whose buildings are on the map: one file each, all of them loaded.
+const PLACE_LIFE := "res://life"
 const RegionBanner := preload("res://scripts/ui/region_banner.gd")
-## The dark below ground: background and haze.
-const UNDERGROUND := Color(0.035, 0.03, 0.028)
-## The haze above ground: where it starts and is thickest (metres from the camera), and how thick that is.
-const HAZE_FROM := 28.0
-const HAZE_TO := 170.0
 ## People and items are drawn out to the interest radius, but only named this close to the player, in metres.
 const NAME_REACH := 17.0
-const HAZE := 0.92
+## Passers-by with nothing to offer are only named this close; hovering names them from anywhere.
+const PASSER_REACH := 5.0
 ## A tick, in seconds (`shared::constants::TICK_MS`).
 const TICK_SECONDS := 0.1
-const SKY_SHADER := preload("res://scripts/sky.gdshader")
 const WindowManager := preload("res://scripts/ui/window_manager.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const XpDrops := preload("res://scripts/ui/xp_drops.gd")
@@ -123,6 +121,7 @@ var _horizon: Node3D
 var _region_card: CanvasLayer
 var _studio := false  # standing in a studio square (`area_look.gd`): no sky, skyline or drifting things
 var _district: District
+var _places: Array[District] = []
 var _night := false  # under a district's own night sky
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -282,6 +281,10 @@ func _ready() -> void:
 	add_child(_horizon)
 	_district = District.new(DISTRICT_DATA)
 	add_child(_district)
+	for file in ResourceLoader.list_directory(PLACE_LIFE):
+		if file.ends_with(".json"):
+			_places.append(District.new(PLACE_LIFE.path_join(file)))
+			add_child(_places[-1])
 	add_child(_weather)
 	_build_markers()
 	_build_ui()
@@ -813,15 +816,17 @@ func tile_at_screen(pos: Vector2) -> Variant:
 
 ## The things under a screen position, nearest first.
 func targets_at(pos: Vector2) -> Array:
-	var all: Array = map.targets()
+	var cam: Camera3D = rig.camera
+	var from := cam.project_ray_origin(pos)
+	var along := cam.project_ray_normal(pos)
+	var all: Array = map.targets(from, along)
 	all.append_array(ground.targets())
 	all.append_array(cache.targets())
 	for id: int in npcs:
 		var def: Dictionary = npcs[id]
 		all.append({"kind": "npc", "name": def.name, "examine": def.examine, "options": def.options,
 			"level": def.level, "id": id, "node": views[id], "bounds": views[id].bounds()})
-	var cam: Camera3D = rig.camera
-	return Interaction.along(all, cam.project_ray_origin(pos), cam.project_ray_normal(pos), MAX_CLICK_DISTANCE)
+	return Interaction.along(all, from, along, MAX_CLICK_DISTANCE)
 
 ## `Alt`+click, in a debug build: ask our own dev server what it knows of the nearest thing under the pointer, else of the
 ## tile. The answer lands in Messages like any command's.
@@ -1126,7 +1131,10 @@ func _process(delta: float) -> void:
 	if views.has(own):
 		var centre: Vector3 = views[own].position
 		for id: int in views:
-			views[id].set_near(not cinema.active and views[id].position.distance_squared_to(centre) <= NAME_REACH * NAME_REACH)
+			var reach: float = NAME_REACH if views[id].notable() else PASSER_REACH
+			var from_eye: Vector3 = rig.camera.global_position
+			views[id].tend(from_eye.distance_to(views[id].position), rig.camera.is_position_in_frustum(views[id].position + Vector3.UP), delta)
+			views[id].set_near(not cinema.active and views[id].position.distance_squared_to(centre) <= reach * reach)
 		ground.name_within(centre, 0.0 if cinema.active else NAME_REACH)
 	_jolt.update(delta)
 	_update_trams(delta)
@@ -1162,6 +1170,8 @@ func _process(delta: float) -> void:
 		var districted := Time.get_ticks_usec()
 		_district.update(TileSpace.to_tile(at), plane, rig.camera, people, delta)
 		_slow("district (%s)" % _district.stage, districted)
+		for place in _places:
+			place.update(TileSpace.to_tile(at), plane, rig.camera, people, delta)
 		var night := plane >= 0 and _district.near(TileSpace.to_tile(at))
 		if night != _night:
 			_night = night
@@ -1648,7 +1658,8 @@ func _over_dialogue(point: Vector2) -> bool:
 ## Highlight and tooltip for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
 	var in_world: bool = pos != null and pointer_in_world(pos)
-	var first: Dictionary = _entries_at(pos if in_world else null)[0]
+	var entries := _entries_at(pos if in_world else null)
+	var first: Dictionary = entries[0]
 	var acting: bool = first.kind == "option" or first.kind == "useon"
 	Cursors.point(("Use" if first.kind == "useon" else str(first.get("verb", ""))) if acting else "")
 	_set_highlight(first.target.node if acting else null)  # scenery with nothing to do stays dark
@@ -1663,7 +1674,7 @@ func hover_at(pos: Variant) -> void:
 	var more := ""  # "+ N more options", when the right-click menu has others
 	if acting:
 		words = Interaction.parts(first)
-		more = Interaction.more_hint(_entries_at(pos))
+		more = Interaction.more_hint(entries)
 		if first.target.kind == "cache":
 			note = cache.note()
 		elif first.target.kind == "npc" and npcs.has(first.target.id):
@@ -1886,53 +1897,13 @@ func _server_path() -> String:
 	return ProjectSettings.globalize_path("res://").path_join("../target/debug").path_join(binary).simplify_path()
 
 func _build_environment() -> void:
-	var light := game_light()
+	var light := Atmosphere.build()
 	_env = light[0]
 	var world_env := WorldEnvironment.new()
 	world_env.environment = _env
 	add_child(world_env)
 	_sun = light[1]
 	add_child(_sun)
-
-## The game's environment and sun, as `[Environment, DirectionalLight3D]`, new each time (the workbench uses them too).
-## After sundown: a faint afterglow and blue dusk, so the lamps are what lights the ground.
-static func game_light() -> Array:
-	var sky_material := ShaderMaterial.new()
-	sky_material.shader = SKY_SHADER
-	var sky := Sky.new()
-	sky.sky_material = sky_material
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.34, 0.43, 0.72)
-	env.ambient_light_energy = 0.75
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.ssao_enabled = true
-	env.ssao_radius = 0.8
-	env.ssao_intensity = 2.2
-	env.glow_enabled = true
-	env.glow_intensity = 0.7
-	env.glow_hdr_threshold = 1.0
-	env.fog_enabled = true
-	# Far land fades into the sky's horizon colour (`sky.gdshader`, `horizon.gd`), so there is no edge to see.
-	env.fog_light_color = Horizon.HORIZON
-	# By depth: clear where you are, thickening into the dusk beyond. (Even fog washed out the ground at your feet.)
-	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = HAZE_FROM
-	env.fog_depth_end = HAZE_TO
-	env.fog_density = HAZE
-	env.fog_sky_affect = 0.0
-	env.fog_aerial_perspective = 0.35
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-17.0, -58.0, 0.0)
-	sun.light_color = Color(0.82, 0.62, 0.70)
-	sun.light_energy = 0.4
-	sun.shadow_enabled = true
-	sun.shadow_blur = 1.2
-	sun.directional_shadow_max_distance = 60.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS  # four cost far more draws and looked the same
-	return [env, sun]
 
 ## Stand on another level: everything sent from now on is drawn at its height. Below ground there is no sky, sun or
 ## horizon, only a close, dark haze that the lamps down there have to push back.
@@ -1943,30 +1914,16 @@ func _set_plane(to: int) -> void:
 	var below := to < 0
 	_horizon.visible = not below and not _studio and not _night
 	_backdrop.visible = not below and not _studio
-	_sun.visible = not below
-	_env.background_mode = Environment.BG_COLOR if below or _studio else Environment.BG_SKY
-	_env.background_color = AreaLook.STUDIO_BACKGROUND if _studio and not below else UNDERGROUND
-	_env.fog_light_color = UNDERGROUND if below else (AreaLook.STUDIO_BACKGROUND if _studio else Horizon.HORIZON)
-	_env.fog_mode = Environment.FOG_MODE_EXPONENTIAL if below else Environment.FOG_MODE_DEPTH
-	_env.fog_density = 0.06 if below else HAZE
-	_env.ambient_light_color = Color(0.62, 0.57, 0.5) if below else (AreaLook.STUDIO_AMBIENT if _studio else Color(0.34, 0.43, 0.72))
-	_env.ambient_light_energy = 1.8 if below else (1.0 if _studio else 0.75)
 	# The City has its own night: a cold moon from high up, a near-black sky and the far towers lost in murk.
 	var city := _night and not below
-	_env.ssr_enabled = city
-	rig.sky_look = city
-	_sun.directional_shadow_max_distance = 110.0 if city else 60.0
-	_sun.rotation_degrees = Vector3(-52.0, -30.0, 0.0) if city else Vector3(-17.0, -58.0, 0.0)
-	_sun.light_color = Color.html("#9fb4d6") if city else Color(0.82, 0.62, 0.70)
-	_sun.light_energy = 0.5 if city else 0.4
-	_env.fog_depth_begin = 120.0 if city else HAZE_FROM
-	_env.fog_depth_end = 650.0 if city else HAZE_TO
-	if city:
+	Atmosphere.apply(_env, _sun, Atmosphere.BELOW if below else (Atmosphere.CITY if city else Atmosphere.OUTSIDE))
+	if _studio and not below:
 		_env.background_mode = Environment.BG_COLOR
-		_env.background_color = Color.html("#1B2530")
-		_env.fog_light_color = Color.html("#2E3B47")
-		_env.fog_density = 0.85
-		_env.ambient_light_color = Color.html("#5a6f8c")
+		_env.background_color = AreaLook.STUDIO_BACKGROUND
+		_env.fog_light_color = AreaLook.STUDIO_BACKGROUND
+		_env.ambient_light_color = AreaLook.STUDIO_AMBIENT
+		_env.ambient_light_energy = 1.0
+	rig.sky_look = not below
 	_weather.forget()
 	minimap.plane = to
 	for id: int in views:

@@ -45,7 +45,7 @@ width = 5
 length = 4
 
 [object.combiner]
-model = "west/combiner.tscn"
+model = "neon/works/combiner.glb"
 category = "salvage"
 name = "Combiner box"
 examine = "Forced open before you were born. There is usually a bit more wire further in."
@@ -56,7 +56,7 @@ data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper
 ] }
 
 [object.panel_stack]
-model = "west/panel_stack.tscn"
+model = "neon/works/panel_stack.glb"
 category = "salvage"
 name = "Stacked panels"
 examine = "Someone took them down carefully and never came back for them."
@@ -77,7 +77,7 @@ width = 5
 length = 3
 
 [object.wreck_truck]
-model = "west/wreck_truck.tscn"
+model = "neon/works/wreck_truck.glb"
 category = "salvage"
 name = "Service truck"
 examine = "SUNFIELD ENERGY. We'll be with you within four working hours."
@@ -111,7 +111,7 @@ width = 14
 length = 6
 
 [object.weeds_dry]
-model = "west/weeds_dry.glb"
+model = "neon/wild/grass_dry.glb"
 category = "nature"
 blocks_walk = false
 
@@ -160,7 +160,7 @@ width = 10
 length = 7
 
 [object.grain_bin]
-model = "west/grain_bin.tscn"
+model = "neon/wild/silo_grain.glb"
 category = "buildings"
 name = "Grain bin"
 examine = "Knock on it and it tells you how the year went."
@@ -176,7 +176,7 @@ width = 4
 length = 3
 
 [object.tractor_wreck]
-model = "west/tractor_wreck.tscn"
+model = "neon/works/tractor_wreck.glb"
 category = "salvage"
 name = "Tractor"
 examine = "Ran on diesel. Now runs on rumours that someone has diesel."
@@ -189,7 +189,7 @@ data.gather = { stat = "stat.salvaging", level = 5, xp = 22, item = "item.scrap_
 ] }
 
 [object.combine_wreck]
-model = "west/combine_wreck.tscn"
+model = "neon/works/combine_wreck.glb"
 category = "salvage"
 name = "Combine harvester"
 examine = "It could cut a day's field in an hour. It is having a long rest."
@@ -202,7 +202,7 @@ data.gather = { stat = "stat.salvaging", level = 10, xp = 30, item = "item.scrap
 ] }
 
 [object.hay_bales]
-model = "west/hay_bales.tscn"
+model = "neon/wild/hay_bales.glb"
 category = "scenery"
 name = "Straw bales"
 examine = "Summer, rolled up."
@@ -210,25 +210,25 @@ width = 2
 length = 2
 
 [object.scarecrow_a]
-model = "west/scarecrow_a.tscn"
+model = "neon/wild/scarecrow.glb"
 category = "scenery"
 name = "Minister of Agriculture"
 examine = "Has presided over a marked decline in crows."
 
 [object.scarecrow_b]
-model = "west/scarecrow_b.tscn"
+model = "neon/wild/scarecrow.glb"
 category = "scenery"
 name = "Leader of the Opposition"
 examine = "Leans left when the wind does."
 
 [object.scarecrow_c]
-model = "west/scarecrow_c.tscn"
+model = "neon/wild/scarecrow.glb"
 category = "scenery"
 name = "Independent member"
 examine = "Votes with the hens."
 
 [object.poplar]
-model = "west/poplar.tscn"
+model = "neon/wild/poplar.glb"
 category = "nature"
 name = "Poplar"
 examine = "Planted close together so the wind has to think about it."
@@ -266,17 +266,17 @@ width = 6
 length = 4
 
 [object.stubble]
-model = "west/stubble.glb"
+model = "neon/wild/crop_stubble.glb"
 category = "nature"
 blocks_walk = false
 
 [object.furrow]
-model = "west/furrow.glb"
+model = "neon/wild/crop_furrow.glb"
 category = "nature"
 blocks_walk = false
 
 [object.wire_fence]
-model = "west/wire_fence.glb"
+model = "neon/wild/fence_wire.glb"
 category = "fences"
 blocks_walk = false
 
@@ -551,7 +551,7 @@ width = 32
 length = 32
 
 [object.station_array]
-model = "cross/departures.tscn"
+model = "neon/street/departures.glb"
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. Array Halt. Someone has drawn a sun next to the name, and then crossed it out."
@@ -559,7 +559,7 @@ options = ["Departures"]
 stop = "Array Halt"
 
 [object.station_grainhold]
-model = "cross/departures.tscn"
+model = "neon/street/departures.glb"
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. Grainhold. The times are written in pencil, out of respect."
@@ -567,7 +567,7 @@ options = ["Departures"]
 stop = "Grainhold"
 
 [object.station_last_siding]
-model = "cross/departures.tscn"
+model = "neon/street/departures.glb"
 category = "vehicles"
 name = "Departures board"
 examine = "LINE. Last Siding. Below the list, in another hand: that's all of them."
@@ -583,21 +583,21 @@ width = 5
 length = 3
 
 [object.poplar_young]
-model = "west/poplar_young.tscn"
+model = "neon/wild/birch.glb"
 category = "nature"
 name = "Young poplar"
 examine = "Planted by someone optimistic about thirty years from now."
 blocks_projectiles = true
 
 [object.poplar_old]
-model = "west/poplar_old.tscn"
+model = "neon/wild/poplar.glb"
 category = "nature"
 name = "Old poplar"
 examine = "Has been leaning into the same wind since before the Line stopped."
 blocks_projectiles = true
 
 [object.broadleaf_round]
-model = "west/broadleaf_round.tscn"
+model = "neon/wild/broadleaf_b.glb"
 category = "nature"
 name = "Fruit tree"
 examine = "Apples, small and sour and nobody else's."

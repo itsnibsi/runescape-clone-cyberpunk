@@ -209,7 +209,7 @@ y = 40
 rot = 1
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.fern"
 x = 154
 y = 40
 rot = 2
@@ -395,7 +395,7 @@ y = 45
 rot = 1
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.flowers"
 x = 155
 y = 45
 rot = 1
@@ -425,7 +425,7 @@ y = 46
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.flowers"
 x = 166
 y = 46
 rot = 0
@@ -443,7 +443,7 @@ y = 47
 rot = 1
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.fern"
 x = 151
 y = 47
 rot = 2
@@ -809,7 +809,7 @@ y = 55
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 168
 y = 55
 rot = 2
@@ -995,7 +995,7 @@ y = 60
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 167
 y = 60
 rot = 2

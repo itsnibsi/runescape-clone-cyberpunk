@@ -346,7 +346,7 @@ func _set_level_look() -> void:
 	_world._horizon.visible = level >= 0
 	_world._backdrop.visible = level >= 0
 	env.background_mode = Environment.BG_COLOR if level < 0 else Environment.BG_SKY
-	env.background_color = _world.UNDERGROUND
+	env.background_color = _world.Atmosphere.UNDERGROUND
 	env.ambient_light_color = Color(0.72, 0.72, 0.74) if _work_light else (Color(0.62, 0.57, 0.5) if level < 0 else Color(0.34, 0.43, 0.72))
 	env.ambient_light_energy = 1.3 if _work_light else (1.8 if level < 0 else 0.75)
 	shell.show_level(level)

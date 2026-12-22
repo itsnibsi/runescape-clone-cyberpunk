@@ -1105,7 +1105,7 @@ y = 81
 rot = 2
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -314
 y = 81
 rot = 3
@@ -1162,7 +1162,7 @@ y = 81
 rot = 2
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -293
 y = 81
 rot = 0
@@ -1182,7 +1182,7 @@ rot = 3
 yaw = -25
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -288
 y = 81
 rot = 2
@@ -1238,7 +1238,7 @@ y = 81
 rot = 0
 
 [[object]]
-key = "object.dead_tree"
+key = "object.dead_b"
 x = -309
 y = 82
 rot = 3
@@ -1327,7 +1327,7 @@ y = 83
 rot = 0
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -288
 y = 83
 rot = 2
@@ -1418,7 +1418,7 @@ rot = 0
 yaw = -34
 
 [[object]]
-key = "object.bush"
+key = "object.bush_dead"
 x = -308
 y = 84
 rot = 3
@@ -1432,7 +1432,7 @@ rot = 2
 yaw = 44
 
 [[object]]
-key = "object.dead_tree"
+key = "object.dead_b"
 x = -290
 y = 84
 rot = 0
@@ -1465,7 +1465,7 @@ rot = 2
 yaw = 2
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -309
 y = 85
 rot = 0
@@ -1583,7 +1583,7 @@ rot = 3
 yaw = -42
 
 [[object]]
-key = "object.dead_tree"
+key = "object.dead_b"
 x = -310
 y = 87
 rot = 3
@@ -1671,14 +1671,14 @@ rot = 1
 yaw = 34
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -288
 y = 89
 rot = 0
 yaw = 25
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -283
 y = 89
 rot = 0
@@ -1692,7 +1692,7 @@ rot = 2
 yaw = 4
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -276
 y = 89
 rot = 3
@@ -3141,7 +3141,7 @@ rot = 3
 yaw = -19
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -313
 y = 113
 rot = 0
@@ -3235,7 +3235,7 @@ rot = 3
 yaw = 15
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -313
 y = 114
 rot = 3
@@ -3561,7 +3561,7 @@ rot = 2
 yaw = -18
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -313
 y = 118
 rot = 0
@@ -3908,7 +3908,7 @@ y = 123
 rot = 3
 
 [[object]]
-key = "object.bush"
+key = "object.ivy_mound"
 x = -313
 y = 123
 rot = 2
@@ -4055,7 +4055,7 @@ y = 125
 rot = 1
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -313
 y = 125
 rot = 1

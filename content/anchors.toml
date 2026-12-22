@@ -10,18 +10,32 @@ y = 23
 note = "Where a new character starts, in the rail-junction square."
 
 [[anchor]]
+key = "anchor.junction.causeway"
+alias = "causeway"
+x = 21
+y = 72
+note = "The causeway to the Dead Tower, past the gate."
+
+[[anchor]]
+key = "anchor.junction.tower"
+alias = "tower"
+x = 21
+y = 106
+note = "The causeway over the basin, at the Dead Tower's door."
+
+[[anchor]]
 key = "anchor.junction.hill"
 alias = "hill"
-x = 28
-y = 73
-note = "The hill north of the junction."
+x = 44
+y = 78
+note = "The hill east of the causeway, north of the junction."
 
 [[anchor]]
 key = "anchor.junction.pit"
 alias = "pit"
-x = 6
-y = 36
-note = "The pit west of the junction."
+x = 8
+y = 33
+note = "The west end of Market Road, by the substation."
 
 [[anchor]]
 key = "anchor.junction.salvage_yard"
@@ -58,7 +72,7 @@ note = "In front of the clinic medic."
 
 [[anchor]]
 key = "anchor.junction.board"
-x = 34
+x = 37
 y = 38
 note = "The junction's departures board, on the Line."
 

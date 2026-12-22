@@ -13,7 +13,7 @@ const GHOSTED := 0.75
 ## How far outside a thing's box (metres) the pointer's own ray may pass and one beside it still meet the thing.
 const NEAR_BOX := 0.4
 const CELL := 8
-const LAND := "dgcm"
+const LAND := "dgcmap"
 
 ## Ground corners (in tiles) that moved, for what is drawn over the ground.
 signal reshaped(corners: Array[Vector2i])

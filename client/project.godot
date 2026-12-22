@@ -48,6 +48,10 @@ nk_wet={
 "type": "float",
 "value": 0.35
 }
+nk_rain={
+"type": "float",
+"value": 0.0
+}
 nk_flicker={
 "type": "float",
 "value": 1.0

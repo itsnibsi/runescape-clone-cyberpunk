@@ -13,7 +13,7 @@ pub(super) type Paint = ((i32, i32), char);
 type BySquare<T> = BTreeMap<Key, Vec<((i32, i32), T)>>;
 
 /// The surface letters a tile can have; `.` is no ground.
-pub const SURFACES: &str = ".dgcmw";
+pub const SURFACES: &str = ".dgcmapw";
 /// How far a corner may be raised or lowered, in steps.
 pub const MAX_HEIGHT: i16 = 400;
 /// The most squares one region may add.

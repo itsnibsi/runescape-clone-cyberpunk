@@ -1,5 +1,5 @@
 [object.slag_heap]
-model = "town/scrap_heap.tscn"
+model = "neon/works/slag_heap.glb"
 category = "salvage"
 name = "Slag heap"
 examine = "Everything the junction gave up on, in one pile."
@@ -28,33 +28,33 @@ shape = "wall"
 blocks_projectiles = true
 
 [object.oil_drum]
-model = "cross/oil_drum.tscn"
+model = "neon/street/drum_single.glb"
 category = "clutter"
 name = "Oil drum"
 examine = "Empty, but it remembers what it held."
 blocks_projectiles = true
 
 [object.rusty_drum]
-model = "cross/rusty_drum.tscn"
+model = "neon/street/drum_single.glb"
 category = "clutter"
 name = "Rusted drum"
 examine = "More rust than drum at this point."
 blocks_projectiles = true
 
 [object.tyre_stack]
-model = "cross/tyre_stack.tscn"
+model = "neon/street/tyres.glb"
 category = "clutter"
 name = "Tyre stack"
 examine = "No two match. None would pass inspection."
 
 [object.crate]
-model = "crate.tscn"
+model = "neon/street/crates_b.glb"
 category = "clutter"
 name = "Crate"
 examine = "Stencilled for somewhere that stopped taking deliveries."
 
 [object.jerrycan]
-model = "cross/jerrycan.tscn"
+model = "neon/street/jerrycans.glb"
 category = "clutter"
 name = "Jerrycan"
 examine = "Something sloshes. Probably not what the label says."
@@ -70,7 +70,7 @@ length = 4
 blocks_projectiles = true
 
 [object.yard_lamp]
-model = "cross/lamp.tscn"
+model = "neon/street/street_lamp.tscn"
 category = "lights"
 name = "Yard lamp"
 examine = "Sodium orange. It hums when the grid is feeling generous."
@@ -94,14 +94,14 @@ length = 4
 blocks_projectiles = true
 
 [object.scales]
-model = "cross/scales.tscn"
+model = "neon/works/scales.glb"
 category = "buildings"
 name = "Scales"
 examine = "Accurate. People have checked, repeatedly."
 width = 2
 
 [object.workbench]
-model = "cross/workbench.tscn"
+model = "neon/works/workbench.glb"
 category = "salvage"
 name = "Workbench"
 examine = "One leg is a car jack."
@@ -109,7 +109,7 @@ width = 2
 options = ["Fabricate"]
 
 [object.cookfire]
-model = "cross/cookfire.tscn"
+model = "neon/works/cookfire.tscn"
 category = "buildings"
 name = "Cookfire"
 examine = "Whatever's in the pot has been in there a while."
@@ -135,7 +135,7 @@ name = "Crossing sign"
 examine = "Warns of trains. Someone has added a question mark."
 
 [object.burn_barrel]
-model = "cross/burn_barrel.tscn"
+model = "neon/street/fire_barrel.tscn"
 category = "lights"
 name = "Burn barrel"
 examine = "Warm on one side. People take turns."
@@ -161,21 +161,21 @@ options = ["Bank"]
 reach_over = true
 
 [object.cot]
-model = "cross/cot.tscn"
+model = "neon/street/cot.glb"
 category = "buildings"
 name = "Cot"
 examine = "The sheet is clean. The mattress has history."
 width = 2
 
 [object.bench]
-model = "cross/bench.tscn"
+model = "neon/street/bench.glb"
 category = "station"
 name = "Bench"
 examine = "Built for people waiting. It's had plenty of practice."
 width = 2
 
 [object.cable_spool]
-model = "cross/cable_spool.tscn"
+model = "neon/works/cable_spool.glb"
 category = "salvage"
 name = "Cable spool"
 examine = "Wound for a job that never got a date."

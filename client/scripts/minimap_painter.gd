@@ -8,7 +8,7 @@ const TILE := 4  # pixels
 
 const GROUND := {
 	"d": Color(0.36, 0.29, 0.21), "g": Color(0.43, 0.42, 0.39), "c": Color(0.55, 0.54, 0.50),
-	"m": Color(0.27, 0.35, 0.18), "w": Color(0.14, 0.27, 0.36),
+	"m": Color(0.27, 0.35, 0.18), "a": Color(0.24, 0.24, 0.27), "p": Color(0.46, 0.47, 0.50), "w": Color(0.14, 0.27, 0.36),
 }
 const VOID := Color(0.07, 0.07, 0.06)
 const WALL := Color(0.86, 0.83, 0.74)

@@ -52,7 +52,7 @@ category = "props"
 blocks_walk = false
 
 [object.acres_gnome]
-model = "town/acres_gnome.glb"
+model = "neon/wild/garden_gnome.glb"
 category = "props"
 blocks_walk = false
 

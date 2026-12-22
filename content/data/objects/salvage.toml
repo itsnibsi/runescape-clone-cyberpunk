@@ -19,7 +19,7 @@ width = 3
 length = 1
 
 [object.salvage_generator]
-model = "salvage/salvage_generator.glb"
+model = "neon/street/generator.glb"
 category = "tech"
 name = "Generator"
 examine = "Loud, hot, and always missing one thing. Tonight it is a belt."
@@ -27,7 +27,7 @@ width = 2
 length = 1
 
 [object.salvage_battery_bank]
-model = "salvage/salvage_battery_bank.tscn"
+model = "neon/street/battery_wall.glb"
 category = "tech"
 name = "Battery bank"
 examine = "Stored daylight. The cells are mismatched and one is always dead."
@@ -43,7 +43,7 @@ width = 1
 length = 1
 
 [object.salvage_terminal]
-model = "salvage/salvage_terminal.tscn"
+model = "neon/street/terminal.glb"
 category = "tech"
 name = "Terminal"
 examine = "A public screen that still answers. The notices change with the address."
@@ -51,7 +51,7 @@ width = 1
 length = 1
 
 [object.salvage_vending]
-model = "salvage/salvage_vending.tscn"
+model = "neon/street/vending.glb"
 category = "tech"
 name = "Vending machine"
 examine = "The shop that never sleeps. Warm light, cold food."
@@ -109,7 +109,7 @@ width = 1
 length = 1
 
 [object.salvage_e_waste]
-model = "salvage/salvage_e_waste.glb"
+model = "neon/works/salvage_e_waste.glb"
 category = "salvage"
 name = "E-waste pile"
 examine = "Boards, copper, plastic, one LED still blinking. There is money in here, sorted badly."
@@ -118,7 +118,7 @@ length = 2
 blocks_walk = false
 
 [object.salvage_broken_robot]
-model = "salvage/salvage_broken_robot.glb"
+model = "neon/works/salvage_broken_robot.glb"
 category = "salvage"
 name = "Broken robot"
 examine = "It stopped mid-job. One arm is somewhere else."
@@ -126,7 +126,7 @@ width = 1
 length = 1
 
 [object.salvage_fuel_drum]
-model = "salvage/salvage_fuel_drum.glb"
+model = "neon/street/drums.glb"
 category = "props"
 name = "Fuel drum"
 examine = "Fuel, storage, a seat. The most valuable object in a dead room."
@@ -190,7 +190,7 @@ width = 1
 length = 1
 
 [object.salvage_sandbags]
-model = "salvage/salvage_sandbags.glb"
+model = "neon/street/sandbags.glb"
 category = "props"
 name = "Sandbags"
 examine = "The cheapest wall. It has been there long enough to grow a tarp."

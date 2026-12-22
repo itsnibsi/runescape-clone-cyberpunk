@@ -269,7 +269,7 @@ y = 46
 rot = 1
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_tall"
 x = 235
 y = 46
 rot = 0
@@ -719,7 +719,7 @@ y = 53
 rot = 1
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = 243
 y = 53
 rot = 3

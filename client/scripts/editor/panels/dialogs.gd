@@ -11,7 +11,7 @@ const Catalogue := preload("res://scripts/editor/panels/catalogue.gd")
 const Stepper := preload("res://scripts/editor/panels/stepper.gd")
 const META := &"editor_dialogs"
 const RECOVERY_DIR := "user://editor_recovery"
-const SURFACES := [["Grass", "g"], ["Dirt", "d"], ["Concrete", "c"], ["Mud", "m"], ["Water", "w"]]
+const SURFACES := [["Grass", "m"], ["Dirt", "d"], ["Gravel", "g"], ["Concrete", "c"], ["Asphalt", "a"], ["Paving", "p"], ["Water", "w"]]
 
 var state: Object
 ## The question that is up, if any, for the smoke.

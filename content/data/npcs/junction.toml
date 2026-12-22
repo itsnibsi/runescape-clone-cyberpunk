@@ -77,7 +77,7 @@ name = "Shunter"
 examine = "A maintenance unit still clearing the line. You are on it."
 options = ["Attack"]
 combat_level = 15
-model = "creatures/shunter.tscn"
+model = "neon/machines/shunter.tscn"
 fight = { health = 150, attack = 13, strength = 13, defence = 12, speed = 6, leash = 9, respawn = 100, sight = 4, drops = { always = [
     { item = "item.crossing_deed" },
 ], main = [

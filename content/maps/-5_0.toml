@@ -71,7 +71,7 @@ rows = [
 ]
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = -295
 y = 0
 rot = 2
@@ -112,7 +112,7 @@ rot = 3
 yaw = 35
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_tall"
 x = -291
 y = 1
 rot = 1
@@ -140,14 +140,14 @@ rot = 1
 yaw = -40
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = -287
 y = 2
 rot = 1
 yaw = -27
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -275
 y = 2
 rot = 2
@@ -161,7 +161,7 @@ rot = 1
 yaw = -32
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -279
 y = 3
 rot = 1
@@ -288,7 +288,7 @@ y = 7
 rot = 2
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -292
 y = 7
 rot = 1
@@ -466,7 +466,7 @@ rot = 1
 yaw = 17
 
 [[object]]
-key = "object.bush"
+key = "object.bush_dead"
 x = -272
 y = 10
 rot = 0
@@ -568,21 +568,21 @@ rot = 2
 yaw = 1
 
 [[object]]
-key = "object.bush"
+key = "object.ivy_mound"
 x = -298
 y = 12
 rot = 3
 yaw = 15
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = -296
 y = 12
 rot = 1
 yaw = 6
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -290
 y = 12
 rot = 0
@@ -596,7 +596,7 @@ rot = 2
 yaw = -36
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -276
 y = 12
 rot = 1
@@ -682,7 +682,7 @@ rot = 1
 yaw = 16
 
 [[object]]
-key = "object.bush"
+key = "object.bush_dead"
 x = -288
 y = 13
 rot = 0
@@ -696,7 +696,7 @@ rot = 2
 yaw = -14
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_b"
 x = -278
 y = 13
 rot = 3
@@ -710,7 +710,7 @@ rot = 0
 yaw = -18
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.grass_tall"
 x = -276
 y = 14
 rot = 1
@@ -771,7 +771,7 @@ y = 15
 rot = 0
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -299
 y = 15
 rot = 3
@@ -792,7 +792,7 @@ rot = 1
 yaw = -3
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -294
 y = 16
 rot = 2
@@ -820,7 +820,7 @@ rot = 3
 yaw = 28
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -287
 y = 16
 rot = 3
@@ -895,7 +895,7 @@ y = 17
 rot = 0
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -299
 y = 17
 rot = 2
@@ -1699,7 +1699,7 @@ rot = 1
 yaw = 29
 
 [[object]]
-key = "object.bush"
+key = "object.ivy_mound"
 x = -302
 y = 34
 rot = 1
@@ -1865,7 +1865,7 @@ rot = 3
 yaw = -24
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -303
 y = 36
 rot = 3
@@ -2182,7 +2182,7 @@ rot = 3
 yaw = 39
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -304
 y = 40
 rot = 3
@@ -3052,7 +3052,7 @@ y = 54
 rot = 0
 
 [[object]]
-key = "object.broadleaf"
+key = "object.birch"
 x = -319
 y = 55
 rot = 2
@@ -3355,7 +3355,7 @@ rot = 2
 yaw = -19
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -318
 y = 59
 rot = 3

@@ -1,48 +1,48 @@
 [object.grass_tuft]
-model = "grass_tuft.tscn"
+model = "neon/wild/grass_a.glb"
 category = "plants"
 blocks_walk = false
 
 [object.pine]
-model = "pine.tscn"
+model = "neon/wild/pine_a.glb"
 category = "plants"
 name = "Pine"
 examine = "Grew up while nobody was looking."
 blocks_projectiles = true
 
 [object.pine_small]
-model = "pine_small.tscn"
+model = "neon/wild/pine_small.glb"
 category = "plants"
 name = "Young pine"
 examine = "Born after the collapse. Seems fine about it."
 blocks_projectiles = true
 
 [object.broadleaf]
-model = "broadleaf.tscn"
+model = "neon/wild/broadleaf_a.glb"
 category = "plants"
 name = "Broadleaf"
 examine = "Its roots are slowly winning an argument with the concrete."
 blocks_projectiles = true
 
 [object.dead_tree]
-model = "dead_tree.tscn"
+model = "neon/wild/dead_a.glb"
 category = "plants"
 name = "Dead tree"
 examine = "Whatever was in the soil, it drank first."
 blocks_projectiles = true
 
 [object.bush]
-model = "world/bush.tscn"
+model = "neon/wild/bush_a.glb"
 category = "plants"
 blocks_walk = false
 
 [object.boulder]
-model = "cross/boulder.tscn"
+model = "neon/wild/rock_a.glb"
 category = "clutter"
 blocks_projectiles = true
 
 [object.reeds]
-model = "world/reeds.tscn"
+model = "neon/wild/reeds.glb"
 category = "plants"
 blocks_walk = false
 

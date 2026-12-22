@@ -26,7 +26,7 @@ length = 6
 blocks_projectiles = true
 
 [object.hedge]
-model = "world/hedge.tscn"
+model = "neon/wild/hedge.glb"
 category = "fences"
 name = "Hedge"
 examine = "Trimmed to the millimetre. Someone owns a ruler and has time."
@@ -41,13 +41,13 @@ width = 4
 blocks_walk = false
 
 [object.mailbox]
-model = "world/mailbox.tscn"
+model = "neon/wild/mailbox.glb"
 category = "clutter"
 name = "Mailbox"
 examine = "Flag up. No post since the post."
 
 [object.street_lamp]
-model = "world/street_lamp.tscn"
+model = "neon/street/street_lamp.tscn"
 category = "lights"
 name = "Street lamp"
 examine = "Funded by a special levy. The levy outlived the council."

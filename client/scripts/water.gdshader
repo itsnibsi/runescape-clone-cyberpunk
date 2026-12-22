@@ -38,7 +38,7 @@ void fragment() {
 	float a = texture(noise, world.xz * 0.09 + vec2(TIME * 0.013, TIME * 0.007)).r;
 	float b = texture(noise, world.xz * 0.17 - vec2(TIME * 0.011, TIME * 0.017)).r;
 	float ripple = smoothstep(0.03, 0.0, abs(a - b));
-	vec3 deep = mix(vec3(0.03, 0.07, 0.08), vec3(0.07, 0.13, 0.12), a) + ripple * vec3(0.10, 0.09, 0.08);
+	vec3 deep = mix(vec3(0.010, 0.020, 0.026), vec3(0.022, 0.042, 0.048), a) + ripple * vec3(0.030, 0.038, 0.044);
 
 	// The waterline wanders with the noise and laps in and out a little.
 	float rough = texture(noise, world.xz * 0.55).r - 0.5;
@@ -46,13 +46,13 @@ void fragment() {
 	float edge = shore_distance(world.xz) + rough * 0.4 + lap;
 
 	// Shallows: lighter, greener, clearer towards the bank.
-	vec3 colour = mix(deep, vec3(0.16, 0.25, 0.21), smoothstep(-1.5, 0.0, edge) * 0.8);
+	vec3 colour = mix(deep, vec3(0.055, 0.085, 0.075), smoothstep(-1.5, 0.0, edge) * 0.8);
 	// Foam: a thin line at the waterline, torn into pieces by finer noise, and a few flecks drifting just outside it.
 	float lace = texture(noise, world.xz * 1.6 + vec2(TIME * 0.025, -TIME * 0.018)).r;
 	float line = smoothstep(0.16, 0.0, abs(edge + 0.04)) * smoothstep(0.30, 0.58, lace + (0.16 - abs(edge)) * 1.2);
 	float flecks = smoothstep(0.40, 0.0, abs(edge + 0.22)) * smoothstep(0.66, 0.76, lace) * 0.5;
 	float foam = clamp(line + flecks, 0.0, 1.0);
-	colour = mix(colour, vec3(0.50, 0.56, 0.52), foam * 0.6);
+	colour = mix(colour, vec3(0.26, 0.31, 0.32), foam * 0.5);
 
 	// On the bank side the water is a damp film that thins out over about half a tile.
 	float wet = smoothstep(0.5, 0.0, edge);
@@ -61,8 +61,8 @@ void fragment() {
 	ALBEDO = mix(colour, mud, bank * 0.8 * (1.0 - foam));
 	ALPHA = mix(1.0, wet * 0.75, bank);
 	ALPHA = max(ALPHA, foam * 0.7);
-	ROUGHNESS = mix(0.55, 0.75, bank);
+	ROUGHNESS = mix(0.10, 0.6, max(bank, foam));
 	METALLIC = 0.0;
-	SPECULAR = 0.08;  // the low sun otherwise burns a white hole in the canal
-	NORMAL = normalize((VIEW_MATRIX * vec4((a - 0.5) * 0.25, 1.0, (b - 0.5) * 0.25, 0.0)).xyz);
+	SPECULAR = 0.5;
+	NORMAL = normalize((VIEW_MATRIX * vec4((a - 0.5) * 0.18, 1.0, (b - 0.5) * 0.18, 0.0)).xyz);
 }

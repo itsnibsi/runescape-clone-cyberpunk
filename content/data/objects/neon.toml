@@ -1,0 +1,687 @@
+# The rest of the neon kit (`docs/design/neon-kit.md`): every model that no other file here gives a key.
+
+[object.bollard]
+model = "neon/street/bollard.glb"
+category = "market"
+name = "Bollard"
+examine = "It has won every argument so far."
+
+[object.lamp_dead]
+model = "neon/street/lamp_dead.glb"
+category = "market"
+name = "Dead lamp"
+examine = "Something nests in the head. It pays no rent."
+
+[object.railing]
+model = "neon/street/railing.glb"
+category = "market"
+width = 2
+
+[object.scrap_wall]
+model = "neon/street/scrap_wall.glb"
+category = "market"
+name = "Scrap wall"
+examine = "Doors, mostly. None of them open."
+width = 2
+
+[object.fence_panel]
+model = "neon/street/fence_panel.glb"
+category = "market"
+width = 2
+
+[object.wall_light]
+model = "neon/street/wall_light.glb"
+category = "market"
+blocks_walk = false
+
+[object.furnace]
+model = "neon/works/furnace.tscn"
+category = "industry"
+name = "Furnace"
+examine = "Built from three other furnaces. It remembers all of them."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.stove]
+model = "neon/works/stove.glb"
+category = "industry"
+name = "Stove"
+examine = "An engine block, retired to kitchen work."
+width = 2
+blocks_projectiles = true
+
+[object.anvil_press]
+model = "neon/works/anvil_press.glb"
+category = "industry"
+name = "Press"
+examine = "Ten tonnes, politely applied."
+blocks_projectiles = true
+
+[object.recycler]
+model = "neon/works/recycler.glb"
+category = "industry"
+name = "Recycler"
+examine = "Everything goes in. Most of it comes out."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.fabricator]
+model = "neon/works/fabricator.glb"
+category = "industry"
+name = "Fabricator"
+examine = "It prints whatever it is asked. The asking is the hard part."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.tank_large]
+model = "neon/works/tank_large.glb"
+category = "industry"
+name = "Storage tank"
+examine = "Whatever was in it has been drunk, burned or sold."
+width = 5
+length = 5
+blocks_projectiles = true
+
+[object.silo]
+model = "neon/works/silo.glb"
+category = "industry"
+name = "Silo"
+examine = "Knock, and it knocks back."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.chimney_stack]
+model = "neon/works/chimney_stack.glb"
+category = "industry"
+name = "Chimney"
+examine = "You can see it from everywhere. You can smell it from further."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.pipes_rack]
+model = "neon/works/pipes_rack.glb"
+category = "industry"
+name = "Pipe rack"
+examine = "Every pipe is labelled. Every label is wrong."
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.pump_unit]
+model = "neon/works/pump_unit.glb"
+category = "industry"
+name = "Pump"
+examine = "One of the last quiet machines."
+width = 3
+length = 2
+blocks_projectiles = true
+
+[object.conveyor]
+model = "neon/works/conveyor.glb"
+category = "industry"
+name = "Conveyor"
+examine = "Still moving. Nothing on it."
+width = 6
+blocks_projectiles = true
+
+[object.coke_battery]
+model = "neon/works/coke_oven.tscn"
+category = "industry"
+name = "Coke oven"
+examine = "The door glows even when it is shut. Especially then."
+width = 4
+length = 3
+blocks_projectiles = true
+
+[object.smelter]
+model = "neon/works/smelter.tscn"
+category = "industry"
+name = "Smelter"
+examine = "It has not been let go cold in eleven years."
+width = 6
+length = 5
+blocks_projectiles = true
+
+[object.cooling_fan]
+model = "neon/works/cooling_fan.glb"
+category = "industry"
+name = "Cooling fan"
+examine = "It turns for a building that is no longer there."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.server_chunk]
+model = "neon/works/server_chunk.glb"
+category = "industry"
+name = "Server racks"
+examine = "One light still blinks. Someone somewhere is still logged in."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.solar_table]
+model = "neon/works/solar_table.glb"
+category = "industry"
+name = "Solar table"
+examine = "Half the cells are moss. The other half work nights, badly."
+width = 3
+length = 2
+blocks_projectiles = true
+
+[object.solar_broken]
+model = "neon/works/solar_broken.glb"
+category = "industry"
+name = "Broken solar table"
+examine = "Hail, thieves, hail again."
+width = 3
+length = 2
+blocks_projectiles = true
+
+[object.mast_relay]
+model = "neon/works/relay_mast.glb"
+category = "industry"
+name = "Relay mast"
+examine = "It repeats what it hears. Lately it hears very little."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.mast_power]
+model = "neon/works/pylon.glb"
+category = "industry"
+name = "Pylon"
+examine = "The lines run to the City. The City does not say thank you."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.cargo_stack_a]
+model = "neon/works/cargo_stack_a.glb"
+category = "industry"
+name = "Cargo"
+examine = "Consigned, delayed, forgotten, guarded."
+width = 4
+length = 3
+blocks_projectiles = true
+
+[object.cargo_stack_b]
+model = "neon/works/cargo_stack_b.glb"
+category = "industry"
+name = "Cargo"
+examine = "Under the tarp is another tarp."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.wagon_open]
+model = "neon/works/wagon_open.glb"
+category = "industry"
+name = "Gondola wagon"
+examine = "Scrap in, scrap out."
+width = 7
+length = 2
+blocks_projectiles = true
+
+[object.wagon_box]
+model = "neon/works/wagon_box.glb"
+category = "industry"
+name = "Boxcar"
+examine = "There is a light on inside, and a smell of onions."
+width = 7
+length = 2
+blocks_projectiles = true
+
+[object.wagon_tank]
+model = "neon/works/wagon_tank.glb"
+category = "industry"
+name = "Tank wagon"
+examine = "DO NOT, and then the rest has flaked off."
+width = 7
+length = 2
+blocks_projectiles = true
+
+[object.handcar_nk]
+model = "neon/works/handcar.glb"
+category = "industry"
+name = "Handcar"
+examine = "Two people, one lever, no brakes to speak of."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.buffer_stop]
+model = "neon/works/buffer_stop.glb"
+category = "industry"
+name = "Buffer stop"
+examine = "The Line has opinions about where it ends."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.line_barrier]
+model = "neon/works/crossing_barrier.glb"
+category = "industry"
+name = "Crossing barrier"
+examine = "Red, white, and mostly rust."
+width = 4
+blocks_projectiles = true
+
+[object.signal]
+model = "neon/works/signal.glb"
+category = "industry"
+name = "Signal"
+examine = "Green. It has been green for a year."
+blocks_projectiles = true
+
+[object.signal_dead]
+model = "neon/works/signal_dead.glb"
+category = "industry"
+name = "Dead signal"
+examine = "It is not telling you anything any more."
+blocks_projectiles = true
+
+[object.catenary]
+model = "neon/works/catenary.glb"
+category = "industry"
+length = 2
+
+[object.platform_4]
+model = "neon/works/platform_4.glb"
+category = "industry"
+width = 4
+length = 3
+blocks_walk = false
+
+[object.rail_straight]
+model = "neon/works/rail_straight.glb"
+category = "industry"
+width = 8
+length = 2
+blocks_walk = false
+
+[object.pine_b]
+model = "neon/wild/pine_b.glb"
+category = "plants"
+name = "Pine"
+examine = "All its branches on one side. The other side faced the City."
+blocks_projectiles = true
+
+[object.pine_dead]
+model = "neon/wild/pine_dead.glb"
+category = "plants"
+name = "Dead pine"
+examine = "Still standing, out of habit."
+blocks_projectiles = true
+
+[object.broadleaf_b]
+model = "neon/wild/broadleaf_b.glb"
+category = "plants"
+name = "Broadleaf"
+examine = "Nobody planted it. Nobody would dare cut it."
+blocks_projectiles = true
+
+[object.birch]
+model = "neon/wild/birch.glb"
+category = "plants"
+name = "Birch"
+examine = "Pale as a clinic corridor."
+blocks_projectiles = true
+
+[object.willow]
+model = "neon/wild/willow.glb"
+category = "plants"
+name = "Willow"
+examine = "It leans over the water, reading its own reflection."
+blocks_projectiles = true
+
+[object.oak_old]
+model = "neon/wild/broadleaf_old.glb"
+category = "plants"
+name = "Old broadleaf"
+examine = "It swallowed the cable years ago. The cable still carries power."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.dead_b]
+model = "neon/wild/dead_b.glb"
+category = "plants"
+name = "Dead tree"
+examine = "The wind taught it that shape."
+blocks_projectiles = true
+
+[object.tree_wired]
+model = "neon/wild/tree_wired.glb"
+category = "plants"
+name = "Lamp tree"
+examine = "Every lamp is for someone who took the road and did not write."
+blocks_projectiles = true
+
+[object.tree_glow]
+model = "neon/wild/tree_glow.glb"
+category = "plants"
+name = "Glowing tree"
+examine = "Whatever it is drinking, it is not water."
+blocks_projectiles = true
+
+[object.grass_b]
+model = "neon/wild/grass_b.glb"
+category = "plants"
+blocks_walk = false
+
+[object.grass_tall]
+model = "neon/wild/grass_tall.glb"
+category = "plants"
+blocks_walk = false
+
+[object.fern]
+model = "neon/wild/fern.glb"
+category = "plants"
+blocks_walk = false
+
+[object.bush_b]
+model = "neon/wild/bush_b.glb"
+category = "plants"
+blocks_walk = false
+
+[object.bush_dead]
+model = "neon/wild/bush_dead.glb"
+category = "plants"
+blocks_walk = false
+
+[object.bramble]
+model = "neon/wild/bramble.glb"
+category = "plants"
+blocks_walk = false
+
+[object.ivy_mound]
+model = "neon/wild/ivy_mound.glb"
+category = "plants"
+blocks_walk = false
+
+[object.reeds_glow]
+model = "neon/wild/reeds_glow.glb"
+category = "plants"
+blocks_walk = false
+
+[object.mushrooms]
+model = "neon/wild/mushrooms.glb"
+category = "plants"
+blocks_walk = false
+
+[object.flowers]
+model = "neon/wild/flowers.glb"
+category = "plants"
+blocks_walk = false
+
+[object.weeds_b]
+model = "neon/wild/weeds_b.glb"
+category = "plants"
+blocks_walk = false
+
+[object.crop_greens]
+model = "neon/wild/crop_greens.glb"
+category = "plants"
+blocks_walk = false
+
+[object.rock_b]
+model = "neon/wild/rock_b.glb"
+category = "plants"
+name = "Rocks"
+examine = "Someone has balanced a smaller one on top. Someone always does."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.rock_c]
+model = "neon/wild/rock_c.glb"
+category = "plants"
+name = "Rocks"
+examine = "There is a car door in there. Only the door."
+width = 3
+length = 2
+blocks_projectiles = true
+
+[object.rock_slab]
+model = "neon/wild/rock_slab.glb"
+category = "plants"
+width = 2
+
+[object.log]
+model = "neon/wild/log.glb"
+category = "plants"
+name = "Fallen log"
+examine = "It fell long ago. Nobody heard."
+width = 3
+blocks_projectiles = true
+
+[object.stump]
+model = "neon/wild/stump.glb"
+category = "plants"
+name = "Stump"
+examine = "The hatchet is still in it. The owner changed their mind."
+blocks_projectiles = true
+
+[object.flowerbed]
+model = "neon/wild/flowerbed.glb"
+category = "plants"
+width = 2
+blocks_walk = false
+
+[object.rubble_a]
+model = "neon/wild/rubble_a.glb"
+category = "ruins"
+name = "Rubble"
+examine = "Somebody's kitchen, once."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.rubble_b]
+model = "neon/wild/rubble_b.glb"
+category = "ruins"
+name = "Rubble"
+examine = "The wall went one way and the roof the other."
+width = 3
+length = 2
+blocks_projectiles = true
+
+[object.pillar_broken]
+model = "neon/wild/pillar_broken.glb"
+category = "ruins"
+name = "Broken pillar"
+examine = "It used to hold up a motorway. Now it holds up nothing, beautifully."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.road_slab]
+model = "neon/wild/road_slab.glb"
+category = "ruins"
+name = "Road slab"
+examine = "Fast lane, by the markings."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.sign_road]
+model = "neon/wild/sign_road.glb"
+category = "ruins"
+name = "Road sign"
+examine = "Every place on it is further away than it says."
+width = 2
+blocks_projectiles = true
+
+[object.billboard_dead]
+model = "neon/wild/billboard_dead.glb"
+category = "ruins"
+name = "Dead billboard"
+examine = "TIDEWELL. THE WATER THAT, and then the paper stops."
+width = 7
+blocks_projectiles = true
+
+[object.pipe_half_buried]
+model = "neon/wild/pipe_half_buried.glb"
+category = "ruins"
+name = "Buried pipe"
+examine = "Somebody sleeps in there. Their lantern is lit."
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.drain_outfall]
+model = "neon/wild/drain_outfall.glb"
+category = "ruins"
+name = "Outfall"
+examine = "That is not a colour water comes in."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.satellite_dish]
+model = "neon/wild/satellite_dish.glb"
+category = "ruins"
+name = "Fallen dish"
+examine = "It used to listen to the sky. The moss listens now."
+width = 5
+length = 5
+blocks_projectiles = true
+
+[object.server_grove]
+model = "neon/wild/server_grove.glb"
+category = "ruins"
+name = "Server grove"
+examine = "Rack, root, rack, root. It is hard to say which is winning."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.farm_prefab]
+model = "neon/wild/farmhouse_a.tscn"
+category = "farm"
+name = "Farmhouse"
+examine = "One part house, one part container, all parts draughty."
+width = 7
+length = 6
+blocks_projectiles = true
+
+[object.farm_stacked]
+model = "neon/wild/farmhouse_b.tscn"
+category = "farm"
+name = "Farmhouse"
+examine = "The upstairs arrived by crane."
+width = 8
+length = 6
+blocks_projectiles = true
+
+[object.barn_arch]
+model = "neon/wild/barn.glb"
+category = "farm"
+name = "Barn"
+examine = "Patched so often it is mostly patch."
+width = 9
+length = 7
+blocks_projectiles = true
+
+[object.greenhouse]
+model = "neon/wild/greenhouse.tscn"
+category = "farm"
+name = "Greenhouse"
+examine = "Purple light, green leaves, no windows opened since spring."
+width = 8
+length = 5
+blocks_projectiles = true
+
+[object.suburb_a]
+model = "neon/wild/suburb_a.glb"
+category = "farm"
+name = "House"
+examine = "The welcome mat is bolted down. So is the door."
+width = 8
+length = 7
+blocks_projectiles = true
+
+[object.suburb_b]
+model = "neon/wild/suburb_b.glb"
+category = "farm"
+name = "House"
+examine = "The tree came in through the roof. It was not asked to leave."
+width = 8
+length = 7
+blocks_projectiles = true
+
+[object.suburb_c]
+model = "neon/wild/suburb_c.glb"
+category = "farm"
+name = "House"
+examine = "Four cameras. They all watch each other."
+width = 8
+length = 7
+blocks_projectiles = true
+
+[object.windpump_new]
+model = "neon/wild/windpump.glb"
+category = "farm"
+name = "Windpump"
+examine = "It draws water from a depth nobody has measured."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.wind_turbine]
+model = "neon/wild/wind_turbine.glb"
+category = "farm"
+name = "Wind turbine"
+examine = "Two blades and a stump. It still tries."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.beehive_server]
+model = "neon/wild/beehive_server.glb"
+category = "farm"
+name = "Beehive"
+examine = "The bees like the warmth. The server likes the company."
+blocks_projectiles = true
+
+[object.irrigation_arm]
+model = "neon/wild/irrigation_arm.glb"
+category = "farm"
+name = "Irrigation arm"
+examine = "Still walks its circle, a metre a night."
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.farm_wreck]
+model = "neon/wild/tractor_wreck.glb"
+category = "farm"
+name = "Dead tractor"
+examine = "Somebody grows beans on it."
+width = 4
+length = 3
+blocks_projectiles = true
+
+[object.wreck_av]
+model = "neon/machines/wreck_av.glb"
+category = "vehicles"
+name = "Crashed flyer"
+examine = "It landed. That is the kindest word for it."
+width = 7
+length = 5
+blocks_projectiles = true
+
+[object.tenement_tall]
+model = "neon/town/tenement_b.tscn"
+category = "buildings"
+name = "Tenement"
+examine = "The ticker on the front has run the same bad news for a year."
+width = 9
+length = 7
+blocks_projectiles = true

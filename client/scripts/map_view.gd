@@ -462,13 +462,39 @@ func cut_walls(tile: Vector2i, to_camera: Vector2) -> void:
 				target.full = full
 				target.bounds = AABB(full.position, Vector3(full.size.x, full.size.y * height, full.size.z))
 
-## Every named object in the shown squares of the player's own level.
-func targets() -> Array:
+## The named objects in the shown squares of the player's own level: all of them, or, given a ray, those in the blocks of
+## the map it passes through (a town has thousands, and the pointer asks every frame).
+func targets(from: Variant = null, along := Vector3.ZERO) -> Array:
 	var all := []
 	for key: Vector3i in _targets:
-		if key.z == _plane:
+		if key.z != _plane:
+			continue
+		if from == null:
 			all.append_array(_targets[key])
+			continue
+		for block: Array in _blocks_of(key):
+			if (block[0] as AABB).intersects_ray(from, along) != null or (block[0] as AABB).has_point(from):
+				all.append_array(block[1])
 	return all
+
+const BLOCK := 8.0
+## Square -> [[the box round a block's things, the things]].
+var _blocks := {}
+
+func _blocks_of(key: Vector3i) -> Array:
+	if _blocks.has(key) and is_same(_blocks[key][0], _targets[key]):
+		return _blocks[key][1]
+	var by_block := {}
+	for target: Dictionary in _targets[key]:
+		var middle := (target.bounds as AABB).get_center()
+		var at := Vector2i(floori(middle.x / BLOCK), floori(middle.z / BLOCK))
+		if by_block.has(at):
+			by_block[at][0] = (by_block[at][0] as AABB).merge(target.bounds)
+			by_block[at][1].append(target)
+		else:
+			by_block[at] = [target.bounds, [target]]
+	_blocks[key] = [_targets[key], by_block.values()]
+	return _blocks[key][1]
 
 ## Boxes are measured from the models, so call this once the square is in the tree.
 func _targets_of(root: Node3D) -> Array:
@@ -778,7 +804,7 @@ func _slopes(square: Vector2i) -> bool:
 
 ## Flat ground, in one piece.
 func _flat_land(job: Dictionary) -> void:
-	_add_ground(job, _tiles(job.input.square, job.input.data.rows, "dgcm", 0.0))
+	_add_ground(job, _tiles(job.input.square, job.input.data.rows, Surfaces.LAND, 0.0))
 
 func _add_ground(job: Dictionary, land: MeshInstance3D) -> void:
 	if land != null:
@@ -829,7 +855,7 @@ func _hills_finish(job: Dictionary) -> void:
 	for row in rows.size():
 		var line := rows[row]
 		for column in line.length():
-			if not "dgcm".contains(line[column]):
+			if not Surfaces.LAND.contains(line[column]):
 				continue
 			var sw := (SQUARE - 1 - row) * SIDE + column
 			var nw := sw + SIDE
@@ -968,6 +994,7 @@ func _water_finish(job: Dictionary) -> void:
 	material.shader = WATER_SHADER
 	material.render_priority = -10  # behind other transparent things: labels, rings, fishing spots
 	material.set_shader_parameter("noise", _noise())
+	material.set_shader_parameter("detail", load("res://models/neon/materials/detail.png"))
 	material.set_shader_parameter("shore", ImageTexture.create_from_image(
 		Image.create_from_data(size, size, false, Image.FORMAT_R8, job.scratch.wet)))
 	# World x and z of the mask's north-west corner.
@@ -1002,6 +1029,7 @@ func _prepare() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = GROUND_SHADER
 	material.set_shader_parameter("noise", _noise())
+	material.set_shader_parameter("detail", load("res://models/neon/materials/detail.png"))
 	for surface: String in blended:
 		material.set_shader_parameter(surface + "_color", Surfaces.texture(surface, "color"))
 		material.set_shader_parameter(surface + "_normal", Surfaces.texture(surface, "normalgl"))
@@ -1021,15 +1049,23 @@ func _land_material(square: Vector2i, rows: PackedStringArray) -> Material:
 		channels[Surfaces.ALL[blended[channel]].letter] = channel
 	var bytes := PackedByteArray()
 	bytes.resize(SQUARE * SQUARE * 4)
+	var laid := PackedByteArray()  # what people laid on top: asphalt, paving
+	laid.resize(SQUARE * SQUARE * 2)
 	for row in rows.size():
 		var line := rows[row]
 		for column in line.length():
 			var channel: int = channels.get(line[column], -1)
 			if channel >= 0:
 				bytes[(row * SQUARE + column) * 4 + channel] = 255
+			elif line[column] == Surfaces.ALL.asphalt.letter:
+				laid[(row * SQUARE + column) * 2] = 255
+			elif line[column] == Surfaces.ALL.paving.letter:
+				laid[(row * SQUARE + column) * 2 + 1] = 255
 	var weights := Image.create_from_data(SQUARE, SQUARE, false, Image.FORMAT_RGBA8, bytes)
 	var material := _ground.duplicate() as ShaderMaterial
 	material.set_shader_parameter("weights", ImageTexture.create_from_image(weights))
+	material.set_shader_parameter("streets", ImageTexture.create_from_image(
+		Image.create_from_data(SQUARE, SQUARE, false, Image.FORMAT_RG8, laid)))
 	material.set_shader_parameter("origin", Vector2(square.x * SQUARE, -(square.y + 1) * SQUARE))
 	return material
 

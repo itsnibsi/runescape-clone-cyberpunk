@@ -8,7 +8,7 @@ const Models := preload("res://scripts/models.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 const GROUND := {
-	"m": Color("39432c"), "d": Color("5a4a37"), "g": Color("66635b"), "c": Color("8a877f"), "w": Color("2f5d78"),
+	"m": Color("39432c"), "d": Color("5a4a37"), "g": Color("66635b"), "c": Color("8a877f"), "a": Color("3b3c42"), "p": Color("74777c"), "w": Color("2f5d78"),
 }
 ## `kind -> [legend, color]`, in the order drawn (later on top).
 const KINDS := {

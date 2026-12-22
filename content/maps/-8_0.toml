@@ -224,7 +224,7 @@ rot = 3
 yaw = 14
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -482
 y = 3
 rot = 1
@@ -4368,7 +4368,7 @@ y = 55
 rot = 1
 
 [[object]]
-key = "object.bush"
+key = "object.bush_b"
 x = -463
 y = 56
 rot = 3
@@ -4538,14 +4538,14 @@ y = 57
 rot = 1
 
 [[object]]
-key = "object.broadleaf"
+key = "object.broadleaf_b"
 x = -457
 y = 58
 rot = 3
 yaw = -9
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -455
 y = 58
 rot = 2
@@ -4708,7 +4708,7 @@ y = 59
 rot = 3
 
 [[object]]
-key = "object.bush"
+key = "object.bramble"
 x = -453
 y = 59
 rot = 3

@@ -1,8 +1,8 @@
 extends "res://scripts/editor/tools/tool.gd"
 ## Paint the ground: a brush, a rectangle (filled or outline, `Shift`+drag), a flood fill or a polygon.
 
-const SURFACES := [["d", "Dirt"], ["g", "Gravel"], ["c", "Concrete"], ["m", "Grass"], ["w", "Water"], [".", "Nothing"]]
-const PREVIEW := {"d": Color("8a6a48"), "g": Color("a09a90"), "c": Color("c4c0b8"), "m": Color("7aa050"), "w": Color("4a90c0"), ".": Color("201c18")}
+const SURFACES := [["d", "Dirt"], ["g", "Gravel"], ["c", "Concrete"], ["a", "Asphalt"], ["p", "Paving"], ["m", "Grass"], ["w", "Water"], [".", "Nothing"]]
+const PREVIEW := {"d": Color("8a6a48"), "g": Color("a09a90"), "c": Color("c4c0b8"), "a": Color("6a6c74"), "p": Color("9ea4ac"), "m": Color("7aa050"), "w": Color("4a90c0"), ".": Color("201c18")}
 
 var surface := "c"
 var shape := "brush"

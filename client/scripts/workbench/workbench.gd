@@ -6,7 +6,7 @@ const Loader := preload("res://scripts/workbench/loader.gd")
 const Walk := preload("res://scripts/workbench/walk.gd")
 const Life := preload("res://scripts/district/life.gd")
 const Builders := preload("res://scripts/workbench/builders.gd")
-const WorldView := preload("res://scripts/world_view.gd")
+const Atmosphere := preload("res://scripts/atmosphere.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
 const Character := preload("res://scripts/character.gd")
 const Departure := preload("res://scripts/departure_effect.gd")
@@ -84,7 +84,7 @@ func _ready() -> void:
 	add_child(_camera)
 	_camera.fov = 60.0
 	_camera.current = true
-	var light: Array = WorldView.game_light()
+	var light: Array = Atmosphere.build()
 	_env = light[0]
 	_sun = light[1]
 	add_child(_sun)

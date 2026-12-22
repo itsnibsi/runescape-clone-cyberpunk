@@ -1,0 +1,750 @@
+# Brakeman's Cross and the causeway to the Dead Tower: the neon kit's town, street, yard and tower pieces
+# (`docs/design/neon-kit.md`). What a key covers starts at the south-west tile, front to the south.
+
+[object.noodle_house]
+model = "neon/town/noodle_house.tscn"
+category = "buildings"
+name = "The Long Noodle"
+examine = "Open since before the Line. The broth is older than the cook."
+width = 8
+length = 6
+blocks_projectiles = true
+
+[object.clinic]
+model = "neon/town/clinic.tscn"
+category = "buildings"
+name = "Lask's clinic"
+examine = "One clean white room, and a great deal of rust holding it up."
+width = 8
+length = 7
+blocks_projectiles = true
+
+[object.general_store]
+model = "neon/town/general_store.tscn"
+category = "buildings"
+name = "Bel's"
+examine = "If it fits through the door, it is for sale. If it does not, make an offer."
+width = 7
+length = 6
+blocks_projectiles = true
+
+[object.chrome_shop]
+model = "neon/town/chrome_shop.tscn"
+category = "buildings"
+name = "Second Skin"
+examine = "Arms, eyes, spines. Previous owners not discussed."
+width = 6
+length = 6
+blocks_projectiles = true
+
+[object.last_shift_bar]
+model = "neon/town/last_shift_bar.tscn"
+category = "buildings"
+name = "The Last Shift"
+examine = "The car came through the roof in the first week. They kept it."
+width = 8
+length = 6
+blocks_projectiles = true
+
+[object.capsule_hotel]
+model = "neon/town/capsule_hotel.tscn"
+category = "buildings"
+name = "Capsule hotel"
+examine = "Two metres by one. The view is extra."
+width = 10
+length = 6
+blocks_projectiles = true
+
+[object.stack_homes_a]
+model = "neon/town/stack_homes_a.glb"
+category = "buildings"
+name = "Stacked homes"
+examine = "Eleven families and one staircase."
+width = 6
+length = 6
+blocks_projectiles = true
+
+[object.stack_homes_b]
+model = "neon/town/stack_homes_b.glb"
+category = "buildings"
+name = "Stacked homes"
+examine = "The top one was a shipping error."
+width = 6
+length = 6
+blocks_projectiles = true
+
+[object.stack_homes_c]
+model = "neon/town/stack_homes_c.glb"
+category = "buildings"
+name = "Stacked homes"
+examine = "Rent is by the weld."
+width = 6
+length = 6
+blocks_projectiles = true
+
+[object.tenement_a]
+model = "neon/town/tenement_a.tscn"
+category = "buildings"
+name = "Tenement"
+examine = "Condemned four times. Fully let."
+width = 10
+length = 7
+blocks_projectiles = true
+
+[object.tenement_b]
+model = "neon/town/tenement_b.tscn"
+category = "buildings"
+name = "Tenement"
+examine = "Concord built it for thirty years. That was a while ago."
+width = 9
+length = 7
+blocks_projectiles = true
+
+[object.workshop]
+model = "neon/town/workshop.tscn"
+category = "buildings"
+name = "Workshop"
+examine = "Something is always half apart in here."
+width = 9
+length = 6
+blocks_projectiles = true
+
+[object.low_shack_a]
+model = "neon/town/low_shack_a.glb"
+category = "buildings"
+name = "Shack"
+examine = "The roof is a road sign. It says SLOW."
+width = 5
+length = 4
+blocks_projectiles = true
+
+[object.low_shack_b]
+model = "neon/town/low_shack_b.glb"
+category = "buildings"
+name = "Shack"
+examine = "Somebody has painted the door twice and the walls never."
+width = 5
+length = 4
+blocks_projectiles = true
+
+[object.low_shack_c]
+model = "neon/town/low_shack_c.glb"
+category = "buildings"
+name = "Shack"
+examine = "One room, two dishes, no complaints."
+width = 4
+length = 4
+blocks_projectiles = true
+
+[object.line_office]
+model = "neon/town/line_office.tscn"
+category = "buildings"
+name = "Line office"
+examine = "Tickets, timetables, apologies."
+width = 8
+length = 5
+blocks_projectiles = true
+
+[object.gatehouse]
+model = "neon/town/gatehouse.tscn"
+category = "buildings"
+name = "Tower gate"
+examine = "Two buses and a gantry. It keeps nothing out, but you do slow down."
+width = 11
+length = 3
+blocks_walk = false
+
+[object.substation]
+model = "neon/town/substation.glb"
+category = "buildings"
+name = "Substation"
+examine = "It hums in B flat. When it stops humming, everyone comes outside."
+width = 7
+length = 5
+blocks_projectiles = true
+
+[object.skybridge]
+model = "neon/town/skybridge.tscn"
+category = "buildings"
+name = "Skybridge"
+examine = "The short way over Gate Street, if you know someone at either end."
+width = 14
+length = 2
+blocks_walk = false
+
+[object.watch_mast]
+model = "neon/town/watch_mast.glb"
+category = "buildings"
+name = "Watch mast"
+examine = "Up there they watch the yard, the Line and, mostly, the weather."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.street_lamp_nk]
+model = "neon/street/street_lamp.tscn"
+category = "lights"
+name = "Street lamp"
+examine = "The city head died. The one strapped to it has not."
+
+[object.lamp_double]
+model = "neon/street/lamp_double.glb"
+category = "lights"
+name = "Concourse lamp"
+examine = "Still on its own power. Still on its own schedule."
+
+[object.lamp_low]
+model = "neon/street/lamp_low.glb"
+category = "lights"
+
+[object.lamp_work]
+model = "neon/street/lamp_work.tscn"
+category = "lights"
+name = "Work light"
+examine = "Borrowed from the yard, some years ago."
+
+[object.stall_fish]
+model = "neon/street/stall_fish.glb"
+category = "market"
+name = "Fish stall"
+examine = "The tanks glow. The fish do too, a little."
+width = 3
+length = 2
+
+[object.stall_parts]
+model = "neon/street/stall_parts.glb"
+category = "market"
+name = "Parts stall"
+examine = "Sorted by size, by thread, and by who might come looking for it."
+width = 3
+length = 2
+
+[object.stall_cloth]
+model = "neon/street/stall_cloth.glb"
+category = "market"
+name = "Coat stall"
+examine = "Every coat here has kept the rain off someone already."
+width = 3
+length = 2
+
+[object.stall_greens]
+model = "neon/street/stall_greens.glb"
+category = "market"
+name = "Greens stall"
+examine = "Grown under a lamp, sold under a better one."
+width = 3
+length = 2
+
+[object.stall_scrap]
+model = "neon/street/stall_scrap.glb"
+category = "market"
+name = "Scrap buyer"
+examine = "Three bins: good, bad, and Concord."
+width = 3
+length = 2
+
+[object.stall_tea]
+model = "neon/street/stall_tea.glb"
+category = "market"
+name = "Tea cart"
+examine = "The samovar was a heat exchanger. It still is."
+width = 2
+length = 2
+
+[object.noodle_cart]
+model = "neon/street/noodle_cart.tscn"
+category = "market"
+name = "Noodle cart"
+examine = "It has wheels. It has not moved in nine years."
+width = 3
+length = 2
+
+[object.table_umbrella]
+model = "neon/street/table_umbrella.glb"
+category = "market"
+name = "Table"
+examine = "Four stools, three legs each, on average."
+width = 2
+length = 2
+
+[object.neon_arch]
+model = "neon/street/neon_arch.glb"
+category = "market"
+width = 7
+blocks_walk = false
+
+[object.tarp_6]
+model = "neon/street/tarp_6.glb"
+category = "market"
+width = 6
+length = 5
+blocks_walk = false
+
+[object.lanterns_10]
+model = "neon/street/lanterns_10.glb"
+category = "market"
+width = 10
+blocks_walk = false
+
+[object.cables_8]
+model = "neon/street/cables_8.glb"
+category = "market"
+width = 8
+blocks_walk = false
+
+[object.cables_12]
+model = "neon/street/cables_12.glb"
+category = "market"
+width = 12
+blocks_walk = false
+
+[object.laundry_line]
+model = "neon/street/laundry_line.glb"
+category = "market"
+width = 4
+blocks_walk = false
+
+[object.shrine]
+model = "neon/street/shrine.glb"
+category = "dressing"
+name = "Street shrine"
+examine = "A candle for the Line, a candle for the power, a candle for whoever fixed it last."
+
+[object.planter]
+model = "neon/street/planter.glb"
+category = "dressing"
+name = "Planter"
+examine = "One plant, one lamp, one very determined owner."
+width = 2
+
+[object.holo_koi]
+model = "neon/street/holo_koi.glb"
+category = "dressing"
+name = "Koi"
+examine = "An advert for a restaurant. The restaurant is gone. Nobody will switch off the fish."
+width = 2
+length = 2
+
+[object.holo_face]
+model = "neon/street/holo_face.glb"
+category = "dressing"
+name = "Hologram"
+examine = "She has been about to say something for years."
+width = 2
+length = 2
+
+[object.holo_lotus]
+model = "neon/street/holo_lotus.glb"
+category = "dressing"
+name = "Hologram"
+examine = "It opens every morning. There is no morning setting for the rest of us."
+width = 2
+length = 2
+
+[object.fire_barrel]
+model = "neon/street/fire_barrel.tscn"
+category = "dressing"
+name = "Fire barrel"
+examine = "Warm on one side. Rotate as needed."
+
+[object.bench_nk]
+model = "neon/street/bench.glb"
+category = "seats"
+name = "Bench"
+examine = "Bolted down, so it is still here."
+width = 2
+
+[object.bench_pipe]
+model = "neon/street/bench_pipe.glb"
+category = "seats"
+name = "Bench"
+examine = "A pipe with ambitions."
+width = 2
+
+[object.atm]
+model = "neon/street/atm.glb"
+category = "tech"
+name = "Cash point"
+examine = "OUT OF SERVICE. SMILE."
+
+[object.phone_pod]
+model = "neon/street/phone_pod.glb"
+category = "tech"
+name = "Call pod"
+examine = "It rings sometimes. Nobody has the nerve."
+
+[object.charge_post]
+model = "neon/street/charge_post.glb"
+category = "tech"
+name = "Charging post"
+examine = "First minute free. There is no second minute."
+
+[object.ad_pillar]
+model = "neon/street/ad_pillar.glb"
+category = "tech"
+name = "Advertising column"
+examine = "Four sides, four products, none still made."
+
+[object.vending_nk]
+model = "neon/street/vending.glb"
+category = "tech"
+name = "Vending machine"
+examine = "Sold out of everything but the light."
+
+[object.billboard_big]
+model = "neon/street/billboard_big.glb"
+category = "tech"
+width = 8
+blocks_walk = false
+
+[object.billboard_chrome]
+model = "neon/street/billboard_chrome.glb"
+category = "tech"
+width = 8
+blocks_walk = false
+
+[object.notice_board_nk]
+model = "neon/street/notice_board.glb"
+category = "dressing"
+name = "Notice board"
+examine = "Rooms, rats, work, wanted. Often on the same sheet."
+width = 2
+
+[object.power_pole]
+model = "neon/street/power_pole.glb"
+category = "power"
+name = "Power pole"
+examine = "Forty lines in, one meter, no bill."
+
+[object.generator]
+model = "neon/street/generator.glb"
+category = "power"
+name = "Generator"
+examine = "Runs on fish oil and bad language."
+width = 2
+
+[object.battery_wall]
+model = "neon/street/battery_wall.glb"
+category = "power"
+name = "Battery wall"
+examine = "Tram cells, mostly. The Line has asked about it."
+width = 2
+
+[object.barrier]
+model = "neon/street/barrier.glb"
+category = "dressing"
+name = "Barrier"
+examine = "Hit often, moved never."
+width = 2
+
+[object.sandbags]
+model = "neon/street/sandbags.glb"
+category = "dressing"
+width = 2
+
+[object.crates_a]
+model = "neon/street/crates_a.glb"
+category = "clutter"
+name = "Crates"
+examine = "Stencilled for somewhere that stopped taking deliveries."
+width = 2
+
+[object.crates_b]
+model = "neon/street/crates_b.glb"
+category = "clutter"
+name = "Crate"
+examine = "Nailed shut by someone who meant it."
+
+[object.dumpster]
+model = "neon/street/dumpster.glb"
+category = "clutter"
+name = "Dumpster"
+examine = "Something in there is looking back."
+width = 2
+
+[object.e_waste]
+model = "neon/street/e_waste.glb"
+category = "clutter"
+name = "Dead screens"
+examine = "One of them still thinks it is on."
+
+[object.cable_reel]
+model = "neon/street/cable_reel.glb"
+category = "clutter"
+name = "Cable reel"
+examine = "Two hundred metres, or a table."
+
+[object.tyres]
+model = "neon/street/tyres.glb"
+category = "clutter"
+name = "Tyres"
+examine = "No two match."
+
+[object.drums]
+model = "neon/street/drums.glb"
+category = "clutter"
+name = "Drums"
+examine = "Do not tap them."
+
+[object.gas_bottles]
+model = "neon/street/gas_bottles.glb"
+category = "clutter"
+name = "Gas bottles"
+examine = "Chained up, so they can only leave together."
+
+[object.bikes]
+model = "neon/street/bikes.glb"
+category = "clutter"
+name = "Bicycles"
+examine = "Made of plumbing. Go like plumbing."
+width = 2
+
+[object.pallets]
+model = "neon/street/pallets.glb"
+category = "clutter"
+
+[object.drum_single]
+model = "neon/street/drum_single.glb"
+category = "clutter"
+
+[object.trash_bags]
+model = "neon/street/trash_bags.glb"
+category = "clutter"
+
+[object.cardboard]
+model = "neon/street/cardboard.glb"
+category = "clutter"
+
+[object.food_crates]
+model = "neon/street/food_crates.glb"
+category = "clutter"
+
+[object.manhole_steam]
+model = "neon/street/manhole_steam.glb"
+category = "clutter"
+blocks_walk = false
+
+[object.drain]
+model = "neon/street/drain.glb"
+category = "clutter"
+blocks_walk = false
+
+[object.paper_litter]
+model = "neon/street/paper_litter.glb"
+category = "clutter"
+blocks_walk = false
+
+[object.street_weeds]
+model = "neon/street/weeds.glb"
+category = "clutter"
+blocks_walk = false
+
+[object.container_red]
+model = "neon/works/container_red.glb"
+category = "yard"
+name = "Container"
+examine = "Welded shut from the inside."
+width = 6
+length = 3
+blocks_projectiles = true
+
+[object.container_teal]
+model = "neon/works/container_teal.glb"
+category = "yard"
+name = "Container"
+examine = "Six metres of somebody else's problem."
+width = 6
+length = 3
+blocks_projectiles = true
+
+[object.container_open]
+model = "neon/works/container_open.glb"
+category = "yard"
+name = "Lived-in container"
+examine = "A kettle, a cot, a very good lock."
+width = 6
+length = 3
+blocks_projectiles = true
+
+[object.crane]
+model = "neon/works/crane.glb"
+category = "yard"
+name = "Yard crane"
+examine = "It has not dropped anything on anyone this month."
+width = 6
+length = 4
+blocks_walk = false
+
+[object.platform_canopy]
+model = "neon/works/platform_canopy.tscn"
+category = "station"
+width = 8
+length = 3
+blocks_walk = false
+
+[object.car_taxi]
+model = "neon/machines/car_taxi.glb"
+category = "vehicles"
+name = "Taxi"
+examine = "The meter is still running. You could buy the town."
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.car_wedge]
+model = "neon/machines/car_wedge.glb"
+category = "vehicles"
+name = "Wedge"
+examine = "Fast once. Now it is a very low shed."
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.car_boxy]
+model = "neon/machines/car_boxy.glb"
+category = "vehicles"
+name = "Boxcar"
+examine = "Small outside. Also small inside."
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.wreck_car]
+model = "neon/machines/wreck_car.glb"
+category = "vehicles"
+name = "Wreck"
+examine = "Stripped to the bones, then the bones were priced."
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.wreck_car_moss]
+model = "neon/machines/wreck_car_moss.glb"
+category = "vehicles"
+name = "Wreck"
+examine = "More garden than car."
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.wreck_van]
+model = "neon/machines/wreck_van.tscn"
+category = "vehicles"
+name = "Van"
+examine = "Somebody has put up curtains."
+width = 5
+length = 3
+blocks_projectiles = true
+
+[object.wreck_bus_nk]
+model = "neon/machines/wreck_bus.glb"
+category = "vehicles"
+name = "Sunken bus"
+examine = "Route 9. All change."
+width = 10
+length = 3
+blocks_projectiles = true
+
+[object.truck_hauler]
+model = "neon/machines/truck_hauler.glb"
+category = "vehicles"
+name = "Hauler truck"
+examine = "Six wheels, four of them related."
+width = 8
+length = 3
+blocks_projectiles = true
+
+[object.loader]
+model = "neon/machines/loader.glb"
+category = "vehicles"
+name = "Cargo loader"
+examine = "Sit in it and you are three metres tall. Everyone wants a go."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.hover_bike]
+model = "neon/machines/hover_bike.glb"
+category = "vehicles"
+name = "Hover bike"
+examine = "Hovers. Does not, at present, go."
+width = 2
+blocks_projectiles = true
+
+[object.trike]
+model = "neon/machines/trike.glb"
+category = "vehicles"
+name = "Cargo trike"
+examine = "Pedal-powered, and it knows it."
+width = 3
+length = 2
+blocks_projectiles = true
+
+[object.causeway_8]
+model = "neon/tower/causeway_8.glb"
+category = "tower"
+width = 8
+length = 8
+blocks_walk = false
+
+[object.causeway_lamp]
+model = "neon/tower/causeway_lamp.glb"
+category = "tower"
+name = "Causeway lamp"
+examine = "It was lit for processions. Nobody proceeds any more."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.statue_resident]
+model = "neon/tower/statue_resident.glb"
+category = "tower"
+name = "The Residents"
+examine = "A Concord family, waving. One of them has been taken for scrap."
+width = 4
+length = 4
+blocks_projectiles = true
+
+[object.water_tower_nk]
+model = "neon/town/water_tower.glb"
+category = "buildings"
+name = "Water tower"
+examine = "Someone lives underneath. They say the drip keeps time."
+width = 4
+length = 4
+blocks_projectiles = true
+
+[object.server_stack_nk]
+model = "neon/works/server_stack.glb"
+category = "yard"
+name = "Server stack"
+examine = "One light still blinks. It is waiting for a reply."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.strongbox_bank]
+model = "neon/town/strongbox.tscn"
+category = "buildings"
+name = "The Strongbox"
+examine = "Half a vault, half a bus shelter. Nobody has robbed it twice."
+width = 8
+length = 7
+blocks_projectiles = true
+
+[object.dead_tower]
+model = "neon/tower/dead_tower.tscn"
+category = "tower"
+name = "The Dead Tower"
+examine = "Two hundred floors, forty thousand people, and one evening it stopped. The door is shut from inside."
+width = 38
+length = 12
+blocks_projectiles = true
+
+# The west half of the tower's foot: the model hangs on the east half, this only stands in the way.
+[object.dead_tower_foot]
+model = "line/none.tscn"
+category = "tower"
+width = 38
+length = 12
+blocks_projectiles = true

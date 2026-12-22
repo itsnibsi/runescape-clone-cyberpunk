@@ -6,14 +6,14 @@ length = 2
 blocks_projectiles = true
 
 [object.terminal]
-model = "cross/terminal.tscn"
+model = "neon/street/terminal.glb"
 category = "tech"
 name = "Public terminal"
 examine = "Cracked screen, live connection. The district's one reliable gossip."
 options = ["Read"]
 
 [object.vending_machine]
-model = "cross/vending_machine.tscn"
+model = "neon/street/vending.glb"
 category = "tech"
 name = "Vending machine"
 examine = "Restocked by someone nobody has ever seen."
@@ -21,7 +21,7 @@ blocks_projectiles = true
 options = ["Buy"]
 
 [object.ad_screen]
-model = "cross/ad_screen.tscn"
+model = "neon/street/ad_screen.glb"
 category = "tech"
 name = "Advertising screen"
 examine = "Half the panels are dead. The half that sell things are fine."
@@ -38,13 +38,13 @@ length = 2
 blocks_projectiles = true
 
 [object.camera_pole]
-model = "cross/camera_pole.tscn"
+model = "neon/street/camera_pole.glb"
 category = "tech"
 name = "Camera pole"
 examine = "It turns to follow you. Not quickly."
 
 [object.cable_cabinet]
-model = "cross/cable_cabinet.tscn"
+model = "neon/street/junction_cabinet.glb"
 category = "tech"
 name = "Line cabinet"
 examine = "Humming. Someone has chalked DO NOT KICK on it, twice."

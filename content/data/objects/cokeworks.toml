@@ -1,5 +1,5 @@
 [object.coke_slag]
-model = "world/coke_slag.tscn"
+model = "neon/works/coke_slag.glb"
 category = "salvage"
 name = "Coke slag"
 examine = "Years cold, they said. It disagrees in places."

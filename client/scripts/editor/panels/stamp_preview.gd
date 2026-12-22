@@ -2,7 +2,7 @@ extends Control
 ## A clip seen from above: its ground, its walls as lines on their edges, the rest as footprints.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const SURFACES := {"d": Color("5a4a36"), "g": Color("3c5232"), "c": Color("55585a"), "m": Color("41372b"), "w": Color("2c4a5c")}
+const SURFACES := {"d": Color("5a4a36"), "g": Color("66635b"), "c": Color("8a877f"), "a": Color("3b3c42"), "p": Color("74777c"), "m": Color("3c5232"), "w": Color("2c4a5c")}
 
 var clip: Dictionary = {}
 var catalogue: RefCounted

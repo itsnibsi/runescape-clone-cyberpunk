@@ -3,7 +3,7 @@
 [object.wheat]
 category = "nature"
 blocks_walk = false
-model = "west/wheat.glb"
+model = "neon/wild/crop_wheat.glb"
 
 [object.grey_solar_table]
 category = "buildings"
