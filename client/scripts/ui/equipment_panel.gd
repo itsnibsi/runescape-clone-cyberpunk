@@ -2,14 +2,8 @@ extends VBoxContainer
 ## What is worn, laid out roughly like a body, and a tab for implants. It shows what the server sent and reports
 ## what was clicked.
 
-const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const ItemCounts := preload("res://scripts/item_counts.gd")
-const ItemIcons := preload("res://scripts/ui/item_icons.gd")
+const WornGrid := preload("res://scripts/ui/worn_grid.gd")
 const ImplantsPage := preload("res://scripts/ui/implants_page.gd")
-const GAP := 2.0
-## Gear slot (its place in the server's order) -> column and row.
-const PLACES := [Vector2i(1, 0), Vector2i(1, 2), Vector2i(1, 3), Vector2i(0, 4), Vector2i(1, 4), Vector2i(0, 2),
-	Vector2i(2, 2), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 4), Vector2i(2, 1), Vector2i(2, 0)]
 
 ## A left click on a worn item.
 signal clicked(slot: int)
@@ -20,22 +14,28 @@ signal menu_requested(slot: int, at: Vector2)
 var library: RefCounted:
 	set(value):
 		library = value
+		_grid.library = value
 		implants.library = value
 ## The Implants tab.
 var implants: ImplantsPage
-var items := {}  # gear slot -> {item, count}
+var items: Dictionary:  # gear slot -> {item, count}
+	get:
+		return _grid.items
 
 var _tabs: Array[Button] = []
 var _pages: Array[Control] = []
-var _grid := Control.new()
-## Side of a slot with its gap.
-var _cell: float
+var _grid: WornGrid
 
 ## Takes no clicks, while the bank has its own copy open.
-var locked := false
+var locked := false:
+	set(value):
+		locked = value
+		_grid.locked = value
 
 func _init(cell := 48.0, tabbed := true) -> void:
-	_cell = cell
+	_grid = WornGrid.new(cell)
+	_grid.clicked.connect(clicked.emit)
+	_grid.menu_requested.connect(menu_requested.emit)
 	implants = ImplantsPage.new(cell)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var row := HBoxContainer.new()
@@ -45,11 +45,6 @@ func _init(cell := 48.0, tabbed := true) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	_grid.custom_minimum_size = Vector2(3.0, 5.0) * _cell
-	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grid.mouse_filter = Control.MOUSE_FILTER_PASS
-	_grid.draw.connect(_paint)
-	_grid.gui_input.connect(_on_input)
 	scroll.add_child(_grid)
 	var fitted := ScrollContainer.new()
 	fitted.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -81,69 +76,17 @@ func show_tab(index: int) -> void:
 
 ## `list` is every filled gear slot, as the server sent it.
 func show_items(list: Array) -> void:
-	items = {}
-	for entry: Dictionary in list:
-		items[entry.slot] = {"item": entry.item, "count": entry.count}
-	_grid.queue_redraw()
+	_grid.show_items(list)
 
 ## The item's definition, or a stand-in for one the content no longer has.
 func info(slot: int) -> Dictionary:
-	var def: Dictionary = library.item(items[slot].item) if library != null else {}
-	if def.is_empty():
-		return {"key": "", "name": "Unknown item", "examine": "No telling what this was."}
-	return def
+	return _grid.info(slot)
 
 ## Where a gear slot is on screen.
 func slot_rect(slot: int) -> Rect2:
-	var rect := _local_rect(slot)
-	return Rect2(_grid.global_position + rect.position, rect.size)
+	return _grid.slot_rect(slot)
 
 ## The gear slot at a screen point, or -1.
 func slot_under(point: Vector2) -> int:
-	if not (_grid.is_visible_in_tree() and _pages[0].get_global_rect().has_point(point)):
-		return -1
-	return _slot_at(point - _grid.global_position)
-
-func _local_rect(slot: int) -> Rect2:
-	var left := floorf(maxf(_grid.size.x - 3.0 * _cell, 0.0) / 2.0)
-	return Rect2(Vector2(left, 0.0) + Vector2(PLACES[slot]) * _cell, Vector2(_cell, _cell))
-
-func _slot_at(point: Vector2) -> int:
-	for slot in PLACES.size():
-		if _local_rect(slot).has_point(point):
-			return slot
-	return -1
-
-func _on_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]):
-		return
-	_grid.accept_event()
-	if locked:
-		return
-	var slot := _slot_at(event.position)
-	if not (event.pressed and items.has(slot)):
-		return
-	if event.button_index == MOUSE_BUTTON_LEFT:
-		clicked.emit(slot)
-	else:
-		menu_requested.emit(slot, _grid.global_position + event.position)
-
-func _paint() -> void:
-	var names: PackedStringArray = library.gear_slots() if library != null else PackedStringArray()
-	for slot in PLACES.size():
-		var rect := _local_rect(slot).grow(-GAP)
-		_grid.draw_style_box(UiTheme.style_box("gear_slot"), rect)
-		if items.has(slot):
-			var icon := ItemIcons.of(info(slot).key)
-			if icon != null:
-				_grid.draw_texture_rect(icon, rect.grow(-3.0), false)
-			else:
-				_grid.draw_rect(rect.grow(-10.0), UiTheme.MISSING)
-			var held: int = items[slot].count
-			if held > 1:
-				UiTheme.write(_grid, "gear_slot_count", rect.position + Vector2(3.0, 11.0), ItemCounts.short(held), ItemCounts.color(held))
-		elif slot < names.size():
-			var lines := names[slot].split(" ")
-			var top := rect.get_center().y - (lines.size() - 1) * 5.0 + 3.0
-			for i in lines.size():
-				UiTheme.write(_grid, "gear_slot_name", Vector2(rect.position.x, top + i * 10.0), lines[i], null, rect.size.x)
+	# The scroll is what shows of the grid.
+	return _grid.slot_under(point) if _pages[0].get_global_rect().has_point(point) else -1

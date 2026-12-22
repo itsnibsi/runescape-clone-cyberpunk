@@ -9,6 +9,11 @@ const GAP := 2.0
 var cell: float
 ## Slots start at the very left edge, in line with the text above them, instead of being centred.
 var flush := false
+## This many columns whatever the width; 0 for as many as fit.
+var across := 0:
+	set(value):
+		across = value
+		_flow()
 
 var _count: int
 var _grid := Control.new()
@@ -30,6 +35,8 @@ func set_slots(count: int) -> void:
 	_flow()
 
 func columns() -> int:
+	if across > 0:
+		return across
 	return clampi(int((_grid.size.x + (GAP * 2.0 if flush else 0.0)) / cell), 1, _count)
 
 ## Where the first column starts: a slot's gap is outside the edge when flush.
