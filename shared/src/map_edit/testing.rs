@@ -43,6 +43,20 @@ examine = "x"
 model = "hauler.tscn"
 size = 2
 
+[object.ladder_up]
+name = "Ladder"
+examine = "x"
+model = "ladder.tscn"
+category = "levels"
+options = ["Climb-up"]
+
+[object.ladder_down]
+name = "Hatch"
+examine = "x"
+model = "hatch.tscn"
+category = "levels"
+options = ["Climb-down"]
+
 [item.scrip]
 name = "Scrip"
 examine = "x"
@@ -380,7 +394,7 @@ fn check_place_says_what_would_be_wrong_and_nothing_else() {
     assert!(why[3].contains("no square"), "{why:?}");
     assert!(why[4].contains("blocked"), "{why:?}");
     let catalogue = doc.catalogue();
-    assert_eq!(catalogue.len(), 8);
+    assert_eq!(catalogue.len(), 10);
     let fence = catalogue.iter().find(|c| c.key == "object.fence").unwrap();
     assert_eq!((fence.name.as_str(), fence.wall), ("Fence", true));
 }
@@ -569,7 +583,8 @@ fn entries_that_are_never_there_together_may_share_a_spot() {
         when(object("door", 8, 8, 0), "stage", Some(1), None),
     ];
     assert_eq!(doc.place(&walls).unwrap().added().count(), 2);
-    assert_eq!(doc.problems(), Vec::new());
+    let codes: Vec<&str> = doc.problems().iter().map(|p| p.code).collect();
+    assert_eq!(codes, vec!["conditions_ignored"]);
     assert!(doc.save(false).ok);
     let text = fs::read_to_string(dir.path().join("maps/0_0.toml")).unwrap();
     assert!(text.contains("var = \"var.stage\"\nuntil = 2\n"), "{text}");
@@ -585,7 +600,12 @@ fn entries_that_are_never_there_together_may_share_a_spot() {
     ];
     let added: Vec<u32> = doc.place(&wrong).unwrap().added().collect();
     let codes: Vec<&str> = doc.problems().iter().map(|p| p.code).collect();
-    for code in ["overlap", "unknown_var", "empty_range"] {
+    for code in [
+        "overlap",
+        "unknown_var",
+        "empty_range",
+        "conditions_ignored",
+    ] {
         assert!(codes.contains(&code), "{code}: {codes:?}");
     }
     let cleared = Fields {
@@ -595,6 +615,79 @@ fn entries_that_are_never_there_together_may_share_a_spot() {
     };
     doc.set_fields(added[1], &cleared).unwrap();
     assert!(doc.problems().iter().any(|p| p.code == "bound_without_var"));
+}
+
+#[test]
+fn warnings_tell_of_dead_ends_and_walled_in_people() {
+    let dir = four();
+    let mut doc = open(&dir);
+    let warned = |doc: &mut Document| -> Vec<&'static str> {
+        let problems = doc.problems();
+        assert!(
+            problems.iter().all(|p| p.severity == Severity::Warning),
+            "{problems:?}"
+        );
+        problems.iter().map(|p| p.code).collect()
+    };
+    // A shut room about someone.
+    doc.place(&[npc("mara", 10, 10, &[])]).unwrap();
+    assert_eq!(warned(&mut doc), Vec::<&str>::new());
+    let room = Tiles {
+        x: 9,
+        y: 9,
+        width: 3,
+        length: 3,
+    };
+    doc.wall_room("object.fence", room, 0).unwrap();
+    assert_eq!(warned(&mut doc), vec!["unreachable"]);
+    doc.undo();
+    // About the spawn: CI could not walk off.
+    let room = Tiles {
+        x: 39,
+        y: 39,
+        width: 3,
+        length: 3,
+    };
+    doc.wall_room("object.fence", room, 0).unwrap();
+    assert!(warned(&mut doc).contains(&"smoke_walk"));
+    doc.undo();
+    // A ladder with no hatch above it, and no floor to come out on.
+    let up = doc.place(&[object("ladder_up", 20, 20, 0)]).unwrap();
+    let up = up.added().next().unwrap();
+    assert_eq!(warned(&mut doc), vec!["blocked_arrival", "no_partner"]);
+    doc.create_region(
+        Tiles {
+            x: 0,
+            y: 0,
+            width: 1,
+            length: 1,
+        },
+        1,
+        'c',
+    )
+    .unwrap();
+    assert_eq!(warned(&mut doc), vec!["no_partner"]);
+    let mut hatch = object("ladder_down", 20, 20, 0);
+    hatch.set_level(1);
+    // Someone upstairs, who can only be reached by the ladder.
+    let mut upstairs = npc("mara", 30, 30, &[]);
+    upstairs.set_level(1);
+    doc.place(&[hatch, upstairs]).unwrap();
+    assert_eq!(warned(&mut doc), Vec::<&str>::new());
+    doc.erase(&[up]).unwrap();
+    assert!(warned(&mut doc).contains(&"unreachable"));
+}
+
+#[test]
+fn a_hand_laid_file_is_flagged_until_saved() {
+    let dir = four();
+    let text = dirt(0, 0, "spawn = { x = 40, y = 40 }\n", "# a note\n");
+    fs::write(dir.path().join("maps/0_0.toml"), text).unwrap();
+    let mut doc = open(&dir);
+    assert_eq!(doc.problems()[0].code, "not_canonical");
+    doc.place(&[object("crate", 1, 1, 0)]).unwrap();
+    assert!(doc.save(false).ok);
+    assert_eq!(doc.problems(), Vec::new());
 }
 
 #[derive(Clone, Debug)]

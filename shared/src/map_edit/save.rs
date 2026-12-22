@@ -168,6 +168,7 @@ impl Document {
                 write_whole(&path, &text)?;
                 let map = square.map.clone();
                 self.base.insert(key, Base { text, map });
+                self.odd.remove(&key);
             } else {
                 match fs::remove_file(&path) {
                     Err(e) if e.kind() != ErrorKind::NotFound => {
@@ -236,8 +237,12 @@ impl Document {
                 self.act(Change::Delete { at: key, square }, &mut done);
             }
             self.base.remove(&key);
+            self.odd.remove(&key);
             if let Some((text, map)) = found {
                 let square = self.adopt(map.clone(), FileStyle::of(&text));
+                if write_square(&map, &square.style) != text {
+                    self.odd.insert(key);
+                }
                 let square = Box::new(square);
                 self.act(Change::Create { at: key, square }, &mut done);
                 self.base.insert(key, Base { text, map });
