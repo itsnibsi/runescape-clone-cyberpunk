@@ -4,6 +4,7 @@
 mod change;
 mod checks;
 mod clip;
+mod journal;
 mod ops;
 mod query;
 mod save;
@@ -14,11 +15,14 @@ mod writer;
 mod zones;
 
 #[cfg(test)]
+mod journal_tests;
+#[cfg(test)]
 mod testing;
 
 pub use change::{Delta, SquareDelta};
 pub use checks::{Problem, Severity};
 pub use clip::Clip;
+pub use journal::Recovery;
 pub use ops::{Fields, Kinds, short_name};
 pub use query::CatalogueItem;
 pub use save::SaveReport;
@@ -31,6 +35,7 @@ use crate::constants::MAP_SQUARE_SIZE;
 use crate::content::{Defs, load_defs};
 use crate::map::{EntryKind, Finding, MapSquare, file_name_of};
 use change::{Change, Step};
+use journal::{Journal, Part};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -171,6 +176,7 @@ pub struct Document {
     zones_base: (Option<String>, ZoneDoc),
     /// Where the recovery journal and the backups go.
     recovery_dir: Option<PathBuf>,
+    journal: Journal,
     /// What the last checks found, by square position.
     found: BTreeMap<(i32, i32), Vec<Finding>>,
     warned: BTreeMap<(i32, i32), Vec<Finding>>,
@@ -236,6 +242,7 @@ impl Document {
             zones: ZoneDoc::default(),
             zones_base: (None, ZoneDoc::default()),
             recovery_dir: None,
+            journal: Journal::default(),
             found: BTreeMap::new(),
             warned: BTreeMap::new(),
             odd: BTreeSet::new(),
@@ -301,6 +308,17 @@ impl Document {
     /// Remember where a change was, for the checks.
     fn note(&mut self, change: &Change) {
         match change {
+            Change::Insert { at, .. }
+            | Change::Remove { at, .. }
+            | Change::Replace { at, .. }
+            | Change::Rows { at, .. }
+            | Change::Heights { at, .. }
+            | Change::Spawn { at, .. }
+            | Change::Create { at, .. }
+            | Change::Delete { at, .. } => self.journal_later(Part::Square(*at)),
+            Change::Zones { .. } => self.journal_later(Part::Zones),
+        }
+        match change {
             Change::Insert { thing, .. } | Change::Remove { thing, .. } => {
                 self.touched.insert(thing.tiles(&self.defs));
             }
@@ -318,9 +336,6 @@ impl Document {
             Change::Zones { .. } => {}
         }
     }
-
-    /// A step has been made, undone or redone.
-    fn committed(&mut self) {}
 
     pub fn defs(&self) -> &Defs {
         &self.defs
@@ -463,10 +478,6 @@ impl Document {
             .and_then(|r| r.get(column))
             .copied()
             .unwrap_or(0)
-    }
-
-    pub fn set_recovery_dir(&mut self, dir: &Path) {
-        self.recovery_dir = Some(dir.to_path_buf());
     }
 
     pub fn zones(&self) -> &ZoneDoc {

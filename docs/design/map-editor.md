@@ -265,10 +265,18 @@ dictionaries read from `ContentLibrary`. Deleted when the real class passes the 
 - Save writes a temporary file and renames it, only for dirty squares, after comparing the disk text with what was read.
 - **Zones** are part of the document: each `[[zone]]` keeps the comment lines above it, the file keeps its header, and
   undo, dirty, save and conflicts cover it. Saved only if changed.
-- **Recovery.** After each committed step, undo or redo, the dirty files (as they would be saved, plus the hash of what
-  was read) are written to the recovery folder (`user://editor_recovery/`); save clears it. On start B offers it;
-  `stale` means disk has moved on. Before `save_over` the disk versions, and before `reload_from_disk` the document's,
-  are copied there under a timestamp and reported as `backup`.
+- **Recovery** (`journal.rs`). After each committed step, undo or redo, the dirty files (as they would be saved, plus
+  the hash of what was read) are written to `journal-<hash of the content folder>/` in the recovery folder
+  (`user://editor_recovery/`): files named for their contents, then a manifest naming and hashing them, so a damaged or
+  half-written journal reads as none. Nothing dirty clears it. An open stroke is not journaled until committed. A write
+  that fails is logged and never fails the edit.
+  - A journal found on opening is left alone until answered. B offers it: `recover` or `discard_recovery`. If an edit
+    is made first, it is moved to `unanswered-<time>/`, where it can still be recovered this session (after a restart,
+    by hand).
+  - `recover` puts its files into the document, dirty, backing up unsaved work on the same files and clearing undo.
+    `stale` means disk has moved on; saving those files then conflicts, as after any outside change.
+  - Before `save_over` the disk versions, and before `reload_from_disk` or `recover` the document's, are copied to the
+    recovery folder under a timestamp and reported as `backup`. Clearing the journal leaves them.
 - `var`, `from`, `until` are new optional fields of `Placement` and `NpcSpawn`, written after the existing ones; the
   loader and the writer learn them together.
 - **Checks:** split `load_maps` into "build collision and report structured problems for these squares", used by both.
