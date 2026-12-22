@@ -40,6 +40,7 @@ func _init() -> void:
 func show_key(which: String) -> void:
 	if which != key:
 		scroll_vertical = 0
+		help.emit("")
 	key = which
 	rebuild()
 

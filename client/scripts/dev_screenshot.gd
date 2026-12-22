@@ -13,7 +13,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## `--journal` shows the quest journal. `--map` opens the world map. `--commands` opens the help window. `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
 ## `--implant` (with `--at=` beside Dr. Lask) buys the brace, uses Clamp and shows the Implants tab.
-## `--shop` (with `--at=` beside the stall) sells Bel a few things and shows the shop; `--sell` too shows its Sell tab.
+## `--shop` (with `--at=` near a stall) sells the nearest keeper a few things and shows the shop; `--sell` too shows its Sell tab.
 ## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
 ## `--skills` (with `--at=` beside a fishing spot) sets a few levels, fishes and shows the Skills window.
 ## With `--menu` or `--hover` it opens Mara's right-click menu, or hovers them, instead of clicking.
@@ -220,12 +220,12 @@ func run(args: PackedStringArray) -> void:
 		for name: String in ["hard_hat", "bin_lid", "scrap_steel 6", "scrip 400", "copper_wire 12", "work_gloves"]:
 			conn.say("::item " + name)
 			await get_tree().create_timer(0.35).timeout
-		for id: int in world.npcs:
-			if world.npcs[id].name == "Odile":
-				conn.interact_npc(id, 0, false)
+		_ask_nearest(world, "Bank")
 		var give_up := Time.get_ticks_msec() + 20000
 		while Time.get_ticks_msec() < give_up and not world.bank.visible:
 			await get_tree().process_frame
+		if not world.bank.visible:
+			return _fail("no bank opened; stand near a banker with --at=junction.bank")
 		for slot in 9:
 			conn.deposit(slot, 1)
 			await get_tree().create_timer(0.15).timeout
@@ -236,12 +236,12 @@ func run(args: PackedStringArray) -> void:
 		for name: String in ["scrap_steel 6", "copper_wire 12", "raw_canal_fish", "scrip 40"]:
 			conn.say("::item " + name)
 			await get_tree().create_timer(0.35).timeout
-		for id: int in world.npcs:
-			if world.npcs[id].name == "Bel":
-				conn.interact_npc(id, 0, false)
+		_ask_nearest(world, "Trade")
 		var give_up := Time.get_ticks_msec() + 20000
 		while Time.get_ticks_msec() < give_up and not world.shop.visible:
 			await get_tree().process_frame
+		if not world.shop.visible:
+			return _fail("no shop opened; stand near a keeper with --at=x,y")
 		for slot in 3:
 			conn.sell(slot, world.shop.carried.items[slot].item, 1)
 			await get_tree().create_timer(0.15).timeout
@@ -463,3 +463,20 @@ static func _is_tile_spec(spec: String) -> bool:
 	if spec[0] == "-":
 		return spec.length() > 1 and spec[1].is_valid_int()
 	return spec[0].is_valid_int()
+
+## Pick `option` on the nearest person who has it.
+func _ask_nearest(world: Node3D, option: String) -> void:
+	var conn: Node = world.conn
+	var here: Vector3 = world.views[conn.own_id()].position
+	var best := -1
+	for id: int in world.npcs:
+		if Array(world.npcs[id].options).has(option) and (best < 0
+				or world.views[id].position.distance_squared_to(here) < world.views[best].position.distance_squared_to(here)):
+			best = id
+	if best >= 0:
+		conn.interact_npc(best, Array(world.npcs[best].options).find(option), false)
+
+## A picture without what was asked for is worse than none.
+func _fail(why: String) -> void:
+	print("SMOKE_FAIL:" + why)
+	get_tree().quit(1)

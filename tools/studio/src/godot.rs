@@ -140,7 +140,10 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
                     return Err("--sheet needs an absolute .png path".to_string());
                 };
                 Spec {
-                    args: vec!["--".to_string(), format!("--gallery-sheet={path}")],
+                    args: ["--".to_string(), format!("--gallery-sheet={path}")]
+                        .into_iter()
+                        .chain(rest.iter().filter(|a| a.starts_with("--only=")).cloned())
+                        .collect(),
                     ok_marker: Some("GALLERY_SHEET_OK"),
                     limit_secs: 120,
                     headed: true,
@@ -540,6 +543,12 @@ mod tests {
         assert!(sheet.headed);
         assert_eq!(sheet.ok_marker, Some("GALLERY_SHEET_OK"));
         assert_eq!(sheet.args, strings(&["--", "--gallery-sheet=C:/x.png"]));
+        let one = spec(
+            Mode::Gallery,
+            &rest(&["--sheet", "C:/x.png", "--only=shop"]),
+        )
+        .unwrap();
+        assert_eq!(one.args.last().unwrap(), "--only=shop");
         assert!(spec(Mode::Gallery, &rest(&["--sheet"])).is_err());
     }
 

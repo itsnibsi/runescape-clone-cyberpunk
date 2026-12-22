@@ -27,7 +27,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio look [name...] [--tour=<file>]       photograph the places of client/tours/world.txt (or those whose names begin so) into
                                               target/look/, with one sheet of them all and what each costs to draw
   studio art neon [kit...]                    build the neon kits from tools/blender/neon and import them (needs Blender: BLENDER=<exe>)
-  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|editor|drive|shot|arena|route (drive <steps file> [--keep] does a job in the editor on a copy, pictures in target/drive/shots; shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
+  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|editor|drive|shot|arena|route (drive <steps file> [--keep] does a job in the editor on a copy, pictures in target/drive/shots; shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> [--only=shop] draws the contact sheet, or one window of it)";
 
 fn main() -> ExitCode {
     let all: Vec<String> = std::env::args().skip(1).collect();
