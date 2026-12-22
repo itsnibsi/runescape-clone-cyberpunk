@@ -26,6 +26,7 @@ WARM, RED, WHITE, BLUE, VIOLET = "#FFD9A0", "#FF4A38", "#E6F0FF", "#4F8BFF", "#9
 DARK = "#0B0E12"
 
 drawn = []  # (name, image, does), packed tallest first at the end
+LATE = {"way_grain": (924, 1812), "coop_emblem": (1312, 1812)}  # put in a gap by hand, so nobody else's cell moves
 
 
 def put(name, image, does="steady"):
@@ -38,6 +39,8 @@ def pack():
     x = y = tall = 0
     for name, image, does in sorted(drawn, key=lambda one: (one[2] == "scroll", -one[1].size[1], -one[1].size[0])):
         w, h = image.size
+        if name in LATE:
+            continue
         if does == "scroll":  # `nk_sign.gdshader` runs these round, so each is half the atlas wide and starts at a half
             x = 0 if x == 0 else (1024 if x <= 1024 and tall == h else SIZE)
         if x + w > SIZE:
@@ -47,6 +50,13 @@ def pack():
         atlas.paste(image, (x, y))
         cells[name] = {"x": x, "y": y, "w": w, "h": h, "does": does}
         x, tall = x + w + 4, max(tall, h)
+    for name, image, does in drawn:
+        if name in LATE:
+            (at_x, at_y), (w, h) = LATE[name], image.size
+            if any(at_x < c["x"] + c["w"] and c["x"] < at_x + w and at_y < c["y"] + c["h"] and c["y"] < at_y + h for c in cells.values()):
+                raise SystemExit(f"{name} no longer has its gap")
+            atlas.paste(image, (at_x, at_y))
+            cells[name] = {"x": at_x, "y": at_y, "w": w, "h": h, "does": does}
     return atlas, cells, y + tall
 
 
@@ -463,6 +473,32 @@ def _tag(seed, colour):
 
 for i, c in enumerate(("#B8327E", "#2AA8A0", "#C8A02A", "#C8C4B8")):
     sticker(f"graffiti_{i}", _tag(i, c), 192, 96)
+
+# ---- Grainhold: the way in, and the co-op's emblem, painted long ago ----
+shop("way_grain", "GRAINHOLD", WHITE, "bowl", GREEN, 0, "steady", "#0F2A1C")
+
+
+def _emblem(d, w, h):
+    r, faded, gold = random.Random(41), "#2F4A36", "#9A7A34"
+    d.ellipse([8, 8, w - 9, h - 9], fill="#857E69", outline=faded, width=16)
+    d.ellipse([34, 34, w - 35, h - 35], outline=gold, width=5)
+    mid = w / 2
+    d.line([mid, h * .2, mid, h * .78], fill=gold, width=9)
+    for k in range(4):
+        y = h * (.27 + .11 * k)
+        for s in (-1, 1):
+            d.polygon([(mid, y + 22), (mid + s * 44, y - 2), (mid + s * 36, y - 20), (mid + s * 8, y - 2)], fill=gold)
+    for s in (-1, 1):
+        d.arc([mid - 92, h * .3, mid + 92, h * .88], 90 - 70 * (s > 0), 90 + 70 * (s < 0), fill=faded, width=11)
+    for _ in range(520):
+        x, y, q = r.uniform(0, w), r.uniform(0, h), r.uniform(1, 5)
+        if (x - mid) ** 2 + (y - h / 2) ** 2 < (mid - 10) ** 2:
+            d.ellipse([x, y, x + q, y + q * r.uniform(1, 4)], fill=r.choice(("#68634F", "#564632", "#746E5C")))
+
+
+_big = Image.new("RGB", (256, 256), "#4C4D4B")
+_emblem(ImageDraw.Draw(_big), 256, 256)
+put("coop_emblem", _big.resize((96, 96), Image.LANCZOS))
 
 atlas, cells, used = pack()
 OUT.mkdir(parents=True, exist_ok=True)

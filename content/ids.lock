@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 88
 npc = 129
-object = 887
+object = 888
 var = 14
 shop = 9
 recipe = 45
@@ -643,6 +643,7 @@ gatehouse = 735
 gearbox_pile = 687
 general_store = 736
 generator = 737
+grain_arch = 887
 grain_bin = 209
 grain_clinic = 210
 grass_b = 828

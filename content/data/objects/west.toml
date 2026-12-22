@@ -281,7 +281,7 @@ category = "fences"
 blocks_walk = false
 
 [object.elevator]
-model = "west/elevator.tscn"
+model = "neon/wild/grain_elevator.tscn"
 category = "buildings"
 name = "Grain elevator"
 examine = "You can see it from a day away. That was the idea."

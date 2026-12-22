@@ -1514,6 +1514,39 @@ def neon_arch():
     return m
 
 
+def grain_arch():
+    """The way into Grainhold: the market's arch, with the co-op's name and colours."""
+    m = nk.Model("grain_arch", 75)
+    for x, s in ((-0.3, "paint_red"), (6.3, "paint_teal")):
+        m.box((x, 0, 0.2), (0.4, 0.6, 0.4), "concrete", 0.05)
+        for y in (-0.16, 0.16):
+            m.rod((x, y, 0.3), (x, y, 5.0), 0.07, s, 6)
+        for k in range(9):
+            z = 0.6 + k * 0.5
+            m.rod((x, -0.16 if k % 2 else 0.16, z), (x, 0.16 if k % 2 else -0.16, z + 0.5), 0.022, "rust", 4)
+    top = [(-0.3, 0, 5.0), (0.8, 0, 5.75), (3.0, 0, 6.15), (5.2, 0, 5.75), (6.3, 0, 5.0)]
+    under = [(-0.3, 0, 4.65), (1.2, 0, 4.72), (4.8, 0, 4.72), (6.3, 0, 4.65)]
+    m.pipe(top, 0.085, "gunmetal", 7)
+    m.pipe(under, 0.06, "gunmetal", 6)
+    for a, b in ((0, 1), (1, 1), (2, 2), (3, 2), (4, 3)):
+        m.rod(top[a], under[b], 0.035, "rust", 4)
+    m.sign("way_grain", (3.0, -0.1, 5.3), width=3.5, depth=0.18, power=1.7)
+    tube = [(x, -0.13, z + 0.02) for x, _, z in top]
+    for a, b in zip(tube, tube[1:]):
+        m.rod(a, b, 0.032, "glow:violet*3", 4)
+    m.rod((-0.3, -0.25, 1.4), (-0.3, -0.25, 4.3), 0.028, "glow:cyan*3", 4)
+    m.rod((6.3, -0.25, 2.6), (6.3, -0.25, 4.3), 0.028, "glow:cyan*3", 4)
+    m.rod((6.3, -0.25, 1.4), (6.3, -0.25, 2.2), 0.028, "black", 4)
+    for x in (0.6, 5.4):
+        lantern(m, (x, 0, 4.2), "warm", 0.14, 0.3, 0.3)
+    m.sign("blade_glyph_b", (6.62, 0, 3.6), height=1.8, power=1.5, back=True)
+    m.cable((-0.3, 0.15, 4.9), (-0.45, 0.35, 0.05), 0.1, 0.03, 3)
+    m.sign("sticker_union", (-0.3, -0.29, 1.0), width=0.22, housing=None, power=0)
+    for y in (-0.5, 0.5):
+        m.pool((3.0, y * 1.4, 0), 4.4, "violet", 0.08)
+    return m
+
+
 # -- power ------------------------------------------------------------------------------------------------------------
 def power_pole():
     """The settlement's nervous system, spliced by everybody."""
@@ -2093,7 +2126,7 @@ if __name__ == "__main__":
         bench, bench_pipe, table_umbrella, shrine, planter, fire_barrel, cot,
         terminal, atm, departures, phone_pod, charge_post, ad_pillar, ad_screen, billboard_big, billboard_chrome,
         holo_koi, holo_face, holo_lotus, notice_board, camera_pole,
-        bollard, barrier, sandbags, fence_panel, scrap_wall, railing, cables_8, cables_12, lanterns_10, tarp_6, neon_arch,
+        bollard, barrier, sandbags, fence_panel, scrap_wall, railing, cables_8, cables_12, lanterns_10, tarp_6, neon_arch, grain_arch,
         power_pole, junction_cabinet, generator, battery_wall,
         crates_a, crates_b, pallets, drums, drum_single, dumpster, trash_bags, tyres, cable_reel, jerrycans, e_waste, cardboard,
         food_crates, gas_bottles, bikes, laundry_line, manhole_steam, drain, paper_litter, weeds)})

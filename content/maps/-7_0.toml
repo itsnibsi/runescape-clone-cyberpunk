@@ -67,7 +67,7 @@ rows = [
   "mmmmddddmmmmdddddddddddddddddddddddddddddddddddddddddddddddddddd",
   "mmmmddddmmmmdddddddddddddddddddddddddddddddddddddddddddddddddddd",
   "mmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
-  "mmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmd",
+  "mmmmmdddmmmmmmmmmmmddmmmmmmmmmmmmddmmmmmmmmmmmmddmmmmmmmmmmmmmmd",
 ]
 
 [[object]]
@@ -1247,13 +1247,13 @@ y = 22
 rot = 0
 
 [[object]]
-key = "object.neon_arch"
+key = "object.grain_arch"
 x = -386
 y = 29
 rot = 3
 
 [[object]]
-key = "object.neon_arch"
+key = "object.grain_arch"
 x = -439
 y = 29
 rot = 3
