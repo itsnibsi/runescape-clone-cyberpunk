@@ -1,1 +1,1 @@
-{"look": "night", "lights": [], "view": [2.5, -1.5, 18.0, 30.0, 22.0], "items": [{"model": "neon/works/crane.glb", "at": [0.0, 0.0]}]}
+{"look": "night", "lights": [], "view": [11.0, -1.0, 8.0, 12.0, 58.0], "items": [{"model": "neon/works/chimney_stack.glb", "at": [0.0, 0.0]}, {"model": "neon/works/relay_mast.glb", "at": [8.0, 0.0]}, {"model": "neon/works/pylon.glb", "at": [15.0, 0.0]}, {"model": "neon/works/tank_large.glb", "at": [22.0, 0.0]}]}

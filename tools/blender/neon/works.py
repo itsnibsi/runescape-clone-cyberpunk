@@ -140,8 +140,15 @@ def ladder(m, x, y, z0, z1, surface="galv", width=0.4, facing="x"):
         z += 0.36
 
 
-def stripes(m, c, width, height=None, facing="-y"):
-    m.sign("hazard", c, width=width, facing=facing, housing=None, power=0)
+def stripes(m, c, width, height=0.16, facing="-y"):
+    """Hazard paint in a band `height` high, tiled so the diagonals keep their slant."""
+    n = max(1, round(width / (height * 4)))
+    piece = width / n
+    along = {"-y": (1, 0), "+y": (-1, 0), "+x": (0, 1), "-x": (0, -1)}[facing]
+    for i in range(n):
+        off = -width / 2 + piece * (i + 0.5)
+        m.sign("hazard", (c[0] + along[0] * off, c[1] + along[1] * off, c[2]), width=piece, height=height, facing=facing,
+               housing=None, power=0)
 
 
 def rag(m, p, drop=0.45, surface="tarp_orange", wide=0.3):
@@ -1736,6 +1743,507 @@ def container_open(m):
     m.box((-1.6, 0.2, 2.72), (0.8, 0.6, 0.26), "paint_grey", 0.05)
     m.rod((-0.9, 0.7, 2.6), (-0.9, 0.7, 3.5), 0.02, "galv", 4)
     m.rod((-1.25, 0.7, 3.3), (-0.55, 0.7, 3.3), 0.015, "galv", 4)
+
+
+# =====================================================================================================================
+# Industry.
+# =====================================================================================================================
+def lattice(m, base, top, z0, z1, n, surface, leg=0.07, brace=0.028, c=(0, 0)):
+    """A square tapering lattice from half-width `base` to `top`."""
+    def corners(t):
+        h = base + (top - base) * t
+        z = z0 + (z1 - z0) * t
+        return [(c[0] + sx * h, c[1] + sy * h, z) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for i in range(n):
+        lo, hi = corners(i / n), corners((i + 1) / n)
+        for k in range(4):
+            j = (k + 1) % 4
+            m.rod(lo[k], hi[k], leg, surface, 4, cap=False)
+            m.rod(lo[k], hi[j], brace, surface, 4, cap=False)
+            m.rod(hi[k], hi[j], brace, surface, 4, cap=False)
+
+
+def railing(m, c, radius, z, surface="paint_yellow", n=16):
+    ring(m, (c[0], c[1], z + 0.9), radius, 0.03, surface, "z", n, 4)
+    for k in range(n):
+        a = TAU * k / n
+        m.rod((c[0] + radius * math.cos(a), c[1] + radius * math.sin(a), z),
+              (c[0] + radius * math.cos(a), c[1] + radius * math.sin(a), z + 0.9), 0.025, surface, 4)
+
+
+def valve(m, p, r=0.18, surface="paint_red", axis="y"):
+    ring(m, p, r, 0.028, surface, axis, 10, 4)
+    for a in (0, 90):
+        size = {"y": (r * 2, 0.025, 0.025), "x": (0.025, r * 2, 0.025)}[axis]
+        m.box(p, size, surface, 0, turn=(0, a, 0) if axis == "y" else (a, 0, 0))
+
+
+@prop(5, 5)
+def tank_large(m):
+    """Eight metres of stored something: painted band, a caged ladder, pipes, a walkway."""
+    m.cyl((0, 0, 0.25), 2.35, 0.5, "concrete", sides=18)
+    m.cyl((0, 0, 3.7), 2.1, 6.4, "panels_olive", sides=18)
+    for z, s, h in ((0.65, "rust", 0.3), (4.9, "cloth_cream", 0.85), (6.85, "rust", 0.14), (2.6, "rust", 0.08)):
+        m.cyl((0, 0, z), 2.125, h, s, sides=18, cap=False)
+    m.lathe((0, 0, 6.9), [(2.18, 0), (1.9, 0.35), (1.0, 0.7), (0.3, 0.85), (0.0, 0.88)], "paint_grey", 18)
+    railing(m, (0, 0), 2.14, 6.92)
+    m.cyl((0, 0, 7.95), 0.24, 0.5, "rust", sides=8)
+    m.box((0, 0, 8.25), (0.16, 0.16, 0.14), "pulse:red*5", 0)
+    m.halo((0, -0.2, 8.25), 0.9, "red", 0.35)
+    ladder(m, -0.55, -2.22, 0.5, 7.8, "paint_yellow", 0.45)
+    for z in range(3, 8):
+        ring(m, (-0.55, -2.22, z), 0.34, 0.022, "paint_yellow", "z", 12, 4, 0.5)
+    m.sign("way_concord", (0.75, -2.15, 4.9), width=1.8, housing=None, power=0, facing=19)
+    m.sign("sticker_no", (0.75, -2.15, 3.8), width=0.8, housing=None, power=0, facing=19)
+    m.pipe([(1.5, -1.5, 5.6), (1.8, -1.8, 5.6), (1.8, -1.8, 0.9), (2.3, -1.8, 0.9), (2.3, -2.3, 0.9), (2.3, -2.3, 0)],
+           0.14, "paint_orange")
+    valve(m, (1.8, -2.02, 1.7), 0.28)
+    m.pipe([(-1.9, -1.0, 1.1), (-2.35, -1.3, 1.1), (-2.35, 1.5, 1.1), (-1.8, 1.4, 1.1)], 0.11, "galv")
+    m.box((0.9, -2.18, 1.5), (0.5, 0.2, 0.7), "paint_grey", 0.03, turn=22)
+    m.box((0.9, -2.3, 1.65), (0.08, 0.03, 0.08), "pulse:amber*4", 0, turn=22)
+    for x, y in ((0.2, -2.18), (-1.55, -1.5)):
+        m.box((x, y, 6.2), (0.3, 0.03, 1.3), "rust", 0, turn=math.degrees(math.atan2(x, -y)))
+    m.pool((0.9, -2.9, 0), 2.4, "amber", 0.1)
+
+
+@prop(3, 3)
+def chimney_stack(m):
+    """Twenty-two metres of brick with warning bands, still breathing."""
+    m.box((0, 0, 0.6), (2.6, 2.6, 1.2), "concrete", 0.12)
+    m.box((0, -1.32, 0.55), (0.85, 0.06, 0.9), "rust", 0.02)
+    m.box((0, -1.36, 0.6), (0.4, 0.02, 0.08), "flicker:sodium*4", 0)
+    radius = lambda z: 1.1 - (z - 1.2) / 20.6 * 0.45
+    marks = [1.2, 8.0, 14.0, 16.0, 17.6, 19.2, 20.8, 21.8]
+    for i, (z0, z1) in enumerate(zip(marks, marks[1:])):
+        surface = "brick" if i < 2 else ("paint_white" if i % 2 else "paint_red")
+        m.lathe((0, 0, z0), [(radius(z0), 0), (radius(z1), z1 - z0)], surface, 14)
+    for z in (4.6, 8.0, 11.0, 14.0):
+        ring(m, (0, 0, z), radius(z) + 0.02, 0.06, "rust", "z", 14, 4)
+    m.lathe((0, 0, 21.8), [(0.67, 0), (0.78, 0.1), (0.78, 0.3), (0.55, 0.32)], "gunmetal", 14)
+    m.cyl((0, 0, 22.13), 0.52, 0.02, "black", sides=14)
+    for z in (10.0, 19.0):
+        m.cyl((0, 0, z), radius(z) + 0.45, 0.1, "gunmetal", sides=14)
+        railing(m, (0, 0), radius(z) + 0.42, z + 0.05, "galv", 12)
+        for k in range(4):
+            a = TAU * k / 4 + 0.4
+            x, y = (radius(z) + 0.35) * math.cos(a), (radius(z) + 0.35) * math.sin(a)
+            m.box((x, y, z + 1.05), (0.18, 0.18, 0.18), "pulse:red*6", 0)
+            m.halo((x, y - 0.2, z + 1.05), 1.3, "red", 0.4)
+    ladder(m, 0.0, -1.0, 1.2, 10.0, "galv", 0.4)
+    ladder(m, 0.0, -0.84, 10.0, 19.0, "galv", 0.4)
+    m.cable((0, -1.3, 10.0), (1.3, -1.3, 0.6), -0.1, 0.03, 2)
+    m.sign("graffiti_2", (-0.6, -1.33, 0.75), width=0.9, housing=None, power=0)
+    smoke(m, (0.1, 0, 22.8), 4, 1.3)
+
+
+@prop(3, 3)
+def silo(m):
+    """A corrugated drum on four legs, hopper underneath, a chute to fill sacks."""
+    for x in (-1.0, 1.0):
+        for y in (-1.0, 1.0):
+            m.box((x, y, 0.1), (0.4, 0.4, 0.2), "concrete")
+            m.rod((x, y, 0.1), (x, y, 3.0), 0.1, "gunmetal")
+    for x0, y0, x1, y1 in ((-1, -1, 1, -1), (1, -1, 1, 1), (1, 1, -1, 1), (-1, 1, -1, -1)):
+        m.rod((x0, y0, 0.4), (x1, y1, 2.6), 0.035, "rust", 4)
+        m.rod((x0, y0, 2.6), (x1, y1, 2.6), 0.05, "gunmetal", 4)
+    m.lathe((0, 0, 1.5), [(0.22, 0), (0.3, 0.15), (1.36, 1.35), (1.36, 1.5)], "galv", 14)
+    m.cyl((0, 0, 4.9), 1.36, 3.8, "corrugated", sides=16)
+    for z in (3.1, 4.4, 5.6, 6.78):
+        ring(m, (0, 0, z), 1.38, 0.05, "rust", "z", 16, 4)
+    m.lathe((0, 0, 6.8), [(1.45, 0), (0.25, 0.75), (0.25, 0.95), (0.0, 1.0)], "corrugated_rust", 16)
+    m.box((0.3, -1.34, 4.6), (0.9, 0.12, 1.4), "corrugated_ochre", 0.02, turn=13)
+    m.sign("graffiti_3", (-0.15, -1.42, 5.95), width=1.6, housing=None, power=0)
+    ladder(m, -0.75, -1.22, 1.7, 7.3, "paint_yellow", 0.36)
+    m.pipe([(0, -0.1, 1.55), (0, -0.4, 1.25), (0, -1.2, 0.85)], 0.14, "rust")
+    m.box((0, -0.28, 1.45), (0.55, 0.14, 0.18), "paint_red")
+    for x, y in ((0.0, -1.22), (0.45, -1.1), (0.2, -1.18)):
+        m.box((x, y, 0.13 if x != 0.2 else 0.36), (0.42, 0.34, 0.26), "cloth_cream", 0.09, turn=m.rng.uniform(-30, 30))
+    mound(m, (-0.55, -1.15, 0), 0.4, 0.3, 0.3, "soil", 8, 2)
+    m.box((0.95, -1.05, 1.5), (0.2, 0.14, 0.3), "paint_grey")
+    m.box((0.95, -1.13, 1.56), (0.05, 0.02, 0.05), "pulse:green*4", 0)
+
+
+@prop(8, 2)
+def pipes_rack(m):
+    """A run of lagged and painted pipes on frames, one leaking steam."""
+    for x in (-3.4, 0.0, 3.4):
+        for y in (-0.7, 0.7):
+            m.box((x, y, 0.08), (0.34, 0.34, 0.16), "concrete")
+            m.rod((x, y, 0.1), (x, y, 2.75), 0.07, "gunmetal", 4)
+        for z in (1.35, 2.3):
+            m.box((x, 0, z), (0.16, 1.65, 0.12), "gunmetal", 0.015)
+        m.rod((x, -0.7, 0.2), (x, 0.7, 1.3), 0.03, "rust", 4)
+    for y, z, r, s in ((-0.45, 1.6, 0.19, "paint_orange"), (0.05, 1.55, 0.14, "galv"), (0.5, 1.62, 0.21, "paint_green"),
+                       (-0.3, 2.52, 0.14, "paint_blue"), (0.3, 2.62, 0.24, "cloth_cream")):
+        m.cyl((0, y, z), r, 8.0, s, "x", 10)
+        for x in (-2.6, -0.8, 1.6, 3.0):
+            m.cyl((x + y * 0.3, y, z), r * 1.22, 0.09, "rust", "x", 10)
+    m.pipe([(1.0, -0.45, 1.6), (1.0, -0.85, 1.6), (1.0, -0.85, 0)], 0.12, "paint_orange")
+    valve(m, (1.0, -1.02, 1.1), 0.24, "paint_yellow")
+    m.pipe([(-1.9, 0.3, 2.62), (-1.9, -0.75, 2.62), (-1.9, -0.75, 0.3), (-2.6, -0.75, 0.3)], 0.1, "cloth_cream")
+    stripes(m, (2.3, -0.66, 1.6), 0.9)
+    m.sign("sticker_volt", (0.0, -0.8, 1.95), width=0.34, power=0.6, depth=0.04)
+    for i, (dx, dz, s) in enumerate(((0.0, 0.1, 0.45), (0.15, 0.45, 0.75), (0.35, 0.95, 1.1))):
+        m.halo((-0.8 + dx, -0.6, 1.7 + dz), s, "white", 0.09 - i * 0.02)
+    m.cable((-3.4, -0.75, 2.35), (3.4, -0.75, 2.35), 0.35, 0.025, 2)
+
+
+@prop(3, 2)
+def pump_unit(m):
+    """A motor, a snail-shell pump and its gauges on a skid."""
+    m.box((0, 0, 0.12), (2.85, 1.6, 0.24), "gunmetal", 0.04)
+    stripes(m, (0, -0.81, 0.12), 2.4)
+    m.cyl((-0.65, 0, 0.75), 0.44, 1.15, "paint_blue", "x", 14)
+    for x in (-1.05, -0.9, -0.75, -0.6, -0.45):
+        m.cyl((x, 0, 0.75), 0.49, 0.05, "paint_blue", "x", 14)
+    m.cyl((-1.27, 0, 0.75), 0.36, 0.1, "black", "x", 12)
+    m.box((-0.65, 0, 1.25), (0.4, 0.34, 0.2), "paint_grey", 0.03)
+    m.cyl((0.12, 0, 0.75), 0.13, 0.45, "galv", "x", 8)
+    m.cyl((0.65, 0, 0.82), 0.6, 0.4, "paint_red", "x", 16)
+    ring(m, (0.44, 0, 0.82), 0.5, 0.04, "rust", "x", 16, 4)
+    m.cyl((0.9, 0, 0.82), 0.22, 0.2, "galv", "x", 10)
+    m.pipe([(1.0, 0, 0.82), (1.3, 0, 0.82), (1.3, 0, 0.2)], 0.18, "galv")
+    m.pipe([(0.65, 0, 1.3), (0.65, 0, 2.0), (0.65, 0.65, 2.0), (0.65, 0.65, 0.2)], 0.16, "paint_red")
+    for z in (1.45, 1.9):
+        m.cyl((0.65, 0, z), 0.22, 0.07, "rust", sides=10)
+    valve(m, (0.65, -0.28, 1.72), 0.27, "paint_yellow")
+    m.rod((0.65, -0.28, 1.72), (0.65, 0, 1.72), 0.03, "galv")
+    m.rod((0.05, -0.35, 0.2), (0.05, -0.35, 1.35), 0.04, "gunmetal")
+    m.box((0.05, -0.4, 1.45), (0.55, 0.12, 0.36), "paint_grey", 0.03)
+    for x in (-0.07, 0.17):
+        m.cyl((x, -0.47, 1.49), 0.1, 0.03, "glow:warm*2", "y", 10)
+        m.box((x, -0.49, 1.52), (0.015, 0.008, 0.09), "black", 0, turn=(0, 30, 0))
+    m.box((0.05, -0.47, 1.34), (0.05, 0.02, 0.04), "pulse:green*5", 0)
+    m.halo((0.05, -0.6, 1.45), 0.8, "warm", 0.18)
+    m.cable((-0.65, 0.2, 1.3), (-1.3, 0.7, 0.2), 0.02, 0.04, 2)
+
+
+@prop(4, 3)
+def coke_oven(m):
+    """Three doors in a brick battery. Two glow; one is only warm."""
+    m.box((0, 0.3, 1.35), (3.9, 2.1, 2.7), "brick", 0.08)
+    m.box((0, 0.3, 2.82), (4.0, 2.3, 0.26), "concrete_dark", 0.05)
+    for x in (-1.93, -0.65, 0.65, 1.93):
+        m.box((x, -0.82, 1.3), (0.22, 0.28, 2.6), "rust", 0.03)
+    m.box((0, -0.84, 2.38), (4.0, 0.14, 0.18), "gunmetal", 0.02)
+    for i, x in enumerate((-1.29, 0.0, 1.29)):
+        arch = [(-0.45, 0.25), (0.45, 0.25), (0.45, 1.7), (0.28, 1.98), (-0.28, 1.98), (-0.45, 1.7)]
+        m.prism(arch, 0.14, "gunmetal", (x, -0.88, 0), axis="y")
+        lit = "flicker:sodium*4" if i < 2 else "glow:red*1.5"
+        for s in (-1, 1):
+            m.box((x + s * 0.47, -0.82, 0.98), (0.05, 0.06, 1.45), lit, 0)
+        m.box((x, -0.82, 1.99), (0.56, 0.06, 0.05), lit, 0)
+        m.box((x, -0.895, 1.25), (0.34, 0.02, 0.2), lit, 0)
+        for z in (0.55, 0.9, 1.6):
+            m.box((x, -0.92, z), (0.86, 0.04, 0.09), "rust", 0)
+        ring(m, (x + 0.22, -0.95, 1.25), 0.11, 0.022, "galv", "y", 8, 4)
+        if i < 2:
+            m.halo((x, -1.2, 1.2), 1.4, "sodium", 0.2)
+            m.pool((x, -1.6, 0), 2.0, "sodium", 0.22)
+    m.box((0, -1.2, 0.06), (3.9, 0.5, 0.12), "gunmetal", 0.02)
+    for y in (-1.38, -1.02):
+        m.box((0, y, 0.15), (3.95, 0.07, 0.06), "galv", 0)
+    for x in (-1.29, 0.0, 1.29):
+        m.cyl((x, 0.2, 3.1), 0.22, 0.34, "rust", sides=10)
+    m.pipe([(-1.29, 0.2, 3.25), (-1.29, 0.2, 3.55), (1.9, 0.2, 3.55)], 0.17, "galv")
+    for x in (0.0, 1.29):
+        m.rod((x, 0.2, 3.25), (x, 0.2, 3.55), 0.11, "galv")
+    m.lathe((1.6, 1.0, 2.9), [(0.3, 0), (0.24, 2.2), (0.32, 2.25), (0.32, 2.45)], "brick_dark", 10)
+    smoke(m, (1.6, 1.0, 5.6), 3, 0.7)
+    for i in range(5):
+        m.box((-1.75 + i * 0.1, -0.95 + (i % 2) * 0.08, 0.2 + i * 0.03), (0.2, 0.16, 0.14), "black", 0.02,
+              turn=i * 37)
+    m.light((0, -1.5, 1.4), "sodium", 2.2, 6.5, True)
+
+
+@prop(6, 5)
+def smelter(m):
+    """The works' heart: a great vessel in a gantry pouring into moulds, fed by a belt, two stacks behind."""
+    m.box((0, 0.1, 0.12), (5.9, 4.8, 0.24), "concrete_dark", 0.06)
+    # the back hall
+    m.box((-1.2, 1.7, 1.6), (3.3, 1.4, 2.9), "brick_dark", 0.08)
+    for i in range(3):
+        m.window((-2.3 + i * 1.1, 0.99, 2.3), 0.75, 0.75, cells=(2, 2), light="amber", lit=0.8)
+    m.box((-1.2, 1.7, 3.2), (3.5, 1.7, 0.14), "corrugated_rust", 0.02, turn=(-10, 0, 0))
+    m.fan_unit((-2.3, 0.97, 1.2), 0.85)
+    for x, h in ((-2.4, 8.2), (-1.25, 6.6)):
+        m.lathe((x, 1.9, 3.0), [(0.45, 0), (0.34, h - 3.0), (0.44, h - 2.9), (0.44, h - 2.6)], "gunmetal", 12)
+        ring(m, (x, 1.9, h - 1.2), 0.39, 0.06, "rust", "z", 12, 4)
+        m.cyl((x, 1.9, h + 0.41), 0.3, 0.02, "flicker:sodium*2", sides=12)
+        smoke(m, (x, 1.9, h + 0.9), 3, 0.9)
+    m.box((-1.25, 1.55, 6.4), (0.16, 0.16, 0.14), "pulse:red*5", 0)
+    # the gantry
+    for x in (-0.55, 2.55):
+        for y in (-0.6, 1.1):
+            m.rod((x, y, 0.2), (x, y, 4.4), 0.13, "paint_orange", 6)
+        m.box((x, 0.25, 4.45), (0.28, 2.0, 0.22), "paint_orange", 0.03)
+        m.rod((x, -0.6, 0.4), (x, 1.1, 2.2), 0.05, "rust", 4)
+    for y in (-0.6, 1.1):
+        m.box((1.0, y, 4.45), (3.4, 0.22, 0.22), "paint_orange", 0.03)
+    stripes(m, (1.0, -0.73, 4.45), 2.4)
+    for x in (-0.55, 0.45, 1.45, 2.55):
+        m.rod((x, -0.65, 4.55), (x, -0.65, 5.3), 0.03, "paint_yellow", 4)
+    m.rod((-0.55, -0.65, 5.3), (2.55, -0.65, 5.3), 0.035, "paint_yellow", 4)
+    # the vessel, tipped to the front
+    m.cyl((1.0, 0.3, 2.55), 0.14, 3.1, "galv", "x", 8)
+    m.push((1.0, 0.3, 2.55), (24, 0, 0))
+    m.lathe((0, 0, -1.25), [(0.7, 0), (1.05, 0.4), (1.15, 1.3), (1.05, 2.0), (0.82, 2.35), (0.66, 2.35)], "rust", 16)
+    for z, r in ((-0.6, 1.14), (0.35, 1.18)):
+        ring(m, (0, 0, z), r, 0.09, "gunmetal", "z", 18, 5)
+    m.cyl((0, 0, 1.06), 0.72, 0.02, "flicker:sodium*1.8", sides=16)
+    ring(m, (0, 0, 1.12), 0.74, 0.07, "glow:sodium*2.5", "z", 18, 5)
+    m.box((0, -0.82, 1.08), (0.3, 0.4, 0.1), "gunmetal", 0.02)
+    for x, z in ((-0.55, -0.15), (0.3, 0.05), (0.6, -0.5)):
+        y = -math.sqrt(max(1.15 ** 2 - x * x, 0)) - 0.01
+        m.box((x, y, z), (0.07, 0.04, 0.55), "flicker:sodium*4", 0, turn=(0, m.rng.uniform(-30, 30), 0))
+    m.pop()
+    # the pour and the ladle
+    m.rod((1.0, -0.95, 3.2), (1.0, -1.35, 0.95), 0.06, "glow:amber*4", 8, top=0.09)
+    m.halo((1.0, -1.35, 2.0), 1.4, "sodium", 0.14)
+    m.lathe((1.0, -1.4, 0.24), [(0.4, 0), (0.56, 0.72), (0.6, 0.76), (0.48, 0.76)], "gunmetal", 14)
+    m.cyl((1.0, -1.4, 0.93), 0.47, 0.02, "glow:amber*3", sides=14)
+    m.halo((1.0, -1.7, 1.1), 1.7, "sodium", 0.2)
+    m.pool((1.0, -2.1, 0.22), 4.5, "sodium", 0.35)
+    # the mould line
+    for i in range(5):
+        x = -2.4 + i * 0.45
+        m.box((x, -1.75, 0.38), (0.36, 0.9, 0.28), "gunmetal", 0.04)
+        m.box((x, -1.75, 0.53), (0.2, 0.68, 0.02), ("glow:sodium*3", "glow:sodium*2", "glow:red*1.5", "steel", "steel")[4 - i], 0)
+    m.pipe([(1.0, -1.4, 0.3), (0.2, -1.95, 0.6), (-0.3, -1.75, 0.55)], 0.07, "rust")
+    # charging belt from the right
+    m.box((2.45, 0.6, 2.2), (0.55, 3.0, 0.1), "rubber", 0, turn=(-42, 0, 14))
+    for s in (-0.3, 0.3):
+        m.rod((2.79 + s, -0.75, 1.15), (2.12 + s, 1.95, 3.3), 0.06, "paint_yellow", 4)
+    for y, z in ((-0.2, 1.3), (1.1, 2.4)):
+        m.rod((2.65, y, 0.2), (2.65, y, z), 0.07, "gunmetal", 4)
+    scatter(m, (2.6, -0.2, 1.7), 0.15, 0.4, 5, ["rust", "black"], (0.15, 0.3), (0.1, 0.2), 30)
+    mound(m, (2.4, -1.6, 0.22), 0.55, 0.65, 0.7, "rust", 9, 3, 0.3)
+    scatter(m, (2.3, -1.6, 0.5), 0.4, 0.45, 8, ["rust", "steel", "galv"], (0.15, 0.4), (0.05, 0.15), 40, 0.2)
+    m.pipe([(-2.7, 0.9, 0.3), (-2.7, -0.4, 0.3), (-2.7, -0.4, 1.5), (-2.7, 0.95, 1.5)], 0.14, "galv")
+    m.box((-2.55, -1.0, 0.85), (0.55, 0.4, 1.2), "paint_grey", 0.04)
+    m.sign("screen_bars", (-2.55, -1.21, 1.15), width=0.4, housing=None, power=1.3)
+    m.box((-2.55, -1.22, 0.72), (0.08, 0.02, 0.06), "pulse:green*5", 0)
+    m.light((1.0, -1.6, 2.0), "sodium", 2.8, 9.0, True)
+
+
+@prop(6, 1)
+def conveyor(m):
+    """A sorting belt climbing on trestles, lumps riding it."""
+    lift = lambda x: 0.55 + (x + 2.8) * 0.2
+    slope = math.degrees(math.atan(0.2))
+    m.box((0, 0, lift(0)), (5.7, 0.62, 0.07), "rubber", 0, turn=(0, -slope, 0))
+    for y in (-0.37, 0.37):
+        m.box((0, y, lift(0)), (5.75, 0.08, 0.22), "paint_yellow", 0.02, turn=(0, -slope, 0))
+    for x in (-2.8, 2.8):
+        m.cyl((x, 0, lift(x)), 0.19, 0.74, "galv", "y", 12)
+    for x in (-2.3, -0.6, 1.1, 2.6):
+        for y in (-0.34, 0.34):
+            m.rod((x, y * 1.15, 0), (x, y, lift(x)), 0.045, "gunmetal", 4)
+        m.rod((x, -0.38, 0.1), (x, 0.38, lift(x) - 0.1), 0.02, "rust", 4)
+    for i in range(14):
+        x = -2.6 + i * 0.39 + m.rng.uniform(-0.1, 0.1)
+        s = m.rng.uniform(0.13, 0.27)
+        m.box((x, m.rng.uniform(-0.15, 0.15), lift(x) + s * 0.4), (s, s * 0.9, s * 0.7),
+              m.rng.choice(["rust", "steel", "copper", "plastic_blue", "black"]), 0.03,
+              turn=(m.rng.uniform(-30, 30), m.rng.uniform(-30, 30), i * 57))
+    m.box((-2.8, -0.42, 0.45), (0.5, 0.14, 0.42), "paint_green", 0.05)
+    m.cyl((-2.8, -0.51, lift(-2.8) - 0.1), 0.09, 0.03, "pulse:green*5", "y", 8)
+    m.halo((-2.8, -0.6, 0.45), 0.5, "green", 0.3)
+    mound(m, (2.95, 0, 0), 0.4, 0.45, 0.45, "rust", 9, 2, 0.3)
+
+
+@prop(3, 3)
+def cooling_fan(m):
+    """One huge fan in a square frame, turning over something that is still hot."""
+    m.box((0, 0.1, 0.2), (2.9, 1.5, 0.4), "concrete", 0.06)
+    z = 1.9
+    for x in (-1.36, 1.36):
+        m.box((x, 0.1, z), (0.24, 0.85, 3.0), "paint_grey", 0.05)
+    for dz in (-1.38, 1.38):
+        m.box((0, 0.1, z + dz), (2.96, 0.85, 0.24), "paint_grey", 0.05)
+    m.box((0, 0.48, z), (2.5, 0.06, 2.55), "black", 0)
+    for i in range(7):
+        m.box((0, 0.42, z - 1.05 + i * 0.35), (2.5, 0.02, 0.05), "glow:sodium*1.2", 0)
+    ring(m, (0, -0.2, z), 1.22, 0.09, "gunmetal", "y", 24, 6)
+    for k in range(7):
+        a = TAU * k / 7
+        d, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+        pts = [(d[0] * r + n[0] * w, y, z + d[1] * r + n[1] * w)
+               for r, w, y in ((0.2, -0.1, -0.02), (1.14, -0.18, -0.18), (1.04, 0.42, 0.1), (0.2, 0.14, 0.08))]
+        m.quad(*pts, "galv", True)
+    m.cyl((0, -0.16, z), 0.3, 0.34, "paint_yellow", "y", 14)
+    m.cyl((0, -0.36, z), 0.12, 0.08, "black", "y", 8)
+    for r in (0.6, 0.95):
+        ring(m, (0, -0.34, z), r, 0.016, "black", "y", 20, 4)
+    for a in (0, 60, 120):
+        m.box((0, -0.36, z), (2.5, 0.025, 0.03), "black", 0, turn=(0, a, 0))
+    stripes(m, (0, -0.34, 0.56), 1.6)
+    m.pipe([(1.36, 0.1, 3.3), (1.36, 0.1, 3.8), (0.4, 0.6, 3.8), (0.4, 0.6, 3.25)], 0.16, "galv")
+    ladder(m, -1.36, -0.4, 0.4, 3.3, "paint_yellow", 0.3)
+    m.box((1.15, -0.4, 0.9), (0.4, 0.16, 0.55), "paint_green", 0.04)
+    m.box((1.15, -0.49, 1.02), (0.08, 0.02, 0.06), "pulse:amber*5", 0)
+    m.halo((0, 0.2, z), 2.8, "sodium", 0.08)
+    m.pool((0, -1.0, 0), 2.6, "sodium", 0.1)
+
+
+def pv(m, c, turn, w=0.9, h=1.45, cells="#24466E"):
+    m.push(c, turn)
+    m.box((0, 0, 0), (w, h, 0.05), "galv", 0.008)
+    m.box((0, 0, 0.03), (w - 0.07, h - 0.07, 0.012), cells, 0)
+    for i in range(1, 3):
+        m.box((-w / 2 + w * i / 3, 0, 0.039), (0.012, h - 0.07, 0.004), "galv", 0)
+    for i in range(1, 5):
+        m.box((0, -h / 2 + h * i / 5, 0.039), (w - 0.07, 0.012, 0.004), "galv", 0)
+    m.pop()
+
+
+@prop(3, 2)
+def solar_table(m):
+    """Three good panels on a welded frame, an inverter ticking underneath."""
+    for x in (-1.3, 0.0, 1.3):
+        m.box((x, -0.55, 0.06), (0.26, 0.26, 0.12), "concrete")
+        m.box((x, 0.55, 0.06), (0.26, 0.26, 0.12), "concrete")
+        m.rod((x, -0.55, 0.1), (x, -0.55, 0.65), 0.035, "galv")
+        m.rod((x, 0.55, 0.1), (x, 0.55, 1.42), 0.035, "galv")
+        m.rod((x, -0.55, 0.62), (x, 0.55, 1.4), 0.03, "rust", 4)
+    for i, x in enumerate((-0.95, 0.0, 0.95)):
+        pv(m, (x, -0.02, 1.08), (35.5, 0, (0, 0, 3)[i]))
+    m.box((0.65, 0.3, 0.55), (0.6, 0.3, 0.45), "paint_white", 0.05)
+    m.sign("screen_wave", (0.55, 0.14, 0.6), width=0.24, housing=None, power=1.4)
+    m.box((0.83, 0.14, 0.6), (0.06, 0.02, 0.05), "pulse:green*5", 0)
+    for x in (-0.65, -0.3):
+        m.box((x, 0.25, 0.22), (0.3, 0.4, 0.34), "plastic_black", 0.04)
+        m.box((x, 0.04, 0.34), (0.05, 0.02, 0.04), "glow:amber*4", 0)
+    m.cable((-0.5, 0.2, 0.4), (0.4, 0.25, 0.55), 0.18, 0.025, 2, "plastic_red")
+    m.cable((0.95, 0.3, 0.6), (1.4, 0.7, 0.03), 0.0, 0.025, 2)
+    m.halo((0.65, 0.0, 0.6), 0.7, "green", 0.2)
+
+
+@prop(3, 2)
+def solar_broken(m):
+    """A collapsed array: cracked glass, one panel on the ground, somebody's washing on the frame."""
+    for x, h in ((-1.3, 1.3), (0.0, 0.8), (1.3, 0.35)):
+        m.box((x, 0.55, 0.06), (0.26, 0.26, 0.12), "concrete_dark", turn=x * 14)
+        m.rod((x, 0.55, 0.1), (x + 0.1, 0.55, h), 0.035, "rust")
+    pv(m, (-0.85, 0.0, 0.85), (38, -12, 6), cells="#1A2633")
+    pv(m, (0.25, 0.05, 0.45), (20, 24, -14), cells="#1A2633")
+    pv(m, (1.0, -0.45, 0.07), (0, 4, 62), 0.85, 1.2, cells="#151D26")
+    for a, b in (((-1.15, -0.4, 0.65), (-0.6, 0.2, 1.1)), ((-0.95, 0.15, 1.02), (-0.55, -0.3, 0.68))):
+        m.rod(a, b, 0.008, "paint_white", 4)
+    scatter(m, (0.2, -0.55, 0.0), 1.2, 0.35, 14, ["#2B4A6A", "galv", "black"], (0.07, 0.25), (0.008, 0.02), 6)
+    m.quad((-1.4, 0.5, 1.28), (-0.55, 0.52, 1.05), (-0.62, 0.45, 0.45), (-1.38, 0.42, 0.6), "cloth_red", True)
+    m.cable((0.6, 0.3, 0.6), (1.3, -0.1, 0.03), 0.02, 0.02, 3)
+    for x, y in ((-1.2, -0.6), (1.35, 0.4)):
+        for k in range(6):
+            m.box((x + m.rng.uniform(-0.15, 0.15), y + m.rng.uniform(-0.15, 0.15), 0.12), (0.03, 0.12, 0.24),
+                  "leaf_dry", 0, turn=(m.rng.uniform(-25, 25), m.rng.uniform(-25, 25), k * 60))
+
+
+def dish(m, c, r, turn, surface="paint_white"):
+    m.push(c, turn)
+    m.cyl((0, 0, 0), r, r * 0.35, surface, "y", 14, r * 0.45)
+    m.cyl((0, -r * 0.19, 0), r * 0.86, 0.02, "paint_grey", "y", 14)
+    m.rod((0, -r * 0.18, 0), (0, -r * 0.65, 0), 0.025, "gunmetal", 4)
+    m.ball((0, -r * 0.68, 0), 0.07, "black", 6, 4)
+    m.pop()
+
+
+@prop(3, 3)
+def relay_mast(m):
+    """Twenty metres of lattice carrying the district's calls, and copies of them."""
+    m.box((0, 0, 0.12), (2.8, 2.8, 0.24), "concrete", 0.05)
+    lattice(m, 0.95, 0.22, 0.2, 18.4, 13, "paint_grey", 0.06, 0.025)
+    m.rod((0, 0, 18.4), (0, 0, 20.4), 0.05, "galv")
+    for z, r in ((13.5, 0.55), (17.6, 0.4)):
+        m.box((0, 0, z), (r * 2.6, r * 2.6, 0.08), "gunmetal", 0.01)
+        railing(m, (0, 0), r * 1.3, z, "galv", 10)
+    dish(m, (-0.55, -0.75, 11.6), 0.75, -22)
+    dish(m, (0.7, -0.35, 14.6), 0.55, 40)
+    dish(m, (-0.4, -0.55, 8.4), 0.4, -5, "rust")
+    for a in (0, 120, 240):
+        t = math.radians(a - 90)
+        x, y = 0.52 * math.cos(t), 0.52 * math.sin(t)
+        m.box((x, y, 17.6), (0.3, 0.14, 1.5), "composite", 0.05, turn=a)
+        m.rod((0, 0, 17.6), (x, y, 17.6), 0.035, "galv", 4)
+    for z, rr in ((20.45, 0.0), (13.6, 0.75), (6.8, 0.0)):
+        x = rr
+        m.box((x, -0.0 if z > 14 else -0.72 if z < 7 else -0.3, z), (0.2, 0.2, 0.2), "pulse:red*6", 0)
+        m.halo((x, -0.3 if z > 14 else -0.95 if z < 7 else -0.55, z), 1.6, "red", 0.4)
+    m.box((0.55, -1.0, 0.95), (1.0, 0.65, 1.42), "paint_white", 0.06)
+    m.vent((0.35, -1.34, 0.9), (0.4, 0.7))
+    m.box((0.8, -1.335, 1.35), (0.28, 0.02, 0.14), "screen:cyan*3", 0)
+    m.box((0.8, -1.335, 1.12), (0.05, 0.02, 0.04), "pulse:cyan*5", 0)
+    m.halo((0.8, -1.45, 1.3), 0.7, "cyan", 0.3)
+    m.box((-0.75, -0.9, 0.6), (0.6, 0.5, 0.75), "panels_olive", 0.05, turn=12)
+    ladder(m, 0, -0.82, 0.3, 9.0, "galv", 0.34)
+    m.cable((0.1, -0.2, 17.5), (0.55, -0.8, 1.7), -0.15, 0.035, 2, "rubber", 14)
+    for x, y in ((1.35, 1.35), (-1.35, 1.35), (1.35, -1.35), (-1.35, -1.35)):
+        m.rod((x, y, 0.24), (x * 0.14, y * 0.14, 12.5), 0.012, "black", 4)
+
+
+@prop(3, 3)
+def pylon(m):
+    """An eighteen metre transmission tower, three arms, its lines mostly cut."""
+    for x in (-1.15, 1.15):
+        for y in (-1.15, 1.15):
+            m.box((x, y, 0.2), (0.5, 0.5, 0.4), "concrete", 0.08)
+    lattice(m, 1.15, 0.42, 0.3, 11.0, 6, "galv", 0.08, 0.035)
+    lattice(m, 0.42, 0.34, 11.0, 17.0, 6, "galv", 0.06, 0.028)
+    for k, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+        m.rod((sx * 0.34, sy * 0.34, 17.0), (0, 0, 18.0), 0.05, "galv", 4)
+    for z, w in ((12.2, 2.4), (14.4, 1.95), (16.6, 1.55)):
+        for s in (-1, 1):
+            for y in (-0.3, 0.3):
+                m.rod((s * 0.36, y, z), (s * w, 0, z), 0.045, "galv", 4)
+            m.rod((s * 0.36, 0, z + 0.85), (s * w, 0, z), 0.035, "rust", 4)
+            m.lathe((s * w, 0, z - 0.75), [(0.04, 0), (0.15, 0.1), (0.05, 0.2), (0.15, 0.32), (0.05, 0.42), (0.13, 0.52),
+                                           (0.03, 0.72)], "tiles_teal", 8)
+    m.cable((-2.4, 0, 11.45), (-2.6, -0.8, 3.0), -0.3, 0.035, 1, "black", 12)
+    m.cable((1.95, 0, 13.65), (0.45, -0.5, 9.5), 0.6, 0.035, 2)
+    m.cable((-1.55, 0, 15.85), (1.55, 0, 15.85), 1.1, 0.03, 1, "black", 10)
+    m.box((0, -0.95, 3.0), (0.7, 0.05, 0.55), "paint_yellow", turn=(-4, 0, 0))
+    m.sign("sticker_volt", (0, -0.99, 3.0), width=0.45, housing=None, power=0)
+    m.box((0, 0, 18.1), (0.2, 0.2, 0.18), "pulse:red*6", 0)
+    m.halo((0, -0.3, 18.1), 1.4, "red", 0.35)
+    mound(m, (0.5, 0.4, 0), 0.5, 0.45, 0.45, "soil", 8, 2)
+
+
+@prop(2, 2)
+def server_chunk(m):
+    """A torn-out corner of a data centre: raised floor, leaning racks, guts, one unit that still answers."""
+    m.box((0.05, 0.1, 0.18), (1.85, 1.6, 0.16), "panels_dark", 0.02, turn=(3, -4, 5))
+    for x, y in ((-0.7, -0.45), (0.7, -0.5), (-0.65, 0.65), (0.7, 0.6)):
+        m.rod((x, y, 0), (x, y, 0.2), 0.05, "rust")
+    def rack(at, turn, h, live=False):
+        m.push(at, turn)
+        m.box((0, 0, h / 2), (0.62, 0.66, h), "gunmetal", 0.04)
+        m.box((0, -0.335, h / 2), (0.52, 0.02, h - 0.14), "black", 0)
+        k = 0.18
+        i = 0
+        while k < h - 0.12:
+            if live and i == 4:
+                m.box((0, -0.39, k), (0.56, 0.14, 0.17), "composite", 0.02)
+                m.box((-0.09, -0.47, k), (0.26, 0.01, 0.07), "screen:cyan*4", 0)
+                m.box((0.19, -0.47, k), (0.05, 0.01, 0.05), "pulse:cyan*6", 0)
+            elif i % 4 != 2:
+                m.box((0, -0.355, k), (0.46, 0.035, 0.11), "panels", 0)
+            k += 0.2
+            i += 1
+        for s in (-0.29, 0.29):
+            m.box((s, -0.36, h / 2), (0.04, 0.04, h), "galv", 0)
+        m.pop()
+    rack((-0.3, 0.3, 0.22), (0, -5, 0), 1.75, True)
+    rack((0.4, 0.42, 0.2), (0, 13, -8), 1.45)
+    m.push((0.3, -0.5, 0.55), (0, 90, 18))
+    m.box((0, 0, 0), (0.5, 0.55, 0.95), "rust", 0.04)
+    m.pop()
+    for i in range(7):
+        m.cable((-0.4 + i * 0.16, 0.3, 1.9 - 0.12 * (i % 3)), (-0.75 + i * 0.27, -0.75, 0.04), 0.2 + 0.05 * i, 0.018, 1,
+                ("plastic_blue", "black", "plastic_red", "black")[i % 4])
+    m.box((-0.3, 0.3, 2.1), (0.8, 0.3, 0.08), "galv", 0, turn=(0, -5, 14))
+    scatter(m, (0, -0.3, 0.3), 0.75, 0.45, 9, ["panels_dark", "panels", "composite"], (0.1, 0.3), (0.02, 0.05), 25)
+    m.halo((-0.35, -0.3, 1.05), 1.2, "cyan", 0.22)
+    m.pool((-0.3, -0.8, 0), 2.0, "cyan", 0.15)
 
 
 if __name__ == "__main__":
