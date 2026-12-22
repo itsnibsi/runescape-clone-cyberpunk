@@ -224,7 +224,9 @@ func _placeholder(entry: Dictionary) -> Texture2D:
 		var unit := mini(12, (ICON - 12) / maxi(width, length))
 		var size := Vector2i(width, length) * maxi(unit, 1)
 		var at := (Vector2i(ICON, ICON) - size) / 2
-		image.fill_rect(Rect2i(at, size), Color(0.78, 0.72, 0.6, 0.16))
+		# Edged, so that a small one still reads as a drawing and not as an empty cell.
+		image.fill_rect(Rect2i(at, size), Color(0.78, 0.72, 0.6, 0.7))
+		image.fill_rect(Rect2i(at, size).grow(-2), Color(0.78, 0.72, 0.6, 0.25))
 		if entry.wall:
 			image.fill_rect(Rect2i(at, Vector2i(size.x, 3)), Color(0.78, 0.72, 0.6, 0.6))
 		_blanks[shape] = ImageTexture.create_from_image(image)

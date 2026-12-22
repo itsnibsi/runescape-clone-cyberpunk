@@ -65,6 +65,8 @@ func run(args: PackedStringArray) -> void:
 	if not _editor.camera.top:
 		_key(KEY_T)
 	await _frames(5)
+	if not await _thumbnails():
+		return
 	await _shot("1_opened")
 	# Every click below goes through the pointer's ray, so check that it lands where it says.
 	_move_to(at)
@@ -72,6 +74,7 @@ func run(args: PackedStringArray) -> void:
 	if _editor.cursor != at:
 		return _fail("the pointer over %s reads %s" % [at, _editor.cursor])
 
+	await _budget(at)
 	_progress("Place, by the palette's brush and a click.")
 	# Place, by the palette's brush and a click.
 	var crate := _catalogued("object", func(e: Dictionary) -> bool: return not e.wall and e.blocks_walk and e.width == 1 and e.length == 1)
@@ -150,6 +153,8 @@ func run(args: PackedStringArray) -> void:
 	var walls := _walls(area)
 	if walls != 16 or _walls(twin_area) != 16:
 		return _fail("a mirrored 4 x 4 room has %d and %d walls, not 16 and 16 (%s)" % [walls, _walls(twin_area), _editor.shell.message()])
+	if not await _wall_strips(area):
+		return
 	_move_to(at + Vector2i(6, 6))
 	await _frames(2)
 	await _shot("3_mirrored_room")
@@ -357,6 +362,229 @@ func run(args: PackedStringArray) -> void:
 	get_tree().quit()
 
 # ---- helpers ----
+
+## Every wall of the room has its strip, on the edge it stands on, from straight above; the strips follow undo and
+## redo, show a doorway and a fence as such, and are not there in perspective.
+func _wall_strips(area: Rect2i) -> bool:
+	var view: Node3D = _editor.view
+	await _frames(2)
+	var rots := {}
+	var walls: Array = Array(_doc.in_rect(area, 0, PackedStringArray(["object"]))).map(func(u: int) -> Dictionary: return _doc.entry(u)) \
+			.filter(func(e: Dictionary) -> bool: return _editor.definition(e.key).wall)
+	for entry: Dictionary in walls:
+		rots[entry.rot] = true
+		if view.wall_line(entry.tile, entry.rot) != "solid":
+			_fail("no strip on the edge %d of the wall at %s" % [entry.rot, entry.tile])
+			return false
+	if rots.size() != 4:
+		_fail("the room's walls stand on %d edges, not 4" % rots.size())
+		return false
+	var first: Dictionary = walls[0]
+	_key(KEY_Z, true)
+	if view.wall_line(first.tile, first.rot) != "":
+		_fail("the strip stayed after its wall was undone")
+		return false
+	_key(KEY_Y, true)
+	if view.wall_line(first.tile, first.rot) != "solid":
+		_fail("the strip did not come back with its wall")
+		return false
+	# A doorway takes the place of the wall on its edge; then a fence beside the room.
+	var fence_at := area.position + Vector2i(0, -1)
+	for piece: Array in [["object.grey_doorway", first.tile, first.rot, "door"], ["object.grey_fence", fence_at, 2, "fence"]]:
+		if _editor.definition(piece[0]).is_empty():
+			continue
+		_editor.state.apply(_doc.place([{"kind": "object", "key": piece[0], "level": 0, "tile": piece[1], "rot": piece[2]}]))
+		if view.wall_line(piece[1], piece[2]) != piece[3]:
+			_fail("%s is drawn as '%s', not as a %s" % [piece[0], view.wall_line(piece[1], piece[2]), piece[3]])
+			return false
+	await _shot("3a_wall_strips")
+	for i in 2:
+		_key(KEY_Z, true)
+	_key(KEY_T)
+	await _frames(2)
+	var shown: String = view.wall_line(first.tile, first.rot)
+	_key(KEY_T)
+	await _frames(2)
+	if shown != "":
+		_fail("the strips show in perspective")
+		return false
+	return true
+
+## With a renderer, the palette's first page has a picture for every model, made afresh: none of them blank.
+func _thumbnails() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return true
+	var palette: Node = _editor.palette
+	var thumbs: Node = palette.thumbs
+	var usual: String = thumbs.cache_dir
+	thumbs.cache_dir = "user://editor_smoke_thumbs/"
+	_empty(thumbs.cache_dir)
+	thumbs.forget_queue()
+	await _until(func() -> bool: return thumbs.pending() == 0)
+	thumbs._textures.clear()
+	palette.refresh()
+	await _frames(3)
+	if not await _until(func() -> bool: return thumbs.pending() == 0):
+		_fail("the palette's pictures never finished")
+		return false
+	var made := 0
+	for row in palette.shown.size():
+		var model: String = palette.shown[row].model
+		if not thumbs._textures.has(model):
+			continue
+		var picture: Texture2D = thumbs._textures[model]
+		# Some models hold no mesh at all and keep the drawn footprint.
+		if picture == null:
+			continue
+		if picture.get_image().is_invisible() or palette.grid.get_item_icon(row) != picture:
+			_fail("the palette's picture of %s is blank or not shown" % model)
+			return false
+		made += 1
+	print("editor smoke: %d pictures made for the palette's first page" % made)
+	_empty(thumbs.cache_dir)
+	thumbs.cache_dir = usual
+	if made < 6:
+		_fail("only %d pictures on the palette's first page" % made)
+		return false
+	return true
+
+static func _empty(folder: String) -> void:
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+
+## What one edit costs, edit plus redraw, against the budgets in `docs/design/map-editor.md`: printed, not judged,
+## as a loaded machine would fail it for no fault of the code. Everything is undone again.
+func _budget(at: Vector2i) -> void:
+	_progress("What an edit costs.")
+	var view: Node3D = _editor.view
+	var square := Grid.square_of(at, 0)
+	var data: Dictionary = _doc.square(Vector2i(square.x, square.y), 0)
+	var counts := {}
+	for placed: Dictionary in data.objects:
+		counts[placed.key] = counts.get(placed.key, 0) + 1
+	var plain := ""
+	var named := "object.crate"
+	for key: String in counts:
+		if view._defs.has(key) and view._defs[key].get("parts") != null and counts[key] > counts.get(plain, 0):
+			plain = key
+	print("editor budget: the square holds %d objects; the commonest batched kind is %s (%d)" % [data.objects.size(), plain, counts.get(plain, 0)])
+	var spot := at + Vector2i(3, 3)
+	for kind: Array in [["crate", named], ["batched", plain]]:
+		if String(kind[1]).is_empty():
+			continue
+		var placing := []
+		var moving := []
+		var erasing := []
+		for i in 5:
+			await _timed(placing, func() -> Dictionary: return _doc.place([{"kind": "object", "key": kind[1], "level": 0, "tile": spot}]))
+			var uid := _on(spot)
+			await _timed(moving, func() -> Dictionary: return _doc.move_by(PackedInt64Array([uid]), Vector2i(1, 0), 0))
+			await _timed(erasing, func() -> Dictionary: return _doc.erase(PackedInt64Array([_on(spot + Vector2i(1, 0))])))
+			for step in 3:
+				_editor.state.undo()
+		_report("place " + kind[0], placing)
+		_report("move " + kind[0], moving)
+		_report("erase " + kind[0], erasing)
+	var wall := _catalogued("object", func(e: Dictionary) -> bool: return e.wall)
+	var walls := []
+	for i in 5:
+		await _timed(walls, func() -> Dictionary: return _doc.place([{"kind": "object", "key": wall, "level": 0, "tile": spot + Vector2i(i, 0), "rot": 0}]))
+	for i in 5:
+		_editor.state.undo()
+	_report("place wall", walls)
+	var ground := []
+	var surface: String = "c" if _doc.ground_at(spot, 0) != "c" else "g"
+	_doc.begin("bench")
+	for i in 8:
+		var tiles: Array[Vector2i] = []
+		tiles.assign(Grid.brush(spot + Vector2i(i, 0), 3))
+		await _timed(ground, func() -> Dictionary: return _doc.paint_ground(tiles, 0, surface))
+	_doc.commit()
+	_editor.state.undo()
+	_report("ground stroke step", ground)
+	var heights := []
+	_doc.begin("bench")
+	for i in 8:
+		var corners: Array[Vector2i] = [spot + Vector2i(i, 0), spot + Vector2i(i, 1)]
+		await _timed(heights, func() -> Dictionary: return _doc.paint_height(corners, "add", 1))
+	_doc.commit()
+	view.flush()
+	_editor.state.undo()
+	view.flush()
+	_report("height stroke step", heights)
+	# The rest is once, not a median: what a release or a first edit costs.
+	_doc.begin("bench")
+	var wet: Array[Vector2i] = []
+	wet.assign(Grid.brush(spot, 3))
+	_editor.state.apply(_doc.paint_ground(wet, 0, "w"))
+	_doc.commit()
+	var key := Vector3i(square.x, square.y, 0)
+	var started := Time.get_ticks_usec()
+	view._redo_water(key)
+	print("editor budget: a square's water, redrawn one a frame in a stroke that paints it %.1f ms" % _ms(started))
+	started = Time.get_ticks_usec()
+	_editor._refresh_document()
+	print("editor budget: problems and status right after an edit %.1f ms (limit 30)" % _ms(started))
+	_editor.state.undo()
+	view.flush()
+	view._land.clear()
+	_doc.begin("bench")
+	started = Time.get_ticks_usec()
+	_editor.state.apply(_doc.paint_ground(wet, 0, surface))
+	print("editor budget: first ground edit of a square %.1f ms" % _ms(started))
+	_doc.commit()
+	_editor.state.undo()
+	var many: PackedInt64Array = _doc.in_rect(Rect2i(Vector2i(square.x, square.y) * 64, Vector2i(64, 64)), 0,
+		PackedStringArray(["object"])).slice(0, 500)
+	_editor.state.set_selection(many)
+	started = Time.get_ticks_usec()
+	var moved: Dictionary = _doc.move_by(many, Vector2i(1, 0), 0)
+	var edit := _ms(started)
+	started = Time.get_ticks_usec()
+	var applied: bool = _editor.state.apply(moved)
+	var apply := _ms(started)
+	started = Time.get_ticks_usec()
+	_editor._redraw()
+	print("editor budget: move %d selected: edit %.1f  apply %.1f  outlines %.1f ms (limit 50 on release)%s" % [many.size(), edit,
+		apply, _ms(started), "" if applied else "  REFUSED: " + String(moved.error)])
+	if applied:
+		_editor.state.undo()
+	_editor.state.set_selection(PackedInt64Array())
+	view.flush()
+
+static func _ms(since: int) -> float:
+	return (Time.get_ticks_usec() - since) / 1000.0
+
+## Run `work` as an edit and add `[edit, apply, draw, next frame]` in ms to `into`.
+func _timed(into: Array, work: Callable) -> void:
+	var t0 := Time.get_ticks_usec()
+	var delta: Dictionary = work.call()
+	var t1 := Time.get_ticks_usec()
+	_editor.state.apply(delta)
+	var t2 := Time.get_ticks_usec()
+	_editor._redraw()
+	_editor._draw_due = false
+	if _editor._grid_due:
+		_editor._grid_due = false
+		_editor._draw_grid()
+		_editor._draw_marks()
+	var t3 := Time.get_ticks_usec()
+	# The rest of this frame and the next: where the renderer pays for what was made.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	into.append([(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
+
+## The median of each part.
+func _report(what: String, runs: Array) -> void:
+	var parts := []
+	for i in 4:
+		var values := runs.map(func(r: Array) -> float: return r[i])
+		values.sort()
+		parts.append(values[values.size() / 2])
+	print("editor budget: %-20s edit %5.1f  apply %5.1f  draw %5.1f  = %5.1f ms   (two frames after %.1f)" % [what,
+		parts[0], parts[1], parts[2], parts[0] + parts[1] + parts[2], parts[3]])
 
 ## The starter stamps into the stamp folder the run uses, so the author's folder is never written.
 func _copy_starters(to: String) -> void:

@@ -10,14 +10,17 @@ var overview := Overview.new()
 var _levels := HFlowContainer.new()
 var _status: Label
 var _new_level: Button
+var _changed: Array = []  # squares whose files moved on under us, as last looked
+var _later := false
 
 func setup(editor_state: Object) -> void:
 	state = editor_state
 	var dialogs := Dialogs.for_state(state, self)
-	dialogs.saved.connect(func(_written: PackedStringArray) -> void: refresh())
-	state.document_changed.connect(func(_delta: Dictionary) -> void: refresh())
-	state.level_changed.connect(func(_level: int) -> void: refresh())
-	refresh()
+	dialogs.saved.connect(func(_written: PackedStringArray) -> void: look_at_disk())
+	# Once a frame at the most: a brush stroke changes the document many times in one.
+	state.document_changed.connect(func(_delta: Dictionary) -> void: refresh_soon())
+	state.level_changed.connect(func(_level: int) -> void: look_at_disk())
+	look_at_disk()
 
 func _init() -> void:
 	var column := Kit.frame(self, "Map")
@@ -63,10 +66,26 @@ func levels() -> Array:
 	out.sort()
 	return out
 
+## `changed_on_disk` reads every map file (100 ms and more), so it is asked only when the answer may have changed:
+## on opening, saving, changing level, and coming back to the window from another program.
+func look_at_disk() -> void:
+	_changed = state.doc.changed_on_disk()
+	refresh()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and state != null and is_visible_in_tree():
+		look_at_disk()
+
+func refresh_soon() -> void:
+	if not _later:
+		_later = true
+		refresh.call_deferred()
+
 func refresh() -> void:
+	_later = false
 	var all: Array = state.doc.squares()
 	overview.dirty = state.doc.dirty()
-	overview.changed = state.doc.changed_on_disk()
+	overview.changed = _changed
 	overview.show_level(all, state.level)
 	Kit.clear(_levels)
 	var used := levels()

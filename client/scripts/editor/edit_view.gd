@@ -3,11 +3,16 @@ extends "res://scripts/map_view.gd"
 ## says changed, without building the square again.
 
 const Grid := preload("res://scripts/editor/grid_math.gd")
+const WallLines := preload("res://scripts/editor/wall_lines.gd")
 ## Seconds between redraws of water and of batched things on reshaped ground, during a stroke.
 const LAZY_SECONDS := 0.1
 ## Applying a Delta slower than this is reported, as `[hitch]` is.
 const BUDGET_APPLY_MS := 8
 const GHOSTED := 0.75
+const LAND := "dgcm"
+
+## Ground corners (in tiles) that moved, for what is drawn over the ground.
+signal reshaped(corners: Array[Vector2i])
 
 var doc: Object
 ## Set by the editor: the `EditorState`, for the stage being looked at.
@@ -17,7 +22,15 @@ var lower_walls := false
 var _nodes := {}  # uid -> Node3D, for what has a node of its own
 var _info := {}  # uid -> {square: Vector3i, entry: Dictionary} of everything in a built square
 var _water_due := {}  # Vector3i -> true
-var _batches_due := {}  # Vector3i -> true
+var _batches_due := {}  # Vector3i -> {object key: true}
+## The land of the squares edited so far, kept so that the next edit changes it rather than making it again:
+## Vector3i -> {node, rows, vertices, normals, tangents, indices, weights: Image or null}.
+var _land := {}
+var _kept_heights := {}
+var _wall_lines := {}  # Vector3i -> the strips of a built square's walls
+var _wall_material: Material
+var _lines_on := false
+var _lines_level := 0
 var _lazy_wait := 0.0
 var last_apply_usec := 0
 
@@ -51,6 +64,7 @@ func _partition(job: Dictionary) -> void:
 func _plan(job: Dictionary) -> Array:
 	var pieces := super(job)
 	pieces.append(["people", _add_people.bind(job)])
+	pieces.append(["walls", _draw_walls.bind(Vector3i(job.input.square.x, job.input.square.y, job.input.plane), job.root)])
 	return pieces
 
 func _add_people(job: Dictionary) -> void:
@@ -112,6 +126,8 @@ func restage() -> void:
 		var holder := _holder(uid)
 		if holder != null and _info.has(uid):
 			_ghost(holder, 0.0 if state.shown_at_stage(_info[uid].entry) else GHOSTED)
+	for key: Vector3i in _built:
+		_draw_walls(key, _built[key])
 
 ## Walls down to the floor, to see into rooms.
 func set_lower_walls(on: bool) -> void:
@@ -146,26 +162,83 @@ func forget() -> void:
 	_info.clear()
 	_water_due.clear()
 	_batches_due.clear()
+	_land.clear()
+	_wall_lines.clear()
 	_centre = null
+
+# ---- the walls, from above ----
+
+func _is_wall(key: String) -> bool:
+	if not _defs.has(key):
+		_load_def(key)
+	return _defs[key].get("wall", false)
+
+## Draw again the strips of the walls on square `key`, whose node is `root`.
+func _draw_walls(key: Vector3i, root: Node3D) -> void:
+	var walls := []
+	for placed: Dictionary in _square_data(key).get("objects", []):
+		if not _is_wall(placed.key):
+			continue
+		var strength := 1.0 if state == null or state.shown_at_stage(placed) else 0.35
+		walls.append([Vector2i(placed.x, placed.y), placed.rot, WallLines.style_of(placed.key, _defs[placed.key]), strength])
+	var lines: Variant = _wall_lines.get(key)
+	if not is_instance_valid(lines) or lines.get_parent() != root:
+		if walls.is_empty():
+			return
+		if _wall_material == null:
+			_wall_material = WallLines.material()
+		lines = WallLines.new()
+		lines.mesh = ArrayMesh.new()
+		lines.material_override = _wall_material
+		lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lines.visible = _lines_on and key.z == _lines_level
+		root.add_child(lines)
+		_wall_lines[key] = lines
+	lines.draw(walls, key.z)
+
+## Show the walls of `level` as strips, or none of them.
+func set_wall_lines(on: bool, level: int) -> void:
+	if on == _lines_on and level == _lines_level:
+		return
+	_lines_on = on
+	_lines_level = level
+	for key: Vector3i in _wall_lines:
+		if is_instance_valid(_wall_lines[key]):
+			_wall_lines[key].visible = on and key.z == level
+
+## For tests: how the wall on edge `rot` of `tile` is drawn from above, or "" where nothing is shown.
+func wall_line(tile: Vector2i, rot: int) -> String:
+	for key: Vector3i in _wall_lines:
+		var lines: Variant = _wall_lines[key]
+		if is_instance_valid(lines) and lines.visible and lines.edges.has(Vector3i(tile.x, tile.y, rot)):
+			return lines.edges[Vector3i(tile.x, tile.y, rot)]
+	return ""
 
 # ---- patching ----
 
 func apply(delta: Dictionary) -> void:
 	var started := Time.get_ticks_usec()
+	var old_rows := {}  # key -> the rows before, of squares whose ground changed
 	for change: Dictionary in delta.squares:
 		var key: Vector3i = change.square
-		_data.erase(key)
 		if _jobs.has(key):
 			_drop(key)  # half built from what is no longer so
 		_finish_attach(key)
+		if change.ground:
+			old_rows[key] = _data.get(key, {}).get("rows", PackedStringArray())
 	# Everything that goes first, so a thing that moved between squares is not taken away where it arrived.
 	var emptied := {}  # [square, object key] of the batches that lost one
+	var walls_due := {}  # squares whose walls came or went
 	for change: Dictionary in delta.squares:
+		if change.added.any(func(e: Dictionary) -> bool: return _is_wall(e.key)) \
+				or Array(change.removed).any(func(u: int) -> bool: return _info.has(u) and _is_wall(_info[u].entry.key)):
+			walls_due[change.square] = true
 		for uid: int in change.removed:
 			_take_away(uid, emptied)
 	var unbuilt := false
 	for change: Dictionary in delta.squares:
 		var key: Vector3i = change.square
+		_catch_up(key, change)
 		var data := _square_data(key)
 		if not _built.has(key):
 			unbuilt = true
@@ -177,8 +250,10 @@ func apply(delta: Dictionary) -> void:
 			_reshape(key)
 		if change.ground:
 			_redo_ground(key)
-			_water_around(key)
+			_water_around(key, old_rows[key])
 		_put_in(key, change.added)
+		if walls_due.has(key):
+			_draw_walls(key, _built[key])
 	for batch: Array in emptied:
 		_rebuild_batch(batch[0], batch[1])
 	if unbuilt:
@@ -186,6 +261,37 @@ func apply(delta: Dictionary) -> void:
 	last_apply_usec = Time.get_ticks_usec() - started
 	if last_apply_usec > BUDGET_APPLY_MS * 1000 and OS.is_debug_build():
 		print("[hitch] editor apply: %.1f ms (%d squares)" % [last_apply_usec / 1000.0, delta.squares.size()])
+
+## Bring the data kept of square `key` up to the document. Reading a whole square again costs milliseconds in a full
+## one, so only new ground does that; things that came and went are changed in what is kept.
+func _catch_up(key: Vector3i, change: Dictionary) -> void:
+	var data: Dictionary = _data.get(key, {})
+	if data.is_empty() or change.ground:
+		_data.erase(key)
+		return
+	if change.added.is_empty() and change.removed.is_empty():
+		return
+	var gone := {}
+	for uid: int in change.removed:
+		gone[uid] = true
+	for entry: Dictionary in change.added:
+		gone[entry.uid] = true
+	for kind: String in ["objects", "npcs", "items"]:
+		var list: Array = data[kind]
+		for i in range(list.size() - 1, -1, -1):
+			if gone.has(list[i].uid):
+				list.remove_at(i)
+	for entry: Dictionary in change.added:
+		var placed := _placed(entry)
+		data[entry.kind + "s"].append(placed)
+		_info[entry.uid] = {"square": key, "entry": placed}
+
+## A Delta's entry as `square()` gives it.
+static func _placed(entry: Dictionary) -> Dictionary:
+	var placed := entry.duplicate()
+	placed.x = entry.tile.x
+	placed.y = entry.tile.y
+	return placed
 
 func _take_away(uid: int, emptied: Dictionary) -> void:
 	var known: Dictionary = _info.get(uid, {})
@@ -202,9 +308,7 @@ func _put_in(key: Vector3i, added: Array) -> void:
 	var root: Node3D = _built[key]
 	var batch_keys := {}
 	for entry: Dictionary in added:
-		var placed := entry.duplicate()
-		placed.x = entry.tile.x
-		placed.y = entry.tile.y
+		var placed := _placed(entry)
 		_info[entry.uid] = {"square": key, "entry": placed}
 		if entry.kind != "object":
 			_add_person(root, key.z, placed, entry.kind)
@@ -241,7 +345,7 @@ func _unbuild(key: Vector3i) -> void:
 	if _shown.has(key):
 		remove_child(root)
 	root.free()
-	for table: Dictionary in [_built, _shown, _targets, _walls]:
+	for table: Dictionary in [_built, _shown, _targets, _walls, _land, _wall_lines]:
 		table.erase(key)
 	_waiting.erase(key)
 
@@ -253,53 +357,174 @@ func _remove_kind(root: Node3D, kind: String) -> bool:
 			found = true
 	return found
 
-func _ground_job(key: Vector3i) -> Dictionary:
-	return {"input": _build_input(key), "root": _built[key], "scratch": {}}
+# ---- the land ----
 
-func _redo_ground(key: Vector3i) -> void:
+## Bring the land of square `key` up to date: the `corners` that moved, and the ground where its rows differ.
+func _redo_ground(key: Vector3i, corners: Array[Vector2i] = []) -> void:
 	if not _built.has(key) or _square_data(key).is_empty():
 		return
 	_prepare()
-	_remove_kind(_built[key], "terrain")
-	var job := _ground_job(key)
-	if key.z >= 0 and _slopes(job.input.square):
-		_hills_heights(job)
-		_hills_vertices(job)
-		_hills_finish(job)
-	else:
-		_flat_land(job)
-
-## Redraw the water of `key` and of the neighbours whose shore it may be, soon.
-func _water_around(key: Vector3i) -> void:
-	var wet := false
-	for dx in range(-1, 2):
-		for dy in range(-1, 2):
-			var near := key + Vector3i(dx, dy, 0)
-			if _built.has(near) and _built[near].get_children().any(func(c: Node) -> bool: return c.get_meta("render_kind", "") == "water"):
-				wet = true
-	if not wet:
-		var rows: PackedStringArray = _square_data(key).get("rows", PackedStringArray())
-		wet = "".join(rows).contains(Surfaces.ALL.water.letter)
-	if not wet:
+	var land: Dictionary = _land.get(key, {})
+	if land.is_empty() or not is_instance_valid(land.node) or land.node.get_parent() != _built[key]:
+		_make_land(key)
 		return
-	for dx in range(-1, 2):
-		for dy in range(-1, 2):
-			_water_due[key + Vector3i(dx, dy, 0)] = true
+	var changed := _move_corners(key, land, corners)
+	if _repaint(key, land) or changed:
+		_mesh_land(land)
+
+## The first edit of a square: its land anew, as a grid of corners whatever its shape, and kept.
+func _make_land(key: Vector3i) -> void:
+	var rows: PackedStringArray = _square_data(key).rows
+	var square := Vector2i(key.x, key.y)
+	var job := {"input": {"square": square}, "scratch": {}}
+	_hills_heights(job)
+	_hills_vertices(job)
+	var vertices: PackedVector3Array = job.scratch.vertices
+	var normals: PackedVector3Array = job.scratch.normals
+	if key.z < 0:
+		for i in vertices.size():
+			vertices[i].y = 0.0
+			normals[i] = Vector3.UP
+	var tangents := PackedFloat32Array()
+	tangents.resize(vertices.size() * 4)
+	for i in vertices.size():
+		tangents[i * 4] = 1.0
+		tangents[i * 4 + 3] = 1.0
+	var node := MeshInstance3D.new()
+	node.mesh = ArrayMesh.new()
+	node.material_override = _land_material(square, rows)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.set_meta("render_kind", "terrain")
+	var weights: Image = null
+	var material := node.material_override as ShaderMaterial
+	if material != null and not AreaLook.is_studio_square(square):
+		weights = (material.get_shader_parameter("weights") as Texture2D).get_image()
+	var land := {"node": node, "rows": rows, "vertices": vertices, "normals": normals, "tangents": tangents,
+		"indices": _land_indices(rows), "weights": weights}
+	_land[key] = land
+	_mesh_land(land)
+	_remove_kind(_built[key], "terrain")
+	_built[key].add_child(node)
+
+func _land_indices(rows: PackedStringArray) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for row in rows.size():
+		var line := rows[row]
+		for column in line.length():
+			if not LAND.contains(line[column]):
+				continue
+			var sw := (SQUARE - 1 - row) * SIDE + column
+			var nw := sw + SIDE
+			indices.append_array([nw, nw + 1, sw + 1, nw, sw + 1, sw])
+	return indices
+
+func _mesh_land(land: Dictionary) -> void:
+	var mesh: ArrayMesh = land.node.mesh
+	mesh.clear_surfaces()
+	if land.indices.is_empty():
+		return
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = land.vertices
+	arrays[Mesh.ARRAY_NORMAL] = land.normals
+	arrays[Mesh.ARRAY_TANGENT] = land.tangents
+	arrays[Mesh.ARRAY_INDEX] = land.indices
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+## Give the vertices at `corners` their height, and them and those beside them their slope. True if any is on `key`.
+func _move_corners(key: Vector3i, land: Dictionary, corners: Array[Vector2i]) -> bool:
+	if key.z < 0 or corners.is_empty():
+		return false
+	var origin := Vector2i(key.x, key.y) * SQUARE
+	var vertices: PackedVector3Array = land.vertices
+	var normals: PackedVector3Array = land.normals
+	var any := false
+	for corner: Vector2i in corners:
+		for step: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var at := corner + step
+			var local := at - origin
+			if local.x < 0 or local.y < 0 or local.x >= SIDE or local.y >= SIDE:
+				continue
+			var i := local.y * SIDE + local.x
+			vertices[i].y = TileSpace.corner(at.x, at.y)
+			normals[i] = Vector3(TileSpace.corner(at.x - 1, at.y) - TileSpace.corner(at.x + 1, at.y), 2.0,
+				TileSpace.corner(at.x, at.y + 1) - TileSpace.corner(at.x, at.y - 1)).normalized()
+			any = true
+	land.vertices = vertices
+	land.normals = normals
+	return any
+
+## Take the square's new rows into the weights of its material. True if tiles gained or lost ground, so that the mesh
+## has to follow.
+func _repaint(key: Vector3i, land: Dictionary) -> bool:
+	var rows: PackedStringArray = _square_data(key).rows
+	var before: PackedStringArray = land.rows
+	if rows == before:
+		return false
+	land.rows = rows
+	var remesh := false
+	var repainted := false
+	var weights: Image = land.weights
+	var channels := {}
+	for channel in 4:
+		channels[Surfaces.ALL[["dirt", "gravel", "concrete", "grass"][channel]].letter] = channel
+	for row in rows.size():
+		if rows[row] == before[row]:
+			continue
+		for column in rows[row].length():
+			var letter := rows[row][column]
+			if letter == before[row][column]:
+				continue
+			remesh = remesh or LAND.contains(letter) != LAND.contains(before[row][column])
+			if weights != null:
+				var weight := Color(0, 0, 0, 0)
+				if channels.has(letter):
+					weight[channels[letter]] = 1.0
+				weights.set_pixel(column, row, weight)
+				repainted = true
+	if repainted:
+		((land.node.material_override as ShaderMaterial).get_shader_parameter("weights") as ImageTexture).update(weights)
+	if remesh:
+		land.indices = _land_indices(rows)
+	return remesh
+
+# ---- water, heights ----
+
+## Redraw soon the water the change of rows from `before` touches: none unless a tile became or stopped being water,
+## and a neighbour's only if that tile is near enough the edge for its shore.
+func _water_around(key: Vector3i, before: PackedStringArray) -> void:
+	var rows: PackedStringArray = _square_data(key).get("rows", PackedStringArray())
+	var water: String = Surfaces.ALL.water.letter
+	for row in rows.size():
+		if row < before.size() and rows[row] == before[row]:
+			continue
+		for column in rows[row].length():
+			var was := row < before.size() and before[row][column] == water
+			if (rows[row][column] == water) == was:
+				continue
+			var east := -1 if column < SHORE_MARGIN else (1 if column >= SQUARE - SHORE_MARGIN else 0)
+			var north := 1 if row < SHORE_MARGIN else (-1 if row >= SQUARE - SHORE_MARGIN else 0)
+			for dx: int in [0, east]:
+				for dy: int in [0, north]:
+					_water_due[key + Vector3i(dx, dy, 0)] = true
 
 func _redo_water(key: Vector3i) -> void:
 	if not _built.has(key) or _square_data(key).is_empty():
 		return
 	_remove_kind(_built[key], "water")
-	var job := _ground_job(key)
+	var job := {"input": _build_input(key), "root": _built[key], "scratch": {}}
 	_water_wet(job)
 	_water_runs(job)
 	_water_finish(job)
 
-## Take the square's new corner heights, then redo the land of every square that shows them and re-lift what stands there.
+## Take the square's new corner heights, then move the land of every square that shows them and re-lift what stands on
+## the tiles that changed.
 func _reshape(key: Vector3i) -> void:
 	var square := Vector2i(key.x, key.y)
 	var before: PackedFloat32Array = TileSpace.heights.get(square, PackedFloat32Array())
 	var after: PackedFloat32Array = doc.heights(square)
+	var corners: Array[Vector2i] = []
+	var tiles := {}
 	var west := false
 	var south := false
 	var east := false
@@ -309,6 +534,10 @@ func _reshape(key: Vector3i) -> void:
 			continue
 		var x := i % SQUARE
 		var y := i / SQUARE
+		var corner := square * SQUARE + Vector2i(x, y)
+		corners.append(corner)
+		for step: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			tiles[corner - step] = true
 		west = west or x <= 1
 		east = east or x >= SQUARE - 1
 		south = south or y <= 1
@@ -330,42 +559,63 @@ func _reshape(key: Vector3i) -> void:
 		var other := key + Vector3i(step.x, step.y, 0)
 		if not _built.has(other):
 			continue
-		if step != Vector2i.ZERO:
-			_redo_ground(other)
-		_lift(other)
-		_batches_due[other] = true
-	_redo_ground(key)
+		_redo_ground(other, corners)
+		_lift(other, tiles)
+		var lines: Variant = _wall_lines.get(other)
+		if is_instance_valid(lines) and lines.forget(tiles):
+			_draw_walls(other, _built[other])
+		for placed: Dictionary in _square_data(other).get("objects", []):
+			if tiles.has(Vector2i(placed.x, placed.y)) and _batched(placed):
+				if not _batches_due.has(other):
+					_batches_due[other] = {}
+				_batches_due[other][placed.key] = true
+	reshaped.emit(corners)
 
-func _lift(key: Vector3i) -> void:
+## The heights as edited, to be put back after the game has had `TileSpace` to itself.
+func keep_heights() -> void:
+	_kept_heights = TileSpace.heights.duplicate()
+
+func restore_heights() -> void:
+	TileSpace.heights = _kept_heights.duplicate()
+	TileSpace.hilly = not TileSpace.heights.is_empty()
+
+func _lift(key: Vector3i, tiles: Dictionary) -> void:
 	if key.z < 0:
 		return
 	for child: Node in _built[key].get_children():
 		if child.has_meta("uid") and _info.has(child.get_meta("uid")):
 			var placed: Dictionary = _info[child.get_meta("uid")].entry
-			child.position.y = TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5))
+			if tiles.has(Vector2i(placed.x, placed.y)):
+				child.position.y = TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5))
 
+## One put-off redraw a frame, each round of them at most every `LAZY_SECONDS`.
 func _process(delta: float) -> void:
 	_lazy_wait -= delta
 	if _lazy_wait > 0.0 or (_water_due.is_empty() and _batches_due.is_empty()):
 		return
-	flush()
+	if not _water_due.is_empty():
+		var key: Vector3i = _water_due.keys()[0]
+		_water_due.erase(key)
+		_redo_water(key)
+	else:
+		var key: Vector3i = _batches_due.keys()[0]
+		_rebatch(key)
+	if _water_due.is_empty() and _batches_due.is_empty():
+		_lazy_wait = LAZY_SECONDS
 
-## Do the redraws put off during a stroke.
+func _rebatch(key: Vector3i) -> void:
+	for model_key: String in _batches_due[key]:
+		_rebuild_batch(key, model_key)
+	_batches_due.erase(key)
+
+## Do all the redraws put off during a stroke.
 func flush() -> void:
 	_lazy_wait = LAZY_SECONDS
 	for key: Vector3i in _water_due:
 		_redo_water(key)
 	_water_due.clear()
-	for key: Vector3i in _batches_due:
-		if not _built.has(key):
-			continue
-		var keys := {}
-		for placed: Dictionary in _square_data(key).get("objects", []):
-			if _batched(placed):
-				keys[placed.key] = true
-		for model_key: String in keys:
-			_rebuild_batch(key, model_key)
-	_batches_due.clear()
+	for key: Vector3i in _batches_due.keys():
+		_rebatch(key)
 
 # ---- looking things up ----
 
