@@ -1,0 +1,137 @@
+# The night market on the water: who fills its quays, barges and bazaar. Nobody here holds a quest or a shop. Lines are drafts.
+
+[npc.market_noodle_hawker]
+name = "Noodle hawker"
+examine = "Steam to the elbows. Counts the bowls, not the hours."
+options = ["Talk to"]
+model = "characters/noodle_cook.tscn"
+says = [
+    "Sit or stand. The broth doesn't care.",
+    "Eel's fresh. Fresh from somewhere.",
+    "Pay after. Nobody runs far on a full stomach.",
+]
+
+[npc.market_tea_master]
+name = "Tea keeper"
+examine = "Pours from a height, because the floor has seen worse."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "The water's boiled twice. That's the house rule.",
+    "Sit a minute. The canal isn't going anywhere.",
+    "My mother sold tea here when it was a car park.",
+]
+
+[npc.market_eel_seller]
+name = "Eel seller"
+examine = "Smells of the canal. Claims the canal smells of him first."
+options = ["Talk to"]
+model = "characters/fisher.tscn"
+says = [
+    "Caught under the second bridge. Don't ask which eel.",
+    "The tanks stay lit so they think it's noon.",
+    "Buy two. The second one keeps the first company.",
+]
+
+[npc.market_bargee]
+name = "Bargee"
+examine = "Lives on a boat that has not moved since the lock jammed."
+options = ["Talk to"]
+model = "characters/salvager_a.tscn"
+says = [
+    "She'd float fine. It's the lock that won't.",
+    "Rent on the water is nothing. Mooring is extra.",
+    "Watch the plank. It has opinions.",
+]
+
+[npc.market_lantern_mender]
+name = "Lantern mender"
+examine = "Carries a ladder, a soldering iron and a low opinion of rain."
+options = ["Talk to"]
+model = "characters/mechanic.tscn"
+says = [
+    "Red for the food, gold for the rest. Don't mix them.",
+    "Somebody keeps nicking the bulbs. I know roughly who.",
+    "If they all go out, people go home. So they don't go out.",
+]
+
+[npc.market_night_shifter]
+name = "Night shifter"
+examine = "Breakfast is at midnight. Dinner is also at midnight."
+options = ["Talk to"]
+model = "characters/umbrella_a.tscn"
+says = [
+    "I only come for the dumplings. And the noise.",
+    "Capsule forty-one. It's fine if you don't stretch.",
+    "Morning. Or whatever this is.",
+]
+
+[npc.market_card_player]
+name = "Card player"
+examine = "Holds the cards close, and the deck closer."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = [
+    "One hand. No? Very wise.",
+    "I'm not cheating. I'm remembering.",
+    "The koi keeps looking at my cards.",
+]
+
+[npc.market_singer]
+name = "Canal singer"
+examine = "Sings for coins and against the generator."
+options = ["Talk to"]
+model = "characters/dancer.tscn"
+says = [
+    "Requests are two chits. Silence is five.",
+    "Old songs. People cry, then they buy soup.",
+    "The acoustics under the bridge are the best thing I own.",
+]
+
+[npc.market_watchman]
+name = "Stall watch"
+examine = "Paid by the stallholders in cash and leftovers."
+options = ["Talk to"]
+model = "characters/guard.tscn"
+says = [
+    "Quiet night. I've made sure to tell nobody.",
+    "Keep to the planks and we'll get on.",
+    "I've seen you. That's all. I've just seen you.",
+]
+
+[npc.market_ferry_kid]
+name = "Errand kid"
+examine = "Knows every plank that wobbles and jumps them anyway."
+options = ["Talk to"]
+model = "characters/kid_runner.tscn"
+says = [
+    "Can't talk, soup's going cold.",
+    "Short way's over the barges. Don't tell my aunt.",
+    "A chit and I'll forget I saw you.",
+]
+
+[npc.market_tenant]
+name = "Tenant"
+examine = "Hangs washing over the water and calls it rinsing."
+options = ["Talk to"]
+model = "characters/umbrella_c.tscn"
+says = [
+    "The lanterns shine right in. We've stopped complaining.",
+    "Third floor. The stairs are a rumour.",
+    "Smells of fried dough from dusk till dusk.",
+]
+
+[npc.market_cat]
+name = "Canal cat"
+examine = "Watches the fish tanks professionally."
+model = "neon/machines/cat.tscn"
+
+[npc.market_gull]
+name = "Gull"
+examine = "Has never once paid."
+model = "neon/machines/gull.tscn"
+
+[npc.market_porter_bot]
+name = "Porter unit"
+examine = "Carries ice. Apologises to bollards."
+model = "neon/machines/porter_bot.tscn"

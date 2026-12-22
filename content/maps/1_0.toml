@@ -25,36 +25,36 @@ rows = [
   "ggggggggdddggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "ggggggggdddggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "ggggggggdddggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggdgggdddgggdddggggd",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddggggddgdddddggdddddddd",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddggggdddddddddddddddddd",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddggggggdddddddddddddggg",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddgggggdddddddddddddgggg",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddgggggdddddddddddddgggg",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmggggggddddddddddddgggg",
-  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmgggggggdddddddddddgggg",
-  "ggggggggggggggggggggggggggggggggdddmmmmmmmggggggggddddddddddggdd",
-  "ggggggggggggggggggggggggggggggggddddddddddgggggggggggggggggggggg",
-  "ggggggggggggggggggggggggggggggggddddddddddgggggggggggggggggggggg",
-  "ggggggggggggggggggggggggggggggggddddddddddgggggggggggggggggggggg",
-  "ggggggggggggggggggggggggggggggggmdddddmmdmgggggggggggggggggggggg",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmgggggggggggggggggggggg",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdgggggggggggggggggggggg",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddgggggggggggggggggggggg",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmdddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmddddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmdddddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmdddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddddddddddd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmdmgdddddddddddddddddddd",
-  "ddddddddddddddddddddddddddddddddmmmmmmmdmmdddddddddddddddddddddd",
+  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggdgggddcccccccccccc",
+  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddggggddgdddcccccccccccc",
+  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddggggddddddcccccccccccc",
+  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddggggggddddcccccccccccc",
+  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddgggggdddddcccccccccccc",
+  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmddddgggggdddddcccccccccccc",
+  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmggggggddddcccccccccccc",
+  "mmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmddmmmmmmmmgggggggdddcccccccccccc",
+  "ggggggggggggggggggggggggggggggggdddmmmmmmmggggggggddcccccccccccc",
+  "ggggggggggggggggggggggggggggggggddddddddddggggggggggcccccccccccc",
+  "ggggggggggggggggggggggggggggggggddddddddddggggggggggcccccccccccc",
+  "ggggggggggggggggggggggggggggggggddddddddddggggggggggcccccccccccc",
+  "ggggggggggggggggggggggggggggggggmdddddmmdmggggggggggcccccccccccc",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmmmmmmggggggggggcccccccccccc",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdggggggggggcccccccccccc",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddggggggggggcccccccccccc",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmddddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmdddddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmddddddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmddddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddpppppppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmdmgddddddddpppppppppppp",
+  "ddddddddddddddddddddddddddddddddmmmmmmmdmmddddddddddpppppppppppp",
   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddddddddddddddddddddddd",
   "mmmmmwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
@@ -412,12 +412,6 @@ y = 15
 rot = 0
 
 [[object]]
-key = "object.market_laundry"
-x = 121
-y = 15
-rot = 0
-
-[[object]]
 key = "object.fern"
 x = 86
 y = 16
@@ -512,18 +506,6 @@ key = "object.crate"
 x = 108
 y = 20
 rot = 0
-
-[[object]]
-key = "object.market_house_teal"
-x = 118
-y = 20
-rot = 2
-
-[[object]]
-key = "object.market_stall_red"
-x = 123
-y = 21
-rot = 2
 
 [[object]]
 key = "object.market_puddle"
@@ -634,12 +616,6 @@ scale = 110
 [[object]]
 key = "object.market_lamp"
 x = 112
-y = 28
-rot = 2
-
-[[object]]
-key = "object.market_lamp"
-x = 123
 y = 28
 rot = 2
 
@@ -920,12 +896,6 @@ yaw = -4
 scale = 129
 
 [[object]]
-key = "object.crate"
-x = 117
-y = 31
-rot = 0
-
-[[object]]
 key = "object.market_debris"
 x = 74
 y = 33
@@ -1111,78 +1081,6 @@ rot = 0
 nudge = [-43, 40]
 yaw = -17
 scale = 114
-
-[[object]]
-key = "object.market_bench"
-x = 117
-y = 34
-rot = 0
-nudge = [49, 40]
-yaw = -6
-scale = 94
-
-[[object]]
-key = "object.market_bench"
-x = 119
-y = 34
-rot = 0
-nudge = [15, 40]
-yaw = -7
-scale = 106
-
-[[object]]
-key = "object.market_lantern"
-x = 121
-y = 34
-rot = 0
-nudge = [40, 45]
-yaw = 17
-
-[[object]]
-key = "object.market_light_pool"
-x = 121
-y = 34
-rot = 0
-nudge = [40, -15]
-scale = 95
-
-[[object]]
-key = "object.oil_drum"
-x = 122
-y = 34
-rot = 0
-
-[[object]]
-key = "object.market_house_ochre_shop"
-x = 123
-y = 34
-rot = 0
-
-[[object]]
-key = "object.market_weeds"
-x = 123
-y = 34
-rot = 0
-nudge = [-10, 25]
-scale = 110
-
-[[object]]
-key = "object.market_baskets"
-x = 124
-y = 34
-rot = 0
-nudge = [-20, -10]
-yaw = -6
-scale = 108
-
-[[object]]
-key = "object.market_baskets"
-x = 126
-y = 34
-rot = 0
-nudge = [-35, -10]
-yaw = -16
-scale = 109
 
 [[object]]
 key = "object.market_puddle"
@@ -2264,6 +2162,102 @@ key = "object.grass_b"
 x = 106
 y = 63
 rot = 1
+
+[[object]]
+key = "object.stack_homes_c"
+x = 122
+y = 35
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 123
+y = 14
+rot = 0
+
+[[object]]
+key = "object.vending_nk"
+x = 117
+y = 26
+rot = 0
+
+[[object]]
+key = "object.charge_post"
+x = 118
+y = 26
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = 125
+y = 14
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 123
+y = 32
+rot = 0
+
+[[object]]
+key = "object.bikes"
+x = 126
+y = 26
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = 117
+y = 14
+rot = 0
+
+[[object]]
+key = "object.stall_scrap"
+x = 120
+y = 19
+rot = 0
+
+[[object]]
+key = "object.stall_cloth"
+x = 125
+y = 19
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 119
+y = 16
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 127
+y = 22
+rot = 0
+
+[[object]]
+key = "object.lanterns_10"
+x = 118
+y = 17
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 123
+y = 25
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 118
+y = 23
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 118
+y = 22
+rot = 0
 
 [[npc]]
 key = "npc.eel_run"
