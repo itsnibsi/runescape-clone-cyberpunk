@@ -1,23 +1,25 @@
-//! Shops: a shelf everyone shares, bought from and sold to for Scrip. A trade changes goods and money together or not
-//! at all, and saves the character at once with its audit lines. A shop's own lines come back after selling, and
-//! whatever else is on the shelf is slowly cleared away.
+//! Shelves: the container a shop keeps its goods in, shared by everyone who looks. Unlike a row of slots, a shop's own
+//! line stays at none when sold out and drifts back; whatever else was sold to it is cleared away one at a time.
+//! What is bought from and sold to a shelf changes goods and money together or not at all, and saves the character at
+//! once with its audit lines.
 
 use super::items::FULL;
 use super::player::PlayerId;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
+use shared::constants::TICKS_PER_BEAT;
 use shared::inventory::{MAX_STACK, SlotItem};
 use shared::numeric::sat_u8;
 use shared::protocol::LostStack;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::shop::{CLEAR_TICKS, RESTOCK_TICKS, SHOP_SLOTS, buy_back_price, buy_price, sell_price};
+use shared::shop::{CLEAR_BEATS, RESTOCK_BEATS, SHOP_SLOTS, buy_back_price, buy_price, sell_price};
 
 const CANNOT_AFFORD: &str = "You can't afford that.";
 const POCKETS_FULL: &str = "You can't carry any more Scrip.";
 
 /// One shelf slot.
 #[derive(Clone, Debug)]
-pub(super) struct Line {
+struct Line {
     item: u32,
     count: u32,
     /// How many the shop keeps of it; 0 for something it was only sold.
@@ -26,35 +28,24 @@ pub(super) struct Line {
     due: Option<u64>,
 }
 
-impl Line {
-    /// Start, keep or stop the clock after a trade.
-    fn retime(&mut self, before: u32, tick: u64) {
-        let wait = |count: u32| match count.cmp(&self.keeps) {
-            std::cmp::Ordering::Less => Some(RESTOCK_TICKS),
-            std::cmp::Ordering::Greater => Some(CLEAR_TICKS),
-            std::cmp::Ordering::Equal => None,
-        };
-        let now = wait(self.count);
-        // Going further the same way does not put off what was already on its way.
-        if now != wait(before) || self.due.is_none() {
-            self.due = now.map(|w| tick + w);
-        }
-    }
-}
-
+/// A shop's shelf.
 #[derive(Clone, Debug)]
-pub(super) struct Shop {
+pub(super) struct Shelf {
     /// Who the messages name.
     keeper: String,
     /// Its own lines first, which stay when sold out; then what it has been sold.
-    shelf: Vec<Line>,
+    lines: Vec<Line>,
+    /// Ticks until a missing one comes back, and until an extra one is cleared away.
+    restock: u64,
+    clear: u64,
     /// Changed since those looking were last told.
     dirty: bool,
 }
 
-impl Shop {
-    pub(super) fn new(keeper: String, stock: &[(u32, u32)]) -> Shop {
-        let shelf = stock
+impl Shelf {
+    /// `times` are `(restock, clear)` beats; `None` is the usual.
+    pub(super) fn new(keeper: String, stock: &[(u32, u32)], times: Option<(u32, u32)>) -> Shelf {
+        let lines = stock
             .iter()
             .take(SHOP_SLOTS)
             .map(|&(item, count)| Line {
@@ -64,15 +55,18 @@ impl Shop {
                 due: None,
             })
             .collect();
-        Shop {
+        let (restock, clear) = times.unwrap_or((RESTOCK_BEATS, CLEAR_BEATS));
+        Shelf {
             keeper,
-            shelf,
+            lines,
+            restock: u64::from(restock) * TICKS_PER_BEAT,
+            clear: u64::from(clear) * TICKS_PER_BEAT,
             dirty: false,
         }
     }
 
     fn items(&self) -> Vec<SlotItem> {
-        let slots = self.shelf.iter().enumerate();
+        let slots = self.lines.iter().enumerate();
         slots
             .map(|(slot, line)| SlotItem {
                 slot: sat_u8(slot),
@@ -84,7 +78,7 @@ impl Shop {
 
     /// For the world's digest.
     pub(super) fn state(&self) -> impl Iterator<Item = u64> + '_ {
-        self.shelf.iter().flat_map(|l| {
+        self.lines.iter().flat_map(|l| {
             [
                 u64::from(l.item),
                 u64::from(l.count),
@@ -93,9 +87,90 @@ impl Shop {
         })
     }
 
+    /// How many are in this slot, if it is this item's.
+    fn at(&self, slot: usize, item: u32) -> Option<u32> {
+        let line = self.lines.get(slot).filter(|l| l.item == item)?;
+        Some(line.count)
+    }
+
+    /// How many of this item are on the shelf.
+    fn count_of(&self, item: u32) -> u32 {
+        let line = self.lines.iter().find(|l| l.item == item);
+        line.map_or(0, |l| l.count)
+    }
+
+    /// Whether this item has a line, or one could be made for it.
+    fn takes(&self, item: u32) -> bool {
+        self.lines.len() < SHOP_SLOTS || self.lines.iter().any(|l| l.item == item)
+    }
+
+    /// Take `n` from a slot that holds at least that many.
+    fn take(&mut self, slot: usize, n: u32, tick: u64) {
+        let before = self.lines[slot].count;
+        self.lines[slot].count -= n;
+        self.changed(slot, before, tick);
+        self.tidy();
+    }
+
+    /// Put `n` on the line of an item the shelf [`takes`](Self::takes).
+    fn put(&mut self, item: u32, n: u32, tick: u64) {
+        let at = self.lines.iter().position(|l| l.item == item);
+        let at = at.unwrap_or_else(|| {
+            self.lines.push(Line {
+                item,
+                count: 0,
+                keeps: 0,
+                due: None,
+            });
+            self.lines.len() - 1
+        });
+        let before = self.lines[at].count;
+        self.lines[at].count += n;
+        self.changed(at, before, tick);
+    }
+
+    /// Start, keep or stop a line's clock after its count moved from `before`.
+    fn changed(&mut self, at: usize, before: u32, tick: u64) {
+        let (restock, clear) = (self.restock, self.clear);
+        let line = &mut self.lines[at];
+        let wait = |count: u32| match count.cmp(&line.keeps) {
+            std::cmp::Ordering::Less => Some(restock),
+            std::cmp::Ordering::Greater => Some(clear),
+            std::cmp::Ordering::Equal => None,
+        };
+        let now = wait(line.count);
+        // Going further the same way does not put off what was already on its way.
+        if now != wait(before) || line.due.is_none() {
+            line.due = now.map(|w| tick + w);
+        }
+        self.dirty = true;
+    }
+
+    /// Move each line that is due one towards what is kept. The items of those cleared away are returned.
+    fn drift(&mut self, tick: u64) -> Vec<u32> {
+        let mut cleared = Vec::new();
+        for at in 0..self.lines.len() {
+            let line = &mut self.lines[at];
+            if line.due.is_none_or(|due| tick < due) {
+                continue;
+            }
+            let before = line.count;
+            if line.count < line.keeps {
+                line.count += 1;
+            } else {
+                line.count -= 1;
+                cleared.push(line.item);
+            }
+            line.due = None;
+            self.changed(at, before, tick);
+        }
+        self.tidy();
+        cleared
+    }
+
     /// Drop the sold-out lines it does not keep.
     fn tidy(&mut self) {
-        self.shelf.retain(|l| l.count > 0 || l.keeps > 0);
+        self.lines.retain(|l| l.count > 0 || l.keeps > 0);
     }
 }
 
@@ -210,7 +285,7 @@ impl World {
         let (price, stackable) = (buy_price(info.value), info.stackable);
         let player = self.players.get_mut(&id)?;
         let shop = self.shops.get_mut(&shop)?;
-        let stock = shop.shelf.get(slot).filter(|l| l.item == item)?.count;
+        let stock = shop.at(slot, item)?;
         if amount == 0 || price == 0 {
             return None;
         }
@@ -248,11 +323,7 @@ impl World {
             let mut after = pay(n);
             if after.add(item, n, stackable) {
                 player.inventory = after;
-                let line = &mut shop.shelf[slot];
-                line.count -= n;
-                line.retime(stock, self.tick);
-                shop.tidy();
-                shop.dirty = true;
+                shop.take(slot, n, self.tick);
                 trade.changes.push((item, i64::from(n), "shop_buy"));
                 trade
                     .changes
@@ -349,11 +420,10 @@ impl World {
         if price == 0 {
             return refused(format!("{} won't pay for that.", shop.keeper));
         }
-        let at = shop.shelf.iter().position(|l| l.item == item);
-        if at.is_none() && shop.shelf.len() >= SHOP_SLOTS {
+        if !shop.takes(item) {
             return refused(format!("{} has no room for that.", shop.keeper));
         }
-        let stock = at.map_or(0, |at| shop.shelf[at].count);
+        let stock = shop.count_of(item);
         let slots = (slot..self.layout.inventory).chain(0..slot);
         let holding: Vec<(usize, u32)> = slots
             .filter_map(|s| {
@@ -387,19 +457,7 @@ impl World {
             return refused(FULL.into());
         }
         player.inventory = after;
-        let at = at.unwrap_or_else(|| {
-            shop.shelf.push(Line {
-                item,
-                count: 0,
-                keeps: 0,
-                due: None,
-            });
-            shop.shelf.len() - 1
-        });
-        let line = &mut shop.shelf[at];
-        line.count += n;
-        line.retime(stock, self.tick);
-        shop.dirty = true;
+        shop.put(item, n, self.tick);
         trade.changes.push((item, -i64::from(n), "shop_sell"));
         trade
             .changes
@@ -410,29 +468,16 @@ impl World {
     /// Restock and clear whatever is due.
     pub(super) fn stage_shops(&mut self) {
         let tick = self.tick;
-        for shop in self.shops.values_mut() {
-            for line in &mut shop.shelf {
-                if line.due.is_none_or(|due| tick < due) {
-                    continue;
-                }
-                let before = line.count;
-                if line.count < line.keeps {
-                    line.count += 1;
-                } else {
-                    line.count -= 1;
-                    self.audit.push(AuditEntry {
-                        tick,
-                        character_id: None,
-                        item: line.item,
-                        count: -1,
-                        reason: "shop_clear",
-                    });
-                }
-                line.due = None;
-                line.retime(before, tick);
-                shop.dirty = true;
+        for shelf in self.shops.values_mut() {
+            for item in shelf.drift(tick) {
+                self.audit.push(AuditEntry {
+                    tick,
+                    character_id: None,
+                    item,
+                    count: -1,
+                    reason: "shop_clear",
+                });
             }
-            shop.tidy();
         }
     }
 
@@ -489,6 +534,6 @@ impl World {
 
     /// What is on a shop's shelf.
     pub fn shelf(&self, shop: u32) -> Vec<SlotItem> {
-        self.shops.get(&shop).map(Shop::items).unwrap_or_default()
+        self.shops.get(&shop).map(Shelf::items).unwrap_or_default()
     }
 }

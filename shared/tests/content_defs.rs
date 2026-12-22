@@ -394,6 +394,22 @@ fn shop_stock_is_checked() {
 }
 
 #[test]
+fn a_shop_says_how_fast_its_shelf_restocks_and_clears() {
+    let text = "[shop.usual]\nname = \"A\"\n[shop.own]\nname = \"B\"\nrestock_beats = 5\nclear_beats = 7\n";
+    let defs = load(&[("a.toml", text)]).unwrap();
+    let times = |key: &str| {
+        let shop = &defs.shops[key];
+        (shop.restock_beats, shop.clear_beats)
+    };
+    assert_eq!(times("shop.usual"), (50, 100));
+    assert_eq!(times("shop.own"), (5, 7));
+    for field in ["restock_beats", "clear_beats"] {
+        let text = format!("[shop.stall]\nname = \"S\"\n{field} = 0\n");
+        assert_one_error(&text, "shop.stall", "at least 1");
+    }
+}
+
+#[test]
 fn a_shop_has_no_more_lines_than_it_has_shelves() {
     let mut text = String::new();
     let mut stock = Vec::new();

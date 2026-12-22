@@ -86,7 +86,7 @@ mod runs;
 #[cfg(test)]
 mod runs_tests;
 pub mod scene;
-mod shop;
+mod shelf;
 #[cfg(test)]
 mod shop_tests;
 mod skills;
@@ -240,7 +240,7 @@ pub struct World {
     /// Log lines that belong to no character's save.
     audit: Vec<AuditEntry>,
     /// By content id.
-    shops: BTreeMap<u32, shop::Shop>,
+    shops: BTreeMap<u32, shelf::Shelf>,
     /// The shops that are buy-back counters, and how many times the usual price each asks.
     buy_backs: BTreeMap<u32, u32>,
     /// The item that shops take and pay.
@@ -335,7 +335,8 @@ impl World {
             .iter()
             .map(|(&id, stock)| {
                 let keeper = scene_npc_keeping(&npcs, id);
-                (id, shop::Shop::new(keeper, stock))
+                let times = scene.shop_times.get(&id).copied();
+                (id, shelf::Shelf::new(keeper, stock, times))
             })
             .collect();
         let spawns: Vec<items::Spawn> = scene

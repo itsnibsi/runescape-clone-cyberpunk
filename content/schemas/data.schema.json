@@ -1043,9 +1043,23 @@
           "minimum": 0,
           "type": "integer"
         },
+        "clear_beats": {
+          "default": 100,
+          "description": "Beats each one over what it keeps stays before it is cleared away.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
         "name": {
           "description": "The title of its window.",
           "type": "string"
+        },
+        "restock_beats": {
+          "default": 50,
+          "description": "Beats each missing one of its own lines takes to come back.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
         },
         "stock": {
           "description": "Its own lines, in shelf order.",

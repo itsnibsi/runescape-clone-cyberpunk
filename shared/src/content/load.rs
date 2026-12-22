@@ -365,6 +365,9 @@ impl Loader {
                 if def.name.trim().is_empty() {
                     return Err("name must not be empty".into());
                 }
+                if def.restock_beats == 0 || def.clear_beats == 0 {
+                    return Err("restock_beats and clear_beats must be at least 1".into());
+                }
                 if def.stock.len() > SHOP_SLOTS {
                     return Err(format!("a shelf holds {SHOP_SLOTS} different things"));
                 }
