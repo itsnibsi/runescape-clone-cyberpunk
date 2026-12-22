@@ -9,6 +9,7 @@ same `content/data/**/*.toml` files that are edited by hand, and either way stay
 | Keys | Does |
 |---|---|
 | `F6` / `Esc` | open on what is under the pointer / close |
+| `F5` | save, and be in the game where it can be tried: the item in your bag, beside the person or thing, a recipe's ingredients at its station, a quest at its start beside whoever gives it |
 | `Ctrl+S` | save, and have the running game take it up |
 | `Ctrl+Z` / `Ctrl+Y` | undo / redo; typing in one field is one step |
 | `Ctrl+N` / `Ctrl+D` / `F2` | new / duplicate / rename everywhere |

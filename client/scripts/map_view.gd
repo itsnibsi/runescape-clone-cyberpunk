@@ -733,7 +733,7 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 	var def: Dictionary = input.defs[placed.key]
 	var holder := Node3D.new()
 	if not String(def.get("name", "")).is_empty():
-		holder.set_meta("target", {"kind": "object", "name": def.name, "examine": def.examine,
+		holder.set_meta("target", {"kind": "object", "key": placed.key, "name": def.name, "examine": def.examine,
 			"options": def.options, "level": 0, "id": def.id, "x": placed.x, "y": placed.y, "plane": input.plane,
 			"spent": _spent_model(def.get("model", "")) if not def.options.is_empty() else ""})
 	if def.get("wall", false):

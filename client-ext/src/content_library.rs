@@ -380,10 +380,11 @@ impl ContentLibrary {
             .npcs
             .iter()
             .find(|(key, _)| self.ids.id(key).map(i64::from) == Some(id));
-        let Some((_, def)) = found else {
+        let Some((key, def)) = found else {
             return VarDictionary::new();
         };
         vdict! {
+            "key" => key.as_str(),
             "name" => def.name.as_str(),
             "examine" => def.examine.as_str(),
             "options" => &strings(&def.options),

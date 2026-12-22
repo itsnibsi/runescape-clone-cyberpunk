@@ -453,6 +453,12 @@ fn goto_stands_beside_the_nearest_of_that_name() {
         say(&mut w, c, "::goto yeti"),
         ["Nobody called yeti is about."]
     );
+    let wall = TileCoord::new(30, 30, 0);
+    w.world.collision.add(wall, CollisionFlags::BLOCKED);
+    assert_eq!(say(&mut w, c, "::goto 30 30"), ["You are beside 30, 30."]);
+    assert_eq!(interest::chebyshev(w.pos(c), wall), 1);
+    assert!(say(&mut w, c, "::goto 35 36").is_empty());
+    assert_eq!(w.pos(c), TileCoord::new(35, 36, 0));
 }
 
 #[test]

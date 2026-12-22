@@ -77,6 +77,33 @@ impl DataDocument {
     }
 }
 
+impl DataDocument {
+    /// Every tile a map puts `key` on, as `(x, y, level)`.
+    pub fn places(&self, key: &str) -> Result<Vec<(i64, i64, i64)>, String> {
+        let mut out = Vec::new();
+        for (file, text) in store::read_folder(&self.root, "maps", "toml")? {
+            if mentions(&text, key) == 0 {
+                continue;
+            }
+            // `7_0.L1.toml` is a level up.
+            let level = file.trim_end_matches(".toml").rsplit_once(".L");
+            let level = level.and_then(|(_, l)| l.parse().ok()).unwrap_or(0);
+            let Ok(map) = text.parse::<toml::Table>() else {
+                continue;
+            };
+            let lists = map.values().filter_map(toml::Value::as_array);
+            for entry in lists.flatten().filter_map(toml::Value::as_table) {
+                let named = entry.get("key").and_then(toml::Value::as_str) == Some(key);
+                let at = |axis: &str| entry.get(axis).and_then(toml::Value::as_integer);
+                if let (true, Some(x), Some(y)) = (named, at("x"), at("y")) {
+                    out.push((x, y, level));
+                }
+            }
+        }
+        Ok(out)
+    }
+}
+
 /// How often `text` has `key` as a whole quoted string.
 fn mentions(text: &str, key: &str) -> u32 {
     let quoted = text.match_indices(key).filter(|(at, _)| {

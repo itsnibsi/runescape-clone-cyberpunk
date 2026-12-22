@@ -60,7 +60,11 @@ var _uses := Tree.new()
 var _problem_list := Tree.new()
 var _problem_wait := -1.0
 var _listing := false
+var _alike := {}  # name -> how many of the kind have it
 var _changed := {}
+var _then_play := PackedStringArray()
+var _playing := false
+var _waiting := 0  # reloads asked for and not answered yet
 var _models_were := {}  # item -> the model its picture is of
 
 func _init(world: Node, content: String) -> void:
@@ -135,7 +139,7 @@ func _top_bar() -> Control:
 	_undo = Kit.chip("Undo", undo)
 	_redo = Kit.chip("Redo", redo)
 	_save = Kit.chip("Save", save, "Ctrl+S")
-	for button: Button in [_undo, _redo, _save, Kit.chip("Close", close, "Esc")]:
+	for button: Button in [_undo, _redo, _save, Kit.chip("Play", play, "F5   Save, and try it in the game"), Kit.chip("Close", close, "Esc")]:
 		bar.add_child(button)
 	return bar
 
@@ -421,6 +425,68 @@ func _place() -> void:
 		close()
 		_world.place_from_data(held))
 
+## Save, and be in the game where what is shown can be tried: beside the person or thing, with the item or what it takes
+## to make it in the bag, a quest at its start.
+func play() -> void:
+	var tries := _tries(key) if doc.has(key) else PackedStringArray()
+	save(func() -> void:
+		_then_play = tries
+		if _waiting == 0:
+			_go_and_play()
+		else:
+			_playing = true)
+
+func _go_and_play() -> void:
+	var tries := _then_play
+	_then_play = PackedStringArray()
+	if _world == null:
+		return
+	visible = false
+	Modal.open_count -= 1
+	closed.emit()
+	if _world.editing_map():
+		_world.editor.leave()
+	if not tries.is_empty():
+		_world.say_to_server("; ".join(tries))
+
+func _tries(which: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var value: Dictionary = doc.value(which)
+	var name := which.get_slice(".", 1)
+	match which.get_slice(".", 0):
+		"item":
+			out.append("::item " + name)
+		"npc", "object":
+			out.append_array(_go_to(which))
+		"shop":
+			for one: String in doc.keys("npc"):
+				if doc.value(one).get("shop", "") == which:
+					out.append_array(_go_to(one))
+					break
+		"recipe":
+			var how: Dictionary = value.get("data", {})
+			for item: String in how.get("inputs", {}):
+				out.append("::item %s %d" % [item.trim_prefix("item."), how.inputs[item]])
+			if how.get("level", 1) > 1:
+				out.append("::setlevel %s %d" % [how.stat.trim_prefix("stat."), how.level])
+			out.append_array(_go_to(how.get("station", "")))
+		"quest":
+			out.append("::var %s 0" % value.get("var", "var." + name).trim_prefix("var."))
+			out.append_array(_go_to(value.get("npc", "")))
+	return out
+
+## The way to the nearest of it on the maps, if there is one.
+func _go_to(which: String) -> PackedStringArray:
+	var from := _here()
+	var best: Array = []
+	var least := INF
+	for place: Array in doc.places(which) if not which.is_empty() else []:
+		var far := Vector2(place[0] - from[0], place[1] - from[1]).length() + (0.0 if place[2] == from[2] else 1000.0)
+		if far < least:
+			least = far
+			best = place
+	return PackedStringArray() if best.is_empty() else PackedStringArray(["::goto %d %d %d" % best])
+
 # ---- the list ----
 
 func fill_list() -> void:
@@ -429,6 +495,10 @@ func fill_list() -> void:
 	var root := list.create_item()
 	var query := search.text.strip_edges()
 	var keys: PackedStringArray = doc.keys(kind)
+	_alike.clear()
+	for one: String in keys:
+		_alike[name_of(one)] = _alike.get(name_of(one), 0) + 1
+	list.set_column_expand_ratio(0, 3 if _alike.values().any(func(n: int) -> bool: return n > 1) else 6)
 	if query.is_empty():
 		var files := {}
 		for one: String in keys:
@@ -466,9 +536,8 @@ func _row(under: TreeItem, which: String) -> void:
 	var row := list.create_item(under)
 	row.set_metadata(0, which)
 	row.set_text(0, name_of(which))
-	var called := which.get_slice(".", 1)
-	if called != Dialogs.key_from(name_of(which)):
-		row.set_text(1, called)  # else the key only says it again
+	if _alike.get(name_of(which), 0) > 1:
+		row.set_text(1, which.get_slice(".", 1))  # two of one name are told apart by their keys
 	row.set_tooltip_text(0, which)
 	row.set_custom_color(1, UiTheme.DIM.darkened(0.2))
 
@@ -619,11 +688,17 @@ func saved(changed: PackedStringArray, _report: Dictionary) -> void:
 	if _world.editor != null:
 		_world.editor.definitions_changed()
 	var said := _status.text
+	_waiting += 1
 	_world.reload_data(changed, func(ok: bool, message: String) -> void:
+		_waiting -= 1
 		_script_problems.clear()
 		if ok:
 			say("%s The game has it." % said)
+			if _playing:
+				_playing = false
+				_go_and_play()
 		else:
+			_playing = false
 			_refused(said, message))
 
 ## Written, but the running game stays as it was: say why, and show the line if it is a script's.
@@ -760,6 +835,8 @@ func _input(event: InputEvent) -> void:
 	match [pressed.keycode, pressed.ctrl_pressed, pressed.alt_pressed]:
 		[KEY_S, true, false]:
 			save()
+		[KEY_F5, false, false]:
+			play()
 		[KEY_Z, true, false]:
 			redo() if pressed.shift_pressed else undo()
 		[KEY_Y, true, false]:

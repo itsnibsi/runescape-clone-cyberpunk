@@ -493,17 +493,39 @@ impl World {
         words: impl Iterator<Item = &'a str>,
         out: &mut Vec<Outbound>,
     ) {
-        let word = words.collect::<Vec<_>>().join("_").to_lowercase();
+        let words: Vec<&str> = words.collect();
+        let numbers: Vec<i32> = words.iter().filter_map(|w| w.parse().ok()).collect();
+        if let (true, &[x, y, ref level @ ..]) = (numbers.len() == words.len(), &numbers[..]) {
+            let plane = level.first().and_then(|l| i16::try_from(*l).ok());
+            let at = TileCoord::new(x, y, plane.unwrap_or(0));
+            if !self.move_player(id, at, out) {
+                self.stand_beside(id, (at, 1, 1), &format!("{x}, {y}"), out);
+            }
+            return;
+        }
+        let word = words.join("_").to_lowercase();
         if word.is_empty() {
-            return self.dev_tell(id, "Usage: ::goto <creature or person>", out);
+            return self.dev_tell(
+                id,
+                "Usage: ::goto <creature or person>, or ::goto <x> <y> [level]",
+                out,
+            );
         }
         let Some(here) = self.players.get(&id).map(|p| p.pos) else {
             return;
         };
+        // A whole key is that one and no other: `::goto coke_cat`.
+        let exact = self.bestiary.contains_key(&word);
         let kinds: BTreeSet<u32> = self
             .bestiary
             .iter()
-            .filter(|(key, _)| key.contains(&word))
+            .filter(|(key, _)| {
+                if exact {
+                    **key == word
+                } else {
+                    key.contains(&word)
+                }
+            })
             .map(|(_, n)| n.npc)
             .collect();
         let nearest = self
@@ -511,23 +533,36 @@ impl World {
             .iter()
             .filter(|(_, n)| {
                 kinds.contains(&n.scene.npc)
-                    || n.scene
-                        .name
-                        .to_lowercase()
-                        .replace(' ', "_")
-                        .contains(&word)
+                    || !exact
+                        && n.scene
+                            .name
+                            .to_lowercase()
+                            .replace(' ', "_")
+                            .contains(&word)
             })
             .min_by_key(|(npc, n)| (n.pos.plane != here.plane, chebyshev(here, n.pos), **npc))
             .map(|(_, n)| (n.footprint(), n.scene.name.clone()));
         let Some((body, name)) = nearest else {
             return self.dev_tell(id, format!("Nobody called {word} is about."), out);
         };
+        let at = TileCoord::new(body.x, body.y, body.plane);
+        self.stand_beside(id, (at, body.width, body.length), &name, out);
+    }
+
+    /// Move to the nearest free tile around something `width` by `length` tiles, and say so.
+    fn stand_beside(
+        &mut self,
+        id: PlayerId,
+        (at, width, length): (TileCoord, i32, i32),
+        name: &str,
+        out: &mut Vec<Outbound>,
+    ) {
         for ring in 1..=4 {
-            for y in body.y - ring..body.y + body.length + ring {
-                for x in body.x - ring..body.x + body.width + ring {
-                    let inside = (body.x..body.x + body.width).contains(&x)
-                        && (body.y..body.y + body.length).contains(&y);
-                    if !inside && self.move_player(id, TileCoord::new(x, y, body.plane), out) {
+            for y in at.y - ring..at.y + length + ring {
+                for x in at.x - ring..at.x + width + ring {
+                    let inside =
+                        (at.x..at.x + width).contains(&x) && (at.y..at.y + length).contains(&y);
+                    if !inside && self.move_player(id, TileCoord::new(x, y, at.plane), out) {
                         return self.dev_tell(id, format!("You are beside {name}."), out);
                     }
                 }

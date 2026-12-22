@@ -482,6 +482,9 @@ func _take_definitions(changed: PackedStringArray) -> void:
 		push_error("content: %s" % (_library.last_error() if _library != null else "no library"))
 		return
 	SkillBook.load_from(_library)
+	abilities.load_from(_library)
+	slot_panels.skills.unlocks = _library.unlocks()
+	guide.quests = _library.quests()
 	var kinds := {}
 	for key: String in changed:
 		kinds[key.get_slice(".", 0)] = true
@@ -496,6 +499,8 @@ func _take_definitions(changed: PackedStringArray) -> void:
 			if changed.is_empty() or changed.has(def.get("key", "")):
 				_remove_view(id)
 				_add_npc(id, content)
+	_mark_quests()
+	_show_journal()
 	for panel: CanvasItem in find_children("*", "Control", true, false):
 		if panel.get("library") == _library:
 			panel.queue_redraw()
@@ -918,7 +923,8 @@ func targets_at(pos: Vector2) -> Array:
 	for id: int in npcs:
 		var def: Dictionary = npcs[id]
 		all.append({"kind": "npc", "name": def.name, "examine": def.examine, "options": def.options,
-			"level": def.level, "id": id, "node": views[id], "bounds": views[id].bounds()})
+			"level": def.level, "id": id, "node": views[id], "bounds": views[id].bounds(),
+			"key": def.get("key", "")})
 	return Interaction.along(all, from, along, MAX_CLICK_DISTANCE)
 
 ## `Alt`+click, in a debug build: ask our own dev server what it knows of the nearest thing under the pointer, else of the

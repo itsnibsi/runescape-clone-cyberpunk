@@ -33,7 +33,8 @@ Add `-- --cmd="::tele market"` (or other dev commands) to start them where the n
   `dev/states/` beside the database. Items they make or unmake are audited; a `::trace` replay does not have the files.
 - Fighting: `::god` (no damage, until you log out), `::kill` (what you are fighting dies, with XP and drops),
   `::drops feral_dog` (the rates over 1000 kills; makes nothing).
-- Skipping the walk and the wait: `::goto mara` (beside the nearest of that name), `::bank` (opens anywhere), `::stops`
+- Skipping the walk and the wait: `::goto mara` (beside the nearest of that name), `::goto 17 19` (as near that
+  tile as can be), `::bank` (opens anywhere), `::stops`
   (know every Line stop), `::respawn` (the dead and the picked up come back now), `::speed 10` (the game runs 1 to 20
   times faster, until you log out).
 - `::arrive` rides in on the cart again, as a new character does on first login. A server started with `SKIP_ARRIVAL` set

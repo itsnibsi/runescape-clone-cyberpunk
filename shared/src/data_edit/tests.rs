@@ -637,3 +637,20 @@ fn a_problem_names_the_line_of_what_is_wrong_and_what_was_meant() {
         "{wrong:?}"
     );
 }
+
+#[test]
+fn a_thing_is_found_on_the_maps_and_their_levels() {
+    let dir = content();
+    let maps = dir.path().join("maps");
+    fs::create_dir_all(&maps).unwrap();
+    let one = |x: i32| format!("[[npc]]\nkey = \"npc.bel\"\nx = {x}\ny = 4\n");
+    fs::write(
+        maps.join("0_0.toml"),
+        one(3) + "[[npc]]\nkey = \"npc.other\"\nx = 1\ny = 1\n",
+    )
+    .unwrap();
+    fs::write(maps.join("0_0.L-1.toml"), one(9)).unwrap();
+    let mut found = open(&dir).places("npc.bel").unwrap();
+    found.sort_unstable();
+    assert_eq!(found, [(3, 4, 0), (9, 4, -1)]);
+}

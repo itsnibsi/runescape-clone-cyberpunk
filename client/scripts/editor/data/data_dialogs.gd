@@ -228,6 +228,7 @@ func _make(key: String, file: String, like: String, fields: Dictionary) -> bool:
 		return false
 	editor.search.text = ""
 	editor.show_key(key)
+	editor.form.focus_unwritten.call_deferred()
 	editor.say("%s is new, in %s. Nothing is written until you save." % [key, file])
 	return true
 

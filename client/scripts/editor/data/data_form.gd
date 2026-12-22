@@ -397,6 +397,8 @@ func _text(now: String, of: Dictionary, path: Array, written: bool) -> LineEdit:
 	edit.tooltip_text = now
 	edit.text_changed.connect(func(text: String) -> void:
 		put(path, text, true)
+		if not text.contains("TODO"):
+			edit.remove_theme_color_override(&"font_color")
 		if not written:
 			written = true
 			_focus_next = str(path))
@@ -510,3 +512,11 @@ static func pretty(name: String) -> String:
 static func _one_of(name: String) -> String:
 	return {"stock": "item", "always": "drop", "main": "drop", "inputs": "item", "says": "line", "log": "entry", "done": "ending",
 		"stages": "stage", "steps": "step", "options": "option", "actions": "action", "rewards": "reward", "places": "place", "requires": "requirement"}.get(name, "one")
+
+## Into the first text that still says TODO, ready to be typed over.
+func focus_unwritten() -> void:
+	for field: Node in find_children("*", "LineEdit", true, false):
+		if field.text.begins_with("TODO") and field.is_visible_in_tree():
+			field.grab_focus()
+			field.select_all()
+			return

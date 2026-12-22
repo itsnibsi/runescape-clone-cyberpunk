@@ -81,8 +81,8 @@ pub const COMMANDS: [(&str, &str, &str); 39] = [
     ),
     (
         "::goto",
-        "<name>",
-        "Stand beside the nearest creature or person of that name: ::goto mara, ::goto dog.",
+        "<name>|<x> <y> [level]",
+        "Stand beside the nearest creature or person of that name, or as near that tile as can be: ::goto mara, ::goto 17 19.",
     ),
     ("::bank", "", "Open your bank wherever you are."),
     ("::stops", "", "Know every Line stop, to try the trams."),

@@ -49,6 +49,11 @@ func run(args: PackedStringArray) -> void:
 		if text.is_empty() or text.begins_with("#"):
 			continue
 		var why: String = await _step(text)
+		if why.is_empty() and _editor == null and _world.editor != null and _world.editor.active:
+			_editor = _world.editor
+			_doc = _editor.doc
+			if not await _until(func() -> bool: return _editor.view.settled()):
+				why = "the editor's view never settled"
 		await _frames(2)
 		if not why.is_empty():
 			await _shot("failed")
@@ -145,11 +150,6 @@ func _press_key(text: String) -> String:
 	up.pressed = false
 	_push(up)
 	await _frames(2)
-	if _editor == null and _world.editor != null and _world.editor.active:
-		_editor = _world.editor
-		_doc = _editor.doc
-		if not await _until(func() -> bool: return _editor.view.settled()):
-			return "the editor's view never settled"
 	return ""
 
 func _click_at(point: Vector2, with: PackedStringArray) -> void:

@@ -394,6 +394,17 @@ impl DataDocument {
             .collect()
     }
 
+    /// `[x, y, level]` of every tile the maps put `key` on.
+    #[func]
+    fn places(&self, key: GString) -> VarArray {
+        let document = self.document.as_ref();
+        let places = document.and_then(|d| d.places(&key.to_string()).ok());
+        let places = places.unwrap_or_default().into_iter();
+        places
+            .map(|(x, y, level)| varray![x, y, level].to_variant())
+            .collect()
+    }
+
     /// Read again what changed on disk and is not edited here, and answer those files.
     #[func]
     fn refresh(&mut self) -> PackedStringArray {

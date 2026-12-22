@@ -125,6 +125,6 @@ func targets() -> Array:
 	return ids.map(func(id: int) -> Dictionary:
 		var lying: Dictionary = _items[id]
 		var centre := TileSpace.to_world(Vector2(lying.tile))
-		return {"kind": "item", "name": lying.def.name, "examine": lying.def.examine, "options": ["Pick up"],
+		return {"kind": "item", "key": lying.def.get("key", ""), "name": lying.def.name, "examine": lying.def.examine, "options": ["Pick up"],
 			"level": 0, "id": id, "node": lying.node,
 			"bounds": AABB(centre - Vector3(0.35, 0.0, 0.35), Vector3(0.7, 0.3, 0.7))})

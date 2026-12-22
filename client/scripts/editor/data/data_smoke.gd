@@ -23,8 +23,20 @@ func run() -> String:
 		var why: String = await part.call()
 		if not why.is_empty():
 			return why
-	_smoke._key(KEY_ESCAPE)
-	await _smoke._frames(2)
+	# F5 is back in the game with the thing to try, here one more in the bag.
+	_data.show_key("item.smoke_kettle")
+	_smoke._key(KEY_F5)
+	if not await _smoke._until(func() -> bool: return not _world.editing_data()):
+		return "F5 did not go back to the game: %s" % _data._status.text
+	var kettles := func() -> int:
+		return _world.slot_panels.inventory.items.values().filter(func(i: Dictionary) -> bool:
+			return _world._library.item(i.item).key == "item.smoke_kettle").size()
+	if not await _smoke._until(func() -> bool: return kettles.call() == 2):
+		return "F5 on an item did not give one to try (%d)" % kettles.call()
+	# What is clicked in the game knows its definition, so F6 can open on it.
+	for target: Dictionary in _world.map.targets(_world.rig.camera.global_position, Vector3.DOWN).slice(0, 5):
+		if not _doc.has(target.get("key", "")):
+			return "a thing in the game does not know its definition: %s" % target.name
 	return "the data editor stayed open" if _world.editing_data() or Modal.open_count != 0 else ""
 
 ## Every kind opens, and looking at a definition changes nothing.
@@ -125,8 +137,9 @@ func _saves_and_plays() -> String:
 ## A quest made from a person plays once saved, and a script that does not load is shown at its line.
 func _scripts() -> String:
 	var giver := ""
+	var about: Array = _world.npcs.values().map(func(n: Dictionary) -> String: return _world._library.npc(n.content).key)
 	for one: String in _doc.keys("npc"):
-		if _data.scripts_of(one).is_empty() and "Talk to" in _doc.value(one).get("options", []):
+		if one in about and _data.scripts_of(one).is_empty() and "Talk to" in _doc.value(one).get("options", []):
 			giver = one
 			break
 	_data.show_key(giver)
@@ -145,7 +158,17 @@ func _scripts() -> String:
 		return "saving the quest ended with: %s" % _data._status.text
 	if not _data._status.text.contains("The game has it"):
 		return "the script made for a quest does not load: %s" % _data._status.text
-	_world.say_to_server("::var smoke_errand 1")
+	# Their mark is there at once, and goes when it is taken up.
+	var id: int = 0
+	for one: int in _world.npcs:
+		if _world._library.npc(_world.npcs[one].content).key == giver:
+			id = one
+	if id != 0:
+		if _world.views[id].quest_mark() != "!":
+			return "whoever gives the new quest has no mark"
+		_world.say_to_server("::var smoke_errand 1")
+		if not await _smoke._until(func() -> bool: return _world.views[id].quest_mark() != "!"):
+			return "the mark stays after the quest is taken up"
 	var code: CodeEdit = _data.script_view.code
 	var good := code.text
 	code.text = good.replace("item.scrap_steel", "item.scrap_stele")
