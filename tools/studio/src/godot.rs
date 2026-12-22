@@ -176,6 +176,7 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
         Mode::World => {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());
+            args.extend(rest.iter().cloned()); // `--only=guarded` runs one part
             headless(args, "WORLD_OK", 260)
         }
         // The client frame times along the route, written to the file named first (`studio` fills in a default).

@@ -1,1 +1,0 @@
-{"look": "night", "lights": [], "view": [4, 1, 8, 20, 13], "items": [{"model": "neon/street/test_block.glb", "at": [0, 0]}, {"model": "neon/street/street_lamp.tscn", "at": [6, -3]}, {"model": "neon/street/noodle_cart.tscn", "at": [8, 0]}, {"model": "neon/street/vending.glb", "at": [11, 0]}]}
