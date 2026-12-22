@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/neon/machines/walker.gd" id="1"]
+
+[node name="PorterBot" type="Node3D"]
+script = ExtResource("1")
+parts = Array[Dictionary]([{"id": "body", "parent": "", "role": "body", "mesh": "res://models/neon/machines/porter_bot_body.glb", "at": Vector3(0.000, 0.560, -0.000)},
+{"id": "head", "parent": "body", "role": "head", "mesh": "res://models/neon/machines/porter_bot_head.glb", "at": Vector3(0.000, 0.340, -0.000), "amp": 0.06},
+{"id": "arm_l", "parent": "body", "role": "arm", "mesh": "res://models/neon/machines/porter_bot_arm_l.glb", "at": Vector3(0.330, 0.100, -0.000), "amp": 0.2, "phase": 0.0},
+{"id": "arm_r", "parent": "body", "role": "arm", "mesh": "res://models/neon/machines/porter_bot_arm_r.glb", "at": Vector3(-0.330, 0.100, -0.000), "amp": 0.2, "phase": 0.5},
+{"id": "wheel_l", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/porter_bot_wheel.glb", "at": Vector3(0.370, 0.200, -0.000), "amp": 0.9},
+{"id": "wheel_r", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/porter_bot_wheel.glb", "at": Vector3(-0.370, 0.200, -0.000), "amp": 0.9}])
+walk_pace = 9.0
+run_pace = 15.0
+bob = 0.012
+sway = 0.035
+lean = 0.14
+metadata/height = 1.45

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://models/neon/machines/walker.gd" id="1"]
+
+[node name="CargoWalker" type="Node3D"]
+script = ExtResource("1")
+parts = Array[Dictionary]([{"id": "body", "parent": "", "role": "body", "mesh": "res://models/neon/machines/cargo_walker_body.glb", "at": Vector3(0.000, 1.150, -0.000)},
+{"id": "head", "parent": "body", "role": "head", "mesh": "res://models/neon/machines/cargo_walker_head.glb", "at": Vector3(0.000, 0.030, 0.840), "amp": 0.04},
+{"id": "fl", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/cargo_walker_leg.glb", "at": Vector3(0.600, -0.080, 0.550), "phase": 0.0, "amp": 0.3, "lift": 0.07},
+{"id": "fl_low", "parent": "fl", "role": "knee", "mesh": "res://models/neon/machines/cargo_walker_shin.glb", "at": Vector3(0.000, -0.460, -0.170), "phase": 0.0, "amp": 0.55},
+{"id": "fr", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/cargo_walker_leg.glb", "at": Vector3(-0.600, -0.080, 0.550), "phase": 0.5, "amp": 0.3, "lift": 0.07},
+{"id": "fr_low", "parent": "fr", "role": "knee", "mesh": "res://models/neon/machines/cargo_walker_shin.glb", "at": Vector3(0.000, -0.460, -0.170), "phase": 0.5, "amp": 0.55},
+{"id": "bl", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/cargo_walker_leg.glb", "at": Vector3(0.600, -0.080, -0.550), "phase": 0.75, "amp": 0.3, "lift": 0.07},
+{"id": "bl_low", "parent": "bl", "role": "knee", "mesh": "res://models/neon/machines/cargo_walker_shin.glb", "at": Vector3(0.000, -0.460, -0.170), "phase": 0.75, "amp": 0.55},
+{"id": "br", "parent": "body", "role": "leg", "mesh": "res://models/neon/machines/cargo_walker_leg.glb", "at": Vector3(-0.600, -0.080, -0.550), "phase": 0.25, "amp": 0.3, "lift": 0.07},
+{"id": "br_low", "parent": "br", "role": "knee", "mesh": "res://models/neon/machines/cargo_walker_shin.glb", "at": Vector3(0.000, -0.460, -0.170), "phase": 0.25, "amp": 0.55}])
+walk_pace = 6.0
+run_pace = 10.0
+bob = 0.03
+sway = 0.02
+lean = 0.03
+metadata/height = 2.2
