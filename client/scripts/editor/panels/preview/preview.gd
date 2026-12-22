@@ -5,10 +5,12 @@ extends Control
 
 const StandInState := preload("res://scripts/editor/panels/preview/stand_in_state.gd")
 const Palette := preload("res://scripts/editor/panels/palette_panel.gd")
+const Stamps := preload("res://scripts/editor/panels/stamps_panel.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
 var state: RefCounted
 var palette: Control
+var stamps: Control
 
 func _ready() -> void:
 	theme = UiTheme.theme()
@@ -22,6 +24,12 @@ func _ready() -> void:
 	palette = Palette.new()
 	_dock(palette, 0.0, 264.0)
 	palette.setup(state, "user://editor_preview_palette.json")
+	stamps = Stamps.new()
+	add_child(stamps)
+	stamps.setup(state)
+	stamps.position = Vector2(268, 0)
+	stamps.size = Vector2(264, 340)
+	stamps.choose("Clinic")
 	var args := {}
 	for arg in OS.get_cmdline_user_args():
 		args[arg.get_slice("=", 0)] = arg.get_slice("=", 1)
