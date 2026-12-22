@@ -1,0 +1,989 @@
+extends Node3D
+## The map editor as a mode of the game (developer builds): `F4` in the world. It owns the document, the camera, the
+## view of the document, the tools and the frame round them, and takes all input while it is on. The game goes on
+## behind it: the server keeps running and hears of the edits when they are saved.
+
+const TileSpace := preload("res://scripts/tile_space.gd")
+const AreaLook := preload("res://scripts/area_look.gd")
+const Grid := preload("res://scripts/editor/grid_math.gd")
+const State := preload("res://scripts/editor/editor_state.gd")
+const FakeDocument := preload("res://scripts/editor/fake_document.gd")
+const EditorCamera := preload("res://scripts/editor/editor_camera.gd")
+const EditView := preload("res://scripts/editor/edit_view.gd")
+const Gizmos := preload("res://scripts/editor/gizmos.gd")
+const Shell := preload("res://scripts/editor/shell.gd")
+const Underlay := preload("res://scripts/editor/underlay.gd")
+const Fallback := preload("res://scripts/editor/fallback_panels.gd")
+const Kit := preload("res://scripts/editor/ui_kit.gd")
+const TOOL_SCRIPTS := {
+	"select": preload("res://scripts/editor/tools/select.gd"), "place": preload("res://scripts/editor/tools/place.gd"),
+	"wall": preload("res://scripts/editor/tools/wall.gd"), "ground": preload("res://scripts/editor/tools/ground.gd"),
+	"height": preload("res://scripts/editor/tools/height.gd"), "people": preload("res://scripts/editor/tools/people.gd"),
+	"zone": preload("res://scripts/editor/tools/zone.gd"), "measure": preload("res://scripts/editor/tools/measure.gd"),
+}
+const PANELS := "res://scripts/editor/panels/"
+## Where the mirror axis and reference image of each square are kept; `--editor-settings=` overrides.
+const SETTINGS := "res://areas/editor.json"
+const RELOAD_TIMEOUT := 5.0
+const PROBLEM_DELAY := 0.25
+const GRID_REACH := 40
+const DRAG_PIXELS := 6.0
+
+var active := false
+var state: State
+var doc: Object
+var view: EditView
+var camera: EditorCamera
+var shell: Shell
+var gizmos: Gizmos
+var underlay: Underlay
+var tools := {}
+var panels := {}  # script name -> the panel or its stand-in
+
+## The tile under the pointer, the exact point there in tiles, and whether the pointer is over the ground at all.
+var cursor := Vector2i.ZERO
+var point := Vector2.ZERO
+var cursor_ok := false
+## The brush size, the line width; rectangles filled or outline; quarter turns of what is held.
+var size := 1
+var filled := true
+var turns := 0
+var mirror_axes := 0
+var axis2 := Vector2i.ZERO
+
+var _world: Node3D
+var _opened := false
+var _grid: Gizmos
+var _marks: Gizmos  # the mirror line, problems and overlays
+var _draw_due := true
+var _grid_due := true
+var _grid_at := Vector2i.MAX
+var _pressed := false
+var _hover_screen := Vector2.ZERO
+var _erase_held := false
+var _axes_choice := 1
+var _picking_axis := false
+var _sent_mirror := [-1, Vector2i.ZERO]
+var _problems: Array = []
+var _problem_wait := 0.0
+var _overlay := 0  # 0 none, 1 blocked and walls, 2 heights
+var _hotbar: Array = []
+var _clipboard := {}
+var _pending_reload := Callable()
+var _reload_left := 0.0
+var _saved_since_entry := false
+var _settings := {"squares": {}}
+var _hidden: Array = []  # game nodes hidden while editing, to show again
+var _work_light := true
+var _filled_checks: Array = []
+
+func _init(world: Node3D) -> void:
+	_world = world
+
+# ---- opening, entering, leaving ----
+
+## The real document when it is built and can read the content, else the stand-in.
+func _open_document(content_dir: String) -> Object:
+	if ClassDB.class_exists("MapDocument") and not "--fake-document" in OS.get_cmdline_user_args():
+		var real: Object = ClassDB.instantiate("MapDocument")
+		if real.open(content_dir):
+			return real
+		print("[editor] MapDocument: %s. Using the preview document." % real.last_error())
+	var fake := FakeDocument.new()
+	if fake.open(content_dir):
+		return fake
+	push_error("editor: %s" % fake.last_error())
+	return null
+
+func _open() -> bool:
+	var content: String = _world.content_path()
+	doc = _open_document(content)
+	if doc == null:
+		return false
+	state = State.new()
+	state.doc = doc
+	state.library = _world._library
+	state.content_dir = content
+	state.reload_server = reload_server
+	doc.set_recovery_dir(OS.get_user_data_dir().path_join("editor_recovery"))
+	view = EditView.new()
+	view.library = _world._library
+	view.doc = doc
+	view.state = state
+	add_child(view)
+	camera = EditorCamera.new()
+	add_child(camera)
+	gizmos = Gizmos.new()
+	_grid = Gizmos.new()
+	_marks = Gizmos.new()
+	for drawn: Gizmos in [_grid, _marks, gizmos]:
+		add_child(drawn)
+	underlay = Underlay.new(content.path_join("..").simplify_path())
+	underlay.changed.connect(_keep_square_settings)
+	add_child(underlay)
+	_load_settings()
+	shell = Shell.new(self)
+	add_child(shell)
+	state.add_menu_item = shell.add_menu_item
+	for name: String in TOOL_SCRIPTS:
+		tools[name] = TOOL_SCRIPTS[name].new(self)
+	_add_panels()
+	_add_menus()
+	_listen()
+	state.tool = "select"
+	_show_tool()
+	_opened = true
+	var mode_name := "preview document, nothing is written" if doc.get("preview") == true else "document open"
+	state.say("Map editor: %s" % mode_name)
+	return true
+
+func _panel_script(name: String) -> Object:
+	var path := PANELS + name + ".gd"
+	if not ResourceLoader.exists(path):
+		return null
+	var script: Script = load(path)
+	if script == null or not script.can_instantiate():
+		push_error("editor: cannot load %s" % path)
+		return null
+	return script.new()
+
+func _add_panels() -> void:
+	for slot: Array in [["palette_panel", shell.left, Fallback.Palette], ["stamps_panel", shell.left, null],
+			["inspector_panel", shell.right, Fallback.Inspector], ["problems_panel", shell.right, Fallback.Problems],
+			["stage_list", shell.stage_slot, Fallback.Stage], ["files", self, Fallback.Files]]:
+		var panel: Object = _panel_script(slot[0])
+		if panel == null:
+			if slot[2] == null:
+				continue
+			panel = slot[2].new()
+		if panel is Fallback.Files:
+			panel.shell = shell
+		slot[1].add_child(panel)
+		if panel.has_method("setup"):
+			panel.setup(state)
+		panels[slot[0]] = panel
+
+func _add_menus() -> void:
+	var add := shell.add_menu_item
+	add.call("File", "Save and reload (Ctrl+S)", save)
+	add.call("File", "Play from the cursor (F5)", play)
+	add.call("File", "Leave the editor (F4)", leave)
+	add.call("Edit", "Undo (Ctrl+Z)", func() -> void: state.undo())
+	add.call("Edit", "Redo (Ctrl+Y)", func() -> void: state.redo())
+	add.call("Edit", "Cut (Ctrl+X)", cut)
+	add.call("Edit", "Copy (Ctrl+C)", copy)
+	add.call("Edit", "Paste (Ctrl+V)", paste)
+	add.call("Edit", "Duplicate (Ctrl+D)", duplicate_selection)
+	add.call("Edit", "Reflect across the axis (Shift+F)", reflect)
+	add.call("Edit", "Save selection as stamp (Ctrl+G)", func() -> void: state.stamp_requested.emit())
+	add.call("Edit", "Create this square on this level (Ctrl+N)", new_square)
+	add.call("View", "Top-down (T)", func() -> void: camera.toggle_top(), func() -> bool: return camera.top)
+	add.call("View", "Lower walls", func() -> void: set_lower_walls(not view.lower_walls), func() -> bool: return view.lower_walls)
+	add.call("View", "Work light", func() -> void: set_work_light(not _work_light), func() -> bool: return _work_light)
+	add.call("View", "Overlays: blocked, walls, heights (O)", cycle_overlay)
+	add.call("View", "Reference image...", func() -> void: underlay.open_window(shell))
+	add.call("View", "Hide panels (F11)", shell.toggle_panels)
+
+func menus_opening() -> void:
+	shell.tick_menus()
+
+func _listen() -> void:
+	state.document_changed.connect(_on_document_changed)
+	state.selection_changed.connect(func(_uids: PackedInt64Array) -> void: _draw_due = true)
+	state.tool_changed.connect(func(_tool: String) -> void:
+		for tool: Object in tools.values():
+			tool.cancel()
+		_show_tool())
+	state.brush_changed.connect(_on_brush)
+	state.level_changed.connect(_on_level)
+	state.stage_changed.connect(func(_stage: Dictionary) -> void:
+		view.restage()
+		_draw_due = true)
+	state.said.connect(func(text: String, bad: bool) -> void: shell.say(text, bad))
+	state.fly_requested.connect(func(tile: Vector2i, level: int, uid: int) -> void:
+		state.set_level(level)
+		camera.look(Vector2(tile) + Vector2(0.5, 0.5), level)
+		if uid != 0:
+			state.set_selection(PackedInt64Array([uid])))
+
+func enter() -> void:
+	if active:
+		return
+	if not _opened:
+		var started := Time.get_ticks_msec()
+		if not _open():
+			_world.messages.add_line("The map editor could not open the maps; see the output.")
+			return
+		var at: Vector2i = TileSpace.to_tile(_world.views[_world.conn.own_id()].position) if _world.views.has(_world.conn.own_id()) else Vector2i.ZERO
+		state.level = _world.plane
+		camera.look(Vector2(at) + Vector2(0.5, 0.5), state.level)
+		print("[editor] opened in %d ms" % (Time.get_ticks_msec() - started))
+	active = true
+	_saved_since_entry = false
+	_world.rig.locked = true
+	_world.rig.keys_blocked = true
+	_world.menu.close()
+	_world.tooltip.visible = false
+	_hidden.clear()
+	for node: Node in _world.find_children("*", "CanvasLayer", true, false) + [_world.map, _world.ground, _world.cache, _world.guide,
+			_world.trams, _world.destination_marker, _world.target_marker]:
+		if not is_ancestor_of(node) and node != self and node.get("visible") == true:
+			node.visible = false
+			_hidden.append(node)
+	hide_game()
+	visible = true
+	shell.visible = true
+	camera.camera.current = true
+	_set_level_look()
+	_grid_due = true
+	_draw_due = true
+
+func leave() -> void:
+	if not active:
+		return
+	if _pressed:
+		_release()
+	active = false
+	visible = false
+	shell.visible = false
+	for node: Node in _hidden:
+		if is_instance_valid(node):
+			node.visible = true
+	_hidden.clear()
+	for id: int in _world.views:
+		_world.views[id].visible = true
+	_world.rig.locked = false
+	_world.rig.keys_blocked = false
+	_world.rig.camera.current = true
+	_world._env.fog_enabled = true
+	# The game's own ground, levels and light again.
+	TileSpace.set_hills(_world._library.hills())
+	_world._set_plane(_world.plane)
+	if _saved_since_entry:
+		_world.reload_maps()
+		_saved_since_entry = false
+
+## Keep what the server shows out of the picture; new things appear every tick.
+func hide_game() -> void:
+	for id: int in _world.views:
+		_world.views[id].visible = false
+	if _world.hover_frame.visible:
+		_world.hover_frame.visible = false
+
+func _exit_tree() -> void:
+	if get_tree() != null:
+		get_tree().auto_accept_quit = true
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _opened and not get_tree().auto_accept_quit:
+		enter()
+		guard(_world.quit_now)
+
+## Call `then` once unsaved work is saved or given up.
+func guard(then: Callable) -> void:
+	if not _opened:
+		then.call()
+		return
+	panels.files.guard(then)
+
+# ---- the level, the look ----
+
+func _set_level_look() -> void:
+	var level := state.level
+	TileSpace.floor_y = TileSpace.plane_y(level)
+	TileSpace.below = level < 0
+	camera.level = level
+	camera.look(camera.focus_tile(), level)
+	for drawn: Gizmos in [gizmos, _grid, _marks]:
+		drawn.level = level
+	underlay.level = level
+	underlay.show_data(underlay.data)
+	var env: Environment = _world._env
+	env.fog_enabled = false
+	_world._sun.visible = level >= 0
+	_world._horizon.visible = level >= 0
+	_world._backdrop.visible = level >= 0
+	env.background_mode = Environment.BG_COLOR if level < 0 else Environment.BG_SKY
+	env.background_color = _world.UNDERGROUND
+	env.ambient_light_color = Color(0.72, 0.72, 0.74) if _work_light else (Color(0.62, 0.57, 0.5) if level < 0 else Color(0.34, 0.43, 0.72))
+	env.ambient_light_energy = 1.3 if _work_light else (1.8 if level < 0 else 0.75)
+	shell.show_level(level)
+
+func set_work_light(on: bool) -> void:
+	_work_light = on
+	_set_level_look()
+
+func set_lower_walls(on: bool) -> void:
+	view.set_lower_walls(on)
+
+func filled_check() -> CheckBox:
+	var box := Kit.check("Filled (F)", "Rectangles are filled, not only their edge", filled, func(on: bool) -> void:
+		_set_filled(on))
+	_filled_checks.append(box)
+	return box
+
+func lower_walls_check() -> CheckBox:
+	return Kit.check("Lower walls", "Cut the walls down to see into rooms", false, set_lower_walls)
+
+func _set_filled(on: bool) -> void:
+	filled = on
+	for box: CheckBox in _filled_checks:
+		box.set_pressed_no_signal(on)
+	_draw_due = true
+
+func _on_level(level: int) -> void:
+	for tool: Object in tools.values():
+		tool.cancel()
+	_set_level_look()
+	view.forget()
+	_grid_due = true
+	_draw_due = true
+
+# ---- the document changing ----
+
+func _on_document_changed(delta: Dictionary) -> void:
+	var started := Time.get_ticks_usec()
+	view.apply(delta)
+	_draw_due = true
+	_problem_wait = PROBLEM_DELAY
+	if delta.squares.any(func(s: Dictionary) -> bool: return s.heights):
+		heights_changed()
+	elif _overlay != 0:
+		_grid_due = true
+	if OS.is_debug_build() and Time.get_ticks_usec() - started > 50000:
+		print("[hitch] editor redraw: %d ms" % ((Time.get_ticks_usec() - started) / 1000))
+
+func heights_changed() -> void:
+	_grid_due = true
+	_draw_due = true
+
+func _refresh_document() -> void:
+	_problems = doc.problems()
+	var unsaved: int = doc.dirty().size()
+	shell.show_document(unsaved, _problems.size(), doc.undo_label())
+	get_tree().auto_accept_quit = unsaved == 0
+	_draw_marks()
+
+# ---- tools, brush, selection ----
+
+func tool() -> Object:
+	return tools[state.tool]
+
+func _show_tool() -> void:
+	if not tool().has_meta("options"):
+		tool().set_meta("options", tool().options())
+	shell.show_tool(state.tool, tool().get_meta("options"))
+	_draw_due = true
+
+## A wall goes to the wall tool; anything else to be placed, to the place tool.
+func _on_brush(brush: Dictionary) -> void:
+	turns = 0
+	_draw_due = true
+	if brush.is_empty():
+		return
+	if brush.type == "clip":
+		state.set_tool("place")
+	elif definition(brush.key).get("wall", false):
+		if state.tool != "wall":
+			state.set_tool("wall")
+	elif not (state.tool == "people" and brush.kind != "object"):
+		state.set_tool("place")
+
+var _definitions := {}
+
+## The catalogue's entry for `key`, or an empty one.
+func definition(key: String) -> Dictionary:
+	if _definitions.is_empty():
+		for entry: Dictionary in doc.catalogue():
+			_definitions[entry.key] = entry
+	return _definitions.get(key, {})
+
+func used_brush(brush: Dictionary) -> void:
+	var held := brush.duplicate(true)
+	if _hotbar.any(func(b: Dictionary) -> bool: return b == held):
+		return
+	_hotbar.push_front(held)
+	_hotbar.resize(mini(_hotbar.size(), Shell.HOTBAR))
+	shell.show_hotbar(_hotbar.map(func(b: Dictionary) -> Array:
+		if b.type == "clip":
+			var name: String = b.clip.get("name", "")
+			return [name if not name.is_empty() else "clip", "Stamp"]
+		var called: String = definition(b.key).get("name", b.key)
+		return [called, called]))
+
+func use_slot(index: int) -> void:
+	if index < _hotbar.size():
+		state.set_brush(_hotbar[index].duplicate(true))
+
+func erasing() -> bool:
+	return _erase_held
+
+## What is under the pointer: a drawn thing the ray hits, else what covers the tile.
+func pick_at(screen: Vector2) -> int:
+	var hit := view.ray_pick(camera.camera.project_ray_origin(screen), camera.camera.project_ray_normal(screen), state.level)
+	if hit != 0:
+		return hit
+	if not cursor_ok:
+		return 0
+	var there: PackedInt64Array = doc.pick(cursor, state.level)
+	return there[0] if not there.is_empty() else 0
+
+func outline_entry(g: Gizmos, uid: int, color: Color) -> void:
+	var entry: Dictionary = doc.entry(uid)
+	if entry.is_empty() or entry.level != state.level:
+		return
+	if definition(entry.key).get("wall", false):
+		g.wall_edge(entry.tile, entry.rot, color)
+		return
+	g.region(doc.footprint(entry.key, entry.tile, entry.get("rot", 0)), color)
+	var box := view.box_of(uid)
+	if box.size != Vector3.ZERO:
+		g.box(box.grow(0.03), Color(color, 0.7))
+
+func turn(by: int) -> void:
+	_draw_due = true
+	if state.brush.is_empty() and not state.selection.is_empty():
+		var tiles := []
+		for uid: int in state.selection:
+			var entry: Dictionary = doc.entry(uid)
+			tiles.append_array(doc.footprint(entry.key, entry.tile, entry.get("rot", 0)))
+		var pivot2: Vector2i
+		if state.selection.size() == 1:
+			pivot2 = doc.entry(state.selection[0]).tile * 2 + Vector2i.ONE
+		else:
+			var rect := Grid.bounds(tiles)
+			pivot2 = rect.position * 2 + rect.size
+		state.apply(doc.rotate(state.selection, by, pivot2))
+	else:
+		turns = posmod(turns + by, 4)
+
+func delete_selection() -> void:
+	if not state.selection.is_empty():
+		state.apply(doc.erase(state.selection))
+
+func copy() -> bool:
+	var clip := state.selection_clip("")
+	if clip.is_empty():
+		state.say("Select something to copy first", true)
+		return false
+	_clipboard = clip
+	state.say("Copied %d" % state.selection.size())
+	return true
+
+func paste() -> void:
+	if _clipboard.is_empty():
+		state.say("Nothing copied yet", true)
+		return
+	state.set_brush({"type": "clip", "clip": _clipboard})
+
+func cut() -> void:
+	if copy():
+		delete_selection()
+
+func duplicate_selection() -> void:
+	if copy():
+		paste()
+
+func reflect() -> void:
+	if mirror_axes == 0:
+		state.say("Turn the mirror on (M) to say where the axis is", true)
+	elif state.selection.is_empty():
+		state.say("Select what to reflect first", true)
+	else:
+		state.apply(doc.reflect(state.selection))
+
+func move_selection(by: Vector2i, nudge: bool) -> void:
+	if state.selection.is_empty():
+		return
+	if not nudge:
+		state.apply(doc.move_by(state.selection, by, 0))
+		return
+	state.edit("Nudge", func() -> Dictionary:
+		var last := {"ok": true, "error": "", "squares": []}
+		var squares := []
+		for uid: int in state.selection:
+			var entry: Dictionary = doc.entry(uid)
+			if entry.get("kind", "") != "object":
+				continue
+			var limit: int = doc.loose_limits(entry.key).nudge
+			var to: Vector2i = (entry.nudge + by * 5).clamp(-Vector2i.ONE * limit, Vector2i.ONE * limit)
+			if to != entry.nudge:
+				last = doc.set_fields(uid, {"nudge": to})
+				squares.append_array(last.squares)
+		if last.ok:
+			last.squares = squares
+		return last)
+
+func new_square() -> void:
+	var at := Grid.square_of(cursor if cursor_ok else Vector2i(camera.focus_tile().floor()), state.level)
+	state.apply(doc.create_square(Vector2i(at.x, at.y), at.z))
+
+func eyedropper() -> void:
+	var uid := pick_at(_hover_screen)
+	if uid != 0:
+		var entry: Dictionary = doc.entry(uid)
+		var brush := {"type": "entry", "kind": entry.kind, "key": entry.key, "rot": entry.get("rot", 0)}
+		for field: String in ["nudge", "yaw", "scale", "wander"]:
+			if entry.has(field):
+				brush[field] = entry[field]
+		state.set_brush(brush)
+		state.say("Picked up %s" % definition(entry.key).get("name", entry.key))
+	elif cursor_ok:
+		var surface: String = doc.ground_at(cursor, state.level)
+		if surface != ".":
+			state.clear_brush()
+			state.set_tool("ground")
+			tools.ground.set_surface(surface)
+			state.say("Picked up that ground")
+
+func escape() -> void:
+	_draw_due = true
+	if _picking_axis:
+		_picking_axis = false
+		return
+	_pressed = false
+	if tool().cancel():
+		return
+	if not state.brush.is_empty():
+		state.clear_brush()
+	elif not state.selection.is_empty():
+		state.set_selection(PackedInt64Array())
+	else:
+		var unsaved: int = doc.dirty().size()
+		var note := " The %d unsaved squares are kept until you quit." % unsaved if unsaved > 0 else ""
+		shell.confirm("Leave the map editor?" + note, "Leave", leave)
+
+# ---- the mirror ----
+
+func _square_key() -> String:
+	var at := camera.focus_tile()
+	return "%d_%d" % [floori(at.x / 64.0), floori(at.y / 64.0)]
+
+func toggle_mirror() -> void:
+	if mirror_axes != 0:
+		mirror_axes = 0
+		_picking_axis = false
+		_keep_square_settings()
+	else:
+		var kept: Dictionary = _settings.squares.get(_square_key(), {})
+		_axes_choice = kept.get("axes", _axes_choice)
+		mirror_axes = _axes_choice
+		if kept.has("axis2"):
+			axis2 = Vector2i(int(kept.axis2[0]), int(kept.axis2[1]))
+			state.say("Mirror on. Shift+M moves the axis.")
+		else:
+			pick_axis()
+	_mirror_changed()
+
+func pick_axis() -> void:
+	if mirror_axes == 0:
+		mirror_axes = _axes_choice
+	_picking_axis = true
+	state.say("Click where the mirror axis lies (a tile line or a tile's middle)")
+	_mirror_changed()
+
+func set_axes(axes: int) -> void:
+	_axes_choice = axes
+	if mirror_axes != 0:
+		mirror_axes = axes
+		_keep_square_settings()
+	_mirror_changed()
+
+func set_axis(at2: Vector2i) -> void:
+	axis2 = at2
+	_picking_axis = false
+	_keep_square_settings()
+	_mirror_changed()
+
+func _mirror_changed() -> void:
+	shell.show_mirror(mirror_axes != 0, mirror_axes if mirror_axes != 0 else _axes_choice)
+	_sync_mirror(false)
+	_draw_due = true
+	_draw_marks()
+
+## `Alt` held edits one side only.
+func _sync_mirror(one_side: bool) -> void:
+	var wanted := [0 if one_side or _picking_axis else mirror_axes, axis2]
+	if wanted != _sent_mirror:
+		_sent_mirror = wanted
+		doc.set_mirror(wanted[0], wanted[1])
+		_draw_due = true
+
+# ---- what is kept beside the map ----
+
+func _settings_path() -> String:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--editor-settings="):
+			return argument.substr("--editor-settings=".length())
+	return ProjectSettings.globalize_path(SETTINGS)
+
+func _load_settings() -> void:
+	var path := _settings_path()
+	if FileAccess.file_exists(path):
+		var read: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if read is Dictionary and read.get("squares") is Dictionary:
+			_settings = read
+		else:
+			push_warning("editor: %s is not what was expected; ignored" % path)
+
+func _keep_square_settings() -> void:
+	var key := _square_key()
+	var kept: Dictionary = _settings.squares.get(key, {})
+	if mirror_axes != 0 and not _picking_axis:
+		kept.axes = mirror_axes
+		kept.axis2 = [axis2.x, axis2.y]
+	if underlay.data.is_empty():
+		kept.erase("reference")
+	else:
+		kept.reference = underlay.data
+	_settings.squares[key] = kept
+	var file := FileAccess.open(_settings_path(), FileAccess.WRITE)
+	if file == null:
+		push_warning("editor: cannot write %s" % _settings_path())
+		return
+	file.store_string(JSON.stringify(_settings, "\t") + "\n")
+
+var _shown_square := ""
+
+## The reference image belongs to a square: show that of the one looked at.
+func _follow_square() -> void:
+	var key := _square_key()
+	if key == _shown_square:
+		return
+	_shown_square = key
+	var kept: Dictionary = _settings.squares.get(key, {})
+	if kept.has("reference"):
+		underlay.show_data(kept.reference)
+
+# ---- saving, playing ----
+
+func save() -> void:
+	panels.files.save(Callable())
+
+## Save, reload, leave and stand on the tile under the cursor.
+func play() -> void:
+	var errors: Array = doc.problems().filter(func(p: Dictionary) -> bool: return p.severity == "error")
+	if not errors.is_empty():
+		state.say("Fix this before playing: %s" % errors[0].message, true)
+		state.fly_to(errors[0].tile, errors[0].square.z, errors[0].uid)
+		return
+	var target := cursor if cursor_ok else Vector2i(camera.focus_tile().floor())
+	var level := state.level
+	panels.files.save(func(ok: bool) -> void:
+		if ok:
+			leave()
+			_world.say_to_server("::tele %d %d %d" % [target.x, target.y, level]))
+
+## Ask the server to reread the maps; `then.call(ok, message)` when it answers or gives up.
+func reload_server(then: Callable) -> void:
+	_saved_since_entry = true
+	if not _world.say_to_server("::reload maps"):
+		then.call(false, "Saved, but the server is not there to reload")
+		return
+	_pending_reload = then
+	_reload_left = RELOAD_TIMEOUT
+
+func on_server_message(text: String) -> void:
+	if _pending_reload.is_valid() and (text.begins_with("Maps reloaded") or text.begins_with("Maps not reloaded")):
+		var then := _pending_reload
+		_pending_reload = Callable()
+		then.call(text.begins_with("Maps reloaded"), text)
+
+# ---- every frame ----
+
+func _text_focused() -> bool:
+	var focused := get_viewport().gui_get_focus_owner()
+	return focused is LineEdit or focused is TextEdit
+
+func _process(delta: float) -> void:
+	if _pending_reload.is_valid():
+		_reload_left -= delta
+		if _reload_left <= 0.0:
+			var then := _pending_reload
+			_pending_reload = Callable()
+			then.call(false, "Saved, but the server did not answer the reload")
+	if not active:
+		return
+	var typing := _text_focused()
+	camera.keys_blocked = typing
+	view.show_around(Vector2i(camera.focus_tile().floor()), state.level)
+	var erase := not typing and Input.is_key_pressed(KEY_X) and not Input.is_key_pressed(KEY_CTRL)
+	if erase != _erase_held:
+		_erase_held = erase
+		_draw_due = true
+	_sync_mirror(Input.is_key_pressed(KEY_ALT))
+	_follow_square()
+	if _pressed:
+		tool().hold(delta)
+	if _problem_wait > 0.0:
+		_problem_wait -= delta
+		if _problem_wait <= 0.0:
+			_refresh_document()
+	if camera.focus_tile().distance_to(Vector2(_grid_at)) > 8.0:
+		_grid_due = true
+	if _grid_due:
+		_grid_due = false
+		_draw_grid()
+		_draw_marks()
+	if _draw_due:
+		_draw_due = false
+		_redraw()
+
+func _redraw() -> void:
+	gizmos.clear()
+	var ghosts: Array = []
+	if _picking_axis:
+		if cursor_ok:
+			_mirror_lines(gizmos, Vector2i((point * 2.0).round()), _axes_choice)
+	else:
+		for uid: int in state.selection.slice(0, 300):
+			outline_entry(gizmos, uid, Gizmos.SELECTED)
+		for uid: int in doc.twins(state.selection).slice(0, 300):
+			outline_entry(gizmos, uid, Gizmos.TWIN)
+		tool().draw(gizmos, ghosts)
+	gizmos.ghosts(ghosts)
+	gizmos.commit()
+	shell.show_hint("Click: put the mirror axis here." if _picking_axis else tool().hint())
+	var square := Grid.square_of(cursor, state.level)
+	shell.show_cursor("tile %d, %d   level %d   square %d_%d" % [cursor.x, cursor.y, state.level, square.x, square.y] if cursor_ok else "")
+
+func _mirror_lines(g: Gizmos, at2: Vector2i, axes: int) -> void:
+	var around := camera.focus_tile().round()
+	if axes & 1 != 0:
+		var x := at2.x / 2.0
+		g.ground_line(Vector2(x, around.y - GRID_REACH), Vector2(x, around.y + GRID_REACH), Gizmos.MIRROR, 0.12)
+	if axes & 2 != 0:
+		var y := at2.y / 2.0
+		g.ground_line(Vector2(around.x - GRID_REACH, y), Vector2(around.x + GRID_REACH, y), Gizmos.MIRROR, 0.12)
+
+func _draw_grid() -> void:
+	_grid_at = Vector2i(camera.focus_tile().round())
+	_grid.clear()
+	var low := _grid_at - Vector2i.ONE * GRID_REACH
+	var high := _grid_at + Vector2i.ONE * GRID_REACH
+	for x in range(low.x, high.x + 1):
+		_grid.ground_line(Vector2(x, low.y), Vector2(x, high.y), _grid_color(x), 0.02)
+	for y in range(low.y, high.y + 1):
+		_grid.ground_line(Vector2(low.x, y), Vector2(high.x, y), _grid_color(y), 0.02)
+	if _overlay != 0:
+		_draw_overlay(Rect2i(low, high - low))
+	_grid.commit()
+
+func _grid_color(line: int) -> Color:
+	if posmod(line, 64) == 0:
+		return Color(Gizmos.SELECTED, 0.7)
+	return Color(1, 1, 1, 0.2 if posmod(line, 8) == 0 else 0.08)
+
+func cycle_overlay() -> void:
+	_overlay = (_overlay + 1) % 3
+	state.say(["Overlays off", "Overlay: blocked tiles and walls", "Overlay: heights and cliffs"][_overlay])
+	_grid_due = true
+
+func _draw_overlay(area: Rect2i) -> void:
+	if _overlay == 1:
+		for uid: int in doc.in_rect(area, state.level, PackedStringArray(["object"])):
+			var entry: Dictionary = doc.entry(uid)
+			var def := definition(entry.key)
+			if def.get("wall", false):
+				_grid.wall_edge(entry.tile, entry.rot, Gizmos.WALL, 0.35)
+			elif def.get("blocks_walk", false):
+				for tile: Vector2i in doc.footprint(entry.key, entry.tile, entry.rot):
+					_grid.fill_tile(tile, Color(Gizmos.BAD, 0.3), 0.04)
+	elif state.level == 0:
+		for y in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				var corner := Vector2i(x, y)
+				var height: int = doc.corner_height(corner)
+				if height != 0:
+					_grid.fill_tile(corner, Color(Gizmos.MIRROR if height > 0 else Gizmos.ZONE, clampf(absf(height) / 16.0, 0.05, 0.45)), 0.03)
+				for step: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+					if absi(doc.corner_height(corner + step) - height) > 4:
+						_grid.ground_line(Vector2(corner), Vector2(corner + step), Gizmos.BAD, 0.06)
+
+## The mirror axis and the places that have something wrong with them.
+func _draw_marks() -> void:
+	_marks.clear()
+	if mirror_axes != 0 and not _picking_axis:
+		_mirror_lines(_marks, axis2, mirror_axes)
+	for problem: Dictionary in _problems.slice(0, 100):
+		if problem.square.z != state.level:
+			continue
+		var color := Gizmos.BAD if problem.severity == "error" else Gizmos.WALL
+		var at := Vector2(problem.tile) + Vector2(0.5, 0.5)
+		_marks.pin(at, color, 0.3, 1.6)
+		_marks.label(_marks.at(at, 2.6), "!", color)
+	_marks.commit()
+
+# ---- input ----
+
+## Where the pointer is on the ground.
+func point_at(screen: Vector2) -> void:
+	_hover_screen = screen
+	var hit: Variant = camera.ground_hit(screen)
+	var was := [cursor, point, cursor_ok]
+	cursor_ok = hit != null
+	if cursor_ok:
+		point = Vector2(hit.x, -hit.z)
+		cursor = Vector2i(point.floor())
+	# Redrawing for every pixel is wasted: a tenth of a tile is finer than anything snaps to.
+	if was[0] != cursor or was[2] != cursor_ok or (point * 10.0).round() != (was[1] * 10.0).round():
+		_draw_due = true
+
+func _press(event: InputEventMouseButton) -> void:
+	get_viewport().gui_release_focus()
+	point_at(event.position)
+	if _picking_axis:
+		if cursor_ok:
+			set_axis(Vector2i((point * 2.0).round()))
+		return
+	if underlay.movable():
+		_pressed = true
+		return
+	if not cursor_ok:
+		return
+	_pressed = true
+	_sync_mirror(event.alt_pressed)
+	tool().press(event)
+	_draw_due = true
+
+func _release() -> void:
+	if not _pressed:
+		return
+	_pressed = false
+	if not underlay.movable():
+		tool().release()
+	_draw_due = true
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not active:
+		return
+	if event is InputEventMouseButton:
+		_mouse_button(event)
+	elif event is InputEventMouseMotion:
+		_mouse_motion(event)
+	elif event is InputEventKey:
+		if event.pressed:
+			key_pressed(event)
+		_draw_due = true
+	get_viewport().set_input_as_handled()
+
+func _mouse_button(event: InputEventMouseButton) -> void:
+	match event.button_index:
+		MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_press(event)
+			else:
+				point_at(event.position)
+				_release()
+		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+			if event.pressed:
+				var closer := event.button_index == MOUSE_BUTTON_WHEEL_UP
+				camera.zoom(0.87 if closer else 1.15, camera.ground_hit(event.position))
+
+func _mouse_motion(event: InputEventMouseMotion) -> void:
+	if event.button_mask & MOUSE_BUTTON_MASK_RIGHT != 0:
+		camera.orbit(event.relative)
+	elif event.button_mask & MOUSE_BUTTON_MASK_MIDDLE != 0:
+		camera.drag(event.relative)
+	var before := point
+	point_at(event.position)
+	if not _pressed:
+		return
+	# A release the game never saw (focus lost, say) must not leave the tool dragging.
+	if event.button_mask & MOUSE_BUTTON_MASK_LEFT == 0:
+		_release()
+	elif underlay.movable():
+		underlay.move(point - before)
+	else:
+		tool().motion()
+
+const ARROWS := {KEY_LEFT: Vector2i(-1, 0), KEY_RIGHT: Vector2i(1, 0), KEY_UP: Vector2i(0, 1), KEY_DOWN: Vector2i(0, -1)}
+
+## Arrows as seen: up is away from the camera.
+func _arrow(key: Key) -> Vector2i:
+	var quarter := roundi(camera.yaw / (PI / 2.0))
+	return Grid.turned(ARROWS[key], quarter)
+
+func key_pressed(event: InputEventKey) -> void:
+	var code := event.keycode
+	var repeats := ARROWS.has(code) or code in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]
+	if event.echo and not repeats and not (code == KEY_Z or code == KEY_Y):
+		return
+	if event.ctrl_pressed or event.meta_pressed:
+		match code:
+			KEY_Z:
+				if event.shift_pressed:
+					state.redo()
+				else:
+					state.undo()
+			KEY_Y: state.redo()
+			KEY_S: save()
+			KEY_C: copy()
+			KEY_X: cut()
+			KEY_V: paste()
+			KEY_D: duplicate_selection()
+			KEY_G: state.stamp_requested.emit()
+			KEY_N: new_square()
+			_:
+				if ARROWS.has(code):
+					move_selection(_arrow(code), true)
+		return
+	if code >= KEY_1 and code <= KEY_9 and event.shift_pressed:
+		use_slot(code - KEY_1)
+		return
+	if code >= KEY_1 and code <= KEY_8:
+		state.set_tool(Shell.TOOLS[code - KEY_1][0])
+		return
+	if tool().key(event):
+		return
+	match code:
+		KEY_F4: leave()
+		KEY_F5: play()
+		KEY_F11: shell.toggle_panels()
+		KEY_SLASH, KEY_KP_DIVIDE:
+			if panels.palette_panel.has_method("focus_search"):
+				panels.palette_panel.focus_search()
+		KEY_R: turn(-1 if event.shift_pressed else 1)
+		KEY_DELETE, KEY_BACKSPACE: delete_selection()
+		KEY_BRACKETLEFT: _resize(-1)
+		KEY_BRACKETRIGHT: _resize(1)
+		KEY_F:
+			if event.shift_pressed:
+				reflect()
+			else:
+				_set_filled(not filled)
+				state.say("Filled" if filled else "Outline")
+		KEY_M:
+			if event.shift_pressed:
+				pick_axis()
+			else:
+				toggle_mirror()
+		KEY_I: eyedropper()
+		KEY_O: cycle_overlay()
+		KEY_T: camera.toggle_top()
+		KEY_Q: camera.turn(1)
+		KEY_E: camera.turn(-1)
+		KEY_HOME: frame_selection()
+		KEY_PAGEUP: state.set_level(state.level + 1)
+		KEY_PAGEDOWN: state.set_level(state.level - 1)
+		KEY_ESCAPE: escape()
+		_:
+			if ARROWS.has(code):
+				move_selection(_arrow(code), false)
+
+func _resize(by: int) -> void:
+	if state.tool == "place":
+		tools.place.set_spacing(tools.place.spacing + by)
+		state.say("Spacing %d" % tools.place.spacing)
+	else:
+		size = clampi(size + by, 1, 16)
+		state.say("Size %d" % size)
+	_draw_due = true
+
+func frame_selection() -> void:
+	var tiles := []
+	for uid: int in state.selection:
+		var entry: Dictionary = doc.entry(uid)
+		tiles.append_array(doc.footprint(entry.key, entry.tile, entry.get("rot", 0)))
+	if not tiles.is_empty():
+		camera.frame(Grid.bounds(tiles))

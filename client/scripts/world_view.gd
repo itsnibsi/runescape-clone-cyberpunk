@@ -92,6 +92,7 @@ const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const HoverTip := preload("res://scripts/ui/hover_tip.gd")
 const HoverFrame := preload("res://scripts/ui/hover_frame.gd")
+const EditorMode := preload("res://scripts/editor/editor_mode.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -255,6 +256,7 @@ var tooltip: PanelContainer  # what a left click would do, by the pointer
 var _pointer_gone := false  # the mouse has left the game window
 var _highlighted: Node3D
 var _highlight: StandardMaterial3D
+var editor: EditorMode  # the map editor, developer builds only, made when first opened
 
 var _banner: PanelContainer
 var _banner_label: Label
@@ -368,6 +370,8 @@ func _stage(what: String) -> void:
 ## A click anywhere but the chat's own window leaves chat, so that game keys are not typed into it. The click goes on
 ## to do what it does. Scrolling and turning the camera leave chat alone.
 func _input(event: InputEvent) -> void:
+	if editing_map():
+		return
 	if cinema != null and cinema.active and event is InputEventKey:
 		if event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ESCAPE] and _can_send():
 			cinema.skip()
@@ -386,7 +390,13 @@ func _input(event: InputEvent) -> void:
 		stop_using()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
+	if editing_map():
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4 and OS.is_debug_build() \
+			and _can_send() and not cinema.active and not riding:
+		open_editor()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
 		dev_view.cycle()
 		_remember_dev_view()
 		options.refresh(dev_view.mode, overlays.shown())
@@ -416,6 +426,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_map()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.slot_of(event) >= 0:
 		ability_bar.press_slot(binds.slot_of(event))
+
+# ---- the map editor ----
+
+func editing_map() -> bool:
+	return editor != null and editor.active
+
+func open_editor() -> void:
+	if editor == null:
+		editor = EditorMode.new(self)
+		add_child(editor)
+	editor.enter()
+
+## Read the maps again from disk, after the editor has saved them.
+func reload_maps() -> void:
+	if _library == null:
+		return
+	var path := content_path()
+	if not _library.load_squares(path) or not _library.load_collision(path):
+		push_error("maps: %s" % _library.last_error())
+		return
+	TileSpace.set_hills(_library.hills())
+	map.queue_free()
+	map = MapView.new()
+	map.library = _library
+	add_child(map)
+
+## A chat line for the server, sent by the editor. False if there is no server to hear it.
+func say_to_server(text: String) -> bool:
+	return _say(text)
+
+func quit_now() -> void:
+	_quit()
 
 func _toggle_map() -> void:
 	var me: int = conn.own_id()
@@ -717,8 +759,13 @@ func _notification(what: int) -> void:
 		_pointer_gone = false
 
 func _log_out() -> void:
-	conn.shutdown()  # the server saves as it stops
-	logged_out.emit()
+	var leave_now := func() -> void:
+		conn.shutdown()  # the server saves as it stops
+		logged_out.emit()
+	if editor != null:
+		editor.guard(leave_now)  # unsaved map edits go with the world
+	else:
+		leave_now.call()
 
 func _quit() -> void:
 	conn.shutdown()
@@ -1072,6 +1119,9 @@ func _process(delta: float) -> void:
 	for id: int in views:
 		views[id].place(conn.entity_position(id), delta)
 		views[id].set_motion(conn.entity_motion(id))
+	if editing_map():
+		editor.hide_game()  # the editor has the screen and the camera
+		return
 	var own: int = conn.own_id()
 	if views.has(own):
 		var centre: Vector3 = views[own].position
@@ -1188,6 +1238,8 @@ func _handle_event(event: Dictionary) -> void:
 			_late = _late.filter(func(e: Array) -> bool: return e[0] != event.id)
 			_remove_view(event.id)
 		"message":
+			if editor != null:
+				editor.on_server_message(event.text)
 			_answered = true
 			# Someone speaking: their name in the box, the words over their head, and they turn to you.
 			if npcs.has(event.speaker):
