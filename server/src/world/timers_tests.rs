@@ -48,6 +48,7 @@ fn every(low: u32, high: u32, body: &str) -> String {
 /// A spot at `home` that can also be at each of `places`.
 fn spot(home: TileCoord, places: &[TileCoord]) -> SceneNpc {
     SceneNpc {
+        when: None,
         npc: content().ids.id("npc.fishing_spot").unwrap(),
         name: "Fishing spot".into(),
         pos: home,

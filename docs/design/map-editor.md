@@ -124,9 +124,8 @@ While the editor is on it takes all input; the game HUD is hidden and the game c
   (`[` `]` width), and for ground a polygon. While dragging, a label shows width x height and each side's tile distance
   to the axis. **Measure** (`8`) reads length in tiles and metres and stays until the next click.
 - **Stages.** A placed object or NPC may carry `var`, `from` and `until`: it is there while `var >= from` and
-  `var < until`, either bound optional; neither means always. This is the tower plan's step 2 and 3 condition; that
-  plan names no fields, so these names need its owner's yes. `cleared_by` stays as it is, on the definition. The
-  inspector says "appears when" and "until". The toolbar Stage list (a var, then a value or All) shows the world at
+  `var < until`, either bound optional; neither means always (`maps.md`, "Appears when"). Only vars the client is told of
+  (`sync = true`) are offered. `cleared_by` stays as it is, on the definition. The inspector says "appears when" and "until". The toolbar Stage list (a var, then a value or All) shows the world at
   that value with the rest ghosted, and can give new entries its `from`.
 - **Reference image.** A PNG (say `docs/world/tower/plan.png`) drawn flat under the grid, with offset, tiles per pixel,
   opacity and lock. Editor only.
@@ -148,8 +147,7 @@ The server's own rules, run on the document, so green here means it loads. Error
 (unknown key, off the ground, overlap, placed twice, too loose, uneven ground, wet slope, blocked spawn, person or
 item, bad route, spawn count). Overlap and placed-twice count only entries that can exist together: the same `var` with
 disjoint ranges never do (nor does a `cleared_by` thing with one that comes `from` 1 of its var). Also errors: an
-unknown var, `from >= until`, a bound without `var`. Until the tower engine applies conditions, the game shows and
-blocks everything, and a warning says so. Warnings, editor only: a ladder or stairs without its partner or with its arrival tile
+unknown var or one the client is not told of, `from >= until`, a bound without `var`. Warnings, editor only: a ladder or stairs without its partner or with its arrival tile
 blocked; a person or clickable object unreachable from the spawn or a level link in the loaded region; the CI smoke's
 walk (3 east, 3 north of the spawn) blocked. Each has a square, level, tile and, if it has one, the entry.
 

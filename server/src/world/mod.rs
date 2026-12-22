@@ -112,6 +112,9 @@ mod save;
 mod spawn;
 #[cfg(test)]
 mod spawn_tests;
+mod stages;
+#[cfg(test)]
+mod stages_tests;
 mod stored;
 #[cfg(test)]
 mod street_tests;
@@ -216,7 +219,9 @@ pub struct Outbound {
 pub struct World {
     cfg: WorldConfig,
     tick: u64,
+    /// With everything in it that is there at any stage; players go by their own (`stages.rs`).
     collision: CollisionMap,
+    stages: scene::StageSet,
     players: BTreeMap<PlayerId, Player>,
     by_conn: BTreeMap<ConnId, PlayerId>,
     /// By entity id.
@@ -362,6 +367,7 @@ impl World {
             cfg,
             tick: 0,
             collision,
+            stages: scene.stages,
             players: BTreeMap::new(),
             by_conn: BTreeMap::new(),
             next_player: sat_u32(npcs.len()).saturating_add(1),
@@ -473,6 +479,7 @@ impl World {
         self.stage_autosave();
         self.clock.lap(clock::UPKEEP);
         // Before visibility changes, so that a death is seen by those who saw the fight.
+        self.stage_progress();
         self.stage_combat_views(&mut out);
         self.stage_views(moves, &mut out);
         self.stage_item_views(&mut out);

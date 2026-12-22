@@ -56,6 +56,8 @@ fn world_of(code: Option<&str>) -> (TestWorld, ConnId) {
         moved: None,
     };
     let heap = SceneObject {
+        when: None,
+        also: Vec::new(),
         footprint: Footprint {
             x: 33,
             y: 32,
@@ -69,6 +71,7 @@ fn world_of(code: Option<&str>) -> (TestWorld, ConnId) {
         work: Some(spot_of("Salvage")),
     };
     let spot = SceneNpc {
+        when: None,
         npc: id_of("npc.fishing_spot"),
         name: "Fishing spot".into(),
         pos: t(31, 32),

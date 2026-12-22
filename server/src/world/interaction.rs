@@ -7,6 +7,7 @@ use super::npc::LINGER_BEATS;
 use super::player::{Player, PlayerId};
 use super::scene::ObjectKey;
 use super::{Outbound, World};
+use shared::collision::CollisionMap;
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::pathfinding::{find_path, find_path_to};
@@ -96,18 +97,19 @@ fn reply(option: &str, speaker: Option<&str>) -> String {
 }
 
 impl World {
-    fn find(&self, target: Target) -> Option<Found<'_>> {
+    /// What a target is to this player.
+    fn find(&self, id: PlayerId, target: Target) -> Option<Found<'_>> {
         match target {
-            Target::Npc(id) => self.npcs.get(&id).map(|npc| Found {
+            Target::Npc(npc_id) => self.npcs.get(&npc_id).map(|npc| Found {
                 footprint: npc.footprint(),
                 standable: false,
                 on_top: false,
                 options: &npc.scene.options,
-                speaker: Some((id, &npc.scene.name)),
+                speaker: Some((npc_id, &npc.scene.name)),
                 work: npc.scene.life.work.as_ref().map(|w| w.option.as_str()),
                 fights: npc.scene.life.fight.is_some(),
             }),
-            Target::Object(key) => self.objects.get(&key).map(|object| Found {
+            Target::Object(key) => self.object_for(id, key).map(|object| Found {
                 footprint: object.footprint,
                 standable: object.standable,
                 on_top: false,
@@ -156,19 +158,18 @@ impl World {
     pub(super) fn at_hand(&self, id: PlayerId, target: Target) -> bool {
         self.players
             .get(&id)
-            .zip(self.find(target))
-            .is_some_and(|(player, found)| self.reaches(player.pos, &found))
+            .zip(self.find(id, target))
+            .is_some_and(|(player, found)| self.reaches(self.map_of(player), player.pos, &found))
     }
 
-    fn reaches(&self, tile: TileCoord, found: &Found<'_>) -> bool {
+    fn reaches(&self, map: &CollisionMap, tile: TileCoord, found: &Found<'_>) -> bool {
         let fp = &found.footprint;
         if found.on_top {
             tile.plane == fp.plane && fp.contains(tile.x, tile.y)
         } else {
             // Only people are spoken to over a counter; a thing behind one is not.
-            in_reach(&self.collision, tile, fp, found.standable)
-                || (found.speaker.is_some()
-                    && across_counter(&self.collision, &self.counters, tile, fp))
+            in_reach(map, tile, fp, found.standable)
+                || (found.speaker.is_some() && across_counter(map, &self.counters, tile, fp))
         }
     }
 
@@ -180,19 +181,19 @@ impl World {
 
     /// Whether the action can be carried out from `tile`. No shot is taken from safe ground, so someone shooting
     /// steps off it first; at a target that is itself on it, the shot is lined up anyway and refused with the reason.
-    fn within(&self, tile: TileCoord, found: &Found<'_>, range: u8) -> bool {
+    fn within(&self, map: &CollisionMap, tile: TileCoord, found: &Found<'_>, range: u8) -> bool {
         if range == 0 {
-            return self.reaches(tile, found);
+            return self.reaches(map, tile, found);
         }
         let fp = &found.footprint;
         let safe = |at| shared::zones::is_safe(&self.cfg.zones, at);
-        line_of_fire(&self.collision, tile, fp, range)
+        line_of_fire(map, tile, fp, range)
             && (!safe(tile) || safe(TileCoord::new(fp.x, fp.y, fp.plane)))
     }
 
     /// The tile of any target nearest to the player.
     pub(super) fn nearest_tile_of(&self, id: PlayerId, target: Target) -> Option<TileCoord> {
-        self.nearest_of(id, self.find(target)?.footprint)
+        self.nearest_of(id, self.find(id, target)?.footprint)
     }
 
     pub(super) fn nearest_of(&self, id: PlayerId, fp: Footprint) -> Option<TileCoord> {
@@ -284,7 +285,7 @@ impl World {
         if !self.may_target(player, action.target) {
             return None;
         }
-        let found = self.find(action.target)?;
+        let found = self.find(id, action.target)?;
         // A ground item has no list of options, and using an item needs none.
         let chosen = action.using.is_some()
             || matches!(action.target, Target::Ground(_) | Target::Cache(_))
@@ -311,16 +312,17 @@ impl World {
             Order::Walk { x, y, run } => {
                 // The plane always comes from the server's idea of the player, never from the client.
                 let target = TileCoord::new(x, y, from.plane);
-                (find_path(&self.collision, from, target), run, None)
+                (find_path(self.map_of(player), from, target), run, None)
             }
             Order::Act { action, run } => {
-                let Some(found) = self.find(action.target) else {
+                let Some(found) = self.find(id, action.target) else {
                     return;
                 };
                 let near = TileCoord::new(found.footprint.x, found.footprint.y, from.plane);
                 let range = self.shooting_range(id, action);
-                let path = find_path_to(&self.collision, from, near, |tile| {
-                    self.within(tile, &found, range)
+                let map = self.map_of(player);
+                let path = find_path_to(map, from, near, |tile| {
+                    self.within(map, tile, &found, range)
                 });
                 (path, run, Some(action))
             }
@@ -445,7 +447,7 @@ impl World {
 
     /// The player turns to the target, and an NPC target turns to the player; everyone who sees either is told.
     fn turn_towards(&self, id: PlayerId, target: Target, out: &mut Vec<Outbound>) {
-        let (Some(player), Some(found)) = (self.players.get(&id), self.find(target)) else {
+        let (Some(player), Some(found)) = (self.players.get(&id), self.find(id, target)) else {
             return;
         };
         // The nearest tile of what is faced, so a long object is not faced at its corner.
@@ -500,14 +502,15 @@ impl World {
         let tell = |text: String, speaker| {
             Some(Outcome::Tell(ServerMessage::GameMessage { text, speaker }))
         };
-        let Some(found) = self.find(action.target) else {
+        let Some(found) = self.find(player.id, action.target) else {
             // Only ground items can vanish from under someone on the way to them.
             return match action.target {
                 Target::Ground(id) => Some(Outcome::PickUp(id)),
                 _ => None,
             };
         };
-        if self.within(player.pos, &found, self.shooting_range(player.id, action)) {
+        let range = self.shooting_range(player.id, action);
+        if self.within(self.map_of(player), player.pos, &found, range) {
             if let Some(slot) = action.using {
                 return match action.target {
                     Target::Object(key) if self.is_ingredient(player.id, slot, key.0) => {
@@ -588,6 +591,7 @@ mod tests {
     fn mara_at(x: i32, y: i32) -> Scene {
         Scene {
             npcs: vec![SceneNpc {
+                when: None,
                 npc: 7,
                 name: "Mara".into(),
                 pos: t(x, y),
@@ -822,6 +826,8 @@ mod tests {
             map.add(t(x, y), CollisionFlags::BLOCKED);
         }
         let heap = SceneObject {
+            when: None,
+            also: Vec::new(),
             work: None,
             footprint: Footprint {
                 x: 36,

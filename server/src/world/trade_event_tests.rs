@@ -86,6 +86,7 @@ fn stall_run_by(code: &str, given: &[&str]) -> Stall {
     };
     let scene = Scene {
         npcs: vec![SceneNpc {
+            when: None,
             npc: 7,
             name: "Bel".into(),
             pos: t(32, 32),
@@ -99,6 +100,8 @@ fn stall_run_by(code: &str, given: &[&str]) -> Stall {
         objects: [(
             (WINDOW, 34, 32, 0),
             SceneObject {
+                when: None,
+                also: Vec::new(),
                 work: None,
                 footprint: Footprint {
                     x: 34,

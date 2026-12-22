@@ -285,6 +285,7 @@ mod tests {
 
     fn fixture(collision: CollisionMap) -> WorldMap {
         WorldMap {
+            stages: shared::stages::Stages::new(collision.clone()),
             collision,
             spawn: TileCoord::new(2, 2, 0),
             squares: 1,

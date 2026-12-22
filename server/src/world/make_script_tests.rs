@@ -59,6 +59,8 @@ fn world(burn: u8) -> TestWorld {
         (id_of(key), info)
     });
     let station = |x, option: &str| SceneObject {
+        when: None,
+        also: Vec::new(),
         footprint: Footprint {
             x,
             y: 32,

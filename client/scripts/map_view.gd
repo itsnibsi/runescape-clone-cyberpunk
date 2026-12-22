@@ -361,6 +361,10 @@ func _step(key: Vector3i) -> bool:
 			job.erase("scratch")
 			_built[key] = job.root
 			_jobs.erase(key)
+			# The stage may have changed since the first of it was built.
+			for holder: Node in job.root.get_children():
+				if holder.has_meta("when"):
+					_follow_stage(holder)
 	worst_step_usec = maxi(worst_step_usec, Time.get_ticks_usec() - started)
 	if kind != "gather":
 		_note(kind, started)
@@ -500,7 +504,7 @@ func _blocks_of(key: Vector3i) -> Array:
 func _targets_of(root: Node3D) -> Array:
 	var found := []
 	for holder: Node in root.get_children():
-		if not holder.has_meta("target"):
+		if not holder.has_meta("target") or holder.has_meta("gone"):
 			continue
 		var bounds := AABB()
 		var first := true
@@ -557,7 +561,8 @@ func _partition(job: Dictionary) -> void:
 	var batches := {}
 	var singles := []
 	for placed: Dictionary in job.input.data.objects:
-		if job.input.defs[placed.key].get("parts") != null:
+		# What comes and goes with the player's progress has to be hidden by itself.
+		if job.input.defs[placed.key].get("parts") != null and not placed.has("var"):
 			if not batches.has(placed.key):
 				batches[placed.key] = []
 			batches[placed.key].append(placed)
@@ -660,7 +665,7 @@ func _plan_drawing(def: Dictionary) -> void:
 		box = part_box if i == 0 else box.merge(part_box)
 	def.small = box.get_longest_axis_size() < SMALL_SHADOWLESS
 	var merged := _merge_parts(parts)
-	var plain: bool = String(def.get("name", "")).is_empty() and def.get("cleared_by", 0) == 0 and not def.get("wall", false)
+	var plain: bool = String(def.get("name", "")).is_empty() and not def.get("wall", false)
 	if plain:
 		def.parts = [{"mesh": merged, "material": null, "transform": Transform3D.IDENTITY}] if merged != null else parts
 	elif merged != null:
@@ -755,11 +760,9 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 	root.add_child(holder)
 	if _exhausted.has(Vector4i(def.id, placed.x, placed.y, input.plane)) and holder.has_meta("target"):
 		_show_spent(holder, holder.get_meta("target").spent, true)
-	var cleared_by: int = def.get("cleared_by", 0)
-	if cleared_by != 0:
-		holder.set_meta("cleared_by", cleared_by)
-		holder.add_to_group(CLEARABLE)
-		_clear_if_set(holder)
+	if placed.has("var"):
+		holder.set_meta("when", placed)
+		_follow_stage(holder)
 
 ## Models whose longest side is under this (metres) cast no shadow.
 const SMALL_SHADOWLESS := 0.7
@@ -780,22 +783,31 @@ func _extent(node: Node3D, to_root: Transform3D) -> AABB:
 				first = false
 	return box
 
-## Objects that go away for a player once a var is set (a wreck cut clear) are in this group.
-const CLEARABLE := "clearable_objects"
-## What the server last said of the synced vars (id -> value).
-var _var_values := {}
+## The player has reached another stage (the library has been told of their vars): show what is there now and hide the
+## rest, in every square that is built, shown or not.
+func apply_stage() -> void:
+	for key: Vector3i in _built:
+		var changed := false
+		var holders: Array = _built[key].get_children()
+		holders.append_array(_arriving.get(key, []))
+		for holder: Node in holders:
+			if holder.has_meta("when"):
+				changed = _follow_stage(holder) or changed
+		if changed and _targets.has(key) and not _arriving.has(key):
+			_targets[key] = _targets_of(_built[key])
 
-## The server's synced vars: hide whatever they have cleared.
-func apply_vars(values: Dictionary) -> void:
-	_var_values.merge(values, true)
-	for holder: Node in get_tree().get_nodes_in_group(CLEARABLE):
-		_clear_if_set(holder)
-
-func _clear_if_set(holder: Node3D) -> void:
-	if _var_values.get(holder.get_meta("cleared_by"), 0) != 0:
-		holder.visible = false
-		if holder.has_meta("target"):
-			holder.remove_meta("target")
+## Show or hide something that is only there at some stages. Whether that changed it.
+func _follow_stage(holder: Node3D) -> bool:
+	var there: bool = library.is_there(holder.get_meta("when"))
+	if there == not holder.has_meta("gone"):
+		return false
+	holder.visible = there
+	if there:
+		holder.remove_meta("gone")
+	else:
+		holder.set_meta("gone", true)
+		_aside.erase(holder)
+	return true
 
 ## Things this tall (metres) can fill the screen when they stand between the camera and the player; thinner ones never do.
 const TALL := 5.0
@@ -855,6 +867,9 @@ func _tall_near(chest: Vector3) -> Array[Node3D]:
 
 ## What the server says is picked clean: `(object id, x, y, level)` -> true.
 var _exhausted := {}
+
+func exhausted() -> Dictionary:
+	return _exhausted
 
 ## The thing has nothing left to give for now (or has again): it is drawn as its `<model>_spent` until it does.
 func set_exhausted(thing: Vector4i, empty: bool) -> void:

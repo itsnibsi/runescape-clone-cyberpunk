@@ -32,7 +32,6 @@ B and C need only step 1 and the stub, and re-check on the real class as A lands
 ## Risks
 - `2026-12-22-tower-engine.md` changes `Placement`, `NpcSpawn`, collision and `World` at the same time. Agree who lands
   first; the writer must not compile with an unwritten field.
-- `var`/`from`/`until` do nothing in game until tower steps 2 and 3 land; the field names need that owner's yes.
 - Applying a reload to a live world has many references to a removed thing (work, fights, talks, timers, rides).
 - Validating on the main thread may be too slow on dense squares: measure at step 5.
 - GDScript strokes and hill meshes may miss 8 ms: measure at step 9.

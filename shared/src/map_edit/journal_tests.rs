@@ -398,3 +398,38 @@ fn journal_cost() {
         time(true)
     );
 }
+
+/// The cost of the problem check after one edit, over the three fullest squares:
+/// `cargo test -p shared problems_cost -- --ignored --nocapture`.
+#[test]
+#[ignore = "a timing, not a check"]
+fn problems_cost() {
+    let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+    let mut doc = Document::open(&content).unwrap();
+    doc.problems();
+    let mut full: Vec<_> = doc
+        .squares
+        .iter()
+        .map(|(&key, square)| (square.map.objects.len(), key))
+        .collect();
+    full.sort_unstable_by(|a, b| b.cmp(a));
+    for &(count, key) in full.iter().take(3) {
+        let mut took = Vec::new();
+        for _ in 0..15 {
+            doc.touched.insert(Tiles {
+                x: key.0 * SIZE + 32,
+                y: key.1 * SIZE + 32,
+                width: 1,
+                length: 1,
+            });
+            let started = std::time::Instant::now();
+            doc.problems();
+            took.push(started.elapsed());
+        }
+        took.sort_unstable();
+        println!(
+            "{key:?} with {count} objects: median {:?}, worst {:?}",
+            took[7], took[14]
+        );
+    }
+}

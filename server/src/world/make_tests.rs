@@ -71,6 +71,8 @@ pub(super) fn world(burn: u8) -> TestWorld {
         assert_eq!(id_of(key), id, "{key}");
     }
     let station = |x, option: &str| SceneObject {
+        when: None,
+        also: Vec::new(),
         footprint: Footprint {
             x,
             y: 32,

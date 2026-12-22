@@ -114,8 +114,11 @@ impl World {
         if player.riding {
             return Err("you are on the Line; wait until you are off it".into());
         }
-        if self
-            .collision
+        let stage = self.stage_for(&to.vars.iter().copied().collect());
+        if stage
+            .map
+            .as_deref()
+            .unwrap_or(&self.collision)
             .get(to.position)
             .contains(CollisionFlags::BLOCKED)
         {
@@ -200,6 +203,7 @@ impl World {
             None => all_stops,
         };
         player.vars = to.vars.iter().copied().collect();
+        player.stage = stage;
         player.vars_dirty = synced.into_iter().collect();
         player.skills = self.stats.start_xp_all();
         for &(index, xp) in &to.skills {

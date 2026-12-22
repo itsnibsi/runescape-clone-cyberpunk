@@ -154,6 +154,21 @@ before moving an effect into a preset.
 | Bounced light | 3.3 | Light in the air | 0.1 |
 | Lamp shadows, few (4) | 1.2 | Bloom, film colours, occlusion | under the noise (about 1) |
 
+## Appears when
+A placed object or NPC may carry `var`, `from` and `until`: it is there, **for each player**, while that var of theirs is
+`>= from` and `< until`. Either bound may be left out; no `var` means always. The var must be `sync = true`, or loading fails
+(`unsynced_var`). An object definition's `cleared_by` is the same as `until = 1` on every one of its kind.
+- Code: `shared/src/stages.rs` (conditions, and the collision with each set of them), `server/src/world/stages.rs` (each
+  player's snapshot), `client-ext/src/content_library.rs` (`set_vars`, `is_there`), `client/scripts/map_view.gd`
+  (`apply_stage`).
+- What a player sees, clicks, uses, fights and walks into follows their own stage. It changes at one point of the tick (first in
+  stage 8, `docs/tech/tick-order.md`). If something is put up where they stand they are moved to the nearest free
+  tile, once a conversation they are in is over.
+- NPCs belong to everyone, so one without a condition keeps clear of whatever can be there at any stage. One with a condition
+  ignores what is never there together with it.
+- Two things may share a tile if their ranges of the same var never meet: rubble until 2, a shop from 2.
+- Try it: `::var crossing 1`.
+
 ## Client and server agreement
 At login the server sends a fingerprint of its maps and object and NPC definitions; a client with another one refuses to
 join.

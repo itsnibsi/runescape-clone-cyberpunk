@@ -227,10 +227,10 @@ impl World {
     }
 
     /// What a script sees of a thing that is worked at.
-    fn work_target(&self, at: Target) -> Option<WorkTarget> {
+    fn work_target(&self, id: PlayerId, at: Target) -> Option<WorkTarget> {
         match at {
             Target::Npc(npc) => self.script_entity(npc).map(WorkTarget::Npc),
-            Target::Object(key) => self.objects.get(&key).map(|object| WorkTarget::Object {
+            Target::Object(key) => self.object_for(id, key).map(|object| WorkTarget::Object {
                 def: key.0,
                 placed: ScriptObject {
                     x: key.1,
@@ -256,7 +256,7 @@ impl World {
         direct: bool,
     ) {
         let at = Target::Object(station);
-        let Some(target) = self.work_target(at) else {
+        let Some(target) = self.work_target(id, at) else {
             return;
         };
         let bound = self
@@ -280,7 +280,7 @@ impl World {
 
     /// The player has reached something to work at: raise `work`, if a script is bound to it.
     pub(super) fn raise_work(&mut self, id: PlayerId, at: Target, option: &str) {
-        let target = self.work_target(at);
+        let target = self.work_target(id, at);
         let bound = target
             .as_ref()
             .zip(self.scripts.as_ref())

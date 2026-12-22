@@ -20,10 +20,10 @@ data.
    dead (beats). The server counts and rolls with the world's generator; work on it ends with a message; others at it
    end too; those in view see it dead and then back. Nothing declared: it never runs out, as today. Tests first
    (determinism, conservation, two players on one node).
-2. Things that come with progress. A placed object may say it is there only from a var's value, and until another
+2. **Done 2026-12-22** (`design/maps.md`, "Appears when"; no protocol change was needed). Things that come with progress. A placed object may say it is there only from a var's value, and until another
    (`cleared_by` is the one-sided form of this). Collision, reach, server options and the client's drawing all follow
    the var. Protocol and collision: tests first, a review of the diff.
-3. People who move in: the same condition on a placed NPC.
+3. **Done 2026-12-22**, with step 2. People who move in: the same condition on a placed NPC.
 4. A skyline: a client backdrop of the tower with window bands lit by a synced var.
 5. The town and floor 1 laid out in grey blocks, with stage 1 and 2 as data and scripts. Shown to the user before any
    modelling.

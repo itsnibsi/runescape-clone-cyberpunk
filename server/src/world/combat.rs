@@ -321,10 +321,11 @@ impl World {
     }
 
     /// Whether `id` can reach `target` from where it stands, with what it holds.
-    fn can_hit(&self, id: u32, at: TileCoord, there: &Footprint) -> bool {
+    fn can_hit(&self, id: u32, at: TileCoord, target: u32, there: &Footprint) -> bool {
+        let map = self.map_between(id, target);
         match self.range_of(id) {
-            0 => in_reach(&self.collision, at, there, false),
-            range => line_of_fire(&self.collision, at, there, range),
+            0 => in_reach(map, at, there, false),
+            range => line_of_fire(map, at, there, range),
         }
     }
 
@@ -424,29 +425,43 @@ impl World {
         if chebyshev(home, here) > leash || self.in_safe_zone(id) {
             return;
         }
+        let beside = self.beside(npc.scene.when);
+        let together = |when: Option<usize>| {
+            let both = beside.as_ref().zip(when).and_then(|(b, w)| b.get(w));
+            both.is_none_or(|both| *both)
+        };
         let candidates: Vec<(u32, TileCoord)> = if fight.guard {
             let hunts = |f: &Fight| f.sight > 0 && !f.guard;
             let creatures = self.npcs.iter();
             creatures
                 .filter(|(_, n)| n.scene.life.fight.as_ref().is_some_and(hunts))
+                .filter(|(_, n)| together(n.scene.when))
                 .map(|(&other, n)| (other, n.pos))
                 .collect()
         } else {
             let players = self.players.values();
             players
+                .filter(|p| p.stage.shows(npc.scene.when))
                 .filter(|p| self.combat_level_of(&p.skills) <= fight.level * 2)
                 .map(|p| (p.id.0, p.pos))
                 .collect()
         };
-        let sees = |there: TileCoord| {
+        let sees = |other: u32, there: TileCoord| {
             there.plane == here.plane
                 && chebyshev(here, there) <= i64::from(fight.sight)
                 && chebyshev(home, there) <= leash
                 && !shared::zones::is_safe(&self.cfg.zones, there)
                 && (there == here
-                    || line_of_fire(&self.collision, here, &footprint_of(there), fight.sight))
+                    || line_of_fire(
+                        self.map_between(id, other),
+                        here,
+                        &footprint_of(there),
+                        fight.sight,
+                    ))
         };
-        let seen = candidates.into_iter().filter(|&(_, there)| sees(there));
+        let seen = candidates
+            .into_iter()
+            .filter(|&(other, there)| sees(other, there));
         let nearest = seen.min_by_key(|&(other, there)| (chebyshev(here, there), other));
         if let Some((target, _)) = nearest
             && let Some(npc) = self.npcs.get_mut(&id)
@@ -522,7 +537,7 @@ impl World {
                 self.stop_for_ammo(PlayerId(id));
                 continue;
             }
-            if !self.can_hit(id, at, &there) {
+            if !self.can_hit(id, at, target, &there) {
                 self.keep_up(id, target);
                 continue;
             }
@@ -852,7 +867,7 @@ impl World {
         lines.extend(bill.clone());
         self.tally(id, self.record.knocked_out);
         let fell = self.players.get(&id).map_or(self.cfg.spawn, |p| p.pos);
-        let clinic = wake_at(&self.cfg.clinics, self.cfg.spawn, fell);
+        let clinic = wake_at(&self.clinics_for(id), self.cfg.spawn, fell);
         self.teleport(id, clinic);
         self.jumped.insert(id.0);
         self.end_work(id, "moved");
@@ -891,6 +906,19 @@ impl World {
     }
 
     /// What being patched up costs: so much a combat level, out of the bank, and never more than is in it.
+    /// The clinics that are there for this player.
+    fn clinics_for(&self, id: PlayerId) -> Vec<TileCoord> {
+        let stage = self.players.get(&id).map(|p| &p.stage);
+        let away: Vec<TileCoord> = self
+            .npcs
+            .values()
+            .filter(|n| n.scene.when.is_some() && !stage.is_some_and(|s| s.shows(n.scene.when)))
+            .map(|n| n.scene.pos)
+            .collect();
+        let clinics = self.cfg.clinics.iter().copied();
+        clinics.filter(|at| !away.contains(at)).collect()
+    }
+
     fn clinic_bill(&mut self, id: PlayerId) -> Option<AuditEntry> {
         let (tick, currency) = (self.tick, self.currency);
         let level = self.combat_level_of(&self.players.get(&id)?.skills);
@@ -924,12 +952,13 @@ impl World {
             return None;
         };
         if chebyshev(home, here) > leash || there.plane != here.plane {
+            let way = find_path(self.map_for(id), here, home).steps;
             let npc = self.npcs.get_mut(&id)?;
             npc.creature.target = None;
-            npc.path = find_path(&self.collision, here, home).steps.into();
+            npc.path = way.into();
             return Some(None);
         }
-        if in_reach(&self.collision, here, &there, false) {
+        if in_reach(self.map_between(id, target), here, &there, false) {
             self.npcs.get_mut(&id)?.path.clear();
             return Some(None);
         }
@@ -939,8 +968,9 @@ impl World {
         let goal = TileCoord::new(there.x, there.y, there.plane);
         // The others in the pack are walls, so each takes its own side or waits behind.
         let crowded = self.crowded_for(id, npc.scene.size);
-        let reach = |t| in_reach(&self.collision, t, &there, false);
-        let path = find_path_avoiding(&self.collision, here, goal, reach, crowded);
+        let between = self.map_between(id, target);
+        let reach = |t| in_reach(between, t, &there, false);
+        let path = find_path_avoiding(self.map_for(id), here, goal, reach, crowded);
         let npc = self.npcs.get_mut(&id)?;
         let Some(&step) = path.steps.first() else {
             npc.busy = step_ticks(true);
@@ -973,7 +1003,9 @@ impl World {
         if npc.creature.target.is_none() && npc.path.is_empty() && npc.busy == 0 {
             let away = chebyshev(npc.scene.pos, npc.pos) > radius;
             if away {
-                let steps = find_path(&self.collision, npc.pos, npc.scene.pos).steps;
+                let beside = npc.scene.when.and_then(|w| self.stages.beside.get(w));
+                let map = beside.map_or(&self.collision, |map| &**map);
+                let steps = find_path(map, npc.pos, npc.scene.pos).steps;
                 npc.path = steps.into();
             }
         }

@@ -39,7 +39,8 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
 7. **Autosave** (`stage_autosave`): one save per player every 600 ticks, staggered by connection id; leaves queue one too.
    The world only collects `SaveRequest`s; the runner hands them to the persistence actor with `try_save`, so the tick
    never waits on the database.
-8. **Views** (`stage_combat_views`, then `stage_views` and one `stage_*_views` per system): combat events go first, so a
+8. **Views** (`stage_progress` first: whoever's vars changed gets the world of their new stage, `stages.rs`; then
+   `stage_combat_views`, `stage_views` and one `stage_*_views` per system): combat events go first, so a
    death is seen by those who watched; then each recipient's `Visibility` and `Sync`, then what changed for them
    (inventory, ground items, cache, abilities, implants, bank, shop, make window, stats, vars), then `Chat` last, so a
    speaker is announced before being heard.

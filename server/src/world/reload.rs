@@ -22,6 +22,8 @@ impl World {
     /// Two placed creatures are the same one if they are of the same kind and have the same home.
     pub fn apply_maps(&mut self, collision: CollisionMap, scene: Scene, settings: WorldConfig) {
         self.collision = collision;
+        self.stages = scene.stages;
+        self.restage();
         self.cfg.spawn = settings.spawn;
         self.cfg.clinics = settings.clinics;
         self.cfg.zones = settings.zones;
@@ -231,15 +233,17 @@ impl World {
     /// the water stand on tiles nobody can walk on.
     fn settle_npcs(&mut self) {
         for (&id, npc) in &mut self.npcs {
-            if !walkable(&self.collision, npc.pos, npc.path.iter()) {
+            let beside = npc.scene.when.and_then(|w| self.stages.beside.get(w));
+            let map = beside.map_or(&self.collision, |map| &**map);
+            if !walkable(map, npc.pos, npc.path.iter()) {
                 npc.path.clear();
             }
             let home = npc.scene.pos;
             let to = match &npc.scene.life.movement {
                 Movement::Places(places) if !places.contains(&npc.pos) => home,
                 Movement::Places(_) => continue,
-                _ if npc.pos != home && blocked(&self.collision, npc.pos) => {
-                    nearest_free(&self.collision, npc.pos).unwrap_or(home)
+                _ if npc.pos != home && buried(map, npc.pos) => {
+                    nearest_free(map, npc.pos).unwrap_or(home)
                 }
                 _ => continue,
             };
@@ -257,28 +261,7 @@ impl World {
         let mut out = Vec::new();
         let ids: Vec<PlayerId> = self.players.keys().copied().collect();
         for id in ids {
-            let Some(player) = self.players.get_mut(&id) else {
-                continue;
-            };
-            let to = if player.riding {
-                let off = player.ride_to.unwrap_or(player.pos);
-                if !line_changed && !blocked(&self.collision, off) {
-                    continue;
-                }
-                off
-            } else {
-                if !walkable(&self.collision, player.pos, player.path.iter()) {
-                    player.path.clear();
-                    player.pending = None;
-                    player.chasing = None;
-                }
-                if !blocked(&self.collision, player.pos) {
-                    continue;
-                }
-                player.pos
-            };
-            let free = nearest_free(&self.collision, to).unwrap_or(self.cfg.spawn);
-            self.move_player(id, free, &mut out);
+            self.settle_player(id, line_changed, &mut out);
         }
         self.pending_out.append(&mut out);
     }
@@ -295,38 +278,39 @@ impl World {
 
     /// Things lying where nobody can reach them now, and what was left behind by someone knocked out.
     fn settle_ground(&mut self) {
-        let buried: Vec<u32> = self
+        let lost: Vec<u32> = self
             .ground
             .iter()
-            .filter(|(_, l)| l.spawn.is_none() && blocked(&self.collision, l.position))
+            .filter(|(_, l)| l.spawn.is_none() && buried(self.map_always(), l.position))
             .map(|(&id, _)| id)
             .collect();
-        for id in buried {
+        for id in lost {
             let Some(lying) = self.ground.remove(&id) else {
                 continue;
             };
-            let position = nearest_free(&self.collision, lying.position).unwrap_or(self.cfg.spawn);
+            let position =
+                nearest_free(self.map_always(), lying.position).unwrap_or(self.cfg.spawn);
             // Under a new id: clients take a known one to lie where it always has.
             self.lay(Lying { position, ..lying });
         }
         for player in self.players.values_mut() {
+            let map = player.stage.map.as_deref().unwrap_or(&self.collision);
             if let Some(cache) = player.cache.as_mut()
-                && blocked(&self.collision, cache.position)
+                && buried(map, cache.position)
             {
-                cache.position =
-                    nearest_free(&self.collision, cache.position).unwrap_or(self.cfg.spawn);
+                cache.position = nearest_free(map, cache.position).unwrap_or(self.cfg.spawn);
                 player.cache_dirty = true;
             }
         }
     }
 }
 
-fn blocked(map: &CollisionMap, at: TileCoord) -> bool {
+pub(super) fn buried(map: &CollisionMap, at: TileCoord) -> bool {
     map.get(at).contains(CollisionFlags::BLOCKED)
 }
 
 /// Whether each step of a path can still be taken.
-fn walkable<'a>(
+pub(super) fn walkable<'a>(
     map: &CollisionMap,
     mut from: TileCoord,
     path: impl Iterator<Item = &'a TileCoord>,
@@ -344,13 +328,13 @@ fn walkable<'a>(
 }
 
 /// The free tile nearest to `from` on its level, itself included; ties go to the lower coordinates.
-fn nearest_free(map: &CollisionMap, from: TileCoord) -> Option<TileCoord> {
+pub(super) fn nearest_free(map: &CollisionMap, from: TileCoord) -> Option<TileCoord> {
     (0..=NEARBY).find_map(|ring| {
         (-ring..=ring)
             .flat_map(|dx| (-ring..=ring).map(move |dy| (dx, dy)))
             .filter(|(dx, dy)| dx.abs().max(dy.abs()) == ring)
             .map(|(dx, dy)| TileCoord::new(from.x + dx, from.y + dy, from.plane))
-            .filter(|&at| !blocked(map, at))
+            .filter(|&at| !buried(map, at))
             .min_by_key(|at| {
                 let (dx, dy) = (at.x - from.x, at.y - from.y);
                 (dx * dx + dy * dy, at.x, at.y)

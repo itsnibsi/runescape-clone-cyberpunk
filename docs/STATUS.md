@@ -14,14 +14,14 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Cut 6 (bank, shop, equipment) is built as scripts and merged; it waits for a play check. Content developer
   improvements are merged.
 - **Map editor, release 1, is built and merged** (`plans/2026-12-22-map-editor.md`, `design/map-editor.md`): `F4` in a
-  developer build. It waits for your playtest. **Next: `plans/2026-12-22-tower-engine.md`**; its steps 2 and 3 make
-  `var`/`from`/`until` ("appears when") work in the game, which today shows and blocks everything.
+  developer build. It waits for your playtest. **`plans/2026-12-22-tower-engine.md`** steps 1 to 3 are done:
+  "appears when" works in the game (`design/maps.md`). Next there: step 4, the skyline.
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
 - Parked: the interface as data (`plans/2026-12-22-ui-from-data.md`) and client performance.
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
-  peopled, new light, rain and traffic. Unfinished: "appears when" (above); `design/art-wishlist.md`.
+  peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 
 
 ## Open branches (nothing pushed)

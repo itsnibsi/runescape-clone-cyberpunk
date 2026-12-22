@@ -156,7 +156,7 @@ impl Document {
             .collect();
         let checked = check(&files, &self.defs, spawn);
         let findings = checked.findings;
-        let warned = self.warnings(&picked, &targets, checked.collision, spawn);
+        let warned = self.warnings(&picked, &targets, checked.stages.base(), spawn);
         for target in &targets {
             self.found.remove(target);
             self.warned.remove(target);
@@ -198,16 +198,6 @@ impl Document {
             );
             let mut finding = Finding::about_maps("not_canonical", message);
             finding.square = Some(key);
-            problems.push(self.problem(finding, Severity::Warning));
-        }
-        let conditional = self.squares.values().any(|s| {
-            s.map.objects.iter().any(|o| o.var.is_some())
-                || s.map.npcs.iter().any(|n| n.var.is_some())
-        });
-        if conditional {
-            let message =
-                "the game does not apply \"appears when\" yet: it shows and blocks everything";
-            let finding = Finding::about_maps("conditions_ignored", message);
             problems.push(self.problem(finding, Severity::Warning));
         }
         problems.sort_by(|a, b| {

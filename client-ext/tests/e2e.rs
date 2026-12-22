@@ -709,6 +709,7 @@ fn talking_to_an_npc_and_running_are_reported_to_the_client() {
     let rt = Runtime::new().unwrap();
     let scene = Scene {
         npcs: vec![SceneNpc {
+            when: None,
             npc: 1,
             name: "Mara".into(),
             pos: t(35, 32),
@@ -772,6 +773,7 @@ fn buying_and_selling_at_a_shop() {
     };
     let scene = Scene {
         npcs: vec![SceneNpc {
+            when: None,
             npc: 1,
             name: "Bel".into(),
             pos: t(35, 32),

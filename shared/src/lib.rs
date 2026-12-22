@@ -21,6 +21,7 @@ pub mod pathfinding;
 pub mod protocol;
 pub mod reach;
 pub mod shop;
+pub mod stages;
 pub mod stats;
 pub mod xp;
 pub mod zones;

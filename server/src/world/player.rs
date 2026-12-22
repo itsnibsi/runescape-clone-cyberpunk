@@ -3,6 +3,7 @@
 use super::combat::Creature;
 use super::interaction::Action;
 use super::scene::ObjectKey;
+use super::stages::Stage;
 use serde::{Deserialize, Serialize};
 use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
@@ -212,6 +213,8 @@ pub struct Player {
     pub ride_sent: bool,
     /// A jump announced to the client and not yet made. Not saved.
     pub jump: Option<Jump>,
+    /// Which conditional things are there for them. Worked out from their vars, never saved.
+    pub stage: Stage,
 }
 
 /// A move to `to` that the client has been told of, made on tick `due`.

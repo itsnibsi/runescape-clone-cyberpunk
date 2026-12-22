@@ -228,7 +228,7 @@ impl World {
     ) {
         let (Some(player), Some(object), Some(scripts)) = (
             self.players.get(&id),
-            self.objects.get(&key),
+            self.object_for(id, key),
             self.scripts.as_ref(),
         ) else {
             return;

@@ -1,8 +1,8 @@
 # The in-game map editor (client side)
 
 Spec: `docs/design/map-editor.md`. `F4` in the world opens it (developer builds only). The document API
-(`MapDocument`, Rust) is the contract in the spec; GDScript never reads or writes map TOML. Stage
-conditions are kept and shown here, but the game itself does not apply them yet.
+(`MapDocument`, Rust) is the contract in the spec; GDScript never reads or writes map TOML. Conditions
+("appears when") are kept and shown here; the game applies them for each player (`docs/design/maps.md`).
 
 ## What is where
 | File | What |

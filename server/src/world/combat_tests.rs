@@ -67,6 +67,7 @@ pub(super) fn item(name: &str) -> ItemInfo {
 
 pub(super) fn scene(fight: Fight) -> Scene {
     let dog = SceneNpc {
+        when: None,
         npc: 9,
         name: "Dog".into(),
         pos: t(HOME.0, HOME.1),

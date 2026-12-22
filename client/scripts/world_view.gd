@@ -450,10 +450,15 @@ func reload_maps() -> void:
 		push_error("maps: %s" % _library.last_error())
 		return
 	TileSpace.set_hills(_library.hills())
+	var picked_clean: Dictionary = map.exhausted()
 	map.queue_free()
 	map = MapView.new()
 	map.library = _library
 	add_child(map)
+	for thing: Vector4i in picked_clean:
+		map.set_exhausted(thing, true)
+	minimap.repaint()
+	world_map.repaint()
 
 ## A chat line for the server, sent by the editor. False if there is no server to hear it.
 func say_to_server(text: String) -> bool:
@@ -1310,7 +1315,10 @@ func _handle_event(event: Dictionary) -> void:
 			for thing: Vector4i in event.removed:
 				map.set_exhausted(thing, false)
 		"vars":
-			map.apply_vars(event.values)
+			if _library.set_vars(event.values):
+				map.apply_stage()
+				minimap.repaint()
+				world_map.repaint()
 			guide.set_vars(event.values)
 			_mark_quests()
 			_show_journal()

@@ -213,6 +213,8 @@ pub struct Document {
     mirror: Mirror,
     /// Where changes were since the checks last ran.
     touched: BTreeSet<Tiles>,
+    /// Every square changed since opening: the only ones that can differ from the disk.
+    edited: BTreeSet<Key>,
 }
 
 impl std::fmt::Debug for Document {
@@ -275,6 +277,7 @@ impl Document {
             depth: 0,
             mirror: Mirror::default(),
             touched: BTreeSet::new(),
+            edited: BTreeSet::new(),
         };
         let mut errors = Vec::new();
         for path in map_files(root)? {
@@ -335,7 +338,10 @@ impl Document {
             | Change::Heights { at, .. }
             | Change::Spawn { at, .. }
             | Change::Create { at, .. }
-            | Change::Delete { at, .. } => self.journal_later(Part::Square(*at)),
+            | Change::Delete { at, .. } => {
+                self.edited.insert(*at);
+                self.journal_later(Part::Square(*at));
+            }
             Change::Zones { .. } => self.journal_later(Part::Zones),
         }
         match change {
@@ -382,13 +388,9 @@ impl Document {
 
     /// The squares that differ from the disk, including any the disk has and the document no longer does.
     pub fn dirty(&self) -> Vec<Key> {
-        let keys: BTreeSet<Key> = self
-            .squares
-            .keys()
-            .chain(self.base.keys())
+        self.edited
+            .iter()
             .copied()
-            .collect();
-        keys.into_iter()
             .filter(|key| {
                 self.squares.get(key).map(|s| &s.map) != self.base.get(key).map(|b| &b.map)
             })

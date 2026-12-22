@@ -151,8 +151,14 @@ impl World {
     /// so a search can ask about thousands of tiles.
     pub(super) fn crowded_for(&self, id: u32, size: u8) -> impl Fn(TileCoord) -> bool + use<> {
         let mut taken = BTreeSet::new();
+        let beside = self.beside(self.npcs.get(&id).and_then(|n| n.scene.when));
+        // Someone who is never there at the same stage is in nobody's way.
+        let apart = |when: Option<usize>| {
+            let together = beside.as_ref().zip(when).and_then(|(b, w)| b.get(w));
+            together.is_some_and(|together| !together)
+        };
         for (&other, npc) in &self.npcs {
-            if other == id {
+            if other == id || apart(npc.scene.when) {
                 continue;
             }
             let at = npc.footprint();
@@ -195,7 +201,7 @@ impl World {
         // Once a beat: a search that finds nothing covers the whole window.
         let round = waited
             .is_multiple_of(TICKS_PER_BEAT)
-            .then(|| find_path_avoiding(&self.collision, here, goal, |t| t == goal, &crowded));
+            .then(|| find_path_avoiding(self.map_for(id), here, goal, |t| t == goal, &crowded));
         let npc = self.npcs.get_mut(&id)?;
         if let Some(found) = round.filter(|f| f.reached) {
             npc.path = found.steps.into();
@@ -263,7 +269,8 @@ impl World {
             } else if npc.pause > 0 {
                 npc.pause -= 1;
             } else {
-                npc.set_off(&self.collision, &mut self.rng);
+                let beside = npc.scene.when.and_then(|w| self.stages.beside.get(w));
+                npc.set_off(beside.map_or(&self.collision, |map| &**map), &mut self.rng);
             }
         }
         moves

@@ -94,16 +94,17 @@ func _add_person(root: Node3D, plane: int, placed: Dictionary, kind: String) -> 
 	var id: int = library.id_of(placed.key)
 	var def: Dictionary = library.npc(id) if kind == "npc" else library.item(id)
 	var holder := Node3D.new()
-	var size: int = def.get("size", 1)
-	var at := Vector2(placed.x, placed.y) + Vector2.ONE * ((size - 1) / 2.0)
-	var lift := TileSpace.ground(at + Vector2(0.5, 0.5)) if plane >= 0 else 0.0
-	holder.position = TileSpace.to_flat(at, lift)
+	holder.position = _person_at(kind, plane, placed)
 	var model := Models.instance(def.get("model", ""))
 	# Models face south as they are.
 	model.rotation.y = def.get("facing", 0) * PI / 2.0
 	holder.add_child(model)
 	root.add_child(holder)
 	_adopt(holder, placed)
+
+## The editor shows everything, and pales what is not there at the stage being looked at.
+func _follow_stage(_holder: Node3D) -> bool:
+	return false
 
 func _adopt(holder: Node3D, placed: Dictionary) -> void:
 	if not placed.has("uid"):
@@ -238,13 +239,18 @@ func apply(delta: Dictionary) -> void:
 			old_rows[key] = _data.get(key, {}).get("rows", PackedStringArray())
 	# Everything that goes first, so a thing that moved between squares is not taken away where it arrived.
 	var emptied := {}  # [square, object key] of the batches that lost one
+	var arriving := {}  # uid -> [square, entry] of everything that is somewhere after this
+	for change: Dictionary in delta.squares:
+		for entry: Dictionary in change.added:
+			arriving[entry.uid] = [change.square, entry]
 	var walls_due := {}  # squares whose walls came or went
 	for change: Dictionary in delta.squares:
 		if change.added.any(func(e: Dictionary) -> bool: return _is_wall(e.key)) \
 				or Array(change.removed).any(func(u: int) -> bool: return _info.has(u) and _is_wall(_info[u].entry.key)):
 			walls_due[change.square] = true
 		for uid: int in change.removed:
-			_take_away(uid, emptied)
+			if not (arriving.has(uid) and _shift(uid, arriving[uid][0], arriving[uid][1])):
+				_take_away(uid, emptied)
 	var unbuilt := false
 	for change: Dictionary in delta.squares:
 		var key: Vector3i = change.square
@@ -290,10 +296,7 @@ func _catch_up(key: Vector3i, change: Dictionary) -> void:
 	for entry: Dictionary in change.added:
 		gone[entry.uid] = true
 	for kind: String in ["objects", "npcs", "items"]:
-		var list: Array = data[kind]
-		for i in range(list.size() - 1, -1, -1):
-			if gone.has(list[i].uid):
-				list.remove_at(i)
+		data[kind] = data[kind].filter(func(placed: Dictionary) -> bool: return not gone.has(placed.uid))
 	for entry: Dictionary in change.added:
 		var placed := _placed(entry)
 		data[entry.kind + "s"].append(placed)
@@ -305,6 +308,39 @@ static func _placed(entry: Dictionary) -> Dictionary:
 	placed.x = entry.tile.x
 	placed.y = entry.tile.y
 	return placed
+
+## Something that only went elsewhere keeps its node: making a model anew costs far more than moving it. False if it has
+## to be made again: it has no node of its own, is another thing now, or goes to a square that is not drawn.
+func _shift(uid: int, key: Vector3i, entry: Dictionary) -> bool:
+	var known: Dictionary = _info.get(uid, {})
+	var holder := _holder(uid)
+	if holder == null or known.is_empty() or known.square != key or not _built.has(key):
+		return false
+	for field: String in ["key", "var", "from", "until"]:
+		if known.entry.get(field) != entry.get(field):
+			return false
+	var placed := _placed(entry)
+	if entry.kind == "object":
+		var lift := TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5)) if key.z >= 0 else 0.0
+		holder.transform = standing(placed, lift)
+		if holder.has_meta("edge"):
+			holder.set_meta("edge", Cutaway.edge(placed.x, placed.y, placed.rot))
+			if lower_walls:
+				holder.scale.y = CUT_HEIGHT
+		if holder.has_meta("target"):
+			holder.get_meta("target").merge({"x": placed.x, "y": placed.y}, true)
+	else:
+		holder.position = _person_at(entry.kind, key.z, placed)
+	_info[uid] = {"square": key, "entry": placed}
+	_shapes.erase(uid)
+	return true
+
+func _person_at(kind: String, plane: int, placed: Dictionary) -> Vector3:
+	var id: int = library.id_of(placed.key)
+	var def: Dictionary = library.npc(id) if kind == "npc" else library.item(id)
+	var size: int = def.get("size", 1)
+	var at := Vector2(placed.x, placed.y) + Vector2.ONE * ((size - 1) / 2.0)
+	return TileSpace.to_flat(at, TileSpace.ground(at + Vector2(0.5, 0.5)) if plane >= 0 else 0.0)
 
 func _take_away(uid: int, emptied: Dictionary) -> void:
 	var known: Dictionary = _info.get(uid, {})
@@ -322,6 +358,8 @@ func _put_in(key: Vector3i, added: Array) -> void:
 	var root: Node3D = _built[key]
 	var batch_keys := {}
 	for entry: Dictionary in added:
+		if _holder(entry.uid) != null:
+			continue  # it was moved, not made again
 		var placed := _placed(entry)
 		_info[entry.uid] = {"square": key, "entry": placed}
 		if entry.kind != "object":

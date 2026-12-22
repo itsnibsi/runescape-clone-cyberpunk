@@ -212,7 +212,7 @@ impl World {
         if self.is_riding(id) {
             return Err("You cannot jump while riding.");
         }
-        if self.collision.get(at).contains(CollisionFlags::BLOCKED) {
+        if self.map_for(id.0).get(at).contains(CollisionFlags::BLOCKED) {
             return Err("You cannot stand there.");
         }
         let ticks = ticks.clamp(1, MAX_JUMP_TICKS);
@@ -283,7 +283,7 @@ impl World {
         at: TileCoord,
         out: &mut Vec<Outbound>,
     ) -> bool {
-        if self.collision.get(at).contains(CollisionFlags::BLOCKED)
+        if self.map_for(id.0).get(at).contains(CollisionFlags::BLOCKED)
             || !self.players.contains_key(&id)
         {
             return false;

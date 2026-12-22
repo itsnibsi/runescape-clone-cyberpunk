@@ -6,7 +6,7 @@ use crate::climb::destination;
 use crate::collision::{CollisionFlags, CollisionMap, FlagWindow};
 use crate::content::{ObjectDef, ObjectShape};
 use crate::coords::{Direction, TileCoord};
-use crate::map::{EntryKind, Finding, Placement, footprint_of, object_flags};
+use crate::map::{EntryKind, Finding, Placement};
 use crate::pathfinding::find_path;
 use crate::reach::{Footprint, across_counter, in_reach};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -240,31 +240,19 @@ impl Document {
     }
 
     /// The warnings about the squares at `targets`, with `picked` and `collision` covering them and their neighbours.
+    /// `collision` leaves out what is only there at some stage: that does not wall anyone in for good.
     pub(super) fn warnings(
         &self,
         picked: &[(Key, String, &Square)],
         targets: &BTreeSet<(i32, i32)>,
-        mut collision: CollisionMap,
+        collision: &CollisionMap,
         spawn: Option<Key>,
     ) -> BTreeMap<(i32, i32), Vec<Finding>> {
         let spawn = spawn.and_then(|key| {
             let (x, y) = self.squares.get(&key)?.map.spawn?;
             Some((key, TileCoord::new(x, y, key.2)))
         });
-        // What the story takes away does not wall anyone in.
-        for (_, _, square) in picked {
-            for object in &square.map.objects {
-                let Some(def) = self.defs.objects.get(&object.key) else {
-                    continue;
-                };
-                if def.cleared_by.is_some() {
-                    for (x, y, level) in footprint_of(object, def, square.map.level) {
-                        collision.remove(TileCoord::new(x, y, level), object_flags(object, def));
-                    }
-                }
-            }
-        }
-        let reached = self.walkable(picked, &collision, spawn.map(|s| s.1));
+        let reached = self.walkable(picked, collision, spawn.map(|s| s.1));
         let counters: BTreeSet<(i32, i32)> = picked
             .iter()
             .flat_map(|(_, _, square)| &square.map.objects)
@@ -272,11 +260,11 @@ impl Document {
             .map(|o| (o.x, o.y))
             .collect();
         let near_enough = |target: &Footprint| {
-            reached.approachable(&collision, target)
+            reached.approachable(collision, target)
                 || (-2..=target.width + 1).any(|dx| {
                     (-2..=target.length + 1).any(|dy| {
                         let at = TileCoord::new(target.x + dx, target.y + dy, target.plane);
-                        reached.contains(at) && across_counter(&collision, &counters, at, target)
+                        reached.contains(at) && across_counter(collision, &counters, at, target)
                     })
                 })
         };
@@ -299,7 +287,7 @@ impl Document {
                     out.push(about(at, "no_partner", entry, &object.key, tile, message));
                 }
                 if let Some(to) = arrival(object, def)
-                    && blocked(&collision, to)
+                    && blocked(collision, to)
                 {
                     let message = format!("comes out on a blocked tile, {}, {}", to.x, to.y);
                     out.push(about(
@@ -350,13 +338,13 @@ impl Document {
             }
             if let Some((home, from)) = spawn
                 && home == key
-                && !blocked(&collision, from)
+                && !blocked(collision, from)
             {
                 let east = TileCoord::new(from.x + SMOKE_WALK, from.y, from.plane);
                 let north = TileCoord::new(from.x, from.y + SMOKE_WALK, from.plane);
                 if [east, north]
                     .into_iter()
-                    .any(|to| !find_path(&collision, from, to).reached)
+                    .any(|to| !find_path(collision, from, to).reached)
                 {
                     out.push(Finding {
                         code: "smoke_walk",

@@ -526,6 +526,7 @@ fn server_ignores_closed_stdin_without_the_flag() {
 async fn talking_to_an_npc_over_tcp_walks_there_and_answers() {
     let scene = Scene {
         npcs: vec![SceneNpc {
+            when: None,
             npc: 1,
             name: "Mara".into(),
             pos: TileCoord::new(35, 32, 0),

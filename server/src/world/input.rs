@@ -139,8 +139,12 @@ impl World {
         let id = PlayerId(self.next_player);
         self.next_player += 1;
         // A saved tile that is now blocked or off the loaded map must not strand the character.
-        let pos = if self
-            .collision
+        let vars: BTreeMap<u32, i32> = profile.vars.iter().copied().collect();
+        let stage = self.stage_for(&vars);
+        let pos = if stage
+            .map
+            .as_deref()
+            .unwrap_or(&self.collision)
             .get(profile.position)
             .contains(CollisionFlags::BLOCKED)
         {
@@ -173,6 +177,7 @@ impl World {
                 layout: profile.layout,
                 sent_energy: None,
                 known: BTreeSet::new(),
+                stage,
                 pending: None,
                 chasing: None,
                 busy: 0,
@@ -198,7 +203,7 @@ impl World {
                 shop_told: None,
                 station: None,
                 station_told: None,
-                vars: profile.vars.into_iter().collect(),
+                vars,
                 skills_dirty: skills != self.stats.start_xp_all(),
                 vars_dirty: self.synced_vars().collect(),
                 skills,

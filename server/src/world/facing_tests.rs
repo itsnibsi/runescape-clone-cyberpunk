@@ -18,6 +18,7 @@ fn t(x: i32, y: i32) -> TileCoord {
 fn mara_at(x: i32, y: i32) -> Scene {
     Scene {
         npcs: vec![SceneNpc {
+            when: None,
             npc: 7,
             name: "Mara".into(),
             pos: t(x, y),
@@ -111,6 +112,8 @@ fn a_big_object_is_faced_at_its_nearest_tile() {
         map.add(t(x, y), CollisionFlags::BLOCKED);
     }
     let heap = SceneObject {
+        when: None,
+        also: Vec::new(),
         work: None,
         footprint: Footprint {
             x: 36,

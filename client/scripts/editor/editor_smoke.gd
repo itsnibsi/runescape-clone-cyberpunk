@@ -345,6 +345,12 @@ func run(args: PackedStringArray) -> void:
 	if _on_a_copy():
 		if not await _recovers():
 			return
+		# A crate that comes at a stage, and a person who leaves at it.
+		var comes := at + Vector2i(2, 2)
+		_doc.set_fields(_on(comes), {"var": "var.crossing", "from": 1})
+		_doc.set_fields(npc, {"var": "var.crossing", "until": 1})
+		if not _doc.problems().filter(func(p: Dictionary) -> bool: return p.severity == "error").is_empty():
+			return _fail("a stage on a crate and a person is a problem: %s" % [_doc.problems()])
 		var spot := at + Vector2i(13, 0)
 		_move_to(spot)
 		await _frames(2)
@@ -356,6 +362,24 @@ func run(args: PackedStringArray) -> void:
 		var met := func() -> bool: return _world.npcs.values().any(func(d: Dictionary) -> bool: return d.name == called)
 		if not await _until(met):
 			return _fail("the person placed in the editor is not in the game")
+		var stands := func() -> bool: return _world.map.targets().any(func(t: Dictionary) -> bool:
+			return t.kind == "object" and Vector2i(t.x, t.y) == comes)
+		var blocked := func() -> bool: return _world.map.library.collision_flags(comes, 0) & 1 != 0
+		if not await _until(func() -> bool: return _world.map.settled()):
+			return _fail("the game's view never settled after F5")
+		if stands.call() or blocked.call():
+			return _fail("a crate that comes at stage 1 is there at 0 (drawn %s, blocks %s)" % [stands.call(), blocked.call()])
+		var alike := func() -> int:
+			return _world.npcs.values().filter(func(d: Dictionary) -> bool: return d.name == called).size()
+		var people: int = alike.call()
+		_world.chat.submit_text("::var crossing 1")
+		if not await _until(func() -> bool: return stands.call() and blocked.call()):
+			return _fail("stage 1 did not bring the crate (drawn %s, blocks %s)" % [stands.call(), blocked.call()])
+		if not await _until(func() -> bool: return alike.call() == people - 1):
+			return _fail("of %d alike the one who leaves at stage 1 did not: %d" % [people, alike.call()])
+		_world.chat.submit_text("::var crossing 0")
+		if not await _until(func() -> bool: return alike.call() == people and not stands.call() and not blocked.call()):
+			return _fail("going back to stage 0 did not undo it")
 		# What was written reads back the same.
 		var again: Object = ClassDB.instantiate("MapDocument")
 		if not again.open(_world.content_path()):

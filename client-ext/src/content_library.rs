@@ -8,13 +8,14 @@ use shared::combat::{AbilityKind, Levels, combat_level, max_hit};
 use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS, TICK_MS, TICKS_PER_BEAT};
 use shared::containers::Layout;
 use shared::content::Facing;
-use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, load_defs};
+use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, VarValue, load_defs};
 use shared::coords::TileCoord;
 use shared::implant::capacity;
 use shared::map::HEIGHT_STEP_METRES;
-use shared::map::{MapSquare, load_maps, read_squares};
+use shared::map::{Condition, MapSquare, load_maps, read_squares};
 use shared::pathfinding::find_path;
 use shared::shop::{CURRENCY_KEY, buy_price, sell_price};
+use shared::stages::Stages;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::Duration;
@@ -58,6 +59,9 @@ pub struct ContentLibrary {
     squares: BTreeMap<(i32, i32, i16), MapSquare>,
     /// What blocks walking, as the server has it. `None` until `load_collision`.
     collision: Option<CollisionMap>,
+    /// What that is made of at each stage, and the synced vars that say which one the player is at, by id.
+    stages: Stages,
+    vars: BTreeMap<u32, i32>,
     last_error: String,
 }
 
@@ -78,6 +82,18 @@ fn describe(errors: &[ContentError]) -> String {
     match errors.len() {
         0 | 1 => first,
         n => format!("{first} (and {} more; run content-check)", n - 1),
+    }
+}
+
+/// `{var (key), from, until}`, each only where the condition says.
+fn add_condition(entry: &mut VarDictionary, condition: &Condition<'_>) {
+    if let Some(var) = condition.var {
+        entry.set("var", var);
+        for (name, bound) in [("from", condition.from), ("until", condition.until)] {
+            if let Some(bound) = bound {
+                entry.set(name, i64::from(bound));
+            }
+        }
     }
 }
 
@@ -133,7 +149,8 @@ impl ContentLibrary {
     fn load_collision(&mut self, path: GString) -> bool {
         match load_maps(Path::new(&path.to_string()), &self.defs) {
             Ok(map) => {
-                self.collision = Some(map.collision);
+                self.stages = map.stages;
+                self.collision = Some(self.collision_now());
                 true
             }
             Err(e) => {
@@ -142,6 +159,54 @@ impl ContentLibrary {
                 false
             }
         }
+    }
+
+    /// The server's synced vars (id -> value), for what is there and in the way at the player's stage. Whether anything
+    /// that is there may have changed.
+    #[func]
+    fn set_vars(&mut self, values: VarDictionary) -> bool {
+        let before = self.holding();
+        for (id, value) in values.iter_shared().typed::<i64, i64>() {
+            if let (Ok(id), Ok(value)) = (u32::try_from(id), i32::try_from(value)) {
+                self.vars.insert(id, value);
+            }
+        }
+        let changed = self.holding() != before;
+        if changed && self.collision.is_some() {
+            self.collision = Some(self.collision_now());
+        }
+        changed
+    }
+
+    /// Whether an object of `square` is there at the player's stage ("appears when").
+    #[func]
+    fn is_there(&self, placed: VarDictionary) -> bool {
+        let Some(var) = placed.get("var") else {
+            return true;
+        };
+        let value = i64::from(self.var_value(&var.to::<GString>().to_string()));
+        let bound = |name: &str| placed.get(name).map(|n| n.to::<i64>());
+        bound("from").is_none_or(|from| value >= from)
+            && bound("until").is_none_or(|until| value < until)
+    }
+
+    fn var_value(&self, key: &str) -> i32 {
+        let told = self.ids.id(key).and_then(|id| self.vars.get(&id));
+        told.copied().unwrap_or_else(|| {
+            let default = self.defs.vars.get(key).map(|v| &v.default);
+            default.map_or(0, |value| match value {
+                VarValue::Int(n) => *n,
+                VarValue::Bool(b) => i32::from(*b),
+            })
+        })
+    }
+
+    fn holding(&self) -> Vec<bool> {
+        self.stages.holding(|key| self.var_value(key))
+    }
+
+    fn collision_now(&self) -> CollisionMap {
+        self.stages.collision(&self.holding())
     }
 
     /// Whether a walk from one tile gets all the way to another, by the server's own path finding. With no
@@ -283,7 +348,7 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{key, id, name, examine, options, model, category, width, length, wall, cleared_by (a var id, or 0)}`, or an empty dictionary for an
+    /// `{key, id, name, examine, options, model, category, width, length, wall}`, or an empty dictionary for an
     /// unknown key. Scenery has an empty name.
     #[func]
     fn object(&self, key: GString) -> VarDictionary {
@@ -303,11 +368,6 @@ impl ContentLibrary {
             "length" => i64::from(def.length),
             "wall" => def.shape == ObjectShape::Wall,
             "blocks_walk" => def.blocks_walk,
-            "cleared_by" => def
-                .cleared_by
-                .as_deref()
-                .and_then(|var| self.ids.id(var))
-                .map_or(0, i64::from),
         }
     }
 
@@ -617,7 +677,7 @@ impl ContentLibrary {
         let rows: PackedStringArray = map.rows.iter().map(|r| GString::from(r.as_str())).collect();
         let mut objects: Array<VarDictionary> = Array::new();
         for o in &map.objects {
-            objects.push(&vdict! {
+            let mut entry = vdict! {
                 "key" => o.key.as_str(),
                 "x" => i64::from(o.x),
                 "y" => i64::from(o.y),
@@ -625,7 +685,11 @@ impl ContentLibrary {
                 "nudge" => Vector2i::new(i32::from(o.nudge.0), i32::from(o.nudge.1)),
                 "yaw" => i64::from(o.yaw),
                 "scale" => i64::from(o.scale),
-            });
+            };
+            if let Some(def) = self.defs.objects.get(&o.key) {
+                add_condition(&mut entry, &Condition::of_object(o, def));
+            }
+            objects.push(&entry);
         }
         let mut npcs: Array<VarDictionary> = Array::new();
         for n in &map.npcs {
@@ -635,13 +699,15 @@ impl ContentLibrary {
                 .get(&n.key)
                 .and_then(|d| d.fight.as_ref())
                 .map_or(0, |f| i64::from(f.leash));
-            npcs.push(&vdict! {
+            let mut entry = vdict! {
                 "key" => n.key.as_str(),
                 "x" => i64::from(n.x),
                 "y" => i64::from(n.y),
                 "wander" => i64::from(n.wander),
                 "leash" => leash,
-            });
+            };
+            add_condition(&mut entry, &n.condition());
+            npcs.push(&entry);
         }
         vdict! { "rows" => &rows, "objects" => &objects, "npcs" => &npcs }
     }

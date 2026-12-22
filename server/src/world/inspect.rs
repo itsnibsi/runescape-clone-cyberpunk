@@ -1,7 +1,7 @@
 //! `::inspect [x y]`: what is on a tile, on a dev server. Collision, who stands there, which objects cover it.
 
 use super::items::tell;
-use super::player::PlayerId;
+use super::player::{Player, PlayerId};
 use super::{Outbound, World};
 use shared::collision::CollisionFlags;
 use shared::coords::TileCoord;
@@ -66,7 +66,7 @@ impl World {
                 out,
             );
         };
-        for line in self.describe_tile(at) {
+        for line in self.describe_tile(player, at) {
             tell(player, line, out);
         }
     }
@@ -208,9 +208,16 @@ impl World {
             .map_or_else(|| format!("item {item}"), |i| i.name.clone())
     }
 
-    /// What is known of `at`, a line each.
-    pub(super) fn describe_tile(&self, at: TileCoord) -> Vec<String> {
-        let flags = self.collision.get(at);
+    /// What is known of `at`, a line each, as `player` has it: what is not there at their stage says so.
+    pub(super) fn describe_tile(&self, player: &Player, at: TileCoord) -> Vec<String> {
+        let away = |when| {
+            if player.stage.shows(when) {
+                ""
+            } else {
+                " (not there for you)"
+            }
+        };
+        let flags = self.map_of(player).get(at);
         let names: Vec<&str> = FLAGS
             .iter()
             .filter(|(_, flag)| flags.contains(*flag))
@@ -235,8 +242,9 @@ impl World {
         for (id, npc) in &self.npcs {
             if covers(&npc.footprint(), at) {
                 lines.push(format!(
-                    "npc #{id} {}: health {}, target {:?}, home {}, {}, {} steps left",
+                    "npc #{id} {}{}: health {}, target {:?}, home {}, {}, {} steps left",
                     npc.scene.name,
+                    away(npc.scene.when),
                     npc.creature.health,
                     npc.creature.target,
                     npc.scene.pos.x,
@@ -254,12 +262,18 @@ impl World {
                 ));
             }
         }
-        for ((content, x, y, _), object) in &self.objects {
+        let placed = self.objects.iter().flat_map(|(key, first)| {
+            std::iter::once(first)
+                .chain(&first.also)
+                .map(move |o| (key, o))
+        });
+        for ((content, x, y, _), object) in placed {
             if covers(&object.footprint, at) {
                 lines.push(format!(
-                    "object #{content} at {x}, {y}, turned {}{}: {}",
+                    "object #{content} at {x}, {y}, turned {}{}{}: {}",
                     object.rot,
                     if object.standable { ", standable" } else { "" },
+                    away(object.when),
                     object.options.join(" / ")
                 ));
             }

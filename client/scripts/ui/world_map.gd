@@ -38,6 +38,11 @@ func _init() -> void:
 	_sheet.draw.connect(_paint)
 	_sheet.gui_input.connect(_on_input)
 	body.add_child(_sheet)
+	repaint()
+
+## What stands in the world has changed: paint every square again, over the old picture until it is done.
+func repaint() -> void:
+	_unpainted.clear()
 	for x in range(FIRST.x, LAST.x + 1):
 		for y in range(FIRST.y, LAST.y + 1):
 			_unpainted.append(Vector2i(x, y))

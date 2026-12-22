@@ -157,3 +157,14 @@ layout. **All of it is reversible in git** (branch `feat/neon-rework`).
   tall ones go transparent when they hide the player, in the City only; elsewhere scenery stays solid, as the user decided.
 - **Heaps run dry** by chance per item (`data.gather.runs_dry`), 1 in 8 for beginners' heaps to 1 in 17 at the top, for 12 to 45 seconds. **Revisit** after
   a play check: too often reads as punishment.
+
+## 2026-12-22: Developer tools (branch `feat/dev-tools`)
+Under your leave to change any tool, layout or shortcut and to pass the plan limit for this session.
+- **Last Neon everywhere**, and the game's data folder is `LastNeonGame`: Godot's folder `Last Neon` already belongs to
+  another project of yours on this machine. The old folder is left alone.
+- **"Appears when"**: A: only things that block nothing; B: one shared world stage; C: a collision map per stage, shared by the
+  players at it. **Chose C**: it is what the tower needs, and nobody pays for it while nothing is conditional. NPCs without a condition
+  avoid what any stage has. A var must be synced to be used. **Revisit if** maps get dozens of conditions.
+- **Checks run four at a time** and print every problem. Four, because eight cores also carry the compiler and Godot.
+- **`studio godot drive <steps>`** does an editor job from a list of steps on a copy of the content, so a workflow can
+  be counted and timed before and after a change.

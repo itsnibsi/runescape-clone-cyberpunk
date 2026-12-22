@@ -291,6 +291,10 @@ func _on_map(point: Vector2) -> Vector2:
 func _dot(at: Vector2, color: Color) -> void:
 	_map.draw_circle(at, 2.5, color, true, -1.0, true)
 
+## What stands in the world has changed: every square is painted afresh when it is next looked at.
+func repaint() -> void:
+	_pictures.clear()
+
 func _picture(square: Vector2i) -> Texture2D:
 	if library == null:
 		return null

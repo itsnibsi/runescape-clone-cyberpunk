@@ -19,6 +19,7 @@ fn t(x: i32, y: i32) -> TileCoord {
 /// An NPC of content id `kind`. Entity ids follow the order given to `world`, from 1.
 fn npc(kind: u32, x: i32, y: i32, life: NpcLife) -> SceneNpc {
     SceneNpc {
+        when: None,
         npc: kind,
         name: format!("Npc {kind}"),
         pos: t(x, y),

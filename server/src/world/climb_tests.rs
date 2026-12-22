@@ -43,6 +43,8 @@ fn place(objects: &[(&str, i32, i32, i16, u8)]) -> Place {
             }
         }
         let object = SceneObject {
+            when: None,
+            also: Vec::new(),
             footprint,
             rot,
             standable: false,

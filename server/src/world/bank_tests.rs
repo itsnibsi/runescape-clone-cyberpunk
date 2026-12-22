@@ -48,6 +48,8 @@ fn world() -> TestWorld {
         charge: 0,
     };
     let window = SceneObject {
+        when: None,
+        also: Vec::new(),
         work: None,
         footprint: Footprint {
             x: 34,
@@ -62,6 +64,7 @@ fn world() -> TestWorld {
     };
     let scene = Scene {
         npcs: vec![SceneNpc {
+            when: None,
             npc: 7,
             name: "Odile".into(),
             pos: t(35, 32),

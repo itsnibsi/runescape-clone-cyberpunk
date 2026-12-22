@@ -583,8 +583,7 @@ fn entries_that_are_never_there_together_may_share_a_spot() {
         when(object("door", 8, 8, 0), "stage", Some(1), None),
     ];
     assert_eq!(doc.place(&walls).unwrap().added().count(), 2);
-    let codes: Vec<&str> = doc.problems().iter().map(|p| p.code).collect();
-    assert_eq!(codes, vec!["conditions_ignored"]);
+    assert_eq!(doc.problems(), Vec::new());
     assert!(doc.save(false).ok);
     let text = fs::read_to_string(dir.path().join("maps/0_0.toml")).unwrap();
     assert!(text.contains("var = \"var.stage\"\nuntil = 2\n"), "{text}");
@@ -600,12 +599,7 @@ fn entries_that_are_never_there_together_may_share_a_spot() {
     ];
     let added: Vec<u32> = doc.place(&wrong).unwrap().added().collect();
     let codes: Vec<&str> = doc.problems().iter().map(|p| p.code).collect();
-    for code in [
-        "overlap",
-        "unknown_var",
-        "empty_range",
-        "conditions_ignored",
-    ] {
+    for code in ["overlap", "unknown_var", "empty_range"] {
         assert!(codes.contains(&code), "{code}: {codes:?}");
     }
     let cleared = Fields {
@@ -847,13 +841,23 @@ pub(super) fn holds_up(ops: &[Op]) -> Result<(), TestCaseError> {
         doc.undo();
         steps += 1;
     }
-    prop_assert_eq!(all_text(&doc), before);
+    prop_assert_eq!(&all_text(&doc), &before);
     prop_assert!(doc.dirty().is_empty());
     for _ in 0..steps {
         doc.redo();
     }
-    prop_assert_eq!(all_text(&doc), after);
+    prop_assert_eq!(&all_text(&doc), &after);
     prop_assert_eq!(doc.home.len(), things(&doc).len());
+    // What counts as unsaved is what differs from the disk, wherever the edits were.
+    let saved = |key: &Key| {
+        before
+            .iter()
+            .find(|(at, _)| at == key)
+            .map(|(_, text)| text)
+    };
+    let unsaved = |(key, text): &&(Key, String)| saved(key) != Some(text);
+    let differs: Vec<Key> = after.iter().filter(unsaved).map(|(key, _)| *key).collect();
+    prop_assert_eq!(doc.dirty(), differs);
     Ok(())
 }
 

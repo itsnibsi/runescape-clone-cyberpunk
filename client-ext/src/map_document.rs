@@ -684,6 +684,7 @@ impl MapDocument {
         self.save_dict(report)
     }
 
+    /// The vars something may appear by: those the client is told of.
     #[func]
     fn vars(&self) -> PackedStringArray {
         self.document
@@ -691,8 +692,9 @@ impl MapDocument {
             .map_or_else(PackedStringArray::new, |d| {
                 d.defs()
                     .vars
-                    .keys()
-                    .map(|k| GString::from(k.as_str()))
+                    .iter()
+                    .filter(|(_, var)| var.sync)
+                    .map(|(key, _)| GString::from(key.as_str()))
                     .collect()
             })
     }

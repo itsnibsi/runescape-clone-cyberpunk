@@ -35,6 +35,8 @@ static func paint(square: Vector2i, data: Dictionary, library: RefCounted) -> Im
 	var layers: Array = [[], [], [], []]
 	for placed: Dictionary in data.objects:
 		var def: Dictionary = library.object(placed.key)
+		if not library.is_there(placed):
+			continue
 		if def.is_empty() or (String(def.name).is_empty() and not def.wall):
 			continue
 		var layer := 1

@@ -331,6 +331,7 @@ const DOG: u32 = 7004;
 
 fn dog() -> SceneNpc {
     SceneNpc {
+        when: None,
         npc: DOG,
         name: "Feral dog".into(),
         pos: TileCoord::new(50, 50, 0),

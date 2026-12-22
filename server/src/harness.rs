@@ -148,6 +148,20 @@ impl TestWorld {
         conn
     }
 
+    /// Queue a join of a named character saved at `position`, with the rest of the save as `change` leaves it.
+    pub fn join_with(
+        &mut self,
+        name: &str,
+        position: TileCoord,
+        change: impl FnOnce(&mut PlayerProfile),
+    ) -> ConnId {
+        let conn = self.join_as(name, position);
+        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
+            change(profile);
+        }
+        conn
+    }
+
     /// Queue a join of a character entering the world for the first time.
     pub fn join_arriving(&mut self) -> ConnId {
         let conn = self.join();

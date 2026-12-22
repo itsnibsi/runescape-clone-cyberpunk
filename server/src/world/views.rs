@@ -90,11 +90,23 @@ impl World {
             .map(|(&id, _)| id)
             .collect();
         let tick = self.tick;
+        // The NPCs that are only there at some stage, and under which condition.
+        let sometimes: BTreeMap<u32, Option<usize>> = self
+            .npcs
+            .iter()
+            .filter(|(_, n)| n.scene.when.is_some())
+            .map(|(&id, n)| (id, n.scene.when))
+            .collect();
         // Who each player stops and starts seeing, decided from the world as it is now, in ascending id order.
         let mut near = Vec::new();
         let mut changes: Vec<(Vec<u32>, Vec<EntityState>)> = Vec::with_capacity(self.players.len());
         for (&id, player) in &self.players {
             grid.near(player.pos, &mut near);
+            let there = |id: u32| {
+                sometimes
+                    .get(&id)
+                    .is_none_or(|&when| player.stage.shows(when))
+            };
             let mut known = player.known.iter().copied().peekable();
             let mut seen = near.iter().map(|&i| entities[i as usize]).peekable();
             let (mut left, mut entered) = (Vec::new(), Vec::new());
@@ -117,6 +129,7 @@ impl World {
                         known.next();
                         seen.next();
                         if self.jumped.contains(&k)
+                            || !there(k)
                             || visibility_change(true, player.pos, pos) == Change::Leave
                         {
                             left.push(k);
@@ -126,6 +139,7 @@ impl World {
                     (_, _, Some((other, pos))) => {
                         seen.next();
                         if other != id.0
+                            && there(other)
                             && visibility_change(false, player.pos, pos) == Change::Enter
                         {
                             entered.push(self.entity_state(other, pos));

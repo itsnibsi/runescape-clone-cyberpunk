@@ -8,6 +8,7 @@ use crate::coords::TileCoord;
 use crate::numeric::sat_i32;
 use crate::pathfinding::find_path;
 use crate::reach::{Footprint, in_reach};
+use crate::stages::Stages;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::fs;
@@ -26,7 +27,10 @@ pub const MAX_SLOPE_STEPS: i32 = 4;
 
 /// Every map, merged into what the server needs.
 pub struct WorldMap {
+    /// With everything in it that is there at any stage: what NPCs keep clear of.
     pub collision: CollisionMap,
+    /// What blocks the way at each stage of a character's progress.
+    pub stages: Stages,
     pub spawn: TileCoord,
     pub squares: usize,
     /// Every placed object and NPC spawn, across all squares.
@@ -85,8 +89,8 @@ pub struct Placement {
     /// Size in percent of the model's own.
     #[serde(default = "full_size")]
     pub scale: u16,
-    /// The entry is there while this var is `>= from` and `< until`. The game does not apply it yet: it shows and
-    /// blocks everything (`docs/design/map-editor.md`, "Stages").
+    /// The entry is there, for each player, while this var of theirs is `>= from` and `< until`
+    /// (`docs/design/maps.md`, "Appears when").
     #[serde(default)]
     pub var: Option<String>,
     #[serde(default)]
@@ -187,8 +191,8 @@ pub struct NpcSpawn {
     /// Or walks to these tiles in turn, round and round.
     #[serde(default)]
     pub route: Vec<(i32, i32)>,
-    /// The entry is there while this var is `>= from` and `< until`. The game does not apply it yet: it shows and
-    /// blocks everything (`docs/design/map-editor.md`, "Stages").
+    /// The entry is there, for each player, while this var of theirs is `>= from` and `< until`
+    /// (`docs/design/maps.md`, "Appears when").
     #[serde(default)]
     pub var: Option<String>,
     #[serde(default)]
@@ -241,6 +245,10 @@ impl<'a> Condition<'a> {
         };
         if !defs.vars.contains_key(var) {
             return Some(("unknown_var", format!("unknown var {var:?}")));
+        }
+        if !defs.vars[var].sync {
+            let message = format!("{var} must be sync = true, or the client could not follow it");
+            return Some(("unsynced_var", message));
         }
         self.from
             .zip(self.until)
@@ -449,6 +457,7 @@ impl At<'_> {
 /// The collision some squares imply and everything wrong with them.
 pub(crate) struct Checked {
     pub collision: CollisionMap,
+    pub stages: Stages,
     pub findings: Vec<Finding>,
 }
 
@@ -467,6 +476,20 @@ pub(crate) fn check(
         ground.add(map);
     }
     let mut collision = collision_of(&ground);
+    let conditional = |map: &MapSquare| {
+        let cleared = |o: &Placement| {
+            defs.objects
+                .get(&o.key)
+                .is_some_and(|d| d.cleared_by.is_some())
+        };
+        map.objects.iter().any(|o| o.var.is_some() || cleared(o))
+            || map.npcs.iter().any(|n| n.var.is_some())
+    };
+    // Most maps have nothing conditional in them, and then one collision does for everyone.
+    let mut stages = files
+        .iter()
+        .any(|f| conditional(f.1))
+        .then(|| Stages::new(collision.clone()));
 
     let mut filled = Filled::new();
     for &(label, map) in files {
@@ -475,12 +498,27 @@ pub(crate) fn check(
             defs,
             &ground,
             &mut collision,
+            stages.as_mut(),
             &mut filled,
             &mut findings,
         );
     }
 
-    apply_heights(files, defs, &ground, &mut collision, &mut findings);
+    for tile in too_steep(files, defs, &ground, &mut findings) {
+        collision.add(tile, CollisionFlags::BLOCKED);
+        if let Some(stages) = &mut stages {
+            stages.block(None, tile, CollisionFlags::BLOCKED);
+        }
+    }
+    let conditions = files.iter().flat_map(|f| &f.1.npcs);
+    for condition in conditions.map(NpcSpawn::condition) {
+        if let Some(stages) = &mut stages {
+            stages.note(&condition);
+        }
+    }
+    let stages = stages.unwrap_or_else(|| Stages::new(collision.clone()));
+    // Someone who is only there at some stage has to get by what can be there with them, not everything.
+    let beside = stages.beside_maps();
 
     let blocked = |collision: &CollisionMap, x, y, level| {
         collision
@@ -510,13 +548,15 @@ pub(crate) fn check(
             if let Some((code, message)) = npc.condition().problem(defs) {
                 fail(code, message);
             }
+            let when = stages.index_of(&npc.condition());
+            let collision = when.map_or(&collision, |when| &*beside[when]);
             if def.in_water {
-                if let Some(problem) = water_problem(&collision, npc, def.size) {
+                if let Some(problem) = water_problem(collision, npc, def.size) {
                     fail("water_npc", problem);
                 }
-            } else if blocked(&collision, npc.x, npc.y, npc.plane) {
+            } else if blocked(collision, npc.x, npc.y, npc.plane) {
                 fail("blocked_npc", "stands on a blocked tile".into());
-            } else if let Some(problem) = movement_problem(&collision, npc) {
+            } else if let Some(problem) = movement_problem(collision, npc) {
                 fail("bad_movement", problem);
             }
         }
@@ -543,6 +583,7 @@ pub(crate) fn check(
 
     Checked {
         collision,
+        stages,
         findings,
     }
 }
@@ -564,6 +605,7 @@ pub fn load_maps(content_root: &Path, defs: &Defs) -> Result<WorldMap, Vec<Conte
     match spawn {
         Some(spawn) if errors.is_empty() => Ok(WorldMap {
             collision: checked.collision,
+            stages: checked.stages,
             spawn,
             squares: files.len(),
             objects: files
@@ -815,17 +857,17 @@ impl<'a> Corners<'a> {
     }
 }
 
-/// Block the tiles too steep to stand on, and refuse water or buildings on a slope.
-fn apply_heights(
+/// The tiles too steep to stand on. Water or buildings on a slope are refused.
+fn too_steep(
     files: &[(&str, &MapSquare)],
     defs: &Defs,
     ground: &Floor,
-    collision: &mut CollisionMap,
     findings: &mut Vec<Finding>,
-) {
+) -> Vec<TileCoord> {
+    let mut steep = Vec::new();
     let corners = Corners::of(files.iter().map(|f| f.1));
     if corners.0.is_empty() {
-        return;
+        return steep;
     }
     let tile = |x: i32, y: i32| {
         [(0, 0), (1, 0), (0, 1), (1, 1)]
@@ -845,7 +887,7 @@ fn apply_heights(
                 wet = Some((x, y));
             }
         } else if high - low > MAX_SLOPE_STEPS {
-            collision.add(TileCoord::new(x, y, 0), CollisionFlags::BLOCKED);
+            steep.push(TileCoord::new(x, y, 0));
         }
     }
     if let Some((x, y)) = wet {
@@ -881,6 +923,7 @@ fn apply_heights(
             }
         }
     }
+    steep
 }
 
 /// The tiles an object covers: offsets east and north of its anchor, turned counter-clockwise about it.
@@ -953,6 +996,7 @@ fn add_objects<'a>(
     defs: &'a Defs,
     ground: &Floor,
     collision: &mut CollisionMap,
+    mut stages: Option<&mut Stages>,
     filled: &mut Filled<'a>,
     findings: &mut Vec<Finding>,
 ) {
@@ -1007,8 +1051,13 @@ fn add_objects<'a>(
             }
         }
         let flags = object_flags(object, def);
+        let index = stages.as_mut().and_then(|s| s.note(&when));
         for (x, y, level) in tiles {
-            collision.add(TileCoord::new(x, y, level), flags);
+            let tile = TileCoord::new(x, y, level);
+            collision.add(tile, flags);
+            if let Some(stages) = &mut stages {
+                stages.block(index, tile, flags);
+            }
         }
     }
 }
@@ -1058,6 +1107,13 @@ model = "mara.tscn"
 model = "x.tscn"
 name = "X"
 examine = "x"
+
+[var.town]
+type = "int"
+sync = true
+
+[var.secret]
+type = "int"
 "#;
 
     /// A square file: 64x64 with dirt on `ground` (world tiles), plus `extra`.
@@ -1241,6 +1297,40 @@ route = [[21, 21]]
 
     fn object(key: &str, x: i32, y: i32, rot: u8) -> String {
         format!("[[object]]\nkey = \"object.{key}\"\nx = {x}\ny = {y}\nrot = {rot}\n")
+    }
+
+    #[test]
+    fn what_blocks_the_way_follows_the_var_of_what_is_there() {
+        let rubble = object("heap", 11, 24, 0) + "var = \"var.town\"\nuntil = 2\n";
+        let shop = object("fence", 11, 24, 0) + "var = \"var.town\"\nfrom = 2\n";
+        let map = ok(&(rubble + &shop));
+        let tile = TileCoord::new(11, 24, 0);
+        let at = |town| {
+            map.stages
+                .collision(&map.stages.holding(|_| town))
+                .get(tile)
+        };
+        assert_eq!(at(0), F::BLOCKED | F::BLOCK_PROJECTILE);
+        assert_eq!(at(2), F::WALL_N);
+        // NPCs keep clear of all of it.
+        assert!(map.collision.get(tile).contains(F::BLOCKED | F::WALL_N));
+        assert_eq!(map.stages.base().get(tile), F::EMPTY);
+    }
+
+    #[test]
+    fn someone_who_moves_in_may_stand_where_the_rubble_was() {
+        let rubble = object("heap", 11, 24, 0) + "var = \"var.town\"\nuntil = 2\n";
+        let mara = "[[npc]]\nkey = \"npc.mara\"\nx = 11\ny = 24\nvar = \"var.town\"\n";
+        ok(&format!("{rubble}{mara}from = 2\nwander = 1\n"));
+        let early = errors(&yard(&format!("{rubble}{mara}from = 1\n")));
+        assert!(early.contains("stands on a blocked tile"), "{early}");
+    }
+
+    #[test]
+    fn a_condition_on_a_var_the_client_is_not_told_of_is_refused() {
+        let hidden = object("litter", 11, 24, 0) + "var = \"var.secret\"\nfrom = 1\n";
+        let got = errors(&yard(&hidden));
+        assert!(got.contains("var.secret must be sync = true"), "{got}");
     }
 
     #[test]

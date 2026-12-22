@@ -1,15 +1,19 @@
 //! What stands on the map and can be acted on: NPCs and the objects that have options. Built once at startup from
 //! the content and the exported maps; the world never reads files.
 
+use shared::collision::CollisionMap;
 use shared::containers::Layout;
 use shared::content::AbilityDef;
 use shared::content::{Content, Data, FightDef, GearDef, MakeDef, NpcDef, VarValue, gather_of};
 use shared::coords::TileCoord;
-use shared::map::WorldMap;
+use shared::map::{Condition, WorldMap};
 use shared::reach::Footprint;
 use shared::shop::CURRENCY_KEY;
+use shared::stages::Stages;
 use shared::stats::{StatId, StatTable};
+use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 /// The content variable that holds a player's combat style.
 const COMBAT_STYLE_KEY: &str = "var.combat_style";
@@ -114,6 +118,8 @@ pub struct SceneNpc {
     pub size: u8,
     pub options: Vec<String>,
     pub life: NpcLife,
+    /// The condition it is there under, by its place in `Scene::stages`; `None` for always.
+    pub when: Option<usize>,
 }
 
 impl SceneNpc {
@@ -138,6 +144,10 @@ pub struct SceneObject {
     pub standable: bool,
     pub options: Vec<String>,
     pub work: Option<WorkSpot>,
+    /// The condition it is there under, by its place in `Scene::stages`; `None` for always.
+    pub when: Option<usize>,
+    /// The same kind of thing on the same tile at other stages.
+    pub also: Vec<SceneObject>,
 }
 
 /// Objects are found by content id, anchor x and y, and level.
@@ -187,6 +197,33 @@ pub struct VarInfo {
     pub sync: bool,
 }
 
+/// The conditions of the maps, ready for the world to ask about.
+#[derive(Clone, Default)]
+pub struct StageSet {
+    pub stages: Stages,
+    /// Each condition's var, by content id, and the value of someone who has never touched it.
+    pub vars: Vec<(u32, i32)>,
+    /// What is in the way of an NPC that is only there under a condition.
+    pub beside: Vec<Arc<CollisionMap>>,
+}
+
+impl StageSet {
+    fn new(content: &Content, stages: &Stages) -> StageSet {
+        let var = |key: &str| {
+            let default = content.defs.vars.get(key).map_or(0, |v| match v.default {
+                VarValue::Int(n) => n,
+                VarValue::Bool(b) => i32::from(b),
+            });
+            (content.ids.id(key).unwrap_or(0), default)
+        };
+        StageSet {
+            vars: stages.whens().iter().map(|w| var(&w.var)).collect(),
+            beside: stages.beside_maps(),
+            stages: stages.clone(),
+        }
+    }
+}
+
 /// An item that lies somewhere and comes back after being picked up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ItemSpawn {
@@ -229,8 +266,10 @@ fn arrival_shots() -> Vec<(TileCoord, TileCoord)> {
 /// How far from its board the tram's rail tile may be.
 pub const STOP_REACH: i32 = 7;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Default)]
 pub struct Scene {
+    /// What is there, and in the way, at each stage of a player's progress.
+    pub stages: StageSet,
     /// Tiles of track the Line trams run on, as `(x, y, level)`: `rail` objects that do not block walking.
     pub rails: BTreeSet<(i32, i32, i16)>,
     /// The Line's stops, by board.
@@ -298,34 +337,37 @@ impl Scene {
                     Movement::Still
                 };
                 let pos = TileCoord::new(spawn.x, spawn.y, spawn.plane);
-                scene_npc(content, stats, &spawn.key, def, pos, movement)
+                let npc = scene_npc(content, stats, &spawn.key, def, pos, movement)?;
+                let when = map.stages.index_of(&spawn.condition());
+                Some(SceneNpc { when, ..npc })
             })
             .collect();
-        let objects = map
-            .objects
-            .iter()
-            .filter_map(|placed| {
-                let def = content.defs.objects.get(&placed.key)?;
-                if def.options.is_empty() {
-                    return None;
+        let mut objects: BTreeMap<ObjectKey, SceneObject> = BTreeMap::new();
+        let usable = map.objects.iter().filter_map(|placed| {
+            let def = content.defs.objects.get(&placed.key)?;
+            if def.options.is_empty() {
+                return None;
+            }
+            let id = content.ids.id(&placed.key)?;
+            let object = SceneObject {
+                footprint: Footprint::of_object(def, placed.x, placed.y, placed.rot, placed.plane),
+                rot: placed.rot,
+                standable: !def.blocks_walk,
+                options: def.options.clone(),
+                work: work_spot(content, stats, &def.data),
+                when: map.stages.index_of(&Condition::of_object(placed, def)),
+                also: Vec::new(),
+            };
+            Some(((id, placed.x, placed.y, placed.plane), object))
+        });
+        for (key, object) in usable {
+            match objects.entry(key) {
+                Entry::Vacant(free) => {
+                    free.insert(object);
                 }
-                let id = content.ids.id(&placed.key)?;
-                let object = SceneObject {
-                    footprint: Footprint::of_object(
-                        def,
-                        placed.x,
-                        placed.y,
-                        placed.rot,
-                        placed.plane,
-                    ),
-                    rot: placed.rot,
-                    standable: !def.blocks_walk,
-                    options: def.options.clone(),
-                    work: work_spot(content, stats, &def.data),
-                };
-                Some(((id, placed.x, placed.y, placed.plane), object))
-            })
-            .collect();
+                Entry::Occupied(mut first) => first.get_mut().also.push(object),
+            }
+        }
         let rails: BTreeSet<(i32, i32, i16)> = map
             .objects
             .iter()
@@ -473,6 +515,7 @@ impl Scene {
             })
             .collect();
         Scene {
+            stages: StageSet::new(content, &map.stages),
             rails,
             arrival_shots: arrival_shots(),
             stops,
@@ -541,6 +584,7 @@ fn scene_npc(
                 .as_ref()
                 .map(|f| fight(content, f, def.combat_level.unwrap_or(0))),
         },
+        when: None,
     })
 }
 

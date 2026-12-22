@@ -52,6 +52,7 @@ fn world() -> TestWorld {
         (item(name), info)
     };
     let keeper = |name: &str, shop, x, y| SceneNpc {
+        when: None,
         npc: 7,
         name: name.into(),
         pos: t(x, y),
@@ -63,6 +64,8 @@ fn world() -> TestWorld {
         },
     };
     let window = SceneObject {
+        when: None,
+        also: Vec::new(),
         work: None,
         footprint: Footprint {
             x: 34,

@@ -58,6 +58,8 @@ pub(super) fn parts() -> (Scene, CollisionMap) {
         moved: None,
     };
     let heap = SceneObject {
+        when: None,
+        also: Vec::new(),
         footprint: Footprint {
             x: 33,
             y: 32,
@@ -71,6 +73,7 @@ pub(super) fn parts() -> (Scene, CollisionMap) {
         work: Some(spot_of("Salvage")),
     };
     let spot = SceneNpc {
+        when: None,
         npc: SPOT_NPC,
         name: "Fishing spot".into(),
         pos: t(31, 32),

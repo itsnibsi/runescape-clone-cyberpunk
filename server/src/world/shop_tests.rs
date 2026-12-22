@@ -52,6 +52,7 @@ fn world_timed(lines: Vec<(u32, u32)>, times: Option<(u32, u32)>) -> TestWorld {
     };
     let scene = Scene {
         npcs: vec![SceneNpc {
+            when: None,
             npc: 7,
             name: "Bel".into(),
             pos: t(34, 32),

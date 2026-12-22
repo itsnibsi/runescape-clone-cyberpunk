@@ -62,6 +62,8 @@ fn parts(cut: bool) -> (Content, CollisionMap, Scene) {
         scene.objects.insert(
             (object, *x, BOARD_Y, 0),
             SceneObject {
+                when: None,
+                also: Vec::new(),
                 footprint: Footprint::of_object(&def, *x, BOARD_Y, 0, 0),
                 rot: 0,
                 standable: !def.blocks_walk,

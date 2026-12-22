@@ -92,6 +92,8 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
     scene.objects = [(
         (BENCH, 31, 32, 0),
         SceneObject {
+            when: None,
+            also: Vec::new(),
             footprint: Footprint {
                 x: 31,
                 y: 32,
