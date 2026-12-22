@@ -19,6 +19,9 @@ writes `content/maps/`.
 4. **Lose something on purpose.** Make an edit, end the game from Task Manager, start again and press `F4`: it should
    offer the work back.
 
+5. **Click among crowded things.** Hover the platform by the spawn and the poles beside it: what lights up is what a click
+   takes. Click again on the same spot for what is behind; `Alt`+click lists everything there.
+
 Did you have to open a file? What was slow, hidden or annoying? "Appears when" is saved but does nothing in the game yet.
 
 ## Combat

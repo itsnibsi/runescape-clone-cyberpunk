@@ -1,12 +1,20 @@
 extends "res://scripts/editor/tools/tool.gd"
 ## Click, box and `Ctrl`+click to choose; drag to move; with one person chosen, its route stops and wander ring are
-## handles. `P` adds stops by clicking.
+## handles. `P` adds stops by clicking. Clicking again on the same spot chooses what is behind; `Alt`+click lists it all.
+
+## Pixels the pointer may stray between two clicks on the same spot, or within one click.
+const SAME_SPOT := 6.0
 
 var _drag := ""  # "", "move", "box", "stop", "wander"
 var _from := Vector2i.ZERO
 var _adding := false
 var _stop := -1  # the route stop last pressed
 var _routing := false
+var _spot := Vector2.INF  # where the last click chose something, and the camera then
+var _spot_view := Transform3D()
+var _pressed_at := Vector2.INF
+var _listing := false  # pressed with `Alt`: letting go lists what is there
+var _again := false  # this press is on the same spot: letting go chooses what is behind
 var _preview: Variant = null  # the dragged route or wander value
 
 func _person() -> Dictionary:
@@ -18,9 +26,20 @@ func _person() -> Dictionary:
 func _middle(tile: Vector2i) -> Vector2:
 	return Vector2(tile) + Vector2(0.5, 0.5)
 
+## Whether a click at `screen` would be another on the spot where the one selected thing was chosen.
+func _on_spot(screen: Vector2, found: PackedInt64Array) -> bool:
+	return state.selection.size() == 1 and _spot.distance_to(screen) <= SAME_SPOT \
+		and _spot_view.is_equal_approx(mode.camera.camera.global_transform) and found.has(state.selection[0])
+
+## The one behind the selected thing; after the last, the nearest again.
+func _behind(found: PackedInt64Array) -> int:
+	return found[(found.find(state.selection[0]) + 1) % found.size()]
+
 func press(event: InputEventMouseButton) -> void:
 	_from = mode.cursor
 	_drag = ""
+	_pressed_at = event.position
+	_listing = event.alt_pressed
 	var person := _person()
 	if _routing and not person.is_empty():
 		var route: Array = person.route.duplicate()
@@ -30,7 +49,13 @@ func press(event: InputEventMouseButton) -> void:
 	if not person.is_empty() and person.level == state.level and _press_handle(person):
 		return
 	_stop = -1
-	var uid: int = mode.pick_at(event.position)
+	var found: PackedInt64Array = mode.all_at(event.position)
+	_again = _on_spot(event.position, found)
+	# The chosen thing stays in hand while pressed, so that one behind another can be dragged too.
+	var uid: int = 0 if found.is_empty() else (state.selection[0] if _again else found[0])
+	if not _again:
+		_spot = event.position
+		_spot_view = mode.camera.camera.global_transform
 	_adding = event.ctrl_pressed or event.meta_pressed or event.shift_pressed
 	if uid == 0:
 		_drag = "box"
@@ -92,7 +117,14 @@ func release() -> void:
 		"move":
 			var by: Vector2i = mode.cursor - _from
 			if by != Vector2i.ZERO:
+				_spot = Vector2.INF
 				state.apply(doc.move_by(state.selection, by, 0))
+			elif mode.pointer().distance_to(_pressed_at) <= SAME_SPOT:
+				var found: PackedInt64Array = mode.all_at(mode.pointer())
+				if _listing:
+					mode.choose_among(found)
+				elif _again and _on_spot(mode.pointer(), found):
+					state.set_selection(PackedInt64Array([_behind(found)]))
 		"box":
 			var found: PackedInt64Array = doc.in_rect(Grid.rect_between(_from, mode.cursor), state.level, PackedStringArray())
 			if _from == mode.cursor:
@@ -164,10 +196,26 @@ func draw(g: Gizmos, ghosts: Array) -> void:
 				ghosts.append(ghost(entry, true))
 		g.region(all, Gizmos.GOOD)
 		g.label(g.at(_middle(mode.cursor), 2.0), "%+d, %+d" % [by.x, by.y])
-	elif mode.cursor_ok and _drag.is_empty():
-		var there: PackedInt64Array = doc.pick(mode.cursor, state.level)
-		if not there.is_empty() and not state.selection.has(there[0]):
-			mode.outline_entry(g, there[0], Gizmos.CURSOR)
+	elif mode.choices.visible:
+		var index: int = mode.choices.get_focused_item()
+		if index >= 0:
+			mode.outline_entry(g, mode.choices.get_item_metadata(index), Gizmos.CURSOR)
+	elif mode.cursor_ok and _drag.is_empty() and not _routing:
+		_draw_hover(g)
+
+## Outline and name what a click would choose. On the spot of the last click only a name: an outline would hide the
+## thing just chosen.
+func _draw_hover(g: Gizmos) -> void:
+	var found: PackedInt64Array = mode.all_at(mode.pointer())
+	if found.is_empty():
+		return
+	var again := _on_spot(mode.pointer(), found)
+	var uid := _behind(found) if again else found[0]
+	if state.selection.has(uid):
+		return
+	if not again:
+		mode.outline_entry(g, uid, Gizmos.CURSOR)
+	mode.label_pointer(("Click again: %s" if again else "%s") % mode.name_of(uid))
 
 func _draw_route(g: Gizmos, person: Dictionary) -> void:
 	var route: Array = _preview if _drag == "stop" else person.route
@@ -192,8 +240,8 @@ func hint() -> String:
 	if not _person().is_empty():
 		return "Drag to move.  P: draw a route.  Drag the ring's handle to set how far they stroll."
 	if state.selection.is_empty():
-		return "Click or drag a box to select.  Ctrl+click adds."
-	return "%d selected.  Drag or arrows: move (Ctrl: nudge).  R: turn.  Del: delete.  Ctrl+C/V/D: copy, paste, duplicate." % state.selection.size()
+		return "Click or drag a box to select.  Click again: what is behind.  Alt+click: list.  Ctrl+click adds."
+	return "%d selected.  Drag or arrows: move.  R: turn.  Del: delete.  Click again: what is behind.  Alt+click: list." % state.selection.size()
 
 func options() -> Control:
 	var row := HBoxContainer.new()

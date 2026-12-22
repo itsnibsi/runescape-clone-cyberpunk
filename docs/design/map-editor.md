@@ -95,6 +95,7 @@ under the toolbar, and the status bar says what the next click does. Minimum win
 | `I` / `Alt` held | pick up what is under the cursor (key, turn, surface) / edit one side of a mirror |
 | `R` / `Shift+R` | turn the ghost or selection left / right |
 | `Shift`+drag / `Ctrl`+click | line or rectangle / add or remove from selection |
+| click again / `Alt`+click | select what is behind, on the same spot / list everything under the pointer |
 | arrows | move the selection one tile; with `Ctrl`, nudge 5 cm |
 | `[` `]` / `F` | brush size, line width or spacing / filled or outline |
 | `G` | polygon: click corners, `Enter` fills |
@@ -311,8 +312,10 @@ Content definitions and `ids.lock` are not reread: a new key still needs a resta
 Top-down and with the blocked overlay, each wall's edge is marked: a whole strip for a solid one, its ends for a
 doorway, dashes for a fence or rail.
 
-`TileSpace.heights` is updated per square from `heights()`. Pointer picking: ray to the holder boxes first, else to the
-ground and `pick(tile)`. Leaving the editor reloads the game's `ContentLibrary` squares and collision and rebuilds what
+`TileSpace.heights` is updated per square from `heights()`. Pointer picking (`editor/shapes.gd`,
+`edit_view.under_rays`): blocks of 8 tiles by their boxes, then each thing's box, then the triangles of its meshes, nearest
+first; after that what a ray 5 pixels off meets, then `pick(tile)`. Glows are not clickable. The hover outline and its name
+come from the same list as the click. Leaving the editor reloads the game's `ContentLibrary` squares and collision and rebuilds what
 changed (minimap and world map too).
 
 ## Budget (mid-range machine, release or dev profile)

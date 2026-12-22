@@ -31,6 +31,8 @@ const TOOL_SCRIPTS := {
 ## Where the mirror axis and reference image of each square are kept; `--editor-settings=` overrides.
 const SETTINGS := "res://areas/editor.json"
 const RELOAD_TIMEOUT := 5.0
+## A click this many pixels beside a thing still finds it.
+const NEAR_PX := 5.0
 const PROBLEM_DELAY := 0.25
 const GRID_REACH := 40
 const DRAG_PIXELS := 6.0
@@ -44,6 +46,8 @@ var shell: Shell
 var gizmos: Gizmos
 var underlay: Underlay
 var tools := {}
+var choices: PopupMenu  # what is under the pointer, to choose from
+var _tag: Label
 var palette: Palette
 var problems_panel: Problems
 var dialogs: Node
@@ -135,6 +139,18 @@ func _open() -> bool:
 	_load_settings()
 	shell = Shell.new(self)
 	add_child(shell)
+	_tag = Label.new()
+	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tag.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_tag.add_theme_constant_override("outline_size", 6)
+	shell.add_child(_tag)
+	shell.move_child(_tag, 0)  # under the panels
+	choices = PopupMenu.new()
+	shell.add_child(choices)
+	choices.id_focused.connect(func(_id: int) -> void: _draw_due = true)
+	choices.popup_hide.connect(func() -> void: _draw_due = true)
+	choices.index_pressed.connect(func(index: int) -> void:
+		state.set_selection(PackedInt64Array([choices.get_item_metadata(index)])))
 	state.add_menu_item = shell.add_menu_item
 	for name: String in TOOL_SCRIPTS:
 		tools[name] = TOOL_SCRIPTS[name].new(self)
@@ -445,15 +461,50 @@ func use_slot(index: int) -> void:
 func erasing() -> bool:
 	return _erase_held
 
-## What is under the pointer: a drawn thing the ray hits, else what covers the tile.
+## Where the pointer is on the screen.
+func pointer() -> Vector2:
+	return _hover_screen
+
+## Everything under a point of the screen, nearest first: what its ray meets, then what it passes within a few pixels
+## of (a pole far away is thinner than a hand is steady), then what else covers the tile.
+func all_at(screen: Vector2) -> PackedInt64Array:
+	var rays := []
+	for off: Vector2 in [Vector2.ZERO, Vector2(NEAR_PX, 0), Vector2(-NEAR_PX, 0), Vector2(0, NEAR_PX), Vector2(0, -NEAR_PX)]:
+		rays.append([camera.camera.project_ray_origin(screen + off), camera.camera.project_ray_normal(screen + off)])
+	var found := view.under_rays(rays, state.level)
+	if cursor_ok:
+		for uid: int in doc.pick(cursor, state.level):
+			if not found.has(uid):
+				found.append(uid)
+	return found
+
+## The nearest of them, or 0.
 func pick_at(screen: Vector2) -> int:
-	var hit := view.ray_pick(camera.camera.project_ray_origin(screen), camera.camera.project_ray_normal(screen), state.level)
-	if hit != 0:
-		return hit
-	if not cursor_ok:
-		return 0
-	var there: PackedInt64Array = doc.pick(cursor, state.level)
-	return there[0] if not there.is_empty() else 0
+	var found := all_at(screen)
+	return found[0] if not found.is_empty() else 0
+
+## The name an entry goes by.
+func name_of(uid: int) -> String:
+	var entry: Dictionary = doc.entry(uid)
+	return definition(entry.key).get("name", entry.key) if not entry.is_empty() else ""
+
+## A few words beside the pointer, until the next redraw.
+func label_pointer(text: String) -> void:
+	_tag.text = text
+	_tag.reset_size()
+	_tag.position = _hover_screen + Vector2(18, 14)
+	_tag.visible = true
+
+## A menu of `uids` at the pointer; the one gone over is outlined, the one clicked is selected.
+func choose_among(uids: PackedInt64Array) -> void:
+	choices.clear()
+	for uid: int in uids:
+		var entry: Dictionary = doc.entry(uid)
+		choices.add_item("%s   (%d, %d)" % [name_of(uid), entry.tile.x, entry.tile.y])
+		choices.set_item_metadata(choices.item_count - 1, uid)
+	choices.reset_size()
+	choices.position = Vector2i(get_viewport().get_screen_transform() * _hover_screen)
+	choices.popup()
 
 func outline_entry(g: Gizmos, uid: int, color: Color) -> void:
 	var entry: Dictionary = doc.entry(uid)
@@ -782,6 +833,7 @@ func _process(delta: float) -> void:
 
 func _redraw() -> void:
 	gizmos.clear()
+	_tag.visible = false
 	var ghosts: Array = []
 	if _picking_axis:
 		if cursor_ok:
@@ -864,6 +916,8 @@ func _draw_marks() -> void:
 
 ## Where the pointer is on the ground.
 func point_at(screen: Vector2) -> void:
+	if screen != _hover_screen and state.tool == "select":
+		_draw_due = true  # what a click would choose changes within a tile
 	_hover_screen = screen
 	var hit: Variant = camera.ground_hit(screen)
 	var was := [cursor, point, cursor_ok]

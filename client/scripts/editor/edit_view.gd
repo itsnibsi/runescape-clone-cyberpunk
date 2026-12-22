@@ -4,11 +4,15 @@ extends "res://scripts/map_view.gd"
 
 const Grid := preload("res://scripts/editor/grid_math.gd")
 const WallLines := preload("res://scripts/editor/wall_lines.gd")
+const Shapes := preload("res://scripts/editor/shapes.gd")
 ## Seconds between redraws of water and of batched things on reshaped ground, during a stroke.
 const LAZY_SECONDS := 0.1
 ## Applying a Delta slower than this is reported, as `[hitch]` is.
 const BUDGET_APPLY_MS := 8
 const GHOSTED := 0.75
+## How far outside a thing's box (metres) the pointer's own ray may pass and one beside it still meet the thing.
+const NEAR_BOX := 0.4
+const CELL := 8
 const LAND := "dgcm"
 
 ## Ground corners (in tiles) that moved, for what is drawn over the ground.
@@ -21,6 +25,8 @@ var lower_walls := false
 
 var _nodes := {}  # uid -> Node3D, for what has a node of its own
 var _info := {}  # uid -> {square: Vector3i, entry: Dictionary} of everything in a built square
+var _shapes := {}  # uid -> `shapes.gd`, for the pointer; made when first asked for
+var _cells := {}  # Vector3i -> [{box, uids}]: what stands on a square by blocks of `CELL` tiles, for the pointer
 var _water_due := {}  # Vector3i -> true
 var _batches_due := {}  # Vector3i -> {object key: true}
 ## The land of the squares edited so far, kept so that the next edit changes it rather than making it again:
@@ -132,6 +138,7 @@ func restage() -> void:
 ## Walls down to the floor, to see into rooms.
 func set_lower_walls(on: bool) -> void:
 	lower_walls = on
+	_cells.clear()
 	for uid: int in _nodes.keys():
 		var holder := _holder(uid)
 		if holder != null and holder.has_meta("edge"):
@@ -160,6 +167,9 @@ func forget() -> void:
 	_data.clear()
 	_nodes.clear()
 	_info.clear()
+	_shapes.clear()
+	_cells.clear()
+	Shapes.forget_meshes()
 	_water_due.clear()
 	_batches_due.clear()
 	_land.clear()
@@ -265,6 +275,9 @@ func apply(delta: Dictionary) -> void:
 ## Bring the data kept of square `key` up to the document. Reading a whole square again costs milliseconds in a full
 ## one, so only new ground does that; things that came and went are changed in what is kept.
 func _catch_up(key: Vector3i, change: Dictionary) -> void:
+	_cells.erase(key)
+	for entry: Dictionary in change.added:
+		_shapes.erase(entry.uid)
 	var data: Dictionary = _data.get(key, {})
 	if data.is_empty() or change.ground:
 		_data.erase(key)
@@ -296,6 +309,7 @@ static func _placed(entry: Dictionary) -> Dictionary:
 func _take_away(uid: int, emptied: Dictionary) -> void:
 	var known: Dictionary = _info.get(uid, {})
 	_info.erase(uid)
+	_shapes.erase(uid)
 	var holder := _holder(uid)
 	if holder != null:
 		_nodes.erase(uid)
@@ -564,8 +578,10 @@ func _reshape(key: Vector3i) -> void:
 		var lines: Variant = _wall_lines.get(other)
 		if is_instance_valid(lines) and lines.forget(tiles):
 			_draw_walls(other, _built[other])
+		_cells.erase(other)
 		for placed: Dictionary in _square_data(other).get("objects", []):
 			if tiles.has(Vector2i(placed.x, placed.y)) and _batched(placed):
+				_shapes.erase(placed.uid)
 				if not _batches_due.has(other):
 					_batches_due[other] = {}
 				_batches_due[other][placed.key] = true
@@ -619,36 +635,77 @@ func flush() -> void:
 
 # ---- looking things up ----
 
-## The box round the drawn thing of `uid`, or an empty one for what is batched or not built.
-func box_of(uid: int) -> AABB:
-	var box := AABB()
+## The shape of `uid` as it is drawn, or null for what is not.
+func _shape(uid: int) -> Shapes:
+	if not _info.has(uid):
+		return null
+	var placed: Dictionary = _info[uid].entry
+	var key: Vector3i = _info[uid].square
+	if not _shown.has(key):
+		return null
 	var holder := _holder(uid)
-	if holder == null or not holder.is_inside_tree():
-		return box
-	var first := true
-	for part: Node in holder.find_children("*", "GeometryInstance3D", true, false) \
-			+ ([holder] if holder is GeometryInstance3D else []):
-		var drawn := part as GeometryInstance3D
-		var of_part := drawn.global_transform * drawn.get_aabb()
-		box = of_part if first else box.merge(of_part)
-		first = false
-	return box
+	var known: Shapes = _shapes.get(uid)
+	if known != null and known.holds_for(holder):
+		return known
+	var made: Shapes = null
+	if holder != null:
+		if holder.is_inside_tree():
+			made = Shapes.of_holder(holder)
+	elif _defs.has(placed.key) and _batched(placed):
+		var lift := TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5)) if key.z >= 0 else 0.0
+		made = Shapes.of_parts(_defs[placed.key].parts, _built[key].global_transform * standing(placed, lift))
+	_shapes[uid] = made
+	return made
 
-## The nearest thing with a node of its own that the ray goes through, or 0.
-func ray_pick(from: Vector3, along: Vector3, plane: int) -> int:
-	var best := 0
-	var nearest := INF
-	for uid: int in _nodes.keys():
-		if not _info.has(uid) or _info[uid].square.z != plane:
+## The box round the drawn thing of `uid`, or an empty one for what is not built.
+func box_of(uid: int) -> AABB:
+	var shape := _shape(uid)
+	return shape.box if shape != null else AABB()
+
+## The things of a shown square in blocks, each with the box round them all, so that a ray tries few of them.
+func _cells_of(key: Vector3i) -> Array:
+	if _cells.has(key):
+		return _cells[key]
+	var cells := {}
+	var data := _square_data(key)
+	for kind: String in ["objects", "npcs", "items"]:
+		for placed: Dictionary in data.get(kind, []):
+			var shape := _shape(placed.uid) if placed.has("uid") else null
+			if shape == null or shape.box.size == Vector3.ZERO:
+				continue
+			var at := Vector2i(placed.x / CELL, placed.y / CELL)
+			if cells.has(at):
+				cells[at].box = cells[at].box.merge(shape.box)
+				cells[at].uids.append(placed.uid)
+			else:
+				cells[at] = {"box": shape.box, "uids": [placed.uid]}
+	if not _arriving.has(key):  # else more of it is still to come
+		_cells[key] = cells.values()
+	return cells.values()
+
+## Everything on `plane` whose surface a ray meets, nearest first. `rays` is [[from, along], ...]: what the first meets
+## comes before what only the others, a few pixels off, do.
+func under_rays(rays: Array, plane: int) -> PackedInt64Array:
+	var found := []  # [which ray, distance, uid]
+	var from: Vector3 = rays[0][0]
+	var along: Vector3 = rays[0][1]
+	for key: Vector3i in _shown:
+		if key.z != plane:
 			continue
-		var box := box_of(uid)
-		if box.size == Vector3.ZERO:
-			continue
-		var hit: Variant = box.intersects_ray(from, along)
-		if hit != null and from.distance_to(hit) < nearest:
-			nearest = from.distance_to(hit)
-			best = uid
-	return best
+		for cell: Dictionary in _cells_of(key):
+			if cell.box.grow(NEAR_BOX).intersects_ray(from, along) == null:
+				continue
+			for uid: int in cell.uids:
+				var shape := _shape(uid)
+				if shape == null or shape.box.grow(NEAR_BOX).intersects_ray(from, along) == null:
+					continue
+				for i in rays.size():
+					var away := shape.distance(rays[i][0], rays[i][1])
+					if away < INF:
+						found.append([mini(i, 1), away, uid])
+						break
+	found.sort()
+	return PackedInt64Array(found.map(func(f: Array) -> int: return f[2]))
 
 ## For tests: how many things on built squares have a node of their own, and whether `uid` does.
 func node_count() -> int:

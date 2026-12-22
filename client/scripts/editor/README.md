@@ -58,3 +58,5 @@ Listed in the spec. The shell takes none while a text field has focus or a dialo
 saving and playing. With a
 window, `--editor-shots=<folder>` writes screenshots and the palette's pictures are checked. The `editor budget:`
 lines say what edits cost (printed, not judged). The panels alone: `panels/preview/smoke.gd`.
+
+`shapes.gd` is what the pointer's ray meets of a drawn thing; `editor_mode.all_at(screen)` lists all of them, nearest first.

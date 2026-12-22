@@ -51,6 +51,14 @@ func run(args: PackedStringArray) -> void:
 	var state: RefCounted = _editor.state
 	if _world.map.visible or not _editor.shell.visible:
 		return _fail("the game's view was not put away")
+	# A run that failed on this copy of the content left its unsaved work to be offered.
+	await _frames(2)
+	if _on_a_copy() and is_instance_valid(_editor.dialogs.modal):
+		for button: Button in _editor.dialogs.modal.buttons.get_children():
+			if button.text == "Throw it away":
+				button.pressed.emit()
+				break
+		await _frames(2)
 	if not _doc.dirty().is_empty():
 		return _fail("a document just opened is dirty: %s" % [_doc.dirty()])
 	if not await _until(func() -> bool: return _editor.view.settled()):
@@ -139,6 +147,13 @@ func run(args: PackedStringArray) -> void:
 	_key(KEY_Z, true)
 	_key(KEY_ESCAPE)
 	_key(KEY_1)
+
+	if not await _picks():
+		return
+	_editor.camera.frame(clear.grow(3))
+	await _frames(3)
+	if not await _until(func() -> bool: return _editor.view.settled()):
+		return _fail("the view never settled again")
 
 	_progress("A room of walls, mirrored.")
 	# A room of walls, mirrored.
@@ -327,8 +342,7 @@ func run(args: PackedStringArray) -> void:
 	if _editor.camera.state() != view_was:
 		return _fail("coming back did not keep the view")
 	# Saving writes the maps, so it is only done on a copy.
-	var save_wanted := Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--content="))
-	if save_wanted:
+	if _on_a_copy():
 		if not await _recovers():
 			return
 		var spot := at + Vector2i(13, 0)
@@ -361,6 +375,9 @@ func run(args: PackedStringArray) -> void:
 	get_tree().quit()
 
 # ---- helpers ----
+
+func _on_a_copy() -> bool:
+	return Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--content="))
 
 ## Every wall of the room has its strip, on the edge it stands on, from straight above; the strips follow undo and
 ## redo, show a doorway and a fence as such, and are not there in perspective.
@@ -408,6 +425,129 @@ func _wall_strips(area: Rect2i) -> bool:
 		_fail("the strips show in perspective")
 		return false
 	return true
+
+## A click finds what is seen, not the box round something bigger: a pole within the platform's box, from the side.
+## Clicking again goes on to what is behind, `Alt` and a click lists it all, and what is outlined is what is chosen.
+func _picks() -> bool:
+	_progress("Clicking what is seen.")
+	var state: RefCounted = _editor.state
+	var view: Node3D = _editor.view
+	# A square of its own, far from everything, so that nothing in the maps gets in the way.
+	var ground := Rect2i(Vector2i(20, 20) * 64 + Vector2i(20, 20), Vector2i(24, 9))
+	if not state.apply(_doc.create_region(Rect2i(20, 20, 1, 1), 0, "c")):
+		_fail("no new square to try it on: %s" % _editor.shell.message())
+		return false
+	var deck_at := ground.position + Vector2i(2, 5)
+	var pole_at := deck_at + Vector2i(5, -2)
+	var tuft_at := deck_at + Vector2i(10, -5)
+	state.apply(_doc.place([
+		{"kind": "object", "key": "object.platform_rust", "level": 0, "tile": deck_at, "rot": 0},
+		{"kind": "object", "key": "object.camera_pole", "level": 0, "tile": pole_at, "rot": 0},
+		{"kind": "object", "key": "object.grass_tuft", "level": 0, "tile": tuft_at, "rot": 0}]))
+	var tuft := _on(tuft_at)
+	var deck := _on(deck_at)
+	var pole := _on(pole_at)
+	_editor.camera.frame(ground)
+	_key(KEY_T)
+	_key(KEY_1)
+	await _frames(10)
+	if not await _until(func() -> bool: return view.settled()):
+		_fail("the new square never settled")
+		return false
+	var camera: Camera3D = _editor.camera.camera
+	var stem := TileSpace.to_flat(Vector2(pole_at), 1.5)
+	var on_pole := camera.unproject_position(stem)
+	if view.box_of(deck).intersects_ray(camera.project_ray_origin(on_pole), camera.project_ray_normal(on_pole)) == null:
+		_fail("the pole is not within the platform's box, which this is to check")
+		return false
+	state.set_selection(PackedInt64Array())
+	_click_screen(on_pole)
+	if state.selection != PackedInt64Array([pole]):
+		_fail("clicking the pole chose %s" % [_names(state.selection)])
+		return false
+	await _frames(2)
+	await _shot("2b_click_pole")
+	var under: PackedInt64Array = _editor.all_at(on_pole)
+	print("editor smoke: under the pole: %s" % [_names(under)])
+	if not _editor._tag.visible or not _editor._tag.text.contains(_editor.name_of(under[1 % under.size()])):
+		_fail("the tag at the pointer does not name what is behind: '%s'" % _editor._tag.text)
+		return false
+	# As many clicks as there are things go through them all, each once, and come back round.
+	var seen := {pole: true}
+	for i in under.size():
+		_click_screen(on_pole)
+		if state.selection.size() != 1 or (i < under.size() - 1 and seen.has(state.selection[0])):
+			_fail("click %d on the same spot chose %s" % [i + 2, _names(state.selection)])
+			return false
+		seen[state.selection[0]] = true
+	if state.selection != PackedInt64Array([pole]):
+		_fail("clicking through did not come back to the pole")
+		return false
+	var on_deck := camera.unproject_position(TileSpace.to_flat(Vector2(deck_at) + Vector2(2, 0), 1.0))
+	_click_screen(on_deck)
+	if state.selection != PackedInt64Array([deck]):
+		_fail("clicking the platform chose %s" % [_names(state.selection)])
+		return false
+	# What is drawn as one of a batch is found where it is drawn as well.
+	if view.has_node_for(tuft):
+		_fail("the tuft is not one of a batch, which this is to check")
+		return false
+	var on_tuft := camera.unproject_position(_drawn_blade("object.grass_tuft", tuft_at, camera))
+	if view.under_rays([[camera.project_ray_origin(on_tuft), camera.project_ray_normal(on_tuft)]], 0) != PackedInt64Array([tuft]):
+		_fail("the ray does not meet the grass")
+		return false
+	_click_screen(on_deck, true)
+	await _frames(2)
+	if not _editor.choices.visible or _editor.choices.item_count != _editor.all_at(on_deck).size():
+		_fail("Alt and a click did not list what is there")
+		return false
+	await _shot("2c_choices")
+	_editor.choices.hide()
+	_key(KEY_T)
+	for i in 2:
+		_key(KEY_Z, true)
+	state.set_selection(PackedInt64Array())
+	return true
+
+## The middle of the triangle of a batched kind that faces the camera most, from the batch as it is given to the
+## renderer: the only one on its square, at `tile`. Without a window the renderer forgets where, so the tile must do.
+func _drawn_blade(key: String, tile: Vector2i, camera: Camera3D) -> Vector3:
+	var square := Grid.square_of(tile, 0)
+	var best := 0.0
+	var at := Vector3.INF
+	for child: Node in _editor.view._built[square].get_children():
+		if not child.has_meta("batch") or child.get_meta("batch") != key:
+			continue
+		var many: MultiMesh = child.multimesh
+		var place: Transform3D = child.global_transform * many.get_instance_transform(0)
+		if DisplayServer.get_name() == "headless":
+			place = Transform3D(Basis(), TileSpace.to_flat(Vector2(tile)))
+		var corners: PackedVector3Array = many.mesh.get_faces()
+		for i in range(0, corners.size(), 3):
+			var a := place * corners[i]
+			var b := place * corners[i + 1]
+			var c := place * corners[i + 2]
+			var facing := absf((b - a).cross(c - a).dot(camera.global_basis.z))
+			if facing > best:
+				best = facing
+				at = (a + b + c) / 3.0
+	return at
+
+func _names(uids: PackedInt64Array) -> Array:
+	return Array(uids).map(func(u: int) -> String: return _editor.name_of(u))
+
+func _click_screen(at: Vector2, alt := false) -> void:
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	_push(move)
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+		event.position = at
+		event.alt_pressed = alt
+		_push(event)
 
 ## With a renderer, the palette's first page has a picture for every model, made afresh: none of them blank.
 func _thumbnails() -> bool:
@@ -552,6 +692,11 @@ func _budget(at: Vector2i) -> void:
 		_editor.state.undo()
 	_editor.state.set_selection(PackedInt64Array())
 	view.flush()
+	_editor.all_at(_screen(at))
+	started = Time.get_ticks_usec()
+	for i in 50:
+		_editor.all_at(_screen(Vector2(at) + Vector2(i % 10, i / 10) * 2.0))
+	print("editor budget: finding what is under the pointer %.2f ms" % (_ms(started) / 50.0))
 
 static func _ms(since: int) -> float:
 	return (Time.get_ticks_usec() - since) / 1000.0
