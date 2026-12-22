@@ -1106,5 +1106,637 @@ def scales(m):
     m.pool((0.4, -0.6, 0), 1.8, "warm", 0.15)
 
 
+# =====================================================================================================================
+# The Line.
+# =====================================================================================================================
+NOSE = [(-0.95, -2.2), (-0.82, -2.64), (-0.48, -2.91), (0.0, -3.0), (0.48, -2.91), (0.82, -2.64), (0.95, -2.2)]
+
+
+@prop(2, 6, centred=False)
+def tram_body(m):
+    """A tram car, nose to -y: art-deco nose, patched flanks, an ad wrap, warm windows, a door hole each side.
+    Origin: the middle of the car at rail level."""
+    for y in (-2.0, 2.0):
+        m.box((0, y, 0.33), (1.3, 1.25, 0.16), "black")
+        for x in (-0.72, 0.72):
+            for dy in (-0.38, 0.38):
+                wheel(m, (x, y + dy, 0.24), 0.24, 0.12, "x", "gunmetal", "rust", 12)
+    m.box((0, 0.1, 0.45), (1.86, 5.6, 0.1), "gunmetal", 0.02)
+    m.box((0, 0.1, 0.505), (1.74, 5.4, 0.02), "wood", 0)
+    # the nose: skirt, waist, chrome speed lines, visor and crown
+    def cap(z0, z1, surface, grow=1.0):
+        m.prism([(x * grow, -2.2 + (y + 2.2) * grow) for x, y in NOSE], z1 - z0, surface, (0, 0, z0))
+    cap(0.4, 0.82, "paint_teal")
+    cap(0.82, 1.3, "cloth_cream")
+    for z in (0.82, 1.02, 1.12):
+        cap(z, z + 0.035, "galv", 1.02)
+    cap(2.02, 2.3, "paint_teal")
+    cap(2.3, 2.45, "paint_grey", 0.92)
+    cap(2.45, 2.54, "paint_grey", 0.72)
+    for p, q in zip(NOSE, NOSE[1:]):
+        mid = ((p[0] + q[0]) / 2 * 0.97, -2.2 + ((p[1] + q[1]) / 2 + 2.2) * 0.97)
+        angle = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
+        length = math.hypot(q[0] - p[0], q[1] - p[1])
+        m.window((mid[0], mid[1], 1.66), length - 0.03, 0.7, facing=angle, light="warm", frame="gunmetal", lit=0.25)
+    m.sign("way_line", (0, -3.01, 2.17), width=0.72, housing="black", depth=0.05, power=1.8)
+    m.cyl((0, -3.02, 0.99), 0.14, 0.1, "galv", "y", 12)
+    m.cyl((0, -3.08, 0.99), 0.1, 0.03, "glow:warm*6", "y", 12)
+    m.halo((0, -3.18, 0.99), 0.8, "warm", 0.45)
+    m.pool((0, -4.2, 0), 2.0, "warm", 0.16, 3.0)
+    m.box((0, -3.02, 0.52), (0.9, 0.18, 0.14), "gunmetal", 0.04)
+    # the flanks
+    for side, facing in ((-1, "-x"), (1, "+x")):
+        x = side * 0.91
+        for y0, y1, paint in ((-2.2, -0.5, "paint_teal"), (0.5, 1.75, "paint_teal" if side < 0 else "paint_red"),
+                              (1.75, 2.85, "rust" if side < 0 else "paint_teal")):
+            mid, ln = (y0 + y1) / 2, y1 - y0
+            m.box((x, mid, 0.83), (0.08, ln, 0.68), paint, 0.01)
+            m.box((x + side * 0.01, mid, 1.23), (0.09, ln, 0.13), "cloth_cream", 0)
+            m.box((x + side * 0.015, mid, 0.55), (0.09, ln, 0.05), "galv", 0)
+            m.box((x, mid, 2.13), (0.08, ln, 0.22), "paint_teal", 0)
+            m.window((side * 0.94, mid, 1.67), ln - 0.14, 0.68, facing=facing, cells=(max(2, round(ln / 0.55)), 1),
+                     frame="gunmetal", lit=0.85)
+        for y in (-2.2, -0.53, 0.53, 1.75, 2.83):
+            m.box((x + side * 0.01, y, 1.65), (0.09, 0.09, 0.82), "gunmetal", 0)
+        m.box((x, 0, 2.16), (0.09, 1.0, 0.16), "gunmetal", 0)
+        m.sign("poster_volt" if side < 0 else "poster_moss", (side * 0.965, -1.35, 0.93), height=0.74, facing=facing,
+               housing=None, power=0)
+        m.sign("graffiti_0" if side < 0 else "graffiti_2", (side * 0.965, 1.15, 0.85), width=0.85, facing=facing,
+               housing=None, power=0)
+        m.sign("ticker_line", (side * 0.97, -1.32, 2.14), width=1.65, facing=facing, housing=None, power=1.6)
+        m.sign("ticker_line", (side * 0.97, 1.62, 2.14), width=1.65, facing=facing, housing=None, power=1.6)
+        m.box((side * 0.93, 0, 0.42), (0.1, 1.0, 0.06), "paint_yellow", 0)
+    # the tail
+    m.box((0, 2.9, 0.86), (1.86, 0.14, 0.86), "paint_teal", 0.04)
+    m.box((0, 2.9, 2.13), (1.86, 0.14, 0.26), "paint_teal", 0.04)
+    m.window((0, 2.95, 1.65), 1.5, 0.66, facing="+y", cells=(3, 1), lit=0.5)
+    for x in (-0.88, 0.88):
+        m.box((x, 2.9, 1.65), (0.1, 0.14, 0.75), "paint_teal", 0.01)
+    for x in (-0.6, 0.6):
+        m.box((x, 2.985, 0.85), (0.16, 0.03, 0.1), "glow:red*4", 0)
+    # inside, seen through the doors
+    for x, y in ((-0.55, -1.0), (0.55, 1.0), (-0.55, 1.0), (0.55, -1.0)):
+        m.box((x, y, 0.72), (0.5, 0.35, 0.42), "cloth_red", 0.05)
+    m.rod((0, 0, 0.5), (0, 0, 2.2), 0.025, "brass")
+    m.box((0, 0, 2.2), (0.6, 0.16, 0.03), "glow:warm*3", 0)
+    # the roof
+    m.box((0, 0.35, 2.3), (1.9, 5.15, 0.12), "paint_grey", 0.05)
+    m.box((0, 0.45, 2.42), (1.5, 4.7, 0.12), "corrugated", 0.05)
+    m.box((0.1, -1.35, 2.62), (1.0, 1.1, 0.26), "paint_white", 0.07)
+    for x in (-0.15, 0.35):
+        m.cyl((x, -1.35, 2.76), 0.19, 0.03, "black", sides=10)
+    m.box((-0.45, 2.2, 2.55), (0.45, 0.7, 0.16), "panels_dark", 0.03)
+    for x in (-0.4, 0.4):
+        m.rod((x, 0.5, 2.48), (x, 1.15, 2.95), 0.025, "gunmetal", 4)
+        m.rod((x, 1.15, 2.95), (x, 0.55, 3.35), 0.02, "gunmetal", 4)
+    m.box((0, 0.55, 3.37), (1.3, 0.14, 0.04), "galv", 0)
+    m.pipe([(-0.7, -2.1, 2.45), (-0.7, -0.2, 2.55), (-0.7, 1.8, 2.5)], 0.035, "rubber", 5)
+
+
+@prop(1, 1, grime=0.0, centred=False)
+def tram_door(m):
+    """One sliding leaf, 1.0 wide and 1.64 high, thin in x. Origin at its middle."""
+    for z, h, surface in ((-0.46, 0.72, "paint_red"), (0.74, 0.16, "paint_red")):
+        m.box((0, 0, z), (0.07, 0.99, h), surface, 0.01)
+    for y in (-0.44, 0.44):
+        m.box((0, y, 0.28), (0.07, 0.11, 0.78), "paint_red", 0)
+    for s, facing in ((-1, "-x"), (1, "+x")):
+        m.window((s * 0.01, 0, 0.28), 0.76, 0.76, facing=facing, cells=(2, 1), frame=None, lit=0.8)
+        m.box((s * 0.045, 0.34, -0.15), (0.03, 0.05, 0.42), "brass", 0)
+        for z in (-0.18, -0.26):
+            m.box((s * 0.04, -0.05, z - 0.3), (0.012, 0.8, 0.03), "galv", 0)
+    m.box((0, 0, 0.28), (0.08, 0.04, 0.78), "gunmetal", 0)
+
+
+@prop(4, 3)
+def platform_4(m):
+    """A length of platform, 0.45 high, the yellow edge to the front."""
+    m.box((0, 0.05, 0.2), (4.0, 2.9, 0.4), "concrete_dark", 0)
+    for i in range(4):
+        m.box((-1.5 + i, 0.1, 0.425), (0.985, 2.6, 0.05), "concrete", 0.008)
+        m.box((-1.5 + i, -1.34, 0.425), (0.985, 0.28, 0.05), "paint_yellow", 0.008)
+        for k in range(6):
+            m.box((-1.9 + i + k * 0.16, -1.05, 0.455), (0.07, 0.07, 0.012), "concrete_dark", 0)
+        m.box((-1.5 + i, -1.46, 0.2), (0.5, 0.03, 0.14), "black", 0)
+    m.box((0, -1.47, 0.38), (4.0, 0.06, 0.06), "rust", 0)
+    m.box((0.55, 0.4, 0.452), (0.7, 0.5, 0.008), "asphalt", 0, turn=17)
+    m.box((-1.3, 0.8, 0.455), (0.5, 0.35, 0.012), "galv", 0)
+    m.sign("graffiti_1", (-1.0, -1.47, 0.2), width=0.6, housing=None, power=0)
+    # where the doors will stop, a drain, weeds in the joints and litter
+    for y in (-0.72, -0.56):
+        m.box((0, y, 0.453), (1.1, 0.07, 0.006), "paint_white", 0)
+    for x in (-0.55, 0.55):
+        m.box((x, -0.8, 0.453), (0.07, 0.34, 0.006), "paint_white", 0)
+    m.box((1.35, 0.95, 0.455), (0.5, 0.34, 0.01), "black", 0)
+    for i in range(4):
+        m.box((1.17 + i * 0.12, 0.95, 0.465), (0.04, 0.34, 0.012), "rust", 0)
+    for x, y in ((-1.0, -0.3), (-0.98, 0.0), (-1.02, 0.45), (1.0, 1.25), (1.9, -0.6), (0.0, 1.3)):
+        for k in range(4):
+            m.box((x + m.rng.uniform(-0.06, 0.06), y + m.rng.uniform(-0.12, 0.12), 0.49), (0.03, 0.11, 0.09),
+                  "leaf" if k % 2 else "leaf_dry", 0, turn=(m.rng.uniform(-35, 35), m.rng.uniform(-35, 35), k * 47))
+    scatter(m, (-0.3, 0.9, 0.45), 1.4, 0.4, 6, ["paint_white", "plastic_red", "cloth_cream"], (0.07, 0.15), (0.01, 0.03), 8)
+
+
+@prop(8, 3)
+def platform_canopy(m):
+    """A butterfly roof on two Y pillars with lamps, the way sign and the train screen."""
+    for x in (-2.7, 2.7):
+        m.box((x, 0.15, 0.2), (0.42, 0.42, 0.4), "concrete", 0.05)
+        m.cyl((x, 0.15, 1.4), 0.11, 2.4, "paint_green", sides=8)
+        for y, z in ((-1.25, 3.42), (1.35, 3.42)):
+            m.rod((x, 0.15, 2.5), (x, y, z), 0.08, "paint_green", 6)
+        m.box((x, 0.15, 3.05), (0.14, 0.9, 0.08), "paint_green", 0.02)
+        ring(m, (x, 0.15, 2.45), 0.16, 0.03, "brass", "z", 10, 4)
+    for i, surface in enumerate(("corrugated", "corrugated_rust", "corrugated", "corrugated_green")):
+        x = -3.0 + i * 2.0
+        m.box((x, -0.65, 3.3), (1.98, 1.7, 0.07), surface, 0.01, turn=(-14, 0, 0))
+        if i != 2:
+            m.box((x, 0.95, 3.3), (1.98, 1.7, 0.07), surface, 0.01, turn=(14, 0, 0))
+        else:
+            for dx in (-0.6, 0.0, 0.6):
+                m.rod((x + dx, 0.2, 3.1), (x + dx, 1.75, 3.5), 0.03, "rust", 4)
+            m.box((x + 0.45, 1.1, 3.36), (0.9, 1.3, 0.03), "tarp_blue", 0, turn=(14, 0, 4))
+    for y, z in ((-1.45, 3.51), (1.75, 3.51)):
+        m.box((0, y, z), (8.0, 0.1, 0.12), "paint_green", 0.02)
+    m.box((0, 0.15, 3.07), (8.0, 0.24, 0.14), "gunmetal", 0.02)
+    for i, x in enumerate((-1.6, 1.6)):
+        m.rod((x, -0.5, 3.15), (x, -0.5, 2.8), 0.015, "black", 4)
+        m.lathe((x, -0.5, 2.66), [(0.24, 0), (0.14, 0.1), (0.05, 0.16)], "paint_green", 10)
+        m.cyl((x, -0.5, 2.655), 0.19, 0.012, "%s*6" % ("glow:warm" if i else "flicker:warm"), sides=10)
+        m.halo((x, -0.62, 2.62), 0.8, "warm", 0.3)
+        m.pool((x, -0.5, 0.46), 2.6, "warm", 0.2)
+    m.sign("way_line", (-0.2, -1.5, 3.05), width=1.7, power=1.6)
+    m.sign("screen_trains", (1.3, -0.1, 2.35), width=0.95, power=1.5)
+    m.rod((1.3, -0.04, 2.7), (1.3, 0.12, 3.05), 0.025, "black", 4)
+    m.cable((-2.7, 0.3, 3.05), (2.7, 0.3, 3.05), 0.3, 0.02, 3)
+    m.light((0, -0.6, 2.5), "warm", 1.6, 6.0)
+
+
+@prop(1, 1)
+def signal(m):
+    """A working signal: green, a relay cabinet, a ladder."""
+    m.box((0, 0.05, 0.1), (0.66, 0.66, 0.2), "concrete", 0.04)
+    m.cyl((0, 0.1, 1.9), 0.075, 3.5, "galv", sides=8)
+    ladder(m, 0, 0.27, 0.2, 3.0, "gunmetal", 0.28)
+    m.box((0, -0.02, 3.35), (0.42, 0.3, 1.02), "paint_black", 0.08)
+    for i, (z, lens) in enumerate(((3.68, "glass"), (3.36, "glass"), (3.04, "glow:green*6"))):
+        m.cyl((0, -0.18, z), 0.12, 0.04, lens, "y", 12)
+        m.box((0, -0.25, z + 0.14), (0.3, 0.2, 0.03), "paint_black", 0, turn=(-12, 0, 0))
+    m.halo((0, -0.35, 3.04), 0.9, "green", 0.5)
+    m.pool((0, -0.8, 0), 1.6, "green", 0.14)
+    m.box((0.22, 0.02, 1.0), (0.3, 0.26, 0.5), "paint_grey", 0.03)
+    m.box((0.22, -0.12, 1.12), (0.04, 0.02, 0.04), "pulse:amber*4", 0)
+    stripes(m, (0, -0.29, 0.1), 0.6)
+    m.cable((0.22, 0.1, 0.75), (0.1, 0.1, 0.2), 0.05, 0.02, 2)
+
+
+@prop(1, 1)
+def signal_dead(m):
+    """Bent, dark and hanging by its wires, with something growing up it."""
+    m.box((0, 0.05, 0.08), (0.66, 0.66, 0.16), "concrete_dark", 0.05, turn=(4, -3, 8))
+    m.rod((0, 0.1, 0.1), (0.05, 0.1, 2.3), 0.075, "rust", 8)
+    m.rod((0.05, 0.1, 2.3), (-0.28, -0.02, 3.0), 0.07, "rust", 8)
+    m.ball((0.05, 0.1, 2.3), 0.09, "rust", 8, 4)
+    m.box((-0.38, -0.12, 2.55), (0.4, 0.28, 0.95), "rust", 0.06, turn=(0, 28, 10))
+    for x, z in ((-0.22, 2.83), (-0.37, 2.55), (-0.52, 2.27)):
+        m.cyl((x, -0.29, z), 0.11, 0.03, "black", "y", 10)
+    m.cable((-0.28, -0.02, 3.0), (-0.55, -0.1, 1.9), -0.02, 0.018, 2, "black")
+    for k in range(14):
+        t = k / 14
+        m.box((0.1 * math.cos(k * 2.1) + 0.03, 0.1 + 0.1 * math.sin(k * 2.1), 0.2 + t * 1.9),
+              (0.16, 0.12, 0.05), "leaf_dry" if k % 3 else "leaf", 0, turn=(m.rng.uniform(-30, 30), 20, k * 67))
+    scatter(m, (0, -0.2, 0.0), 0.35, 0.25, 6, ["rust", "black"], (0.08, 0.2), (0.02, 0.05), 15)
+
+
+@prop(4, 1)
+def crossing_barrier(m):
+    """A red and white arm stuck not quite down, lamps still arguing."""
+    m.box((-1.72, 0, 0.08), (0.5, 0.6, 0.16), "concrete", 0.04)
+    m.box((-1.72, 0, 0.62), (0.3, 0.34, 0.96), "paint_yellow", 0.06)
+    m.cyl((-1.72, -0.2, 0.95), 0.09, 0.06, "gunmetal", "y", 8)
+    lift = math.radians(5)
+    a, z = -1.72, 0.95
+    for i in range(10):
+        x0, x1 = a + i * 0.36, a + (i + 1) * 0.36
+        m.rod((x0, -0.24, z + (x0 - a) * math.tan(lift)), (x1, -0.24, z + (x1 - a) * math.tan(lift)), 0.065,
+              "paint_red" if i % 2 == 0 else "paint_white", 8)
+    m.box((-1.98, -0.24, 0.93), (0.45, 0.2, 0.3), "gunmetal", 0.05)
+    for x in (-0.2, 1.3):
+        h = z + (x - a) * math.tan(lift) + 0.09
+        m.cyl((x, -0.24, h), 0.07, 0.08, "pulse:red*5", sides=8)
+        m.halo((x, -0.35, h + 0.03), 0.55, "red", 0.4)
+    for i in range(9):
+        x = -1.2 + i * 0.32
+        m.rod((x, -0.24, z + (x - a) * math.tan(lift) - 0.05), (x, -0.24, 0.55), 0.012, "galv", 4)
+    m.box((-1.72, 0.0, 1.35), (0.07, 0.07, 0.6), "galv", 0)
+    m.box((-1.72, -0.02, 1.7), (0.4, 0.1, 0.22), "black")
+    for x in (-1.82, -1.62):
+        m.cyl((x, -0.09, 1.7), 0.065, 0.03, "flicker:red*5", "y", 8)
+    m.box((1.82, -0.24, 0.45), (0.12, 0.14, 0.9), "rust", 0.02)
+    m.box((1.82, -0.24, 0.05), (0.3, 0.36, 0.1), "concrete", 0.02)
+
+
+@prop(2, 2)
+def buffer_stop(m):
+    """The end of the line: a sprung beam on braced rails, facing -x, a red lamp."""
+    for y in (-0.72, 0.72):
+        m.box((0, y, 0.1), (2.0, 0.09, 0.12), "rust", 0.01)
+        m.rod((-0.15, y, 0.12), (-0.15, y, 1.05), 0.09, "gunmetal", 6)
+        m.rod((0.85, y, 0.14), (-0.15, y, 0.98), 0.07, "rust", 6)
+        m.rod((0.35, y, 0.14), (-0.15, y, 0.6), 0.05, "rust", 4)
+        m.cyl((-0.42, y * 0.8, 0.92), 0.08, 0.4, "galv", "x", 8)
+        ring(m, (-0.4, y * 0.8, 0.92), 0.11, 0.025, "black", "x", 8, 4)
+        m.cyl((-0.66, y * 0.8, 0.92), 0.22, 0.1, "steel", "x", 12)
+    for x in (-0.7, -0.2, 0.35, 0.8):
+        m.box((x, 0, 0.03), (0.22, 1.85, 0.07), "wood", 0.01)
+    m.box((-0.15, 0, 0.92), (0.24, 1.85, 0.34), "paint_red", 0.04)
+    for y in (-0.45, 0.0, 0.45):
+        m.box((-0.28, y, 0.92), (0.02, 0.22, 0.3), "paint_white", 0, turn=(30, 0, 0))
+    m.box((-0.15, 0.0, 1.17), (0.16, 0.18, 0.16), "black")
+    m.cyl((-0.25, 0.0, 1.18), 0.07, 0.04, "pulse:red*6", "x", 8)
+    m.halo((-0.32, -0.1, 1.18), 0.7, "red", 0.4)
+    m.pool((-1.1, 0, 0), 1.8, "red", 0.14)
+    mound(m, (0.65, 0, 0), 0.35, 0.6, 0.35, "soil", 8, 2, 0.3)
+
+
+@prop(8, 2, grime=0.0)
+def rail_straight(m):
+    """Eight metres of full-size track along x. Sleepers every half metre, so lengths butt together."""
+    m.quad((-4, -0.98, 0.012), (4, -0.98, 0.012), (4, -0.8, 0.055), (-4, -0.8, 0.055), "concrete_dark")
+    m.quad((-4, -0.8, 0.055), (4, -0.8, 0.055), (4, 0.8, 0.055), (-4, 0.8, 0.055), "soil")
+    m.quad((-4, 0.8, 0.055), (4, 0.8, 0.055), (4, 0.98, 0.012), (-4, 0.98, 0.012), "concrete_dark")
+    for i in range(16):
+        x = -3.75 + i * 0.5
+        m.box((x, m.rng.uniform(-0.02, 0.02), 0.078), (0.24, 1.82, 0.05), "rust" if i == 11 else "wood", 0.008,
+              turn=m.rng.uniform(-1.5, 1.5))
+        for y in (-0.72, 0.72):
+            m.box((x, y, 0.108), (0.13, 0.2, 0.014), "gunmetal", 0)
+    for y in (-0.72, 0.72):
+        m.box((0, y, 0.122), (8.0, 0.12, 0.022), "rust", 0)
+        m.box((0, y, 0.145), (8.0, 0.03, 0.03), "rust", 0)
+        m.box((0, y, 0.175), (8.0, 0.07, 0.035), "galv", 0)
+    for _ in range(90):
+        s = m.rng.uniform(0.04, 0.1)
+        m.box((m.rng.uniform(-3.9, 3.9), m.rng.uniform(-0.9, 0.9), 0.06), (s, s * 0.8, s * 0.6),
+              m.rng.choice(["concrete", "concrete_dark", "rust"]), 0, turn=(0, 0, m.rng.uniform(0, 90)))
+
+
+@prop(2, 2)
+def handcar(m):
+    """A pump trolley: a see-saw on an A-frame, a lamp, somebody's lunch."""
+    for x in (-0.62, 0.62):
+        m.cyl((x, 0, 0.3), 0.04, 1.6, "gunmetal", "y", 6)
+        for y in (-0.72, 0.72):
+            ring(m, (x, y, 0.3), 0.27, 0.05, "rust", "y", 12, 5)
+            for a in range(0, 180, 60):
+                m.box((x, y, 0.3), (0.5, 0.04, 0.035), "rust", 0, turn=(0, a, 0))
+    for i in range(6):
+        m.box((0, -0.62 + i * 0.25, 0.5), (1.75, 0.23, 0.07), "wood", 0.01)
+    for y in (-0.16, 0.16):
+        m.rod((-0.3, y, 0.53), (0, y, 1.15), 0.04, "paint_red", 6)
+        m.rod((0.3, y, 0.53), (0, y, 1.15), 0.04, "paint_red", 6)
+    m.rod((-0.75, 0, 0.98), (0.75, 0, 1.33), 0.05, "gunmetal", 6)
+    for x, z in ((-0.75, 0.98), (0.75, 1.33)):
+        m.cyl((x, 0, z), 0.035, 0.7, "galv", "y", 6)
+    gear(m, (0, -0.22, 0.75), 0.18, 0.05, "steel", 10, "y")
+    m.rod((0, -0.22, 0.75), (-0.35, -0.22, 1.05), 0.022, "steel")
+    m.box((0.55, 0.45, 0.7), (0.4, 0.35, 0.32), "paint_green", 0.03, turn=12)
+    m.box((-0.6, -0.45, 0.62), (0.3, 0.3, 0.18), "tarp_orange", 0.08)
+    m.rod((0.82, -0.55, 0.53), (0.82, -0.55, 1.35), 0.025, "galv")
+    m.box((0.82, -0.55, 1.42), (0.14, 0.14, 0.18), "glow:amber*5", 0)
+    m.box((0.82, -0.55, 1.54), (0.2, 0.2, 0.05), "black")
+    m.halo((0.82, -0.68, 1.42), 0.7, "amber", 0.4)
+    m.pool((0.8, -0.9, 0), 1.6, "amber", 0.18)
+
+
+def bogies(m):
+    for x in (-2.35, 2.35):
+        m.box((x, 0, 0.4), (1.5, 1.3, 0.2), "black")
+        for dx in (-0.45, 0.45):
+            for y in (-0.72, 0.72):
+                wheel(m, (x + dx, y, 0.3), 0.3, 0.13, "y", "gunmetal", "rust", 12)
+    m.box((0, 0, 0.66), (6.7, 1.6, 0.18), "gunmetal", 0.03)
+    for x in (-3.42, 3.42):
+        for y in (-0.55, 0.55):
+            m.cyl((x, y, 0.66), 0.1, 0.14, "steel", "x", 8)
+        m.box((x * 0.985, 0, 0.66), (0.14, 1.5, 0.2), "paint_red", 0.02)
+
+
+@prop(7, 2)
+def wagon_open(m):
+    """A gondola heaped with scrap."""
+    bogies(m)
+    for y in (-0.82, 0.82):
+        m.box((0, y, 1.25), (6.4, 0.09, 1.0), "corrugated_ochre", 0.02)
+        for i in range(8):
+            m.box((-3.15 + i * 0.9, y * 1.08, 1.28), (0.1, 0.08, 1.05), "rust", 0.01)
+        m.box((0, y, 1.78), (6.55, 0.18, 0.09), "rust", 0.02)
+    for x in (-3.22, 3.22):
+        m.box((x, 0, 1.25), (0.1, 1.7, 1.0), "corrugated_rust", 0.02)
+    for x, h in ((-2.0, 0.85), (0.1, 0.6), (2.0, 0.95)):
+        mound(m, (x, 0, 1.25), 1.2, 0.75, h, "rust", 9, 2, 0.25)
+    scatter(m, (0, 0, 1.75), 2.8, 0.6, 30, ["rust", "steel", "corrugated", "paint_teal", "paint_white"], (0.2, 0.7), lift=0.4)
+    bars(m, (0.5, 0, 1.9), 2.6, 0.6, 9, "steel", (0.5, 1.1), 0.035, 0.6)
+    wheel(m, (-1.0, -0.2, 2.15), 0.4, 0.22, "y")
+    m.sign("graffiti_3", (1.35, -0.93, 1.25), width=1.25, housing=None, power=0)
+
+
+@prop(7, 2)
+def wagon_box(m):
+    """A goods van: arched roof, its sliding door left open on a lamp."""
+    bogies(m)
+    for x0, x1 in ((-3.25, -0.7), (0.85, 3.25)):
+        m.box(((x0 + x1) / 2, -0.8, 1.65), (x1 - x0, 0.1, 1.8), "paint_red", 0.02)
+        for x in (x0 + 0.1, (x0 + x1) / 2, x1 - 0.1):
+            m.box((x, -0.87, 1.65), (0.1, 0.05, 1.8), "rust", 0)
+    m.box((0, 0.8, 1.65), (6.5, 0.1, 1.8), "paint_red", 0.02)
+    for x in (-3.2, 3.2):
+        m.box((x, 0, 1.65), (0.1, 1.7, 1.8), "paint_red", 0.02)
+    m.box((0.05, -0.35, 2.2), (1.5, 0.05, 0.7), "black", 0)
+    m.box((-0.15, -0.4, 1.05), (0.7, 0.6, 0.55), "wood", 0.02, turn=8)
+    m.box((0.45, -0.3, 0.95), (0.4, 0.4, 0.38), "tarp_green", 0.08)
+    m.box((-0.15, -0.45, 1.45), (0.12, 0.12, 0.2), "glow:amber*5", 0)
+    m.halo((-0.15, -0.7, 1.45), 1.0, "amber", 0.3)
+    m.box((1.55, -0.92, 1.6), (1.5, 0.07, 1.75), "corrugated_rust", 0.01)
+    m.box((0.75, -0.9, 2.56), (3.3, 0.07, 0.09), "gunmetal", 0)
+    m.sign("graffiti_1", (-1.95, -0.9, 1.5), width=1.35, housing=None, power=0)
+    m.sign("poster_union", (1.55, -0.96, 1.75), height=0.8, housing=None, power=0)
+    arc = [(-0.95, 2.52), (0.95, 2.52), (0.75, 2.82), (0.3, 2.98), (-0.3, 2.98), (-0.75, 2.82)]
+    m.prism(arc, 6.65, "corrugated", (-3.325, 0, 0), axis="x")
+    for x in (-2.0, 0.6):
+        m.box((x, 0.1, 3.02), (0.6, 0.5, 0.14), "gunmetal", 0.04)
+    ladder(m, 3.33, -0.5, 0.7, 2.7, "galv", 0.36, "y")
+
+
+@prop(7, 2)
+def wagon_tank(m):
+    """A tanker: one great riveted barrel, domed ends, a walkway on top."""
+    bogies(m)
+    m.cyl((0, 0, 1.72), 0.9, 5.6, "paint_green", "x", 16)
+    for x, end in ((-2.8, -3.15), (2.8, 3.15)):
+        m.rod((x, 0, 1.72), (end, 0, 1.72), 0.9, "paint_green", 16, top=0.55)
+    for x in (-2.1, -0.7, 0.7, 2.1):
+        ring(m, (x, 0, 1.72), 0.92, 0.035, "rust", "x", 16, 4)
+    for x in (-2.0, 2.0):
+        m.box((x, 0, 0.92), (0.45, 1.5, 0.42), "gunmetal", 0.08)
+    m.cyl((0, 0, 2.7), 0.42, 0.3, "paint_green", sides=12)
+    m.cyl((0, 0, 2.88), 0.45, 0.07, "rust", sides=12)
+    m.box((0, -0.2, 2.66), (3.4, 0.35, 0.05), "galv", 0)
+    for x in (-1.65, -0.55, 0.55, 1.65):
+        m.rod((x, -0.38, 2.66), (x, -0.38, 3.05), 0.02, "paint_yellow", 4)
+    m.rod((-1.65, -0.38, 3.05), (1.65, -0.38, 3.05), 0.025, "paint_yellow", 4)
+    ladder(m, 1.3, -0.96, 0.75, 2.65)
+    stripes(m, (-0.4, -0.93, 1.72), 1.9)
+    m.box((-0.4, -0.91, 1.72), (2.1, 0.03, 0.42), "paint_black", 0)
+    m.sign("sticker_no", (-2.0, -0.93, 1.75), width=0.45, housing=None, power=0)
+    m.pipe([(2.6, -0.5, 0.95), (2.6, -0.85, 0.95), (1.9, -0.85, 0.85)], 0.07, "copper")
+
+
+@prop(1, 2)
+def catenary(m):
+    """A lattice mast beside the track with an arm reaching over it (to -y)."""
+    m.box((0, 0.65, 0.18), (0.6, 0.6, 0.36), "concrete", 0.05)
+    for x in (-0.12, 0.12):
+        for y in (0.53, 0.77):
+            m.rod((x, y, 0.3), (x * 0.6, 0.65 + (y - 0.65) * 0.6, 5.2), 0.028, "galv", 4)
+    for i in range(10):
+        z = 0.4 + i * 0.48
+        m.rod((-0.11, 0.54, z), (0.1, 0.55, z + 0.45), 0.014, "galv", 4)
+        m.rod((0.1, 0.76, z), (-0.09, 0.75, z + 0.45), 0.014, "galv", 4)
+    m.rod((0, 0.65, 4.7), (0, -0.95, 4.55), 0.04, "gunmetal")
+    m.rod((0, 0.65, 5.15), (0, -0.7, 4.6), 0.018, "gunmetal", 4)
+    for y in (0.25, -0.75):
+        m.lathe((0, y, 4.3), [(0.05, 0), (0.09, 0.05), (0.05, 0.08), (0.09, 0.13), (0.05, 0.17)], "tiles_teal", 8)
+    m.rod((0, -0.75, 4.55), (0, -0.75, 4.15), 0.015, "black", 4)
+    m.rod((-0.5, -0.75, 4.15), (0.5, -0.75, 4.15), 0.014, "copper", 4)
+    m.box((0, 0.42, 1.7), (0.3, 0.04, 0.34), "paint_yellow")
+    m.sign("sticker_volt", (0, 0.39, 1.7), width=0.22, housing=None, power=0)
+    m.box((0, 0.65, 5.25), (0.14, 0.14, 0.1), "pulse:red*4", 0)
+    m.halo((0, 0.5, 5.25), 0.6, "red", 0.3)
+
+
+@prop(6, 4)
+def crane(m):
+    """A rail gantry crane, nine metres to the lamp: two A-frames, a lattice girder, a hook."""
+    for x in (-2.65, 2.65):
+        m.box((x, 0, 0.06), (0.16, 3.9, 0.12), "rust", 0)
+        for y in (-1.6, 1.6):
+            m.box((x, y, 0.38), (0.5, 0.7, 0.3), "paint_yellow", 0.08)
+            for dy in (-0.22, 0.22):
+                wheel(m, (x, y + dy, 0.22), 0.16, 0.2, "x", "gunmetal", "rust", 10)
+            m.rod((x, y, 0.5), (x, y * 0.18, 7.8), 0.13, "paint_yellow", 6)
+            stripes(m, (x, y - 0.36, 0.38), 0.5)
+        for z in (2.6, 5.2):
+            k = 1.6 - (z - 0.5) / 7.3 * 1.31
+            m.rod((x, -k, z), (x, k, z), 0.06, "paint_yellow", 4)
+        m.rod((x, -1.25, 2.6), (x, 0.8, 5.2), 0.035, "rust", 4)
+    for y in (-0.4, 0.4):
+        for z in (7.7, 8.55):
+            m.box((0, y, z), (6.2, 0.12, 0.12), "paint_yellow", 0.02)
+    for i in range(10):
+        x = -3.0 + i * 0.6
+        for y in (-0.4, 0.4):
+            m.rod((x, y, 7.7), (x + 0.3, y, 8.55), 0.035, "paint_yellow", 4)
+            m.rod((x + 0.3, y, 8.55), (x + 0.6, y, 7.7), 0.035, "paint_yellow", 4)
+        m.rod((x, -0.4, 8.55), (x, 0.4, 8.55), 0.03, "paint_yellow", 4)
+    m.box((0.7, 0, 7.5), (0.9, 1.0, 0.35), "gunmetal", 0.06)
+    for x in (0.55, 0.85):
+        m.rod((x, 0, 7.35), (x, 0, 3.6), 0.018, "black", 4)
+    m.box((0.7, 0, 3.45), (0.5, 0.24, 0.36), "paint_orange", 0.08)
+    m.pipe([(0.7, 0, 3.3), (0.7, 0, 2.95), (0.92, 0, 2.82), (1.04, 0, 3.0), (0.99, 0, 3.12)], 0.055, "steel", 6)
+    # the cab
+    m.box((-1.75, -0.05, 7.0), (1.15, 1.1, 1.1), "paint_orange", 0.08)
+    m.window((-1.75, -0.62, 7.08), 0.9, 0.62, cells=(2, 1), lit=1.0)
+    m.window((-1.14, -0.05, 7.08), 0.8, 0.62, facing="+x", cells=(2, 1), lit=1.0)
+    ladder(m, -2.3, 0.45, 0.6, 7.0, "galv", 0.34)
+    m.cable((0.7, 0.4, 7.6), (-1.75, 0.4, 7.6), 0.7, 0.03, 2)
+    m.sign("ticker_line", (0, -0.49, 8.12), width=3.6, power=1.2, depth=0.05)
+    for x in (-3.0, 3.0):
+        m.box((x, 0, 8.72), (0.16, 0.16, 0.14), "pulse:red*6", 0)
+        m.halo((x, -0.15, 8.75), 0.9, "red", 0.35)
+    m.box((1.9, -0.45, 7.55), (0.34, 0.2, 0.2), "black", 0.04, turn=(30, 0, 0))
+    m.box((1.9, -0.52, 7.45), (0.28, 0.12, 0.04), "glow:sodium*6", 0, turn=(30, 0, 0))
+    m.halo((1.9, -0.65, 7.45), 0.9, "sodium", 0.4)
+    m.beam((1.9, -0.55, 7.42), 1.5, 7.4, "sodium", 0.04)
+    m.pool((1.7, -1.0, 0), 4.0, "sodium", 0.16)
+
+
+def crate(m, c, size, surface="wood", turn=0, band="rust"):
+    m.push(c, turn)
+    x, y, z = size
+    m.box((0, 0, z / 2), size, surface, 0.03)
+    for sx in (-1, 1):
+        m.box((sx * (x / 2 - 0.09), 0, z / 2), (0.1, y + 0.03, z + 0.03), band, 0)
+    m.pop()
+
+
+@prop(4, 3)
+def cargo_stack_a(m):
+    """Freight waiting: a small container, crates stepped up beside it, drums, a tag."""
+    m.box((-0.95, 0.4, 0.85), (1.9, 1.7, 1.7), "corrugated_blue", 0.04)
+    for x in (-1.88, -0.02):
+        for y in (-0.43, 1.23):
+            m.box((x, y, 0.85), (0.12, 0.12, 1.76), "gunmetal", 0.01)
+    m.sign("graffiti_0", (-0.95, -0.47, 0.95), width=1.3, housing=None, power=0)
+    crate(m, (-1.1, 0.5, 1.7), (1.1, 0.9, 0.7), "wood", 14)
+    crate(m, (0.65, 0.55, 0.0), (1.15, 1.1, 1.0))
+    crate(m, (0.55, 0.5, 1.0), (0.85, 0.85, 0.75), "panels_olive", -11, "gunmetal")
+    crate(m, (1.45, -0.55, 0.0), (0.8, 0.8, 0.65), "paint_orange", 20, "black")
+    for x, y, s in ((-1.55, -0.95, "paint_red"), (-0.95, -1.05, "paint_teal")):
+        drum(m, (x, y, 0), s)
+    for i in range(3):
+        m.box((0.15, -0.85, 0.07 + i * 0.14), (1.0, 0.8, 0.07), "wood", 0.01, turn=4 * i - 5)
+    for i in range(5):
+        m.box((0.15 + (i % 2) * 0.12 - 0.06, -0.85 + (i % 3) * 0.08, 0.53 + i * 0.13), (0.65 - i * 0.05, 0.4, 0.16),
+              "cloth_cream", 0.07, turn=25 * i)
+    m.quad((0.9, 0.0, 1.95), (1.85, -0.1, 1.05), (1.9, 1.15, 1.1), (1.0, 1.15, 1.9), "tarp_green", True)
+    m.sign("sticker_eye", (0.65, -0.02, 0.55), width=0.34, housing=None, power=0)
+    m.box((1.45, -0.99, 0.45), (0.14, 0.02, 0.1), "pulse:amber*4", 0, turn=20)
+
+
+@prop(3, 3)
+def cargo_stack_b(m):
+    """A netted, tarped heap on a sledge with a cable drum and long pipe on top."""
+    for y in (-0.9, 0.0, 0.9):
+        m.box((0, y, 0.09), (2.8, 0.25, 0.18), "wood", 0.02)
+    mound(m, (-0.2, 0.1, 0.18), 1.25, 1.2, 1.55, "tarp_blue", 11, 3, 0.12)
+    for x in (-0.95, -0.2, 0.55):
+        h = 1.5 if x == -0.2 else 1.05
+        m.pipe([(x, -1.15, 0.2), (x, -0.72, h), (x, 0.1, h + 0.3), (x, 0.8, h), (x, 1.3, 0.2)], 0.022, "cloth_cream", 4)
+    for i, (y, z) in enumerate(((-1.15, 0.3), (-0.9, 0.3), (-1.02, 0.52))):
+        m.cyl((0.55, y, z), 0.12, 1.6, ("galv", "rust", "copper")[i], "x", 8)
+        m.cyl((-0.26, y, z), 0.085, 0.02, "black", "x", 8)
+    for y in (-0.22, 0.22):
+        m.cyl((1.0, 0.45 + y, 0.7), 0.52, 0.08, "wood", "y", 12)
+    for i in range(3):
+        ring(m, (1.0, 0.33 + i * 0.12, 0.7), 0.3, 0.06, "black", "y", 12, 4)
+    crate(m, (0.85, -0.45, 0.18), (0.75, 0.65, 0.55), "paint_green", -15, "gunmetal")
+    m.rod((-1.25, -0.9, 0.18), (-1.25, -0.9, 1.35), 0.03, "rust")
+    m.box((-1.25, -0.93, 1.45), (0.42, 0.04, 0.3), "paint_yellow")
+    m.sign("sticker_no", (-1.25, -0.96, 1.45), width=0.24, housing=None, power=0)
+
+
+def shell(m, skin, doors="+x"):
+    """A six metre container: frame, corners, roof."""
+    for x in (-2.93, 2.93):
+        for y in (-1.15, 1.15):
+            m.box((x, y, 1.33), (0.16, 0.16, 2.66), "gunmetal", 0.02)
+    for y in (-1.17, 1.17):
+        for z in (0.1, 2.56):
+            m.box((0, y, z), (5.95, 0.12, 0.16), "gunmetal", 0.02)
+    m.box((0, 0, 0.12), (5.8, 2.3, 0.12), "gunmetal", 0)
+    m.box((0, 0, 2.56), (5.8, 2.3, 0.08), skin, 0)
+
+
+def door_end(m, skin, x):
+    s = 1 if x > 0 else -1
+    for y in (-0.56, 0.56):
+        m.box((x, y, 1.33), (0.08, 1.08, 2.34), skin, 0.02)
+        for dy in (-0.25, 0.25):
+            m.rod((x + s * 0.07, y + dy, 0.25), (x + s * 0.07, y + dy, 2.4), 0.025, "galv", 6)
+            m.box((x + s * 0.09, y + dy, 1.1), (0.04, 0.22, 0.05), "galv", 0)
+
+
+@prop(6, 3)
+def container_red(m):
+    """Shut, stencilled, with a roof that somebody stores things on."""
+    shell(m, "corrugated_rust")
+    for y in (-1.13, 1.13):
+        m.box((0, y, 1.33), (5.75, 0.08, 2.34), "#7E2F27", 0)
+        for i in range(19):
+            m.box((-2.7 + i * 0.3, y * 1.045, 1.33), (0.12, 0.05, 2.3), "paint_red", 0.02)
+    m.box((-2.9, 0, 1.33), (0.08, 2.2, 2.34), "paint_red", 0)
+    door_end(m, "paint_red", 2.9)
+    m.sign("way_tower", (-1.2, -1.23, 1.75), width=1.7, housing=None, power=0)
+    m.sign("graffiti_2", (1.4, -1.23, 0.85), width=1.5, housing=None, power=0)
+    crate(m, (-1.8, 0.2, 2.6), (1.0, 0.9, 0.55), "wood", 10)
+    drum(m, (-0.55, 0.45, 2.6), "paint_blue", 0.26, 0.7)
+    m.box((1.3, 0.1, 2.72), (1.6, 1.2, 0.22), "tarp_green", 0.09, turn=-7)
+    for i in range(3):
+        m.rod((0.2, -0.7 + i * 0.16, 2.66), (2.6, -0.55 + i * 0.16, 2.66), 0.05, "galv", 6)
+    m.box((2.6, -1.24, 2.1), (0.3, 0.06, 0.2), "black")
+    m.box((2.6, -1.28, 2.1), (0.06, 0.02, 0.06), "pulse:red*5", 0)
+
+
+@prop(6, 3)
+def container_teal(m):
+    """A working one: a solar lean-to, an AC on the wall, one door swung out."""
+    shell(m, "corrugated_blue")
+    m.box((0, 1.13, 1.33), (5.75, 0.08, 2.34), "paint_teal", 0)
+    m.box((-0.45, -1.11, 1.33), (4.85, 0.08, 2.34), "paint_teal", 0)
+    for i in range(16):
+        m.box((-2.7 + i * 0.3, -1.17, 1.33), (0.13, 0.06, 2.3), "paint_teal", 0.02)
+    m.box((-2.9, 0, 1.33), (0.08, 2.2, 2.34), "paint_teal", 0)
+    m.box((2.45, -0.75, 1.33), (0.9, 0.05, 2.34), "black", 0)
+    door_end(m, "paint_teal", 2.9)
+    m.push((2.45, -1.2, 1.33), -38)
+    m.box((0.02, -0.02, 0), (0.95, 0.07, 2.34), "paint_orange", 0.02)
+    m.rod((0.2, -0.09, -1.1), (0.2, -0.09, 1.1), 0.025, "galv")
+    m.pop()
+    m.fan_unit((-1.9, -1.55, 1.85))
+    for x in (-1.0, 0.45):
+        m.box((x, 0.15, 2.98), (1.35, 1.6, 0.06), "plastic_blue", 0.01, turn=(24, 0, 0))
+        for i in range(1, 4):
+            m.box((x - 0.675 + i * 0.34, 0.15, 3.015), (0.025, 1.6, 0.01), "galv", 0, turn=(24, 0, 0))
+        for dx in (-0.5, 0.5):
+            m.rod((x + dx, 0.75, 2.6), (x + dx, 0.75, 3.22), 0.03, "galv", 4)
+    m.box((1.8, 0.2, 2.82), (0.7, 0.8, 0.44), "panels", 0.04)
+    m.box((1.8, -0.22, 2.88), (0.4, 0.02, 0.07), "pulse:green*4", 0)
+    m.cable((1.5, 0.2, 2.9), (-2.0, -1.3, 2.15), 0.25, 0.028, 2)
+    m.sign("shop_repair", (0.1, -1.24, 1.95), width=1.9, power=1.3, depth=0.05)
+    ladder(m, -2.55, -1.3, 0.0, 2.75)
+    m.pool((1.9, -1.7, 0), 1.8, "warm", 0.12)
+
+
+@prop(6, 3)
+def container_open(m):
+    """Somebody's home and shop: the front cut out, an awning on props, a bed, a bench and a lamp."""
+    shell(m, "corrugated_ochre")
+    m.box((0, 1.13, 1.33), (5.75, 0.08, 2.34), "plaster", 0)
+    for x in (-2.9, 2.9):
+        m.box((x, 0, 1.33), (0.08, 2.2, 2.34), "corrugated_ochre", 0.01)
+    m.box((-2.25, -1.13, 1.33), (1.25, 0.08, 2.34), "corrugated_ochre", 0.01)
+    m.window((-2.25, -1.19, 1.5), 0.7, 0.7, cells=(2, 2), lit=1.0)
+    m.box((2.55, -1.13, 1.33), (0.65, 0.08, 2.34), "corrugated_ochre", 0.01)
+    m.box((0, 0, 0.19), (5.6, 2.2, 0.03), "wood", 0)
+    # bed
+    m.box((-2.0, 0.55, 0.45), (1.6, 0.85, 0.3), "wood", 0.02)
+    m.box((-2.0, 0.55, 0.66), (1.55, 0.8, 0.14), "cloth_cream", 0.05)
+    m.box((-1.7, 0.53, 0.75), (1.0, 0.86, 0.08), "cloth_red", 0.03)
+    m.box((-2.6, 0.55, 0.8), (0.3, 0.55, 0.14), "paint_white", 0.05)
+    # shelves and the back wall
+    for z in (1.35, 1.85):
+        m.box((0.2, 0.95, z), (1.8, 0.28, 0.05), "wood", 0)
+        for i in range(7):
+            x = -0.55 + i * 0.25
+            m.cyl((x, 0.95, z + 0.14), 0.07 + 0.02 * (i % 2), 0.22, m.rng.choice(["plastic_red", "paint_teal", "brass", "composite"]), sides=8)
+    m.sign("poster_tidewell", (-1.6, 1.08, 1.7), width=0.55, housing=None, power=0)
+    m.sign("screen_wave", (1.7, 1.03, 1.55), width=0.65, power=1.4, depth=0.05)
+    # the counter and a stool
+    m.box((1.2, -0.85, 0.68), (1.9, 0.5, 0.95), "corrugated_rust", 0.02)
+    m.box((1.2, -0.95, 1.19), (2.05, 0.72, 0.07), "wood", 0.01)
+    m.lathe((1.75, -0.9, 1.22), [(0.14, 0), (0.17, 0.2), (0.1, 0.26)], "galv", 10)
+    m.box((0.6, -0.95, 1.32), (0.3, 0.25, 0.2), "paint_red", 0.04)
+    m.cyl((-0.15, -1.25, 0.55), 0.17, 0.06, "plastic_red", sides=10)
+    m.rod((-0.15, -1.25, 0), (-0.15, -1.25, 0.53), 0.03, "steel")
+    # light
+    m.box((-0.4, -0.2, 2.45), (1.2, 0.12, 0.06), "glow:warm*5", 0)
+    m.halo((-0.4, -1.2, 2.2), 1.8, "warm", 0.14)
+    m.pool((-0.4, 0, 0.22), 3.2, "warm", 0.4, 2.0)
+    m.pool((-0.2, -1.9, 0), 3.6, "warm", 0.2, 2.0)
+    # awning
+    m.box((0.15, -1.75, 2.55), (4.4, 1.25, 0.05), "tarp_orange", 0, turn=(11, 0, 0))
+    for x in (-1.95, 2.25):
+        m.rod((x, -2.33, 0), (x, -2.33, 2.45), 0.035, "galv", 6)
+    for i in range(10):
+        m.cable((-1.95 + i * 0.42, -2.36, 2.45), (-1.53 + i * 0.42, -2.36, 2.45), 0.09, 0.008, 1, "black", 3)
+        m.ball((-1.74 + i * 0.42, -2.37, 2.33), 0.04, "glow:amber*5", 6, 4)
+    m.cyl((2.2, 0.6, 2.95), 0.11, 0.8, "rust", sides=8)
+    smoke(m, (2.2, 0.6, 3.5), 2, 0.4)
+    m.box((-1.6, 0.2, 2.72), (0.8, 0.6, 0.26), "paint_grey", 0.05)
+    m.rod((-0.9, 0.7, 2.6), (-0.9, 0.7, 3.5), 0.02, "galv", 4)
+    m.rod((-1.25, 0.7, 3.3), (-0.55, 0.7, 3.3), 0.015, "galv", 4)
+
+
 if __name__ == "__main__":
     nk.run("works", BUILDERS)
