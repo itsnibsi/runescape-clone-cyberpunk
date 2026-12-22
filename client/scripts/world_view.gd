@@ -67,6 +67,9 @@ const Quality := preload("res://scripts/quality.gd")
 var quality: Quality
 const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
 const Preferences := preload("res://scripts/preferences.gd")
+const Phone := preload("res://scripts/phone.gd")
+const TouchInput := preload("res://scripts/touch_input.gd")
+const PhoneDetail := preload("res://scripts/phone_detail.gd")
 const HitBadge := preload("res://scripts/hit_badge.gd")
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const Accessibility := preload("res://scripts/ui/accessibility.gd")
@@ -278,6 +281,8 @@ func _ready() -> void:
 		dev_render = DevRender.new(self)
 		add_child(dev_render)
 	Cursors.use()
+	if Phone.touch():  # before anything of the world is made
+		add_child(PhoneDetail.new())
 	_build_environment()
 	_build_map()
 	_build_backdrop()
@@ -338,6 +343,8 @@ func _ready() -> void:
 	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
 		_show_banner(conn.last_error())
 		start_failed.emit.call_deferred(conn.last_error())
+	if Phone.touch():
+		add_child(TouchInput.new(self))
 	_stage("server started and connected")
 
 ## Debug builds print the frame rate, frame time and draw load every few seconds, for measuring a place against the budget.
@@ -380,9 +387,8 @@ func _input(event: InputEvent) -> void:
 	if editing_map() or editing_data():
 		return
 	if cinema != null and cinema.active and event is InputEventKey:
-		if event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ESCAPE] and _can_send():
-			cinema.skip()
-			conn.skip_arrival()
+		if event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ESCAPE]:
+			skip_cinema()
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and event.pressed \
@@ -395,6 +401,11 @@ func _input(event: InputEvent) -> void:
 			and not windows.window_rect("inventory").has_point(event.position) \
 			and not (menu.visible and menu.get_global_rect().has_point(event.position)):
 		stop_using()
+
+func skip_cinema() -> void:
+	if _can_send():
+		cinema.skip()
+		conn.skip_arrival()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if editing_map() or editing_data():
@@ -637,7 +648,7 @@ func _apply_preferences() -> void:
 	var through: bool = preferences.read("display", "click_through", false)
 	windows.set_opacity(opacity)
 	windows.set_click_through(through)
-	var scale_percent: int = clampi(preferences.read("display", "interface_scale", 100), 75, 200)
+	var scale_percent: int = clampi(preferences.read("display", "interface_scale", Phone.interface_scale(get_window().size)), 75, 200)
 	get_window().content_scale_factor = scale_percent / 100.0
 	options.show_window_settings(opacity, through, scale_percent)
 	options.scale_changed.connect(func(percent: int) -> void:
@@ -860,6 +871,8 @@ func _notification(what: int) -> void:
 		_pointer_gone = true
 	elif what == NOTIFICATION_WM_MOUSE_ENTER:
 		_pointer_gone = false
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Android's back button
+		skip_cinema() if cinema != null and cinema.active else _escape()
 
 func _log_out() -> void:
 	var leave_now := func() -> void:
@@ -1999,12 +2012,16 @@ static func content_path() -> String:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--content="):
 			return arg.substr("--content=".length())
+	if Phone.packaged():
+		return Phone.content_dir()
 	return ProjectSettings.globalize_path("res://").path_join("../content").simplify_path()
 
 func _server_path() -> String:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--server="):
 			return arg.substr("--server=".length())
+	if Phone.packaged():
+		return conn.packaged_server()
 	var binary := "server.exe" if OS.get_name() == "Windows" else "server"
 	return ProjectSettings.globalize_path("res://").path_join("../target/debug").path_join(binary).simplify_path()
 

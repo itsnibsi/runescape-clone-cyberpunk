@@ -35,7 +35,7 @@ func _init() -> void:
 	_black.modulate.a = 0.0
 	_hint.theme = UiTheme.theme()
 	_hint.theme_type_variation = &"Note"
-	_hint.text = "Space to skip"
+	_hint.text = "Tap to skip" if OS.has_feature("mobile") else "Space to skip"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE

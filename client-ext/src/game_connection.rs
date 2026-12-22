@@ -9,7 +9,7 @@
 use crate::content_library::map_fingerprint;
 use crate::numeric::{bytes_f64, id_i32, sat_i64, usize_i64};
 use crate::session::entities::{EntityTable, Motion};
-use crate::session::launcher::LocalServer;
+use crate::session::launcher::{LocalServer, beside_library};
 use crate::session::meter::Meter;
 use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
 use godot::prelude::*;
@@ -134,6 +134,17 @@ impl GameConnection {
                 false
             }
         }
+    }
+
+    /// The server an Android package carries beside this library, or nothing where there is none.
+    #[func]
+    fn packaged_server(&self) -> GString {
+        std::fs::read_to_string("/proc/self/maps")
+            .ok()
+            .and_then(|maps| beside_library(&maps, "libclient_ext.so", "libserver.so"))
+            .map_or_else(GString::new, |path| {
+                GString::from(path.to_string_lossy().as_ref())
+            })
     }
 
     /// Time a round trip to the server; `dev_stats` has the answer once it is back.

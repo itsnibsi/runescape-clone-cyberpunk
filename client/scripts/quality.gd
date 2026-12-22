@@ -33,6 +33,7 @@ const PRESETS := {
 	"Ultra": {"bounce": 1, "lamp_shadows": 2, "sun_shadows": 2, "ao": 2, "air": 1, "bloom": 2, "film": 1, "puddles": 1, "aa": 1, "resolution": 2},
 }
 const DEFAULT_PRESET := "High"
+const PHONE_PRESET := "Low"
 
 ## What a level changes about the environment and the sun. An empty or missing entry is "as built".
 const ENV := {
@@ -115,7 +116,7 @@ func attach(env: Environment, sun: DirectionalLight3D) -> void:
 
 ## `saved` as a level for every effect, whatever a settings file said. `shadows` is the old on/off setting.
 static func clean(saved: Dictionary) -> Dictionary:
-	var out: Dictionary = PRESETS[DEFAULT_PRESET].duplicate()
+	var out: Dictionary = PRESETS[PHONE_PRESET if OS.has_feature("mobile") else DEFAULT_PRESET].duplicate()
 	if saved.get("shadows", true) is bool and not saved.get("shadows", true):
 		out.sun_shadows = 0
 	for effect: Dictionary in EFFECTS:
@@ -156,7 +157,7 @@ func _show(levels: Dictionary) -> void:
 	var scale: float = SCALES[values.resolution]
 	# Only what differs: setting a viewport to what it already is can still make the renderer rebuild its buffers.
 	var view_now := {"msaa_3d": MSAA[values.aa], "scaling_3d_scale": scale, "use_debanding": values.film == 1,
-		"scaling_3d_mode": Viewport.SCALING_3D_MODE_FSR if scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR}
+		"scaling_3d_mode": Viewport.SCALING_3D_MODE_FSR if scale < 1.0 and not OS.has_feature("mobile") else Viewport.SCALING_3D_MODE_BILINEAR}
 	var view := get_viewport()
 	for property: String in view_now:
 		if view.get(property) != view_now[property]:

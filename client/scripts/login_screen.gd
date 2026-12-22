@@ -128,3 +128,7 @@ func _save(key: String, value: Variant) -> void:
 	var cfg := _config(config_path)
 	cfg.set_value("login", key, value)
 	cfg.save(config_path)
+
+func show_loading() -> void:
+	_play.text = "Loading..."
+	_play.disabled = true

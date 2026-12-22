@@ -21,6 +21,7 @@ headings and read only that section. Finished plans are deleted; git history is 
 | `tech/workflow.md` | WIP limit, commit per step, playtest pack, decisions, parallel sessions, art loop | starting a feature; ending a session |
 | `tech/commands.md` | The commands you use daily | running, testing, checking |
 | `tech/godot-tools.md` | Playing, dev commands, places, screenshots, workbench, Godot runs | playing, screenshots, item art |
+| `tech/android.md` | How the Android demo package is built and what differs in it | building or changing the phone demo |
 | `tech/quality.md` | The code bar: lints, tests, review, what CI runs | writing or reviewing code |
 | `tech/cast-audit.md` | Every numeric cast site and its verdict; the five lints and the helpers in `shared::numeric` | adding a cast; changing item, XP, money or coordinate maths |
 | `tech/performance.md` | Tick benchmark (`bench_tick`), numbers before and after, scale ceiling, risks | touching anything per-tick; adding load |

@@ -30,6 +30,15 @@ pub enum LaunchError {
     BadOutput(String),
 }
 
+/// The file `name` in the folder this library was loaded from, read off a `/proc/self/maps` listing. Android lets an
+/// app run a program only from there, and gives the folder a new name at every install.
+pub fn beside_library(maps: &str, library: &str, name: &str) -> Option<PathBuf> {
+    maps.lines()
+        .filter_map(|line| line.find('/').map(|at| Path::new(&line[at..])))
+        .find(|path| path.file_name().is_some_and(|file| file == library))
+        .map(|path| path.with_file_name(name))
+}
+
 /// How a stopped server ended.
 #[derive(Debug, PartialEq, Eq)]
 pub enum StopOutcome {
@@ -157,5 +166,24 @@ impl LocalServer {
 impl Drop for LocalServer {
     fn drop(&mut self) {
         self.stop_inner(DEFAULT_GRACE);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_server_is_found_beside_the_loaded_library() {
+        let maps = "7000-7100 r--p 00000000 fe:2a 11 /system/lib64/libc.so\n\
+                    7100-7200 rw-p 00000000 00:00 0\n\
+                    7200-7300 r-xp 00000000 fe:2a 12 /data/app/~~a==/x-b==/lib/arm64/libclient_ext.so\n";
+        assert_eq!(
+            beside_library(maps, "libclient_ext.so", "libserver.so"),
+            Some(PathBuf::from(
+                "/data/app/~~a==/x-b==/lib/arm64/libserver.so"
+            ))
+        );
+        assert_eq!(beside_library(maps, "libother.so", "libserver.so"), None);
     }
 }

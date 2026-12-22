@@ -2,6 +2,7 @@ extends Node
 
 const LoginScreen := preload("res://scripts/login_screen.gd")
 const WorldView := preload("res://scripts/world_view.gd")
+const Phone := preload("res://scripts/phone.gd")
 const OldName := preload("res://scripts/old_name.gd")
 
 ## Smoke modes must never hang a CI job: if one is still running after this long, fail loudly.
@@ -14,6 +15,8 @@ const MIN_WINDOW := Vector2i(1024, 640)
 
 func _ready() -> void:
 	get_window().min_size = MIN_WINDOW
+	if Phone.touch():
+		get_window().content_scale_factor = Phone.interface_scale(get_window().size) / 100.0
 	var args := OS.get_cmdline_user_args()
 	if "--quit-after-net-smoke" in args:
 		_run_smoke("res://scripts/net_smoke.gd", args)
@@ -76,6 +79,10 @@ func _show_login(error := "") -> void:
 	var screen: Control = LoginScreen.new()
 	screen.initial_error = error
 	screen.submitted.connect(func(character_name: String) -> void:
+		if Phone.touch():  # building the world holds the screen still for a while: say so first
+			screen.show_loading()
+			await get_tree().process_frame
+			await get_tree().process_frame
 		screen.queue_free()
 		_enter_world(character_name))
 	add_child(screen)

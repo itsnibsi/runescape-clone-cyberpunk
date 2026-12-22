@@ -137,10 +137,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			distance = clampf(distance * 1.1, MIN_DISTANCE, MAX_DISTANCE)
 			_apply()
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
-		_move = null
-		yaw -= event.relative.x * MOUSE_SENSITIVITY * speed
-		pitch = clampf(pitch + event.relative.y * MOUSE_SENSITIVITY * speed, MIN_PITCH, MAX_PITCH)
-		_apply()
+		turn_by(event.relative)
+
+## Turn and tilt by a drag this long: the middle mouse button's, or a finger's.
+func turn_by(drag: Vector2) -> void:
+	if locked:
+		return
+	_move = null
+	yaw -= drag.x * MOUSE_SENSITIVITY * speed
+	pitch = clampf(pitch + drag.y * MOUSE_SENSITIVITY * speed, MIN_PITCH, MAX_PITCH)
+	_apply()
 
 func _apply() -> void:
 	# The rig turns by yaw then tilts down by pitch; the camera sits `distance` behind its pivot looking at it.
