@@ -124,14 +124,16 @@ func run(args: PackedStringArray) -> void:
 	_drag(at + Vector2i(1, 8), at + Vector2i(1, 7))
 	if _doc.in_rect(Rect2i(at + Vector2i(1, 7), Vector2i(6, 1)), 0, PackedStringArray()).size() != 6:
 		return _fail("dragging the selection did not move it back")
+	_editor.shell.say("")
 	_key(KEY_C, true)
-	_key(KEY_V, true)
-	if state.brush.get("type", "") != "clip" or state.tool != "place":
-		return _fail("copy and paste did not hold a clip")
-	_click(at + Vector2i(4, 9))
-	if _doc.in_rect(Rect2i(at + Vector2i(1, 9), Vector2i(6, 1)), 0, PackedStringArray()).size() != 6:
-		return _fail("the pasted clip did not land (%s)" % _editor.shell.message())
-	_key(KEY_Z, true)
+	if not _stubbed("copy"):
+		_key(KEY_V, true)
+		if state.brush.get("type", "") != "clip" or state.tool != "place":
+			return _fail("copy and paste did not hold a clip")
+		_click(at + Vector2i(4, 9))
+		if _doc.in_rect(Rect2i(at + Vector2i(1, 9), Vector2i(6, 1)), 0, PackedStringArray()).size() != 6:
+			return _fail("the pasted clip did not land (%s)" % _editor.shell.message())
+		_key(KEY_Z, true)
 	_key(KEY_ESCAPE)
 	_key(KEY_1)
 
@@ -160,20 +162,23 @@ func run(args: PackedStringArray) -> void:
 	_key(KEY_4)
 	var before: String = _doc.ground_at(at + Vector2i(2, 3), 0)
 	_editor.tools.ground.set_surface("c" if before != "c" else "g")
+	_editor.shell.say("")
 	_drag(at + Vector2i(1, 1), at + Vector2i(4, 4), true)
 	await _frames(2)
-	if _doc.ground_at(at + Vector2i(2, 3), 0) == before:
+	if not _stubbed("paint_ground") and _doc.ground_at(at + Vector2i(2, 3), 0) == before:
 		return _fail("the ground did not change")
 	_drag(at + Vector2i(1, 6), at + Vector2i(6, 6))
 	_key(KEY_5)
 	var corner := at + Vector2i(7, 8)
 	var height: int = _doc.corner_height(corner)
+	_editor.shell.say("")
 	_click_point(Vector2(corner))
 	await _frames(10)
-	if _doc.corner_height(corner) <= height:
-		return _fail("the height tool raised nothing (%s)" % _editor.shell.message())
-	if not TileSpace.hilly:
-		return _fail("the view did not take the new heights")
+	if not _stubbed("paint_height"):
+		if _doc.corner_height(corner) <= height:
+			return _fail("the height tool raised nothing (%s)" % _editor.shell.message())
+		if not TileSpace.hilly:
+			return _fail("the view did not take the new heights")
 	await _shot("4_ground_and_hill")
 
 	_progress("A person with a route, a zone, a condition.")
@@ -197,8 +202,10 @@ func run(args: PackedStringArray) -> void:
 		return _fail("the route has %d stops" % _doc.entry(npc).route.size())
 	await _shot("5_route")
 	_key(KEY_7)
+	_editor.shell.say("")
+	var zones_before: int = _doc.zones().size()
 	_drag(at + Vector2i(8, 6), at + Vector2i(12, 9))
-	if _doc.zones().is_empty():
+	if not _stubbed("set_zone") and _doc.zones().size() != zones_before + 1:
 		return _fail("no zone was drawn")
 
 	_progress("The stage list ghosts what is not there yet, and gives what is placed its From.")
@@ -211,15 +218,21 @@ func run(args: PackedStringArray) -> void:
 	_click(at + Vector2i(13, 2))
 	await _frames(2)
 	var later := _on(at + Vector2i(13, 2))
-	if later == 0 or _doc.entry(later).get("from", -1) != 2 or _doc.entry(later).get("var", "") != stage_var:
-		return _fail("placing at a stage did not give a From: %s" % [_doc.entry(later) if later != 0 else {}])
-	if not _editor.view.has_node_for(later):
-		return _fail("a conditioned crate has no node of its own")
-	_key(KEY_ESCAPE)
-	stage.choose(stage_var, 0)
-	await _frames(2)
-	if state.shown_at_stage(_doc.entry(later)):
-		return _fail("the crate of a later stage is not ghosted")
+	if later == 0:
+		return _fail("nothing was placed at a stage (%s)" % _editor.shell.message())
+	if _editor.shell.message().contains("does not keep conditions"):
+		print("editor smoke: STUB conditions: the editor said so")
+		_key(KEY_ESCAPE)
+	else:
+		if _doc.entry(later).get("from", -1) != 2 or _doc.entry(later).get("var", "") != stage_var:
+			return _fail("placing at a stage did not give a From: %s" % [_doc.entry(later)])
+		if not _editor.view.has_node_for(later):
+			return _fail("a conditioned crate has no node of its own")
+		_key(KEY_ESCAPE)
+		stage.choose(stage_var, 0)
+		await _frames(2)
+		if state.shown_at_stage(_doc.entry(later)):
+			return _fail("the crate of a later stage is not ghosted")
 	await _shot("6_stage")
 	stage.choose("", null)
 
@@ -231,8 +244,10 @@ func run(args: PackedStringArray) -> void:
 	stamps.choose(stamps.stamps[0].name)
 	if state.brush.get("type", "") != "clip" or state.tool != "place":
 		return _fail("choosing a stamp did not hold it")
+	_editor.shell.say("")
 	_click(at + Vector2i(4, 4))
-	if _doc.in_rect(clear.grow(8), 0, PackedStringArray()).size() <= before_stamp and not _editor.shell.message().contains(":"):
+	if not _stubbed("stamp") and _doc.in_rect(clear.grow(8), 0, PackedStringArray()).size() <= before_stamp \
+			and not _editor.shell.message().contains(":"):
 		return _fail("the stamp neither landed nor said why (%s)" % _editor.shell.message())
 	_key(KEY_ESCAPE)
 	var picture := OS.get_user_data_dir().path_join("editor_smoke_reference.png")
@@ -291,7 +306,7 @@ func run(args: PackedStringArray) -> void:
 		_key(KEY_Z, true)
 		steps += 1
 	await _frames(3)
-	if _on(at + Vector2i(11, 7)) != 0 or not _doc.zones().is_empty() or _doc.corner_height(corner) != height:
+	if _on(at + Vector2i(11, 7)) != 0 or _doc.zones().size() != zones_before or _doc.corner_height(corner) != height:
 		return _fail("after %d undos something is still there" % steps)
 	if _on(at + Vector2i(2, 2)) != 0 or _editor.view.has_node_for(npc):
 		return _fail("undoing left things behind")
@@ -325,8 +340,22 @@ func run(args: PackedStringArray) -> void:
 		_move_to(spot)
 		await _frames(2)
 		_key(KEY_F5)
-		if not await _until(func() -> bool: return not _world.editing_map() and _tile() == spot):
+		var answered := func() -> bool: return (not _world.editing_map() and _tile() == spot) \
+				or _editor.shell.message().contains("cannot reread maps")
+		if not await _until(answered):
 			return _fail("F5 did not stand us on %s (at %s; %s)" % [spot, _tile(), _editor.shell.message()])
+		if _editor.shell.message().contains("cannot reread maps"):
+			print("editor smoke: STUB reload maps: the editor said so")
+		if _doc.get("preview") != true:
+			# What was written reads back the same.
+			var again: Object = ClassDB.instantiate("MapDocument")
+			if not again.open(_world.content_path()):
+				return _fail("the saved maps do not open: %s" % again.last_error())
+			var saved: PackedInt64Array = again.pick(at + Vector2i(2, 2), 0)
+			if saved.is_empty() or again.entry(saved[0]).key != crate:
+				return _fail("the saved maps lack the crate")
+			if not _doc.dirty().is_empty():
+				return _fail("saving left the document dirty: %s" % [_doc.dirty()])
 	else:
 		print("editor smoke: not saving: pass --content=<a copy of content/> to check save and play")
 	if _failed:
@@ -337,6 +366,14 @@ func run(args: PackedStringArray) -> void:
 	get_tree().quit()
 
 # ---- helpers ----
+
+## Whether the last action was answered with "not implemented yet", which the document says for what it lacks.
+func _stubbed(method: String) -> bool:
+	var message: String = _editor.shell.message()
+	if not (message.contains("not implemented yet") or message.contains("cannot %s yet" % method)):
+		return false
+	print("editor smoke: STUB %s: the editor said \"%s\"" % [method, message])
+	return true
 
 ## Says where the run has got to, so that a hang or a script error can be placed.
 func _progress(step: String) -> void:

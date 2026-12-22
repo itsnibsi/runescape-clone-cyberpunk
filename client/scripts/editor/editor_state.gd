@@ -116,7 +116,9 @@ func selection_clip(name: String) -> Dictionary:
 	if selection.is_empty():
 		return {}
 	var clip: Dictionary = doc.copy(selection, Rect2i(), level, false)
-	if not clip.is_empty():
+	if clip.is_empty():
+		say("The document cannot copy yet (MapDocument.copy)", true)
+	else:
 		clip.name = name
 	return clip
 

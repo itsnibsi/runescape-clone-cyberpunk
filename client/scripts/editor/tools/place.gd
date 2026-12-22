@@ -107,7 +107,7 @@ func _place() -> void:
 		if fitting.size() < entries.size():
 			state.say("%d of %d did not fit" % [entries.size() - fitting.size(), entries.size()], true)
 		entries = fitting
-	if not entries.is_empty() and state.apply(doc.place(entries)):
+	if not entries.is_empty() and place_entries(entries):
 		mode.used_brush(state.brush)
 
 func draw(g: Gizmos, ghosts: Array) -> void:

@@ -40,8 +40,6 @@ func release() -> void:
 	if not _down:
 		return
 	var edges := _edges()
-	var dragged := _dragged()
-	var to := _end()
 	_down = false
 	if mode.erasing():
 		_erase(edges)
@@ -50,33 +48,19 @@ func release() -> void:
 	if key.is_empty():
 		state.say("There is no wall in the catalogue", true)
 		return
-	var done := false
-	if not dragged:
-		var piece := {"kind": "object", "key": key, "level": state.level, "tile": edges[0][0], "rot": edges[0][1]}
-		piece.merge(condition())
-		done = state.apply(doc.place([piece]))
-	elif _from.x == to.x or _from.y == to.y:
-		done = _run("Wall", func() -> Dictionary: return doc.wall_line(key, _from, to, state.level))
-	else:
-		done = _run("Room", func() -> Dictionary: return doc.wall_room(key, Rect2i(_from.min(to), (to - _from).abs()), state.level))
-	if done:
-		mode.used_brush({"type": "entry", "kind": "object", "key": key, "rot": 0})
-
-## A run of walls as one undo step, with the brush's stage condition on each piece.
-func _run(label: String, build: Callable) -> bool:
+	# Every piece is an entry put down (a wall takes the place of what stood on its edge), so a run or a room is one
+	# step, mirrored and conditioned like anything else placed.
 	var wanted := condition()
-	if wanted.is_empty():
-		return state.apply(build.call())
-	return state.edit(label, func() -> Dictionary:
-		var delta: Dictionary = build.call()
-		if not delta.ok:
-			return delta
-		var squares: Array = delta.squares.duplicate()
-		for square: Dictionary in delta.squares:
-			for entry: Dictionary in square.added:
-				squares.append_array(doc.set_fields(entry.uid, wanted).squares)
-		delta.squares = squares
-		return delta)
+	var pieces := []
+	for edge: Array in edges:
+		if doc.ground_at(edge[0], state.level) != ".":
+			var piece := {"kind": "object", "key": key, "level": state.level, "tile": edge[0], "rot": edge[1]}
+			piece.merge(wanted)
+			pieces.append(piece)
+	if pieces.is_empty():
+		state.say("There is no ground for a wall here", true)
+	elif place_entries(pieces):
+		mode.used_brush({"type": "entry", "kind": "object", "key": key, "rot": 0})
 
 func _erase(edges: Array) -> void:
 	var found := PackedInt64Array()

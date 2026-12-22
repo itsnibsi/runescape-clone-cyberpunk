@@ -60,6 +60,18 @@ func condition() -> Dictionary:
 			out[field] = state.brush[field]
 	return out
 
+## Place `entries` as one step. Says so if the document would not keep the brush's stage condition on them.
+func place_entries(entries: Array) -> bool:
+	var delta: Dictionary = doc.place(entries)
+	if not state.apply(delta):
+		return false
+	if entries.any(func(e: Dictionary) -> bool: return e.has("var")):
+		for square: Dictionary in delta.squares:
+			if square.added.any(func(e: Dictionary) -> bool: return e.kind != "item" and not e.has("var")):
+				state.say("Placed without the stage condition: the document does not keep conditions yet", true)
+				break
+	return true
+
 ## The see-through model of an entry as it would stand.
 func ghost(entry: Dictionary, ok: bool) -> Dictionary:
 	var def: Dictionary = mode.definition(entry.key)

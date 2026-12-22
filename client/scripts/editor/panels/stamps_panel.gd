@@ -116,6 +116,8 @@ func save_selection() -> void:
 		name_edit.grab_focus()
 		return
 	var clip: Dictionary = state.selection_clip(name)
+	if clip.is_empty() and not state.selection.is_empty():
+		return  # the state has said why
 	if clip.is_empty() or Store.is_empty(clip):
 		_tell("Select something first.", true)
 		return

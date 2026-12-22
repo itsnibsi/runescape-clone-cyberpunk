@@ -31,6 +31,7 @@ const TOOL_SCRIPTS := {
 ## Where the mirror axis and reference image of each square are kept; `--editor-settings=` overrides.
 const SETTINGS := "res://areas/editor.json"
 const RELOAD_TIMEOUT := 5.0
+const NO_MAP_RELOAD := "Saved. This server cannot reread maps yet: restart the game to play them."
 const PROBLEM_DELAY := 0.25
 const GRID_REACH := 40
 const DRAG_PIXELS := 6.0
@@ -475,9 +476,11 @@ func delete_selection() -> void:
 		state.apply(doc.erase(state.selection))
 
 func copy() -> bool:
+	if state.selection.is_empty():
+		state.say("Select something to copy first", true)
+		return false
 	var clip := state.selection_clip("")
 	if clip.is_empty():
-		state.say("Select something to copy first", true)
 		return false
 	_clipboard = clip
 	state.say("Copied %d" % state.selection.size())
@@ -719,10 +722,14 @@ func reload_server(then: Callable) -> void:
 	_reload_left = RELOAD_TIMEOUT
 
 func on_server_message(text: String) -> void:
-	if _pending_reload.is_valid() and (text.begins_with("Maps reloaded") or text.begins_with("Maps not reloaded")):
+	if not _pending_reload.is_valid():
+		return
+	# A server without `::reload maps` takes it for `::reload` and answers about its scripts.
+	var no_maps := text.begins_with("Scripts ")
+	if no_maps or text.begins_with("Maps reloaded") or text.begins_with("Maps not reloaded"):
 		var then := _pending_reload
 		_pending_reload = Callable()
-		then.call(text.begins_with("Maps reloaded"), text)
+		then.call(text.begins_with("Maps reloaded"), NO_MAP_RELOAD if no_maps else text)
 
 # ---- every frame ----
 
