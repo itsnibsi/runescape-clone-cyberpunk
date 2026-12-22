@@ -1351,12 +1351,6 @@ y = 37
 rot = 0
 
 [[object]]
-key = "object.water_tower_nk"
-x = 119
-y = 38
-rot = 0
-
-[[object]]
 key = "object.noodle_cart"
 x = 119
 y = 34
@@ -1383,12 +1377,6 @@ rot = 0
 [[object]]
 key = "object.stall_parts"
 x = 117
-y = 20
-rot = 0
-
-[[object]]
-key = "object.stall_cloth"
-x = 121
 y = 20
 rot = 0
 
