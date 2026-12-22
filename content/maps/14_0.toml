@@ -335,6 +335,18 @@ y = 50
 rot = 0
 
 [[object]]
+key = "object.city_front_ministry"
+x = 927
+y = 60
+rot = 0
+
+[[object]]
+key = "object.city_front_shutter"
+x = 940
+y = 60
+rot = 0
+
+[[object]]
 key = "object.line_barrier"
 x = 957
 y = 36
@@ -401,15 +413,15 @@ y = 49
 rot = 0
 
 [[object]]
-key = "object.billboard_big"
-x = 932
-y = 33
+key = "object.city_screen_tower"
+x = 948
+y = 34
 rot = 0
 
 [[object]]
-key = "object.billboard_big"
-x = 939
-y = 59
+key = "object.city_screen_tower"
+x = 950
+y = 58
 rot = 2
 
 [[object]]
@@ -486,8 +498,8 @@ rot = 0
 
 [[object]]
 key = "object.table_umbrella"
-x = 935
-y = 57
+x = 944
+y = 54
 rot = 0
 
 [[object]]
@@ -656,20 +668,6 @@ yaw = 30
 
 [[object]]
 key = "object.market_puddle"
-x = 942
-y = 43
-rot = 0
-yaw = 15
-
-[[object]]
-key = "object.market_puddle"
-x = 928
-y = 37
-rot = 0
-yaw = 45
-
-[[object]]
-key = "object.market_puddle"
 x = 935
 y = 59
 rot = 0
@@ -709,28 +707,22 @@ rot = 0
 yaw = 45
 
 [[object]]
-key = "object.paper_litter"
+key = "object.market_puddle"
 x = 945
 y = 43
 rot = 0
 yaw = 45
 
 [[object]]
-key = "object.paper_litter"
+key = "object.market_puddle"
 x = 934
 y = 35
 rot = 0
 
 [[object]]
 key = "object.paper_litter"
-x = 932
-y = 60
-rot = 0
-
-[[object]]
-key = "object.paper_litter"
-x = 945
-y = 55
+x = 943
+y = 34
 rot = 0
 yaw = 30
 
@@ -771,14 +763,15 @@ yaw = 15
 
 [[object]]
 key = "object.paper_litter"
-x = 949
-y = 34
+x = 944
+y = 36
 rot = 0
+yaw = 45
 
 [[object]]
 key = "object.paper_litter"
-x = 938
-y = 36
+x = 927
+y = 53
 rot = 0
 yaw = 30
 
@@ -802,6 +795,26 @@ x = 932
 y = 38
 rot = 0
 
+[[object]]
+key = "object.paper_litter"
+x = 948
+y = 48
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 929
+y = 40
+rot = 0
+yaw = 30
+
+[[object]]
+key = "object.paper_litter"
+x = 948
+y = 44
+rot = 0
+yaw = 15
+
 [[npc]]
 key = "npc.city_watcher"
 x = 956
@@ -821,12 +834,6 @@ y = 37
 wander = 1
 
 [[npc]]
-key = "npc.city_applicant"
-x = 959
-y = 39
-wander = 1
-
-[[npc]]
 key = "npc.city_inspector"
 x = 950
 y = 44
@@ -842,12 +849,29 @@ route = [[948, 40], [948, 52], [926, 52], [926, 40]]
 key = "npc.city_porter_bot"
 x = 945
 y = 52
-route = [[945, 60], [925, 60], [945, 52]]
+route = [[945, 59], [925, 59], [945, 52]]
 
 [[npc]]
 key = "npc.city_vendor"
 x = 942
 y = 56
+
+[[npc]]
+key = "npc.city_night_worker"
+x = 929
+y = 33
+wander = 2
+
+[[npc]]
+key = "npc.city_applicant_b"
+x = 944
+y = 59
+wander = 2
+
+[[npc]]
+key = "npc.city_officer"
+x = 950
+y = 47
 
 [[npc]]
 key = "npc.city_applicant"

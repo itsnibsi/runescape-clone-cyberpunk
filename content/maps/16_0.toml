@@ -545,33 +545,15 @@ y = 28
 rot = 0
 
 [[object]]
-key = "object.vending_nk"
-x = 1032
-y = 25
-rot = 0
-
-[[object]]
 key = "object.table_umbrella"
 x = 1049
 y = 28
 rot = 0
 
 [[object]]
-key = "object.vending_nk"
-x = 1050
-y = 25
-rot = 0
-
-[[object]]
 key = "object.table_umbrella"
 x = 1067
 y = 28
-rot = 0
-
-[[object]]
-key = "object.vending_nk"
-x = 1068
-y = 25
 rot = 0
 
 [[object]]
@@ -635,12 +617,6 @@ y = 57
 rot = 2
 
 [[object]]
-key = "object.car_wedge"
-x = 1053
-y = 25
-rot = 0
-
-[[object]]
 key = "object.table_umbrella"
 x = 1056
 y = 35
@@ -683,21 +659,51 @@ y = 36
 rot = 0
 
 [[object]]
+key = "object.city_front_hall"
+x = 1039
+y = 26
+rot = 2
+
+[[object]]
+key = "object.city_front_dream"
+x = 1047
+y = 26
+rot = 2
+
+[[object]]
+key = "object.city_front_arcade"
+x = 1063
+y = 26
+rot = 2
+
+[[object]]
+key = "object.city_front_shutter"
+x = 1071
+y = 26
+rot = 2
+
+[[object]]
 key = "object.crates_b"
 x = 1051
-y = 26
+y = 27
 rot = 0
 
 [[object]]
 key = "object.trash_bags"
 x = 1052
-y = 26
+y = 27
 rot = 0
 
 [[object]]
 key = "object.drum_single"
 x = 1051
-y = 27
+y = 28
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 1057
+y = 38
 rot = 0
 
 [[object]]
@@ -709,8 +715,14 @@ yaw = 45
 
 [[object]]
 key = "object.market_puddle"
-x = 1035
-y = 27
+x = 1039
+y = 37
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 1062
+y = 60
 rot = 0
 
 [[object]]
@@ -831,17 +843,16 @@ yaw = 15
 
 [[object]]
 key = "object.paper_litter"
-x = 1043
-y = 50
+x = 1026
+y = 38
 rot = 0
 yaw = 45
 
 [[object]]
 key = "object.paper_litter"
-x = 1033
-y = 31
+x = 1068
+y = 56
 rot = 0
-yaw = 45
 
 [[object]]
 key = "object.paper_litter"
@@ -879,12 +890,6 @@ rot = 0
 
 [[object]]
 key = "object.paper_litter"
-x = 1025
-y = 49
-rot = 0
-
-[[object]]
-key = "object.paper_litter"
 x = 1071
 y = 34
 rot = 0
@@ -906,10 +911,16 @@ yaw = 45
 
 [[object]]
 key = "object.paper_litter"
-x = 1029
-y = 26
+x = 1035
+y = 50
 rot = 0
 yaw = 45
+
+[[object]]
+key = "object.paper_litter"
+x = 1033
+y = 30
+rot = 0
 
 [[object]]
 key = "object.paper_litter"
@@ -919,11 +930,10 @@ rot = 0
 yaw = 45
 
 [[object]]
-key = "object.manhole_steam"
-x = 1054
-y = 54
+key = "object.paper_litter"
+x = 1063
+y = 60
 rot = 0
-yaw = 45
 
 [[object]]
 key = "object.manhole_steam"
@@ -956,6 +966,13 @@ yaw = 15
 key = "object.drain"
 x = 1041
 y = 49
+rot = 0
+yaw = 15
+
+[[object]]
+key = "object.drain"
+x = 1034
+y = 46
 rot = 0
 yaw = 15
 
@@ -1040,12 +1057,6 @@ wander = 1
 key = "npc.city_hound"
 x = 1049
 y = 39
-
-[[npc]]
-key = "npc.city_night_worker"
-x = 1044
-y = 49
-route = [[1012, 49], [1044, 49]]
 
 [[npc]]
 key = "npc.city_applicant"

@@ -371,21 +371,9 @@ y = 28
 rot = 0
 
 [[object]]
-key = "object.vending_nk"
-x = 995
-y = 25
-rot = 0
-
-[[object]]
 key = "object.table_umbrella"
 x = 1013
 y = 28
-rot = 0
-
-[[object]]
-key = "object.vending_nk"
-x = 1014
-y = 25
 rot = 0
 
 [[object]]
@@ -485,12 +473,6 @@ y = 35
 rot = 0
 
 [[object]]
-key = "object.car_wedge"
-x = 985
-y = 25
-rot = 0
-
-[[object]]
 key = "object.table_umbrella"
 x = 988
 y = 35
@@ -501,12 +483,6 @@ key = "object.table_umbrella"
 x = 989
 y = 57
 rot = 2
-
-[[object]]
-key = "object.car_boxy"
-x = 1021
-y = 25
-rot = 0
 
 [[object]]
 key = "object.shrine"
@@ -537,6 +513,30 @@ key = "object.lanterns_10"
 x = 986
 y = 54
 rot = 0
+
+[[object]]
+key = "object.city_front_shutter"
+x = 983
+y = 26
+rot = 2
+
+[[object]]
+key = "object.city_front_arcade"
+x = 999
+y = 26
+rot = 2
+
+[[object]]
+key = "object.city_front_chrome"
+x = 1007
+y = 26
+rot = 2
+
+[[object]]
+key = "object.city_front_hall"
+x = 1023
+y = 26
+rot = 2
 
 [[object]]
 key = "object.city_ration_gate"
@@ -649,37 +649,37 @@ rot = 2
 [[object]]
 key = "object.crates_b"
 x = 978
-y = 26
+y = 27
 rot = 0
 
 [[object]]
 key = "object.trash_bags"
 x = 979
-y = 26
+y = 27
 rot = 0
 
 [[object]]
 key = "object.drum_single"
 x = 978
-y = 27
+y = 28
 rot = 0
 
 [[object]]
 key = "object.crates_b"
-x = 996
-y = 26
+x = 1000
+y = 27
 rot = 0
 
 [[object]]
 key = "object.trash_bags"
-x = 997
-y = 26
+x = 1001
+y = 27
 rot = 0
 
 [[object]]
 key = "object.drum_single"
-x = 996
-y = 27
+x = 1000
+y = 28
 rot = 0
 
 [[object]]
@@ -698,15 +698,15 @@ yaw = 15
 
 [[object]]
 key = "object.market_puddle"
-x = 968
-y = 55
+x = 1013
+y = 46
 rot = 0
-yaw = 30
+yaw = 15
 
 [[object]]
 key = "object.market_puddle"
-x = 974
-y = 32
+x = 967
+y = 61
 rot = 0
 
 [[object]]
@@ -843,12 +843,6 @@ rot = 0
 
 [[object]]
 key = "object.paper_litter"
-x = 962
-y = 32
-rot = 0
-
-[[object]]
-key = "object.paper_litter"
 x = 960
 y = 58
 rot = 0
@@ -863,8 +857,8 @@ yaw = 30
 
 [[object]]
 key = "object.paper_litter"
-x = 993
-y = 59
+x = 1018
+y = 44
 rot = 0
 yaw = 15
 
@@ -896,8 +890,15 @@ rot = 0
 
 [[object]]
 key = "object.paper_litter"
-x = 992
-y = 49
+x = 961
+y = 37
+rot = 0
+yaw = 30
+
+[[object]]
+key = "object.paper_litter"
+x = 1003
+y = 59
 rot = 0
 yaw = 15
 
@@ -923,6 +924,13 @@ rot = 0
 
 [[object]]
 key = "object.paper_litter"
+x = 965
+y = 54
+rot = 0
+yaw = 30
+
+[[object]]
+key = "object.paper_litter"
 x = 1001
 y = 31
 rot = 0
@@ -930,15 +938,10 @@ yaw = 45
 
 [[object]]
 key = "object.paper_litter"
-x = 966
-y = 31
+x = 1014
+y = 54
 rot = 0
-
-[[object]]
-key = "object.manhole_steam"
-x = 1016
-y = 50
-rot = 0
+yaw = 45
 
 [[object]]
 key = "object.manhole_steam"
@@ -961,14 +964,14 @@ rot = 0
 yaw = 45
 
 [[object]]
-key = "object.drain"
+key = "object.manhole_steam"
 x = 992
 y = 36
 rot = 0
 yaw = 30
 
 [[object]]
-key = "object.drain"
+key = "object.manhole_steam"
 x = 998
 y = 40
 rot = 0
@@ -987,6 +990,13 @@ x = 987
 y = 48
 rot = 0
 yaw = 15
+
+[[object]]
+key = "object.drain"
+x = 977
+y = 40
+rot = 0
+yaw = 45
 
 [[npc]]
 key = "npc.city_resident"
@@ -1055,12 +1065,6 @@ y = 63
 [[npc]]
 key = "npc.city_applicant_b"
 x = 961
-y = 37
-wander = 1
-
-[[npc]]
-key = "npc.city_applicant_b"
-x = 964
 y = 39
 wander = 1
 
@@ -1078,12 +1082,6 @@ wander = 1
 
 [[npc]]
 key = "npc.city_applicant"
-x = 965
-y = 54
-wander = 1
-
-[[npc]]
-key = "npc.city_applicant_b"
 x = 967
 y = 55
 wander = 1
@@ -1112,24 +1110,6 @@ route = [[978, 45], [1010, 45]]
 
 [[npc]]
 key = "npc.city_night_worker"
-x = 1012
-y = 48
-route = [[1044, 48], [1012, 48]]
-
-[[npc]]
-key = "npc.city_applicant_b"
-x = 986
-y = 48
-route = [[1020, 48], [986, 48]]
-
-[[npc]]
-key = "npc.city_applicant_b"
-x = 1020
-y = 49
-route = [[986, 49], [1020, 49]]
-
-[[npc]]
-key = "npc.city_night_worker"
 x = 980
 y = 37
 route = [[1012, 37], [980, 37]]
@@ -1153,12 +1133,6 @@ y = 54
 wander = 1
 
 [[npc]]
-key = "npc.city_petitioner"
-x = 993
-y = 55
-wander = 1
-
-[[npc]]
 key = "npc.city_candle_keeper"
 x = 991
 y = 55
@@ -1167,12 +1141,6 @@ y = 55
 key = "npc.city_vendor"
 x = 1022
 y = 31
-
-[[npc]]
-key = "npc.city_card_player"
-x = 996
-y = 28
-wander = 1
 
 [[npc]]
 key = "npc.city_sweeper_unit"

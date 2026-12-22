@@ -769,26 +769,6 @@ rot = 0
 [[object]]
 key = "object.market_puddle"
 x = 1002
-y = 178
-rot = 0
-
-[[object]]
-key = "object.market_puddle"
-x = 1000
-y = 138
-rot = 0
-yaw = 30
-
-[[object]]
-key = "object.market_puddle"
-x = 1001
-y = 179
-rot = 0
-yaw = 15
-
-[[object]]
-key = "object.market_puddle"
-x = 1002
 y = 138
 rot = 0
 
@@ -833,21 +813,21 @@ rot = 0
 yaw = 30
 
 [[object]]
-key = "object.paper_litter"
-x = 1001
-y = 172
+key = "object.market_puddle"
+x = 1003
+y = 163
+rot = 0
+yaw = 30
+
+[[object]]
+key = "object.market_puddle"
+x = 999
+y = 164
 rot = 0
 
 [[object]]
 key = "object.paper_litter"
 x = 999
-y = 170
-rot = 0
-yaw = 15
-
-[[object]]
-key = "object.paper_litter"
-x = 1005
 y = 176
 rot = 0
 yaw = 45
@@ -903,6 +883,20 @@ rot = 0
 key = "object.paper_litter"
 x = 998
 y = 178
+rot = 0
+yaw = 45
+
+[[object]]
+key = "object.paper_litter"
+x = 1003
+y = 161
+rot = 0
+yaw = 30
+
+[[object]]
+key = "object.paper_litter"
+x = 1000
+y = 170
 rot = 0
 yaw = 45
 

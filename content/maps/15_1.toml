@@ -293,45 +293,51 @@ y = 64
 rot = 2
 
 [[object]]
-key = "object.vending_nk"
-x = 995
-y = 67
-rot = 2
-
-[[object]]
 key = "object.table_umbrella"
 x = 1014
 y = 64
 rot = 2
 
 [[object]]
-key = "object.vending_nk"
-x = 1014
-y = 67
-rot = 2
+key = "object.city_front_ministry"
+x = 976
+y = 66
+rot = 0
 
 [[object]]
-key = "object.car_wedge"
-x = 989
-y = 67
-rot = 2
+key = "object.city_front_arcade"
+x = 984
+y = 66
+rot = 0
+
+[[object]]
+key = "object.city_front_noodle"
+x = 1000
+y = 66
+rot = 0
+
+[[object]]
+key = "object.city_front_hall"
+x = 1008
+y = 66
+rot = 0
 
 [[object]]
 key = "object.crates_b"
 x = 1008
-y = 65
+y = 64
 rot = 0
 
 [[object]]
 key = "object.trash_bags"
 x = 1009
-y = 65
+y = 64
 rot = 0
 
 [[object]]
 key = "object.drum_single"
 x = 1008
-y = 66
+y = 65
 rot = 0
 
 [[object]]
@@ -414,13 +420,6 @@ rot = 0
 
 [[object]]
 key = "object.market_puddle"
-x = 1016
-y = 66
-rot = 0
-yaw = 15
-
-[[object]]
-key = "object.market_puddle"
 x = 1012
 y = 64
 rot = 0
@@ -428,10 +427,9 @@ yaw = 15
 
 [[object]]
 key = "object.paper_litter"
-x = 1009
-y = 64
+x = 967
+y = 66
 rot = 0
-yaw = 45
 
 [[object]]
 key = "object.market_puddle"
@@ -448,9 +446,16 @@ rot = 0
 yaw = 30
 
 [[object]]
+key = "object.market_puddle"
+x = 1002
+y = 113
+rot = 0
+yaw = 15
+
+[[object]]
 key = "object.paper_litter"
-x = 1000
-y = 118
+x = 1002
+y = 127
 rot = 0
 yaw = 45
 

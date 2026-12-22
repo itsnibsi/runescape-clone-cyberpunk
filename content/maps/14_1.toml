@@ -142,12 +142,6 @@ x = 958
 y = 64
 rot = 0
 
-[[object]]
-key = "object.paper_litter"
-x = 957
-y = 64
-rot = 0
-
 [[npc]]
 key = "npc.city_porter"
 x = 956
