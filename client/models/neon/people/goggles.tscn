@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/people/goggles.glb" id="1"]
+
+[node name="Goggles" type="Node3D"]
+metadata/bone = "Head"
+metadata/fitted = true
+
+[node name="Model" parent="." instance=ExtResource("1")]

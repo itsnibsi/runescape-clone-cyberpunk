@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/people/wide_hat.glb" id="1"]
+
+[node name="WideHat" type="Node3D"]
+metadata/bone = "Head"
+metadata/fitted = true
+metadata/hair = "trim"
+metadata/brim = 1.775
+
+[node name="Model" parent="." instance=ExtResource("1")]

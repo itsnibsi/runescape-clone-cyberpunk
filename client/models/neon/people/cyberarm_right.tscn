@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/people/cyberarm_right.glb" id="1"]
+
+[node name="CyberarmRight" type="Node3D"]
+metadata/bone = "LowerArm.R"
+metadata/fitted = true
+
+[node name="Model" parent="." instance=ExtResource("1")]
