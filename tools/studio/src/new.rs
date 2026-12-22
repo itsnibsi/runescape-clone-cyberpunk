@@ -170,7 +170,7 @@ fn title(name: &str) -> String {
 
 fn item(name: &str, title: &str) -> String {
     format!(
-        "[item.{name}]\nname = \"{title}\"\nexamine = \"TODO: one dry line.\"\nmodel = \"items/{ITEM_MODEL}.tscn\"\n\
+        "[item.{name}]\nname = \"{title}\"\nexamine = \"TODO: one dry line.\"\nmodel = \"neon/items/{ITEM_MODEL}.glb\"\n\
          value = 1\nweight_g = 100\ntradeable = true\n"
     )
 }

@@ -74,7 +74,7 @@ type = "int"
 sync = true
 
 [item.violation_notice]
-model = "items/violation_notice.tscn"
+model = "neon/items/violation_notice.glb"
 name = "Violation notice"
 examine = "Offence: standing near a lawn, with intent."
 value = 0
@@ -82,7 +82,7 @@ weight_g = 5
 tradeable = false
 
 [item.crossing_deed]
-model = "items/crossing_deed.tscn"
+model = "neon/items/crossing_deed.glb"
 name = "Crossing deed"
 examine = "Who owns the level crossing, in writing, with a tea ring on it."
 value = 0

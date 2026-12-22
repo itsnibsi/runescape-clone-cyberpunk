@@ -1,5 +1,5 @@
 [item.scrap_steel]
-model = "items/scrap_steel.tscn"
+model = "neon/items/scrap_steel.glb"
 name = "Scrap steel"
 examine = "Bent, pitted, and still worth more than most things round here."
 value = 4
@@ -7,7 +7,7 @@ weight_g = 900
 tradeable = true
 
 [item.copper_wire]
-model = "items/copper_wire.tscn"
+model = "neon/items/copper_wire.glb"
 name = "Copper wire"
 examine = "Stripped from something that was probably still in use."
 value = 2
@@ -16,7 +16,7 @@ stackable = true
 tradeable = true
 
 [item.spent_cell]
-model = "items/spent_cell.tscn"
+model = "neon/items/spent_cell.glb"
 name = "Spent cell"
 examine = "Flat. Somebody kept it anyway, in case."
 value = 1
@@ -25,7 +25,7 @@ stackable = true
 tradeable = true
 
 [item.rag]
-model = "items/rag.tscn"
+model = "neon/items/rag.glb"
 name = "Rag"
 examine = "Used for everything, washed for nothing."
 value = 1
@@ -33,7 +33,7 @@ weight_g = 60
 tradeable = true
 
 [item.empty_tin]
-model = "items/empty_tin.tscn"
+model = "neon/items/empty_tin.glb"
 name = "Empty tin"
 examine = "The label says peaches. The tin says nothing."
 value = 2
@@ -41,7 +41,7 @@ weight_g = 70
 tradeable = true
 
 [item.plank]
-model = "items/plank.tscn"
+model = "neon/items/plank.glb"
 name = "Plank"
 examine = "Mostly wood. The nails come free."
 value = 3
@@ -49,7 +49,7 @@ weight_g = 3000
 tradeable = true
 
 [item.spring_steel]
-model = "items/spring_steel.tscn"
+model = "neon/items/spring_steel.glb"
 name = "Spring steel"
 examine = "Still wants to be a wagon spring. Bends back to prove it."
 value = 14
@@ -57,7 +57,7 @@ weight_g = 1200
 tradeable = true
 
 [item.charge_cell]
-model = "items/charge_cell.tscn"
+model = "neon/items/charge_cell.glb"
 name = "Charge cell"
 examine = "Wound by hand and taped twice. Holds most of what you put in."
 value = 8
@@ -68,7 +68,7 @@ charge = 50
 actions = ["Charge"]
 
 [item.nails]
-model = "items/nails.tscn"
+model = "neon/items/nails.glb"
 name = "Nails"
 examine = "Mostly straight. The bent ones fly in interesting directions."
 value = 1
@@ -79,7 +79,7 @@ actions = ["Equip"]
 wear = { slot = "ammo" }
 
 [item.pipe_length]
-model = "items/pipe_length.tscn"
+model = "neon/items/pipe_length.glb"
 name = "Pipe length"
 examine = "Two metres of steel with the right bore. The cokeworks never has enough."
 value = 12

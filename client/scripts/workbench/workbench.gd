@@ -2,6 +2,8 @@ extends Node3D
 ## The content workbench (`workbench.tscn`, F6): one model, body or set on an empty floor, to be judged before it goes
 ## into the game. It only looks. What is shown reloads by itself when its files change. Docs: `docs/tech/godot-tools.md`.
 
+## Where the worn models are, under `models/`.
+const WORN := "neon/items/"
 const Loader := preload("res://scripts/workbench/loader.gd")
 const Walk := preload("res://scripts/workbench/walk.gd")
 const Life := preload("res://scripts/district/life.gd")
@@ -578,7 +580,7 @@ func _dress() -> void:
 		return
 	var models: Array = []
 	for index in _worn.get_selected_items():
-		models.append("worn/" + _worn.get_item_text(index))
+		models.append(WORN + _worn.get_item_text(index))
 	subject.wear(models)
 	_materials.clear()
 	_paint()
@@ -663,8 +665,8 @@ func _build_panel() -> void:
 	_worn.select_mode = ItemList.SELECT_TOGGLE
 	_worn.allow_search = false
 	_worn.custom_minimum_size.y = 110.0
-	for file in DirAccess.get_files_at(Loader.MODELS + "worn/"):
-		if file.get_extension() == "tscn":
+	for file in DirAccess.get_files_at(Loader.MODELS + WORN):
+		if file.begins_with("worn_") and file.get_extension() == "tscn":
 			_worn.add_item(file)
 	_worn.multi_selected.connect(func(_index: int, _on: bool) -> void: _dress())
 	_body_tools.add_child(_worn)
