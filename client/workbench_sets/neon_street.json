@@ -1,0 +1,503 @@
+{
+ "look": "night",
+ "lights": [],
+ "view": [
+  15,
+  25,
+  0,
+  45,
+  45
+ ],
+ "items": [
+  {
+   "model": "neon/street/stall_fish.glb",
+   "at": [
+    0,
+    0
+   ]
+  },
+  {
+   "model": "neon/street/stall_parts.glb",
+   "at": [
+    5,
+    0
+   ]
+  },
+  {
+   "model": "neon/street/stall_cloth.glb",
+   "at": [
+    10,
+    0
+   ]
+  },
+  {
+   "model": "neon/street/stall_greens.glb",
+   "at": [
+    15,
+    0
+   ]
+  },
+  {
+   "model": "neon/street/stall_scrap.glb",
+   "at": [
+    20,
+    0
+   ]
+  },
+  {
+   "model": "neon/street/stall_tea.glb",
+   "at": [
+    25,
+    0
+   ]
+  },
+  {
+   "model": "neon/street/noodle_cart.glb",
+   "at": [
+    30,
+    0
+   ]
+  },
+  {
+   "model": "neon/street/street_lamp.glb",
+   "at": [
+    0,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/lamp_double.glb",
+   "at": [
+    2.6,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/lamp_low.glb",
+   "at": [
+    5.2,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/lamp_work.glb",
+   "at": [
+    7.8,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/lamp_dead.glb",
+   "at": [
+    10.4,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/wall_light.glb",
+   "at": [
+    13.0,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/vending.glb",
+   "at": [
+    15.6,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/terminal.glb",
+   "at": [
+    18.2,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/atm.glb",
+   "at": [
+    20.8,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/phone_pod.glb",
+   "at": [
+    23.4,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/charge_post.glb",
+   "at": [
+    26.0,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/camera_pole.glb",
+   "at": [
+    28.6,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/power_pole.glb",
+   "at": [
+    31.2,
+    7
+   ]
+  },
+  {
+   "model": "neon/street/billboard_big.glb",
+   "at": [
+    0,
+    14
+   ]
+  },
+  {
+   "model": "neon/street/billboard_chrome.glb",
+   "at": [
+    11.0,
+    14
+   ]
+  },
+  {
+   "model": "neon/street/ad_screen.glb",
+   "at": [
+    22.0,
+    14
+   ]
+  },
+  {
+   "model": "neon/street/ad_pillar.glb",
+   "at": [
+    27.0,
+    14
+   ]
+  },
+  {
+   "model": "neon/street/departures.glb",
+   "at": [
+    30.0,
+    14
+   ]
+  },
+  {
+   "model": "neon/street/notice_board.glb",
+   "at": [
+    33.0,
+    14
+   ]
+  },
+  {
+   "model": "neon/street/holo_koi.glb",
+   "at": [
+    0,
+    21
+   ]
+  },
+  {
+   "model": "neon/street/holo_face.glb",
+   "at": [
+    4.5,
+    21
+   ]
+  },
+  {
+   "model": "neon/street/holo_lotus.glb",
+   "at": [
+    9.0,
+    21
+   ]
+  },
+  {
+   "model": "neon/street/neon_arch.glb",
+   "at": [
+    13.5,
+    21
+   ]
+  },
+  {
+   "model": "neon/street/tarp_6.glb",
+   "at": [
+    23.5,
+    21
+   ]
+  },
+  {
+   "model": "neon/street/cables_8.glb",
+   "at": [
+    0,
+    28
+   ]
+  },
+  {
+   "model": "neon/street/cables_12.glb",
+   "at": [
+    10.0,
+    28
+   ]
+  },
+  {
+   "model": "neon/street/lanterns_10.glb",
+   "at": [
+    24.0,
+    28
+   ]
+  },
+  {
+   "model": "neon/street/bench.glb",
+   "at": [
+    0,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/bench_pipe.glb",
+   "at": [
+    3,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/table_umbrella.glb",
+   "at": [
+    6,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/shrine.glb",
+   "at": [
+    9,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/planter.glb",
+   "at": [
+    12,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/fire_barrel.glb",
+   "at": [
+    15,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/cot.glb",
+   "at": [
+    18,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/junction_cabinet.glb",
+   "at": [
+    21,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/generator.glb",
+   "at": [
+    24,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/battery_wall.glb",
+   "at": [
+    27,
+    35
+   ]
+  },
+  {
+   "model": "neon/street/bollard.glb",
+   "at": [
+    0,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/barrier.glb",
+   "at": [
+    2.7,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/sandbags.glb",
+   "at": [
+    5.4,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/fence_panel.glb",
+   "at": [
+    8.1,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/scrap_wall.glb",
+   "at": [
+    9.1,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/railing.glb",
+   "at": [
+    10.1,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/crates_a.glb",
+   "at": [
+    11.1,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/crates_b.glb",
+   "at": [
+    13.8,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/pallets.glb",
+   "at": [
+    16.5,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/drums.glb",
+   "at": [
+    19.2,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/drum_single.glb",
+   "at": [
+    21.9,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/dumpster.glb",
+   "at": [
+    24.6,
+    42
+   ]
+  },
+  {
+   "model": "neon/street/trash_bags.glb",
+   "at": [
+    0,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/tyres.glb",
+   "at": [
+    2.2,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/cable_reel.glb",
+   "at": [
+    4.4,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/jerrycans.glb",
+   "at": [
+    6.6,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/e_waste.glb",
+   "at": [
+    8.8,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/cardboard.glb",
+   "at": [
+    11.0,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/food_crates.glb",
+   "at": [
+    13.2,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/gas_bottles.glb",
+   "at": [
+    15.4,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/bikes.glb",
+   "at": [
+    17.6,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/laundry_line.glb",
+   "at": [
+    19.8,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/manhole_steam.glb",
+   "at": [
+    24.8,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/drain.glb",
+   "at": [
+    27.0,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/paper_litter.glb",
+   "at": [
+    29.2,
+    49
+   ]
+  },
+  {
+   "model": "neon/street/weeds.glb",
+   "at": [
+    31.4,
+    49
+   ]
+  }
+ ]
+}
