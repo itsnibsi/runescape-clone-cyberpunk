@@ -9,7 +9,7 @@ use crate::numeric::sat_i32;
 use crate::pathfinding::find_path;
 use crate::reach::{Footprint, in_reach};
 use serde::Deserialize;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
@@ -85,6 +85,14 @@ pub struct Placement {
     /// Size in percent of the model's own.
     #[serde(default = "full_size")]
     pub scale: u16,
+    /// The entry is there while this var is `>= from` and `< until`. The game does not apply it yet: it shows and
+    /// blocks everything (`docs/design/map-editor.md`, "Stages").
+    #[serde(default)]
+    pub var: Option<String>,
+    #[serde(default)]
+    pub from: Option<i32>,
+    #[serde(default)]
+    pub until: Option<i32>,
     /// The level of the square it is in.
     #[serde(skip)]
     pub plane: i16,
@@ -179,9 +187,86 @@ pub struct NpcSpawn {
     /// Or walks to these tiles in turn, round and round.
     #[serde(default)]
     pub route: Vec<(i32, i32)>,
+    /// The entry is there while this var is `>= from` and `< until`. The game does not apply it yet: it shows and
+    /// blocks everything (`docs/design/map-editor.md`, "Stages").
+    #[serde(default)]
+    pub var: Option<String>,
+    #[serde(default)]
+    pub from: Option<i32>,
+    #[serde(default)]
+    pub until: Option<i32>,
     /// The level of the square it is in.
     #[serde(skip)]
     pub plane: i16,
+}
+
+/// When a conditional entry is there.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Condition<'a> {
+    pub var: Option<&'a str>,
+    pub from: Option<i32>,
+    pub until: Option<i32>,
+}
+
+impl<'a> Condition<'a> {
+    /// Whether there is a value at which both are there. Different vars are taken to be independent.
+    pub fn coexists(&self, other: &Condition<'_>) -> bool {
+        if self.var.is_none() || self.var != other.var {
+            return true;
+        }
+        let apart = |until: Option<i32>, from: Option<i32>| {
+            until.zip(from).is_some_and(|(until, from)| until <= from)
+        };
+        !apart(self.until, other.from) && !apart(other.until, self.from)
+    }
+
+    /// An object's own condition, or else the one its definition's `cleared_by` amounts to.
+    pub fn of_object(object: &'a Placement, def: &'a ObjectDef) -> Condition<'a> {
+        let own = object.condition();
+        match &def.cleared_by {
+            Some(var) if own.var.is_none() => Condition {
+                var: Some(var),
+                from: None,
+                until: Some(1),
+            },
+            _ => own,
+        }
+    }
+
+    /// What is wrong with it in itself.
+    fn problem(&self, defs: &Defs) -> Option<(&'static str, String)> {
+        let Some(var) = self.var else {
+            return (self.from.is_some() || self.until.is_some())
+                .then(|| ("bound_without_var", "from and until need a var".to_string()));
+        };
+        if !defs.vars.contains_key(var) {
+            return Some(("unknown_var", format!("unknown var {var:?}")));
+        }
+        self.from
+            .zip(self.until)
+            .filter(|(from, until)| from >= until)
+            .map(|_| ("empty_range", "from must be below until".to_string()))
+    }
+}
+
+impl Placement {
+    pub fn condition(&self) -> Condition<'_> {
+        Condition {
+            var: self.var.as_deref(),
+            from: self.from,
+            until: self.until,
+        }
+    }
+}
+
+impl NpcSpawn {
+    pub fn condition(&self) -> Condition<'_> {
+        Condition {
+            var: self.var.as_deref(),
+            from: self.from,
+            until: self.until,
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -422,6 +507,9 @@ pub(crate) fn check(
                 fail("unknown_key", "unknown npc".into());
                 continue;
             };
+            if let Some((code, message)) = npc.condition().problem(defs) {
+                fail(code, message);
+            }
             if def.in_water {
                 if let Some(problem) = water_problem(&collision, npc, def.size) {
                     fail("water_npc", problem);
@@ -847,18 +935,19 @@ pub(crate) fn object_flags(object: &Placement, def: &ObjectDef) -> CollisionFlag
 }
 
 /// What already fills each tile with something solid.
-type Filled = BTreeSet<(i32, i32, i16)>;
+/// The tiles solid objects fill so far, each with when.
+type Filled<'a> = BTreeMap<(i32, i32, i16), Vec<Condition<'a>>>;
 
-fn add_objects(
-    at: &At<'_>,
-    defs: &Defs,
+fn add_objects<'a>(
+    at: &At<'a>,
+    defs: &'a Defs,
     ground: &Floor,
     collision: &mut CollisionMap,
-    filled: &mut Filled,
+    filled: &mut Filled<'a>,
     findings: &mut Vec<Finding>,
 ) {
     let map = at.map;
-    let mut seen = BTreeSet::new();
+    let mut seen: BTreeMap<_, Vec<Condition<'_>>> = BTreeMap::new();
     for (index, object) in map.objects.iter().enumerate() {
         let mut fail = |code, message: String| {
             let message = format!("at {}, {}: {message}", object.x, object.y);
@@ -878,18 +967,34 @@ fn add_objects(
             fail("too_loose", problem);
             continue;
         }
-        if !seen.insert((&object.key, object.x, object.y, object.rot)) {
+        let when = Condition::of_object(object, def);
+        if let Some((code, problem)) = object.condition().problem(defs) {
+            fail(code, problem);
+        }
+        let same = seen
+            .entry((&object.key, object.x, object.y, object.rot))
+            .or_default();
+        if same.iter().any(|other| when.coexists(other)) {
             fail("placed_twice", "placed twice".into());
             continue;
         }
+        same.push(when);
         let tiles = footprint_of(object, def, map.level);
         if !def.opening && tiles.iter().any(|&(x, y, l)| ground.get(x, y, l).is_none()) {
             fail("off_ground", "is off the ground".into());
             continue;
         }
         let solid = def.blocks_walk && def.shape == ObjectShape::Solid;
-        if solid && tiles.iter().any(|t| !filled.insert(*t)) {
-            fail("overlap", "overlaps another solid object".into());
+        if solid {
+            let mut overlaps = false;
+            for &tile in &tiles {
+                let there = filled.entry(tile).or_default();
+                overlaps |= there.iter().any(|other| when.coexists(other));
+                there.push(when);
+            }
+            if overlaps {
+                fail("overlap", "overlaps another solid object".into());
+            }
         }
         let flags = object_flags(object, def);
         for (x, y, level) in tiles {

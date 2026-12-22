@@ -154,10 +154,14 @@ impl Document {
             .iter()
             .map(|(_, label, square)| (label.as_str(), &square.map))
             .collect();
-        let findings = check(&files, &self.defs, spawn).findings;
+        let checked = check(&files, &self.defs, spawn);
+        let findings = checked.findings;
+        let warned = self.warnings(&picked, &targets, checked.collision, spawn);
         for target in &targets {
             self.found.remove(target);
+            self.warned.remove(target);
         }
+        self.warned.extend(warned);
         for finding in findings {
             let Some((x, y, _)) = finding.square else {
                 continue;
@@ -180,6 +184,31 @@ impl Document {
         if self.spawn_square().is_none() && !self.squares.is_empty() {
             let finding = Finding::about_maps("spawn_count", "no player spawn in any map");
             problems.push(self.problem(finding, Severity::Error));
+        }
+        problems.extend(
+            self.warned
+                .values()
+                .flatten()
+                .map(|f| self.problem(f.clone(), Severity::Warning)),
+        );
+        for &key in &self.odd {
+            let message = format!(
+                "{} was laid out or commented by hand, which saving will not keep",
+                label_of(key)
+            );
+            let mut finding = Finding::about_maps("not_canonical", message);
+            finding.square = Some(key);
+            problems.push(self.problem(finding, Severity::Warning));
+        }
+        let conditional = self.squares.values().any(|s| {
+            s.map.objects.iter().any(|o| o.var.is_some())
+                || s.map.npcs.iter().any(|n| n.var.is_some())
+        });
+        if conditional {
+            let message =
+                "the game does not apply \"appears when\" yet: it shows and blocks everything";
+            let finding = Finding::about_maps("conditions_ignored", message);
+            problems.push(self.problem(finding, Severity::Warning));
         }
         problems.sort_by(|a, b| {
             (a.severity, a.square, a.tile, a.code, &a.message)

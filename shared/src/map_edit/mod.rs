@@ -9,6 +9,7 @@ mod query;
 mod save;
 mod terrain;
 mod thing;
+mod warnings;
 mod writer;
 mod zones;
 
@@ -172,6 +173,9 @@ pub struct Document {
     recovery_dir: Option<PathBuf>,
     /// What the last checks found, by square position.
     found: BTreeMap<(i32, i32), Vec<Finding>>,
+    warned: BTreeMap<(i32, i32), Vec<Finding>>,
+    /// Squares whose file the writer would not give back as it is: saving one drops hand layout or comments.
+    odd: BTreeSet<Key>,
     base: BTreeMap<Key, Base>,
     /// Which square each entry is in. Only ever looked up.
     home: HashMap<u32, (Key, EntryKind)>,
@@ -233,6 +237,8 @@ impl Document {
             zones_base: (None, ZoneDoc::default()),
             recovery_dir: None,
             found: BTreeMap::new(),
+            warned: BTreeMap::new(),
+            odd: BTreeSet::new(),
             base: BTreeMap::new(),
             home: HashMap::new(),
             next_uid: 1,
@@ -251,6 +257,9 @@ impl Document {
                     let square = document.adopt(map.clone(), FileStyle::of(&text));
                     for (uid, kind) in square.entries() {
                         document.home.insert(uid, (key, kind));
+                    }
+                    if write_square(&map, &square.style) != text {
+                        document.odd.insert(key);
                     }
                     document.squares.insert(key, square);
                     document.base.insert(key, Base { text, map });

@@ -245,6 +245,9 @@ impl Document {
             nudge: (0, 0),
             yaw: 0,
             scale: 100,
+            var: None,
+            from: None,
+            until: None,
             plane: level,
         })
     }

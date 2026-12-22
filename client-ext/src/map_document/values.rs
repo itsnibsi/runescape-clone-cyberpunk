@@ -94,6 +94,16 @@ pub(super) fn fields_of(thing: &Thing) -> VarDictionary {
         "level" => i64::from(thing.level()),
         "tile" => Vector2i::new(x, y),
     };
+    let when = thing.condition();
+    if let Some(var) = when.var {
+        out.set("var", var);
+    }
+    if let Some(from) = when.from {
+        out.set("from", i64::from(from));
+    }
+    if let Some(until) = when.until {
+        out.set("until", i64::from(until));
+    }
     match thing {
         Thing::Object(o) => {
             out.set("rot", i64::from(o.rot));
@@ -113,6 +123,14 @@ pub(super) fn fields_of(thing: &Thing) -> VarDictionary {
     out
 }
 
+fn optional(value: &Variant, what: &str) -> Result<Option<i32>, String> {
+    if value.is_nil() {
+        Ok(None)
+    } else {
+        number(value, what).map(Some)
+    }
+}
+
 /// The fields an Entry dictionary asks for. `strict` refuses names it does not know.
 fn read_fields(dict: &VarDictionary, strict: bool) -> Result<Fields, String> {
     let mut out = Fields::default();
@@ -120,6 +138,13 @@ fn read_fields(dict: &VarDictionary, strict: bool) -> Result<Fields, String> {
         let name = name.to_string();
         match name.as_str() {
             "key" => out.key = Some(value.to_string()),
+            // `null` takes a condition field off.
+            "var" => {
+                let var = Some(value.to_string()).filter(|v| !value.is_nil() && !v.is_empty());
+                out.var = Some(var);
+            }
+            "from" => out.from = Some(optional(&value, "from")?),
+            "until" => out.until = Some(optional(&value, "until")?),
             "tile" => out.tile = Some(vec2_of(&value, "tile")?),
             "level" => out.level = Some(number(&value, "level")?),
             "rot" => out.rot = Some(number(&value, "rot")?),
@@ -156,6 +181,9 @@ pub(super) fn thing_from(value: &Variant) -> Result<Thing, String> {
         _ => return Err("an entry needs a tile".into()),
     };
     let plane = fields.level.unwrap_or(0);
+    let var = fields.var.take().flatten();
+    let from = fields.from.flatten();
+    let until = fields.until.flatten();
     Ok(match key.split_once('.').map(|(kind, _)| kind) {
         Some("npc") => Thing::Npc(NpcSpawn {
             key,
@@ -163,6 +191,9 @@ pub(super) fn thing_from(value: &Variant) -> Result<Thing, String> {
             y,
             wander: fields.wander.unwrap_or(0),
             route: fields.route.unwrap_or_default(),
+            var,
+            from,
+            until,
             plane,
         }),
         Some("item") => Thing::Item(ItemSpawn { key, x, y, plane }),
@@ -174,6 +205,9 @@ pub(super) fn thing_from(value: &Variant) -> Result<Thing, String> {
             nudge: fields.nudge.unwrap_or((0, 0)),
             yaw: fields.yaw.unwrap_or(0),
             scale: fields.scale.unwrap_or(100),
+            var,
+            from,
+            until,
             plane,
         }),
     })

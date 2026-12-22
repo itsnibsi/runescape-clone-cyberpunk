@@ -30,7 +30,7 @@ fn t(x: i32, y: i32) -> TileCoord {
 }
 
 /// A heap east of (32, 32) that needs a bar, and a spot in the water west of it that needs nothing.
-pub(super) fn world(level: u8, chance: u8) -> TestWorld {
+pub(super) fn parts() -> (Scene, CollisionMap) {
     let item = |name: &str| ItemInfo {
         name: name.into(),
         stackable: false,
@@ -96,6 +96,11 @@ pub(super) fn world(level: u8, chance: u8) -> TestWorld {
     let mut map = open_map();
     map.add(t(33, 32), CollisionFlags::BLOCKED);
     map.add(t(31, 32), CollisionFlags::BLOCKED | CollisionFlags::WATER);
+    (scene, map)
+}
+
+pub(super) fn world(level: u8, chance: u8) -> TestWorld {
+    let (scene, map) = parts();
     let cfg = WorldConfig {
         autosave_ticks: 0,
         ..WorldConfig::default()
