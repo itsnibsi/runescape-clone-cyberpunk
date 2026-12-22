@@ -28,6 +28,9 @@ func _ready() -> void:
 		if arg.begins_with("--route-profile="):
 			_run_smoke("res://scripts/route_profile.gd", args, WORLD_WATCHDOG_S)
 			return
+	if "--quit-after-editor-smoke" in args:
+		_run_smoke("res://scripts/editor/editor_smoke.gd", args, WORLD_WATCHDOG_S)
+		return
 	if "--quit-after-ui-smoke" in args:
 		_run_smoke("res://scripts/ui_smoke.gd", args)
 		return

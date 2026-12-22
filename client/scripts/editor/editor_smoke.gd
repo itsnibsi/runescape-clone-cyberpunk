@@ -1,0 +1,434 @@
+extends Node
+## Headless check of the map editor, run with `-- --quit-after-editor-smoke --server=<path>`, plus
+## `--editor-settings=<file>` and `--editor-lists=<file>` so it leaves the author's alone, and `--content=<a copy>` to
+## have the real document save. Drives the editor by clicks and keys where it can. Prints `EDITOR_OK` or
+## `EDITOR_FAIL:<reason>`. With a window, `--editor-shots=<folder>` also writes screenshots on the way.
+
+const Grid := preload("res://scripts/editor/grid_math.gd")
+const TileSpace := preload("res://scripts/tile_space.gd")
+const StageList := preload("res://scripts/editor/panels/stage_list.gd")
+const TIMEOUT_MS := 20000
+
+var _world: Node3D
+var _editor: Node3D
+var _doc: Object
+var _shots := ""
+var _failed := false
+var _slowest := 0.0
+var _slowest_here := 0.0
+var _slow_frame := 0.0
+var _slow_what := ""
+
+func run(args: PackedStringArray) -> void:
+	get_tree().root.size = Vector2i(1600, 900)
+	for argument in args:
+		if argument.begins_with("--editor-shots="):
+			_shots = argument.substr("--editor-shots=".length())
+	_world = load("res://scripts/world_view.gd").new()
+	_world.db_path = ":memory:"
+	_world.player_name = "Editor Smoke"
+	add_child(_world)
+	var conn: Node = _world.conn
+	if not await _until(func() -> bool: return conn.own_id() >= 0 and _world.views.has(conn.own_id())):
+		return _fail("no own entity view (%s)" % conn.last_error())
+	_world.chat.submit_text("::tele 32 23")
+	var settled := func() -> bool: return (not _world.riding and not _world.rig.locked and not _world.cinema.active
+			and _tile() == Vector2i(32, 23))
+	if not await _until(settled):
+		return _fail("never got to the spawn")
+	await _frames(20)
+
+	_key(KEY_F4)
+	await _frames(2)
+	if not _world.editing_map():
+		return _fail("F4 did not open the editor")
+	_editor = _world.editor
+	_doc = _editor.doc
+	var state: RefCounted = _editor.state
+	if _world.map.visible or not _editor.shell.visible:
+		return _fail("the game's view was not put away")
+	if not _doc.dirty().is_empty():
+		return _fail("a document just opened is dirty: %s" % [_doc.dirty()])
+	if not await _until(func() -> bool: return _editor.view.settled()):
+		return _fail("the editor's view never settled")
+
+	_progress("finding clear ground")
+	var clear := _find_clear(14, 10)
+	if clear.size == Vector2i.ZERO:
+		return _fail("no clear ground near the spawn to build on")
+	var at := clear.position
+	_editor.camera.frame(clear.grow(3))
+	if not _editor.camera.top:
+		_key(KEY_T)
+	await _frames(5)
+	await _shot("1_opened")
+	# Every click below goes through the pointer's ray, so check that it lands where it says.
+	_move_to(at)
+	await _frames(1)
+	if _editor.cursor != at:
+		return _fail("the pointer over %s reads %s" % [at, _editor.cursor])
+
+	_progress("Place, by the palette's brush and a click.")
+	# Place, by the palette's brush and a click.
+	var crate := _catalogued("object", func(e: Dictionary) -> bool: return not e.wall and e.blocks_walk and e.width == 1 and e.length == 1)
+	var wall := _catalogued("object", func(e: Dictionary) -> bool: return e.wall)
+	var person := _catalogued("npc", func(_e: Dictionary) -> bool: return true)
+	if crate.is_empty() or wall.is_empty() or person.is_empty():
+		return _fail("the catalogue lacks a crate, a wall or a person")
+	_editor.palette.search.text = _editor.definition(crate).name
+	_editor.palette.refresh()
+	_editor.palette.pick_first()
+	if state.brush.get("type", "") != "entry" or state.tool != "place":
+		return _fail("picking in the palette did not bring up the place tool (%s)" % [state.brush])
+	state.set_brush({"type": "entry", "kind": "object", "key": crate, "rot": 0})
+	_move_to(at + Vector2i(2, 2))
+	await _frames(2)
+	if _editor.gizmos.ghost_count() == 0:
+		return _fail("no ghost under the pointer")
+	await _shot("2_ghost")
+	_click(at + Vector2i(2, 2))
+	await _frames(2)
+	var placed := _on(at + Vector2i(2, 2))
+	if placed == 0:
+		return _fail("a click did not place (%s)" % _editor.shell.message())
+	_key(KEY_Z, true)
+	if _on(at + Vector2i(2, 2)) != 0 or not _doc.dirty().is_empty():
+		return _fail("undo did not take the crate back, or left the square dirty")
+	_key(KEY_Y, true)
+	placed = _on(at + Vector2i(2, 2))
+	if placed == 0:
+		return _fail("redo did not bring it back")
+
+	_progress("A line, by Shift and drag.")
+	# A line, by Shift and drag.
+	_drag(at + Vector2i(1, 7), at + Vector2i(6, 7), true)
+	await _frames(2)
+	var line: PackedInt64Array = _doc.in_rect(Rect2i(at + Vector2i(1, 7), Vector2i(6, 1)), 0, PackedStringArray())
+	if line.size() != 6:
+		return _fail("a Shift drag placed %d of 6 (%s)" % [line.size(), _editor.shell.message()])
+
+	_progress("Box select, move by arrows, turn, delete.")
+	# Box select, move by arrows, turn, delete.
+	_key(KEY_ESCAPE)
+	_key(KEY_1)
+	if state.tool != "select" or not state.brush.is_empty():
+		return _fail("Esc and 1 did not give the select tool with nothing held")
+	_drag(at + Vector2i(0, 7), at + Vector2i(7, 7))
+	if state.selection.size() != 6:
+		return _fail("box select took %d of 6" % state.selection.size())
+	_key(KEY_UP)
+	if _doc.in_rect(Rect2i(at + Vector2i(1, 8), Vector2i(6, 1)), 0, PackedStringArray()).size() != 6 or _on(at + Vector2i(1, 7)) != 0:
+		return _fail("the arrow did not move the selection (%s)" % _editor.shell.message())
+	_drag(at + Vector2i(1, 8), at + Vector2i(1, 7))
+	if _doc.in_rect(Rect2i(at + Vector2i(1, 7), Vector2i(6, 1)), 0, PackedStringArray()).size() != 6:
+		return _fail("dragging the selection did not move it back")
+	_key(KEY_C, true)
+	_key(KEY_V, true)
+	if state.brush.get("type", "") != "clip" or state.tool != "place":
+		return _fail("copy and paste did not hold a clip")
+	_click(at + Vector2i(4, 9))
+	if _doc.in_rect(Rect2i(at + Vector2i(1, 9), Vector2i(6, 1)), 0, PackedStringArray()).size() != 6:
+		return _fail("the pasted clip did not land (%s)" % _editor.shell.message())
+	_key(KEY_Z, true)
+	_key(KEY_ESCAPE)
+	_key(KEY_1)
+
+	_progress("A room of walls, mirrored.")
+	# A room of walls, mirrored.
+	_key(KEY_3)
+	state.set_brush({"type": "entry", "kind": "object", "key": wall, "rot": 0})
+	_editor.toggle_mirror()
+	_editor.set_axis(Vector2i((at.x + 7) * 2, at.y * 2))
+	_drag_corners(at + Vector2i(1, 1), at + Vector2i(5, 5))
+	await _frames(2)
+	var area := Rect2i(at + Vector2i(1, 1), Vector2i(4, 4))
+	var twin_area := Rect2i(at + Vector2i(9, 1), Vector2i(4, 4))
+	var walls := _walls(area)
+	if walls != 16 or _walls(twin_area) != 16:
+		return _fail("a mirrored 4 x 4 room has %d and %d walls, not 16 and 16 (%s)" % [walls, _walls(twin_area), _editor.shell.message()])
+	_move_to(at + Vector2i(6, 6))
+	await _frames(2)
+	await _shot("3_mirrored_room")
+	_key(KEY_M)
+	if _editor.mirror_axes != 0:
+		return _fail("M did not turn the mirror off")
+
+	_progress("Ground and heights.")
+	# Ground and heights.
+	_key(KEY_4)
+	var before: String = _doc.ground_at(at + Vector2i(2, 3), 0)
+	_editor.tools.ground.set_surface("c" if before != "c" else "g")
+	_drag(at + Vector2i(1, 1), at + Vector2i(4, 4), true)
+	await _frames(2)
+	if _doc.ground_at(at + Vector2i(2, 3), 0) == before:
+		return _fail("the ground did not change")
+	_drag(at + Vector2i(1, 6), at + Vector2i(6, 6))
+	_key(KEY_5)
+	var corner := at + Vector2i(7, 8)
+	var height: int = _doc.corner_height(corner)
+	_click_point(Vector2(corner))
+	await _frames(10)
+	if _doc.corner_height(corner) <= height:
+		return _fail("the height tool raised nothing (%s)" % _editor.shell.message())
+	if not TileSpace.hilly:
+		return _fail("the view did not take the new heights")
+	await _shot("4_ground_and_hill")
+
+	_progress("A person with a route, a zone, a condition.")
+	# A person with a route, a zone, a condition.
+	_key(KEY_6)
+	state.set_brush({"type": "entry", "kind": "npc", "key": person, "rot": 0})
+	_click(at + Vector2i(11, 7))
+	await _frames(2)
+	var npc := _on(at + Vector2i(11, 7))
+	if npc == 0 or not _editor.view.has_node_for(npc):
+		return _fail("no person was put down and drawn (%s)" % _editor.shell.message())
+	_key(KEY_ESCAPE)
+	_click(at + Vector2i(11, 7))
+	if state.selection != PackedInt64Array([npc]):
+		return _fail("could not click the person")
+	_key(KEY_P)
+	_click(at + Vector2i(12, 7))
+	_click(at + Vector2i(12, 9))
+	_key(KEY_ENTER)
+	if _doc.entry(npc).route.size() != 2:
+		return _fail("the route has %d stops" % _doc.entry(npc).route.size())
+	await _shot("5_route")
+	_key(KEY_7)
+	_drag(at + Vector2i(8, 6), at + Vector2i(12, 9))
+	if _doc.zones().is_empty():
+		return _fail("no zone was drawn")
+
+	_progress("The stage list ghosts what is not there yet, and gives what is placed its From.")
+	# The stage list ghosts what is not there yet, and gives what is placed its From.
+	var stage: StageList = _editor.shell.stage_slot.get_child(0)
+	var stage_var: String = _doc.vars()[0]
+	_key(KEY_1)
+	stage.choose(stage_var, 2)
+	state.set_brush({"type": "entry", "kind": "object", "key": crate, "rot": 0})
+	_click(at + Vector2i(13, 2))
+	await _frames(2)
+	var later := _on(at + Vector2i(13, 2))
+	if later == 0 or _doc.entry(later).get("from", -1) != 2 or _doc.entry(later).get("var", "") != stage_var:
+		return _fail("placing at a stage did not give a From: %s" % [_doc.entry(later) if later != 0 else {}])
+	if not _editor.view.has_node_for(later):
+		return _fail("a conditioned crate has no node of its own")
+	_key(KEY_ESCAPE)
+	stage.choose(stage_var, 0)
+	await _frames(2)
+	if state.shown_at_stage(_doc.entry(later)):
+		return _fail("the crate of a later stage is not ghosted")
+	await _shot("6_stage")
+	stage.choose("", null)
+
+	_progress("Measure and the other keys that only draw.")
+	# Measure and the other keys that only draw.
+	_key(KEY_8)
+	_drag_corners(at, at + Vector2i(4, 3))
+	if not _editor.tools.measure.text().begins_with("5.0 m"):
+		return _fail("measured %s across a 4 x 3 diagonal" % _editor.tools.measure.text())
+	for pressed: Key in [KEY_O, KEY_O, KEY_O, KEY_Q, KEY_E, KEY_HOME]:
+		_key(pressed)
+		await _frames(2)
+
+	_progress("Levels.")
+	# Levels.
+	_key(KEY_PAGEUP)
+	await _frames(3)
+	if state.level != 1:
+		return _fail("PageUp did not change the level")
+	_key(KEY_PAGEDOWN)
+	await _frames(3)
+
+	_progress("Everything back, and forward again.")
+	# Everything back, and forward again.
+	_key(KEY_1)
+	var steps := 0
+	while not String(_doc.undo_label()).is_empty() and steps < 200:
+		_key(KEY_Z, true)
+		steps += 1
+	await _frames(3)
+	if not _doc.dirty().is_empty():
+		return _fail("after %d undos the document still differs: %s" % [steps, _doc.dirty()])
+	if _on(at + Vector2i(2, 2)) != 0 or _editor.view.has_node_for(npc):
+		return _fail("undoing left things behind")
+	while not String(_doc.redo_label()).is_empty():
+		_key(KEY_Y, true)
+	await _frames(3)
+	if not await _until(func() -> bool: return _editor.view.settled()):
+		return _fail("the view never settled after redo")
+	if _on(at + Vector2i(2, 2)) == 0 or not _editor.view.has_node_for(npc):
+		return _fail("redo did not bring everything back")
+	_editor.camera.frame(clear.grow(2))
+	_key(KEY_T)
+	await _frames(20)
+	await _shot("7_perspective")
+
+	_progress("Leave and come back to the same view, then play from here.")
+	# Leave and come back to the same view, then play from here.
+	var view_was: Dictionary = _editor.camera.state()
+	_key(KEY_F4)
+	await _frames(2)
+	if _world.editing_map() or not _world.map.visible:
+		return _fail("F4 did not give the game back")
+	await _shot("8_game_again")
+	_key(KEY_F4)
+	await _frames(2)
+	if _editor.camera.state() != view_was:
+		return _fail("coming back did not keep the view")
+	var save_wanted: bool = _doc.get("preview") == true or Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--content="))
+	if save_wanted:
+		var spot := at + Vector2i(13, 0)
+		_move_to(spot)
+		await _frames(2)
+		_key(KEY_F5)
+		if not await _until(func() -> bool: return not _world.editing_map() and _tile() == spot):
+			return _fail("F5 did not stand us on %s (at %s; %s)" % [spot, _tile(), _editor.shell.message()])
+	else:
+		print("editor smoke: not saving: pass --content=<a copy of content/> to check save and play")
+	if _failed:
+		return
+	print("editor smoke: slowest input %.1f ms, preview document: %s" % [_slowest, _doc.get("preview") == true])
+	print("EDITOR_OK")
+	conn.shutdown()
+	get_tree().quit()
+
+# ---- helpers ----
+
+## Says where the run has got to, so that a hang or a script error can be placed.
+func _progress(step: String) -> void:
+	print("editor smoke: [%d ms] %s   (slowest input %.0f ms, frame %.0f ms %s)" % [Time.get_ticks_msec(), step, _slowest_here, _slow_frame, _slow_what])
+	_slowest_here = 0.0
+	_slow_frame = 0.0
+
+func _tile() -> Vector2i:
+	var at: Vector2 = _world.conn.entity_position(_world.conn.own_id())
+	return Vector2i(at.round())
+
+func _catalogued(kind: String, wanted: Callable) -> String:
+	var found: Array = _doc.catalogue().filter(func(e: Dictionary) -> bool: return e.kind == kind and wanted.call(e))
+	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.key < b.key)
+	for preferred: String in ["object.crate", "object.grey_room_wall"]:
+		for entry: Dictionary in found:
+			if entry.key == preferred:
+				return preferred
+	return "" if found.is_empty() else found[0].key
+
+## A `width` x `height` rectangle near the spawn with ground, nothing on it, and no hills.
+func _find_clear(width: int, height: int) -> Rect2i:
+	for ring in range(0, 90, 2):
+		for dx in range(-ring, ring + 1, 2):
+			for dy in range(-ring, ring + 1, 2):
+				if maxi(absi(dx), absi(dy)) != ring:
+					continue
+				var rect := Rect2i(Vector2i(32, 23) + Vector2i(dx, dy), Vector2i(width, height))
+				# The ground first: it is far the cheaper of the two to ask.
+				if Grid.rect_tiles(rect).all(func(t: Vector2i) -> bool:
+						return _doc.ground_at(t, 0) != "." and _doc.ground_at(t, 0) != "w" and _doc.corner_height(t) == 0) \
+						and _doc.in_rect(rect.grow(1), 0, PackedStringArray()).is_empty():
+					return rect
+	return Rect2i()
+
+func _on(tile: Vector2i) -> int:
+	var there: PackedInt64Array = _doc.pick(tile, 0)
+	return there[0] if not there.is_empty() else 0
+
+func _walls(area: Rect2i) -> int:
+	var count := 0
+	for uid: int in _doc.in_rect(area, 0, PackedStringArray(["object"])):
+		var entry: Dictionary = _doc.entry(uid)
+		if _editor.definition(entry.key).wall:
+			count += 1
+	return count
+
+func _screen(point: Vector2) -> Vector2:
+	var lift := TileSpace.ground(point)
+	return _editor.camera.camera.unproject_position(Vector3(point.x, lift, -point.y))
+
+func _mouse(point: Vector2, pressed: bool, shift := false) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	event.position = _screen(point)
+	event.shift_pressed = shift
+	_push(event)
+
+func _motion(point: Vector2, mask: int) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = _screen(point)
+	event.button_mask = mask
+	_push(event)
+
+func _push(event: InputEvent) -> void:
+	var started := Time.get_ticks_usec()
+	get_viewport().push_input(event, true)
+	var took := (Time.get_ticks_usec() - started) / 1000.0
+	_slowest = maxf(_slowest, took)
+	if took > _slowest_here:
+		_slowest_here = took
+		_slow_what = event.as_text()
+
+func _move_to(tile: Vector2i) -> void:
+	_motion(Vector2(tile) + Vector2(0.5, 0.5), 0)
+
+func _click_point(point: Vector2) -> void:
+	_motion(point, 0)
+	_mouse(point, true)
+	_mouse(point, false)
+
+func _click(tile: Vector2i) -> void:
+	_click_point(Vector2(tile) + Vector2(0.5, 0.5))
+
+func _drag_points(from: Vector2, to: Vector2, shift := false) -> void:
+	_motion(from, 0)
+	_mouse(from, true, shift)
+	_motion(from.lerp(to, 0.5), MOUSE_BUTTON_MASK_LEFT)
+	_motion(to, MOUSE_BUTTON_MASK_LEFT)
+	_mouse(to, false, shift)
+
+func _drag(from: Vector2i, to: Vector2i, shift := false) -> void:
+	_drag_points(Vector2(from) + Vector2(0.5, 0.5), Vector2(to) + Vector2(0.5, 0.5), shift)
+
+func _drag_corners(from: Vector2i, to: Vector2i) -> void:
+	_drag_points(Vector2(from), Vector2(to))
+
+func _key(code: Key, control := false, shift := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.ctrl_pressed = control
+	event.shift_pressed = shift
+	event.pressed = true
+	_push(event)
+	var up := event.duplicate()
+	up.pressed = false
+	_push(up)
+
+func _shot(name: String) -> void:
+	if _shots.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	await _frames(12)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shots.path_join(name + ".png"))
+
+func _frames(count: int) -> void:
+	for i in count:
+		var started := Time.get_ticks_usec()
+		await get_tree().process_frame
+		_slow_frame = maxf(_slow_frame, (Time.get_ticks_usec() - started) / 1000.0)
+
+func _until(condition: Callable) -> bool:
+	var deadline := Time.get_ticks_msec() + TIMEOUT_MS
+	while not condition.call():
+		if Time.get_ticks_msec() > deadline:
+			return false
+		await get_tree().process_frame
+	return true
+
+func _fail(why: String) -> void:
+	_failed = true
+	print("EDITOR_FAIL:", why)
+	if _world != null:
+		_world.conn.shutdown()
+	get_tree().quit(1)
