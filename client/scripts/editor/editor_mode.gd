@@ -13,7 +13,14 @@ const EditView := preload("res://scripts/editor/edit_view.gd")
 const Gizmos := preload("res://scripts/editor/gizmos.gd")
 const Shell := preload("res://scripts/editor/shell.gd")
 const Underlay := preload("res://scripts/editor/underlay.gd")
-const Fallback := preload("res://scripts/editor/fallback_panels.gd")
+const Dialogs := preload("res://scripts/editor/panels/dialogs.gd")
+const Modal := preload("res://scripts/editor/panels/modal.gd")
+const Palette := preload("res://scripts/editor/panels/palette_panel.gd")
+const Stamps := preload("res://scripts/editor/panels/stamps_panel.gd")
+const Inspector := preload("res://scripts/editor/panels/inspector_panel.gd")
+const Problems := preload("res://scripts/editor/panels/problems_panel.gd")
+const Maps := preload("res://scripts/editor/panels/maps_panel.gd")
+const StageList := preload("res://scripts/editor/panels/stage_list.gd")
 const Kit := preload("res://scripts/editor/ui_kit.gd")
 const TOOL_SCRIPTS := {
 	"select": preload("res://scripts/editor/tools/select.gd"), "place": preload("res://scripts/editor/tools/place.gd"),
@@ -21,7 +28,6 @@ const TOOL_SCRIPTS := {
 	"height": preload("res://scripts/editor/tools/height.gd"), "people": preload("res://scripts/editor/tools/people.gd"),
 	"zone": preload("res://scripts/editor/tools/zone.gd"), "measure": preload("res://scripts/editor/tools/measure.gd"),
 }
-const PANELS := "res://scripts/editor/panels/"
 ## Where the mirror axis and reference image of each square are kept; `--editor-settings=` overrides.
 const SETTINGS := "res://areas/editor.json"
 const RELOAD_TIMEOUT := 5.0
@@ -38,7 +44,9 @@ var shell: Shell
 var gizmos: Gizmos
 var underlay: Underlay
 var tools := {}
-var panels := {}  # script name -> the panel or its stand-in
+var palette: Palette
+var problems_panel: Problems
+var dialogs: Node
 
 ## The tile under the pointer, the exact point there in tiles, and whether the pointer is over the ground at all.
 var cursor := Vector2i.ZERO
@@ -69,6 +77,7 @@ var _problem_wait := 0.0
 var _overlay := 0  # 0 none, 1 blocked and walls, 2 heights
 var _hotbar: Array = []
 var _clipboard := {}
+var _play_to: Array = []  # [tile, level] to stand on once the save has been reread
 var _pending_reload := Callable()
 var _reload_left := 0.0
 var _saved_since_entry := false
@@ -105,7 +114,6 @@ func _open() -> bool:
 	state.library = _world._library
 	state.content_dir = content
 	state.reload_server = reload_server
-	doc.set_recovery_dir(OS.get_user_data_dir().path_join("editor_recovery"))
 	view = EditView.new()
 	view.library = _world._library
 	view.doc = doc
@@ -127,6 +135,9 @@ func _open() -> bool:
 	state.add_menu_item = shell.add_menu_item
 	for name: String in TOOL_SCRIPTS:
 		tools[name] = TOOL_SCRIPTS[name].new(self)
+	# Before the panels, so that it hangs off the editor rather than off whichever panel asks for it first.
+	dialogs = Dialogs.for_state(state, self)
+	dialogs.saved.connect(_on_saved)
 	_add_panels()
 	_add_menus()
 	_listen()
@@ -137,36 +148,47 @@ func _open() -> bool:
 	state.say("Map editor: %s" % mode_name)
 	return true
 
-func _panel_script(name: String) -> Object:
-	var path := PANELS + name + ".gd"
-	if not ResourceLoader.exists(path):
-		return null
-	var script: Script = load(path)
-	if script == null or not script.can_instantiate():
-		push_error("editor: cannot load %s" % path)
-		return null
-	return script.new()
-
 func _add_panels() -> void:
-	for slot: Array in [["palette_panel", shell.left, Fallback.Palette], ["stamps_panel", shell.left, null],
-			["inspector_panel", shell.right, Fallback.Inspector], ["problems_panel", shell.right, Fallback.Problems],
-			["stage_list", shell.stage_slot, Fallback.Stage], ["files", self, Fallback.Files]]:
-		var panel: Object = _panel_script(slot[0])
-		if panel == null:
-			if slot[2] == null:
-				continue
-			panel = slot[2].new()
-		if panel is Fallback.Files:
-			panel.shell = shell
-		slot[1].add_child(panel)
-		if panel.has_method("setup"):
-			panel.setup(state)
-		panels[slot[0]] = panel
+	palette = Palette.new()
+	palette.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shell.left.add_child(palette)
+	var lists := _argument("--editor-lists=")
+	if lists.is_empty():
+		palette.setup(state)
+	else:
+		palette.setup(state, lists)
+	var stamps := Stamps.new()
+	shell.left.add_child(stamps)
+	stamps.setup(state)
+	var inspector := Inspector.new()
+	inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shell.right.add_child(inspector)
+	inspector.setup(state)
+	var tabs := TabContainer.new()
+	tabs.custom_minimum_size.y = 290
+	tabs.tab_focus_mode = Control.FOCUS_NONE
+	shell.right.add_child(tabs)
+	problems_panel = Problems.new()
+	problems_panel.name = "Problems"
+	tabs.add_child(problems_panel)
+	problems_panel.setup(state)
+	var maps := Maps.new()
+	maps.name = "Map"
+	tabs.add_child(maps)
+	maps.setup(state)
+	var stage := StageList.new()
+	shell.stage_slot.add_child(stage)
+	stage.setup(state)
+	stage.stage_changed.connect(func(var_name: String, value: Variant) -> void:
+		state.set_stage({} if var_name.is_empty() or value == null else {"var": var_name, "value": int(value)}))
 
 func _add_menus() -> void:
 	var add := shell.add_menu_item
 	add.call("File", "Save and reload (Ctrl+S)", save)
 	add.call("File", "Play from the cursor (F5)", play)
+	add.call("File", "New region...", func() -> void:
+		var at := Grid.square_of(Vector2i(camera.focus_tile().floor()), state.level)
+		dialogs.new_region(Rect2i(at.x, at.y, 1, 1), state.level))
 	add.call("File", "Leave the editor (F4)", leave)
 	add.call("Edit", "Undo (Ctrl+Z)", func() -> void: state.undo())
 	add.call("Edit", "Redo (Ctrl+Y)", func() -> void: state.redo())
@@ -270,21 +292,12 @@ func hide_game() -> void:
 	if _world.hover_frame.visible:
 		_world.hover_frame.visible = false
 
-func _exit_tree() -> void:
-	if get_tree() != null:
-		get_tree().auto_accept_quit = true
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and _opened and not get_tree().auto_accept_quit:
-		enter()
-		guard(_world.quit_now)
-
 ## Call `then` once unsaved work is saved or given up.
 func guard(then: Callable) -> void:
-	if not _opened:
+	if _opened:
+		dialogs.guard(then)
+	else:
 		then.call()
-		return
-	panels.files.guard(then)
 
 # ---- the level, the look ----
 
@@ -361,7 +374,6 @@ func _refresh_document() -> void:
 	_problems = doc.problems()
 	var unsaved: int = doc.dirty().size()
 	shell.show_document(unsaved, _problems.size(), doc.undo_label())
-	get_tree().auto_accept_quit = unsaved == 0
 	_draw_marks()
 
 # ---- tools, brush, selection ----
@@ -611,11 +623,15 @@ func _sync_mirror(one_side: bool) -> void:
 
 # ---- what is kept beside the map ----
 
-func _settings_path() -> String:
+func _argument(prefix: String) -> String:
 	for argument in OS.get_cmdline_user_args():
-		if argument.begins_with("--editor-settings="):
-			return argument.substr("--editor-settings=".length())
-	return ProjectSettings.globalize_path(SETTINGS)
+		if argument.begins_with(prefix):
+			return argument.substr(prefix.length())
+	return ""
+
+func _settings_path() -> String:
+	var given := _argument("--editor-settings=")
+	return given if not given.is_empty() else ProjectSettings.globalize_path(SETTINGS)
 
 func _load_settings() -> void:
 	var path := _settings_path()
@@ -658,21 +674,39 @@ func _follow_square() -> void:
 # ---- saving, playing ----
 
 func save() -> void:
-	panels.files.save(Callable())
+	_play_to = []
+	dialogs.save()
 
 ## Save, reload, leave and stand on the tile under the cursor.
 func play() -> void:
-	var errors: Array = doc.problems().filter(func(p: Dictionary) -> bool: return p.severity == "error")
-	if not errors.is_empty():
-		state.say("Fix this before playing: %s" % errors[0].message, true)
-		state.fly_to(errors[0].tile, errors[0].square.z, errors[0].uid)
+	problems_panel.refresh()
+	var error: Dictionary = problems_panel.first_error()
+	if not error.is_empty():
+		state.say("Fix this before playing: %s" % error.message, true)
+		problems_panel.jump(error)
 		return
-	var target := cursor if cursor_ok else Vector2i(camera.focus_tile().floor())
-	var level := state.level
-	panels.files.save(func(ok: bool) -> void:
-		if ok:
-			leave()
-			_world.say_to_server("::tele %d %d %d" % [target.x, target.y, level]))
+	_play_to = [cursor if cursor_ok else Vector2i(camera.focus_tile().floor()), state.level]
+	dialogs.save()
+
+## The files are written: have the server reread them, then go and play if that was asked for.
+func _on_saved(written: PackedStringArray) -> void:
+	_draw_due = true
+	_problem_wait = PROBLEM_DELAY
+	if doc.get("preview") == true:
+		state.say("Preview document: nothing was written to disk")
+		_after_reload(true)
+		return
+	state.say("Saved %d files. Reloading..." % written.size())
+	reload_server(func(ok: bool, message: String) -> void:
+		state.say(message, not ok)
+		_after_reload(ok))
+
+func _after_reload(ok: bool) -> void:
+	var to := _play_to
+	_play_to = []
+	if ok and not to.is_empty():
+		leave()
+		_world.say_to_server("::tele %d %d %d" % [to[0].x, to[0].y, to[1]])
 
 ## Ask the server to reread the maps; `then.call(ok, message)` when it answers or gives up.
 func reload_server(then: Callable) -> void:
@@ -693,7 +727,7 @@ func on_server_message(text: String) -> void:
 
 func _text_focused() -> bool:
 	var focused := get_viewport().gui_get_focus_owner()
-	return focused is LineEdit or focused is TextEdit
+	return focused is LineEdit or focused is TextEdit or Modal.is_open()
 
 func _process(delta: float) -> void:
 	if _pending_reload.is_valid():
@@ -855,7 +889,7 @@ func _release() -> void:
 	_draw_due = true
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not active:
+	if not active or Modal.is_open():
 		return
 	if event is InputEventMouseButton:
 		_mouse_button(event)
@@ -941,8 +975,7 @@ func key_pressed(event: InputEventKey) -> void:
 		KEY_F5: play()
 		KEY_F11: shell.toggle_panels()
 		KEY_SLASH, KEY_KP_DIVIDE:
-			if panels.palette_panel.has_method("focus_search"):
-				panels.palette_panel.focus_search()
+			palette.focus_search()
 		KEY_R: turn(-1 if event.shift_pressed else 1)
 		KEY_DELETE, KEY_BACKSPACE: delete_selection()
 		KEY_BRACKETLEFT: _resize(-1)

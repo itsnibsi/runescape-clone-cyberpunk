@@ -20,8 +20,7 @@ var tool := "select"
 var level := 0
 var brush := {}
 var selection := PackedInt64Array()
-## `{var, value, give}`: show the world as it is at `value` of `var`; empty shows everything. `give` marks new entries
-## as appearing from that value.
+## `{var, value}`: show the world as it is at `value` of `var`; empty shows everything.
 var stage := {}
 ## Set by the shell: `func(then: Callable)`, asks the server to reread the maps and calls `then(ok, message)`.
 var reload_server := Callable()

@@ -89,8 +89,9 @@ func _panel(parent: Control) -> PanelContainer:
 func _dock(parent: Control, width: int) -> PanelContainer:
 	var made := _panel(parent)
 	made.custom_minimum_size.x = width
+	made.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", UiTheme.GAP)
+	column.add_theme_constant_override(&"separation", UiTheme.TIGHT)
 	column.clip_contents = true
 	made.add_child(column)
 	return made

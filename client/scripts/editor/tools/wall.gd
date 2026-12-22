@@ -52,13 +52,31 @@ func release() -> void:
 		return
 	var done := false
 	if not dragged:
-		done = state.apply(doc.place([{"kind": "object", "key": key, "level": state.level, "tile": edges[0][0], "rot": edges[0][1]}]))
+		var piece := {"kind": "object", "key": key, "level": state.level, "tile": edges[0][0], "rot": edges[0][1]}
+		piece.merge(condition())
+		done = state.apply(doc.place([piece]))
 	elif _from.x == to.x or _from.y == to.y:
-		done = state.apply(doc.wall_line(key, _from, to, state.level))
+		done = _run("Wall", func() -> Dictionary: return doc.wall_line(key, _from, to, state.level))
 	else:
-		done = state.apply(doc.wall_room(key, Rect2i(_from.min(to), (to - _from).abs()), state.level))
+		done = _run("Room", func() -> Dictionary: return doc.wall_room(key, Rect2i(_from.min(to), (to - _from).abs()), state.level))
 	if done:
 		mode.used_brush({"type": "entry", "kind": "object", "key": key, "rot": 0})
+
+## A run of walls as one undo step, with the brush's stage condition on each piece.
+func _run(label: String, build: Callable) -> bool:
+	var wanted := condition()
+	if wanted.is_empty():
+		return state.apply(build.call())
+	return state.edit(label, func() -> Dictionary:
+		var delta: Dictionary = build.call()
+		if not delta.ok:
+			return delta
+		var squares: Array = delta.squares.duplicate()
+		for square: Dictionary in delta.squares:
+			for entry: Dictionary in square.added:
+				squares.append_array(doc.set_fields(entry.uid, wanted).squares)
+		delta.squares = squares
+		return delta)
 
 func _erase(edges: Array) -> void:
 	var found := PackedInt64Array()

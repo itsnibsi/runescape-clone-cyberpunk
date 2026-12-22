@@ -52,6 +52,14 @@ func cancel() -> bool:
 
 # ---- shared ----
 
+## The stage condition the brush carries, for what is about to be placed.
+func condition() -> Dictionary:
+	var out := {}
+	for field: String in ["var", "from", "until"]:
+		if state.brush.has(field):
+			out[field] = state.brush[field]
+	return out
+
 ## The see-through model of an entry as it would stand.
 func ghost(entry: Dictionary, ok: bool) -> Dictionary:
 	var def: Dictionary = mode.definition(entry.key)

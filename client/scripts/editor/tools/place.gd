@@ -28,9 +28,8 @@ func _entries() -> Array:
 			entry.scale = brush.get("scale", 100)
 		elif brush.kind == "npc":
 			entry.wander = brush.get("wander", 0)
-		if state.stage.get("give", false) and brush.kind != "item":
-			entry["var"] = state.stage["var"]
-			entry["from"] = state.stage.value
+		if brush.kind != "item":
+			entry.merge(condition())
 		out.append(entry)
 	return out
 
