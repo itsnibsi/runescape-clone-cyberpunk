@@ -8,14 +8,13 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const AmountRow := preload("res://scripts/ui/amount_row.gd")
+const TextField := preload("res://scripts/ui/widgets/text_field.gd")
 const CloseButton := preload("res://scripts/ui/close_button.gd")
 ## As `shared::inventory::BANK_SLOTS`.
 const BANK_SLOTS := 240
 const CELL := 40.0
 const ACROSS := 12
 const ROWS := 8
-## Room for the scroll bar beside the grid.
-const BAR := 12.0
 
 signal menu_requested(entries: Array, at: Vector2)
 ## A left click: carry out this entry.
@@ -31,7 +30,7 @@ var close_button := CloseButton.new()
 var title_label := Label.new()
 var deposit_all := _button("Deposit all")
 ## Typing here fades everything in the bank whose name does not contain it. Nothing moves.
-var search := LineEdit.new()
+var search := TextField.new()
 ## 0 the inventory, 1 the equipment.
 var tab := 0
 
@@ -48,7 +47,7 @@ func _init(library: RefCounted) -> void:
 		panel.library = library
 	grid.flush = true
 	carried.flush = true
-	grid.custom_minimum_size = Vector2(ACROSS * CELL + BAR, ROWS * CELL)
+	grid.custom_minimum_size = Vector2(ACROSS * CELL + InventoryPanel.BAR, ROWS * CELL)
 	gear.custom_minimum_size = Vector2(4 * CELL, 7 * CELL)
 	carried.custom_minimum_size = Vector2(4 * CELL, 7 * CELL)
 
@@ -64,10 +63,8 @@ func _init(library: RefCounted) -> void:
 	body.add_child(left)
 	search.placeholder_text = "Search the bank"
 	search.clear_button_enabled = true
-	search.text_changed.connect(func(_text: String) -> void: _searched())
-	search.text_submitted.connect(func(_text: String) -> void: search.release_focus())
 	left.add_child(search)
-	grid.fade = func(slot: int) -> bool: return not matches(grid.info(slot).get("name", ""), search.text)
+	grid.follow(search)
 	left.add_child(grid)
 	left.add_child(picks)
 	var right := VBoxContainer.new()
@@ -106,12 +103,6 @@ func _init(library: RefCounted) -> void:
 		panel.menu_requested.connect(func(slot: int, at: Vector2) -> void:
 			menu_requested.emit(entries.call(slot), at))
 
-## A click anywhere but the search box ends typing in it, or the ability and camera keys would go on typing there.
-func _input(event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click != null and click.pressed and search.has_focus() and not search.get_global_rect().has_point(click.position):
-		search.release_focus()
-
 ## No click or scroll on the panel reaches the world behind it.
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -123,23 +114,11 @@ func open(items: Array) -> void:
 	grid.scroll_vertical = 0
 	visible = true
 
-## Whether an item called `name` is one that `query` is looking for.
 static func matches(name: String, query: String) -> bool:
-	var wanted := query.strip_edges()
-	return wanted.is_empty() or name.containsn(wanted)
+	return InventoryPanel.matches(name, query)
 
-## The first match is scrolled into view.
 func _searched() -> void:
-	grid.refresh()
-	if search.text.strip_edges().is_empty():
-		return
-	var first := -1
-	for slot: int in grid.items:
-		if (first < 0 or slot < first) and matches(grid.info(slot).get("name", ""), search.text):
-			first = slot
-	if first >= 0:
-		@warning_ignore("integer_division")
-		grid.scroll_vertical = int((first / grid.columns()) * grid.cell)
+	grid.show_match(search.text)
 
 func close() -> void:
 	search.clear()

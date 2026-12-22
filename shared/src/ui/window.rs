@@ -116,6 +116,13 @@ pub struct Slots {
     pub tooltip_extras: Vec<Extra>,
 }
 
+impl Slots {
+    /// Whether a picture places them by name.
+    pub fn is_placed(&self) -> bool {
+        matches!(self.across, Across::Places(_))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Across {
     /// As many as fit the width.
@@ -314,7 +321,9 @@ fn read_node(
     let kind = report.need(table.remove("type"), "type")?;
     let kind: RawNode = report.read(toml::Table::from_iter([("type".to_string(), kind)]))?;
     let kind = kind.r#type?;
-    let known = [COMMON, kind.keys()].concat();
+    let mut known = [COMMON, kind.keys()].concat();
+    // Nothing would be drawn of it.
+    known.retain(|key| *key != "style" || kind.style() != "plain");
     let owner = format!("`{}`", kind.name());
     let mut good = true;
     for key in table.keys().filter(|k| !known.contains(&k.as_str())) {
@@ -338,7 +347,10 @@ fn read_node(
     good.then(|| Node {
         width: sizes[0],
         height: sizes[1],
-        style: style.unwrap_or_else(|| kind.style().to_string()),
+        style: style.unwrap_or_else(|| match &widget {
+            Widget::Slots(slots) if slots.is_placed() => "gear_slot".to_string(),
+            _ => kind.style().to_string(),
+        }),
         widget,
     })
 }
@@ -399,13 +411,20 @@ fn read_amount(raw: RawNode, report: &mut Report<'_>) -> Option<Widget> {
             .wrong("give at least one amount, and none of 0");
         return None;
     }
-    let choices = choices.into_iter().map(|choice| match choice {
-        RawChoice::Count(n) => Choice::Count(n),
-        RawChoice::All(_) => Choice::All,
-    });
+    let choices: Vec<Choice> = choices
+        .into_iter()
+        .map(|choice| match choice {
+            RawChoice::Count(n) => Choice::Count(n),
+            RawChoice::All(_) => Choice::All,
+        })
+        .collect();
+    if (1..choices.len()).any(|i| choices[..i].contains(&choices[i])) {
+        report.at("choices").wrong("the same amount is there twice");
+        return None;
+    }
     Some(Widget::Amount {
         text: text?,
-        choices: choices.collect(),
+        choices,
     })
 }
 
@@ -488,6 +507,7 @@ fn read_slots(
                 ("rows", raw.rows.is_some()),
                 ("flush", raw.flush.is_some()),
                 ("drag", raw.drag.is_some()),
+                ("search", raw.search.is_some()),
             ] {
                 if there {
                     report
@@ -782,7 +802,22 @@ pub(super) fn check_together(ui: &Ui, found: &mut Vec<Problem>) {
 }
 
 fn check_looks(node: &Node, theme_id: &str, theme: &Theme, report: &mut Report<'_>) {
-    if !theme.styles.contains_key(&node.style) {
+    let known = |style: &str| theme.styles.contains_key(style);
+    if known(&node.style) {
+        // What is written on a slot has styles of its own.
+        let written: &[&str] = match &node.widget {
+            Widget::Slots(slots) if slots.is_placed() => &["_count", "_name"],
+            Widget::Slots(_) => &["_count"],
+            _ => &[],
+        };
+        for part in written.iter().map(|part| format!("{}{part}", node.style)) {
+            if !known(&part) {
+                report.at("style").wrong(format!(
+                    "these slots also need the style `{part}` in theme `{theme_id}`"
+                ));
+            }
+        }
+    } else {
         let what = format!("style in theme `{theme_id}` called");
         let known = theme.styles.keys().map(String::as_str);
         report.at("style").missing(&what, &node.style, known);

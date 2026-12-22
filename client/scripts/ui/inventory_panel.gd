@@ -8,6 +8,8 @@ const ItemCounts := preload("res://scripts/item_counts.gd")
 const ItemIcons := preload("res://scripts/ui/item_icons.gd")
 const INVENTORY_SLOTS := 28
 const CELL := 40.0
+## Room for the scroll bar beside the slots.
+const BAR := 12.0
 ## The mouse may wander this far during a click before it counts as a drag.
 const DRAG_SLACK := 6.0
 
@@ -49,8 +51,8 @@ var _pointer := Vector2.ZERO
 var _dragging := false
 var _icons := {}  # item id -> Texture2D or null
 
-func _init(slots := INVENTORY_SLOTS) -> void:
-	super(slots, CELL)
+func _init(slots := INVENTORY_SLOTS, side := CELL) -> void:
+	super(slots, side)
 	_grid.mouse_filter = Control.MOUSE_FILTER_PASS
 	_grid.gui_input.connect(_on_input)
 
@@ -86,6 +88,25 @@ func count_text(slot: int) -> String:
 	if counts_all and items.has(slot):
 		return ItemCounts.short(count)
 	return "" if count <= 1 else ItemCounts.short(count)
+
+## Fade every item whose name does not contain what is typed in `search`, and scroll to the first that does. Nothing moves.
+func follow(search: LineEdit) -> void:
+	fade = func(slot: int) -> bool: return not matches(info(slot).get("name", ""), search.text)
+	search.text_changed.connect(func(_text: String) -> void: show_match(search.text))
+
+## Whether an item called `name` is one that `query` is looking for.
+static func matches(name: String, query: String) -> bool:
+	var wanted := query.strip_edges()
+	return wanted.is_empty() or name.containsn(wanted)
+
+func show_match(query: String) -> void:
+	refresh()
+	if query.strip_edges().is_empty():
+		return
+	var found := items.keys().filter(func(slot: int) -> bool: return matches(info(slot).get("name", ""), query))
+	if not found.is_empty():
+		@warning_ignore("integer_division")
+		scroll_vertical = int((found.min() / columns()) * cell)
 
 ## The slot at a screen point, or -1.
 func slot_under(point: Vector2) -> int:
@@ -177,7 +198,7 @@ func _paint() -> void:
 			_draw_unavailable(rect)
 		var count := count_text(slot)
 		if not count.is_empty():
-			UiTheme.write(_grid, "slot_count", rect.position + Vector2(3.0, 12.0), count, ItemCounts.color(items[slot].count))
+			UiTheme.write(_grid, style + "_count", rect.position + Vector2(3.0, 12.0), count, ItemCounts.color(items[slot].count))
 	if _dragging and items.has(_held):
 		var over := _slot_at(_pointer)
 		if over >= 0 and over != _held:

@@ -19,6 +19,9 @@ func run(_args: PackedStringArray) -> void:
 	var bare: Variant = _theme()
 	if not (bare is String and bare.is_empty()):
 		return _fail(str(bare))
+	var kitless: Variant = await load("res://scripts/ui_kit_smoke.gd").new().check(self)
+	if not (kitless is String and kitless.is_empty()):
+		return _fail(str(kitless))
 	var unloaded: Variant = _load_skills()
 	if not (unloaded is String and unloaded.is_empty()):
 		return _fail(str(unloaded))
@@ -1169,7 +1172,7 @@ func _bank_search() -> Variant:
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	click.position = Vector2(-500, -500)
-	panel._input(click)
+	panel.search._input(click)
 	var kept: bool = panel.search.has_focus()
 	panel.free()
 	return "" if held and not kept else "the bank search held %s and after a click elsewhere %s" % [held, kept]

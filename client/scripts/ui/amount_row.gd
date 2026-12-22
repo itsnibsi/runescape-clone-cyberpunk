@@ -9,15 +9,18 @@ const AMOUNTS := [1, 5, 10, ALL]
 ## What a left click moves.
 var amount := 1
 
+## What the row is called, at its start.
+var label := Label.new()
+
 var _amounts := {}  # amount -> Button
 var _typed := LineEdit.new()
 var _typed_for := Callable()
 
-func _init(title := "Amount") -> void:
-	var label := Label.new()
+## `choices` are the amounts to pick from; the first is picked.
+func _init(title := "Amount", choices: Array = AMOUNTS) -> void:
 	label.text = title
 	add_child(label)
-	for n: int in AMOUNTS:
+	for n: int in choices:
 		var pick := Button.new()
 		pick.text = _word(n)
 		pick.focus_mode = Control.FOCUS_NONE
@@ -33,7 +36,7 @@ func _init(title := "Amount") -> void:
 	_typed.text_submitted.connect(_on_typed)
 	_typed.gui_input.connect(_on_typed_input)
 	add_child(_typed)
-	_pick(amount)
+	_pick(choices[0])
 
 func button(n: int) -> Button:
 	return _amounts[n]
@@ -48,7 +51,7 @@ func stop_typing() -> void:
 ## The menu for `target`: the chosen amount first, then the rest, a typed one, Examine and Cancel. `move` takes a number.
 func entries(verb: String, target: Dictionary, move: Callable) -> Array:
 	var list := []
-	for n: int in [amount] + AMOUNTS.filter(func(other: int) -> bool: return other != amount):
+	for n: int in [amount] + _amounts.keys().filter(func(other: int) -> bool: return other != amount):
 		list.append({"kind": "panel", "verb": "%s %s" % [verb, _word(n)], "target": target, "run": move.bind(n)})
 	list.append({"kind": "panel", "verb": verb + " X…", "target": target, "run": _ask.bind(move)})
 	list.append({"kind": "examine", "target": target})

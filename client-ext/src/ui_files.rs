@@ -1,11 +1,15 @@
 //! `content/ui` for GDScript: read and checked by `shared::ui`, handed over with every name replaced by what it stands
 //! for, so that the client only draws.
 
+use crate::numeric::usize_i64;
 use godot::prelude::*;
-use shared::content::load_defs;
+use shared::content::{ContentError, load_defs};
 use shared::ui::{
-    Color as Rgba, Face, Font, Layer, Look, Padding, Paint, Side, State, Style, Theme, Ui, load_ui,
+    Across, Choice, Color as Rgba, Data, Entry, Font, Layer, Length, Look, Node, Padding, Paint,
+    Place, Placement, Press, Size, Slots, State, Style, Theme, Ui, Widget, Window, load_ui_texts,
+    read_ui_texts,
 };
+use std::collections::BTreeMap;
 use std::path::Path;
 
 #[derive(GodotClass)]
@@ -13,6 +17,8 @@ use std::path::Path;
 pub struct UiFiles {
     base: Base<RefCounted>,
     ui: Ui,
+    /// How many slots each kind of data has.
+    slots: BTreeMap<Data, usize>,
     last_error: String,
 }
 
@@ -22,23 +28,40 @@ impl UiFiles {
     /// was read before stays.
     #[func]
     fn load(&mut self, path: GString) -> bool {
-        self.last_error.clear();
-        let root = path.to_string();
-        let root = Path::new(&root);
-        let read = load_defs(root).and_then(|defs| load_ui(root, &defs.containers));
-        match read {
-            Ok(ui) => self.ui = ui,
-            Err(errors) => {
-                let lines: Vec<String> = errors.iter().map(ToString::to_string).collect();
-                self.last_error = lines.join("\n");
-            }
-        }
-        self.last_error.is_empty()
+        self.read(&path.to_string(), None)
+    }
+
+    /// The same with `text` as one more file called `file`, or in the place of the one with that name: a window that is
+    /// not saved, or one that is only for a test.
+    #[func]
+    fn load_with(&mut self, path: GString, file: GString, text: GString) -> bool {
+        self.read(
+            &path.to_string(),
+            Some((file.to_string(), text.to_string())),
+        )
     }
 
     #[func]
     fn last_error(&self) -> GString {
         GString::from(self.last_error.as_str())
+    }
+
+    #[func]
+    fn windows(&self) -> PackedStringArray {
+        let ids = self.ui.windows.keys();
+        ids.map(|id| GString::from(id.as_str())).collect()
+    }
+
+    /// A window as `{place, root, nodes: {name: node}}` with, docked, `title`, `icon`, `min`, `max` (zero for none) and
+    /// `home`; centered, `opens`, `on_close` and `suspends`. A node is `{type, width, height, style}` and its type's own
+    /// keys, all there; a size is points, `"fit"` or `"fill"`. Empty if there is no such window.
+    #[func]
+    fn window(&self, id: GString) -> VarDictionary {
+        self.ui
+            .windows
+            .get(&id.to_string())
+            .map(|window| self.describe(window))
+            .unwrap_or_default()
     }
 
     /// A theme as `{color: {name: Color}, space: {name: points}, type: {name: {face, size, tracking, caps, outline,
@@ -54,6 +77,203 @@ impl UiFiles {
     }
 }
 
+impl UiFiles {
+    fn read(&mut self, root: &str, extra: Option<(String, String)>) -> bool {
+        self.last_error.clear();
+        match read(Path::new(root), extra) {
+            Ok((ui, slots)) => {
+                self.ui = ui;
+                self.slots = slots;
+            }
+            Err(errors) => {
+                let lines: Vec<String> = errors.iter().map(ToString::to_string).collect();
+                self.last_error = lines.join("\n");
+            }
+        }
+        self.last_error.is_empty()
+    }
+
+    fn describe(&self, window: &Window) -> VarDictionary {
+        let mut out = match &window.place {
+            Place::Dock {
+                title,
+                icon,
+                min,
+                max,
+                home,
+            } => vdict! {
+                "place" => Placement::Dock.name(),
+                "title" => title.as_str(),
+                "icon" => icon.name(),
+                "min" => vector(*min),
+                "max" => vector(max.unwrap_or_default()),
+                "home" => Rect2::new(vector([home[0], home[1]]), vector([home[2], home[3]])),
+            },
+            Place::Center {
+                opens,
+                on_close,
+                suspends,
+            } => vdict! {
+                "place" => Placement::Center.name(),
+                "opens" => opens.name(),
+                "on_close" => on_close.name(),
+                "suspends" => &strings(suspends),
+            },
+        };
+        out.set("root", window.root.as_str());
+        out.set(
+            "nodes",
+            &named(&window.nodes, |n| self.node(n).to_variant()),
+        );
+        out
+    }
+
+    fn node(&self, node: &Node) -> VarDictionary {
+        let mut out = match &node.widget {
+            Widget::Row { children, gap } => stack("row", children, gap),
+            Widget::Column { children, gap } => stack("column", children, gap),
+            Widget::Panel { children, gap } => stack("panel", children, gap),
+            Widget::Tabs { pages } => {
+                let (pages, titles): (Vec<_>, Vec<_>) = pages.iter().cloned().unzip();
+                vdict! { "type" => "tabs", "pages" => &strings(&pages), "titles" => &strings(&titles) }
+            }
+            Widget::Label { text } => vdict! { "type" => "label", "text" => text.as_str() },
+            Widget::Button { text, icon, press } => {
+                let mut out = pressed(press);
+                out.set("type", "button");
+                out.set("text", text.as_deref().unwrap_or_default());
+                out.set("icon", icon.map_or("", |icon| icon.name()));
+                out
+            }
+            Widget::Field { hint, clear } => {
+                vdict! { "type" => "field", "text" => hint.as_str(), "clear" => *clear }
+            }
+            Widget::Amount { text, choices } => {
+                let choices = choices.iter().map(|choice| match choice {
+                    Choice::Count(count) => i64::from(*count),
+                    // As the server reads it.
+                    Choice::All => i64::from(u32::MAX),
+                });
+                vdict! {
+                    "type" => "amount",
+                    "text" => text.as_str(),
+                    "choices" => &choices.collect::<PackedInt64Array>(),
+                }
+            }
+            Widget::Slots(slots) => self.slots(slots),
+        };
+        for (key, size) in [("width", node.width), ("height", node.height)] {
+            out.set(
+                key,
+                &match size {
+                    Size::Fit => "fit".to_variant(),
+                    Size::Fill => "fill".to_variant(),
+                    Size::Points(points) => i64::from(points).to_variant(),
+                },
+            );
+        }
+        out.set("style", node.style.as_str());
+        out
+    }
+
+    /// `count` is how many slots the container has; `across` is 0 for as many as fit; `places` is rows of slot numbers, -1
+    /// for a gap, and empty unless the slots are placed.
+    fn slots(&self, slots: &Slots) -> VarDictionary {
+        let (across, rows) = match slots.across {
+            Across::Fixed { across, rows } => (across, rows),
+            _ => (0, 0),
+        };
+        let places: VarArray = match &slots.across {
+            Across::Places(rows) => rows.iter().map(|row| places(row).to_variant()).collect(),
+            _ => VarArray::new(),
+        };
+        let menu: VarArray = slots.menu.iter().map(|e| entry(e).to_variant()).collect();
+        let extras: PackedStringArray = slots
+            .tooltip_extras
+            .iter()
+            .map(|extra| GString::from(extra.name()))
+            .collect();
+        let count = self.slots.get(&slots.bind).copied().unwrap_or_default();
+        vdict! {
+            "type" => "slots",
+            "bind" => slots.bind.name(),
+            "count" => usize_i64(count),
+            "cell" => i64::from(slots.cell),
+            "across" => i64::from(across),
+            "rows" => i64::from(rows),
+            "places" => &places,
+            "flush" => slots.flush,
+            "drag" => slots.drag.map_or("", |drag| drag.name()),
+            "menu" => &menu,
+            "search" => slots.search.as_deref().unwrap_or_default(),
+            "tooltip_extras" => &extras,
+        }
+    }
+}
+
+type Read = (Ui, BTreeMap<Data, usize>);
+
+fn read(root: &Path, extra: Option<(String, String)>) -> Result<Read, Vec<ContentError>> {
+    let defs = load_defs(root)?;
+    let mut texts = read_ui_texts(root)?;
+    if let Some((file, text)) = extra {
+        texts.retain(|(name, _)| *name != file);
+        texts.push((file, text));
+    }
+    let texts: Vec<(&str, &str)> = texts.iter().map(|(l, t)| (&**l, &**t)).collect();
+    let ui = load_ui_texts(&texts, &defs.containers)?;
+    let slots = [Data::InventorySlots, Data::EquipmentSlots, Data::BankSlots]
+        .into_iter()
+        .filter_map(|data| Some((data, defs.containers.get(data.container())?.slot_count())))
+        .collect();
+    Ok((ui, slots))
+}
+
+/// A gap is points, or the name of a space of the theme in use.
+fn stack(kind: &str, children: &[String], gap: &Length) -> VarDictionary {
+    let gap = match gap {
+        Length::Points(points) => i64::from(*points).to_variant(),
+        Length::Space(name) => name.to_variant(),
+    };
+    vdict! { "type" => kind, "children" => &strings(children), "gap" => &gap }
+}
+
+/// `{intent, do, worn_when_shown}`, each empty if it is not said.
+fn pressed(press: &Press) -> VarDictionary {
+    let (intent, action, worn) = match press {
+        Press::Intent {
+            intent,
+            worn_when_shown,
+        } => (intent.name(), "", worn_when_shown.as_deref()),
+        Press::Do(action) => ("", action.name(), None),
+    };
+    vdict! { "intent" => intent, "do" => action, "worn_when_shown" => worn.unwrap_or_default() }
+}
+
+fn entry(entry: &Entry) -> VarDictionary {
+    let mut out = pressed(&entry.press);
+    out.set("verb", entry.verb.as_str());
+    out.set("amounts", entry.amounts.as_deref().unwrap_or_default());
+    out.set("when", entry.when.map_or("", |when| when.name()));
+    out.set(
+        "first_when_shown",
+        entry.first_when_shown.as_deref().unwrap_or_default(),
+    );
+    out
+}
+
+fn places(row: &[Option<usize>]) -> PackedInt64Array {
+    row.iter().map(|p| p.map_or(-1, usize_i64)).collect()
+}
+
+fn strings(list: &[String]) -> PackedStringArray {
+    list.iter().map(|s| GString::from(s.as_str())).collect()
+}
+
+fn vector([x, y]: [u32; 2]) -> Vector2 {
+    points(Padding { x, y })
+}
+
 fn theme(theme: &Theme) -> VarDictionary {
     vdict! {
         "color" => &named(&theme.colors, |c| color(*c).to_variant()),
@@ -66,10 +286,7 @@ fn theme(theme: &Theme) -> VarDictionary {
     }
 }
 
-fn named<T>(
-    map: &std::collections::BTreeMap<String, T>,
-    value: impl Fn(&T) -> Variant,
-) -> VarDictionary {
+fn named<T>(map: &BTreeMap<String, T>, value: impl Fn(&T) -> Variant) -> VarDictionary {
     let mut out = VarDictionary::new();
     for (name, one) in map {
         out.set(name.as_str(), &value(one));
@@ -82,14 +299,9 @@ fn color(Rgba([r, g, b, a]): Rgba) -> Color {
 }
 
 fn font(font: &Font) -> VarDictionary {
-    let face = match font.face {
-        Face::Inter => "inter",
-        Face::BarlowCondensedSemibold => "barlow_condensed_semibold",
-        Face::PlexMono => "plex_mono",
-    };
     let outline = font.outline;
     vdict! {
-        "face" => face,
+        "face" => font.face.name(),
         "size" => i64::from(font.size),
         "tracking" => font.tracking,
         "caps" => font.caps,
@@ -141,12 +353,7 @@ fn layer(layer: &Layer) -> VarDictionary {
         } => vdict! {
             "kind" => "bar",
             "color" => color(*line),
-            "side" => match side {
-                Side::Top => "top",
-                Side::Bottom => "bottom",
-                Side::Left => "left",
-                Side::Right => "right",
-            },
+            "side" => side.name(),
             "size" => i64::from(*size),
         },
         Paint::Dash {

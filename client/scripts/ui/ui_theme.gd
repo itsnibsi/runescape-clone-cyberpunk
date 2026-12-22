@@ -16,6 +16,8 @@ const PICTURES := "res://ui/%s.png"
 
 ## What is wrong with the interface files, or "". `main.gd` shows it and starts nothing.
 static var error := ""
+## The interface files as read (`UiFiles`), for the windows in them. Null without the extension.
+static var files: RefCounted
 static var _data := _read()
 
 # The colours, by the names in the file; what each is for is said there.
@@ -56,9 +58,9 @@ static var FRAME: float = look("window").get("padding", Vector2.ZERO).x
 
 ## The spacing scale every panel uses (`docs/design/interface.md`): from a panel's edge to what is in it, between its
 ## parts, and between things that belong together.
-static var PAD := _space("pad")
-static var GAP := _space("gap")
-static var TIGHT := _space("tight")
+static var PAD := space("pad")
+static var GAP := space("gap")
+static var TIGHT := space("tight")
 ## The type scale: panel titles, everything else, and secondary notes. Chat is a size down, to fit more lines.
 static var FONT_TITLE: int = type_of("title").size
 static var FONT: int = type_of("label").size
@@ -73,7 +75,7 @@ static var _theme: Theme
 static var _boxes := {}  # "style/state" -> StyleBox
 
 static func _read() -> Dictionary:
-	var files: RefCounted = ClassDB.instantiate("UiFiles") if ClassDB.class_exists("UiFiles") else null
+	files = ClassDB.instantiate("UiFiles") if ClassDB.class_exists("UiFiles") else null
 	if files == null:
 		error = "The game's extension is missing or out of date: build client-ext."
 	elif not files.load(ContentFolder.path()):
@@ -96,7 +98,8 @@ static func _part(table: String, name: String, otherwise: Variant) -> Variant:
 static func color(name: String) -> Color:
 	return _part("color", name, Color.MAGENTA)
 
-static func _space(name: String) -> int:
+## A space of the theme, in points.
+static func space(name: String) -> int:
 	return _part("space", name, 0)
 
 ## How a style looks: `{type, color, frame, padding}`, without what it does not say. `state` is `plain`, `hover`, `pressed`,
@@ -228,6 +231,35 @@ static func set_window_opacity(value: float) -> void:
 	window_opacity = clampf(value, MIN_OPACITY, 1.0)
 	for face: Resource in _faded:
 		_set_solid(face)
+
+## Give a control a style other than the one its kind has. What a file's `style` does.
+static func dress(control: Control, style: String) -> void:
+	var made := Theme.new()
+	if not control is PanelContainer:  # its children would take the type from here instead of from their own kind
+		made.default_font = FONT_BODY
+		made.default_font_size = FONT
+	if control is Label:
+		var how := type_of(style)
+		_set_type(made, "Label", style)
+		made.set_color("font_color", "Label", ink(style))
+		made.set_stylebox("normal", "Label", style_box(style))
+		made.set_constant("outline_size", "Label", how.outline)
+		made.set_color("font_outline_color", "Label", how.outline_color)
+		control.uppercase = how.caps
+		if how.tracking > 0.0:
+			var spread := FontVariation.new()
+			spread.base_font = how.font
+			spread.spacing_glyph = roundi(how.tracking)
+			made.set_font("font", "Label", spread)
+	elif control is Button:
+		_set_button(made, "Button", style)
+	elif control is LineEdit:
+		_set_field(made, "LineEdit", style)
+	elif control is PanelContainer:
+		made.set_stylebox("panel", "PanelContainer", style_box(style))
+	else:
+		return
+	control.theme = made
 
 static func theme() -> Theme:
 	if _theme == null:

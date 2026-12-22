@@ -4,82 +4,72 @@ use crate::containers::{BANK, EQUIPMENT, INVENTORY};
 use serde::Deserialize;
 
 macro_rules! name {
-    ($(#[$about:meta])* $name:ident { $($(#[$each:meta])* $item:ident),+ $(,)? }) => {
+    ($(#[$about:meta])* $name:ident { $($item:ident = $written:literal),+ $(,)? }) => {
         $(#[$about])*
         #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
-        #[serde(rename_all = "snake_case")]
-        pub enum $name { $($(#[$each])* $item),+ }
+        pub enum $name { $(#[serde(rename = $written)] $item),+ }
+
+        impl $name {
+            /// As it is written in a file.
+            pub fn name(self) -> &'static str {
+                match self { $($name::$item => $written),+ }
+            }
+        }
     };
 }
 
-name!(Placement { Dock, Center });
+name!(Placement { Dock = "dock", Center = "center" });
 name!(
     /// A small drawing; each client has its own.
-    Icon { Close, Inventory }
+    Icon { Close = "close", Inventory = "inventory" }
 );
 name!(
     /// Something the server sends that opens and closes a window.
-    Event { Bank }
+    Event { Bank = "bank" }
 );
 name!(
     /// What the client does by itself.
-    Action {
-        Use,
-        Examine,
-        Cancel,
-        Close
-    }
+    Action { Use = "use", Examine = "examine", Cancel = "cancel", Close = "close" }
 );
 name!(
     /// When a menu has an entry.
-    Condition { Wearable }
+    Condition { Wearable = "wearable" }
 );
 name!(
     /// What a tooltip adds under the item's name.
-    Extra {
-        Restores,
-        GearCompare
-    }
+    Extra { Restores = "restores", GearCompare = "gear_compare" }
 );
 name!(
     /// A typeface; each client has its own file.
     Face {
-        Inter,
-        BarlowCondensedSemibold,
-        PlexMono
+        Inter = "inter",
+        BarlowCondensedSemibold = "barlow_condensed_semibold",
+        PlexMono = "plex_mono",
     }
 );
-name!(Side {
-    Top,
-    Bottom,
-    Left,
-    Right
-});
+name!(Side { Top = "top", Bottom = "bottom", Left = "left", Right = "right" });
 name!(
     /// What the player asks of the server. Its arguments come from where it is used.
     Intent {
-        MoveItem,
-        BankMove,
-        ItemAction,
-        Drop,
-        Withdraw,
-        BankEquip,
-        Deposit,
-        DepositWorn,
-        DepositAll,
-        BankClose,
+        MoveItem = "move_item",
+        BankMove = "bank_move",
+        ItemAction = "item_action",
+        Drop = "drop",
+        Withdraw = "withdraw",
+        BankEquip = "bank_equip",
+        Deposit = "deposit",
+        DepositWorn = "deposit_worn",
+        DepositAll = "deposit_all",
+        BankClose = "bank_close",
     }
 );
 name!(
     /// Items the server keeps the client told of.
     Data {
-        #[serde(rename = "inventory.slots")]
-        InventorySlots,
-        #[serde(rename = "equipment.slots")]
-        EquipmentSlots,
-        #[serde(rename = "bank.slots")]
-        BankSlots,
+        InventorySlots = "inventory.slots",
+        EquipmentSlots = "equipment.slots",
+        BankSlots = "bank.slots",
     }
 );
 
@@ -122,14 +112,6 @@ impl Data {
             Data::InventorySlots => INVENTORY,
             Data::EquipmentSlots => EQUIPMENT,
             Data::BankSlots => BANK,
-        }
-    }
-
-    pub fn name(self) -> &'static str {
-        match self {
-            Data::InventorySlots => "inventory.slots",
-            Data::EquipmentSlots => "equipment.slots",
-            Data::BankSlots => "bank.slots",
         }
     }
 }

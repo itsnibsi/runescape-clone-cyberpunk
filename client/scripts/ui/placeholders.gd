@@ -9,6 +9,8 @@ const GAP := 2.0
 var cell: float
 ## Slots start at the very left edge, in line with the text above them, instead of being centred.
 var flush := false
+## The theme style of a slot's box; its count is written in `<style>_count`.
+var style := "slot"
 ## This many columns whatever the width; 0 for as many as fit.
 var across := 0:
 	set(value):
@@ -54,4 +56,4 @@ func _paint() -> void:
 		@warning_ignore("integer_division")
 		var at := Vector2(left, 0.0) + Vector2(i % across, i / across) * cell
 		var slot := Rect2(at, Vector2(cell, cell)).grow(-GAP)
-		_grid.draw_style_box(SlotLook.style_box("slot"), slot)
+		_grid.draw_style_box(SlotLook.style_box(style), slot)

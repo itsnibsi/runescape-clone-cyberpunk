@@ -1,0 +1,41 @@
+# Every widget of docs/design/ui-format.md and the settings the bank and the inventory leave out, for the gallery and its
+# smoke check. Not game content.
+
+[window.kit]
+title = "Kit"
+place = "dock"
+icon = "inventory"
+min = [160, 100]
+home = [0, 0, 620, 480]
+root = "all"
+
+[window.kit.node]
+all = { type = "panel", style = "board", gap = "gap", children = ["head", "sizes", "controls", "pages"] }
+head = { type = "row", gap = "tight", children = ["heading", "bag", "shut"] }
+heading = { type = "label", style = "title", text = "Every widget", width = "fill" }
+bag = { type = "button", icon = "inventory", do = "close" }
+shut = { type = "button", icon = "close", do = "close" }
+sizes = { type = "row", gap = 6, children = ["short", "fit", "left", "right"] }
+short = { type = "label", text = "A label with too little room", width = 90 }
+fit = { type = "button", text = "Fit", do = "close" }
+left = { type = "button", text = "Fill", do = "close", width = "fill" }
+right = { type = "button", text = "Fill as well", do = "close", width = "fill" }
+controls = { type = "row", gap = "pad", children = ["search", "amount"] }
+search = { type = "field", text = "Search", clear = true, width = "fill" }
+amount = { type = "amount", style = "note", text = "How many", choices = [2, 50, "all"] }
+pages = { type = "tabs", pages = ["grids", "words"], titles = ["Grids", "Words"], height = "fill" }
+grids = { type = "row", gap = "pad", children = ["fixed", "centred", "worn"] }
+fixed = { type = "slots", bind = "inventory.slots", cell = 40, across = 4, rows = 5, flush = true, search = "search" }
+centred = { type = "slots", bind = "inventory.slots", cell = 40, across = "auto", drag = "move_item", width = "fill" }
+words = { type = "column", gap = "tight", children = ["plain", "note", "caps", "card"] }
+plain = { type = "label", text = "A label" }
+note = { type = "label", style = "note", text = "A note" }
+caps = { type = "label", style = "window_title", text = "A window title" }
+card = { type = "panel", style = "card", children = ["inside"], width = 200 }
+inside = { type = "label", text = "In a card" }
+
+[window.kit.node.worn]
+type = "slots"
+bind = "equipment.slots"
+cell = 40
+places = ["head pocket back", "neck ammo main_hand", "body off_hand legs", "hands feet ring"]

@@ -109,6 +109,13 @@ pub fn load_ui(
     root: &Path,
     containers: &BTreeMap<String, ContainerDef>,
 ) -> Result<Ui, Vec<ContentError>> {
+    let texts = read_ui_texts(root)?;
+    let texts: Vec<(&str, &str)> = texts.iter().map(|(l, t)| (&**l, &**t)).collect();
+    load_ui_texts(&texts, containers)
+}
+
+/// The text of every file, with its path relative to the content directory, in order.
+pub fn read_ui_texts(root: &Path) -> Result<Vec<(String, String)>, Vec<ContentError>> {
     let mut texts = Vec::new();
     let mut unread = Vec::new();
     let mut folders = vec![(root.join(UI_DIR), UI_DIR.to_string())];
@@ -143,11 +150,10 @@ pub fn load_ui(
         return Err(unread);
     }
     texts.sort();
-    let texts: Vec<(&str, &str)> = texts.iter().map(|(l, t)| (&**l, &**t)).collect();
-    load_ui_texts(&texts, containers)
+    Ok(texts)
 }
 
-/// The same from texts in hand, each with its path relative to the content directory.
+/// `load_ui` from texts in hand, each with its path relative to the content directory.
 pub fn load_ui_texts(
     files: &[(&str, &str)],
     containers: &BTreeMap<String, ContainerDef>,

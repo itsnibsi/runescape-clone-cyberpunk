@@ -24,7 +24,7 @@ A window is a file that any client could draw. Looks change by editing data, liv
 2. Theme as data: the tokens in `ui_theme.gd` move to a theme file. Check: screenshots before and after match.
 3. Widget kit: only what the bank and inventory need (`ui-format.md`); others arrive with the window that wants them.
    A gallery shows every one. Check: gallery smoke.
-4. The bank window from a file. Check: the UI smoke's bank checks pass unchanged.
+4. The bank window from a file. Check: the UI and world smokes' bank checks pass unchanged.
 5. The inventory window the same way.
 6. Live reload of windows and themes, and a second theme to prove a look is only data.
 7. Interface editor: widget tree, palette, properties, preview at three window sizes, save. Comments in the file
@@ -57,3 +57,6 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
 - 2026-12-22: step 2 done. The client's whole look comes from `base.toml`, the hand-drawn frames, tabs, slots and menus too, not
   only the constants. Checked by listing every item of the Godot theme and by pictures before and after. Meant changes: a button held under
   the pointer looks pressed (it fell back to the engine's own box), and the gear slots' edge lies inside the slot. Next: step 3.
+- 2026-12-22: step 3 done. `built_window.gd` makes a window from its file, with every widget of the format. The bank and the inventory from
+  their files stand in the gallery beside today's and look the same. The worn gear's grid, the search box and the tabs became widgets
+  of their own, and the hand-written bank and equipment windows use the first two. Next: step 4.

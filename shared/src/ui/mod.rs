@@ -10,7 +10,7 @@ mod window;
 #[cfg(test)]
 mod tests;
 
-pub use load::{UI_DIR, load_ui, load_ui_texts};
+pub use load::{UI_DIR, load_ui, load_ui_texts, read_ui_texts};
 pub use names::{Action, Condition, Data, Event, Extra, Face, Icon, Intent, Placement, Role, Side};
 pub use raw::Length;
 pub use theme::{

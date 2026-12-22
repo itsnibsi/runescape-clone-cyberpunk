@@ -185,3 +185,5 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
   look as a file. The other way was more keys on every style. **Revisit if** the editor (step 7) finds the list of styles too long.
 - **Broken interface files stop the game with a message** naming file and line, before the login screen. There is no built-in copy of the look
   to fall back on, since it would quietly go stale. **Revisit if** a player without the source ever sees it.
+- **Windows from files are laid out by Godot's own containers**, not a layout engine of ours: they follow the format's rules to within a point,
+  which the smoke checks on the bank. **Revisit if** a second client must match to the pixel.

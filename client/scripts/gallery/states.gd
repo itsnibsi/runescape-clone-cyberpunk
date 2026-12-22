@@ -29,6 +29,8 @@ const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const DeparturesPanel := preload("res://scripts/ui/departures_panel.gd")
 const HelpPanel := preload("res://scripts/ui/help_panel.gd")
+const BuiltWindow := preload("res://scripts/ui/built_window.gd")
+const ContentFolder := preload("res://scripts/content_folder.gd")
 
 ## The windows' default and smallest sizes, as `world_view.gd` adds them.
 const SIDE := Vector2(212, 368)
@@ -48,6 +50,7 @@ const LONG_PLAYER := "Wwwwwwwwwwwwwwww"
 ## Filler, not game text.
 const LONG_TEXT := "This is filler that goes on for long enough to wrap several times, so that the panel has to find room for it without pushing anything off the screen or hiding the way out. "
 const LONG_CHOICE := "A rather long thing to say, long enough that it has to be wrapped onto a second line of its own."
+const KIT := "res://scripts/gallery/kit.toml"
 const FACE := "characters/worker.tscn"
 
 var library: RefCounted
@@ -102,6 +105,15 @@ func list() -> Array:
 	out.append(_state("Bank: all slots", "middle", _bank.bind(_filled(BankPanel.BANK_SLOTS), 0)))
 	out.append(_state("Bank: huge stacks", "middle", _bank.bind(_stacks(BankPanel.BANK_SLOTS), 0)))
 	out.append(_state("Bank: equipment tab", "middle", _bank.bind(_filled(40), 1)))
+
+	# What the building blocks of `content/ui` come to: the real files, and a sampler of what they do not use.
+	out.append(_state("Bank: from its file", "middle", _built.bind("bank", 0)))
+	out.append(_state("Bank: from its file, equipment tab", "middle", _built.bind("bank", 1)))
+	out.append(_window("Inventory: from its file", SIDE, _built.bind("inventory", 0)))
+	out.append(_window("Inventory: from its file, smallest window", SIDE_SMALLEST, _built.bind("inventory", 0)))
+	out.append(_state("Kit: every widget", "middle", _kit.bind(0, false)))
+	out.append(_state("Kit: a search", "middle", _kit.bind(0, true)))
+	out.append(_state("Kit: the second page", "middle", _kit.bind(1, false)))
 
 	var purse := [_entry(0, "item.scrip", 100000)]
 	var shelf := _filled(ShopPanel.SHOP_SLOTS, 10)
@@ -372,6 +384,39 @@ func _bank(items: Array, tab: int) -> Array:
 		panel.gear.show_items(_worn())
 		panel.open(items)
 		panel.show_tab(tab)
+		return true]
+
+## A window of `content/ui`, as its file says it, with things in it and its first tabs on page `tab`.
+func _built(id: String, tab: int) -> Array:
+	return _filled_window(UiTheme.files.window(id), tab)
+
+## The sampler `kit.toml`, which is no part of the game's content.
+func _kit(tab: int, searching: bool) -> Array:
+	var files: RefCounted = ClassDB.instantiate("UiFiles")
+	if not files.load_with(ContentFolder.path(), "ui/kit.toml", FileAccess.get_file_as_string(KIT)):
+		push_error("%s: %s" % [KIT, files.last_error()])
+		return [Label.new(), func() -> bool: return false]
+	var made := _filled_window(files.window("kit"), tab)
+	return [made[0], func() -> bool:
+		var filled: bool = made[1].call()
+		if searching:
+			made[0].parts.search.text = library.item(_all[5]).name
+			made[0].parts.search.text_changed.emit(made[0].parts.search.text)
+		return filled]
+
+func _filled_window(description: Dictionary, tab: int) -> Array:
+	var panel := BuiltWindow.new(description, library)
+	panel.pressed.connect(func(node: String) -> void: print("[gallery] pressed %s" % node))
+	panel.slot_clicked.connect(func(node: String, slot: int) -> void: print("[gallery] clicked %s %d" % [node, slot]))
+	panel.slot_moved.connect(func(node: String, from: int, to: int) -> void:
+		print("[gallery] would move %s %d to %d" % [node, from, to]))
+	return [panel, func() -> bool:
+		panel.fill("inventory.slots", _filled(28))
+		panel.fill("equipment.slots", _worn())
+		panel.fill("bank.slots", _filled(40))
+		for part: Control in panel.parts.values():
+			if part is BuiltWindow.Pages:
+				part.show_page(tab)
 		return true]
 
 ## `picked` is the slot chosen on the shown tab, or -1.

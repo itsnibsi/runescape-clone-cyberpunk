@@ -365,6 +365,24 @@ fn slots_are_laid_out_one_way() {
         "flush",
         "does not go with `places`",
     );
+    bank(
+        "cell = 48",
+        "cell = 48\nsearch = \"search\"",
+        "search",
+        "does not go with `places`",
+    );
+    bank(
+        "[1, 5, 10, \"all\"]",
+        "[1, 5, 5, \"all\"]",
+        "picks",
+        "there twice",
+    );
+    bank(
+        "body = { type = \"row\",",
+        "body = { type = \"row\", style = \"card\",",
+        "body",
+        "`style` is not a key of `row`",
+    );
     inventory(
         "across = \"auto\"",
         "across = \"auto\"\nrows = 4",
@@ -375,6 +393,25 @@ fn slots_are_laid_out_one_way() {
     bank("\"- legs -\"", "\"- legs head\"", "places", "placed twice");
     bank("\"- legs -\"", "\"- legs\"", "places", "as many places");
     bank("\"- legs -\"", "\"- lgs -\"", "places", "no slot `lgs`");
+}
+
+#[test]
+fn placed_slots_have_styles_for_what_is_written_on_them() {
+    bank(
+        "style = \"gear_slot\"",
+        "style = \"slot\"",
+        "style",
+        "also need the style `slot_name`",
+    );
+    let plain = BANK.replace("style = \"gear_slot\"\n", "");
+    assert_ne!(plain, BANK);
+    let files = [
+        ("ui/bank.toml", &*plain),
+        ("ui/inventory.toml", INVENTORY),
+        ("ui/base.toml", BASE_THEME),
+    ];
+    let ui = load(&files).expect("reads");
+    assert_eq!(ui.windows["bank"].nodes["gear"].style, "gear_slot");
 }
 
 #[test]

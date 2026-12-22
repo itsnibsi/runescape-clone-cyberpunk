@@ -1,7 +1,8 @@
 # The interface format: `content/ui`
 
-Status: steps 1 and 2 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
-`content-check` runs it, and the client takes its whole look from `base`. It does not draw the windows yet (steps 4, 5). Decision: ADR 0033.
+Status: steps 1 to 3 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
+`content-check` runs it, the client takes its whole look from `base`, and
+`built_window.gd` makes a window from its file. The game does not show those yet (steps 4, 5); the gallery does. Decision: ADR 0033.
 It holds what the **bank and inventory windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, list, meter, icon, scroll, theme inheritance, ...).
 
@@ -31,20 +32,21 @@ Sizes first, then positions, top down. `width`, `height`: a number, `"fit"` (def
 - **Fit** is the natural size: text unwrapped on one line, as the client measures it. Nothing wraps (when a widget that
   wraps is added: all widths are solved first, then heights). Every node's minimum is its fit size.
 - **`row`, `column`**, `panel` (a framed column): children in order, `gap` apart. Along the main axis a number is used as
-  is, `fit` takes fit, and `fill` children share equally what is left, none below its fit (those are set to it and the
+  is (but no lower than a line of its text), `fit` takes fit, and `fill` children share equally what is left, none below its fit (those are set to it and the
   others share again); whole points, leftovers one each to the first. With no `fill` child the space stays at the end.
 - Across the axis, in this order: a number is kept, at the start; `fill` and `fit` take the whole width or height.
   There is no `align` or `justify`. `padding` comes only from the node's style, `gap` only from the node.
 - **`tabs`**: a bar (a `button` per page, `tight` apart, centred), `tight`, then the pages. Fit width is the widest of
   the bar and **every** page; fit height is bar plus the tallest page, so switching moves nothing. Every page gets the
   same rectangle; one is shown. Nothing else is ever hidden: there are no hidden nodes.
-- A `button` with `icon` is a square (26, `size.close`), never stretched, centred across the axis. Labels sit top left.
+- A `button` with `icon` is a square (26, `size.close`), never stretched, centred across the axis. A label's text starts at
+  the left, in the middle of its height.
 - **Root**: a centred window's root takes its fit size and is centred on the screen (`fill` on it means fit). A dock
   window's root takes the frame's whole content area, whatever its own size says; the frame is at least `min` and at
   least the root's fit plus the frame.
 
 ## Widgets (closed set)
-| Type | Required | Optional (besides `width`, `height`, `style`) | Meaning |
+| Type | Required | Optional (besides `width`, `height` and, on what draws something, `style`) | Meaning |
 |---|---|---|---|
 | `row`, `column` | `children` | `gap` | layout |
 | `panel` | `children` | `gap` | a column drawn with its style's frame and padding |
@@ -66,7 +68,9 @@ Sizes first, then positions, top down. `width`, `height`: a number, `"fit"` (def
 - Where the columns start: with `flush`, at `-2` (the first slot face is on the node's left edge, so it lines up with
   text above); else at `floor(max(w - n x cell, 0) / 2)`, centred.
 - `places` = one string per row of slot names, `-` for a gap: a picture of where each named slot sits. Fit is its columns and rows
-  times `cell`, centred across. An empty place shows the slot's name. `flush`, `rows` and `drag` are forbidden.
+  times `cell`, centred across. An empty place shows the slot's name. `flush`, `rows`, `drag` and
+  `search` are forbidden. Their style is `gear_slot` unless they name one.
+- A style that slots name needs its `<style>_count` too, and with `places` its `<style>_name`.
 
 Built in, so no file says it: the icon; the count (nothing for 1, `100K` style, coloured by size); a stand-in for an
 unknown item; faded counts of 0; drag after 6 points, dashed outlines on source and target, the move shown at once and
@@ -283,16 +287,21 @@ read as one raw struct with every key optional, then checked per type, so the me
 - Built: `UiFiles` (`client-ext/src/ui_files.rs`), a class of its own so that the look needs no item library: `load(path) -> bool`,
   `last_error()`, `theme(id)` (names replaced; colours as `Color`, padding as `Vector2`, each state filled in from the plain form).
   `ui_theme.gd` makes the Godot theme, the style boxes (`style_box(style, state)`) and the names panels use from it.
-- To come, on `UiFiles`: `window(id)` (`{place, root, nodes: {name: {type, ...}}, ...}`,
-  defaults filled in), `menu(window, node, {item, slot, actions, wearable, amount, shown})` →
+- `windows()`; `window(id)` (`{place, root, nodes: {name: {type, width, height, style, ...}}, ...}`, defaults filled in,
+  `places` as slot numbers); `load_with(path, file, text)` reads the files with one more, unsaved or only for a test.
+- `client/scripts/ui/built_window.gd` makes the controls: `BuiltWindow.new(window, library)`, `parts` by node name,
+  `fill(data, items)`, `is_shown(page)`, and `pressed`, `slot_clicked`, `slot_menu`, `slot_moved`, each with the node's name. It
+  decides nothing about them; the page, amount and search it keeps itself. Every widget is in the gallery ("Kit", from
+  `gallery/kit.toml`) and checked by `ui_kit_smoke.gd`, which also holds the bank from its file against today's, part by part.
+- To come, on `UiFiles`: `menu(window, node, {item, slot, actions, wearable, amount, shown})` →
   `[{verb, amount, intent or do, args}]`.
 - `GameConnection.send_intent(name, args) -> bool`: `Intent` builds the `ClientMessage`; an unknown name or a missing or
   out-of-range argument warns and sends nothing. The typed functions stay for other code.
-- A shared loader in the client holds the parsed files, so a window can be built without an item library.
+- `UiTheme.files` holds the parsed files for the whole client.
 - **The bank stays `bank_panel.gd`**, an adapter that builds the tree (from today's `InventoryPanel`, `EquipmentPanel`,
   `AmountRow`, `CloseButton`) and keeps its members by node: `grid` = `stored`, `carried`, `gear`, `picks`, `search`,
   `title_label` = `heading`, `close_button` = `shut`, `deposit_all` = `bank_all`, `tab`, `tab_button`, `show_tab`,
-  `open`, `close`, `dismiss`, `entries_at`, `matches`, `_searched`, `_input`, `menu_requested`, `chosen`. So the smokes,
+  `open`, `close`, `dismiss`, `entries_at`, `matches`, `_searched`, `menu_requested`, `chosen`. So the smokes,
   gallery and screenshot tool run unchanged.
 - Export builds: the files are read like the rest of `content/`, from the folder beside the game or `--content=`, never
   `res://`; asset names map to `res://` files the client preloads. Packaging `content/` is unsolved for all content today.
