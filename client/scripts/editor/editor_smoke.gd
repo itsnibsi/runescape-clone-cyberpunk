@@ -1,7 +1,7 @@
 extends Node
 ## Headless check of the map editor, run with `-- --quit-after-editor-smoke --server=<path>`, plus
-## `--editor-settings=<file>` and `--editor-lists=<file>` so it leaves the author's alone, and `--content=<a copy>` to
-## have the real document save. Drives the editor by clicks and keys where it can. Prints `EDITOR_OK` or
+## `--editor-settings=`, `--editor-lists=` and `--editor-stamps=` so it leaves the author's alone, and `--content=` a
+## copy of the content to check saving and playing. Drives the editor by clicks and keys where it can. Prints `EDITOR_OK` or
 ## `EDITOR_FAIL:<reason>`. With a window, `--editor-shots=<folder>` also writes screenshots on the way.
 
 const Grid := preload("res://scripts/editor/grid_math.gd")
@@ -25,6 +25,8 @@ func run(args: PackedStringArray) -> void:
 	for argument in args:
 		if argument.begins_with("--editor-shots="):
 			_shots = argument.substr("--editor-shots=".length())
+		if argument.begins_with("--editor-stamps="):
+			_copy_starters(argument.substr("--editor-stamps=".length()))
 	_world = load("res://scripts/world_view.gd").new()
 	_world.db_path = ":memory:"
 	_world.player_name = "Editor Smoke"
@@ -124,16 +126,14 @@ func run(args: PackedStringArray) -> void:
 	_drag(at + Vector2i(1, 8), at + Vector2i(1, 7))
 	if _doc.in_rect(Rect2i(at + Vector2i(1, 7), Vector2i(6, 1)), 0, PackedStringArray()).size() != 6:
 		return _fail("dragging the selection did not move it back")
-	_editor.shell.say("")
 	_key(KEY_C, true)
-	if not _stubbed("copy"):
-		_key(KEY_V, true)
-		if state.brush.get("type", "") != "clip" or state.tool != "place":
-			return _fail("copy and paste did not hold a clip")
-		_click(at + Vector2i(4, 9))
-		if _doc.in_rect(Rect2i(at + Vector2i(1, 9), Vector2i(6, 1)), 0, PackedStringArray()).size() != 6:
-			return _fail("the pasted clip did not land (%s)" % _editor.shell.message())
-		_key(KEY_Z, true)
+	_key(KEY_V, true)
+	if state.brush.get("type", "") != "clip" or state.tool != "place":
+		return _fail("copy and paste did not hold a clip (%s)" % _editor.shell.message())
+	_click(at + Vector2i(4, 9))
+	if _doc.in_rect(Rect2i(at + Vector2i(1, 9), Vector2i(6, 1)), 0, PackedStringArray()).size() != 6:
+		return _fail("the pasted clip did not land (%s)" % _editor.shell.message())
+	_key(KEY_Z, true)
 	_key(KEY_ESCAPE)
 	_key(KEY_1)
 
@@ -162,23 +162,20 @@ func run(args: PackedStringArray) -> void:
 	_key(KEY_4)
 	var before: String = _doc.ground_at(at + Vector2i(2, 3), 0)
 	_editor.tools.ground.set_surface("c" if before != "c" else "g")
-	_editor.shell.say("")
 	_drag(at + Vector2i(1, 1), at + Vector2i(4, 4), true)
 	await _frames(2)
-	if not _stubbed("paint_ground") and _doc.ground_at(at + Vector2i(2, 3), 0) == before:
+	if _doc.ground_at(at + Vector2i(2, 3), 0) == before:
 		return _fail("the ground did not change")
 	_drag(at + Vector2i(1, 6), at + Vector2i(6, 6))
 	_key(KEY_5)
 	var corner := at + Vector2i(7, 8)
 	var height: int = _doc.corner_height(corner)
-	_editor.shell.say("")
 	_click_point(Vector2(corner))
 	await _frames(10)
-	if not _stubbed("paint_height"):
-		if _doc.corner_height(corner) <= height:
-			return _fail("the height tool raised nothing (%s)" % _editor.shell.message())
-		if not TileSpace.hilly:
-			return _fail("the view did not take the new heights")
+	if _doc.corner_height(corner) <= height:
+		return _fail("the height tool raised nothing (%s)" % _editor.shell.message())
+	if not TileSpace.hilly:
+		return _fail("the view did not take the new heights")
 	await _shot("4_ground_and_hill")
 
 	_progress("A person with a route, a zone, a condition.")
@@ -202,10 +199,9 @@ func run(args: PackedStringArray) -> void:
 		return _fail("the route has %d stops" % _doc.entry(npc).route.size())
 	await _shot("5_route")
 	_key(KEY_7)
-	_editor.shell.say("")
 	var zones_before: int = _doc.zones().size()
 	_drag(at + Vector2i(8, 6), at + Vector2i(12, 9))
-	if not _stubbed("set_zone") and _doc.zones().size() != zones_before + 1:
+	if _doc.zones().size() != zones_before + 1:
 		return _fail("no zone was drawn")
 
 	_progress("The stage list ghosts what is not there yet, and gives what is placed its From.")
@@ -244,12 +240,13 @@ func run(args: PackedStringArray) -> void:
 	stamps.choose(stamps.stamps[0].name)
 	if state.brush.get("type", "") != "clip" or state.tool != "place":
 		return _fail("choosing a stamp did not hold it")
-	_editor.shell.say("")
 	_click(at + Vector2i(4, 4))
-	if not _stubbed("stamp") and _doc.in_rect(clear.grow(8), 0, PackedStringArray()).size() <= before_stamp \
-			and not _editor.shell.message().contains(":"):
-		return _fail("the stamp neither landed nor said why (%s)" % _editor.shell.message())
+	if _doc.in_rect(clear.grow(8), 0, PackedStringArray()).size() <= before_stamp:
+		return _fail("the starter stamp did not land (%s)" % _editor.shell.message())
+	_key(KEY_Z, true)
 	_key(KEY_ESCAPE)
+	if not await _own_stamp(stamps, clear, crate, wall, person):
+		return
 	var picture := OS.get_user_data_dir().path_join("editor_smoke_reference.png")
 	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0.2, 0.6, 1.0))
@@ -266,12 +263,6 @@ func run(args: PackedStringArray) -> void:
 	_editor.underlay.show_data({})
 	_editor.underlay.changed.emit()
 	DirAccess.remove_absolute(picture)
-	if _doc.get("preview") == true:
-		_key(KEY_S, true)
-		if not _editor.shell.message().begins_with("Preview document"):
-			return _fail("Ctrl+S said %s" % _editor.shell.message())
-		if not _doc.dirty().is_empty():
-			return _fail("saving left squares dirty")
 	# The smallest window the editor is made for.
 	get_tree().root.size = Vector2i(1024, 640)
 	await _frames(5)
@@ -334,7 +325,8 @@ func run(args: PackedStringArray) -> void:
 	await _frames(2)
 	if _editor.camera.state() != view_was:
 		return _fail("coming back did not keep the view")
-	var save_wanted: bool = _doc.get("preview") == true or Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--content="))
+	# Saving writes the maps, so it is only done on a copy.
+	var save_wanted := Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--content="))
 	if save_wanted:
 		var spot := at + Vector2i(13, 0)
 		_move_to(spot)
@@ -346,33 +338,98 @@ func run(args: PackedStringArray) -> void:
 			return _fail("F5 did not stand us on %s (at %s; %s)" % [spot, _tile(), _editor.shell.message()])
 		if _editor.shell.message().contains("cannot reread maps"):
 			print("editor smoke: STUB reload maps: the editor said so")
-		if _doc.get("preview") != true:
-			# What was written reads back the same.
-			var again: Object = ClassDB.instantiate("MapDocument")
-			if not again.open(_world.content_path()):
-				return _fail("the saved maps do not open: %s" % again.last_error())
-			var saved: PackedInt64Array = again.pick(at + Vector2i(2, 2), 0)
-			if saved.is_empty() or again.entry(saved[0]).key != crate:
-				return _fail("the saved maps lack the crate")
-			if not _doc.dirty().is_empty():
-				return _fail("saving left the document dirty: %s" % [_doc.dirty()])
+		# What was written reads back the same.
+		var again: Object = ClassDB.instantiate("MapDocument")
+		if not again.open(_world.content_path()):
+			return _fail("the saved maps do not open: %s" % again.last_error())
+		var saved: PackedInt64Array = again.pick(at + Vector2i(2, 2), 0)
+		if saved.is_empty() or again.entry(saved[0]).key != crate:
+			return _fail("the saved maps lack the crate")
+		if not _doc.dirty().is_empty():
+			return _fail("saving left the document dirty: %s" % [_doc.dirty()])
 	else:
 		print("editor smoke: not saving: pass --content=<a copy of content/> to check save and play")
 	if _failed:
 		return
-	print("editor smoke: slowest input %.1f ms, preview document: %s" % [_slowest, _doc.get("preview") == true])
+	print("editor smoke: slowest input %.1f ms" % _slowest)
 	print("EDITOR_OK")
 	conn.shutdown()
 	get_tree().quit()
 
 # ---- helpers ----
 
-## Whether the last action was answered with "not implemented yet", which the document says for what it lacks.
-func _stubbed(method: String) -> bool:
-	var message: String = _editor.shell.message()
-	if not (message.contains("not implemented yet") or message.contains("cannot %s yet" % method)):
+## The starter stamps into the stamp folder the run uses, so the author's folder is never written.
+func _copy_starters(to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(to)
+	var from := "res://areas/templates"
+	for file in DirAccess.get_files_at(from):
+		if file.ends_with(".json"):
+			DirAccess.copy_absolute(from.path_join(file), to.path_join(file))
+
+## Build a corner of everything a stamp holds, save it as one, read it back from disk and place it, plain and
+## mirrored. Undone again at the end.
+func _own_stamp(stamps: Stamps, clear: Rect2i, crate: String, wall: String, person: String) -> bool:
+	var state: RefCounted = _editor.state
+	var spot := _find_clear(6, 6)
+	if spot.size == Vector2i.ZERO:
+		_fail("no clear ground for a stamp")
 		return false
-	print("editor smoke: STUB %s: the editor said \"%s\"" % [method, message])
+	var from := spot.position
+	var made: Dictionary = _doc.place([
+		{"kind": "object", "key": crate, "level": 0, "tile": from + Vector2i(1, 1), "nudge": Vector2i(10, -5), "yaw": 0},
+		{"kind": "object", "key": wall, "level": 0, "tile": from + Vector2i(1, 2), "rot": 0},
+		{"kind": "npc", "key": person, "level": 0, "tile": from + Vector2i(3, 1),
+			"route": [from + Vector2i(3, 3), from + Vector2i(4, 3)]},
+	])
+	if not state.apply(made):
+		_fail("could not build what to stamp: %s" % made.error)
+		return false
+	state.set_selection(_doc.in_rect(spot, 0, PackedStringArray()))
+	stamps.name_edit.text = "smoke corner"
+	stamps.save_selection()
+	var file: String = stamps.store.path_of("smoke corner")
+	var written: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not written is Dictionary or written.objects.size() != 2 or written.npcs.size() != 1 \
+			or not written.npcs[0].route[0] is Array:
+		_fail("the stamp on disk is wrong: %s" % [written])
+		return false
+	_key(KEY_Z, true)
+	state.clear_brush()
+	stamps.refresh()
+	stamps.choose("smoke corner")
+	if state.brush.get("type", "") != "clip":
+		_fail("the saved stamp could not be chosen")
+		return false
+	var size := Vector2i(int(state.brush.clip.size[0]), int(state.brush.clip.size[1]))
+	var target := _find_clear(6, 6)
+	_editor.camera.frame(target.grow(3))
+	await _frames(3)
+	_click(target.position + size / 2)
+	await _frames(2)
+	var crates: PackedInt64Array = _doc.in_rect(target, 0, PackedStringArray(["object"]))
+	var people: PackedInt64Array = _doc.in_rect(target, 0, PackedStringArray(["npc"]))
+	if crates.size() != 2 or people.size() != 1:
+		_fail("the stamp from disk put down %d objects and %d people (%s)" % [crates.size(), people.size(),
+			_editor.shell.message()])
+		return false
+	var nudged := Array(crates).any(func(u: int) -> bool: return _doc.entry(u).get("nudge") == Vector2i(10, -5))
+	var them: Dictionary = _doc.entry(people[0])
+	if not nudged or them.route.size() != 2 or them.route[0] - them.tile != Vector2i(0, 2):
+		_fail("the stamp lost its nudge or route: %s" % [them])
+		return false
+	_key(KEY_Z, true)
+	stamps.chosen = {}
+	stamps.choose("smoke corner")
+	var mirrored: Dictionary = stamps.store.mirrored(state.brush.clip, true, func(_key_of: String) -> Vector2i: return Vector2i.ONE)
+	state.set_brush({"type": "clip", "clip": mirrored})
+	_click(target.position + size / 2)
+	await _frames(2)
+	if _doc.in_rect(target, 0, PackedStringArray()).size() != 3:
+		_fail("the mirrored stamp did not land (%s)" % _editor.shell.message())
+		return false
+	_key(KEY_Z, true)
+	_key(KEY_ESCAPE)
+	DirAccess.remove_absolute(file)
 	return true
 
 ## Says where the run has got to, so that a hang or a script error can be placed.

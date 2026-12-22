@@ -1,8 +1,8 @@
 # The in-game map editor (client side)
 
 Spec: `docs/design/map-editor.md`. `F4` in the world opens it (developer builds only). The document API
-(`MapDocument`) is the contract in the spec; `fake_document.gd` stands in for it while the Rust binding cannot open the
-content, and GDScript never reads or writes map TOML. The preview document keeps everything in memory and says so.
+(`MapDocument`, Rust) is the contract in the spec; GDScript never reads or writes map TOML. Not there yet: stage
+conditions on placed things, recovery, and the server's `::reload maps`; the editor says so where each is met.
 
 ## What is where
 | File | What |
@@ -19,7 +19,7 @@ content, and GDScript never reads or writes map TOML. The preview document keeps
 
 ## `EditorState`
 ```
-var doc: Object               # the MapDocument or the preview: read freely, edit only through edit()/apply()
+var doc: Object               # the MapDocument: read freely, edit only through edit()/apply()
 var library: RefCounted       # the game's ContentLibrary
 var content_dir: String
 var tool: String              # "select" "place" "wall" "ground" "height" "people" "zone" "measure"
@@ -53,5 +53,6 @@ Listed in the spec. The shell takes none while a text field has focus or a dialo
 
 ## Checking
 `godot --headless --path client -- --quit-after-editor-smoke --server=<server> --editor-settings=<file>
---editor-lists=<file>` prints `EDITOR_OK`. Add `--content=<a copy of content/>` once the real document saves. With a
+--editor-lists=<file> --editor-stamps=<folder>` prints `EDITOR_OK`. Add `--content=<a copy of content/>` to check
+saving and playing. With a
 window, `--editor-shots=<folder>` writes screenshots. The panels alone: `panels/preview/smoke.gd`.

@@ -7,7 +7,6 @@ const TileSpace := preload("res://scripts/tile_space.gd")
 const AreaLook := preload("res://scripts/area_look.gd")
 const Grid := preload("res://scripts/editor/grid_math.gd")
 const State := preload("res://scripts/editor/editor_state.gd")
-const FakeDocument := preload("res://scripts/editor/fake_document.gd")
 const EditorCamera := preload("res://scripts/editor/editor_camera.gd")
 const EditView := preload("res://scripts/editor/edit_view.gd")
 const Gizmos := preload("res://scripts/editor/gizmos.gd")
@@ -92,17 +91,15 @@ func _init(world: Node3D) -> void:
 
 # ---- opening, entering, leaving ----
 
-## The real document when it is built and can read the content, else the stand-in.
+## The Rust document over `content_dir`, or null (the reason printed) if the extension is stale or the content broken.
 func _open_document(content_dir: String) -> Object:
-	if ClassDB.class_exists("MapDocument") and not "--fake-document" in OS.get_cmdline_user_args():
-		var real: Object = ClassDB.instantiate("MapDocument")
-		if real.open(content_dir):
-			return real
-		print("[editor] MapDocument: %s. Using the preview document." % real.last_error())
-	var fake := FakeDocument.new()
-	if fake.open(content_dir):
-		return fake
-	push_error("editor: %s" % fake.last_error())
+	if not ClassDB.class_exists("MapDocument"):
+		push_error("editor: the client extension has no MapDocument; build it (`studio build`)")
+		return null
+	var made: Object = ClassDB.instantiate("MapDocument")
+	if made.open(content_dir):
+		return made
+	push_error("editor: %s" % made.last_error())
 	return null
 
 func _open() -> bool:
@@ -145,8 +142,7 @@ func _open() -> bool:
 	state.tool = "select"
 	_show_tool()
 	_opened = true
-	var mode_name := "preview document, nothing is written" if doc.get("preview") == true else "document open"
-	state.say("Map editor: %s" % mode_name)
+	state.say("Map editor")
 	return true
 
 func _add_panels() -> void:
@@ -160,7 +156,11 @@ func _add_panels() -> void:
 		palette.setup(state, lists)
 	var stamps := Stamps.new()
 	shell.left.add_child(stamps)
-	stamps.setup(state)
+	var stamp_dir := _argument("--editor-stamps=")
+	if stamp_dir.is_empty():
+		stamps.setup(state)
+	else:
+		stamps.setup(state, stamp_dir)
 	var inspector := Inspector.new()
 	inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inspector.custom_minimum_size.y = 260
@@ -608,6 +608,7 @@ func set_axes(axes: int) -> void:
 func set_axis(at2: Vector2i) -> void:
 	axis2 = at2
 	_picking_axis = false
+	state.say("Mirror axis set. Shift+M moves it.")
 	_keep_square_settings()
 	_mirror_changed()
 
@@ -696,10 +697,6 @@ func play() -> void:
 func _on_saved(written: PackedStringArray) -> void:
 	_draw_due = true
 	_problem_wait = PROBLEM_DELAY
-	if doc.get("preview") == true:
-		state.say("Preview document: nothing was written to disk")
-		_after_reload(true)
-		return
 	state.say("Saved %d files. Reloading..." % written.size())
 	reload_server(func(ok: bool, message: String) -> void:
 		state.say(message, not ok)

@@ -12,7 +12,7 @@ signal stamp_requested
 signal said(text: String, bad: bool)
 signal fly_requested(tile: Vector2i, level: int, uid: int)
 
-## The MapDocument, or the fake.
+## The MapDocument.
 var doc: Object
 var library: RefCounted
 var content_dir := ""
@@ -117,7 +117,7 @@ func selection_clip(name: String) -> Dictionary:
 		return {}
 	var clip: Dictionary = doc.copy(selection, Rect2i(), level, false)
 	if clip.is_empty():
-		say("The document cannot copy yet (MapDocument.copy)", true)
+		say("There is nothing there to copy", true)
 	else:
 		clip.name = name
 	return clip
