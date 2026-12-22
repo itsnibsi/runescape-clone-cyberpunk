@@ -29,30 +29,30 @@ rows = [
   "dddddmmmmmmmmmdddddggggddggddddddddddddggggddggggggggggggggggggd",
   "dddddmmmmmmmmmddddggggddgdddddddddddddddggdddggggggggggggggggggd",
   "gdddddmmmmmmmmddddggddddddddddddddddddddddddddddggggggggggggggdd",
-  "ggdddddmmmmmdmdddddddddddddddddddddddddddddddddgdggggggggggggggd",
-  "ggddddddmmmddddddddddddddddddddddddddddddddddddggggggggggggddddd",
-  "ggdddddddddddddddddddddddddddddddddddddddddddddgdgggggggggdddddd",
-  "gggggddddddddddddddddddddddddddddddddddddddddddddddggggdgddddddd",
-  "gggggddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-  "dddddddddddddddddddddddddddddddddddddddddddddddggggddddddddddddd",
-  "dddddddddmmmmmmmmmmddddddddddddddddddddddddddddggggddddddddddddd",
-  "dddgdddddmmmmmmmmmmdddddddddddddddddddddddddddggggggddddddddmddd",
-  "dddddddmmmmmmmmmmmmddddddddddddddddddddddddddddgggggdddddmmdmmmm",
-  "ddddddmmmmmmmmmmmmmdddddddddddddddddmmdddddddddddgggddddmmmdddmm",
+  "ggdddddmmmmmdmddddddddddddddddddddddddddddddddcgcccgcgccgccgcggd",
+  "ggdccdcdcmmdccdddddddddddddddddddddddddddddddddccccccccccccccddd",
+  "ggdccccccccccccddddddddddddddddddddddddddddddddcccccccccccccdddd",
+  "ggggcccccccccccdddddddddddddddddddddddddddddddcccccccccccccccddd",
+  "daaaaaaaaaaaaaaaaaaaadddadaaaaaaaaaaaaaddddaagggggccaaaaacddcaaa",
+  "aaaaaaaaaaaaaaadgaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaa",
+  "ddddcccccccccaaaaggggggdaaaaaaaaaaaaaaaaagdddggggaaaadgggggggaaa",
+  "dddccccccccccccmddmddddddddddddddddddddddddddddgggggdddddmdddddm",
+  "ddddcdmcmcccmcmmmmmdddddddddddddddddmmdddddddddddgggddddmmmdddmm",
   "ddddddddmmmmmmmmmmdddddddddddddddddmmmmddddddddggggddddddddddddm",
   "dddddddddmmmmmmmmmdddddddddddddddmmmmmmmddddddddggdddddddddddddm",
-  "ddddddddddmmmmmmmmdddddddddddddddmmmmmmmmddddddddddddddddddddddd",
-  "mdddddddddddddmmmmmdddgddddddddddmmmmmmmmmdddddddddddddddddddddd",
-  "mmmmmmmddddddddmmmmdddggggddddddddmmmmmmmmdddddddddddddddddddddd",
-  "mmmmmmmddddddddmdmdddggggggdddddddddmmmmmmdddddddddddddddddddddd",
-  "mmmmdddddddddddddddddgggggggddddddddmmmmdddddddddddddddddddddddd",
-  "mmdddddddddddddddddddgggggggdddddddddmddddddddddddddddddddddddmd",
-  "mddddddddddddddddddddgggggggggddddddddddddddddddddddddddddddddmd",
-  "dmmmdddddddmdddddddddgggggggggddddddmmddddddddddgdddddddddddddmd",
-  "dmmmdddddddmdmddmddddgggggggggddddddmmdddddddggggddddddddddddddd",
-  "mddddddddddmmmmmmdddddgggggggdddddddmmddddddggggggddddgggddddddd",
-  "dddddddddddmmmmmddddddgggggggddddddddddddddggggggggggggggggggddd",
+  "ddddddddddmmmmmmmmdddddddddddddddmmmmmmgmddgggdgggggdddddddddddd",
+  "mdddddddddddddmmmmmdddgddddddddddmmmmmggggggggggggggdddddddddddd",
+  "mmmmmmmddddddddmmmmdddggggddddddddmmmmgggggggggggggddddddddddddd",
+  "mmmmmmmddddddddmdmdddggggggdddddddddmmmgggggggggggggdddddddddddd",
+  "mmmmdddddddddddddddddgggggggddddddddmmmggggggggggggddddddddddddd",
+  "mmdddddddddddddddddddgggggggdddddddddmggggggggggggggddddddddddmd",
+  "mddddddddddddddddddddgggggggggdddddddddgggggggggggggddddddddddmd",
+  "dmmmdddddddmdddddddddgggggggggddddddmmdggggggggggggdddddddddddmd",
+  "dmmmdddddddmdmddmddddgggggggggddddddmmggggggggggggggdddddddddddd",
+  "mddddddddddmmmmmmdddddgggggggdddddddmmgggggggggggggdddgggddddddd",
+  "dddddddddddmmmmmddddddgggggggdddddddddgdgdgggggggggggggggggggddd",
   "dddddddddddddmdddddddddggggdddddddddddddddgggggggggggggggggggddd",
   "ddddddddddddmddddddddddgddgdddddddddddddggggddgggggddggggdgggddd",
   "dddddddddddddddddddddddddddddddddddddddddddddddddddddddgdddddddd",
@@ -313,12 +313,6 @@ y = 17
 rot = 2
 
 [[object]]
-key = "object.covered_car"
-x = 220
-y = 17
-rot = 2
-
-[[object]]
 key = "object.tyre_stack"
 x = 226
 y = 17
@@ -339,12 +333,6 @@ rot = 2
 [[object]]
 key = "object.boulder"
 x = 194
-y = 18
-rot = 2
-
-[[object]]
-key = "object.covered_car"
-x = 198
 y = 18
 rot = 2
 
@@ -431,12 +419,6 @@ key = "object.tyre_stack"
 x = 204
 y = 22
 rot = 3
-
-[[object]]
-key = "object.covered_car"
-x = 209
-y = 22
-rot = 2
 
 [[object]]
 key = "object.grass_tuft"
@@ -631,12 +613,6 @@ yaw = 32
 scale = 158
 
 [[object]]
-key = "object.grass_tuft"
-x = 222
-y = 31
-rot = 1
-
-[[object]]
 key = "object.works_lumps"
 x = 247
 y = 31
@@ -671,12 +647,6 @@ rot = 0
 nudge = [-4, -16]
 yaw = -18
 scale = 83
-
-[[object]]
-key = "object.works_shed"
-x = 254
-y = 34
-rot = 0
 
 [[object]]
 key = "object.works_lumps"
@@ -720,12 +690,6 @@ scale = 73
 [[object]]
 key = "object.grass_b"
 x = 194
-y = 38
-rot = 2
-
-[[object]]
-key = "object.grass_tall"
-x = 247
 y = 38
 rot = 2
 
@@ -1382,12 +1346,6 @@ y = 55
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 200
-y = 55
-rot = 3
-
-[[object]]
 key = "object.grass_tall"
 x = 206
 y = 55
@@ -1570,3 +1528,356 @@ key = "object.grass_b"
 x = 228
 y = 63
 rot = 0
+
+[[object]]
+key = "object.line_barrier"
+x = 199
+y = 32
+rot = 1
+
+[[object]]
+key = "object.line_barrier"
+x = 202
+y = 29
+rot = 1
+
+[[object]]
+key = "object.sandbags"
+x = 201
+y = 37
+rot = 0
+
+[[object]]
+key = "object.sandbags"
+x = 196
+y = 29
+rot = 0
+
+[[object]]
+key = "object.barrier"
+x = 204
+y = 29
+rot = 0
+
+[[object]]
+key = "object.low_shack_c"
+x = 204
+y = 36
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 198
+y = 35
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 203
+y = 34
+rot = 0
+
+[[object]]
+key = "object.camera_pole"
+x = 197
+y = 34
+rot = 0
+
+[[object]]
+key = "object.sign_road"
+x = 193
+y = 35
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 208
+y = 35
+rot = 0
+yaw = 14
+
+[[object]]
+key = "object.drum_single"
+x = 209
+y = 35
+rot = 0
+yaw = -14
+
+[[object]]
+key = "object.gas_bottles"
+x = 208
+y = 36
+rot = 0
+yaw = 11
+
+[[object]]
+key = "object.lamp_low"
+x = 204
+y = 55
+rot = 0
+
+[[object]]
+key = "object.server_stack_nk"
+x = 200
+y = 55
+rot = 0
+
+[[object]]
+key = "object.wreck_van"
+x = 232
+y = 13
+rot = 0
+yaw = -6
+
+[[object]]
+key = "object.lamp_work"
+x = 234
+y = 20
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 240
+y = 24
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = 229
+y = 19
+rot = 0
+
+[[object]]
+key = "object.cable_reel"
+x = 240
+y = 18
+rot = 0
+
+[[object]]
+key = "object.tyres"
+x = 241
+y = 18
+rot = 0
+
+[[object]]
+key = "object.scrap_wall"
+x = 234
+y = 26
+rot = 0
+
+[[object]]
+key = "object.scrap_wall"
+x = 237
+y = 26
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = 241
+y = 25
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 229
+y = 25
+rot = 0
+yaw = -9
+
+[[object]]
+key = "object.e_waste"
+x = 230
+y = 25
+rot = 0
+yaw = -14
+
+[[object]]
+key = "object.crates_b"
+x = 229
+y = 26
+rot = 0
+yaw = 9
+
+[[object]]
+key = "object.wreck_av"
+x = 241
+y = 37
+rot = 0
+yaw = 5
+
+[[object]]
+key = "object.shrine"
+x = 240
+y = 36
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = 248
+y = 36
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = 249
+y = 39
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = 240
+y = 41
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = 241
+y = 35
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = 247
+y = 35
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = 239
+y = 39
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = 249
+y = 42
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = 242
+y = 34
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = 246
+y = 34
+rot = 0
+
+[[object]]
+key = "object.tree_wired"
+x = 251
+y = 36
+rot = 0
+
+[[object]]
+key = "object.tree_glow"
+x = 236
+y = 37
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 239
+y = 35
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 250
+y = 34
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = 249
+y = 35
+rot = 0
+
+[[object]]
+key = "object.sign_road"
+x = 254
+y = 29
+rot = 0
+
+[[object]]
+key = "object.wreck_car"
+x = 204
+y = 27
+rot = 0
+yaw = -10
+
+[[object]]
+key = "object.wreck_car_moss"
+x = 219
+y = 35
+rot = 0
+yaw = 14
+
+[[object]]
+key = "object.wreck_car_moss"
+x = 247
+y = 27
+rot = 0
+yaw = 11
+
+[[object]]
+key = "object.road_slab"
+x = 215
+y = 37
+rot = 0
+yaw = -14
+
+[[object]]
+key = "object.lamp_low"
+x = 211
+y = 35
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 219
+y = 29
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 229
+y = 35
+rot = 0
+
+[[npc]]
+key = "npc.road_pilgrim_b"
+x = 232
+y = 32
+route = [[252, 32], [244, 34], [232, 32]]
+
+[[npc]]
+key = "npc.road_salvager"
+x = 194
+y = 32
+route = [[216, 32], [230, 31], [216, 32]]
+
+[[npc]]
+key = "npc.road_guard"
+x = 201
+y = 29
+
+[[npc]]
+key = "npc.road_scrapper"
+x = 236
+y = 21
+wander = 2
+
+[[npc]]
+key = "npc.road_keeper"
+x = 244
+y = 35
+wander = 2
+
+[[npc]]
+key = "npc.road_gull"
+x = 224
+y = 30
+wander = 4

@@ -29,22 +29,22 @@ rows = [
   "ddgggggggddddddddddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
   "ddgggggggddddddddddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
   "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddddddddddddddddgggggggddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddm",
-  "ddddddddddddddddgggggggddddgggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
-  "ddddddddddddddddgggggggddddgggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
-  "ddddddddddddddddgggggggddddgggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
-  "ddddddddddddddddgggggggddddgggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
-  "dddddddddddddddddddddddgggggggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
-  "dddddddddddddddddddddddgggggggdmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
-  "ddgggggggggggggggggggggggggggggggggggggggggccccccccccccccccggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggccccccccccccccccggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggccccccccccccccccggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggccccccccccccccccggggg",
-  "gggggggdddddddddddddddddddddddgmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
+  "dddddddddgggggggdddddddddddgggdmmmmmmmmmmdddwwwwwwwwwwwwwwwwdddd",
+  "dddddddddggggggggdgdddgddddgggdgmmmmmmmmmdddwwwwwwwwwwwwwwwwdddd",
+  "dddddddddggggggggggggggggggggggggmmmmmmmmdddwwwwwwwwwwwwwwwwdddd",
+  "dddddddddgddggggggggggggggggggggmmmmmmmmmdddwwwwwwwwwwwwwwwwdddd",
+  "dddddddddddddddggggggggggggggggggmmmmmmmmdddwwwwwwwwwwwwwwwwdddd",
+  "dddddddddddddddgggggggggggggggggmmmmmmmmdddwwwwwwwwwwwwwwwwdddmd",
+  "dddddddddddddddggggggggggggggggggmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
+  "ddddddddddddddddggggggggggggggggmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
+  "ddddddddddddddddggggggggggggggggmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
+  "ddddddddddddddddgddggddgggggggdggdddmmdmdddwwwwwwwwwwwwwwwwddddd",
+  "ddddddddgaaaaaaaggggggdggdddaagggggaaaaaaaawwwwwwwwwwwwwwwwdddaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddaaaaaaaaaccccccccccccccccaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccaaaaa",
+  "agggggaaaaaaaaaaaaaaaaaaaaaggggaaaaddaaadddccccccccccccccccaaaaa",
+  "gggggggdddddddddddddddddddddddgmddddddmddddwwwwwwwwwwwwwwwwddddm",
   "ggddddddddddddddddddddddddddddgmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
   "ggddddddddddddddddddddddddddddgmmmmmmmmmdddwwwwwwwwwwwwwwwwdddmm",
   "ggddddddddddddddddddddddddddddgmmmmmmmmdddwwwwwwwwwwwwwwwwdddmmm",
@@ -763,12 +763,6 @@ rot = 3
 yaw = -19
 
 [[object]]
-key = "object.broadleaf_b"
-x = -67
-y = 19
-rot = 0
-
-[[object]]
 key = "object.weeds_dry"
 x = -126
 y = 20
@@ -897,13 +891,6 @@ rot = 3
 yaw = 11
 
 [[object]]
-key = "object.dead_cable"
-x = -124
-y = 27
-rot = 2
-yaw = 21
-
-[[object]]
 key = "object.broken_glass"
 x = -123
 y = 28
@@ -989,13 +976,6 @@ y = 30
 rot = 0
 
 [[object]]
-key = "object.weeds_dry"
-x = -122
-y = 31
-rot = 0
-yaw = 35
-
-[[object]]
 key = "object.broken_glass"
 x = -120
 y = 31
@@ -1008,20 +988,6 @@ x = -118
 y = 31
 rot = 0
 yaw = 5
-
-[[object]]
-key = "object.weeds_dry"
-x = -113
-y = 31
-rot = 1
-yaw = 29
-
-[[object]]
-key = "object.weeds_dry"
-x = -109
-y = 31
-rot = 1
-yaw = 1
 
 [[object]]
 key = "object.birch"
@@ -1056,13 +1022,6 @@ x = -120
 y = 33
 rot = 3
 yaw = -32
-
-[[object]]
-key = "object.weeds_dry"
-x = -111
-y = 33
-rot = 2
-yaw = 29
 
 [[object]]
 key = "object.weeds_dry"
@@ -1115,13 +1074,6 @@ key = "object.solar_table_c"
 x = -115
 y = 36
 rot = 0
-
-[[object]]
-key = "object.weeds_dry"
-x = -100
-y = 36
-rot = 1
-yaw = -14
 
 [[object]]
 key = "object.weeds_dry"
@@ -2359,7 +2311,366 @@ y = 63
 rot = 2
 yaw = -18
 
+[[object]]
+key = "object.drain_outfall"
+x = -68
+y = 18
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -69
+y = 22
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -69
+y = 20
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -69
+y = 17
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -69
+y = 15
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -68
+y = 16
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -69
+y = 23
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -86
+y = 21
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -86
+y = 19
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -87
+y = 22
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -86
+y = 29
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -86
+y = 31
+rot = 0
+
+[[object]]
+key = "object.reeds_glow"
+x = -87
+y = 30
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = -67
+y = 22
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = -66
+y = 16
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = -87
+y = 18
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = -68
+y = 29
+rot = 0
+
+[[object]]
+key = "object.railing"
+x = -68
+y = 23
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -69
+y = 29
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -87
+y = 23
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = -90
+y = 22
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = -88
+y = 21
+rot = 0
+
+[[object]]
+key = "object.truck_hauler"
+x = -113
+y = 31
+rot = 0
+yaw = 3
+
+[[object]]
+key = "object.fire_barrel"
+x = -103
+y = 31
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -101
+y = 31
+rot = 0
+
+[[object]]
+key = "object.cable_reel"
+x = -102
+y = 34
+rot = 0
+
+[[object]]
+key = "object.generator"
+x = -100
+y = 36
+rot = 0
+
+[[object]]
+key = "object.battery_wall"
+x = -103
+y = 36
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = -105
+y = 31
+rot = 0
+
+[[object]]
+key = "object.e_waste"
+x = -98
+y = 33
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -106
+y = 36
+rot = 0
+
+[[object]]
+key = "object.tyres"
+x = -113
+y = 29
+rot = 0
+yaw = 7
+
+[[object]]
+key = "object.drums"
+x = -112
+y = 29
+rot = 0
+yaw = -4
+
+[[object]]
+key = "object.pallets"
+x = -113
+y = 30
+rot = 0
+yaw = 7
+
+[[object]]
+key = "object.crates_b"
+x = -97
+y = 29
+rot = 0
+yaw = -14
+
+[[object]]
+key = "object.gas_bottles"
+x = -96
+y = 29
+rot = 0
+yaw = 3
+
+[[object]]
+key = "object.drum_single"
+x = -97
+y = 30
+rot = 0
+yaw = -14
+
+[[object]]
+key = "object.scrap_wall"
+x = -108
+y = 38
+rot = 0
+
+[[object]]
+key = "object.scrap_wall"
+x = -105
+y = 38
+rot = 0
+
+[[object]]
+key = "object.sign_road"
+x = -94
+y = 29
+rot = 0
+
+[[object]]
+key = "object.tree_wired"
+x = -121
+y = 32
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = -122
+y = 31
+rot = 0
+
+[[object]]
+key = "object.shrine"
+x = -119
+y = 32
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = -123
+y = 33
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = -120
+y = 34
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = -118
+y = 31
+rot = 0
+
+[[object]]
+key = "object.mushrooms"
+x = -124
+y = 30
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = -118
+y = 34
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -123
+y = 31
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -119
+y = 29
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -114
+y = 29
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = -95
+y = 23
+rot = 0
+
 [[npc]]
 key = "npc.fishing_spot"
 x = -87
 y = 4
+
+[[npc]]
+key = "npc.road_pilgrim"
+x = -90
+y = 25
+route = [[-108, 27], [-120, 28], [-108, 27]]
+
+[[npc]]
+key = "npc.road_angler"
+x = -87
+y = 29
+
+[[npc]]
+key = "npc.road_scrapper"
+x = -102
+y = 32
+wander = 2
+
+[[npc]]
+key = "npc.road_scrapper_b"
+x = -99
+y = 34
+
+[[npc]]
+key = "npc.road_keeper"
+x = -119
+y = 30
+wander = 2
+
+[[npc]]
+key = "npc.road_gull"
+x = -68
+y = 26
+wander = 4
+
+[[npc]]
+key = "npc.road_gull"
+x = -86
+y = 28
+wander = 3

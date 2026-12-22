@@ -1,0 +1,296 @@
+# The people of the country roads between the towns: walkers, campers and the ones who never left. Lines are drafts.
+
+[npc.road_porter]
+name = "Porter"
+examine = "Carries other people's lives in a frame, at a steady walk."
+options = ["Talk to"]
+model = "characters/hauler.tscn"
+says = [
+    "Market by dawn, if the road lets me.",
+    "Don't ask what's in it. I didn't.",
+    "Heavy going past the pipes. Always is.",
+]
+
+[npc.road_courier]
+name = "Road runner"
+examine = "Walks between towns because the drones don't."
+options = ["Talk to"]
+model = "characters/courier.tscn"
+says = [
+    "Parcel for somebody who moved. Again.",
+    "Stick to the lamps. The lamps are paid for, mostly.",
+    "I count my steps. I lose count at the bridge.",
+]
+
+[npc.road_pilgrim]
+name = "Pilgrim"
+examine = "Walking to the Dead Tower. Has been for some years."
+options = ["Talk to"]
+model = "characters/monk.tscn"
+says = [
+    "It's not the arriving.",
+    "The lamp tree takes candles. It gives nothing back. That's fine.",
+    "My feet have opinions. I don't listen.",
+]
+
+[npc.road_pilgrim_b]
+name = "Pilgrim"
+examine = "Carries a candle in a tin so the rain cannot get at it."
+options = ["Talk to"]
+model = "characters/monk.tscn"
+says = [
+    "The flyer fell. Nobody died. We call that a sign.",
+    "Kneel if you like. The floor's dry under the wing.",
+    "Light one for someone upstairs.",
+]
+
+[npc.road_drifter]
+name = "Drifter"
+examine = "Going somewhere, unhurried about which."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = [
+    "Every town says the next one's worse.",
+    "Got a tin of something. Don't know what. Won't open it yet.",
+    "Good night for walking. Well. A night.",
+]
+
+[npc.road_porter_bot]
+name = "Freight mule"
+examine = "A porter unit on a very long errand. The destination has since closed."
+options = ["Talk to"]
+model = "neon/machines/porter_bot.tscn"
+says = [
+    "DELIVERY IN PROGRESS. SINCE SOME TIME.",
+    "PLEASE CONFIRM RECIPIENT EXISTS.",
+    "ROAD SURFACE: DISAPPOINTING.",
+]
+
+[npc.road_hauler_walker]
+name = "Hauler"
+examine = "Drove a truck once. Now walks what the truck used to carry."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = [
+    "The deck overhead used to roar. Listen. Nothing.",
+    "Under the pillars is dry. Under the pillars is loud with rats.",
+    "One more trip.",
+]
+
+[npc.road_salvager]
+name = "Salvager"
+examine = "Looks at every wreck twice."
+options = ["Talk to"]
+model = "characters/salvager_a.tscn"
+says = [
+    "That car's been stripped. I know, I did it.",
+    "Good copper in the flyer. Leave it, the monks mind.",
+    "Road's picked clean. Road says that every week.",
+]
+
+[npc.road_toller]
+name = "Toll keeper"
+examine = "Guards an arch with no barrier and no authority. Takes it seriously."
+options = ["Talk to"]
+model = "characters/guard.tscn"
+says = [
+    "Toll's a greeting. You've paid.",
+    "The arch was here before me. So was the booth. So was the chair.",
+    "Road east floods. Road west floods differently.",
+]
+
+[npc.road_waiter]
+name = "Passenger"
+examine = "Waiting for the 14. There is no 14."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "It's due. It's been due.",
+    "The notice says closed. The notice is very old. Probably wrong.",
+    "I've got a good seat. You can't have it.",
+]
+
+[npc.road_waiter_b]
+name = "Passenger"
+examine = "Has a ticket, a flask and plenty of time."
+options = ["Talk to"]
+model = "characters/umbrella_b.tscn"
+says = [
+    "We take turns watching for headlights.",
+    "The wreck down there? That's not the bus. Don't say it's the bus.",
+    "Give it ten more minutes.",
+]
+
+[npc.road_dweller]
+name = "Billboard tenant"
+examine = "Lives behind an advert for a life nobody got."
+options = ["Talk to"]
+model = "characters/punk_b.tscn"
+says = [
+    "Best wall I ever had. Says LUXURY on the other side.",
+    "Rent's nothing. Draught's free.",
+    "Don't tell the company. Is there a company?",
+]
+
+[npc.road_angler]
+name = "Angler"
+examine = "Fishing where the water glows, which is brave."
+options = ["Talk to"]
+model = "characters/fisher.tscn"
+says = [
+    "The glowing ones you throw back.",
+    "Outfall's warm. Fish like warm. So do I.",
+    "Nothing biting. Something looking.",
+]
+
+[npc.road_scrapper]
+name = "Scrapper"
+examine = "Has a fire, a truck and no plans to move either."
+options = ["Talk to"]
+model = "characters/salvager_b.tscn"
+says = [
+    "Truck runs. Downhill. There's no hill.",
+    "Sit, if you brought something for the pot.",
+    "Battery bank's good for one more night. I say that nightly.",
+]
+
+[npc.road_scrapper_b]
+name = "Mechanic"
+examine = "Is fixing the truck. Has been fixing the truck."
+options = ["Talk to"]
+model = "characters/mechanic.tscn"
+says = [
+    "Hand me the... no. You don't know which.",
+    "It's not broken, it's resting with parts out.",
+    "Three of these cables do something.",
+]
+
+[npc.road_keeper]
+name = "Lamp keeper"
+examine = "Trims the candles and argues with the rain."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "Someone has to. Look at it, it's lovely.",
+    "Take no candle. Leave one if you've got one.",
+    "The wires still hum. I don't ask why.",
+]
+
+[npc.road_farmer]
+name = "Field hand"
+examine = "Dressed the scarecrow in a guard's coat. Sleeps better."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = [
+    "Crows respect the uniform. Nobody else does.",
+    "Wheat grows. Nobody told it.",
+    "He's better company than the last guard.",
+]
+
+[npc.road_mourner]
+name = "Coin keeper"
+examine = "Tends the dead vending machines like graves."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = [
+    "That one gave two drinks once. A good machine.",
+    "They never gave change. You forgive that in the end.",
+    "Mind your step, that's row three.",
+]
+
+[npc.road_beekeeper]
+name = "Grove tender"
+examine = "Looks after servers that grew roots."
+options = ["Talk to"]
+model = "characters/netrunner.tscn"
+says = [
+    "Don't unplug anything. Anything.",
+    "They hum at night. Today's a good hum.",
+    "I feed them sunlight by the battery. Not much.",
+]
+
+[npc.road_listener]
+name = "Listener"
+examine = "Has a dish, headphones and an opinion about static."
+options = ["Talk to"]
+model = "characters/watcher.tscn"
+says = [
+    "Somebody said a number. Twice. In January.",
+    "The sky isn't empty, it's just rude.",
+    "Sit quiet. No, quieter.",
+]
+
+[npc.road_sleeper]
+name = "Pipe sleeper"
+examine = "Owns one section of a very large pipe."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = [
+    "It's the good end. The bad end has the frogs.",
+    "Wake me if it's warm.",
+    "Fire's shared. Blanket isn't.",
+]
+
+[npc.road_stallholder]
+name = "Greens seller"
+examine = "Sells what grows under a lamp."
+options = ["Talk to"]
+model = "characters/shopkeeper.tscn"
+says = [
+    "Market's up the road. I catch them before they get there.",
+    "Grew these under a sign. Slightly pink. Taste fine.",
+    "Buy now, argue later.",
+]
+
+[npc.road_neighbour]
+name = "Neighbour"
+examine = "Knows everyone on the road by their walk."
+options = ["Talk to"]
+model = "characters/punk_a.tscn"
+says = [
+    "You're new. You walk new.",
+    "Washing won't dry. Hasn't since spring.",
+    "Evening. All one long one.",
+]
+
+[npc.road_guard]
+name = "Bored sentry"
+examine = "Guards a checkpoint whose other side looks exactly the same."
+options = ["Talk to"]
+model = "characters/guard.tscn"
+says = [
+    "Papers. No, I don't know what to do with them either.",
+    "Barrier's down. Walk round it, everyone does.",
+    "Relief comes Friday. Which Friday, I couldn't say.",
+]
+
+[npc.road_cook]
+name = "Night cook"
+examine = "One cart, two stools, no menu."
+options = ["Talk to"]
+model = "characters/noodle_cook.tscn"
+says = [
+    "Hot or hotter.",
+    "The machine over there sells cold. I win.",
+    "Sit. You look like a walker.",
+]
+
+[npc.road_cat]
+name = "Cat"
+examine = "A road cat. Between owners, permanently."
+options = ["Talk to"]
+model = "neon/machines/cat.tscn"
+says = [
+    "Mrrp.",
+    "It accepts your attention, provisionally.",
+]
+
+[npc.road_gull]
+name = "Gull"
+examine = "A long way from any sea it would admit to."
+options = ["Talk to"]
+model = "neon/machines/gull.tscn"
+says = [
+    "Kaa.",
+    "It eyes your pockets.",
+]
