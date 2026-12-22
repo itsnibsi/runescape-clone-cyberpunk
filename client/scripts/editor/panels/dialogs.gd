@@ -101,7 +101,10 @@ func offer_recovery() -> void:
 	var found: Dictionary = state.doc.recovery()
 	if found.is_empty():
 		return
-	var message := "Work that was not saved, from %s: %s." % [found.get("when", "?"), _names(found.get("squares", []))]
+	# No squares: only the zones were changed.
+	var squares: Array = found.get("squares", [])
+	var what := "the zones" if squares.is_empty() else _names(squares)
+	var message := "Work that was not saved, from %s: %s." % [found.get("when", "?"), what]
 	if found.get("stale", false):
 		message += "\n\nThe files on disk have changed since. Recovering brings back the older work."
 	var asked := _ask("Recover unsaved work?", message)
