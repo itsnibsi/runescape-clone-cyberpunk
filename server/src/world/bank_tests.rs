@@ -19,6 +19,7 @@ const SCRIP: u32 = 12;
 const HAT: u32 = 14;
 const WRENCH: u32 = 13;
 const CAP: u32 = 17;
+const NAILS: u32 = 18;
 /// The booth's counter, which is also what is clicked to bank.
 const WINDOW: u32 = 90;
 const CLERK: u32 = 1;
@@ -78,6 +79,7 @@ fn world() -> TestWorld {
             (SCRIP, item("scrip", true, None)),
             (HAT, item("hard_hat", false, Some(gear_slot("head")))),
             (CAP, item("cap", false, Some(gear_slot("head")))),
+            (NAILS, item("nails", true, Some(gear_slot("ammo")))),
             (
                 WRENCH,
                 item("pipe_wrench", false, Some(gear_slot("main_hand"))),
@@ -527,5 +529,51 @@ fn only_gear_seen_in_an_open_bank_can_be_put_on_from_it() {
     bank_equip(&mut w, c, 200, HAT);
     assert_eq!(worn(&w, c), []);
     assert_eq!(banked(&w, c), [(0, SCRAP, 1), (1, HAT, 1)]);
+    assert!(w.world.drain_saves().is_empty());
+}
+
+/// `worn` nails on, `banked` more in an open bank.
+fn piled(w: &mut TestWorld, worn: u32, banked: u32) -> ConnId {
+    let c = w.join_banking(t(33, 32), &[(0, NAILS, banked)]);
+    w.step(1);
+    give(w, c, &format!("nails {worn}"));
+    send(w, c, ClientMessage::Equip { slot: 0 });
+    open(w, c);
+    w.world.drain_saves();
+    c
+}
+
+fn ammo_slot() -> u8 {
+    gear_slot("ammo") as u8
+}
+
+#[test]
+fn from_the_bank_the_whole_stack_goes_onto_the_pile() {
+    let mut w = world();
+    let c = piled(&mut w, 5, 7);
+    bank_equip(&mut w, c, 0, NAILS);
+    assert_eq!(worn(&w, c), [(ammo_slot(), NAILS, 12)]);
+    assert_eq!(banked(&w, c), []);
+    assert_eq!(carried(&w, c), []);
+    let saves = w.world.drain_saves();
+    let lines: Vec<(u32, i64, &str)> = saves[0]
+        .audit
+        .iter()
+        .map(|a| (a.item, a.count, a.reason))
+        .collect();
+    assert_eq!(lines, [(NAILS, 7, "bank_withdraw"), (NAILS, -7, "equip")]);
+}
+
+#[test]
+fn a_pile_stops_at_the_most_a_stack_holds() {
+    let mut w = world();
+    let c = piled(&mut w, MAX_STACK - 3, 10);
+    bank_equip(&mut w, c, 0, NAILS);
+    assert_eq!(worn(&w, c), [(ammo_slot(), NAILS, MAX_STACK)]);
+    assert_eq!(banked(&w, c), [(0, NAILS, 7)]);
+    w.world.drain_saves();
+    bank_equip(&mut w, c, 0, NAILS);
+    assert_eq!(worn(&w, c), [(ammo_slot(), NAILS, MAX_STACK)]);
+    assert_eq!(banked(&w, c), [(0, NAILS, 7)]);
     assert!(w.world.drain_saves().is_empty());
 }

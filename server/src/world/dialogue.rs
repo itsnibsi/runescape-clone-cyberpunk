@@ -566,7 +566,8 @@ impl World {
         take: &[(u32, u32)],
         give: &[(u32, u32)],
     ) -> Option<Container> {
-        let stacks_all = held == Held::Bank && self.layout.bank_stacks_all;
+        // The bank is one stack for each kind of thing (content is refused otherwise).
+        let stacks_all = held == Held::Bank;
         let mut inventory = row(self.players.get(&id)?, held).clone();
         for &(item, count) in take {
             if count_in(&inventory, item) < u64::from(count) {

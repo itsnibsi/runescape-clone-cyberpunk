@@ -845,6 +845,20 @@ fn a_stat_has_defaults_and_a_container_is_sized_or_named() {
 
 #[test]
 fn bad_stats_and_containers_are_refused() {
+    let named = |field: &str| format!("[container.a]\nslots = [\"x\"]\n{field}\n");
+    assert_one_error(&named("piles = [\"y\"]"), "container.a", "piles names y");
+    assert_one_error(
+        &named("closes_gaps = true"),
+        "container.a",
+        "closes_gaps is for plain slots",
+    );
+    assert_one_error(
+        "[container.a]\nsize = 3\npiles = [\"x\"]\n",
+        "container.a",
+        "piles",
+    );
+    // The bank is one stack for each kind of thing: the moves in and out of it count on that.
+    assert_one_error("[container.bank]\nsize = 3\n", "container.bank", "stacking");
     assert_one_error(
         "[stat.a]\nname = \"A\"\norder = 0\nstart_level = 0\n",
         "stat.a",

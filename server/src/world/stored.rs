@@ -38,29 +38,18 @@ impl World {
         if !player.bank_open {
             return;
         }
-        // What the bank does with a kind of thing.
-        let (stacks_all, closes_gaps) = (self.layout.bank_stacks_all, self.layout.bank_closes_gaps);
-        let kept_stacked =
-            |item: u32| stacks_all || self.item_info.get(&item).is_some_and(|i| i.stackable);
+        // In the bank everything is one stack for each kind of thing (content is refused otherwise).
+        let closes_gaps = self.layout.bank_closes_gaps;
         // `(item, change to what is carried or worn, reason)`.
         let mut changes: Vec<(u32, i64, &'static str)> = Vec::new();
         let mut problem = None;
         match *msg {
             ClientMessage::Deposit { slot, amount } => {
                 let slot = usize::from(slot);
-                if let Some(stack) = player.inventory.get(slot) {
-                    let stacked = kept_stacked(stack.item);
-                    let put = transfer(
-                        &mut player.inventory,
-                        slot,
-                        amount,
-                        &mut player.bank,
-                        stacked,
-                    );
-                    if let Some(put) = put {
-                        changes.push((put.item, -i64::from(put.count), "bank_deposit"));
-                        problem = put.short.then_some(BANK_FULL);
-                    }
+                let put = transfer(&mut player.inventory, slot, amount, &mut player.bank, true);
+                if let Some(put) = put {
+                    changes.push((put.item, -i64::from(put.count), "bank_deposit"));
+                    problem = put.short.then_some(BANK_FULL);
                 }
             }
             ClientMessage::DepositWorn { .. } | ClientMessage::DepositAll { .. } => {
@@ -79,8 +68,7 @@ impl World {
                         continue;
                     };
                     // No more than this slot holds, so nothing else is taken along.
-                    let stacked = kept_stacked(stack.item);
-                    let put = transfer(from, slot, stack.count, &mut player.bank, stacked);
+                    let put = transfer(from, slot, stack.count, &mut player.bank, true);
                     if let Some(put) = put {
                         changes.push((put.item, -i64::from(put.count), "bank_deposit"));
                         if put.short {
