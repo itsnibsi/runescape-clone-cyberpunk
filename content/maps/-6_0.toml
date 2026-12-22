@@ -30,21 +30,21 @@ rows = [
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggdggdgggddggmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggggggmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggggggggggggd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggggggmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggggggggggmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggggggggggmd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggggggd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgmgggmgmmmgmgmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmddmdmdddmmmmddddmdddmmdmdddd",
+  "ggggggggggggggggggggggggggggggggdggggggggggaaaaaaaaaaaaaaaaaaadd",
+  "ggggggggggggggggggggggggggggggggaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaa",
+  "ggggggggggggggggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "ggggggggggggggggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggagggadddaaaaaaaaaaadd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmdddddddddddddddddddddddmmdmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddmmmmm",
@@ -858,18 +858,6 @@ yaw = 35
 
 [[object]]
 key = "object.furrow"
-x = -347
-y = 23
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -345
-y = 23
-rot = 0
-
-[[object]]
-key = "object.furrow"
 x = -343
 y = 23
 rot = 0
@@ -948,12 +936,6 @@ rot = 0
 
 [[object]]
 key = "object.furrow"
-x = -333
-y = 31
-rot = 0
-
-[[object]]
-key = "object.furrow"
 x = -331
 y = 31
 rot = 0
@@ -1026,37 +1008,7 @@ rot = 1
 
 [[object]]
 key = "object.furrow"
-x = -335
-y = 35
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -333
-y = 35
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -331
-y = 35
-rot = 0
-
-[[object]]
-key = "object.furrow"
 x = -329
-y = 35
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -327
-y = 35
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -325
 y = 35
 rot = 0
 
@@ -1068,37 +1020,7 @@ rot = 1
 
 [[object]]
 key = "object.furrow"
-x = -335
-y = 37
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -333
-y = 37
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -331
-y = 37
-rot = 0
-
-[[object]]
-key = "object.furrow"
 x = -329
-y = 37
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -327
-y = 37
-rot = 0
-
-[[object]]
-key = "object.furrow"
-x = -325
 y = 37
 rot = 0
 
@@ -2499,8 +2421,96 @@ y = 63
 rot = 1
 yaw = -11
 
+[[object]]
+key = "object.satellite_dish"
+x = -335
+y = 34
+rot = 0
+
+[[object]]
+key = "object.low_shack_c"
+x = -328
+y = 34
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = -326
+y = 31
+rot = 0
+
+[[object]]
+key = "object.battery_wall"
+x = -330
+y = 32
+rot = 0
+
+[[object]]
+key = "object.generator"
+x = -333
+y = 31
+rot = 0
+
+[[object]]
+key = "object.bench_pipe"
+x = -324
+y = 31
+rot = 0
+
+[[object]]
+key = "object.cable_reel"
+x = -329
+y = 30
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -336
+y = 30
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -346
+y = 29
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = -323
+y = 33
+rot = 0
+yaw = -14
+
+[[object]]
+key = "object.drum_single"
+x = -322
+y = 33
+rot = 0
+yaw = -14
+
+[[object]]
+key = "object.gas_bottles"
+x = -323
+y = 34
+rot = 0
+yaw = 10
+
+[[object]]
+key = "object.wreck_car"
+x = -349
+y = 22
+rot = 0
+yaw = 5
+
 [[npc]]
 key = "npc.grainhold_hauler"
 x = -384
 y = 27
 wander = 7
+
+[[npc]]
+key = "npc.road_listener"
+x = -329
+y = 31
+wander = 2

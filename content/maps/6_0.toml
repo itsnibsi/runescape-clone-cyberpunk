@@ -29,24 +29,24 @@ rows = [
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmdddmmmmmmmmmdmmmmmmmddmmmmmmmmmmdmmdddmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmdddmmmddmmmdcccddddddddddddddddddddddddddddd",
-  "ddddddddddddddddddddddddddddddddcccddddddddddddddddddddddddddddd",
-  "ddddddddddddddddddddddddddddddddcccddddddddddddddddddddddddddddd",
-  "ddddddddddddddddddddddddddddddddcccdmmmmmmmddmmmmdmmmmddddddmmmm",
-  "mmmmmmmmmmmmmmddmmmmmmmmmmmmdmmmcccmmmmmmmmmmmmmmddmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcccmmmmmmmmmmmmmmdddmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcccmmmmmmmmmmmmmmdddmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcccmmmmmmmmmmmmmmdddmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcccmmmmmmmmmmmmmmmddmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcccmmmmmmmmmmmmmmdddmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcccmmmmmmmmmmmmmmmddmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcccmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmcccmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmcccccmmcmccmmmcmcmmccmmmmcccmmccmmmm",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmcccccccccccccccccccccccccccccccccmmm",
+  "mmmmmmmmmmmmmmmmmmmmddmmmmmmmcccccccccccccccccccccccccccccccccmm",
+  "ddmdmddmddddddmddmddddmmdmmdcccccccmddcdccdmccmcdcdccmddcdccccmd",
+  "aaagaaaaaddggggggggaggggaaadgggggggddaaaaaadaaaaaaaadaaaaaaaaaaa",
+  "aaaaaaadgaaaaaaaaaaaaaaaaaaaaaaacccaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccaaaaaaaaaaaaaaaaaaaaaadgaaaaa",
+  "aaaaaaaddaaagggdadddaaaaaaaggaddcccgggggaaaaaaagggaaaaaggdddgaad",
+  "dmmmmddddmdmddddmddmmmdmdddmddddcccmdddmmdmdddmddddddmdddddmdmdd",
+  "mmmmmmmmmmccmmmmmcmccmmccmcccmcccccccmccccmccmcmmcccmcmmmmmccmmm",
+  "mmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccmmm",
+  "mmmmmmmmmccccccccccccccccccccccccccccccccccccccccccccccccccccmmm",
+  "mmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccmmm",
+  "mmmmmmmmccccccccccccccccccccccccccccccccccccccccccccccccccccmmmm",
+  "mmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccmmm",
+  "mmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccccmmm",
+  "mmmmmmmmmmmcccccmcmmcmmccmmmcmmccccmmmcccmcmmccmcccmcccmmcccmmmm",
   "mmmmmmmmcccccccccccccccccccccccccccccccccccccccccccccccccccmmmmm",
   "mmmmmmmmccccccccccccccccccccccccccccccccccccccccccccccccccccmmmm",
   "mmmmmmmmccccccccccccccccccccccccccccccccccccccccccccccccccccmmmm",
@@ -577,18 +577,6 @@ y = 15
 rot = 1
 
 [[object]]
-key = "object.grass_b"
-x = 399
-y = 15
-rot = 1
-
-[[object]]
-key = "object.bush"
-x = 414
-y = 15
-rot = 3
-
-[[object]]
 key = "object.grass_tall"
 x = 445
 y = 15
@@ -601,58 +589,10 @@ y = 16
 rot = 2
 
 [[object]]
-key = "object.house_green"
-x = 398
-y = 17
-rot = 2
-
-[[object]]
-key = "object.house_blue"
-x = 406
-y = 17
-rot = 2
-
-[[object]]
-key = "object.house_beige"
-x = 413
-y = 17
-rot = 2
-
-[[object]]
-key = "object.street_lamp"
-x = 420
-y = 17
-rot = 0
-
-[[object]]
-key = "object.house_green"
-x = 427
-y = 17
-rot = 2
-
-[[object]]
-key = "object.house_blue"
-x = 435
-y = 17
-rot = 2
-
-[[object]]
-key = "object.house_beige"
-x = 443
-y = 17
-rot = 2
-
-[[object]]
 key = "object.fern"
 x = 391
 y = 18
 rot = 0
-
-[[object]]
-key = "object.covered_car"
-x = 443
-y = 19
-rot = 1
 
 [[object]]
 key = "object.grass_b"
@@ -709,24 +649,6 @@ y = 22
 rot = 1
 
 [[object]]
-key = "object.house_beige"
-x = 393
-y = 22
-rot = 0
-
-[[object]]
-key = "object.house_green"
-x = 401
-y = 22
-rot = 0
-
-[[object]]
-key = "object.house_blue"
-x = 408
-y = 22
-rot = 0
-
-[[object]]
 key = "object.vending_machine"
 x = 414
 y = 22
@@ -741,24 +663,6 @@ rot = 0
 [[object]]
 key = "object.camera_pole"
 x = 421
-y = 22
-rot = 0
-
-[[object]]
-key = "object.house_beige"
-x = 422
-y = 22
-rot = 0
-
-[[object]]
-key = "object.house_green"
-x = 430
-y = 22
-rot = 0
-
-[[object]]
-key = "object.house_blue"
-x = 438
 y = 22
 rot = 0
 
@@ -799,22 +703,10 @@ y = 26
 rot = 3
 
 [[object]]
-key = "object.broadleaf_b"
-x = 445
-y = 26
-rot = 1
-
-[[object]]
 key = "object.grass_tuft"
 x = 420
 y = 27
 rot = 0
-
-[[object]]
-key = "object.bush_dead"
-x = 428
-y = 27
-rot = 1
 
 [[object]]
 key = "object.grass_tall"
@@ -867,7 +759,7 @@ rot = 0
 [[object]]
 key = "object.dead_transformer"
 x = 399
-y = 30
+y = 36
 rot = 0
 
 [[object]]
@@ -949,22 +841,10 @@ y = 36
 rot = 1
 
 [[object]]
-key = "object.broadleaf_b"
-x = 433
-y = 36
-rot = 1
-
-[[object]]
 key = "object.cable_cabinet"
 x = 446
 y = 36
 rot = 0
-
-[[object]]
-key = "object.grass_b"
-x = 388
-y = 37
-rot = 2
 
 [[object]]
 key = "object.bush_dead"
@@ -979,18 +859,6 @@ y = 38
 rot = 1
 
 [[object]]
-key = "object.dead_tree"
-x = 434
-y = 38
-rot = 3
-
-[[object]]
-key = "object.fern"
-x = 436
-y = 38
-rot = 3
-
-[[object]]
 key = "object.bush_dead"
 x = 406
 y = 39
@@ -1001,18 +869,6 @@ key = "object.flowers"
 x = 407
 y = 39
 rot = 1
-
-[[object]]
-key = "object.grass_tall"
-x = 416
-y = 39
-rot = 0
-
-[[object]]
-key = "object.bush_dead"
-x = 419
-y = 39
-rot = 2
 
 [[object]]
 key = "object.grass_b"
@@ -1064,12 +920,6 @@ rot = 3
 
 [[object]]
 key = "object.grass_tall"
-x = 420
-y = 40
-rot = 0
-
-[[object]]
-key = "object.grass_tall"
 x = 439
 y = 40
 rot = 0
@@ -1103,18 +953,6 @@ key = "object.grass_b"
 x = 425
 y = 41
 rot = 1
-
-[[object]]
-key = "object.fern"
-x = 431
-y = 41
-rot = 0
-
-[[object]]
-key = "object.bush"
-x = 433
-y = 41
-rot = 3
 
 [[object]]
 key = "object.rail"
@@ -1883,3 +1721,299 @@ key = "object.grass_tuft"
 x = 417
 y = 63
 rot = 1
+
+[[object]]
+key = "object.low_shack_a"
+x = 393
+y = 22
+rot = 0
+
+[[object]]
+key = "object.low_shack_b"
+x = 401
+y = 22
+rot = 0
+
+[[object]]
+key = "object.low_shack_c"
+x = 408
+y = 22
+rot = 0
+
+[[object]]
+key = "object.low_shack_a"
+x = 422
+y = 22
+rot = 0
+
+[[object]]
+key = "object.low_shack_b"
+x = 430
+y = 22
+rot = 0
+
+[[object]]
+key = "object.low_shack_c"
+x = 438
+y = 22
+rot = 0
+
+[[object]]
+key = "object.low_shack_b"
+x = 396
+y = 14
+rot = 0
+
+[[object]]
+key = "object.low_shack_a"
+x = 411
+y = 14
+rot = 0
+
+[[object]]
+key = "object.low_shack_c"
+x = 425
+y = 14
+rot = 0
+
+[[object]]
+key = "object.low_shack_a"
+x = 440
+y = 14
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = 399
+y = 26
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = 414
+y = 26
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = 428
+y = 26
+rot = 0
+
+[[object]]
+key = "object.planter"
+x = 444
+y = 26
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 398
+y = 24
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 420
+y = 24
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 436
+y = 24
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 406
+y = 28
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 427
+y = 19
+rot = 0
+
+[[object]]
+key = "object.laundry_line"
+x = 414
+y = 19
+rot = 0
+
+[[object]]
+key = "object.laundry_line"
+x = 432
+y = 19
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = 417
+y = 25
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 404
+y = 29
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 399
+y = 19
+rot = 0
+yaw = 12
+
+[[object]]
+key = "object.cardboard"
+x = 400
+y = 19
+rot = 0
+yaw = 11
+
+[[object]]
+key = "object.crates_b"
+x = 399
+y = 20
+rot = 0
+yaw = -14
+
+[[object]]
+key = "object.trash_bags"
+x = 428
+y = 27
+rot = 0
+yaw = 1
+
+[[object]]
+key = "object.gas_bottles"
+x = 429
+y = 27
+rot = 0
+yaw = 14
+
+[[object]]
+key = "object.drum_single"
+x = 428
+y = 28
+rot = 0
+yaw = -14
+
+[[object]]
+key = "object.suburb_a"
+x = 413
+y = 36
+rot = 0
+
+[[object]]
+key = "object.suburb_c"
+x = 431
+y = 36
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 422
+y = 35
+rot = 0
+
+[[object]]
+key = "object.lamp_double"
+x = 440
+y = 35
+rot = 0
+
+[[object]]
+key = "object.sign_road"
+x = 385
+y = 35
+rot = 0
+
+[[object]]
+key = "object.neon_arch"
+x = 446
+y = 28
+rot = 1
+
+[[object]]
+key = "object.planter"
+x = 390
+y = 36
+rot = 0
+
+[[object]]
+key = "object.tree_wired"
+x = 426
+y = 39
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 403
+y = 35
+rot = 0
+
+[[object]]
+key = "object.wreck_van"
+x = 408
+y = 35
+rot = 0
+yaw = 6
+
+[[object]]
+key = "object.road_slab"
+x = 388
+y = 37
+rot = 0
+yaw = 1
+
+[[object]]
+key = "object.lamp_low"
+x = 387
+y = 29
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 395
+y = 35
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = 413
+y = 29
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = 429
+y = 35
+rot = 0
+
+[[npc]]
+key = "npc.road_courier"
+x = 386
+y = 32
+route = [[412, 33], [440, 32], [412, 33]]
+
+[[npc]]
+key = "npc.road_neighbour"
+x = 410
+y = 28
+wander = 4
+
+[[npc]]
+key = "npc.road_dweller"
+x = 419
+y = 23
+wander = 3
+
+[[npc]]
+key = "npc.road_cat"
+x = 424
+y = 29
+wander = 4
