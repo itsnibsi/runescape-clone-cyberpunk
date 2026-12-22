@@ -1,6 +1,6 @@
 # The interface format: `content/ui`
 
-Status: steps 1 to 5 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
+Status: steps 1 to 6 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
 `built_window.gd` makes a window from its file. The bank and the inventory are made so. Decision: ADR 0033.
 It holds what the **bank and inventory windows** and the **whole of today's look** need. A widget, key, data name or
@@ -106,8 +106,8 @@ A file only names an intent; its arguments (`slot`, the `item` seen there, the p
 Client actions (`do`): `use` (select a carried item; only on `inventory.slots`), `examine`, `cancel`, `close`.
 
 ## Themes
-A theme replaces the colours and `_build` of `ui_theme.gd`; hand-written panels read its colours by name. One theme,
-`base`, until step 6. It has `color`, `space`, `type`, `frame`, `style` tables, and **must define every name below**.
+A theme replaces the colours and `_build` of `ui_theme.gd`; hand-written panels read its colours by name. The game uses
+`base`. A theme has `color`, `space`, `type`, `frame`, `style` tables, and **must define every name below**.
 - A colour is a `color` name or `#rrggbb[aa]`. Padding is a number, a `space` name or `[x, y]`.
 - `type` = `{ face, size, tracking, caps, outline, outline_color }` (an outline of so many points round each letter). A `frame` is one layer or a list drawn bottom to top, each with `kind` and
   optional `inset` (points, or `[x, y]`) and `fades` (the player's window opacity multiplies its alpha):
@@ -311,9 +311,19 @@ exist in every theme and fit where used; `search`, `amounts`, `worn_when_shown`,
 names each of the container's slots exactly once; `suspends` names dock windows; every theme defines every built-in name, and there is a `base`.
 
 ## Hot reload
-In developer builds the client watches `content/ui` and reloads between frames. All files load together; on any error the
-old interface stays and the error is shown. A changed window is rebuilt, keeping tab, amount, search text and scroll by
-node name; a drag, Use or open `X…` box is dropped. The client keeps the last value of every data name to fill it again.
+In developer builds the game and the gallery look at `content/ui` twice a second (`client/scripts/ui/ui_watch.gd`) and take a
+change up once it has stopped changing. All files load together. The game says in the chat that it read them.
+- **On any error the old ones stay**, and the chat names the file, the line and what is wrong. A window that would lose a node its
+  code asks for (`BuiltWindow.needs`) stays as it was too.
+- A window is made again (`rebuilt`: its `parts` are new controls) and keeps the page, amount, search and scrolling by node name. A
+  drag or a number being typed is dropped, and an open menu closes.
+- **Takes a restart:** a docked window's `title`, `icon`, `min`, `max` and `home`; what a hand-written panel copied from the look
+  when it was made; the pictures painted from the colours (`tools/make_ui_textures.gd`).
+
+## A second look
+`client/scripts/gallery/second_theme.gd` makes one out of the text of `base.toml`: light instead of dark, no pictures, wider spaces,
+another title face. It is a test, not a choice for players. See it with
+`studio godot gallery --sheet <absolute.png> --theme=second`. What stays the same there is written in code and not in the theme.
 
 ## Files and the editor (from step 1 on)
 - `studio check` already runs `taplo fmt --check` on every TOML file: 120 columns, 4 spaces, short arrays collapsed, long

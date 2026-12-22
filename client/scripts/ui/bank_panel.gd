@@ -24,6 +24,8 @@ var tab: int:
 
 func _init(library: RefCounted) -> void:
 	super("bank", library)
+	needs = {"stored": "slots", "carried": "slots", "gear": "slots", "picks": "amount", "search": "field", "heading": "label",
+		"shut": "button", "bank_all": "button", "pages": "tabs"}
 	visible = false
 
 ## The server says the bank is open, with this in it.

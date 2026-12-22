@@ -21,14 +21,14 @@ func _init(title := "Amount", choices: Array = AMOUNTS) -> void:
 	label.text = title
 	add_child(label)
 	for n: int in choices:
-		var pick := Button.new()
-		pick.text = _word(n)
-		pick.focus_mode = Control.FOCUS_NONE
-		pick.toggle_mode = true
-		pick.custom_minimum_size.x = 38.0
-		pick.pressed.connect(_pick.bind(n))
-		add_child(pick)
-		_amounts[n] = pick
+		var toggle := Button.new()
+		toggle.text = _word(n)
+		toggle.focus_mode = Control.FOCUS_NONE
+		toggle.toggle_mode = true
+		toggle.custom_minimum_size.x = 38.0
+		toggle.pressed.connect(pick.bind(n))
+		add_child(toggle)
+		_amounts[n] = toggle
 	_typed.placeholder_text = "How many?"
 	_typed.max_length = 10
 	_typed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -36,7 +36,7 @@ func _init(title := "Amount", choices: Array = AMOUNTS) -> void:
 	_typed.text_submitted.connect(_on_typed)
 	_typed.gui_input.connect(_on_typed_input)
 	add_child(_typed)
-	_pick(choices[0])
+	pick(choices[0])
 
 func button(n: int) -> Button:
 	return _amounts[n]
@@ -76,7 +76,7 @@ func _on_typed_input(event: InputEvent) -> void:
 		_typed.accept_event()
 		stop_typing()
 
-func _pick(n: int) -> void:
+func pick(n: int) -> void:
 	amount = n
 	for other: int in _amounts:
 		_amounts[other].set_pressed_no_signal(other == n)

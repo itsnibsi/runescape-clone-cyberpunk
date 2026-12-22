@@ -1,5 +1,5 @@
 ## The interface's look, read from the theme `base` in `content/ui` (`docs/design/ui-format.md`): its colours, spaces and
-## type by name, its frames as style boxes, and the Godot theme made of them. Top-level controls set
+## type by name, its frames as style boxes, and the Godot theme made of them. `reload` takes the files up again. Top-level controls set
 ## `theme = UiTheme.theme()` on themselves. To change the look, change `content/ui/base.toml`, not this file.
 ## The textures in `res://ui/` are painted from the same colours by `tools/make_ui_textures.gd`.
 
@@ -19,6 +19,7 @@ static var error := ""
 ## The interface files as read (`UiFiles`), for the windows in them. Null without the extension.
 static var files: RefCounted
 static var _data := _read()
+static var _named := "base"
 
 # The colours, by the names in the file; what each is for is said there.
 static var STEEL := color("steel")
@@ -87,6 +88,40 @@ static func _read() -> Dictionary:
 		error = "There is no theme `base` in %s." % ContentFolder.path().path_join("ui")
 	push_error("interface: " + error)
 	return {}
+
+## Read the files again. Returns what is wrong with them, and then everything stays as it was.
+static func reload() -> String:
+	var fresh: RefCounted = ClassDB.instantiate("UiFiles")
+	return use(fresh, _named) if fresh.load(ContentFolder.path()) else fresh.last_error()
+
+## Take the look `id` from `from`. What asks for a colour or a style as it draws, and all that follows the Godot theme,
+## changes at once; a panel that copied a colour or a space when it was made keeps the old one until it is made again.
+static func use(from: RefCounted, id := "base") -> String:
+	var made: Dictionary = from.theme(id)
+	if made.is_empty():
+		return "There is no theme `%s`." % id
+	files = from
+	_data = made
+	_named = id
+	_boxes.clear()
+	var here: GDScript = load("res://scripts/ui/ui_theme.gd")
+	for table: String in ["color", "space"]:
+		for name: String in made[table]:
+			here.set(name.to_upper(), made[table][name])
+	FRAME = look("window").get("padding", Vector2.ZERO).x
+	FONT_TITLE = type_of("title").size
+	FONT = type_of("label").size
+	FONT_SMALL = type_of("note").size
+	CHAT_FONT_SIZE = type_of("chat_line").size
+	FONT_BODY = type_of("label").font
+	FONT_HEADER = type_of("title").font
+	FONT_SCREEN = type_of("chat_line").font
+	var fresh := _build()
+	theme().clear()
+	_theme.default_font = FONT_BODY
+	_theme.default_font_size = FONT
+	_theme.merge_with(fresh)
+	return ""
 
 static func _part(table: String, name: String, otherwise: Variant) -> Variant:
 	var entries: Dictionary = _data.get(table, {})

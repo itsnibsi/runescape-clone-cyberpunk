@@ -41,6 +41,7 @@ const XpDrops := preload("res://scripts/ui/xp_drops.gd")
 const Notice := preload("res://scripts/ui/notice.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const BuiltWindow := preload("res://scripts/ui/built_window.gd")
+const UiWatch := preload("res://scripts/ui/ui_watch.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const DeparturesPanel := preload("res://scripts/ui/departures_panel.gd")
 const RideOverlay := preload("res://scripts/ui/ride_overlay.gd")
@@ -184,6 +185,8 @@ const RAY_STEP := 0.25
 const RAY_REACH := 150.0
 var _health := Vector2i.ZERO  # own current and maximum
 var _targeted := -1  # the one whose name and bar the enemy strip stands in for
+## Takes up changed interface files, in developer builds.
+var ui_watch: UiWatch
 ## The inventory, made from its file.
 var bag_window: BuiltWindow
 var slot_panels := {}  # window id -> its slot grid
@@ -339,6 +342,11 @@ func _ready() -> void:
 			{"name": "::view", "args": "<%s> | reset" % "|".join(DevRender.MODES.keys()),
 				"does": "Draw the world another way. reset also shows anything hidden under Settings."}])
 	_apply_preferences()
+	if OS.is_debug_build() and not Phone.packaged():
+		ui_watch = UiWatch.new()
+		ui_watch.reloaded.connect(func(wrong: String) -> void:
+			notify("The interface was read again." if wrong.is_empty() else "content/ui: " + wrong))
+		add_child(ui_watch)
 	bank.conn = conn
 	bag_window.conn = conn
 	shop.conn = conn
@@ -1434,7 +1442,7 @@ func _handle_event(event: Dictionary) -> void:
 			bank.fill("inventory.slots", event.items)
 			shop.show_carried(event.items)
 			making.show_carried(event.items)
-			slot_panels.inventory.show_items(event.items)
+			bag_window.fill("inventory.slots", event.items)
 			# What was being used may have gone or moved.
 			var bag: Control = slot_panels.inventory
 			if not using.is_empty() and bag.items.get(using.slot, {}).get("item") != using.item:
@@ -2119,7 +2127,7 @@ func _build_ui() -> void:
 		panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 		panel.chosen.connect(perform)
 		panel.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
-		panel.close_button.pressed.connect(_shade_windows)
+		panel.visibility_changed.connect(_shade_windows)
 		layer.add_child(panel)
 	hover_frame = HoverFrame.new()
 	layer.add_child(hover_frame)
@@ -2287,6 +2295,12 @@ func _build_windows(layer: CanvasLayer) -> void:
 		if intent != "move_item":
 			_acting = {})
 	bag_window.first_say = _use_on_slot
+	bag_window.needs = {"bag": "slots"}
+	bag_window.rebuilt.connect(func() -> void:
+		menu.close()  # what it offers belongs to the old controls
+		stop_using()
+		slot_panels.inventory = bag_window.parts.bag
+		_shade_windows())
 	bag_window.chosen.connect(perform)
 	bag_window.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
 	var gear := EquipmentPanel.new()

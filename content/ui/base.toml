@@ -1,4 +1,4 @@
-# How the interface looks (docs/design/ui-format.md). The game reads this when it starts: change a value, start it again.
+# How the interface looks (docs/design/ui-format.md). A developer build takes a change up while it runs.
 # The pictures (`image`) are painted from these colours: after changing `steel`, `highlight`, `outline` or a `bezel_*`, run
 # `godot --headless --path client -s res://tools/make_ui_textures.gd`.
 

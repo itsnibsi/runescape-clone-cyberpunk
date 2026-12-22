@@ -1707,6 +1707,17 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return bank.visible):
 		return "the bank did not open a third time"
 
+	# The interface files are read again while the bank is open.
+	var old_bag: Control = world.slot_panels.inventory
+	var held: Dictionary = old_bag.items.duplicate()
+	var wrong: String = world.ui_watch.take()
+	await get_tree().process_frame
+	var new_bag: Control = world.slot_panels.inventory
+	if not wrong.is_empty() or new_bag == old_bag or new_bag.items != held or not new_bag.locked or not bank.visible:
+		return "reading the interface again said '%s'; the inventory holds %s, not %s" % [wrong, new_bag.items, held]
+	if bank.grid.items[0].item != second or bank.size.x < 100.0:
+		return "the bank did not come through reading the interface again"
+
 	# It fits the smallest game window.
 	get_tree().root.size = Vector2i(1024, 640)
 	for i in 3:

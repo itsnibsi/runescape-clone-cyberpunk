@@ -64,4 +64,8 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
   `shared::ui` (`menu.rs`); the seven bank functions of `GameConnection` became one `send_intent`. The world smoke's bank checks pass
   unchanged, and the pictures match. Meant change: banked food no longer offers "Eat", which never worked. Next: step 5.
 - 2026-12-23: step 5 done. The inventory comes from `content/ui/inventory.toml`: its slots, menu, title, sizes and first place. Use, the
-  shade and the sums in its tooltip stay in `world_view.gd`. Next: step 6, live reload and a second theme.
+  shade and the sums in its tooltip stay in `world_view.gd`.
+- 2026-12-23: step 6 done. A saved file is on screen within about a second, with what the player had set kept; a broken one changes nothing
+  and says why. The second look (`gallery/second_theme.gd`) reaches every window. What it does not reach is written in code, to move into
+  the theme with each window in step 8: the journal's three quest colours, the scrip mark, the ability plates, and the black and
+  white washes of the ability bar, meters, implants and experience drops. Next: step 7, the interface editor.

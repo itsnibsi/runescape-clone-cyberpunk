@@ -187,3 +187,7 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
   to fall back on, since it would quietly go stale. **Revisit if** a player without the source ever sees it.
 - **Windows from files are laid out by Godot's own containers**, not a layout engine of ours: they follow the format's rules to within a point,
   which the smoke checks on the bank. **Revisit if** a second client must match to the pixel.
+- **A changed interface file remakes its whole window** and puts back what the player had set, by node name, instead of changing the
+  controls in place: one way to build a window, not two. **Revisit if** the editor (step 7) finds it too slow to follow a drag.
+- **The second look is made from `base.toml` by a script**, not kept as a file: a second file would need every new name twice. **Revisit
+  if** players are to choose a look.

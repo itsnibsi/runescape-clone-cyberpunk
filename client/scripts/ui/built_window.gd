@@ -19,8 +19,15 @@ signal chosen(entry: Dictionary)
 ## Something is about to be asked of the server.
 signal asking(intent: String)
 
+## Made again from its files: `parts` are new controls.
+signal rebuilt
+
+const GROUP := &"built_windows"
+
 ## The `GameConnection`.
 var conn: Node
+## The nodes the code asks for by name, each with its type: a file without them is not taken up.
+var needs := {}
 ## `func(node, slot) -> bool`: has the first say on a left click on a slot, filled or not, and answers whether it dealt with
 ## it, as when something is being used on something else.
 var first_say := Callable()
@@ -33,17 +40,23 @@ var _id: String
 var _files: RefCounted
 var _library: RefCounted
 var _over_the_world: bool
+var _items := {}  # data name -> the last items filled in
 
 ## `id` names a window in `files`; `library` is a loaded `ContentLibrary`, which knows the items.
 func _init(id: String, library: RefCounted, files := UiTheme.files) -> void:
 	_id = id
 	_files = files
-	window = files.window(id)
 	_library = library
-	_over_the_world = window.place == "center"
 	theme = UiTheme.theme()
-	if _over_the_world:
-		mouse_filter = Control.MOUSE_FILTER_STOP
+	if files == UiTheme.files:  # not a sampler or a test with files of its own
+		add_to_group(GROUP)
+	_make()
+
+func _make() -> void:
+	window = _files.window(_id)
+	parts = {}
+	_over_the_world = window.place == "center"
+	mouse_filter = Control.MOUSE_FILTER_STOP if _over_the_world else Control.MOUSE_FILTER_PASS
 	var root := _build(window.root)
 	# Docked, it takes the frame's whole content area, whatever size it gives itself.
 	if _over_the_world:
@@ -63,10 +76,69 @@ func _gui_input(event: InputEvent) -> void:
 
 ## The items of `data` (`"bank.slots"`), as the server sent them, in every grid that shows them.
 func fill(data: String, items: Array) -> void:
+	_items[data] = items
 	for name_of: String in window.nodes:
 		var node: Dictionary = window.nodes[name_of]
 		if node.type == "slots" and node.bind == data:
 			parts[name_of].show_items(items)
+
+## Every window again, after `UiTheme` took up new files or another look. Returns what is wrong; that window stays as it was.
+static func reload_all(tree: SceneTree) -> String:
+	var wrong := PackedStringArray()
+	for one: Node in tree.get_nodes_in_group(GROUP):
+		var said: String = one.reload(UiTheme.files)
+		if not said.is_empty():
+			wrong.append(said)
+	return "\n".join(wrong)
+
+## Make it again from `files`, with the page, the amount, the search and the scrolling as they are, by the nodes' names. A
+## drag or a number being typed is dropped.
+func reload(files: RefCounted) -> String:
+	var fresh: Dictionary = files.window(_id)
+	if fresh.is_empty():
+		return "The window `%s` is gone; the old one stays." % _id
+	for name_of: String in needs:
+		if fresh.nodes.get(name_of, {}).get("type") != needs[name_of]:
+			return "The window `%s` needs `%s`, of the type `%s`; the old one stays." % [_id, name_of, needs[name_of]]
+	var kept := {}
+	for name_of: String in parts:
+		var part: Control = parts[name_of]
+		if part is Pages:
+			kept[name_of] = part.shown
+		elif part is AmountRow:
+			kept[name_of] = part.amount
+		elif part is TextField:
+			kept[name_of] = part.text
+		elif part is InventoryPanel:
+			kept[name_of] = part.scroll_vertical
+	_files = files
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	_make()
+	for data: String in _items:
+		fill(data, _items[data])
+	for name_of: String in kept:
+		var part: Control = parts.get(name_of)
+		if part is Pages and kept[name_of] is int and kept[name_of] < window.nodes[name_of].pages.size():
+			part.show_page(kept[name_of])
+		elif part is AmountRow and kept[name_of] is int and window.nodes[name_of].choices.has(kept[name_of]):
+			part.pick(kept[name_of])
+		elif part is TextField and kept[name_of] is String:
+			part.text = kept[name_of]
+	if _over_the_world:
+		reset_size()
+	rebuilt.emit()
+	_scroll_back(kept)
+	return ""
+
+## The slots can only be scrolled once they have been laid out.
+func _scroll_back(kept: Dictionary) -> void:
+	for i in 2:
+		await get_tree().process_frame
+	for name_of: String in kept:
+		if parts.get(name_of) is InventoryPanel and kept[name_of] is int:
+			parts[name_of].scroll_vertical = kept[name_of]
 
 ## Whether `page` is the one its tabs show.
 func is_shown(page: String) -> bool:

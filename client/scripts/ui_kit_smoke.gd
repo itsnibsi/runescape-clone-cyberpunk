@@ -6,6 +6,8 @@ const BuiltWindow := preload("res://scripts/ui/built_window.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ContentFolder := preload("res://scripts/content_folder.gd")
+const SecondTheme := preload("res://scripts/gallery/second_theme.gd")
+const UiWatch := preload("res://scripts/ui/ui_watch.gd")
 const States := preload("res://scripts/gallery/states.gd")
 
 var _host: Node
@@ -16,7 +18,7 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _bank_layout, _bank_menus, _inventory]:
+	for part: Callable in [_files, _layout, _answers, _bank_layout, _bank_menus, _inventory, _reload, _second_look, _watch]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
@@ -236,6 +238,110 @@ func _inventory() -> Variant:
 		return "the inventory sent %s" % [said.heard]
 	bag.queue_free()
 	said.free()
+	return ""
+
+## The bank with `change` made to its file, `[from, to]`.
+func _changed_bank(change: Array) -> RefCounted:
+	var text := FileAccess.get_file_as_string(ContentFolder.path().path_join("ui/bank.toml"))
+	var files: RefCounted = ClassDB.instantiate("UiFiles")
+	files.load_with(ContentFolder.path(), "ui/bank.toml", text.replace(change[0], change[1]))
+	return files
+
+## A window made again keeps what the player had set, and one that would lose a part the code needs is left alone.
+func _reload() -> Variant:
+	var bank := BankPanel.new(_library)
+	var said := Heard.new()
+	bank.conn = said
+	_host.add_child(bank)
+	var hat: int = _library.id_of("item.hard_hat")
+	bank.open(range(300).map(func(slot: int) -> Dictionary: return {"slot": slot, "item": hat, "count": 1}))
+	bank.fill("inventory.slots", [{"slot": 2, "item": hat, "count": 1}])
+	await _settled()
+	bank.show_tab(1)
+	bank.picks.pick(10)
+	bank.search.text = "hat"
+	bank.grid.scroll_vertical = 80
+	await _settled()
+	var before := [bank.size, bank.grid.scroll_vertical]
+	var old := bank.grid
+	var wrong := bank.reload(_changed_bank(["search = { type", "find = { type"]))
+	if wrong.is_empty() or bank.grid != old:
+		return "a bank file that does not hold together was taken up"
+	wrong = bank.reload(_changed_bank(["picks = { type = \"amount\", text = \"Amount\", choices = [1, 5, 10, \"all\"], height = 34 }",
+		"picks = { type = \"amount\", text = \"How many\", choices = [1, 10, \"all\"], height = 34 }"]))
+	if not wrong.is_empty():
+		return "the changed bank was refused: %s" % wrong
+	await _settled()
+	if bank.grid == old or bank.picks.label.text != "How many":
+		return "the changed bank is not on screen"
+	if [bank.size, bank.grid.scroll_vertical] != before or before[1] == 0:
+		return "size and scrolling were %s and are %s" % [before, [bank.size, bank.grid.scroll_vertical]]
+	if bank.tab != 1 or bank.picks.amount != 10 or bank.search.text != "hat" or not bank.visible:
+		return "after a reload: page %s, amount %s, search '%s'" % [bank.tab, bank.picks.amount, bank.search.text]
+	if bank.grid.items.size() != 300 or bank.carried.items.size() != 1:
+		return "after a reload the bank holds %s and %s things" % [bank.grid.items.size(), bank.carried.items.size()]
+	bank.deposit_all.pressed.emit()
+	if said.heard != [["deposit_all", {"worn": true}]]:
+		return "after a reload the bank sent %s" % [said.heard]
+	bank.queue_free()
+	said.free()
+	return ""
+
+## Another look is only data: it is taken up and put back, and what is on screen follows.
+func _second_look() -> Variant:
+	var was := [UiTheme.files, UiTheme.TEXT, UiTheme.PAD, UiTheme.FONT_TITLE]
+	var second := SecondTheme.files()
+	if second == null:
+		return "the second look does not read"
+	var bank := BankPanel.new(_library)
+	_host.add_child(bank)
+	bank.open([])
+	await _settled()
+	var size := bank.size
+	var wrong := UiTheme.use(second, "second")
+	if wrong.is_empty():
+		wrong = BuiltWindow.reload_all(_host.get_tree())
+	await _settled()
+	var now := [UiTheme.TEXT == was[1], UiTheme.PAD, UiTheme.FONT_TITLE, bank.size.x > size.x,
+		bank.title_label.get_theme_color(&"font_color") == UiTheme.ink("title")]
+	var back := UiTheme.use(was[0], "base") + BuiltWindow.reload_all(_host.get_tree())
+	await _settled()
+	if not wrong.is_empty() or not back.is_empty():
+		return "changing the look said '%s%s'" % [wrong, back]
+	if now != [false, 20, 20, true, true]:
+		return "the second look gave %s" % [now]
+	if [UiTheme.files, UiTheme.TEXT, UiTheme.PAD, UiTheme.FONT_TITLE] != was or bank.size != size:
+		return "the first look did not come back"
+	if UiTheme.use(was[0], "nothing").is_empty() or UiTheme.TEXT != was[1]:
+		return "a look that is not there was taken up"
+	bank.queue_free()
+	return ""
+
+## A changed file is taken up once, and only when it has stopped changing.
+func _watch() -> Variant:
+	var folder := OS.get_cache_dir().path_join("last-neon-ui-watch-%s" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := folder.path_join("one.toml")
+	var write := func(text: String) -> void: FileAccess.open(file, FileAccess.WRITE).store_string(text)
+	write.call("a")
+	var watch := UiWatch.new()
+	watch.folder = folder
+	var told := []
+	watch.reloaded.connect(func(wrong: String) -> void: told.append(wrong))
+	_host.add_child(watch)
+	watch.stop()
+	var counts := []
+	for text: String in ["", "", "", "b", "c", "", ""]:
+		if not text.is_empty():
+			write.call(text)
+		watch.check()
+		counts.append(told.size())
+	watch.queue_free()
+	DirAccess.remove_absolute(file)
+	DirAccess.remove_absolute(folder)
+	if counts != [0, 1, 1, 1, 1, 2, 2] or told != ["", ""]:
+		return "the watch took up %s, saying %s" % [counts, told]
+	await _settled()
 	return ""
 
 ## Stands in for the connection.

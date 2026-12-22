@@ -142,7 +142,11 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
                 Spec {
                     args: ["--".to_string(), format!("--gallery-sheet={path}")]
                         .into_iter()
-                        .chain(rest.iter().filter(|a| a.starts_with("--only=")).cloned())
+                        .chain(
+                            rest.iter()
+                                .filter(|a| a.starts_with("--only=") || a.starts_with("--theme="))
+                                .cloned(),
+                        )
                         .collect(),
                     ok_marker: Some("GALLERY_SHEET_OK"),
                     limit_secs: 120,

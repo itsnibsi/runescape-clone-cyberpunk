@@ -1,6 +1,9 @@
 extends Node
 ## `studio godot gallery --sheet <png>`, run windowed (a headless Godot draws nothing): saves the contact sheet of every
-## gallery state (`--only=shop`: of those with that in their name), then prints `GALLERY_SHEET_OK` or `GALLERY_SHEET_FAIL:<reason>`.
+## gallery state (`--only=shop`: of those with that in their name; `--theme=second`: in the test look), then prints `GALLERY_SHEET_OK` or `GALLERY_SHEET_FAIL:<reason>`.
+
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const SecondTheme := preload("res://scripts/gallery/second_theme.gd")
 
 func run(args: PackedStringArray) -> void:
 	var path := ""
@@ -8,6 +11,8 @@ func run(args: PackedStringArray) -> void:
 	for arg in args:
 		if arg.begins_with("--gallery-sheet="):
 			path = arg.substr("--gallery-sheet=".length())
+		elif arg == "--theme=second":
+			UiTheme.use(SecondTheme.files(), "second")
 		elif arg.begins_with("--only="):
 			only = arg.substr("--only=".length()).to_lower()
 	var gallery: Control = load("res://gallery.tscn").instantiate()
