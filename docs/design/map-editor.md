@@ -298,6 +298,9 @@ Content definitions and `ids.lock` are not reread: a new key still needs a resta
 | Height | the land mesh of squares sharing the corners; re-lift the things on changed tiles |
 | New square | the normal build |
 
+Top-down and with the blocked overlay, each wall's edge is marked: a whole strip for a solid one, its ends for a
+doorway, dashes for a fence or rail.
+
 `TileSpace.heights` is updated per square from `heights()`. Pointer picking: ray to the holder boxes first, else to the
 ground and `pick(tile)`. Leaving the editor reloads the game's `ContentLibrary` squares and collision and rebuilds what
 changed (minimap and world map too).

@@ -231,7 +231,10 @@ func show_hotbar(slots: Array) -> void:
 		_hotbar.remove_child(child)
 		child.queue_free()
 	for i in slots.size():
-		var button := Kit.button("%d %s" % [i + 1, String(slots[i][0]).left(10)], "%s (Shift+%d)" % [slots[i][1], i + 1],
+		var called := String(slots[i][0])
+		if called.length() > 11:
+			called = called.left(10).strip_edges() + "…"
+		var button := Kit.button("%d %s" % [i + 1, called], "%s (Shift+%d)" % [slots[i][1], i + 1],
 			func() -> void: mode.use_slot(i))
 		button.add_theme_font_size_override(&"font_size", UiTheme.FONT_SMALL)
 		_hotbar.add_child(button)

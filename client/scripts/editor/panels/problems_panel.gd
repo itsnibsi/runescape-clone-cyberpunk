@@ -41,9 +41,11 @@ func _init() -> void:
 	list.focus_mode = Control.FOCUS_NONE
 	# One column as wide as the list, so that a long message wraps.
 	list.max_columns = 1
-	list.max_text_lines = 3
+	list.max_text_lines = 4
 	list.icon_mode = ItemList.ICON_MODE_TOP
-	list.resized.connect(func() -> void: list.fixed_column_width = maxi(int(list.size.x) - 20, 60))
+	list.resized.connect(func() -> void:
+		list.fixed_column_width = maxi(int(list.size.x) - 20, 60)
+		_fill.call_deferred())
 	list.item_clicked.connect(func(i: int, _at: Vector2, button: int) -> void:
 		if button == MOUSE_BUTTON_LEFT:
 			jump(shown[i]))
@@ -73,6 +75,20 @@ func jump(problem: Dictionary) -> void:
 	var uid: int = problem.get("uid", 0)
 	state.set_selection(PackedInt64Array([uid]) if uid != 0 else PackedInt64Array())
 
+## Break between words to the column's width: the list itself breaks anywhere.
+func _wrapped(text: String) -> String:
+	var font := list.get_theme_font(&"font")
+	var size := list.get_theme_font_size(&"font_size")
+	var width := maxf(list.fixed_column_width - 8, 60)
+	var lines: Array[String] = [""]
+	for word in text.split(" "):
+		var longer := word if lines[-1].is_empty() else lines[-1] + " " + word
+		if lines[-1].is_empty() or font.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= width:
+			lines[-1] = longer
+		else:
+			lines.append(word)
+	return "\n".join(lines)
+
 func _fill() -> void:
 	shown = []
 	for severity: String in ["error", "warning"]:
@@ -80,7 +96,7 @@ func _fill() -> void:
 			shown.append_array(_all.filter(func(p: Dictionary) -> bool: return p.severity == severity))
 	list.clear()
 	for problem: Dictionary in shown:
-		var row := list.add_item("%s %s" % ["!" if problem.severity == "error" else "?", problem.message])
+		var row := list.add_item(_wrapped("%s %s" % ["!" if problem.severity == "error" else "?", problem.message]))
 		list.set_item_custom_fg_color(row, UiTheme.WORSE if problem.severity == "error" else UiTheme.AMBER)
 		list.set_item_tooltip(row, "%s\ntile %d, %d  level %d" % [problem.message, problem.tile.x, problem.tile.y, problem.square.z])
 	if shown.is_empty():

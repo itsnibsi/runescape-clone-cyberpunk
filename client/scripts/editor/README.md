@@ -12,6 +12,7 @@ conditions on placed things, recovery, and the server's `::reload maps`; the edi
 | `editor_state.gd` | what the shell, tools and panels share (below) |
 | `edit_view.gd` | `map_view.gd` over the document, redrawn a Delta at a time |
 | `editor_camera.gd`, `gizmos.gd`, `grid_math.gd` | camera; drawn lines, outlines and ghosts; tile geometry |
+| `grid_lines.gd`, `wall_lines.gd` | the grid, in chunks; the strips that mark walls from above |
 | `tools/` | one script per tool, each extending `tools/tool.gd` |
 | `underlay.gd` | the reference image; kept with the mirror axis per square in `client/areas/editor.json` |
 | `panels/` | palette, stamps, inspector, problems, map, stage list, dialogs (`panels/README.md`) |
@@ -55,4 +56,5 @@ Listed in the spec. The shell takes none while a text field has focus or a dialo
 `godot --headless --path client -- --quit-after-editor-smoke --server=<server> --editor-settings=<file>
 --editor-lists=<file> --editor-stamps=<folder>` prints `EDITOR_OK`. Add `--content=<a copy of content/>` to check
 saving and playing. With a
-window, `--editor-shots=<folder>` writes screenshots. The panels alone: `panels/preview/smoke.gd`.
+window, `--editor-shots=<folder>` writes screenshots and the palette's pictures are checked. The `editor budget:`
+lines say what edits cost (printed, not judged). The panels alone: `panels/preview/smoke.gd`.
