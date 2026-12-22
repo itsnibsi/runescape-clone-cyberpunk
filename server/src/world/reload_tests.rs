@@ -1,0 +1,228 @@
+//! Maps changed under a running world (`::reload maps`).
+
+use super::combat_tests::{BONE, DOG, HOME, attack, dog, joined, scene, t, world_with};
+use super::demo::open_map;
+use super::gather_tests::{HEAP, SPOT, fish, parts, ready, salvage, world};
+use super::items::Spawn;
+use super::scene::{ItemSpawn, Movement, Scene, SceneNpc};
+use super::*;
+use crate::harness::TestWorld;
+use shared::collision::CollisionFlags;
+use shared::protocol::ServerMessage;
+
+/// The settings the test worlds run with.
+fn settings(w: &TestWorld) -> WorldConfig {
+    w.world.cfg.clone()
+}
+
+fn apply(w: &mut TestWorld, scene: Scene, map: CollisionMap) {
+    let cfg = settings(w);
+    w.world.apply_maps(map, scene, cfg);
+}
+
+fn left(out: &[Outbound]) -> Vec<u32> {
+    out.iter()
+        .filter_map(|o| match &o.msg {
+            ServerMessage::Visibility { left, .. } => Some(left.clone()),
+            _ => None,
+        })
+        .flatten()
+        .collect()
+}
+
+#[test]
+fn unchanged_things_keep_their_state_and_new_ones_appear() {
+    let mut w = world_with(dog(), 1);
+    let (c, _) = joined(&mut w);
+    w.world.npcs.get_mut(&DOG).unwrap().creature.health = 7;
+    w.world.npcs.get_mut(&DOG).unwrap().pos = t(HOME.0 + 2, HOME.1);
+    let mut next = scene(dog());
+    next.npcs.push(SceneNpc {
+        pos: t(HOME.0, HOME.1 + 3),
+        ..next.npcs[0].clone()
+    });
+    apply(&mut w, next, open_map());
+    assert_eq!(w.world.npcs.len(), 2);
+    assert_eq!(w.world.npcs[&DOG].creature.health, 7, "the same dog");
+    assert_eq!(w.world.npcs[&DOG].pos, t(HOME.0 + 2, HOME.1), "where it was");
+    let added = *w.world.npcs.keys().find(|&&id| id != DOG).unwrap();
+    assert!(
+        added > w.world.player_for(c).unwrap().0,
+        "a new entity id, not one already given out"
+    );
+}
+
+#[test]
+fn a_changed_route_keeps_the_creature_and_takes_the_new_route() {
+    let mut w = world_with(dog(), 1);
+    w.world.npcs.get_mut(&DOG).unwrap().creature.health = 7;
+    let mut next = scene(dog());
+    next.npcs[0].life.movement = Movement::Wander(2);
+    apply(&mut w, next, open_map());
+    assert_eq!(w.world.npcs[&DOG].scene.life.movement, Movement::Wander(2));
+    assert_eq!(w.world.npcs[&DOG].creature.health, 7);
+}
+
+#[test]
+fn a_removed_creature_leaves_view_and_the_fight_with_it_ends() {
+    let mut w = world_with(dog(), 1);
+    let (c, id) = joined(&mut w);
+    attack(&mut w, c);
+    w.beats(2);
+    assert_eq!(w.world.players[&id].creature.target, Some(DOG), "fighting");
+    w.world.timers.insert((DOG, "test".into()), 100);
+    apply(&mut w, Scene::default(), open_map());
+    let out = w.step(1);
+    assert!(w.world.npcs.is_empty());
+    assert!(left(&out).contains(&DOG), "it goes from the client's sight");
+    let player = &w.world.players[&id];
+    assert_eq!(player.creature.target, None);
+    assert!(player.pending.is_none());
+    assert!(w.world.timers.is_empty());
+    w.beats(40);
+    assert!(w.world.npcs.is_empty(), "and never comes back");
+}
+
+#[test]
+fn a_dead_creature_that_was_removed_does_not_respawn_and_one_that_stayed_does() {
+    for keep in [false, true] {
+        let mut w = world_with(dog(), 1);
+        let npc = w.world.npcs.remove(&DOG).unwrap();
+        let at = w.world.tick_count() + 5;
+        w.world.respawning.push(combat::Respawn { at, id: DOG, npc });
+        let next = if keep { scene(dog()) } else { Scene::default() };
+        apply(&mut w, next, open_map());
+        assert!(w.world.npcs.is_empty(), "still dead");
+        w.step(10);
+        assert_eq!(w.world.npcs.contains_key(&DOG), keep);
+    }
+}
+
+#[test]
+fn work_at_a_removed_object_or_creature_ends() {
+    for (object, npc) in [(true, false), (false, true), (false, false)] {
+        let mut w = world(1, 1);
+        let c = ready(&mut w);
+        let id = w.world.player_for(c).unwrap();
+        if object || !npc {
+            salvage(&mut w, c);
+        } else {
+            fish(&mut w, c);
+        }
+        w.beats(2);
+        assert!(w.world.working_at(id).is_some(), "at work");
+        let (mut next, mut map) = parts();
+        if object {
+            next.objects.clear();
+            map.remove(t(33, 32), CollisionFlags::BLOCKED);
+        }
+        if npc {
+            next.npcs.clear();
+        }
+        apply(&mut w, next, map);
+        w.step(2);
+        assert_eq!(w.world.working_at(id).is_some(), !object && !npc);
+        assert_eq!(w.world.players[&id].animating.is_some() && (object || npc), false);
+        assert_eq!(w.world.objects.len(), usize::from(!object));
+        assert_eq!(w.world.npcs.contains_key(&SPOT), !npc);
+        assert_eq!(w.world.objects.keys().any(|k| k.0 == HEAP), !object);
+    }
+}
+
+#[test]
+fn a_player_under_a_new_wall_is_moved_to_the_nearest_free_tile() {
+    let mut w = world_with(dog(), 1);
+    let (c, id) = joined(&mut w);
+    w.tele(c, 10, 10);
+    let mut map = open_map();
+    for x in 9..=11 {
+        for y in 9..=11 {
+            map.add(t(x, y), CollisionFlags::BLOCKED);
+        }
+    }
+    apply(&mut w, scene(dog()), map);
+    let at = w.world.players[&id].pos;
+    assert_eq!((at.x - 10).abs().max((at.y - 10).abs()), 2, "{at:?}");
+    let out = w.step(1);
+    assert!(
+        out.iter().any(|o| o.conn == c && o.msg == ServerMessage::Teleported { at }),
+        "the client is told"
+    );
+}
+
+#[test]
+fn a_path_through_a_new_wall_is_dropped() {
+    let mut w = world_with(dog(), 1);
+    let (c, id) = joined(&mut w);
+    w.tele(c, 10, 10);
+    w.walk(c, 20, 10, false);
+    w.step(1);
+    assert!(!w.world.players[&id].path.is_empty());
+    let mut map = open_map();
+    for y in 0..64 {
+        map.add(t(15, y), CollisionFlags::BLOCKED);
+    }
+    apply(&mut w, scene(dog()), map);
+    w.beats(20);
+    assert!(w.world.players[&id].pos.x < 15);
+}
+
+#[test]
+fn item_spawns_follow_the_map_and_taken_ones_stay_taken() {
+    let spawn = |x: i32| ItemSpawn {
+        item: BONE,
+        pos: t(x, 40),
+    };
+    let mut first = scene(dog());
+    first.spawns = vec![spawn(1), spawn(2)];
+    let cfg = WorldConfig {
+        autosave_ticks: 0,
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_scene(cfg, open_map(), first);
+    // The first has been picked up and is due back.
+    w.world.ground.retain(|_, l| l.position != t(1, 40));
+    w.world.spawns[0].back_at = Some(1_000_000);
+    let mut next = scene(dog());
+    next.spawns = vec![spawn(3), spawn(1)];
+    apply(&mut w, next, open_map());
+    let lying: Vec<TileCoord> = w.world.ground.values().map(|l| l.position).collect();
+    assert_eq!(lying, vec![t(3, 40)], "2 is gone, 1 still due, 3 new");
+    let due: Vec<Option<u64>> = w.world.spawns.iter().map(|s: &Spawn| s.back_at).collect();
+    assert_eq!(due, vec![None, Some(1_000_000)]);
+}
+
+#[test]
+fn the_spawn_point_and_clinics_are_taken_from_the_new_settings() {
+    let mut w = world_with(dog(), 1);
+    let cfg = WorldConfig {
+        spawn: t(5, 6),
+        clinics: vec![t(7, 8)],
+        seed: 999,
+        ..settings(&w)
+    };
+    w.world.apply_maps(open_map(), scene(dog()), cfg);
+    assert_eq!(w.world.spawn(), t(5, 6));
+    assert_eq!(w.world.cfg.clinics, vec![t(7, 8)]);
+    assert_eq!(w.world.cfg.seed, 1, "the rest stays");
+}
+
+#[test]
+fn the_same_reload_gives_the_same_world() {
+    let run = || {
+        let mut w = world_with(dog(), 3);
+        let (c, _) = joined(&mut w);
+        w.walk(c, 20, 20, false);
+        w.step(5);
+        let mut next = scene(dog());
+        next.npcs[0].life.movement = Movement::Wander(3);
+        next.npcs.push(SceneNpc {
+            pos: t(40, 40),
+            ..next.npcs[0].clone()
+        });
+        apply(&mut w, next, open_map());
+        w.beats(40);
+        w.digest()
+    };
+    assert_eq!(run(), run());
+}

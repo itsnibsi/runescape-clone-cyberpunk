@@ -79,6 +79,9 @@ pub mod player;
 mod quest_tests;
 #[cfg(test)]
 mod ranged_tests;
+mod reload;
+#[cfg(test)]
+mod reload_tests;
 mod ride;
 #[cfg(test)]
 mod ride_tests;
@@ -154,6 +157,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 /// Default cap on client messages handled per player per tick; the rest are dropped.
 pub const DEFAULT_MAX_INTENTS_PER_TICK: usize = 4;
 
+#[derive(Clone)]
 pub struct WorldConfig {
     pub spawn: TileCoord,
     /// Where a player who is knocked out may wake: the nearest of these, else the spawn.
