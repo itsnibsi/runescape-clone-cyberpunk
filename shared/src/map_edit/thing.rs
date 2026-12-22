@@ -310,6 +310,9 @@ impl Motion {
                 };
                 if !matches!(self, Motion::Ccw(..)) {
                     o.yaw = o.yaw.saturating_neg();
+                    if let Some(image) = defs.mirror_image(&o.key) {
+                        image.clone_into(&mut o.key);
+                    }
                 }
                 // Where the footprint of this turn begins, told from its anchor.
                 o.x = 0;

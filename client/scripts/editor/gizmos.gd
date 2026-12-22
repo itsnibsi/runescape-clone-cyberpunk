@@ -192,6 +192,8 @@ func ghosts(wanted: Array) -> void:
 		child.queue_free()
 	for ghost: Dictionary in wanted.slice(0, 300):
 		var model := Models.instance(ghost.model)
+		if ghost.get("flipped", false):
+			Models.flip(model, ghost.width)
 		var holder := Node3D.new()
 		holder.transform = ghost.transform
 		holder.add_child(model)

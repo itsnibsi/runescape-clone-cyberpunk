@@ -2,6 +2,7 @@
 ## An entry is `{kind, key, name, category, model, width, length, wall, blocks_walk, size, examine, options}`, the
 ## shape of `MapDocument.catalogue()` with the two texts the inspector shows added. `kind` is "object", "npc" or "item".
 
+const CommandPalette := preload("res://scripts/editor/panels/command_palette.gd")
 const KINDS := ["object", "npc", "item"]
 
 ## In kind order, then category, then name.
@@ -62,30 +63,19 @@ func categories(kind: String) -> PackedStringArray:
 	seen.sort()
 	return seen
 
-## The entries matching every word of `query` (in the name, key or category), best first: names that start with it,
-## then names that contain it, then the rest. `kind` "" means all kinds, `category` "" all categories.
+## The entries matching every word of `query` (in the name, key or category), best first: the name itself, names that
+## start with it, words of a name that do, then the rest; the shorter name first, being nearer to what was typed. `kind` "" means all kinds, `category` "" all categories.
 func search(query: String, kind := "", category := "") -> Array:
-	var words := query.to_lower().split(" ", false)
-	var ranked: Array = [[], [], []]
+	var ranked: Array = []
 	for entry: Dictionary in entries:
 		if (not kind.is_empty() and entry.kind != kind) or (not category.is_empty() and entry.category != category):
 			continue
-		var name: String = entry.name.to_lower()
-		var hay := "%s %s %s" % [name, entry.key, entry.category]
-		var all := true
-		for word in words:
-			if not hay.contains(word):
-				all = false
-				break
-		if not all:
-			continue
-		var rank := 2
-		if words.is_empty() or name.begins_with(words[0]):
-			rank = 0
-		elif name.contains(words[0]):
-			rank = 1
-		ranked[rank].append(entry)
-	return ranked[0] + ranked[1] + ranked[2]
+		var score := CommandPalette.score(query, entry.name, entry.key + " " + entry.category)
+		if score >= 0:
+			ranked.append([score, 0 if query.is_empty() else entry.name.length(), ranked.size(), entry])
+	ranked.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0] < b[0] or (a[0] == b[0] and (a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]))))
+	return ranked.map(func(r: Array) -> Dictionary: return r[3])
 
 ## `{section: {name: id}}` with full keys (`npc.acres_chair`) from the text of `ids.lock`.
 static func lock_ids(text: String) -> Dictionary:

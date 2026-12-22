@@ -369,6 +369,10 @@ pub struct ObjectDef {
     /// A counter: whoever stands straight behind it can be acted on from the other side.
     #[serde(default)]
     pub reach_over: bool,
+    /// The object this is the left-handed form of: the map editor's mirror swaps the two. With the same `model` it is
+    /// drawn as that one's mirror image; give it a model of its own where the image would read wrong, as a sign does.
+    #[serde(default)]
+    pub mirror_of: Option<String>,
     /// Stands over a hole left in the floor, as the head of a staircase does, so it needs no ground under it.
     #[serde(default)]
     pub opening: bool,
@@ -687,6 +691,28 @@ pub struct Defs {
 }
 
 impl Defs {
+    /// The object that is the mirror image of `key`: the one it is `mirror_of`, or the one that is so of it.
+    pub fn mirror_image(&self, key: &str) -> Option<&str> {
+        if let Some(base) = &self.objects.get(key)?.mirror_of {
+            return Some(base);
+        }
+        self.objects
+            .iter()
+            .find(|(_, def)| def.mirror_of.as_deref() == Some(key))
+            .map(|(other, _)| other.as_str())
+    }
+
+    /// Whether `key` is drawn as the mirror image of its model.
+    pub fn is_flipped(&self, key: &str) -> bool {
+        let Some(def) = self.objects.get(key) else {
+            return false;
+        };
+        def.mirror_of
+            .as_ref()
+            .and_then(|base| self.objects.get(base))
+            .is_some_and(|base| base.model == def.model)
+    }
+
     /// What levels open, as `(stat key, level, name)` in plain words, lowest levels first.
     pub fn unlocks(&self) -> Vec<(String, u8, String)> {
         let name = |key: &str| Some(self.items.get(key)?.name.to_lowercase());

@@ -96,6 +96,7 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     loader.check_shops();
     loader.check_gathering();
     loader.check_cleared();
+    loader.check_mirrored();
     loader.check_drops();
     loader.check_recipes();
     loader.check_wearing();
@@ -435,6 +436,40 @@ impl Loader {
                 Some(_) => problems.push((key.clone(), format!("{var} must be sync = true"))),
                 None => problems.push((key.clone(), format!("no such var {var:?}"))),
             }
+        }
+        for (key, message) in problems {
+            let file = self.seen[&key].clone();
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
+        }
+    }
+
+    /// A left-handed form fills the same tiles as the object it is the mirror of, and each has one at most, or the
+    /// editor's mirror could not go there and back.
+    fn check_mirrored(&mut self) {
+        let mut problems = Vec::new();
+        let mut taken: BTreeMap<&str, &str> = BTreeMap::new();
+        for (key, def) in &self.defs.objects {
+            let Some(base_key) = &def.mirror_of else {
+                continue;
+            };
+            let message = match self.defs.objects.get(base_key) {
+                None => format!("mirror_of: no such object {base_key:?}"),
+                Some(_) if base_key == key => "mirror_of: it names itself".into(),
+                Some(base) if base.mirror_of.is_some() => {
+                    format!("mirror_of: {base_key} is itself the mirror of something")
+                }
+                Some(base)
+                    if (base.width, base.length, base.shape)
+                        != (def.width, def.length, def.shape) =>
+                {
+                    format!("mirror_of: {base_key} has another width, length or shape")
+                }
+                Some(_) => match taken.insert(base_key, key) {
+                    Some(other) => format!("mirror_of: {other} is already that of {base_key}"),
+                    None => continue,
+                },
+            };
+            problems.push((key.clone(), message));
         }
         for (key, message) in problems {
             let file = self.seen[&key].clone();

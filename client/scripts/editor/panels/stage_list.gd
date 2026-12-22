@@ -34,6 +34,8 @@ func _init() -> void:
 	add_child(label)
 	vars.theme_type_variation = &"Chip"
 	vars.focus_mode = Control.FOCUS_NONE
+	vars.fit_to_longest_item = false
+	vars.custom_minimum_size.x = 70
 	vars.item_selected.connect(func(i: int) -> void:
 		choose("" if i == 0 else vars.get_item_text(i), null if i == 0 else 0))
 	add_child(vars)

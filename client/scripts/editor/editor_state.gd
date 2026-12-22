@@ -9,6 +9,8 @@ signal tool_changed(tool: String)
 signal level_changed(level: int)
 signal stage_changed(stage: Dictionary)
 signal stamp_requested
+const Layers := preload("res://scripts/editor/layers.gd")
+
 signal said(text: String, bad: bool)
 signal fly_requested(tile: Vector2i, level: int, uid: int)
 
@@ -22,6 +24,8 @@ var brush := {}
 var selection := PackedInt64Array()
 ## `{var, value}`: show the world as it is at `value` of `var`; empty shows everything.
 var stage := {}
+## What is hidden or locked.
+var layers := Layers.new()
 ## Set by the shell: `func(then: Callable)`, asks the server to reread the maps and calls `then(ok, message)`.
 var reload_server := Callable()
 ## Set by the shell: `func(menu: String, label: String, action: Callable)` with menu "File", "Edit" or "View".

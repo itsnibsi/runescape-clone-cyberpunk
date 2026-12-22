@@ -29,6 +29,16 @@ static func theme() -> Theme:
 	_theme.set_color("font_hovered_selected_color", "ItemList", UiTheme.AMBER)
 	_theme.set_color("guide_color", "ItemList", Color.TRANSPARENT)
 	_theme.set_font_size("font_size", "ItemList", UiTheme.FONT_SMALL)
+	for name: String in ["selected", "selected_focus", "hovered_selected", "hovered_selected_focus"]:
+		_theme.set_stylebox(name, "Tree", _theme.get_stylebox(name, "ItemList"))
+	_theme.set_stylebox("hovered", "Tree", hovered)
+	_theme.set_stylebox("hovered_dimmed", "Tree", hovered)
+	_theme.set_stylebox("panel", "Tree", list)
+	_theme.set_color("font_selected_color", "Tree", UiTheme.AMBER)
+	_theme.set_color("font_hovered_selected_color", "Tree", UiTheme.AMBER)
+	_theme.set_color("guide_color", "Tree", Color(1, 1, 1, 0.06))
+	for icon: String in ["checked", "unchecked"]:
+		_theme.set_icon(icon, "Tree", _theme.get_icon(icon, "CheckBox"))
 	# Small buttons: the game's are sized for a window's footer, not for a panel 300 wide.
 	_theme.set_type_variation("Chip", "Button")
 	for state: Array in [["normal", "button"], ["hover", "button_hover"], ["pressed", "button_pressed"], ["disabled", "button_pressed"]]:

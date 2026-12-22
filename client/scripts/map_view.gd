@@ -635,7 +635,7 @@ func _add_batch(root: Node3D, input: Dictionary, key: String, places: Array) -> 
 ## What a model is made of when it is nothing but meshes: each with its mesh, material and place in the model; null when
 ## it must be placed as it is (it moves, shines or has a script).
 func _model_parts(def: Dictionary) -> Variant:
-	if def.scene == null or not is_inside_tree():
+	if def.scene == null or not is_inside_tree() or def.get("flipped", false):
 		return null
 	var model := (def.scene as PackedScene).instantiate() as Node3D
 	if model == null:
@@ -747,6 +747,8 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 		model = merged
 	else:
 		model = Models.from_scene(def.scene, def.get("model", ""))
+		if def.get("flipped", false):
+			Models.flip(model, def.width)
 	holder.add_child(model)
 	# Shadows of small things (tufts, pebbles) cost a draw each and are too small to read: once per kind, measure it.
 	if not def.has("small"):

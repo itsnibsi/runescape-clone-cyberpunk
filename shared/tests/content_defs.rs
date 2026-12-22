@@ -942,3 +942,21 @@ fn data_refuses_fractions_and_the_names_a_script_already_has() {
         "speeed",
     );
 }
+
+#[test]
+fn a_mirror_form_fits_what_it_is_the_mirror_of() {
+    let left = |rest: &str| {
+        errors(&format!(
+            "[object.desk]\nmodel = \"a.tscn\"\nwidth = 2\n\
+             [object.left]\nmodel = \"a.tscn\"\n{rest}\n"
+        ))
+        .join("\n")
+    };
+    assert!(left("width = 2\nmirror_of = \"object.nope\"").contains("no such object"));
+    assert!(left("width = 2\nmirror_of = \"object.left\"").contains("names itself"));
+    assert!(left("mirror_of = \"object.desk\"").contains("another width"));
+    let second = "[object.left_too]\nmodel = \"a.tscn\"\nwidth = 2\nmirror_of =";
+    let good = "width = 2\nmirror_of = \"object.desk\"\n";
+    assert!(left(&format!("{good}{second} \"object.desk\"")).contains("already that of"));
+    assert!(left(&format!("{good}{second} \"object.left\"")).contains("itself the mirror"));
+}

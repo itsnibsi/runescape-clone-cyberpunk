@@ -14,7 +14,7 @@ const ItemIcons := preload("res://scripts/ui/item_icons.gd")
 const ICON := 64
 const COLUMN := 68
 ## Letters that fit on one line of a column.
-const LINE := 11
+const LINE := 10
 const FAVOURITES := "Favourites"
 const RECENT := "Recent"
 const ALL := "All categories"
@@ -40,6 +40,7 @@ var _menu := PopupMenu.new()
 var _menu_key := ""
 var _row_of_model := {}  # model -> Array[int], rows of `grid` that wait for its picture
 var _wanted := false
+var _stepped := false  # the arrows have chosen something in the search box
 var _blanks := {}  # [width, length, wall] -> the drawn footprint
 var _twice := {}  # names that more than one entry has
 
@@ -74,7 +75,9 @@ func _init() -> void:
 
 	search.placeholder_text = "/ search"
 	search.clear_button_enabled = true
-	search.text_changed.connect(func(_text: String) -> void: refresh())
+	search.text_changed.connect(func(_text: String) -> void:
+		_stepped = false
+		refresh())
 	search.text_submitted.connect(func(_text: String) -> void: pick_first())
 	search.gui_input.connect(_on_search_input)
 	column.add_child(search)
@@ -133,8 +136,9 @@ func set_category(value: String) -> void:
 
 ## Make the first thing shown the brush, as `Enter` in the search box does.
 func pick_first() -> void:
+	var chosen := grid.get_selected_items()
 	if not shown.is_empty():
-		pick(shown[0])
+		pick(shown[chosen[0] if _stepped and not chosen.is_empty() else 0])
 	search.release_focus()
 
 func pick(entry: Dictionary) -> void:
@@ -284,6 +288,13 @@ func _on_menu(id: int) -> void:
 
 func _on_search_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
+	if key != null and key.pressed and key.keycode in [KEY_DOWN, KEY_UP] and not shown.is_empty():
+		search.accept_event()
+		var now := grid.get_selected_items()
+		var from: int = now[0] if _stepped and not now.is_empty() else (-1 if key.keycode == KEY_DOWN else 1)
+		_stepped = true
+		grid.select(clampi(from + (1 if key.keycode == KEY_DOWN else -1), 0, shown.size() - 1))
+		grid.ensure_current_is_visible()
 	if key != null and key.pressed and key.keycode == KEY_ESCAPE:
 		search.accept_event()
 		search.release_focus()

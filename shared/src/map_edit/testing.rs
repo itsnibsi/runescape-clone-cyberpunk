@@ -19,6 +19,15 @@ model = "heap.tscn"
 width = 2
 length = 3
 
+[object.desk]
+model = "desk.tscn"
+width = 2
+
+[object.desk_left]
+model = "desk.tscn"
+width = 2
+mirror_of = "object.desk"
+
 [object.litter]
 model = "litter.glb"
 blocks_walk = false
@@ -266,6 +275,37 @@ fn a_mirrored_anchor_shifts_on_both_axes_when_the_turn_changes() {
     );
 }
 
+/// A lopsided thing has a left-handed form: one mirror swaps to it, two bring the first back, turned about.
+#[test]
+fn the_mirror_swaps_an_object_for_its_other_hand() {
+    let dir = four();
+    let mut doc = open(&dir);
+    assert!(doc.defs().is_flipped("object.desk_left") && !doc.defs().is_flipped("object.desk"));
+    doc.set_mirror(Mirror {
+        east_west: true,
+        north_south: true,
+        axis2: (40, 40),
+    });
+    let placed = doc.place(&[object("desk", 4, 4, 0)]).unwrap();
+    let mut found: Vec<(String, u8)> = placed
+        .added()
+        .map(|uid| doc.get(uid).unwrap().1)
+        .map(|t| (t.key().to_string(), t.rot()))
+        .collect();
+    found.sort();
+    let expected = [("desk", 0), ("desk", 2), ("desk_left", 0), ("desk_left", 2)];
+    let expected: Vec<_> = expected
+        .iter()
+        .map(|(key, rot)| (format!("object.{key}"), *rot))
+        .collect();
+    assert_eq!(found, expected);
+    // Each knows the others as its twins, so what is done to one is done to all.
+    let first: Vec<u32> = placed.added().take(1).collect();
+    assert_eq!(doc.twins(&first).len(), 3);
+    doc.erase(&first).unwrap();
+    assert!(placed.added().all(|uid| doc.get(uid).is_none()));
+}
+
 #[test]
 fn what_is_done_with_the_mirror_on_is_done_to_the_twin() {
     let dir = four();
@@ -394,7 +434,7 @@ fn check_place_says_what_would_be_wrong_and_nothing_else() {
     assert!(why[3].contains("no square"), "{why:?}");
     assert!(why[4].contains("blocked"), "{why:?}");
     let catalogue = doc.catalogue();
-    assert_eq!(catalogue.len(), 10);
+    assert_eq!(catalogue.len(), 12);
     let fence = catalogue.iter().find(|c| c.key == "object.fence").unwrap();
     assert_eq!((fence.name.as_str(), fence.wall), ("Fence", true));
 }

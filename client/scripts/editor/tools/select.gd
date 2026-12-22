@@ -126,7 +126,7 @@ func release() -> void:
 				elif _again and _on_spot(mode.pointer(), found):
 					state.set_selection(PackedInt64Array([_behind(found)]))
 		"box":
-			var found: PackedInt64Array = doc.in_rect(Grid.rect_between(_from, mode.cursor), state.level, PackedStringArray())
+			var found: PackedInt64Array = mode.touchable(doc.in_rect(Grid.rect_between(_from, mode.cursor), state.level, PackedStringArray()))
 			if _from == mode.cursor:
 				found = PackedInt64Array()
 			if _adding:

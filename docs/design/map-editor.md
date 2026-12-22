@@ -53,8 +53,8 @@ Ranked: within a release, higher first.
 15. Shapes: filled or outline rectangles, polygon ground fill, lines with width; grey wall, door, fence, solid blocks.
 16. Safe zones; new region of several squares; replace all of X with Y; crash-recovery journal.
 
-**R2, speed.** Command palette; scatter brush (random turn, nudge, scale within limits) for clutter; mirrored model
-variants (`mirror_of` in data); budget meter (the `square_check.gd` limits); hide or lock layers.
+**R2, speed.** Built 2026-12-22. Command palette; scatter brush (random turn, nudge, scale within limits) for clutter;
+mirrored model variants (`mirror_of` in data); budget meter (the `square_check.gd` limits); hide or lock layers.
 
 **R3, depth.** Trigger areas with their Luau script panel; a whole-world overview that opens any square; prefabs that
 stay linked (edit one, all follow); side-by-side diff against the last commit; generators (building shell, road).
@@ -90,8 +90,10 @@ under the toolbar, and the status bar says what the next click does. Minimum win
 | `W A S D`, middle drag / wheel | pan / zoom to the cursor |
 | `Q` `E` / right drag / `T` | turn 45 degrees / orbit / top-down toggle |
 | `Home` | frame the selection |
-| `1` to `8` / `Shift+1` to `9` | tools: select, place, wall, ground, height, people, zone, measure / hotbar slot |
-| `/` | search the palette |
+| `1` to `9` / `Shift+1` to `9` | tools: select, place, wall, ground, height, people, zone, measure, scatter / hotbar slot |
+| `Ctrl+P` | command palette: every command and tool, "Place ..." for everything there is, or a tile ("120, 34") |
+| `/` | search the palette; up and down choose, `Enter` takes it |
+| `F8` | go to the next problem, errors first |
 | `I` / `Alt` held | pick up what is under the cursor (key, turn, surface) / edit one side of a mirror |
 | `R` / `Shift+R` | turn the ghost or selection left / right |
 | `Shift`+drag / `Ctrl`+click | line or rectangle / add or remove from selection |
@@ -116,7 +118,9 @@ While the editor is on it takes all input; the game HUD is hidden and the game c
 - **Mirror.** The axis is stored doubled (`axis2`), so it can lie on a tile line or through a tile's middle. East-west:
   tile `x' = axis2 - x - 1`, corner `x' = axis2 - x`, turn 1 and 3 swap, `yaw` and east `nudge` negate. North-south the
   same in y, turn 0 and 2 swap, `yaw` negates. The anchor is chosen so the footprint is the exact reflection. Models
-  are not flipped, so a lopsided one keeps its handedness. Editing with mirror on applies to the twin if there is one;
+  are not flipped, so a lopsided one keeps its handedness unless it has a left-handed form: an object with
+  `mirror_of = "object.<other>"` (same width, length and shape). The mirror swaps the two, either way. With the same
+  `model` it is drawn as that one's mirror image (a node of its own, never batched). Editing with mirror on applies to the twin if there is one;
   an entry on the axis is its own twin and is not doubled. Twins of the selection are outlined. Holding `Alt` edits one
   side only. **Reflect** copies the selection across the axis (turns as above), skipping what already has a twin. The axis
   is saved per square.
@@ -127,6 +131,15 @@ While the editor is on it takes all input; the game HUD is hidden and the game c
   `var < until`, either bound optional; neither means always (`maps.md`, "Appears when"). Only vars the client is told of
   (`sync = true`) are offered. `cleared_by` stays as it is, on the definition. The inspector says "appears when" and "until". The toolbar Stage list (a var, then a value or All) shows the world at
   that value with the rest ghosted, and can give new entries its `from`.
+- **In hand.** The turn stays from one pick to the next until the hand is emptied or takes up something with a turn of
+  its own. Spacing is remembered for each kind of thing.
+- **Scatter** (`9`). Drag, size with `[` `]`: of a hundred tiles gone over, `Density` get something from the mix (what is
+  in hand, or several added to it), turned, pushed, twisted and scaled within what each allows. Only where it fits and
+  nothing stands. One drag is one undo step; `X` clears the mix's kinds away. Walls, people and items are not strewn.
+- **Layers.** Walls, people, items and each category of object: hidden (not drawn, not clickable) or locked (drawn, left
+  alone by click, box, line and eraser). A click on a name shows it alone. Lasts until the editor closes; nothing is saved.
+- **Budget meter.** The status bar shows the things, lights and triangles of the square looked at against the limits of
+  `square_check.gd` (what `studio godot maps` fails on): amber from 85 %, red over. The inspector says what one costs.
 - **Reference image.** A PNG (say `docs/world/tower/plan.png`) drawn flat under the grid, with offset, tiles per pixel,
   opacity and lock. Editor only.
 - **Zones.** `content/zones.toml`: inclusive rectangles, `safe`, on every level. Draw, drag edges, delete.

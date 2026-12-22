@@ -348,8 +348,8 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// `{key, id, name, examine, options, model, category, width, length, wall}`, or an empty dictionary for an
-    /// unknown key. Scenery has an empty name.
+    /// `{key, id, name, examine, options, model, category, width, length, wall, blocks_walk, flipped}`, or an empty
+    /// dictionary for an unknown key. `flipped`: drawn as its model's mirror image. Scenery has an empty name.
     #[func]
     fn object(&self, key: GString) -> VarDictionary {
         let key = key.to_string();
@@ -368,6 +368,7 @@ impl ContentLibrary {
             "length" => i64::from(def.length),
             "wall" => def.shape == ObjectShape::Wall,
             "blocks_walk" => def.blocks_walk,
+            "flipped" => self.defs.is_flipped(&key),
         }
     }
 

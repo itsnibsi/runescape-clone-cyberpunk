@@ -732,6 +732,14 @@
           "minimum": 0,
           "type": "integer"
         },
+        "mirror_of": {
+          "default": null,
+          "description": "The object this is the left-handed form of: the map editor's mirror swaps the two. With the same `model` it is\ndrawn as that one's mirror image; give it a model of its own where the image would read wrong, as a sign does.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "model": {
           "description": "Scene or glTF under `client/models/`, built around the anchor tile.",
           "type": "string"

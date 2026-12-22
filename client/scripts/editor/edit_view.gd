@@ -2,6 +2,7 @@ extends "res://scripts/map_view.gd"
 ## The world as the editor's document has it. `map_view.gd` builds a square once; `apply(delta)` patches what a Delta
 ## says changed, without building the square again.
 
+const People := preload("res://scripts/editor/people.gd")
 const Grid := preload("res://scripts/editor/grid_math.gd")
 const WallLines := preload("res://scripts/editor/wall_lines.gd")
 const Shapes := preload("res://scripts/editor/shapes.gd")
@@ -89,13 +90,14 @@ func _add_batch(root: Node3D, input: Dictionary, key: String, places: Array) -> 
 	super(root, input, key, places)
 	for i in range(before, root.get_child_count()):
 		root.get_child(i).set_meta("batch", key)
+		root.get_child(i).visible = state == null or state.layers.shows(key)
 
 func _add_person(root: Node3D, plane: int, placed: Dictionary, kind: String) -> void:
 	var id: int = library.id_of(placed.key)
 	var def: Dictionary = library.npc(id) if kind == "npc" else library.item(id)
 	var holder := Node3D.new()
 	holder.position = _person_at(kind, plane, placed)
-	var model := Models.instance(def.get("model", ""))
+	var model := People.make(def.get("model", ""))
 	# Models face south as they are.
 	model.rotation.y = def.get("facing", 0) * PI / 2.0
 	holder.add_child(model)
@@ -111,6 +113,8 @@ func _adopt(holder: Node3D, placed: Dictionary) -> void:
 		return
 	holder.set_meta("uid", placed.uid)
 	_nodes[placed.uid] = holder
+	if state != null and not state.layers.shows(placed.key):
+		holder.visible = false
 	if state != null and not state.shown_at_stage(placed):
 		_ghost(holder, GHOSTED)
 
@@ -127,6 +131,30 @@ func _holder(uid: int) -> Node3D:
 		return found
 	_nodes.erase(uid)
 	return null
+
+## Draw what the layers say is shown.
+func apply_layers() -> void:
+	for uid: int in _nodes.keys():
+		var holder := _holder(uid)
+		if holder != null and _info.has(uid):
+			holder.visible = state.layers.shows(_info[uid].entry.key)
+	for key: Vector3i in _built:
+		for child: Node in _built[key].get_children():
+			if child.has_meta("batch"):
+				child.visible = state.layers.shows(child.get_meta("batch"))
+		_draw_walls(key, _built[key])
+
+## Everything drawn on `level`.
+func entries_on(level: int) -> Array:
+	var out := []
+	for uid: int in _info:
+		if _info[uid].square.z == level:
+			out.append(_info[uid].entry)
+	return out
+
+## The objects of a square, drawn or not.
+func objects_on(key: Vector3i) -> Array:
+	return _square_data(key).get("objects", [])
 
 func restage() -> void:
 	for uid: int in _nodes.keys():
@@ -188,7 +216,7 @@ func _is_wall(key: String) -> bool:
 func _draw_walls(key: Vector3i, root: Node3D) -> void:
 	var walls := []
 	for placed: Dictionary in _square_data(key).get("objects", []):
-		if not _is_wall(placed.key):
+		if not _is_wall(placed.key) or (state != null and not state.layers.shows(placed.key)):
 			continue
 		var strength := 1.0 if state == null or state.shown_at_stage(placed) else 0.35
 		walls.append([Vector2i(placed.x, placed.y), placed.rot, WallLines.style_of(placed.key, _defs[placed.key]), strength])

@@ -33,17 +33,20 @@ static func weigh(text: String, library: RefCounted, weights: Dictionary) -> Dic
 	for found: RegExMatch in keys.search_all(text):
 		var key := found.get_string(1)
 		if not weights.has(key):
-			var cost := {"lights": 0, "triangles": 0}
-			var def: Dictionary = library.object("object." + key)
-			if not def.is_empty() and ResourceLoader.exists(Models.DIR + def.model):
-				var root := Models.instance(def.model)
-				_count(root, cost)
-				root.free()
-			weights[key] = cost
+			weights[key] = cost_of(library.object("object." + key).get("model", ""))
 		out.objects += 1
 		out.lights += weights[key].lights
 		out.triangles += weights[key].triangles
 	return out
+
+## `{lights, triangles}` of one model; nothing for one that is not there.
+static func cost_of(model: String) -> Dictionary:
+	var cost := {"lights": 0, "triangles": 0}
+	if not model.is_empty() and ResourceLoader.exists(Models.DIR + model):
+		var root := Models.instance(model)
+		_count(root, cost)
+		root.free()
+	return cost
 
 ## One line for each limit `load` is over.
 static func problems(file: String, load: Dictionary) -> PackedStringArray:

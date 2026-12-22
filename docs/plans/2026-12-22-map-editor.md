@@ -48,4 +48,5 @@ playtest: one mirrored tower wing and one market corner, built by the user in th
 - 2026-12-22 spec and plan written; nothing built or run.
 - 2026-12-22 level-designer critique taken into R1; builders are now A, B and C.
 - 2026-12-22 core and window built on `feat/map-editor-core` and `-ui`, not merged; reload, recovery and polish left (see STATUS).
+- 2026-12-22 release 2 built on `feat/dev-tools`: command palette, scatter, `mirror_of`, layers, budget meter.
 - 2026-12-22 reload, recovery, polish and the strict smoke done and merged. Two Rust timings miss their budget (see STATUS).

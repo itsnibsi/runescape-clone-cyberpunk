@@ -13,9 +13,11 @@ Spec: `docs/design/map-editor.md`. `F4` in the world opens it (developer builds 
 | `edit_view.gd` | `map_view.gd` over the document, redrawn a Delta at a time |
 | `editor_camera.gd`, `gizmos.gd`, `grid_math.gd` | camera; drawn lines, outlines and ghosts; tile geometry |
 | `grid_lines.gd`, `wall_lines.gd` | the grid, in chunks; the strips that mark walls from above |
+| `people.gd` | people drawn as in the game, painted and dressed |
+| `layers.gd`, `load_meter.gd` | what is hidden or locked; what the square costs against its limits |
 | `tools/` | one script per tool, each extending `tools/tool.gd` |
 | `underlay.gd` | the reference image; kept with the mirror axis per square in `client/areas/editor.json` |
-| `panels/` | palette, stamps, inspector, problems, map, stage list, dialogs (`panels/README.md`) |
+| `panels/` | palette, stamps, command palette, layers, inspector, problems, map, stage list, dialogs (`panels/README.md`) |
 | `editor_smoke.gd` | headless check of the whole editor |
 
 ## `EditorState`
@@ -23,11 +25,13 @@ Spec: `docs/design/map-editor.md`. `F4` in the world opens it (developer builds 
 var doc: Object               # the MapDocument: read freely, edit only through edit()/apply()
 var library: RefCounted       # the game's ContentLibrary
 var content_dir: String
-var tool: String              # "select" "place" "wall" "ground" "height" "people" "zone" "measure"
+var tool: String              # "select" "place" "wall" "ground" "height" "people" "zone" "measure" "scatter"
 var level: int
 var brush: Dictionary         # what the next click places; {} for nothing
 var selection: PackedInt64Array
 var stage: Dictionary         # {var, value} to ghost what is not there then; {} shows everything
+
+var layers                    # hidden and locked kinds (`layers.gd`); ask `mode.touchable(uids)` before a click or erase
 
 signal brush_changed(brush: Dictionary)
 signal selection_changed(uids: PackedInt64Array)

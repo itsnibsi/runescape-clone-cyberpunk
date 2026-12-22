@@ -7,6 +7,7 @@ var _down := false
 var _shape := false
 var _erasing := false
 var _spacing_box: SpinBox
+var _spacings := {}  # key -> the spacing it was last set with
 
 ## The entries a click or drag would make.
 func _entries() -> Array:
@@ -76,7 +77,7 @@ func release() -> void:
 		return
 	if _erasing:
 		if _shape:
-			var uids: PackedInt64Array = doc.in_rect(Grid.rect_between(_from, mode.cursor), state.level, PackedStringArray())
+			var uids: PackedInt64Array = mode.touchable(doc.in_rect(Grid.rect_between(_from, mode.cursor), state.level, PackedStringArray()))
 			if not uids.is_empty():
 				state.apply(doc.erase(uids))
 		doc.commit()
@@ -85,7 +86,7 @@ func release() -> void:
 	_down = false
 
 func _erase_at(tile: Vector2i) -> void:
-	var there: PackedInt64Array = doc.pick(tile, state.level)
+	var there: PackedInt64Array = mode.touchable(doc.pick(tile, state.level))
 	if not there.is_empty():
 		state.apply(doc.erase(PackedInt64Array([there[0]])))
 
@@ -114,7 +115,7 @@ func draw(g: Gizmos, ghosts: Array) -> void:
 	if not mode.cursor_ok:
 		return
 	if mode.erasing():
-		var there: PackedInt64Array = doc.pick(mode.cursor, state.level)
+		var there: PackedInt64Array = mode.touchable(doc.pick(mode.cursor, state.level))
 		if _down and _shape:
 			g.outline(Grid.rect_between(_from, mode.cursor), Gizmos.BAD)
 		elif not there.is_empty():
@@ -155,6 +156,14 @@ func hint() -> String:
 
 func set_spacing(to: int) -> void:
 	spacing = clampi(to, 1, 16)
+	if state.brush.has("key"):
+		_spacings[state.brush.key] = spacing
+	if _spacing_box != null:
+		_spacing_box.set_value_no_signal(spacing)
+
+## Each kind of thing has its own spacing: a row of lamps does not space out the houses picked next.
+func brush_changed(brush: Dictionary) -> void:
+	spacing = _spacings.get(brush.get("key", ""), 1)
 	if _spacing_box != null:
 		_spacing_box.set_value_no_signal(spacing)
 
@@ -162,7 +171,7 @@ func options() -> Control:
 	var row := HBoxContainer.new()
 	row.add_child(Kit.button("Turn (R)", "Turn what is held a quarter turn", func() -> void: mode.turn(1)))
 	row.add_child(Kit.label("Spacing"))
-	_spacing_box = Kit.spin(1, 16, 1, spacing, func(v: float) -> void: spacing = int(v))
+	_spacing_box = Kit.spin(1, 16, 1, spacing, func(v: float) -> void: set_spacing(int(v)))
 	row.add_child(_spacing_box)
 	row.add_child(mode.filled_check())
 	return row

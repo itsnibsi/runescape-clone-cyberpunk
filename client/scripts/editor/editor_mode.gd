@@ -21,12 +21,15 @@ const Inspector := preload("res://scripts/editor/panels/inspector_panel.gd")
 const Problems := preload("res://scripts/editor/panels/problems_panel.gd")
 const Maps := preload("res://scripts/editor/panels/maps_panel.gd")
 const StageList := preload("res://scripts/editor/panels/stage_list.gd")
+const Layers := preload("res://scripts/editor/panels/layers_panel.gd")
+const CommandPalette := preload("res://scripts/editor/panels/command_palette.gd")
 const Kit := preload("res://scripts/editor/ui_kit.gd")
 const TOOL_SCRIPTS := {
 	"select": preload("res://scripts/editor/tools/select.gd"), "place": preload("res://scripts/editor/tools/place.gd"),
 	"wall": preload("res://scripts/editor/tools/wall.gd"), "ground": preload("res://scripts/editor/tools/ground.gd"),
 	"height": preload("res://scripts/editor/tools/height.gd"), "people": preload("res://scripts/editor/tools/people.gd"),
 	"zone": preload("res://scripts/editor/tools/zone.gd"), "measure": preload("res://scripts/editor/tools/measure.gd"),
+	"scatter": preload("res://scripts/editor/tools/scatter.gd"),
 }
 ## Where the mirror axis and reference image of each square are kept; `--editor-settings=` overrides.
 const SETTINGS := "res://areas/editor.json"
@@ -51,6 +54,7 @@ var tools := {}
 var choices: PopupMenu  # what is under the pointer, to choose from
 var _tag: Label
 var palette: Palette
+var _side: TabContainer
 var problems_panel: Problems
 var dialogs: Node
 
@@ -122,6 +126,7 @@ func _open() -> bool:
 	state.library = _world._library
 	state.content_dir = content
 	state.reload_server = reload_server
+	state.layers.define = definition
 	view = EditView.new()
 	view.library = _world._library
 	view.doc = doc
@@ -166,6 +171,7 @@ func _open() -> bool:
 	_listen()
 	state.tool = "select"
 	_show_tool()
+	_refresh_document()
 	_opened = true
 	state.say("Map editor")
 	return true
@@ -173,14 +179,16 @@ func _open() -> bool:
 func _add_panels() -> void:
 	palette = Palette.new()
 	palette.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	shell.left.add_child(palette)
+	var shelves := _tabs(shell.left)
+	shelves.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_shelve(shelves, palette, "Palette")
 	var lists := _argument("--editor-lists=")
 	if lists.is_empty():
 		palette.setup(state)
 	else:
 		palette.setup(state, lists)
 	var stamps := Stamps.new()
-	shell.left.add_child(stamps)
+	_shelve(shelves, stamps, "Stamps")
 	var stamp_dir := _argument("--editor-stamps=")
 	if stamp_dir.is_empty():
 		stamps.setup(state)
@@ -188,26 +196,96 @@ func _add_panels() -> void:
 		stamps.setup(state, stamp_dir)
 	var inspector := Inspector.new()
 	inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inspector.custom_minimum_size.y = 260
+	inspector.custom_minimum_size.y = 200
 	shell.right.add_child(inspector)
 	inspector.setup(state)
-	var tabs := TabContainer.new()
-	tabs.custom_minimum_size.y = 250
-	tabs.tab_focus_mode = Control.FOCUS_NONE
-	shell.right.add_child(tabs)
+	var tabs := _tabs(shell.right)
+	tabs.custom_minimum_size.y = 200
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_side = tabs
 	problems_panel = Problems.new()
-	problems_panel.name = "Problems"
-	tabs.add_child(problems_panel)
+	_shelve(tabs, problems_panel, "Problems")
+	problems_panel.names = func(key: String) -> String: return definition(key).get("name", "")
 	problems_panel.setup(state)
 	var maps := Maps.new()
-	maps.name = "Map"
-	tabs.add_child(maps)
+	_shelve(tabs, maps, "Map")
 	maps.setup(state)
+	var layers := Layers.new()
+	_shelve(tabs, layers, "Layers")
+	layers.setup(state, layer_counts)
+	state.layers.changed.connect(func() -> void:
+		view.apply_layers()
+		state.set_selection(touchable(state.selection))
+		var off: int = state.layers.hidden.size() + state.layers.locked.size()
+		tabs.set_tab_title(layers.get_index(), "Layers (%d)" % off if off > 0 else "Layers"))
 	var stage := StageList.new()
 	shell.stage_slot.add_child(stage)
 	stage.setup(state)
 	stage.stage_changed.connect(func(var_name: String, value: Variant) -> void:
 		state.set_stage({} if var_name.is_empty() or value == null else {"var": var_name, "value": int(value)}))
+
+func _tabs(dock: Control) -> TabContainer:
+	var tabs := TabContainer.new()
+	tabs.tab_focus_mode = Control.FOCUS_NONE
+	dock.add_child(tabs)
+	return tabs
+
+## Put `panel` on a tab, which then says its name for it.
+func _shelve(tabs: TabContainer, panel: PanelContainer, title: String) -> void:
+	panel.name = title
+	(panel.get_child(0).get_child(0) as Control).visible = false
+	tabs.add_child(panel)
+
+## How many things of each layer are drawn around here, on this level.
+func layer_counts() -> Dictionary:
+	var counts := {}
+	for entry: Dictionary in view.entries_on(state.level):
+		var layer: String = state.layers.of(entry.key)
+		counts[layer] = counts.get(layer, 0) + 1
+	return counts
+
+## Those of `uids` that are neither hidden nor locked.
+func touchable(uids: PackedInt64Array) -> PackedInt64Array:
+	if state.layers.hidden.is_empty() and state.layers.locked.is_empty():
+		return uids
+	var out := PackedInt64Array()
+	for uid in uids:
+		if state.layers.touchable(doc.entry(uid).get("key", "")):
+			out.append(uid)
+	return out
+
+## Everything there is to do, by name: the menus, the tools, what can be placed, and going to a tile.
+func open_commands() -> void:
+	CommandPalette.open(shell, [_find_places, _find_commands, _find_things])
+
+func _find_places(query: String) -> Array:
+	var numbers := RegEx.create_from_string("^(-?\\d+)[ ,]+(-?\\d+)$").search(query)
+	if numbers == null:
+		return []
+	var tile := Vector2i(numbers.get_string(1).to_int(), numbers.get_string(2).to_int())
+	return [{"text": "Go to tile %d, %d" % [tile.x, tile.y], "note": "level %d" % state.level, "score": 0,
+		"run": func() -> void: state.fly_to(tile, state.level)}]
+
+func _find_commands(query: String) -> Array:
+	var out := []
+	for command: Dictionary in shell.commands():
+		var score := CommandPalette.score(query, command.text, command.note)
+		if score >= 0:
+			out.append(command.merged({"score": score}))
+	return out
+
+func _find_things(query: String) -> Array:
+	var out := []
+	if query.is_empty():
+		return out
+	for entry: Dictionary in palette.catalogue.search(query).slice(0, 40):
+		out.append({"text": "Place " + palette.label_of(entry), "note": entry.key,
+			"score": CommandPalette.score(query, entry.name, entry.key + " " + entry.category) + 1, "run": palette.pick.bind(entry)})
+	return out
+
+## Go from one problem to the next, errors first.
+func next_problem() -> void:
+	problems_panel.next()
 
 func _add_menus() -> void:
 	var add := shell.add_menu_item
@@ -217,6 +295,7 @@ func _add_menus() -> void:
 		var at := Grid.square_of(Vector2i(camera.focus_tile().floor()), state.level)
 		dialogs.new_region(Rect2i(at.x, at.y, 1, 1), state.level))
 	add.call("File", "Leave the editor (F4)", leave)
+	add.call("Edit", "Find a command or a thing (Ctrl+P)", open_commands)
 	add.call("Edit", "Undo (Ctrl+Z)", func() -> void: state.undo())
 	add.call("Edit", "Redo (Ctrl+Y)", func() -> void: state.redo())
 	add.call("Edit", "Cut (Ctrl+X)", cut)
@@ -224,6 +303,8 @@ func _add_menus() -> void:
 	add.call("Edit", "Paste (Ctrl+V)", paste)
 	add.call("Edit", "Duplicate (Ctrl+D)", duplicate_selection)
 	add.call("Edit", "Reflect across the axis (Shift+F)", reflect)
+	add.call("Edit", "Turn left (R)", turn.bind(1))
+	add.call("Edit", "Delete (Del)", delete_selection)
 	add.call("Edit", "Save selection as stamp (Ctrl+G)", func() -> void: state.stamp_requested.emit())
 	add.call("Edit", "Create this square on this level (Ctrl+N)", new_square)
 	add.call("View", "Top-down (T)", func() -> void: camera.toggle_top(), func() -> bool: return camera.top)
@@ -231,6 +312,9 @@ func _add_menus() -> void:
 	add.call("View", "Work light", func() -> void: set_work_light(not _work_light), func() -> bool: return _work_light)
 	add.call("View", "Overlays: blocked, walls, heights (O)", cycle_overlay)
 	add.call("View", "Reference image...", func() -> void: underlay.open_window(shell))
+	add.call("View", "Frame the selection (Home)", frame_selection)
+	add.call("View", "Next problem (F8)", next_problem)
+	add.call("View", "Show and unlock every layer", func() -> void: state.layers.reset())
 	add.call("View", "Hide panels (F11)", shell.toggle_panels)
 
 func menus_opening() -> void:
@@ -402,11 +486,18 @@ func heights_changed() -> void:
 	_grid_due = _grid_due or _overlay != 0
 	_draw_due = true
 
+func _weigh_square() -> void:
+	var at := Grid.square_of(Vector2i(camera.focus_tile().floor()), state.level)
+	shell.meter.show_square("%d_%d" % [at.x, at.y], view.objects_on(at))
+
 func _refresh_document() -> void:
 	_problems = doc.problems()
 	var unsaved := _unsaved()
-	shell.show_document(unsaved, _problems.size(), doc.undo_label())
+	var errors := _problems.filter(func(p: Dictionary) -> bool: return p.severity == "error").size()
+	_side.set_tab_title(problems_panel.get_index(), "Problems (%d)" % _problems.size() if not _problems.is_empty() else "Problems")
+	shell.show_document(unsaved, errors, _problems.size() - errors, doc.undo_label())
 	_draw_marks()
+	_weigh_square()
 
 ## Files that saving would write: one a square, and one for all the zones.
 func _unsaved() -> int:
@@ -425,9 +516,15 @@ func _show_tool() -> void:
 
 ## A wall goes to the wall tool; anything else to be placed, to the place tool.
 func _on_brush(brush: Dictionary) -> void:
-	turns = 0
 	_draw_due = true
+	# A row of houses faces one way: the turn stays from one pick to the next, until the hand is emptied or takes up
+	# something that has a turn of its own.
+	if brush.is_empty() or brush.type == "clip" or int(brush.get("rot", 0)) != 0:
+		turns = 0
 	if brush.is_empty():
+		return
+	tools.place.brush_changed(brush)
+	if state.tool == "scatter" and brush.type == "entry" and brush.kind == "object" and not definition(brush.key).get("wall", false):
 		return
 	if brush.type == "clip":
 		state.set_tool("place")
@@ -481,7 +578,7 @@ func all_at(screen: Vector2) -> PackedInt64Array:
 		for uid: int in doc.pick(cursor, state.level):
 			if not found.has(uid):
 				found.append(uid)
-	return found
+	return touchable(found)
 
 ## The nearest of them, or 0.
 func pick_at(screen: Vector2) -> int:
@@ -758,6 +855,7 @@ func _follow_square() -> void:
 	if key == _shown_square:
 		return
 	_shown_square = key
+	_weigh_square()
 	var kept: Dictionary = _settings.squares.get(key, {})
 	if kept.has("reference"):
 		underlay.show_data(kept.reference)
@@ -1051,6 +1149,7 @@ func key_pressed(event: InputEventKey) -> void:
 			KEY_D: duplicate_selection()
 			KEY_G: state.stamp_requested.emit()
 			KEY_N: new_square()
+			KEY_P: open_commands()
 			_:
 				if ARROWS.has(code):
 					move_selection(_arrow(code), true)
@@ -1058,7 +1157,7 @@ func key_pressed(event: InputEventKey) -> void:
 	if code >= KEY_1 and code <= KEY_9 and event.shift_pressed:
 		use_slot(code - KEY_1)
 		return
-	if code >= KEY_1 and code <= KEY_8:
+	if code >= KEY_1 and code < KEY_1 + Shell.TOOLS.size():
 		state.set_tool(Shell.TOOLS[code - KEY_1][0])
 		return
 	if tool().key(event):
@@ -1066,6 +1165,7 @@ func key_pressed(event: InputEventKey) -> void:
 	match code:
 		KEY_F4: leave()
 		KEY_F5: play()
+		KEY_F8: next_problem()
 		KEY_F11: shell.toggle_panels()
 		KEY_SLASH, KEY_KP_DIVIDE:
 			palette.focus_search()

@@ -3,6 +3,7 @@ extends PanelContainer
 ## Follows `../README.md`: `setup(state)`. Every change goes through `state.edit`, so it is one undo step.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const LoadMeter := preload("res://scripts/editor/load_meter.gd")
 const Kit := preload("res://scripts/editor/panels/panel_kit.gd")
 const Catalogue := preload("res://scripts/editor/panels/catalogue.gd")
 const Stepper := preload("res://scripts/editor/panels/stepper.gd")
@@ -88,6 +89,9 @@ func _about(key: String) -> void:
 	if def.kind == "object":
 		body.add_child(Kit.note("%d x %d %s%s" % [def.width, def.length, "wall" if def.wall else def.category,
 			", blocks walking" if def.blocks_walk else ""]))
+		var cost := LoadMeter.weight(key, def.model)
+		body.add_child(Kit.note("%s triangles%s" % [LoadMeter.grouped(cost.triangles),
+			", %d light%s" % [cost.lights, "" if cost.lights == 1 else "s"] if cost.lights > 0 else ""]))
 	if not def.examine.is_empty():
 		body.add_child(Kit.note("\"%s\"" % def.examine))
 	if not def.options.is_empty():

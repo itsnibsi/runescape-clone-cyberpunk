@@ -5,6 +5,7 @@ extends Node
 
 signal ready_for(model: String, texture: Texture2D)
 
+const People := preload("res://scripts/editor/people.gd")
 const Models := preload("res://scripts/models.gd")
 const DIR := "user://editor_thumbs/"
 const SIZE := 96
@@ -46,7 +47,7 @@ func get_thumb(model: String) -> Texture2D:
 func path_of(model: String) -> String:
 	var source := Models.DIR + model
 	var stamp := FileAccess.get_modified_time(source) if FileAccess.file_exists(source) else 0
-	return cache_dir + "%s_%d.png" % [model.get_basename().replace("/", "_"), stamp]
+	return cache_dir + ("dressed_" if People.is_person(model) else "") + "%s_%d.png" % [model.get_basename().replace("/", "_"), stamp]
 
 ## Drop what is waiting, when the palette shows something else.
 func forget_queue() -> void:
@@ -68,7 +69,9 @@ func _render(model: String) -> void:
 	_busy = true
 	_build()
 	var scene := Models.scene(model)
-	var node: Node3D = scene.instantiate() as Node3D if scene != null else null
+	var node: Node3D = null
+	if scene != null:
+		node = People.make(model) if People.is_person(model) else scene.instantiate() as Node3D
 	if node == null:
 		_finish(model, null)
 		return
@@ -89,6 +92,12 @@ func _render(model: String) -> void:
 	_camera.position = box.get_center() + from * (box.size.length() + 4.0)
 	_camera.look_at(box.get_center())
 	_camera.size = maxf(_extent(box, _camera.basis) * 1.08, 0.2)
+	if People.is_person(model):
+		# Head and shoulders, from the front: whole, they are all a stick with a head.
+		var chest := Vector3(0.0, 1.42, 0.0)
+		_camera.position = chest + Vector3(0.5, 0.25, 1.5) * 3.0
+		_camera.look_at(chest)
+		_camera.size = 1.05
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	# One frame for what builds itself on entering the tree, one to draw.
 	await RenderingServer.frame_post_draw

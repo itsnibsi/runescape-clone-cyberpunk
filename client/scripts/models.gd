@@ -11,6 +11,11 @@ static func scene(model: String) -> PackedScene:
 static func instance(model: String) -> Node3D:
 	return from_scene(scene(model), model)
 
+## Turn `model` into its mirror image, east for west, within the `width` tiles it stands on. Only for a node of its own:
+## a `MultiMesh` cannot draw one.
+static func flip(model: Node3D, width: int) -> void:
+	model.transform = Transform3D(Basis.from_scale(Vector3(-1, 1, 1)), Vector3(width - 1, 0, 0)) * model.transform
+
 ## `instance` with the scene already loaded, for a worker thread, which should not load anything itself.
 static func from_scene(packed: PackedScene, model: String) -> Node3D:
 	if packed != null:

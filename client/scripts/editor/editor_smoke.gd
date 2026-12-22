@@ -7,6 +7,8 @@ extends Node
 const Grid := preload("res://scripts/editor/grid_math.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 const StageList := preload("res://scripts/editor/panels/stage_list.gd")
+const Dialogs := preload("res://scripts/editor/panels/dialogs.gd")
+const Models := preload("res://scripts/models.gd")
 const Stamps := preload("res://scripts/editor/panels/stamps_panel.gd")
 const TIMEOUT_MS := 20000
 
@@ -249,7 +251,7 @@ func run(args: PackedStringArray) -> void:
 	stage.choose("", null)
 
 	_progress("A stamp, the reference image and saving.")
-	var stamps: Stamps = _editor.shell.left.get_child(1)
+	var stamps: Stamps = _editor.shell.left.find_children("Stamps", "", true, false)[0]
 	if stamps.stamps.is_empty():
 		return _fail("there are no starter stamps")
 	var before_stamp: int = _doc.in_rect(clear.grow(8), 0, PackedStringArray()).size()
@@ -285,6 +287,9 @@ func run(args: PackedStringArray) -> void:
 	await _shot("6c_small")
 	get_tree().root.size = Vector2i(1600, 900)
 	await _frames(3)
+
+	if not await _quick_ways(at, crate):
+		return
 
 	_progress("Measure and the other keys that only draw.")
 	# Measure and the other keys that only draw.
@@ -399,6 +404,106 @@ func run(args: PackedStringArray) -> void:
 	get_tree().quit()
 
 # ---- helpers ----
+
+## The command palette, layers, scatter, the load meter, and what stays in hand from one pick to the next.
+func _quick_ways(at: Vector2i, crate: String) -> bool:
+	_progress("Finding commands and things by typing.")
+	var state: RefCounted = _editor.state
+	state.clear_brush()
+	state.set_selection(PackedInt64Array())
+	_key(KEY_P, true)
+	await _frames(2)
+	var found: Array = _editor.shell.get_children().filter(func(n: Node) -> bool: return n is CanvasLayer and n.get("shown") != null)
+	if found.size() != 1:
+		return _fail_here("Ctrl+P did not open the command palette")
+	found[0].search.text = "lower w"
+	found[0].refresh()
+	await _shot("10_commands")
+	if found[0].shown.is_empty() or found[0].shown[0].text != "Lower walls":
+		return _fail_here("typing 'lower w' found %s" % [found[0].shown.slice(0, 3).map(func(s: Dictionary) -> String: return s.text)])
+	var lowered: bool = _editor.view.lower_walls
+	found[0].run_chosen()
+	await _frames(2)
+	if _editor.view.lower_walls == lowered or Dialogs.Modal.is_open():
+		return _fail_here("the command did not run, or left the keys blocked")
+	_editor.set_lower_walls(lowered)
+
+	_progress("Turn and spacing.")
+	state.set_brush({"type": "entry", "kind": "object", "key": crate, "rot": 0})
+	_key(KEY_R)
+	_editor.tools.place.set_spacing(3)
+	var other := _catalogued("object", func(e: Dictionary) -> bool: return not e.wall and e.key != crate and e.width == 1 and e.length == 1)
+	state.set_brush({"type": "entry", "kind": "object", "key": other, "rot": 0})
+	if _editor.turns != 1 or _editor.tools.place.spacing != 1:
+		return _fail_here("the next pick has turn %d and spacing %d, not 1 and 1" % [_editor.turns, _editor.tools.place.spacing])
+	state.set_brush({"type": "entry", "kind": "object", "key": crate, "rot": 0})
+	if _editor.tools.place.spacing != 3:
+		return _fail_here("a thing's spacing was forgotten")
+	_editor.tools.place.set_spacing(1)
+	_key(KEY_ESCAPE)
+	if _editor.turns != 0:
+		return _fail_here("the turn outlived what was in hand")
+
+	_progress("Strewing.")
+	var clear := Rect2i(at + Vector2i(7, 1), Vector2i(6, 5))
+	var before: int = _doc.in_rect(clear, 0, PackedStringArray()).size()
+	state.set_tool("scatter")
+	state.set_brush({"type": "entry", "kind": "object", "key": crate, "rot": 0})
+	if state.tool != "scatter":
+		return _fail_here("picking something left the scatter tool")
+	_editor.tools.scatter.density = 60
+	_editor.size = 3
+	_drag(at + Vector2i(8, 2), at + Vector2i(11, 4))
+	await _frames(2)
+	var strewn: PackedInt64Array = _doc.in_rect(clear, 0, PackedStringArray())
+	await _shot("11_scatter")
+	if strewn.size() <= before or not _doc.problems().filter(func(p: Dictionary) -> bool: return p.severity == "error").is_empty():
+		return _fail_here("strewing left %d of %d, or an error: %s" % [strewn.size(), before, _doc.problems()])
+	_key(KEY_Z, true)
+	if _doc.in_rect(clear, 0, PackedStringArray()).size() != before:
+		return _fail_here("one undo did not take back what was strewn")
+	_editor.size = 1
+
+	_progress("Layers.")
+	state.set_tool("select")
+	_key(KEY_ESCAPE)
+	var tile := at + Vector2i(2, 2)
+	var uid := _on(tile)
+	var layer: String = state.layers.of(crate)
+	_editor.view.apply_layers()
+	state.set_selection(PackedInt64Array([uid]))
+	state.layers.set_hidden(layer, true)
+	if _editor.view._holder(uid).visible or not state.selection.is_empty() or _editor.all_at(_screen(Vector2(tile) + Vector2(0.5, 0.5))).has(uid):
+		return _fail_here("a hidden crate is drawn, selected or found")
+	state.layers.reset()
+	state.layers.set_locked(layer, true)
+	if not _editor.view._holder(uid).visible or _editor.all_at(_screen(Vector2(tile) + Vector2(0.5, 0.5))).has(uid):
+		return _fail_here("a locked crate is not drawn, or is found")
+	state.layers.reset()
+
+	_progress("A model's mirror image.")
+	var lopsided := Node3D.new()
+	var arm := MeshInstance3D.new()
+	arm.mesh = BoxMesh.new()
+	arm.position.x = 1.0
+	lopsided.add_child(arm)
+	Models.flip(lopsided, 2)  # from the east tile of two to the west one
+	if not (lopsided.transform * arm.position).is_equal_approx(Vector3.ZERO):
+		return _fail_here("a flipped model stands at %s" % (lopsided.transform * arm.position))
+	lopsided.free()
+
+	_progress("What the square costs.")
+	var meter: Control = _editor.shell.meter
+	if not await _until(func() -> bool: return not meter.weighing()):
+		return _fail_here("the load meter never finished weighing")
+	var square := Grid.square_of(Vector2i(_editor.camera.focus_tile().floor()), 0)
+	if meter.load_now.objects != _doc.square(Vector2i(square.x, square.y), 0).objects.size() or meter.load_now.triangles == 0:
+		return _fail_here("the load meter reads %s" % [meter.load_now])
+	return not _failed
+
+func _fail_here(why: String) -> bool:
+	_fail(why)
+	return false
 
 func _on_a_copy() -> bool:
 	return Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--content="))

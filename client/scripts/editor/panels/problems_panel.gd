@@ -10,8 +10,13 @@ var state: Object
 ## What the list shows, errors first.
 var shown: Array = []
 var errors := 0
+## `func(key) -> String`: what a thing is called.
+var names := Callable()
 var warnings := 0
 var _all: Array = []
+var _rows: Array = []  # what each row of the list stands for: problems that say the same
+var _turn := {}  # row -> which of them was gone to last
+var _next := -1
 
 var list := ItemList.new()
 var _title: Label
@@ -48,7 +53,7 @@ func _init() -> void:
 		_fill.call_deferred())
 	list.item_clicked.connect(func(i: int, _at: Vector2, button: int) -> void:
 		if button == MOUSE_BUTTON_LEFT:
-			jump(shown[i]))
+			_go(i))
 	column.add_child(list)
 	_timer.one_shot = true
 	_timer.timeout.connect(refresh)
@@ -89,14 +94,49 @@ func _wrapped(text: String) -> String:
 			lines.append(word)
 	return "\n".join(lines)
 
+## Go to row `i`; again, to the next place that has the same wrong with it.
+func _go(i: int) -> void:
+	if i >= _rows.size():
+		return
+	_turn[i] = posmod(int(_turn.get(i, -1)) + 1, _rows[i].size())
+	jump(_rows[i][_turn[i]])
+
+## The next problem after the last gone to, errors first.
+func next() -> void:
+	if shown.is_empty():
+		state.say("Nothing to fix")
+		return
+	_next = (_next + 1) % shown.size()
+	jump(shown[_next])
+	state.say("%d of %d: %s" % [_next + 1, shown.size(), plain(shown[_next])], shown[_next].severity == "error")
+
+## What is wrong, by the thing's name rather than its key; where is what a click is for.
+func plain(problem: Dictionary) -> String:
+	var parts := RegEx.create_from_string("^([a-z]+\\.[a-z0-9_]+): (?:at -?\\d+, -?\\d+: )?(.*)$").search(problem.message)
+	if parts == null:
+		return problem.message
+	var key := parts.get_string(1)
+	var called: String = names.call(key) if names.is_valid() else ""
+	return "%s: %s" % [called if not called.is_empty() else key, parts.get_string(2)]
+
+func _grouped(problems: Array) -> Array:
+	var groups := {}
+	for problem: Dictionary in problems:
+		groups.get_or_add([problem.severity, plain(problem)], []).append(problem)
+	return groups.values()
+
 func _fill() -> void:
 	shown = []
 	for severity: String in ["error", "warning"]:
 		if (_errors if severity == "error" else _warnings).button_pressed:
 			shown.append_array(_all.filter(func(p: Dictionary) -> bool: return p.severity == severity))
 	list.clear()
-	for problem: Dictionary in shown:
-		var row := list.add_item(_wrapped("%s %s" % ["!" if problem.severity == "error" else "?", problem.message]))
+	_rows = _grouped(shown)
+	_turn.clear()
+	for alike: Array in _rows:
+		var problem: Dictionary = alike[0]
+		var many := "  (%d places)" % alike.size() if alike.size() > 1 else ""
+		var row := list.add_item(_wrapped(plain(problem) + many))
 		list.set_item_custom_fg_color(row, UiTheme.WORSE if problem.severity == "error" else UiTheme.AMBER)
 		list.set_item_tooltip(row, "%s\ntile %d, %d  level %d" % [problem.message, problem.tile.x, problem.tile.y, problem.square.z])
 	if shown.is_empty():

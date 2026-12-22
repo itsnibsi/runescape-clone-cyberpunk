@@ -85,7 +85,8 @@ func ghost(entry: Dictionary, ok: bool) -> Dictionary:
 			lift += TileSpace.ground(Vector2(tile) + Vector2(0.5, 0.5))
 		var transform := MapView.standing(placed, 0.0)
 		transform.origin.y += lift
-		return {"model": def.get("model", ""), "transform": transform, "ok": ok}
+		return {"model": def.get("model", ""), "transform": transform, "ok": ok, "flipped": def.get("flipped", false),
+			"width": def.get("width", 1)}
 	var size: int = def.get("size", 1)
 	var at := Vector2(tile) + Vector2.ONE * ((size - 1) / 2.0)
 	if entry.level >= 0:

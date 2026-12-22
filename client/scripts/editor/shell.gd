@@ -3,6 +3,7 @@ extends CanvasLayer
 ## the sides and the status bar at the foot.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const LoadMeter := preload("res://scripts/editor/load_meter.gd")
 const Kit := preload("res://scripts/editor/ui_kit.gd")
 
 const LEFT_WIDTH := 264
@@ -12,7 +13,8 @@ const HOTBAR := 9
 ## The tools in key order: id, name, what it does.
 const TOOLS := [["select", "Select", "Choose, move and change things"], ["place", "Place", "Put down what is picked"],
 	["wall", "Wall", "Runs, rooms and doors"], ["ground", "Ground", "Paint surfaces"], ["height", "Height", "Shape hills"],
-	["people", "People", "People, items and the spawn"], ["zone", "Zone", "Safe zones"], ["measure", "Measure", "Lengths"]]
+	["people", "People", "People, items and the spawn"], ["zone", "Zone", "Safe zones"], ["measure", "Measure", "Lengths"],
+	["scatter", "Scatter", "Strew small things about"]]
 
 ## The editor (`editor_mode.gd`).
 var mode: Node3D
@@ -20,6 +22,8 @@ var left: VBoxContainer
 var right: VBoxContainer
 ## Where the stage list goes.
 var stage_slot: HBoxContainer
+## What the square looked at costs to draw.
+var meter: LoadMeter
 
 var _root := Control.new()
 var _tool_row: HBoxContainer
@@ -124,13 +128,14 @@ func _build_top(panel: PanelContainer) -> void:
 	row.add_child(_tool_row)
 	var mirror := HBoxContainer.new()
 	row.add_child(mirror)
-	_mirror = Kit.button("Mirror (M)", "Edit both sides of an axis at once.  Shift+M moves the axis.", mode.toggle_mirror, true)
+	_mirror = Kit.button("Mirror", "M: edit both sides of an axis at once.  Shift+M moves the axis.", mode.toggle_mirror, true)
 	mirror.add_child(_mirror)
 	_axes = OptionButton.new()
 	_axes.focus_mode = Control.FOCUS_NONE
 	for choice: Array in [["East-west", 1], ["North-south", 2], ["Both", 3]]:
 		_axes.add_item(choice[0], choice[1])
 	_axes.item_selected.connect(func(index: int) -> void: mode.set_axes(_axes.get_item_id(index)))
+	_axes.visible = false  # only while the mirror is on
 	mirror.add_child(_axes)
 	stage_slot = HBoxContainer.new()
 	row.add_child(stage_slot)
@@ -142,8 +147,8 @@ func _build_top(panel: PanelContainer) -> void:
 	level.add_child(Kit.button("+", "Level above (PageUp)", func() -> void: mode.state.set_level(mode.state.level + 1)))
 	var run := HBoxContainer.new()
 	row.add_child(run)
-	run.add_child(Kit.button("Play (F5)", "Save, reload the server and stand under the cursor", mode.play))
-	run.add_child(Kit.button("Exit (F4)", "Back to the game; the document is kept", mode.leave))
+	run.add_child(Kit.button("Play", "F5: save, reload the server and stand under the cursor", mode.play))
+	run.add_child(Kit.button("Exit", "F4: back to the game; the document is kept", mode.leave))
 
 func _build_foot(panel: PanelContainer) -> void:
 	var column := VBoxContainer.new()
@@ -161,6 +166,9 @@ func _build_foot(panel: PanelContainer) -> void:
 	_hotbar.add_theme_constant_override(&"separation", 1)
 	row.add_child(_hotbar)
 	_cursor = _status(row, UiTheme.DIM, true)
+	meter = LoadMeter.new()
+	meter.define = mode.definition
+	row.add_child(meter)
 	_unsaved = _status(row, UiTheme.DIM, false)
 	_history = _status(row, UiTheme.DIM, false)
 
@@ -183,6 +191,19 @@ func add_menu_item(menu: String, label: String, action: Callable, checked := Cal
 		popup.set_item_metadata(popup.get_item_index(id), checked)
 	else:
 		popup.add_item(label, id)
+
+## What can be done, as `{text, note, run}`: every menu item and tool, with its key as the note.
+func commands() -> Array:
+	var out := []
+	for menu: String in _menus:
+		var popup: PopupMenu = _menus[menu]
+		for i in popup.item_count:
+			var label := popup.get_item_text(i)
+			var keys := label.get_slice("(", 1).trim_suffix(")") if label.ends_with(")") else ""
+			out.append({"text": label.get_slice(" (", 0), "note": keys if not keys.is_empty() else menu, "run": _actions[popup.get_item_id(i)]})
+	for i in TOOLS.size():
+		out.append({"text": "%s tool" % TOOLS[i][1], "note": str(i + 1), "run": mode.state.set_tool.bind(TOOLS[i][0])})
+	return out
 
 func tick_menus() -> void:
 	for popup: PopupMenu in _menus.values():
@@ -213,9 +234,14 @@ func message() -> String:
 func show_cursor(text: String) -> void:
 	_cursor.text = text
 
-func show_document(unsaved: int, problems: int, undo_label: String) -> void:
-	_unsaved.text = ("%d unsaved" % unsaved if unsaved > 0 else "Saved") + ("  |  %d problems" % problems if problems > 0 else "")
-	_unsaved.add_theme_color_override(&"font_color", UiTheme.WORSE if problems > 0 else (UiTheme.AMBER if unsaved > 0 else UiTheme.DIM))
+func show_document(unsaved: int, errors: int, warnings: int, undo_label: String) -> void:
+	var parts := PackedStringArray(["%d unsaved" % unsaved if unsaved > 0 else "Saved"])
+	for count: Array in [[errors, "error"], [warnings, "warning"]]:
+		if count[0] > 0:
+			parts.append("%d %s%s" % [count[0], count[1], "" if count[0] == 1 else "s"])
+	_unsaved.text = "  |  ".join(parts)
+	# Red is for what stops the game from starting.
+	_unsaved.add_theme_color_override(&"font_color", UiTheme.WORSE if errors > 0 else (UiTheme.AMBER if unsaved > 0 else UiTheme.DIM))
 	_history.text = "Undo: " + undo_label if not undo_label.is_empty() else ""
 
 func show_level(level: int) -> void:
@@ -223,6 +249,7 @@ func show_level(level: int) -> void:
 
 func show_mirror(on: bool, axes: int) -> void:
 	_mirror.set_pressed_no_signal(on)
+	_axes.visible = on
 	_axes.select(_axes.get_item_index(axes))
 
 ## The recent brushes, as `[text, tip]`.
