@@ -19,7 +19,7 @@ func run() -> String:
 		return "F6 did not open the data editor"
 	_data = _world.data_editor
 	_doc = _data.doc
-	for part: Callable in [_every_form, _makes_things, _keeps_work, _saves_and_plays, _refuses]:
+	for part: Callable in [_every_form, _makes_things, _keeps_work, _saves_and_plays, _scripts, _refuses]:
 		var why: String = await part.call()
 		if not why.is_empty():
 			return why
@@ -122,6 +122,49 @@ func _saves_and_plays() -> String:
 		return "the running game does not give the new item"
 	return ""
 
+## A quest made from a person plays once saved, and a script that does not load is shown at its line.
+func _scripts() -> String:
+	var giver := ""
+	for one: String in _doc.keys("npc"):
+		if _data.scripts_of(one).is_empty() and "Talk to" in _doc.value(one).get("options", []):
+			giver = one
+			break
+	_data.show_key(giver)
+	_press("Quest from them")
+	await _smoke._frames(2)
+	var title: LineEdit = _data.dialogs.modal.find_children("*", "LineEdit", true, false)[0]
+	title.text = "Smoke Errand"
+	title.text_changed.emit(title.text)
+	title.text_submitted.emit(title.text)
+	await _smoke._frames(2)
+	if _data.key != "quest.smoke_errand" or not _data.scripting or _data.script_view.file != "scripts/server/quests/smoke_errand.luau":
+		return "no quest with a script came of it (%s)" % _data._status.text
+	await _smoke._shot("d2_script")
+	_smoke._key(KEY_S, true)
+	if not await _smoke._until(func() -> bool: return _data._status.text.contains("The game")):
+		return "saving the quest ended with: %s" % _data._status.text
+	if not _data._status.text.contains("The game has it"):
+		return "the script made for a quest does not load: %s" % _data._status.text
+	_world.say_to_server("::var smoke_errand 1")
+	var code: CodeEdit = _data.script_view.code
+	var good := code.text
+	code.text = good.replace("item.scrap_steel", "item.scrap_stele")
+	code.text_changed.emit()
+	_data.save()
+	if not await _smoke._until(func() -> bool: return _data._status.text.contains("did you mean item.scrap_steel?")):
+		return "a misspelt key is not explained: %s" % _data._status.text
+	if not code.get_line(code.get_caret_line()).contains("item.scrap_stele"):
+		return "the wrong line is shown: %s" % code.get_line(code.get_caret_line())
+	await _smoke._shot("d3_refused")
+	code.text = good
+	code.text_changed.emit()
+	_data.save()
+	if not await _smoke._until(func() -> bool: return _data._status.text.contains("The game has it")):
+		return "the mended script is not taken: %s" % _data._status.text
+	_data.show_script(false)
+	_data.show_key(_doc.keys("shop")[0])
+	return ""
+
 func _refuses() -> String:
 	# Broken content is not written.
 	var shop: String = _data.key
@@ -152,6 +195,6 @@ func _refuses() -> String:
 
 func _press(text: String) -> void:
 	for button: Node in _data._actions.get_children():
-		if button.text == text:
+		if button is Button and button.text == text:
 			button.pressed.emit()
 			return

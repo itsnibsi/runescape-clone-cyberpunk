@@ -73,6 +73,8 @@ pub struct DataDocument {
     parked: BTreeSet<String>,
     /// Files whose recovered text was made from another version than the disk has.
     stale: BTreeSet<String>,
+    /// Scripts shown in the editor. They are held from when they were read, so that saving sees what others changed since.
+    shown: BTreeSet<String>,
     recovery: Option<PathBuf>,
     offer: Option<recovery::Journal>,
     journal_error: Option<String>,
@@ -80,6 +82,21 @@ pub struct DataDocument {
 
 fn is_data(file: &str) -> bool {
     file.starts_with("data/")
+}
+
+/// A script the server runs, named plainly: nothing that leads out of the folder.
+fn is_script(file: &str) -> bool {
+    let name = file
+        .strip_prefix("scripts/server/")
+        .and_then(|f| f.strip_suffix(".luau"));
+    name.is_some_and(|name| {
+        let part = |p: &str| {
+            !p.is_empty()
+                && p.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+        };
+        name.split('/').all(part)
+    })
 }
 
 /// The keys a parsed file defines, in the order they stand.
@@ -119,6 +136,7 @@ impl DataDocument {
             renamed: Vec::new(),
             parked: BTreeSet::new(),
             stale: BTreeSet::new(),
+            shown: BTreeSet::new(),
             recovery: None,
             offer: None,
             journal_error: None,
@@ -238,6 +256,49 @@ impl DataDocument {
         }
         self.write_journal();
         Ok(())
+    }
+
+    /// Maps and scripts that are neither changed nor shown need not be watched.
+    fn let_go(&mut self) {
+        let shown = &self.shown;
+        self.files
+            .retain(|file, held| is_data(file) || shown.contains(file) || held.disk != held.text);
+    }
+
+    /// The text of a server script as edited; `None` if there is none.
+    pub fn script(&mut self, file: &str) -> Result<Option<String>, String> {
+        if !is_script(file) {
+            return Err(format!("{file} is not a server script"));
+        }
+        self.shown.insert(file.to_string());
+        if !self.files.contains_key(file) {
+            let disk = store::read_if_there(&self.root.join(file))?;
+            let text = disk.clone();
+            self.files.insert(file.to_string(), File { disk, text });
+        }
+        Ok(self.files.get(file).and_then(|f| f.text.clone()))
+    }
+
+    /// Write a server script. Typing on in one file is one step.
+    pub fn set_script(&mut self, file: &str, text: &str, typing: bool) -> Result<(), String> {
+        self.script(file)?;
+        let open = typing.then(|| file.to_string());
+        let texts = vec![(file.to_string(), Some(text.to_string()))];
+        self.commit(format!("Edit {file}"), texts, vec![], open)
+    }
+
+    /// The server scripts there are, those not saved yet too.
+    pub fn scripts(&self) -> Result<Vec<String>, String> {
+        let on_disk = store::read_folder(&self.root, "scripts", "luau")?;
+        let mut out: BTreeSet<String> = on_disk.into_iter().map(|(file, _)| file).collect();
+        out.extend(
+            self.files
+                .iter()
+                .filter(|(_, f)| f.text.is_some())
+                .map(|(n, _)| n.clone()),
+        );
+        out.retain(|file| is_script(file));
+        Ok(out.into_iter().collect())
     }
 
     fn put(&mut self, file: &str, text: Option<String>) {
@@ -430,9 +491,7 @@ impl DataDocument {
             }
         }
         self.commit(format!("Rename {old} to {new}"), texts, pairs, None)?;
-        // Those that did not change need not be watched.
-        self.files
-            .retain(|file, held| is_data(file) || held.disk != held.text);
+        self.let_go();
         Ok(places)
     }
 
@@ -539,12 +598,15 @@ impl DataDocument {
             Err(errors) => errors.into_iter().map(Problem::from).collect(),
         };
         for (file, held) in &self.files {
-            let Some(text) = held.text.as_deref().filter(|_| is_data(file)) else {
+            if !is_data(file) && !is_script(file) {
+                continue;
+            }
+            let Some(text) = held.text.as_deref() else {
                 continue;
             };
             let mut key = None;
             for (number, line) in (1..).zip(text.lines()) {
-                if let Some(header) = line.strip_prefix('[') {
+                if let Some(header) = line.strip_prefix('[').filter(|_| is_data(file)) {
                     let name = header.trim_start_matches('[').split(']').next();
                     key = name.map(|n| n.splitn(3, '.').take(2).collect::<Vec<_>>().join("."));
                 }

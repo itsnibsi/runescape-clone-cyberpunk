@@ -12,6 +12,7 @@ same `content/data/**/*.toml` files that are edited by hand, and either way stay
 | `Ctrl+S` | save, and have the running game take it up |
 | `Ctrl+Z` / `Ctrl+Y` | undo / redo; typing in one field is one step |
 | `Ctrl+N` / `Ctrl+D` / `F2` | new / duplicate / rename everywhere |
+| `Ctrl+E` | its fields / its script |
 | `Ctrl+F` / `Ctrl+P` | search this kind / go to anything by name |
 | `Alt+Left` / `Alt+Right` | back / forward through what was shown |
 
@@ -22,6 +23,13 @@ same `content/data/**/*.toml` files that are edited by hand, and either way stay
 - A field that names another thing opens a picker with pictures; the arrow beside it goes there.
 - "Recipe for it", "Sell it in", "Give it a shop" and "Place on the map" make the next thing already filled in.
 - A new item's icon is drawn from its model when it is saved, and drawn again when the model changes.
+
+## Scripts
+**Script** shows the server scripts that name the thing (a quest's by its var), in place of the form. Typing in quotes
+offers the content's keys, elsewhere the functions of the script API. "Quest from them" on a person makes a quest with a
+script that already plays: offered, wants something, takes it, ends; only the lines marked TODO are left to write.
+Scripts are saved with the data and by the same rules: undo, recovery, never over a file changed on disk. The server
+decides whether they load. If one does not, the files are written, the game stays as it was, and the line is shown.
 
 ## Taking it up without a restart
 After a save the client sends `::reload data`. The server rereads definitions, maps and scripts and takes all of them or

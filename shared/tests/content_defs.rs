@@ -29,12 +29,14 @@ fn errors(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Exactly one error, naming the file, the key and containing `needle`.
+/// Exactly one error, naming the file, a line, the key and containing `needle`.
 fn assert_one_error(text: &str, key: &str, needle: &str) {
     let found = errors(text);
     assert_eq!(found.len(), 1, "{text}\n{found:?}");
-    let prefix = format!("data/a.toml: {key}: ");
-    assert!(found[0].starts_with(&prefix), "{found:?}");
+    let after = found[0].strip_prefix("data/a.toml:").expect(&found[0]);
+    let (line, rest) = after.split_once(": ").expect(&found[0]);
+    assert!(line.parse::<u32>().is_ok(), "{found:?}");
+    assert!(rest.starts_with(&format!("{key}: ")), "{found:?}");
     assert!(found[0].contains(needle), "{needle:?} not in {found:?}");
 }
 
@@ -249,7 +251,7 @@ fn the_same_key_in_two_files_names_both() {
     let found = load(&[("a.toml", &item), ("b.toml", &item)]).unwrap_err();
     assert_eq!(found.len(), 1);
     let text = found[0].to_string();
-    assert!(text.starts_with("data/b.toml: item.a: "), "{text}");
+    assert!(text.starts_with("data/b.toml:1: item.a: "), "{text}");
     assert!(text.contains("data/a.toml"), "{text}");
 }
 
@@ -752,7 +754,7 @@ fn errors_carry_a_category_and_a_line() {
     let dangling = first_error(&text);
     assert_eq!(
         (dangling.kind, dangling.line),
-        (ErrorKind::Reference, Some(5))
+        (ErrorKind::Reference, Some(7))
     );
 }
 

@@ -81,6 +81,9 @@ For the data editor the schema also says what a text means: `x-names` the kind a
 kind, `x-file: "model"` a scene under `client/models/`, `x-slot` a slot of that container, `x-places` tiles. They come from
 `schemars(extend(…))` on the field in `shared/src/content/defs.rs`; a new field that names something needs one.
 
+A problem is printed as `file:line: key: what is wrong`, the line being that of the wrong value where it can be found. A key
+that nothing has is followed by the one it was probably meant to be (`shared/src/content/suggest.rs`).
+
 ## Diagnostic codes (`content-check --json`)
 Each diagnostic has `code`, `severity` (always `error` for now), `category`, `file`, `key` and `line` (each null when unknown), `tile`
 (where in the world, when it is about one), `message` and `action`. A code never changes meaning; new ones go at the end. `line` is the parser's line for syntax errors, else the line of the

@@ -13,7 +13,7 @@ pub use shared::content::{FORMULAS, Formula, TYPINGS_FILE, definitions};
 
 use mlua::thread::ThreadStatus;
 use mlua::{Function, Lua, MultiValue, Thread, Value, VmState};
-use shared::content::{Content, DataValue, Kind, VarValue};
+use shared::content::{Content, DataValue, Kind, VarValue, did_you_mean};
 use shared::stats::{StatId, StatTable};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -862,20 +862,27 @@ impl ScriptHost {
         let lua = sandbox(content, &used, &registry, &modules).map_err(|e| vec![e.to_string()])?;
         let mut errors = Vec::new();
         for source in sources {
+            let unknown = unknown_keys(&source.code, content);
+            let clean = unknown.is_empty();
+            let name = &source.name;
+            errors.extend(
+                unknown
+                    .into_iter()
+                    .map(|(line, what)| format!("{name}:{line}: {what}")),
+            );
             // Shared modules run when a script requires them, once.
-            if is_module(&source.name) {
-                if let Some(key) = unknown_key(&source.code, content) {
-                    errors.push(format!("{}: there is no {key}", source.name));
-                }
-                continue;
-            }
-            if let Some(key) = unknown_key(&source.code, content) {
-                errors.push(format!("{}: there is no {key}", source.name));
+            if is_module(name) {
                 continue;
             }
             used.store(0, Ordering::Relaxed);
-            if let Err(e) = run_file(&lua, source) {
-                errors.push(format!("{}: {e}", source.name));
+            // One with unknown keys may fail for them alone: only what does not even parse is worth saying too.
+            if let Err(e) = run_file(&lua, source)
+                && (clean || matches!(e, mlua::Error::SyntaxError { .. }))
+            {
+                let said = load_error(source, &e);
+                if !errors.contains(&said) {
+                    errors.push(said);
+                }
             }
         }
         let registry = registry.lock().ok().and_then(|mut r| r.take());
@@ -1697,10 +1704,12 @@ fn sandbox(
     Ok(lua)
 }
 
-/// The first quoted `item.`, `npc.`, `object.` or `var.` key in `code` that the content does not define. Handlers only run when
-/// someone talks, and `luau-lsp` does not check table keys, so a misspelling would otherwise wait for a player.
-fn unknown_key(code: &str, content: &Content) -> Option<String> {
+/// Every quoted `item.`, `npc.`, `object.`, `shop.` or `var.` key in `code` that the content does not define, with its line.
+/// Handlers only run when someone talks, and `luau-lsp` does not check table keys, so a misspelling would otherwise wait
+/// for a player.
+fn unknown_keys(code: &str, content: &Content) -> Vec<(usize, String)> {
     let defs = &content.defs;
+    let mut out = Vec::new();
     for (at, quote) in code.match_indices(['"', '\'']) {
         let rest = &code[at + 1..];
         let Some(end) = rest.find(|c: char| !(c.is_ascii_alphanumeric() || "._".contains(c)))
@@ -1711,20 +1720,67 @@ fn unknown_key(code: &str, content: &Content) -> Option<String> {
             continue;
         }
         let key = &rest[..end];
-        let known = match key.split_once('.') {
+        let hint = match key.split_once('.') {
             Some((_, "")) | None => continue,
-            Some(("item", _)) => defs.items.contains_key(key),
-            Some(("npc", _)) => defs.npcs.contains_key(key),
-            Some(("var", _)) => defs.vars.contains_key(key),
-            Some(("object", _)) => defs.objects.contains_key(key),
-            Some(("shop", _)) => defs.shops.contains_key(key),
+            Some(("item", _)) => missing(&defs.items, key),
+            Some(("npc", _)) => missing(&defs.npcs, key),
+            Some(("var", _)) => missing(&defs.vars, key),
+            Some(("object", _)) => missing(&defs.objects, key),
+            Some(("shop", _)) => missing(&defs.shops, key),
             Some(_) => continue,
         };
-        if !known {
-            return Some(key.to_string());
+        if let Some(hint) = hint {
+            let line = code[..at].matches('\n').count() + 1;
+            out.push((line, format!("there is no {key}{hint}")));
         }
     }
-    None
+    out
+}
+
+/// What `key` may have been meant to be, if `map` does not have it.
+fn missing<T>(map: &BTreeMap<String, T>, key: &str) -> Option<String> {
+    let there = map.contains_key(key);
+    (!there).then(|| did_you_mean(key, map.keys().map(String::as_str)))
+}
+
+/// What Lua says of a script that does not load, as `file:line: message`: without the stack, and with the name of what
+/// was called that is not there.
+fn load_error(source: &ScriptSource, error: &mlua::Error) -> String {
+    let text = error.to_string();
+    let first = text.split("\nstack traceback").next().unwrap_or(&text);
+    // `[string "name"]:7: message`, the innermost place being the first.
+    let place = first.split_once("[string \"").and_then(|(_, rest)| {
+        let (name, rest) = rest.split_once("\"]:")?;
+        let (line, message) = rest.split_once(':')?;
+        Some((name, line.parse::<usize>().ok()?, message.trim()))
+    });
+    let Some((name, line, message)) = place else {
+        return format!("{}: {}", source.name, first.trim());
+    };
+    let mut said = message.to_string();
+    if message == "attempt to call a nil value" && name == source.name {
+        let code = source.code.lines().nth(line - 1).unwrap_or("");
+        if let Some(called) = undefined_call(code, &source.code) {
+            said = format!("there is no function {called}");
+        }
+    }
+    format!("{name}:{line}: {said}")
+}
+
+/// The first plain name called in `line` that `code` never defines and scripts are not given.
+fn undefined_call<'a>(line: &'a str, code: &str) -> Option<&'a str> {
+    let given = include_str!("../../../shared/src/content/typings.rs");
+    let is_name = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    line.match_indices('(').find_map(|(at, _)| {
+        let before = &line[..at];
+        let start = before.rfind(|c| !is_name(c)).map_or(0, |i| i + 1);
+        let name = &before[start..];
+        let member = before[..start].ends_with(['.', ':']);
+        let known = |t: &str| {
+            t.contains(&format!("function {name}(")) || t.contains(&format!("local {name} "))
+        };
+        (!name.is_empty() && !member && !known(code) && !known(given)).then_some(name)
+    })
 }
 
 /// Files under `shared/` are modules: `require("shared/name")` is the only way in.

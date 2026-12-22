@@ -409,8 +409,28 @@ fn a_misspelled_key_anywhere_in_a_file_stops_it_loading() {
     ] {
         let errors = ScriptHost::load(&[source("k.luau", code)], &content());
         let errors = errors.err().unwrap_or_else(|| panic!("{code}"));
-        assert!(errors[0].starts_with("k.luau: there is no "), "{errors:?}");
+        assert!(
+            errors[0].starts_with("k.luau:1: there is no "),
+            "{errors:?}"
+        );
     }
+    // All of them at once, each with its line, what was meant, and what does not parse besides.
+    let code = "local a = 'item.plonk'\n\nlocal b = 'npc.nobody'\nlocal c = (";
+    let errors = ScriptHost::load(&[source("k.luau", code)], &content());
+    let errors = errors.err().unwrap();
+    assert_eq!(
+        errors[0],
+        "k.luau:1: there is no item.plonk; did you mean item.plank?"
+    );
+    assert_eq!(errors[1], "k.luau:3: there is no npc.nobody");
+    assert!(errors[2].starts_with("k.luau:4: "), "{errors:?}");
+    assert_eq!(errors.len(), 3);
+    let code = "local function mine() end\nmine()\nnot_there(1)";
+    let errors = ScriptHost::load(&[source("k.luau", code)], &content());
+    assert_eq!(
+        errors.err().unwrap(),
+        ["k.luau:3: there is no function not_there"]
+    );
     // Prose that merely looks a bit like one is left alone.
     let prose = "local a = \"It's one item. Or var. npc.\" local b = 'item.' local c = 'items.x'";
     assert!(ScriptHost::load(&[source("p.luau", prose)], &content()).is_ok());

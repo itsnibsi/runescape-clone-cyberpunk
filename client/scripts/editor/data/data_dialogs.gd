@@ -16,6 +16,35 @@ const STARTS := {
 	"ability": {"name": "", "description": "TODO: what it does.", "kind": "basic", "stat": "stat.strength", "level": 1, "cooldown": 14, "hits": [100]},
 }
 
+const QUEST_SCRIPT := """-- {title}. Stage.{quest}: {stages}.
+
+local Quest = require("../shared/quest")
+local quest = Quest.bind("{var}")
+
+local function offer()
+    say("TODO: what they want.")
+    if options("TODO: yes.", "TODO: no.") == 1 then
+        quest.set(Stage.{quest}.{going})
+    end
+end
+
+local function collect()
+    if not exchange({ take = { ["item.scrap_steel"] = 1 }, give = { ["item.scrip"] = 10 } }) then
+        say("TODO: what is still missing.")
+        return
+    end
+    quest.set(Stage.{quest}.{done})
+    say("TODO: thanks.")
+end
+
+quest.on_talk("{npc}", {
+    [Stage.{quest}.{before}] = offer,
+    [Stage.{quest}.{going}] = collect,
+}, function()
+    say("TODO: what they say afterwards.")
+end)
+"""
+
 var editor: Object
 ## The question that is up, if any.
 var modal: CanvasLayer
@@ -77,13 +106,51 @@ func shop_for() -> void:
 	editor.doc.set_value(keeper, ["shop"], shop, false)
 	editor.show_key(shop)
 
+## A quest that the shown person gives: asked for its name, then made with its script.
+func quest_from() -> void:
+	var giver: String = editor.key
+	var start: Dictionary = STARTS.quest.duplicate(true)
+	start.npc = giver
+	start.giver = editor.name_of(giver)
+	start.steps[0].npc = giver
+	_new("quest", "", start, "", quest_script)
+
+## A script that already plays: the quest is offered, wants something, takes it and ends.
+func quest_script() -> void:
+	var quest: String = editor.key
+	var value: Dictionary = editor.doc.value(quest)
+	if value.get("npc", "").is_empty():
+		editor.pick("npc", "", func(npc: String) -> void:
+			editor.doc.set_value(quest, ["npc"], npc, false)
+			quest_script())
+		return
+	var name := quest.get_slice(".", 1)
+	var file := "scripts/server/quests/%s.luau" % name
+	if not editor.doc.script_text(file).is_empty():
+		editor.go_to_script(file, 1)
+		return
+	var stages: Dictionary = value.get("stages", {})
+	var order: Array = stages.keys()
+	order.sort_custom(func(a: String, b: String) -> bool: return stages[a] < stages[b])
+	if order.size() < 3:
+		editor.say("Give it three stages first: before, under way and done.", true)
+		return
+	var text := QUEST_SCRIPT.format({"title": value.name, "quest": name, "var": value.get("var", "var." + name), "npc": value.npc,
+		"stages": ", ".join(order), "before": order[0], "going": order[1], "done": order[-1]})
+	var error: String = editor.doc.write_script(file, text, false)
+	if not error.is_empty():
+		editor.say(error, true)
+		return
+	editor.show_script(true)
+	editor.say("It plays as it is: write the lines marked TODO, and save.")
+
 func _file_for(kind: String) -> String:
 	var beside: String = editor.doc.file_of(editor.key) if editor.key.begins_with(kind + ".") else ""
 	if kind == "quest" or (beside.is_empty() and editor.doc.keys(kind).is_empty()):
 		return "data/%ss/new.toml" % kind
 	return beside if not beside.is_empty() else editor.doc.file_of(editor.doc.keys(kind)[-1])
 
-func _new(kind: String, like: String, start: Dictionary, name: String) -> void:
+func _new(kind: String, like: String, start: Dictionary, name: String, then := Callable()) -> void:
 	var asked := _ask("New %s" % kind if like.is_empty() else "Copy of %s" % name)
 	var names := kind != "recipe" and kind not in ["var", "varbit", "container"]
 	var title := LineEdit.new()
@@ -129,7 +196,8 @@ func _new(kind: String, like: String, start: Dictionary, name: String) -> void:
 		if kind == "quest" and into == "data/quests/new.toml":
 			into = "data/quests/%s.toml" % key.text.strip_edges()
 		asked.close()
-		_make(full.call(), into, like, fields)
+		if _make(full.call(), into, like, fields) and then.is_valid():
+			then.call()
 	go = Kit.chip("Create", apply)
 	var check := func() -> void:
 		var why: String = editor.doc.refuses_name(full.call())

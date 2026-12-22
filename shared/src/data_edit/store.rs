@@ -115,7 +115,7 @@ impl DataDocument {
         let dirty: BTreeSet<String> = self.dirty().into_iter().collect();
         let mut on_disk = read_folder(&self.root, "data", "toml")?;
         let there: BTreeSet<String> = on_disk.iter().map(|(file, _)| file.clone()).collect();
-        let gone: Vec<String> = self
+        let mut gone: Vec<String> = self
             .files
             .iter()
             .filter(|(file, held)| {
@@ -126,6 +126,15 @@ impl DataDocument {
         on_disk.retain(|(file, text)| {
             self.files.get(file).and_then(|f| f.disk.as_ref()) != Some(text)
         });
+        for file in &self.shown {
+            let now = read_if_there(&self.root.join(file))?;
+            let known = self.files.get(file).and_then(|f| f.disk.as_ref());
+            match now {
+                Some(text) if Some(&text) != known => on_disk.push((file.clone(), text)),
+                None if known.is_some() => gone.push(file.clone()),
+                _ => {}
+            }
+        }
         let changed = on_disk
             .into_iter()
             .map(|(file, text)| (file, Some(text)))
@@ -252,8 +261,7 @@ impl DataDocument {
         if let Some(last) = self.undo.last_mut() {
             last.open = None;
         }
-        self.files
-            .retain(|file, held| super::is_data(file) || held.disk != held.text);
+        self.let_go();
         self.write_journal();
         report.ok = true;
         Ok(report)

@@ -465,7 +465,7 @@ fn nothing_broken_or_overwritten_is_saved() {
     assert_eq!(report.problems, doc.problems());
     assert_eq!(
         (report.problems[0].line, report.problems[0].key.as_deref()),
-        (Some(1), Some("npc.bel"))
+        (Some(6), Some("npc.bel"))
     );
     doc.undo().unwrap();
 
@@ -568,5 +568,72 @@ fn data_costs() {
         "uses {} {:?}",
         doc.uses("object.crate").unwrap().len(),
         start.elapsed()
+    );
+}
+
+#[test]
+fn a_script_is_edited_with_the_data_and_never_over_someone_elses() {
+    const FILE: &str = "scripts/server/pie.luau";
+    let dir = content();
+    let path = dir.path().join(FILE);
+    let mut doc = open(&dir);
+    assert_eq!(doc.script(FILE).unwrap(), None);
+    for text in ["say", "say(", "say(\"TODO: hi\")\n"] {
+        doc.set_script(FILE, text, true).unwrap();
+    }
+    assert!(doc.problems().iter().any(|p| p.file == FILE && !p.error));
+    assert_eq!(doc.dirty(), [FILE]);
+    assert!(doc.scripts().unwrap().contains(&FILE.to_string()));
+    doc.undo().unwrap();
+    assert_eq!(doc.script(FILE).unwrap(), None, "typing is one step");
+    doc.redo().unwrap();
+    let report = doc.save();
+    assert!(report.ok, "{report:?}");
+    assert_eq!(fs::read_to_string(&path).unwrap(), "say(\"TODO: hi\")\n");
+
+    // Changed elsewhere while it is shown here: what is typed next must not go over it.
+    fs::write(&path, "-- theirs\n").unwrap();
+    doc.set_script(FILE, "-- mine\n", true).unwrap();
+    let report = doc.save();
+    assert!(!report.ok);
+    assert_eq!(report.conflicts, [FILE]);
+    assert_eq!(fs::read_to_string(&path).unwrap(), "-- theirs\n");
+    doc.take_disk(FILE).unwrap();
+    fs::write(&path, "-- theirs again\n").unwrap();
+    assert_eq!(doc.refresh().unwrap(), [FILE]);
+    assert_eq!(doc.script(FILE).unwrap().unwrap(), "-- theirs again\n");
+
+    for bad in [
+        "scripts/server/../x.luau",
+        "scripts/types/server.d.luau",
+        "data/a.toml",
+        "scripts/server/.luau",
+    ] {
+        assert!(doc.set_script(bad, "", false).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn a_problem_names_the_line_of_what_is_wrong_and_what_was_meant() {
+    let dir = content();
+    let mut doc = open(&dir);
+    let path = [
+        Step::Field("stock".into()),
+        Step::At(1),
+        Step::Field("item".into()),
+    ];
+    doc.set("shop.stall", &path, Some(&"item.plnak".into()), false)
+        .unwrap();
+    let problems = doc.problems();
+    let wrong = problems.iter().find(|p| p.error).unwrap();
+    assert!(
+        wrong.message.contains("did you mean item.plank?"),
+        "{wrong:?}"
+    );
+    let text = text(&doc, &wrong.file);
+    let line = usize::try_from(wrong.line.unwrap()).unwrap();
+    assert!(
+        text.lines().nth(line - 1).unwrap().contains("item.plnak"),
+        "{wrong:?}"
     );
 }

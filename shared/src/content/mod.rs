@@ -7,6 +7,7 @@ mod ids;
 mod load;
 #[cfg(feature = "schema")]
 pub mod schema;
+mod suggest;
 mod typings;
 mod work;
 
@@ -19,6 +20,7 @@ pub use defs::{
 pub use ids::IdLock;
 pub use load::{ContentError, ErrorKind, header_line, load_defs, load_texts, valid_name};
 use std::path::Path;
+pub use suggest::{did_you_mean, nearest};
 pub use typings::{FORMULAS, Formula, TYPINGS_FILE, definitions};
 pub use work::{BurnDef, GatherDef, MakeDef, gather_of, make_of};
 

@@ -1,7 +1,7 @@
 //! Reading and validating `<content>/data/**/*.toml`.
 
-use super::Stacking;
 use super::{Defs, Kind, VarDef, VarValue, VarbitDef};
+use super::{Stacking, did_you_mean};
 use crate::containers::{BANK, Layout};
 use crate::inventory::MAX_STACK;
 use crate::shop::{CURRENCY_KEY, SHOP_SLOTS};
@@ -63,6 +63,50 @@ pub fn header_line(text: &str, key: &str) -> Option<u32> {
     u32::try_from(line + 1).ok()
 }
 
+/// The first definition key (`item.plank`) a message speaks of.
+fn named_in(message: &str) -> Option<&str> {
+    let words = message.split(|c: char| !(c.is_ascii_alphanumeric() || "._".contains(c)));
+    words.map(|word| word.trim_end_matches('.')).find(|word| {
+        word.split_once('.')
+            .is_some_and(|(kind, name)| Kind::from_prefix(kind).is_some() && !name.is_empty())
+    })
+}
+
+/// The line on which the definition of `key` names `other`.
+fn line_naming(text: &str, key: &str, other: &str) -> Option<u32> {
+    let quoted = [format!("\"{other}\""), format!("'{other}'")];
+    let mut within = false;
+    for (number, line) in (1..).zip(text.lines()) {
+        if line.trim_start().starts_with('[') && line.trim_end().ends_with(']') {
+            within = header_line(line, key).is_some() || (within && !is_header(line));
+        }
+        if within && quoted.iter().any(|q| line.contains(q)) {
+            return Some(number);
+        }
+    }
+    None
+}
+
+/// Where a key stands that has no plain header: `[item."Scrap Steel"]`, or `a = 1` under `[item]`.
+fn odd_line(text: &str, key: &str) -> Option<u32> {
+    let (_, name) = key.split_once('.')?;
+    let quoted = format!("\"{name}\"");
+    let found = (1..).zip(text.lines()).find(|(_, line)| {
+        let line = line.trim_start();
+        let rest = line.strip_prefix(name).map(str::trim_start);
+        rest.is_some_and(|rest| rest.starts_with('=')) || line.contains(&quoted)
+    });
+    found.map(|(number, _)| number)
+}
+
+/// `[kind.name…]` rather than a list's own bracket.
+fn is_header(line: &str) -> bool {
+    let inner = line.trim().trim_matches(['[', ']']);
+    inner
+        .split_once('.')
+        .is_some_and(|(kind, _)| Kind::from_prefix(kind).is_some())
+}
+
 /// The 1-based line holding byte `offset`.
 fn line_at(text: &str, offset: usize) -> Option<u32> {
     let before = text.get(..offset.min(text.len()))?;
@@ -71,7 +115,11 @@ fn line_at(text: &str, offset: usize) -> Option<u32> {
 
 impl fmt::Display for ContentError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: ", self.file)?;
+        write!(f, "{}", self.file)?;
+        if let Some(line) = self.line {
+            write!(f, ":{line}")?;
+        }
+        f.write_str(": ")?;
         if let Some(key) = &self.key {
             write!(f, "{key}: ")?;
         }
@@ -185,14 +233,25 @@ impl Loader {
             .push(ContentError::new(kind, file, key, message));
     }
 
-    /// Give errors on a key the line of its header.
+    /// Give errors on a key the line of the thing they name, or else of its header, and say what a misspelt key may
+    /// have been meant to be.
     fn find_lines(&mut self, files: &[(&str, &str)]) {
         for error in &mut self.errors {
             let (Some(key), None) = (&error.key, error.line) else {
                 continue;
             };
             let text = files.iter().find(|(label, _)| *label == error.file);
-            error.line = text.and_then(|(_, text)| header_line(text, key));
+            let Some((_, text)) = text else { continue };
+            error.line = header_line(text, key).or_else(|| odd_line(text, key));
+            let Some(missing) = named_in(&error.message) else {
+                continue;
+            };
+            if self.seen.contains_key(missing) {
+                continue;
+            }
+            error.line = line_naming(text, key, missing).or(error.line);
+            let hint = did_you_mean(missing, self.seen.keys().map(String::as_str));
+            error.message.push_str(&hint);
         }
     }
 
@@ -506,7 +565,8 @@ impl Loader {
             }
         }
         for (key, message) in problems {
-            self.error_of(ErrorKind::Reference, "data", Some(&key), message);
+            let file = self.seen[&key].clone();
+            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
         }
     }
 

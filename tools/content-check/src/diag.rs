@@ -83,7 +83,9 @@ impl Category {
             Category::Lock => {
                 "Run `cargo run -p content-check -- --write` (new keys), or --rename / --retire."
             }
-            Category::Script => "Fix the script; scripts load as the server loads them.",
+            Category::Script => {
+                "Edit that line; docs/design/scripting.md lists what a script can call."
+            }
             Category::Typings => "Run `cargo run -p content-check -- --write`.",
             Category::Assets => {
                 "List the file in THIRD_PARTY.md, or remove the entry (docs/design/assets.md)."
@@ -239,11 +241,18 @@ fn headers(root: &Path, folder: &str) -> BTreeMap<String, (String, u32)> {
     found
 }
 
-/// The plain line people read: `file: key: message`, leaving out what is not there.
+/// The plain line people read: `file:line: key: message`, leaving out what is not there.
 impl fmt::Display for Diagnostic {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        for part in [&self.file, &self.key].into_iter().flatten() {
-            write!(f, "{part}: ")?;
+        if let Some(file) = &self.file {
+            write!(f, "{file}")?;
+            if let Some(line) = self.line {
+                write!(f, ":{line}")?;
+            }
+            f.write_str(": ")?;
+        }
+        if let Some(key) = &self.key {
+            write!(f, "{key}: ")?;
         }
         f.write_str(&self.message)
     }

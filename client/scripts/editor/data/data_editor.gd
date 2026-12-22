@@ -11,6 +11,7 @@ const Modal := preload("res://scripts/editor/panels/modal.gd")
 const CommandPalette := preload("res://scripts/editor/panels/command_palette.gd")
 const Kit := preload("res://scripts/editor/panels/panel_kit.gd")
 const IconMaker := preload("res://scripts/editor/data/icon_maker.gd")
+const ScriptView := preload("res://scripts/editor/data/script_view.gd")
 const ItemIcons := preload("res://scripts/ui/item_icons.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const RECOVERY_DIR := "user://data_recovery"
@@ -29,6 +30,10 @@ var key := ""
 var search := LineEdit.new()
 var list := Tree.new()
 var form := Form.new()
+var script_view: VBoxContainer
+var scripting := false  # the script is shown in place of the form
+var _no_script := VBoxContainer.new()
+var _script_problems: Array = []  # what the server said of scripts when it last read them
 var dialogs: Node
 var problems: Array = []
 var _world: Node
@@ -162,7 +167,7 @@ func _left() -> Control:
 	list.select_mode = Tree.SELECT_ROW
 	list.allow_rmb_select = true
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.set_column_expand_ratio(0, 3)
+	list.set_column_expand_ratio(0, 5)
 	list.set_column_expand_ratio(1, 2)
 	list.set_column_clip_content(0, true)
 	list.set_column_clip_content(1, true)
@@ -191,6 +196,10 @@ func _middle() -> Control:
 	form.help.connect(func(text: String) -> void: _help.text = text)
 	form.follow.connect(show_key)
 	made[1].add_child(form)
+	script_view = ScriptView.new(doc, content_dir)
+	made[1].add_child(script_view)
+	_no_script.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	made[1].add_child(_no_script)
 	_help.theme_type_variation = &"Note"
 	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_help.max_lines_visible = 2
@@ -225,7 +234,9 @@ func _right() -> Control:
 		tree.item_selected.connect(func() -> void:
 			var to: Variant = tree.get_selected().get_metadata(0)
 			if to is String and doc.has(to):
-				show_key.call_deferred(to))
+				show_key.call_deferred(to)
+			elif to is String and to.begins_with("scripts/server/"):
+				go_to_script.call_deferred(to.get_slice(":", 0), int(to.get_slice(":", 1))))
 	_uses.set_column_clip_content(0, true)
 	_uses.set_column_clip_content(1, true)
 	return made[0]
@@ -287,6 +298,8 @@ func show_key(which: String, remember := true) -> void:
 	if key.get_slice(".", 0) != kind:
 		search.text = ""
 	kind = key.get_slice(".", 0)
+	if kind not in ["npc", "object", "item", "quest", "var"]:
+		scripting = false
 	_seen[kind] = key
 	refresh()
 
@@ -304,7 +317,54 @@ func refresh() -> void:
 		_tabs[name].set_pressed_no_signal(name == kind)
 	fill_list()
 	form.show_key(key)
+	_show_script()
 	_after_change()
+
+# ---- its script ----
+
+func show_script(on: bool) -> void:
+	_commit()
+	scripting = on
+	refresh()
+
+## The scripts that name what is shown, with the line where: a quest's by its var.
+func scripts_of(which: String) -> Array:
+	var out: Array = []
+	if not doc.has(which):
+		return out
+	for use: Dictionary in _uses_of(which):
+		if use.file.begins_with("scripts/server/"):
+			out.append({"file": use.file, "line": use.line})
+	return out
+
+func _show_script() -> void:
+	var files := scripts_of(key) if scripting else []
+	form.visible = not scripting
+	_help.visible = not scripting
+	script_view.visible = scripting and not files.is_empty()
+	_no_script.visible = scripting and files.is_empty()
+	script_view.offer(files)
+	Kit.clear(_no_script)
+	if not _no_script.visible:
+		return
+	_no_script.add_child(Kit.note("No script names it."))
+	if kind == "quest" and doc.has(key):
+		_no_script.add_child(Kit.chip("Write its script", dialogs.quest_script, "A start that works: it is offered, it wants something, it ends"))
+
+func _uses_of(which: String) -> Array:
+	var found: Array = doc.uses(which)
+	if which.begins_with("quest."):
+		var named: String = doc.value(which).get("var", "")
+		found += doc.uses(named if not named.is_empty() else "var." + which.get_slice(".", 1)).filter(func(u: Dictionary) -> bool: return u.key != which)
+	return found
+
+func go_to_script(file: String, line: int) -> void:
+	if not scripting:
+		show_script(true)
+	script_view.visible = true
+	_no_script.visible = false
+	script_view.show_file(file, line)
+	script_view.mark(line)
 
 ## After any change: what depends on the content but is not being typed in.
 func _after_change() -> void:
@@ -332,6 +392,14 @@ func _show_head() -> void:
 	Kit.clear(_actions)
 	if not there:
 		return
+	if kind in ["npc", "object", "item", "quest", "var"]:
+		for view: Array in [["Fields", false], ["Script", true]]:
+			var tab := Kit.toggle(view[0])
+			tab.tooltip_text = "Ctrl+E"
+			tab.set_pressed_no_signal(scripting == view[1])
+			tab.pressed.connect(show_script.bind(view[1]))
+			_actions.add_child(tab)
+		_actions.add_child(VSeparator.new())
 	var actions: Array = [["Duplicate", dialogs.duplicate_shown, "Ctrl+D"], ["Rename", dialogs.rename, "F2. Everywhere it is named, too"],
 		["Delete", dialogs.delete, ""]]
 	match kind:
@@ -341,6 +409,7 @@ func _show_head() -> void:
 		"npc":
 			if not doc.value(key).has("shop"):
 				actions.append(["Give it a shop", dialogs.shop_for, "A new shop, which its Trade option opens"])
+			actions.append(["Quest from them", dialogs.quest_from, "A new quest they give, with a script that already works"])
 	if kind in ["npc", "object", "item"] and _world != null and _world.has_method("place_from_data"):
 		actions.append(["Place on the map", _place, "Save, then the map editor with this in hand"])
 	for action: Array in actions:
@@ -496,17 +565,15 @@ func _show_picture() -> void:
 func _show_uses() -> void:
 	_uses.clear()
 	var root := _uses.create_item()
-	var found: Array = doc.uses(key) if doc.has(key) else []
-	if kind == "quest" and doc.has(key):
-		# Scripts and maps know a quest by its var.
-		var named: String = doc.value(key).get("var", "")
-		found += doc.uses(named if not named.is_empty() else "var." + key.get_slice(".", 1)).filter(func(u: Dictionary) -> bool: return u.key != key)
+	var found: Array = _uses_of(key) if doc.has(key) else []
 	for use: Dictionary in found:
 		var row := _uses.create_item(root)
 		if use.key.is_empty():
 			row.set_text(0, use.file.trim_prefix("maps/").trim_prefix("scripts/"))
 			row.set_text(1, "%d places" % use.count if use.count > 1 else "line %d" % use.line)
 			row.set_custom_color(0, UiTheme.DIM)
+			if use.file.begins_with("scripts/server/"):
+				row.set_metadata(0, "%s:%d" % [use.file, use.line])
 		else:
 			row.set_metadata(0, use.key)
 			row.set_text(0, name_of(use.key))
@@ -521,7 +588,7 @@ func _show_uses() -> void:
 
 func refresh_problems() -> void:
 	_problem_wait = -1.0
-	problems = doc.problems()
+	problems = _script_problems + doc.problems()
 	for one: String in _changed:
 		var model: String = doc.value(one).get("model", "")
 		if not model.is_empty() and not FileAccess.file_exists(MODELS + model) and not ResourceLoader.exists(MODELS + model):
@@ -532,10 +599,11 @@ func refresh_problems() -> void:
 	for problem: Dictionary in problems:
 		var row := _problem_list.create_item(root)
 		row.set_autowrap_mode(0, TextServer.AUTOWRAP_WORD_SMART)
-		row.set_text(0, "%s: %s" % [problem.key, problem.message] if not problem.key.is_empty() else problem.message)
+		var of: String = problem.key if not problem.key.is_empty() else "%s:%d" % [problem.file.get_file(), problem.line]
+		row.set_text(0, "%s: %s" % [of, problem.message])
 		row.set_tooltip_text(0, "%s:%d" % [problem.file, problem.line])
 		row.set_custom_color(0, UiTheme.WORSE if problem.severity == "error" else UiTheme.DIM)
-		row.set_metadata(0, problem.key)
+		row.set_metadata(0, problem.key if not problem.key.is_empty() else "%s:%d" % [problem.file, problem.line])
 	if problems.is_empty():
 		var row := _problem_list.create_item(root)
 		row.set_text(0, "None.")
@@ -552,7 +620,24 @@ func saved(changed: PackedStringArray, _report: Dictionary) -> void:
 		_world.editor.definitions_changed()
 	var said := _status.text
 	_world.reload_data(changed, func(ok: bool, message: String) -> void:
-		say("%s The game has it." % said if ok else message, not ok))
+		_script_problems.clear()
+		if ok:
+			say("%s The game has it." % said)
+		else:
+			_refused(said, message))
+
+## Written, but the running game stays as it was: say why, and show the line if it is a script's.
+func _refused(said: String, message: String) -> void:
+	say("%s The game stays as it was: %s" % [said, message.trim_prefix("Data not reloaded: ")], true)
+	var at := message.find("scripts/server/")
+	if at < 0:
+		return
+	var file := message.substr(at).get_slice(":", 0)
+	var line := int(message.substr(at).get_slice(":", 1))
+	var what := message.substr(at + file.length()).trim_prefix(":%d: " % line)
+	_script_problems = [{"severity": "error", "file": file, "line": line, "key": "", "message": what}]
+	refresh_problems()
+	go_to_script(file, line)
 
 ## Items whose picture is missing or was of another model. Only the project's own content has its icons beside it.
 func _draw_icons(changed: PackedStringArray) -> void:
@@ -667,6 +752,10 @@ func _input(event: InputEvent) -> void:
 	var pressed := event as InputEventKey
 	if pressed == null or not pressed.pressed:
 		return
+	if script_view.code.has_focus() and pressed.keycode in [KEY_Z, KEY_Y, KEY_D] and pressed.ctrl_pressed:
+		return  # the text's own undo, and its own Ctrl+D
+	if script_view.code.has_focus() and pressed.keycode == KEY_ESCAPE and not script_view.code.get_code_completion_options().is_empty():
+		return  # closes what is offered
 	var done := true
 	match [pressed.keycode, pressed.ctrl_pressed, pressed.alt_pressed]:
 		[KEY_S, true, false]:
@@ -679,6 +768,8 @@ func _input(event: InputEvent) -> void:
 			dialogs.create()
 		[KEY_D, true, false]:
 			dialogs.duplicate_shown()
+		[KEY_E, true, false]:
+			show_script(not scripting)
 		[KEY_F, true, false]:
 			search.grab_focus()
 			search.select_all()

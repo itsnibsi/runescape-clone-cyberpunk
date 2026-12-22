@@ -91,8 +91,8 @@ fn errors_are_listed_and_exit_1() {
     let dir = content("[item.a]\nname = \"N\"\n[npc.b]\nexamine = \"E\"\n");
     let (code, _, err) = run(dir.path(), &["--init"]);
     assert_eq!(code, 1);
-    assert!(err.contains("data/a.toml: item.a: "), "{err}");
-    assert!(err.contains("data/a.toml: npc.b: "), "{err}");
+    assert!(err.contains("data/a.toml:1: item.a: "), "{err}");
+    assert!(err.contains("data/a.toml:3: npc.b: "), "{err}");
     assert!(err.contains("2 problems"), "{err}");
 }
 

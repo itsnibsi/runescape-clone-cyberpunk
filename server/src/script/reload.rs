@@ -64,7 +64,13 @@ impl Reloader {
             for error in &errors {
                 tracing::error!("{error}");
             }
-            errors.first().cloned().unwrap_or_default()
+            let more = errors.len().saturating_sub(1);
+            let first = errors.first().map_or("", String::as_str);
+            if more == 0 {
+                format!("scripts/server/{first}")
+            } else {
+                format!("scripts/server/{first} (and {more} more)")
+            }
         })?;
         let seen = sources.into_iter().map(|s| (s.name, s.code)).collect();
         Ok(ReadAll {

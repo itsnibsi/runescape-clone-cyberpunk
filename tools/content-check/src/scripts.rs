@@ -10,6 +10,22 @@ fn script(message: String) -> Diagnostic {
     Diagnostic::new(Category::Script, message)
 }
 
+/// `quests/crossing.luau:12: message` with its file and line apart.
+fn placed(said: &str) -> Diagnostic {
+    let apart = said.split_once(".luau:").and_then(|(file, rest)| {
+        let (line, message) = rest.split_once(':')?;
+        Some((file, line.parse().ok()?, message.trim()))
+    });
+    match apart {
+        Some((file, line, message)) => {
+            let mut one = script(message.into()).in_file(format!("scripts/server/{file}.luau"));
+            one.line = Some(line);
+            one
+        }
+        None => script(said.into()),
+    }
+}
+
 pub fn problems(root: &Path, content: &Content) -> Vec<Diagnostic> {
     let sources = match read_sources(root) {
         Ok(sources) => sources,
@@ -22,7 +38,7 @@ pub fn problems(root: &Path, content: &Content) -> Vec<Diagnostic> {
         .err()
         .unwrap_or_default()
         .into_iter()
-        .map(script)
+        .map(|message| placed(&message))
         .collect();
     // A checkout may have changed the line ends.
     let written = fs::read_to_string(root.join(TYPINGS_FILE)).unwrap_or_default();

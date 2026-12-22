@@ -322,6 +322,30 @@ impl DataDocument {
         label.unwrap_or_default().into()
     }
 
+    /// The text of a server script (`scripts/server/….luau`) as edited, "" if there is none.
+    #[func]
+    fn script_text(&mut self, file: GString) -> GString {
+        let read = self.document.as_mut().map(|d| d.script(&file.to_string()));
+        read.and_then(Result::ok)
+            .flatten()
+            .unwrap_or_default()
+            .as_str()
+            .into()
+    }
+
+    /// Write a server script; `typing` joins it to the step before. Answers what stopped it, or "".
+    #[func]
+    fn write_script(&mut self, file: GString, text: GString, typing: bool) -> GString {
+        self.edit(|d| d.set_script(&file.to_string(), &text.to_string(), typing))
+    }
+
+    /// The server scripts there are.
+    #[func]
+    fn scripts(&self) -> PackedStringArray {
+        let files = self.document.as_ref().map(Document::scripts);
+        strings(files.and_then(Result::ok).unwrap_or_default())
+    }
+
     /// The files that saving would write.
     #[func]
     fn dirty(&self) -> PackedStringArray {

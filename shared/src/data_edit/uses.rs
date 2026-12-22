@@ -43,7 +43,18 @@ impl DataDocument {
             out.extend(found.into_values());
         }
         for (folder, extension) in [("maps", "toml"), ("scripts", "luau")] {
-            for (file, text) in store::read_folder(&self.root, folder, extension)? {
+            let mut texts: BTreeMap<String, String> =
+                store::read_folder(&self.root, folder, extension)?
+                    .into_iter()
+                    .collect();
+            // As edited here, those that are.
+            for (file, held) in self.files.iter().filter(|(f, _)| f.starts_with(folder)) {
+                match &held.text {
+                    Some(text) => texts.insert(file.clone(), text.clone()),
+                    None => texts.remove(file),
+                };
+            }
+            for (file, text) in texts {
                 if file == crate::content::TYPINGS_FILE {
                     continue;
                 }
