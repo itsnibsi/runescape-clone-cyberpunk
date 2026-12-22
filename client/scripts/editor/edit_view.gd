@@ -238,7 +238,7 @@ func apply(delta: Dictionary) -> void:
 		if change.ground:
 			old_rows[key] = _data.get(key, {}).get("rows", PackedStringArray())
 	# Everything that goes first, so a thing that moved between squares is not taken away where it arrived.
-	var emptied := {}  # [square, object key] of the batches that lost one
+	var stale := {}  # square -> {object key: true} of the batches that lost or gained one
 	var arriving := {}  # uid -> [square, entry] of everything that is somewhere after this
 	for change: Dictionary in delta.squares:
 		for entry: Dictionary in change.added:
@@ -250,7 +250,7 @@ func apply(delta: Dictionary) -> void:
 			walls_due[change.square] = true
 		for uid: int in change.removed:
 			if not (arriving.has(uid) and _shift(uid, arriving[uid][0], arriving[uid][1])):
-				_take_away(uid, emptied)
+				_take_away(uid, stale)
 	var unbuilt := false
 	for change: Dictionary in delta.squares:
 		var key: Vector3i = change.square
@@ -267,11 +267,11 @@ func apply(delta: Dictionary) -> void:
 		if change.ground:
 			_redo_ground(key)
 			_water_around(key, old_rows[key])
-		_put_in(key, change.added)
+		_put_in(key, change.added, stale)
 		if walls_due.has(key):
 			_draw_walls(key, _built[key])
-	for batch: Array in emptied:
-		_rebuild_batch(batch[0], batch[1])
+	for key: Vector3i in stale:
+		_rebuild_batches(key, stale[key])
 	if unbuilt:
 		_centre = null  # have `show_around` queue whatever is new
 	last_apply_usec = Time.get_ticks_usec() - started
@@ -283,7 +283,8 @@ func apply(delta: Dictionary) -> void:
 func _catch_up(key: Vector3i, change: Dictionary) -> void:
 	_cells.erase(key)
 	for entry: Dictionary in change.added:
-		_shapes.erase(entry.uid)
+		if _holder(entry.uid) == null:
+			_shapes.erase(entry.uid)
 	var data: Dictionary = _data.get(key, {})
 	if data.is_empty() or change.ground:
 		_data.erase(key)
@@ -298,7 +299,8 @@ func _catch_up(key: Vector3i, change: Dictionary) -> void:
 	for kind: String in ["objects", "npcs", "items"]:
 		data[kind] = data[kind].filter(func(placed: Dictionary) -> bool: return not gone.has(placed.uid))
 	for entry: Dictionary in change.added:
-		var placed := _placed(entry)
+		# One that was moved has its entry already.
+		var placed: Dictionary = _info[entry.uid].entry if _holder(entry.uid) != null else _placed(entry)
 		data[entry.kind + "s"].append(placed)
 		_info[entry.uid] = {"square": key, "entry": placed}
 
@@ -332,7 +334,9 @@ func _shift(uid: int, key: Vector3i, entry: Dictionary) -> bool:
 	else:
 		holder.position = _person_at(entry.kind, key.z, placed)
 	_info[uid] = {"square": key, "entry": placed}
-	_shapes.erase(uid)
+	var shape: Shapes = _shapes.get(uid)
+	if shape != null and not (holder.is_inside_tree() and shape.follow(holder)):
+		_shapes.erase(uid)
 	return true
 
 func _person_at(kind: String, plane: int, placed: Dictionary) -> Vector3:
@@ -342,7 +346,7 @@ func _person_at(kind: String, plane: int, placed: Dictionary) -> Vector3:
 	var at := Vector2(placed.x, placed.y) + Vector2.ONE * ((size - 1) / 2.0)
 	return TileSpace.to_flat(at, TileSpace.ground(at + Vector2(0.5, 0.5)) if plane >= 0 else 0.0)
 
-func _take_away(uid: int, emptied: Dictionary) -> void:
+func _take_away(uid: int, stale: Dictionary) -> void:
 	var known: Dictionary = _info.get(uid, {})
 	_info.erase(uid)
 	_shapes.erase(uid)
@@ -351,12 +355,11 @@ func _take_away(uid: int, emptied: Dictionary) -> void:
 		_nodes.erase(uid)
 		holder.free()
 	elif not known.is_empty() and _built.has(known.square) and _defs.has(known.entry.key):
-		emptied[[known.square, known.entry.key]] = true  # made again without it, once all squares are read
+		_note_batch(stale, known.square, known.entry.key)  # made again without it, once all squares are read
 
 ## Make the things `added` to square `key`.
-func _put_in(key: Vector3i, added: Array) -> void:
+func _put_in(key: Vector3i, added: Array, stale: Dictionary) -> void:
 	var root: Node3D = _built[key]
-	var batch_keys := {}
 	for entry: Dictionary in added:
 		if _holder(entry.uid) != null:
 			continue  # it was moved, not made again
@@ -368,26 +371,31 @@ func _put_in(key: Vector3i, added: Array) -> void:
 		if not _defs.has(entry.key):
 			_load_def(entry.key)
 		if _batched(placed):
-			batch_keys[entry.key] = true
+			_note_batch(stale, key, entry.key)
 		else:
 			_add_object(root, {"defs": _defs, "plane": key.z}, placed)
 			var made := _holder(entry.uid)
 			if lower_walls and made != null and made.has_meta("edge"):
 				made.scale.y = CUT_HEIGHT
-	for model_key: String in batch_keys:
-		_rebuild_batch(key, model_key)
 
-func _rebuild_batch(key: Vector3i, model_key: String) -> void:
+static func _note_batch(stale: Dictionary, key: Vector3i, model_key: String) -> void:
+	if not stale.has(key):
+		stale[key] = {}
+	stale[key][model_key] = true
+
+func _rebuild_batches(key: Vector3i, model_keys: Dictionary) -> void:
 	if not _built.has(key):
 		return
 	var root: Node3D = _built[key]
 	for child: Node in root.get_children():
-		if child.has_meta("batch") and child.get_meta("batch") == model_key:
+		if child.has_meta("batch") and model_keys.has(child.get_meta("batch")):
 			child.free()
-	var places: Array = _square_data(key).get("objects", []).filter(
-		func(p: Dictionary) -> bool: return p.key == model_key and _batched(p))
-	if not places.is_empty():
-		_add_batch(root, {"defs": _defs, "plane": key.z}, model_key, places)
+	var places := {}
+	for placed: Dictionary in _square_data(key).get("objects", []):
+		if model_keys.has(placed.key) and _batched(placed):
+			places.get_or_add(placed.key, []).append(placed)
+	for model_key: String in places:
+		_add_batch(root, {"defs": _defs, "plane": key.z}, model_key, places[model_key])
 
 func _unbuild(key: Vector3i) -> void:
 	var root: Node3D = _built[key]
@@ -620,9 +628,7 @@ func _reshape(key: Vector3i) -> void:
 		for placed: Dictionary in _square_data(other).get("objects", []):
 			if tiles.has(Vector2i(placed.x, placed.y)) and _batched(placed):
 				_shapes.erase(placed.uid)
-				if not _batches_due.has(other):
-					_batches_due[other] = {}
-				_batches_due[other][placed.key] = true
+				_note_batch(_batches_due, other, placed.key)
 	reshaped.emit(corners)
 
 ## The heights as edited, to be put back after the game has had `TileSpace` to itself.
@@ -658,8 +664,7 @@ func _process(delta: float) -> void:
 		_lazy_wait = LAZY_SECONDS
 
 func _rebatch(key: Vector3i) -> void:
-	for model_key: String in _batches_due[key]:
-		_rebuild_batch(key, model_key)
+	_rebuild_batches(key, _batches_due[key])
 	_batches_due.erase(key)
 
 ## Do all the redraws put off during a stroke.
@@ -694,6 +699,10 @@ func _shape(uid: int) -> Shapes:
 		made = Shapes.of_parts(_defs[placed.key].parts, _built[key].global_transform * standing(placed, lift))
 	_shapes[uid] = made
 	return made
+
+## What is kept of a drawn thing (`{key, x, y, rot, ...}`), without asking the document; empty if it is not drawn.
+func entry_of(uid: int) -> Dictionary:
+	return _info[uid].entry if _info.has(uid) else {}
 
 ## The box round the drawn thing of `uid`, or an empty one for what is not built.
 func box_of(uid: int) -> AABB:

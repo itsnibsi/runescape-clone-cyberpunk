@@ -326,6 +326,9 @@ changed (minimap and world map too).
 | `problems()` after an edit (called 250 ms after the last) | 30 ms |
 | `open` / `save` / server reload | 2 s / 200 ms / 1 s |
 
+Measured 2026-12-22 on the fullest square near the spawn (522 things, dev profile, nothing else running): place 4 ms, move 500
+43 ms, problems 21 ms. The editor smoke prints them (`editor budget:`); measure with no build running beside it.
+
 A builds a timing test for the document rows; B logs `apply` times as `[hitch]` does. A miss is measured first; then
 validation or open moves to a thread.
 

@@ -200,7 +200,7 @@ func draw(g: Gizmos, ghosts: Array) -> void:
 		var index: int = mode.choices.get_focused_item()
 		if index >= 0:
 			mode.outline_entry(g, mode.choices.get_item_metadata(index), Gizmos.CURSOR)
-	elif mode.cursor_ok and _drag.is_empty() and not _routing:
+	elif mode.hovering and mode.cursor_ok and _drag.is_empty() and not _routing:
 		_draw_hover(g)
 
 ## Outline and name what a click would choose. On the spot of the last click only a name: an outline would hide the

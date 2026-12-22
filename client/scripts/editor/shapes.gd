@@ -69,6 +69,19 @@ func holds_for(node: Node3D) -> bool:
 		return _made_from == 0
 	return _made_from == node.get_instance_id() and node.global_transform == _place
 
+## The thing was moved to `node`'s place without turning: go along, which is cheaper than looking at all its parts again.
+## False if it turned.
+func follow(node: Node3D) -> bool:
+	if not holds_for(node) and _made_from == node.get_instance_id() and node.global_transform.basis == _place.basis:
+		var by := node.global_transform.origin - _place.origin
+		_place = node.global_transform
+		box.position += by
+		for i in _loose.size():
+			_loose[i].position += by
+		for part: Dictionary in _parts:
+			part.place.origin += by
+	return holds_for(node)
+
 ## How far along the ray its surface is, or INF.
 func distance(from: Vector3, along: Vector3) -> float:
 	var nearest := INF

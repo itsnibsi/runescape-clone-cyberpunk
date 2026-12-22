@@ -352,8 +352,21 @@ impl Document {
                 self.touched.insert(before.tiles(&self.defs));
                 self.touched.insert(after.tiles(&self.defs));
             }
-            Change::Rows { at, .. }
-            | Change::Heights { at, .. }
+            Change::Rows { at, before, after } => {
+                let differs = |row: usize, column: usize| {
+                    let tile = |rows: &[String]| rows.get(row)?.as_bytes().get(column).copied();
+                    tile(before) != tile(after)
+                };
+                self.touched.extend(Tiles::changed_in(*at, differs));
+            }
+            Change::Heights { at, before, after } if before.len() == after.len() => {
+                let differs = |row: usize, column: usize| {
+                    let corner = |rows: &[Vec<i16>]| rows.get(row)?.get(column).copied();
+                    corner(before) != corner(after)
+                };
+                self.touched.extend(Tiles::changed_in(*at, differs));
+            }
+            Change::Heights { at, .. }
             | Change::Spawn { at, .. }
             | Change::Create { at, .. }
             | Change::Delete { at, .. } => {

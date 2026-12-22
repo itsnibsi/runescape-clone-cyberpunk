@@ -32,6 +32,28 @@ impl Tiles {
         }
     }
 
+    /// The smallest rectangle round the tiles of a square whose row (northernmost first) and column `differs` names;
+    /// `None` if it names none.
+    pub fn changed_in(key: super::Key, differs: impl Fn(usize, usize) -> bool) -> Option<Tiles> {
+        let whole = Tiles::of_square(key);
+        let mut found: Option<(i32, i32, i32, i32)> = None;
+        for (row, down) in (0..super::SIZE).enumerate() {
+            for (column, east) in (0..super::SIZE).enumerate() {
+                if differs(row, column) {
+                    let up = super::SIZE - 1 - down;
+                    let (west, south, last, north) = found.unwrap_or((east, up, east, up));
+                    found = Some((west.min(east), south.min(up), last.max(east), north.max(up)));
+                }
+            }
+        }
+        found.map(|(west, south, last, north)| Tiles {
+            x: whole.x + west,
+            y: whole.y + south,
+            width: last - west + 1,
+            length: north - south + 1,
+        })
+    }
+
     pub fn contains(&self, x: i32, y: i32) -> bool {
         (self.x..self.x.saturating_add(self.width)).contains(&x)
             && (self.y..self.y.saturating_add(self.length)).contains(&y)

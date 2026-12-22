@@ -36,6 +36,8 @@ const NEAR_PX := 5.0
 const PROBLEM_DELAY := 0.25
 const GRID_REACH := 40
 const DRAG_PIXELS := 6.0
+## More selected than this are outlined together.
+const MANY := 60
 
 var active := false
 var state: State
@@ -73,6 +75,8 @@ var _grid_due := true
 var _grid_at := Vector2i.MAX
 var _pressed := false
 var _hover_screen := Vector2.ZERO
+## False from an edit until the pointer moves: what it is over is worked out anew then, not in the same frame.
+var hovering := true
 var _erase_held := false
 var _axes_choice := 1
 var _picking_axis := false
@@ -386,6 +390,7 @@ func _on_level(level: int) -> void:
 func _on_document_changed(delta: Dictionary) -> void:
 	var started := Time.get_ticks_usec()
 	view.apply(delta)
+	hovering = false
 	_draw_due = true
 	_problem_wait = PROBLEM_DELAY
 	if _overlay != 0:
@@ -517,6 +522,23 @@ func outline_entry(g: Gizmos, uid: int, color: Color) -> void:
 	var box := view.box_of(uid)
 	if box.size != Vector3.ZERO:
 		g.box(box.grow(0.03), Color(color, 0.7))
+
+## So many are outlined together, by the ground they stand on: a box round each would be a tangle, and slow.
+func _outline_many(uids: PackedInt64Array) -> void:
+	var tiles := {}
+	for uid: int in uids:
+		var entry: Dictionary = view.entry_of(uid)
+		if entry.is_empty():
+			continue
+		var def := definition(entry.key)
+		if def.get("wall", false):
+			gizmos.wall_edge(Vector2i(entry.x, entry.y), entry.rot, Gizmos.SELECTED)
+		elif def.get("width", 1) == 1 and def.get("length", 1) == 1 and def.get("size", 1) == 1:
+			tiles[Vector2i(entry.x, entry.y)] = true
+		else:
+			for tile: Vector2i in doc.footprint(entry.key, Vector2i(entry.x, entry.y), entry.get("rot", 0)):
+				tiles[tile] = true
+	gizmos.region(tiles.keys(), Gizmos.SELECTED)
 
 func turn(by: int) -> void:
 	_draw_due = true
@@ -839,9 +861,12 @@ func _redraw() -> void:
 		if cursor_ok:
 			_mirror_lines(gizmos, Vector2i((point * 2.0).round()), _axes_choice)
 	else:
-		for uid: int in state.selection.slice(0, 300):
-			outline_entry(gizmos, uid, Gizmos.SELECTED)
-		for uid: int in doc.twins(state.selection).slice(0, 300):
+		if state.selection.size() > MANY:
+			_outline_many(state.selection)
+		else:
+			for uid: int in state.selection:
+				outline_entry(gizmos, uid, Gizmos.SELECTED)
+		for uid: int in (doc.twins(state.selection).slice(0, 300) if mirror_axes != 0 else PackedInt64Array()):
 			outline_entry(gizmos, uid, Gizmos.TWIN)
 		tool().draw(gizmos, ghosts)
 	gizmos.ghosts(ghosts)
@@ -916,6 +941,8 @@ func _draw_marks() -> void:
 
 ## Where the pointer is on the ground.
 func point_at(screen: Vector2) -> void:
+	if screen != _hover_screen:
+		hovering = true
 	if screen != _hover_screen and state.tool == "select":
 		_draw_due = true  # what a click would choose changes within a tile
 	_hover_screen = screen
