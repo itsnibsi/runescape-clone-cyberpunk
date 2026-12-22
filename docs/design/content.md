@@ -35,7 +35,7 @@ Drop and Examine come with every item and are not listed.
 | `varbit` | var (key of an `int` var), lsb, msb | |
 | `ability` | name, description, kind | stat, level, cooldown (beats) and its effects (`combat.md`) |
 | `recipe` | a `data` table: stat, level, xp, station, inputs, output | count, burns (`skills.md`) |
-| `shop` | name | stock (item and count: tradeable, worth something, not Scrip, once each), buy_back |
+| `shop` | name | stock (item and count: tradeable, worth something, not Scrip, once each), buy_back, restock_beats (50), clear_beats (100) |
 | `quest` | name, steps | var, stages, journal fields, npc, log, done |
 | `stat`, `container` | declared in `core/stats.toml`, `core/containers.toml`; see the comments there | |
 

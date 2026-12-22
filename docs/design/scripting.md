@@ -6,7 +6,7 @@ For the shipped files and how to add one, read `content/scripts/README.md`. Why 
 
 Code: `server/src/script/` (the VM: `mod.rs`, `prelude.luau`, `request.rs`, `typings.rs`, `reload.rs`), and in
 `server/src/world/` what each verb does: `dialogue.rs` (conversations and player verbs), `runs.rs` (engine events),
-`timers.rs`, `vars.rs`.
+`timers.rs`, `vars.rs`, `shelf.rs` (trades).
 
 ## The model
 
@@ -26,6 +26,7 @@ What a handler may call depends on how it was started. Calling a verb where it i
 | Conversation | `on_npc`, `on_object` | a player | `say`, `options`, `wait_ticks` |
 | Engine run | `on_event` (`swing`, `hit`, `deal`, `eat`, `work`, `make`) | a player or a creature (the owner) | `wait_ticks` |
 | NPC timer | `on_npc_timer` | one placed NPC | no |
+| Trade | `on_event` (`buy`, `sell`) | the player asking | no |
 | Interrupt | `on_event("interrupt", ...)` | the owner of what was stopped | no |
 | Formula | `on_formula` | nobody; the engine wants a number | no |
 
@@ -35,8 +36,11 @@ What a handler may call depends on how it was started. Calling a verb where it i
 | `wait_ticks`, `wait_until` | yes | yes | yes | no | no |
 | Player verbs (messages, items, vars, XP, implants, `move_to`) | yes | yes | no | no | player's only |
 | Creature verbs (`hp.*`, `combat_stat`, `random`, `chance`...) | yes | yes | yes | no | yes |
+| `open_bank`, `open_shop` | yes | yes | no | no | player's only |
 | `animate` | no | yes (shows in `work`/`make`) | does nothing | no | no |
 | `relocate` | no | no | no | yes | no |
+
+A trade handler may call what an interrupt handler may for a player, and is the only place `trade` works.
 
 `def`, `all` and plain Luau work everywhere, including at load. Formulas may use only those.
 
@@ -55,8 +59,9 @@ for every kind with no handler of its own.
 
 When a player reaches a thing, the engine takes the first of these that applies: gathering work (`work:`), `Attack` on a
 fighter, a station's Make window (the option a recipe names), an NPC handler, an object handler, then the built-in
-`Bank`, `Departures` and `Trade`, then a canned reply. So a script can replace `Bank` or `Trade`, but not `Attack` on a
-fighter or a recipe option.
+`Departures`, then a canned reply. `Bank` and `Trade` are ordinary handlers bound to `*` (`objects/bank.luau`,
+`shops/trade.luau`), so a thing with its own handler replaces them; a script cannot replace `Attack` on a fighter or a
+recipe option.
 
 ### Engine events: `on_event(key, run)`
 
@@ -69,6 +74,8 @@ fighter or a recipe option.
 | `work:<object or npc>`, `work:*` | a player reached something with `data.gather` and picked its gathering option | `WorkEvent`: `actor`, `target`, `option`, `key` |
 | `make:<object>`, `make:*` | a player asked for a recipe at a station | `MakeEvent`: `actor`, `target`, `recipe`, `amount`, `direct`, `key` |
 | `interrupt` | the engine stopped a waiting handler | `InterruptEvent`: `actor`, `reason`, `key` |
+| `buy:<shop>`, `buy:*` | a player with a shop open asked to buy | `TradeEvent`: `actor`, `shop`, `keeper`, `item`, `amount`, `value`, `tradeable`, `stock`, `buy_back`, `key` |
+| `sell:<shop>`, `sell:*` | a player with a shop open offered to sell | the same |
 
 `on_event("npc:<npc>:<option>", ...)` and `on_event("object:<object>:<option>", ...)` are the long spelling of `on_npc`
 and `on_object`.
@@ -105,6 +112,28 @@ One handler for the whole game. Branch on `event.key`, the key of what was stopp
 `event.actor` is the owner, which for a swing run can be a creature. A handler that finished or failed is not
 interrupted. A script reload and a logout do not run the handler.
 
+### Buying and selling
+
+The handler decides the price and what is refused; the engine does the trade. It has already checked that the request
+matches what the player is looking at (a stale click raises nothing; a buy-back counter is told of any offer).
+`amount` is `nil` for "all", `stock` is what the shelf holds or what the counter holds for this player, and `buy_back`
+is above 0 at a counter. It runs to the end at once.
+
+`trade(price, currency)` does what was asked at `price` each, as many as fit: goods and money change together or not at
+all, saved and audited at once. It works once per event and returns what stopped it:
+
+| Word | Meaning |
+|---|---|
+| `ok` | all that was asked |
+| `stock` | the shelf has fewer |
+| `money` | the player cannot pay for more |
+| `room` | no room in the pack (buying, or for the pay) |
+| `purse` | the pack can hold no more of the currency |
+| `shelf` | the shelf cannot take it, or it is the currency itself |
+
+With several, the last of `stock`, `money`, `room` wins when buying. `trade` is the commit: an error after it does not
+undo it, an error before it changes nothing. With no handler bound, nothing is traded.
+
 ### NPC timers
 
 ```lua
@@ -132,10 +161,12 @@ out. It cannot call a verb, and answers are cached by name and arguments, so it 
 | `combat_level` | attack, strength, defence, constitution, ranged | level |
 | `hit_chance` | attack level, accuracy, defence level, armour | thousandths |
 | `max_hit` | strength level, weapon damage | hit points |
+| `buy_price`, `sell_price` | an item's value | Scrip for one |
+| `buy_back_price` | value, the counter's `buy_back` | Scrip for one |
 
 The names are fixed in `FORMULAS` (`script/mod.rs`); shipped scripts must bind all of them or a server test fails.
 Scripts do not call formulas: they call the same plain function from `shared/`. `shared::combat` keeps client display
-copies of `max_hit` and `combat_level`.
+copies of `max_hit`, `combat_level` and the three prices; a test compares the prices.
 
 ## Event tables and handles
 
@@ -184,6 +215,13 @@ In `on_npc` the NPC speaks `say`; in `on_object` the lines are the player's own.
 
 **Saving.** In a conversation an exchange is saved and audited at once. In a `work` or `make` run it is saved when the
 run next waits or ends, so a turn is written together.
+
+### Windows
+
+| Call | Does |
+|---|---|
+| `open_bank()` | Shows the player's bank |
+| `open_shop(shop?)` | Shows that shop, or the one kept by whoever is being talked to; `false` if there is none |
 
 ### Vars, stats and movement
 
@@ -262,7 +300,7 @@ over budget. One gap: an engine run or interrupt that passes the 100-verb limit 
 - Gone from Luau: `os`, `io`, `loadstring`, `getfenv`, `setfenv`, `coroutine`, `collectgarbage`, `gcinfo`, `_G`,
   `math.random`, `math.randomseed`. `require` is the module one above.
 - The load fails on a syntax or runtime error, an unknown binding, a duplicate binding, or a quoted `item.`, `npc.`,
-  `object.` or `var.` key that does not exist (comments and modules included). `stat.` and `recipe.` keys are not
+  `object.`, `shop.` or `var.` key that does not exist (comments and modules included). `stat.` and `recipe.` keys are not
   scanned.
 - A server with scripts that do not load does not start. `content-check` fails on them too.
 
@@ -280,7 +318,7 @@ shorter. Content (`content/data`) is not reread: a new key needs a restart.
 `luau-lsp` flags a misspelled one passed to most verbs. Files are checked in strict mode (`content/scripts/.luaurc`).
 
 Exported types: `Actor` (`Player`), `Handle`, `Placed`, `Option`, `Event`, `ObjectEvent`, `SwingEvent`, `HitEvent`,
-`DealEvent`, `EatEvent`, `WorkEvent`, `MakeEvent`, `InterruptEvent`, `Gather`, `Recipe`. `on_event` takes any function,
+`DealEvent`, `EatEvent`, `WorkEvent`, `MakeEvent`, `TradeEvent`, `InterruptEvent`, `Gather`, `Recipe`. `on_event` takes any function,
 so annotate the event yourself. `def` returns `any` fields.
 
 ## Quest data
