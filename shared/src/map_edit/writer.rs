@@ -65,6 +65,18 @@ fn pair((a, b): (i32, i32)) -> String {
     format!("[{a}, {b}]")
 }
 
+fn condition(out: &mut String, var: Option<&str>, from: Option<i32>, until: Option<i32>) {
+    if let Some(var) = var {
+        let _ = writeln!(out, "var = {}", quoted(var));
+    }
+    if let Some(from) = from {
+        let _ = writeln!(out, "from = {from}");
+    }
+    if let Some(until) = until {
+        let _ = writeln!(out, "until = {until}");
+    }
+}
+
 fn object(out: &mut String, placement: &Placement) {
     // `plane` is the square's level, written in its header.
     let Placement {
@@ -75,6 +87,9 @@ fn object(out: &mut String, placement: &Placement) {
         nudge,
         yaw,
         scale,
+        var,
+        from,
+        until,
         plane: _,
     } = placement;
     let _ = write!(
@@ -91,6 +106,7 @@ fn object(out: &mut String, placement: &Placement) {
     if *scale != 100 {
         let _ = writeln!(out, "scale = {scale}");
     }
+    condition(out, var.as_deref(), *from, *until);
 }
 
 fn npc(out: &mut String, spawn: &NpcSpawn) {
@@ -100,6 +116,9 @@ fn npc(out: &mut String, spawn: &NpcSpawn) {
         y,
         wander,
         route,
+        var,
+        from,
+        until,
         plane: _,
     } = spawn;
     let _ = write!(out, "\n[[npc]]\nkey = {}\nx = {x}\ny = {y}\n", quoted(key));
@@ -110,6 +129,7 @@ fn npc(out: &mut String, spawn: &NpcSpawn) {
         let stops: Vec<String> = route.iter().map(|&stop| pair(stop)).collect();
         let _ = writeln!(out, "route = [{}]", stops.join(", "));
     }
+    condition(out, var.as_deref(), *from, *until);
 }
 
 fn item(out: &mut String, spawn: &ItemSpawn) {

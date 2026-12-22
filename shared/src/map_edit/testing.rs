@@ -102,6 +102,9 @@ pub(super) fn object(key: &str, x: i32, y: i32, rot: u8) -> Thing {
         nudge: (0, 0),
         yaw: 0,
         scale: 100,
+        var: None,
+        from: None,
+        until: None,
         plane: 0,
     })
 }
@@ -113,6 +116,9 @@ pub(super) fn npc(key: &str, x: i32, y: i32, route: &[(i32, i32)]) -> Thing {
         y,
         wander: 0,
         route: route.to_vec(),
+        var: None,
+        from: None,
+        until: None,
         plane: 0,
     })
 }
@@ -539,6 +545,56 @@ fn replacing_takes_off_looseness_the_new_piece_may_not_have() {
     assert_eq!(delta.added().count(), 2);
     assert_eq!(doc.problems(), Vec::new());
     assert!(doc.replace_key("object.crate", "npc.mara", &[]).is_err());
+}
+
+fn when(mut thing: Thing, var: &str, from: Option<i32>, until: Option<i32>) -> Thing {
+    let fields = match &mut thing {
+        Thing::Object(o) => (&mut o.var, &mut o.from, &mut o.until),
+        Thing::Npc(n) => (&mut n.var, &mut n.from, &mut n.until),
+        Thing::Item(_) => return thing,
+    };
+    (*fields.0, *fields.1, *fields.2) = (Some(format!("var.{var}")), from, until);
+    thing
+}
+
+#[test]
+fn entries_that_are_never_there_together_may_share_a_spot() {
+    let dir = four();
+    let mut doc = open(&dir);
+    let early = when(object("heap", 5, 5, 0), "stage", None, Some(2));
+    let late = when(object("heap", 5, 5, 0), "stage", Some(2), None);
+    assert_eq!(doc.place(&[early, late]).unwrap().added().count(), 2);
+    let walls = [
+        when(object("fence", 8, 8, 0), "stage", None, Some(1)),
+        when(object("door", 8, 8, 0), "stage", Some(1), None),
+    ];
+    assert_eq!(doc.place(&walls).unwrap().added().count(), 2);
+    assert_eq!(doc.problems(), Vec::new());
+    assert!(doc.save(false).ok);
+    let text = fs::read_to_string(dir.path().join("maps/0_0.toml")).unwrap();
+    assert!(text.contains("var = \"var.stage\"\nuntil = 2\n"), "{text}");
+    assert_eq!(open(&dir).render((0, 0, 0)), doc.render((0, 0, 0)));
+    // The server reads them too.
+    assert!(crate::map::load_maps(dir.path(), doc.defs()).is_ok());
+
+    let other = when(object("heap", 6, 6, 0), "gate", None, None);
+    let wrong = [
+        other,
+        when(npc("mara", 20, 20, &[]), "nothing", None, None),
+        when(npc("mara", 21, 20, &[]), "stage", Some(3), Some(3)),
+    ];
+    let added: Vec<u32> = doc.place(&wrong).unwrap().added().collect();
+    let codes: Vec<&str> = doc.problems().iter().map(|p| p.code).collect();
+    for code in ["overlap", "unknown_var", "empty_range"] {
+        assert!(codes.contains(&code), "{code}: {codes:?}");
+    }
+    let cleared = Fields {
+        var: Some(None),
+        from: Some(Some(1)),
+        ..Fields::default()
+    };
+    doc.set_fields(added[1], &cleared).unwrap();
+    assert!(doc.problems().iter().any(|p| p.code == "bound_without_var"));
 }
 
 #[derive(Clone, Debug)]

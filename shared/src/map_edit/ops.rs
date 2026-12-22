@@ -40,11 +40,28 @@ pub struct Fields {
     pub nudge: Option<(i16, i16)>,
     pub yaw: Option<i16>,
     pub scale: Option<u16>,
+    /// `Some(None)` takes the condition off.
+    pub var: Option<Option<String>>,
+    pub from: Option<Option<i32>>,
+    pub until: Option<Option<i32>>,
     pub wander: Option<u8>,
     pub route: Option<Vec<(i32, i32)>>,
 }
 
 impl Fields {
+    fn apply_condition(
+        &self,
+        var: &mut Option<String>,
+        from: &mut Option<i32>,
+        until: &mut Option<i32>,
+    ) {
+        if let Some(new) = &self.var {
+            var.clone_from(new);
+        }
+        *from = self.from.unwrap_or(*from);
+        *until = self.until.unwrap_or(*until);
+    }
+
     fn applied(&self, thing: &Thing) -> Result<Thing, EditError> {
         let mut out = thing.clone();
         if let Some(key) = &self.key {
@@ -71,18 +88,25 @@ impl Fields {
                 o.nudge = self.nudge.unwrap_or(o.nudge);
                 o.yaw = self.yaw.unwrap_or(o.yaw);
                 o.scale = self.scale.unwrap_or(o.scale);
+                self.apply_condition(&mut o.var, &mut o.from, &mut o.until);
             }
             Thing::Npc(n) => {
                 if object {
                     return wrong("turn, nudge, yaw or scale", "a person");
                 }
                 n.wander = self.wander.unwrap_or(n.wander);
+                self.apply_condition(&mut n.var, &mut n.from, &mut n.until);
                 if let Some(route) = &self.route {
                     n.route.clone_from(route);
                 }
             }
             Thing::Item(_) => {
-                if object || npc {
+                if object
+                    || npc
+                    || self.var.is_some()
+                    || self.from.is_some()
+                    || self.until.is_some()
+                {
                     return wrong("field but key, tile and level", "an item");
                 }
             }
@@ -167,7 +191,7 @@ impl Document {
         }
     }
 
-    /// The walls standing on the edge `wall` stands on.
+    /// The walls standing on the edge `wall` stands on, at any of the values it does.
     fn walls_like(&self, wall: &Thing) -> Vec<(u32, Thing)> {
         let Some(edge) = wall.edge(&self.defs) else {
             return Vec::new();
@@ -180,7 +204,9 @@ impl Document {
             length: 3,
         };
         let mut found = self.things_in(near, wall.level());
-        found.retain(|(_, t)| t.edge(&self.defs) == Some(edge));
+        found.retain(|(_, t)| {
+            t.edge(&self.defs) == Some(edge) && t.condition().coexists(&wall.condition())
+        });
         found
     }
 
@@ -223,7 +249,8 @@ impl Document {
             let near = self.things_in(thing.tiles(&self.defs), thing.level());
             let there = near.iter().any(|(_, t)| {
                 matches!(t, Thing::Object(p)
-                    if p.key == o.key && (p.x, p.y, p.rot) == (o.x, o.y, o.rot))
+                    if p.key == o.key && (p.x, p.y, p.rot) == (o.x, o.y, o.rot)
+                        && p.condition().coexists(&o.condition()))
             });
             if there {
                 return Ok(());

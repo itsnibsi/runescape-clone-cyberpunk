@@ -1,7 +1,7 @@
 //! An entry of a map square and the geometry of moving it about: footprints, wall edges, turning and mirroring.
 
 use crate::content::{Defs, ObjectShape};
-use crate::map::{EntryKind, ItemSpawn, NpcSpawn, Placement};
+use crate::map::{Condition, EntryKind, ItemSpawn, NpcSpawn, Placement};
 use crate::reach::Footprint;
 
 /// One entry of a square: an object, a person or a spawned item.
@@ -120,6 +120,15 @@ impl Thing {
         match self {
             Thing::Object(o) => o.rot,
             _ => 0,
+        }
+    }
+
+    /// When it is there; items always are.
+    pub fn condition(&self) -> Condition<'_> {
+        match self {
+            Thing::Object(o) => o.condition(),
+            Thing::Npc(n) => n.condition(),
+            Thing::Item(_) => Condition::default(),
         }
     }
 
