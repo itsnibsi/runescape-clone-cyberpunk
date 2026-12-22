@@ -373,7 +373,7 @@ def combine_wreck(m, live):
 @salvage(2, 2)
 def coke_slag(m, live):
     """15: cold slag that disagrees in places: black clinker with embers in the cracks."""
-    mound(m, (0, 0, 0), 0.99, 0.95, 0.8 if live else 0.4, "black", 12, 3, 0.25)
+    mound(m, (0, 0, 0), 0.99, 0.95, 0.8 if live else 0.36, "black" if live else "concrete", 12, 3, 0.25)
     if live:
         mound(m, (-0.3, 0.25, 0.3), 0.55, 0.5, 0.75, "concrete_dark", 9, 3, 0.3)
         scatter(m, (0, 0, 0.25), 0.75, 0.75, 16, ["black", "concrete_dark", "gunmetal"], (0.18, 0.4), (0.12, 0.25), 60, 0.3)
@@ -384,7 +384,8 @@ def coke_slag(m, live):
         m.pool((0, -0.4, 0), 2.6, "sodium", 0.14)
         smoke(m, (-0.2, 0.2, 1.15))
     else:
-        scatter(m, (0, 0, 0.05), 0.9, 0.9, 14, ["concrete", "concrete_dark"], (0.1, 0.25), (0.04, 0.1), 30, 0.12)
+        scatter(m, (0, 0, 0.08), 0.8, 0.8, 14, ["concrete_dark", "plaster", "rust"], (0.1, 0.28), (0.05, 0.12), 30, 0.22)
+        m.rod((0.2, 0.1, 0.25), (0.75, -0.3, 0.7), 0.035, "rust", 5)
 
 
 @salvage(7, 2)
@@ -420,12 +421,12 @@ def derailed_wagon(m, live):
             p["xyz".index(axis)] += i * 0.11
             ring(m, p, 0.27, 0.055, "galv", axis, 9, 4)
     if live:
-        for c, ax in (((-0.8, -0.65, 0.3), "x"), ((0.0, -0.95, 0.3), "x"), ((0.15, -0.55, 0.72), "y"), ((-0.5, -0.35, 1.05), "x")):
+        for c, ax in (((-0.8, -0.55, 0.3), "x"), ((0.0, -0.7, 0.3), "x"), ((0.15, -0.55, 0.72), "y"), ((-0.5, -0.35, 1.05), "x")):
             spring(c, ax)
         for i in range(4):
-            m.box((1.35, -0.8, 0.14 + i * 0.09), (1.4 - i * 0.25, 0.22, 0.07), "galv", 0.01, turn=12)
+            m.box((1.35, -0.68, 0.14 + i * 0.09), (1.4 - i * 0.25, 0.22, 0.07), "galv", 0.01, turn=12)
         glint(m, (0.0, -0.75, 1.15), size=1.0)
-        rag(m, (-1.3, -0.95, 2.0), 0.55, wide=0.42)
+        rag(m, (-1.3, -0.82, 2.0), 0.55, wide=0.42)
         m.pool((0, -1.3, 0), 2.8, "amber", 0.12)
     else:
         scatter(m, (0, -0.75, 0), 1.3, 0.25, 8, ["rust", "black"], (0.2, 0.5), (0.02, 0.05), 10)
@@ -439,8 +440,13 @@ def panel_stack(m, live):
         m.rod((x, 0.8, 0.1), (x, 0.45, 1.6), 0.04, "galv")
     def panel(c, turn, cells=True):
         m.push(c, turn)
-        m.box((0, 0, 0), (1.55, 0.07, 1.05), "galv", 0.01)
-        m.box((0, -0.04, 0), (1.45, 0.02, 0.95), "paint_blue" if cells else "black", 0)
+        if cells:
+            m.box((0, 0, 0), (1.55, 0.07, 1.05), "galv", 0.01)
+            m.box((0, -0.04, 0), (1.45, 0.02, 0.95), "paint_blue", 0)
+        else:
+            for dx, dz, w, h in ((0, 0.49, 1.55, 0.07), (0, -0.49, 1.55, 0.07), (0.74, 0, 0.07, 1.05), (-0.74, 0, 0.07, 1.05),
+                                 (-0.2, 0, 0.04, 1.0)):
+                m.box((dx, 0, dz), (w, 0.07, h), "galv", 0)
         if cells:
             for i in range(1, 4):
                 m.box((-0.725 + i * 0.3625, -0.055, 0), (0.02, 0.01, 0.95), "galv", 0)
@@ -462,7 +468,7 @@ def panel_stack(m, live):
 
 @salvage(2, 2)
 def salvage_e_waste(m, live):
-    mound(m, (0, 0, 0), 0.95, 0.9, 0.5 if live else 0.2, "plastic_black")
+    mound(m, (0, 0, 0), 0.95, 0.9, 0.5 if live else 0.16, "plastic_black" if live else "concrete_dark")
     if live:
         scatter(m, (0, 0, 0.2), 0.7, 0.65, 22, ["plastic_black", "composite", "paint_grey", "tarp_green"], (0.15, 0.42), (0.02, 0.1), 40, 0.3)
         for p, t in (((-0.3, -0.35, 0.5), (50, 0, 20)), ((0.45, 0.1, 0.55), (60, 20, -30))):
@@ -474,7 +480,12 @@ def salvage_e_waste(m, live):
             m.cable((-0.5 + i * 0.3, 0.2, 0.55), (-0.8 + i * 0.5, -0.75, 0.02), 0.05, 0.025, 2, ("copper", "black", "plastic_red", "copper")[i])
         glint(m, (-0.5, -0.5, 0.45), "green", 0.55)
     else:
-        scatter(m, (0, 0, 0.05), 0.9, 0.85, 14, ["black", "concrete_dark"], (0.08, 0.22), (0.01, 0.05), 20, 0.1)
+        scatter(m, (0, 0, 0.1), 0.8, 0.75, 14, ["paint_grey", "tarp_green", "galv"], (0.1, 0.26), (0.01, 0.05), 20, 0.1)
+        for x, y, t in ((-0.3, 0.2, 20), (0.4, -0.25, -35)):
+            m.box((x, y, 0.3), (0.5, 0.42, 0.04), "composite", 0, turn=t)
+            for dx, dy, w, h in ((0, 0.2, 0.5, 0.04), (0, -0.2, 0.5, 0.04), (0.23, 0, 0.04, 0.42), (-0.23, 0, 0.04, 0.42)):
+                c, q = math.cos(math.radians(t)), math.sin(math.radians(t))
+                m.box((x + dx * c - dy * q, y + dx * q + dy * c, 0.4), (w, h, 0.18), "composite", 0, turn=t)
 
 
 @salvage(1, 1)
@@ -532,8 +543,8 @@ def gearbox_pile(m, live):
         m.pool((0, -0.7, 0), 2.4, "amber", 0.14)
     else:
         for x, y in ((0.4, -0.4), (-0.5, -0.5)):
-            case((x, y, 0.14), 0.4, m.rng.uniform(-30, 30), "black")
-        scatter(m, (0, -0.5, 0.14), 0.7, 0.3, 8, ["black", "rust"], (0.08, 0.2), (0.02, 0.06), 10)
+            case((x, y, 0.14), 0.4, m.rng.uniform(-30, 30), "paint_grey")
+        scatter(m, (0, -0.5, 0.14), 0.7, 0.3, 8, ["gunmetal", "rust", "galv"], (0.08, 0.2), (0.02, 0.06), 10)
 
 
 @salvage(6, 3)
@@ -562,7 +573,7 @@ def armoured_hulk(m, live):
         m.box((0.85, -1.2, 0.5), (1.1, 0.08, 0.8), "steel", 0.03, turn=(-32, 0, 8))
         m.box((1.5, 0.2, 2.7), (1.4, 1.5, 0.12), "steel", 0.03, turn=5)
         m.box((2.9, 0, 1.7), (0.06, 1.6, 1.5), "black", 0)
-        m.box((3.05, -0.6, 1.7), (0.1, 0.8, 1.6), skin, 0.02, turn=(0, 0, -25))
+        m.box((2.98, -0.55, 1.7), (0.1, 0.8, 1.6), skin, 0.02, turn=(0, 0, -25))
         m.box((0.4, -0.86, 2.8), (0.22, 0.14, 0.1), "flicker:red*5", 0)
         glint(m, (0.6, -1.2, 1.9), size=1.2)
         rag(m, (-0.55, -1.1, 2.55), 0.5, wide=0.4)
@@ -643,9 +654,9 @@ def substation_cabinet(m, live):
     m.box((0, -0.035, 0.98), (1.66, 0.02, 1.42), "black", 0)
     for side in (-1, 1):
         x = side * 0.98
-        m.push((x - side * 0.1, -0.05, 0.98), side * (68 if side > 0 or live else 40))
-        m.box((-side * 0.0, -0.36, 0), (0.06, 0.74, 1.45), "paint_grey", 0.01)
-        m.sign("sticker_volt", (side * 0.04, -0.36, 0.25), width=0.3, facing="+x" if side > 0 else "-x", housing=None, power=0)
+        m.push((x - side * 0.1, -0.05, 0.98), side * (22 if side > 0 or live else 8))
+        m.box((0, -0.3, 0), (0.06, 0.62, 1.45), "paint_grey", 0.01)
+        m.sign("sticker_volt", (side * 0.04, -0.3, 0.25), width=0.3, facing="+x" if side > 0 else "-x", housing=None, power=0)
         m.pop()
     if live:
         for row, z in enumerate((0.45, 1.2)):
@@ -827,7 +838,7 @@ def sealed_hulk(m, live):
         m.pool((0, -2.3, 0), 5.5, "cyan", 0.2)
     else:
         m.cyl((0, -1.42, 1.65), 0.35, 0.05, "rust", "y", 10)
-        m.box((0.3, -2.0, 0.55), (2.1, 0.14, 1.9), "composite", 0.3, turn=(-72, 0, 14))
+        m.box((0.3, -1.3, 0.48), (1.9, 0.14, 1.2), "composite", 0.3, turn=(-72, 0, 14))
         for x in (-3.0, -2.2, 2.2, 3.0):
             m.box((x, -1.22, 2.1), (0.08, 0.03, 1.1), "black", 0)
         for i in range(5):
@@ -1096,20 +1107,20 @@ def scales(m):
     m.box((-0.45, 0.0, 0.42), (0.55, 0.5, 0.5), "wood", 0.02, turn=14)
     m.box((-0.45, 0.0, 0.42), (0.6, 0.1, 0.52), "rust", 0, turn=14)
     mound(m, (0.12, -0.05, 0.16), 0.3, 0.3, 0.3, "rust", 8, 2, 0.3)
-    m.box((0.7, 0.15, 0.75), (0.18, 0.16, 1.45), "paint_green", 0.04)
-    m.cyl((0.68, 0.08, 1.75), 0.46, 0.2, "brass", "y", 18)
-    m.cyl((0.68, -0.03, 1.75), 0.39, 0.03, "glow:warm*1.4", "y", 18)
+    m.box((0.54, 0.15, 0.75), (0.18, 0.16, 1.45), "paint_green", 0.04)
+    m.cyl((0.52, 0.08, 1.75), 0.46, 0.2, "brass", "y", 18)
+    m.cyl((0.52, -0.03, 1.75), 0.39, 0.03, "glow:warm*1.4", "y", 18)
     for k in range(9):
         a = math.radians(-135 + k * 33.75)
-        m.box((0.68 + 0.31 * math.sin(a), -0.05, 1.75 + 0.31 * math.cos(a)), (0.025, 0.012, 0.09), "black", 0,
+        m.box((0.52 + 0.31 * math.sin(a), -0.05, 1.75 + 0.31 * math.cos(a)), (0.025, 0.012, 0.09), "black", 0,
               turn=(0, math.degrees(a), 0))
-    m.box((0.76, -0.065, 1.86), (0.035, 0.015, 0.36), "paint_red", 0, turn=(0, 36, 0))
-    m.cyl((0.68, -0.07, 1.75), 0.05, 0.03, "black", "y", 8)
-    m.halo((0.68, -0.25, 1.75), 1.2, "warm", 0.18)
-    m.cyl((0.68, 0.1, 2.28), 0.05, 0.16, "brass", sides=8)
-    m.ball((0.68, 0.1, 2.4), 0.08, "brass", 8, 5)
+    m.box((0.6, -0.065, 1.86), (0.035, 0.015, 0.36), "paint_red", 0, turn=(0, 36, 0))
+    m.cyl((0.52, -0.07, 1.75), 0.05, 0.03, "black", "y", 8)
+    m.halo((0.52, -0.25, 1.75), 1.2, "warm", 0.18)
+    m.cyl((0.52, 0.1, 2.28), 0.05, 0.16, "brass", sides=8)
+    m.ball((0.52, 0.1, 2.4), 0.08, "brass", 8, 5)
     for i in range(3):
-        m.cyl((1.05 + 0.1 * i, -0.25 + 0.03 * i, 0.07 + 0.02 * i), 0.1 - 0.02 * i, 0.14 + 0.04 * i, "black", sides=8)
+        m.cyl((0.72 + 0.09 * i, -0.25 + 0.03 * i, 0.07 + 0.02 * i), 0.1 - 0.02 * i, 0.14 + 0.04 * i, "black", sides=8)
     m.pool((0.4, -0.6, 0), 1.8, "warm", 0.15)
 
 
@@ -1300,6 +1311,7 @@ def signal(m):
 @prop(1, 1)
 def signal_dead(m):
     """Bent, dark and hanging by its wires, with something growing up it."""
+    m.push((0.18, 0, 0))
     m.box((0, 0.05, 0.08), (0.66, 0.66, 0.16), "concrete_dark", 0.05, turn=(4, -3, 8))
     m.rod((0, 0.1, 0.1), (0.05, 0.1, 2.3), 0.075, "rust", 8)
     m.rod((0.05, 0.1, 2.3), (-0.28, -0.02, 3.0), 0.07, "rust", 8)
@@ -1313,6 +1325,7 @@ def signal_dead(m):
         m.box((0.1 * math.cos(k * 2.1) + 0.03, 0.1 + 0.1 * math.sin(k * 2.1), 0.2 + t * 1.9),
               (0.16, 0.12, 0.05), "leaf_dry" if k % 3 else "leaf", 0, turn=(m.rng.uniform(-30, 30), 20, k * 67))
     scatter(m, (0, -0.2, 0.0), 0.35, 0.25, 6, ["rust", "black"], (0.08, 0.2), (0.02, 0.05), 15)
+    m.pop()
 
 
 @prop(4, 1)
@@ -1698,6 +1711,7 @@ def container_teal(m):
 @prop(6, 3)
 def container_open(m):
     """Somebody's home and shop: the front cut out, an awning on props, a bed, a bench and a lamp."""
+    m.push((0, 0.3, 0))
     shell(m, "corrugated_ochre")
     m.box((0, 1.13, 1.33), (5.75, 0.08, 2.34), "plaster", 0)
     for x in (-2.9, 2.9):
@@ -1730,19 +1744,20 @@ def container_open(m):
     m.box((-0.4, -0.2, 2.45), (1.2, 0.12, 0.06), "glow:warm*5", 0)
     m.halo((-0.4, -1.2, 2.2), 1.8, "warm", 0.14)
     m.pool((-0.4, 0, 0.22), 3.2, "warm", 0.4, 2.0)
-    m.pool((-0.2, -1.9, 0), 3.6, "warm", 0.2, 2.0)
+    m.pool((-0.2, -1.6, 0), 3.0, "warm", 0.2, 2.0)
     # awning
-    m.box((0.15, -1.75, 2.55), (4.4, 1.25, 0.05), "tarp_orange", 0, turn=(11, 0, 0))
+    m.box((0.15, -1.5, 2.55), (4.4, 0.75, 0.05), "tarp_orange", 0, turn=(11, 0, 0))
     for x in (-1.95, 2.25):
-        m.rod((x, -2.33, 0), (x, -2.33, 2.45), 0.035, "galv", 6)
+        m.rod((x, -1.8, 0), (x, -1.8, 2.47), 0.035, "galv", 6)
     for i in range(10):
-        m.cable((-1.95 + i * 0.42, -2.36, 2.45), (-1.53 + i * 0.42, -2.36, 2.45), 0.09, 0.008, 1, "black", 3)
-        m.ball((-1.74 + i * 0.42, -2.37, 2.33), 0.04, "glow:amber*5", 6, 4)
+        m.cable((-1.95 + i * 0.42, -1.84, 2.45), (-1.53 + i * 0.42, -1.84, 2.45), 0.09, 0.008, 1, "black", 3)
+        m.ball((-1.74 + i * 0.42, -1.85, 2.33), 0.04, "glow:amber*5", 6, 4)
     m.cyl((2.2, 0.6, 2.95), 0.11, 0.8, "rust", sides=8)
     smoke(m, (2.2, 0.6, 3.5), 2, 0.4)
     m.box((-1.6, 0.2, 2.72), (0.8, 0.6, 0.26), "paint_grey", 0.05)
     m.rod((-0.9, 0.7, 2.6), (-0.9, 0.7, 3.5), 0.02, "galv", 4)
     m.rod((-1.25, 0.7, 3.3), (-0.55, 0.7, 3.3), 0.015, "galv", 4)
+    m.pop()
 
 
 # =====================================================================================================================
@@ -2049,7 +2064,7 @@ def conveyor(m):
     m.box((-2.8, -0.42, 0.45), (0.5, 0.14, 0.42), "paint_green", 0.05)
     m.cyl((-2.8, -0.51, lift(-2.8) - 0.1), 0.09, 0.03, "pulse:green*5", "y", 8)
     m.halo((-2.8, -0.6, 0.45), 0.5, "green", 0.3)
-    mound(m, (2.95, 0, 0), 0.4, 0.45, 0.45, "rust", 9, 2, 0.3)
+    mound(m, (2.65, 0, 0), 0.34, 0.42, 0.45, "rust", 9, 2, 0.3)
 
 
 @prop(3, 3)
@@ -2127,7 +2142,7 @@ def solar_broken(m):
         m.rod((x, 0.55, 0.1), (x + 0.1, 0.55, h), 0.035, "rust")
     pv(m, (-0.85, 0.0, 0.85), (38, -12, 6), cells="#1A2633")
     pv(m, (0.25, 0.05, 0.45), (20, 24, -14), cells="#1A2633")
-    pv(m, (1.0, -0.45, 0.07), (0, 4, 62), 0.85, 1.2, cells="#151D26")
+    pv(m, (1.0, -0.34, 0.07), (0, 4, 62), 0.85, 1.2, cells="#151D26")
     for a, b in (((-1.15, -0.4, 0.65), (-0.6, 0.2, 1.1)), ((-0.95, 0.15, 1.02), (-0.55, -0.3, 0.68))):
         m.rod(a, b, 0.008, "paint_white", 4)
     scatter(m, (0.2, -0.55, 0.0), 1.2, 0.35, 14, ["#2B4A6A", "galv", "black"], (0.07, 0.25), (0.008, 0.02), 6)
