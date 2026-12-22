@@ -34,6 +34,13 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacacacaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacacacaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacacacaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacacacaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacacacaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacacacaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacacacaaaaaaaa",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -57,17 +64,10 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
 ]
 
 [[object]]
@@ -410,6 +410,102 @@ rot = 0
 key = "object.city_s1_1x16"
 x = 1074
 y = 125
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 1024
+y = 65
+rot = 2
+
+[[object]]
+key = "object.lamp_work"
+x = 1042
+y = 65
+rot = 2
+
+[[object]]
+key = "object.lamp_work"
+x = 1060
+y = 65
+rot = 2
+
+[[object]]
+key = "object.table_umbrella"
+x = 1032
+y = 64
+rot = 2
+
+[[object]]
+key = "object.table_umbrella"
+x = 1050
+y = 64
+rot = 2
+
+[[object]]
+key = "object.table_umbrella"
+x = 1068
+y = 64
+rot = 2
+
+[[object]]
+key = "object.city_front_hall"
+x = 1024
+y = 66
+rot = 0
+
+[[object]]
+key = "object.city_front_noodle"
+x = 1040
+y = 66
+rot = 0
+
+[[object]]
+key = "object.city_front_arcade"
+x = 1048
+y = 66
+rot = 0
+
+[[object]]
+key = "object.city_front_ministry"
+x = 1064
+y = 66
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 1033
+y = 64
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 1034
+y = 64
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 1033
+y = 65
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 1069
+y = 64
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 1070
+y = 64
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 1069
+y = 65
 rot = 0
 
 [[npc]]

@@ -1,0 +1,179 @@
+# The City kit (tools/blender/neon/city.py). The City's older definitions are in city.toml.
+
+[object.city_colossus]
+model = "neon/city/city_colossus.tscn"
+category = "city"
+name = "The Constant Clerk"
+examine = "Seated, robed, floodlit. The screen it has for a face stopped loading years ago."
+width = 6
+length = 6
+blocks_projectiles = true
+
+[object.city_arch]
+model = "neon/city/city_arch.tscn"
+category = "city"
+name = "Ministry arch"
+examine = "It reads you on the way through. It has not said what it found."
+width = 14
+length = 3
+blocks_walk = false
+
+[object.city_holo_ad]
+model = "neon/city/city_holo_ad.tscn"
+category = "city"
+name = "Hologram"
+examine = "Fourteen metres of somebody who is delighted with their instalment plan."
+width = 4
+length = 4
+blocks_projectiles = true
+
+[object.city_screen_tower]
+model = "neon/city/city_screen_tower.tscn"
+category = "city"
+name = "Screen mast"
+examine = "Four screens, four adverts, one opinion."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.city_kiosk]
+model = "neon/city/city_kiosk.glb"
+category = "city"
+name = "Kiosk"
+examine = "Cells, smokes and forms. The forms cost the most."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.city_ration_gate]
+model = "neon/city/city_ration_gate.glb"
+category = "city"
+name = "Ration gate"
+examine = "Green means you eat. The red one is always the shortest queue."
+width = 4
+
+[object.city_planter]
+model = "neon/city/city_planter.glb"
+category = "city"
+name = "Planter"
+examine = "A dead tree in black concrete, lit violet so it looks looked after."
+width = 3
+
+[object.city_lamp]
+model = "neon/city/city_lamp.tscn"
+category = "city"
+name = "Procession lamp"
+examine = "Twice as tall as it needs to be, so you know who paid."
+blocks_projectiles = true
+
+[object.city_bollard]
+model = "neon/city/city_bollard.glb"
+category = "city"
+name = "Bollard"
+examine = "Glows. Stops vans and nothing else."
+
+[object.city_stair_vent]
+model = "neon/city/city_stair_vent.glb"
+category = "city"
+name = "Stair head"
+examine = "Warm air from trains that do not stop here any more."
+width = 3
+length = 2
+blocks_projectiles = true
+
+[object.city_monorail]
+model = "neon/city/city_monorail.glb"
+category = "city"
+name = "Overhead line"
+examine = "The residents' line. You hear it more than you see it."
+width = 16
+length = 4
+blocks_walk = false
+
+[object.city_tram_shed]
+model = "neon/city/city_tram_shed.tscn"
+category = "city"
+name = "Tram shed"
+examine = "Half the glass is left. It is the half over the officials."
+width = 16
+length = 8
+blocks_walk = false
+
+# Not drawn: stands in the way under each end of the arch.
+[object.city_leg_3x3]
+model = "line/none.tscn"
+category = "city"
+width = 3
+length = 3
+blocks_projectiles = true
+
+# Not drawn: stands in the way under the pillars of the overhead line and the tram shed.
+[object.city_leg_1x1]
+model = "line/none.tscn"
+category = "city"
+blocks_projectiles = true
+
+# The fronts: a ground floor to stand against a building, its street face south until turned.
+
+[object.city_front_shutter]
+model = "neon/city/city_front_shutter.glb"
+category = "city"
+name = "Shut shops"
+examine = "Three shutters and a loan hatch. The hatch is doing well."
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_front_noodle]
+model = "neon/city/city_front_noodle.tscn"
+category = "city"
+name = "Noodle counter"
+examine = "Broth, steam and a price that was higher last week."
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_front_chrome]
+model = "neon/city/city_front_chrome.tscn"
+category = "city"
+name = "Pawn and clinic"
+examine = "They buy it on the left and fit it on the right."
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_front_dream]
+model = "neon/city/city_front_dream.tscn"
+category = "city"
+name = "Dream parlour"
+examine = "Somewhere else, by the hour. No refunds on the way back."
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_front_ministry]
+model = "neon/city/city_front_ministry.tscn"
+category = "city"
+name = "Ministry counter"
+examine = "Window two has been closing for lunch since spring."
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_front_arcade]
+model = "neon/city/city_front_arcade.tscn"
+category = "city"
+name = "Arcade"
+examine = "Bar, parts, rooms, charge. One roof, four landlords."
+width = 16
+length = 2
+blocks_projectiles = true
+
+[object.city_front_hall]
+model = "neon/city/city_front_hall.tscn"
+category = "city"
+name = "Noodle hall"
+examine = "Forty stools and one opinion about the weather."
+width = 16
+length = 2
+blocks_projectiles = true

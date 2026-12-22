@@ -511,6 +511,41 @@
 "w": 96,
 "h": 96,
 "does": "steady"
+},
+"ministry_seal": {
+"x": 1412,
+"y": 1812,
+"w": 96,
+"h": 96,
+"does": "steady"
+},
+"fill_cyan": {
+"x": 1512,
+"y": 1812,
+"w": 32,
+"h": 32,
+"does": "steady"
+},
+"fill_pink": {
+"x": 1548,
+"y": 1812,
+"w": 32,
+"h": 32,
+"does": "steady"
+},
+"sign_dream": {
+"x": 1584,
+"y": 1812,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"sign_ministry": {
+"x": 1024,
+"y": 1964,
+"w": 320,
+"h": 80,
+"does": "steady"
 }
 }
 }

@@ -1,0 +1,164 @@
+# Who fills the City's terminus, Procession and court market. Nobody here holds a quest or a shop. Lines are drafts.
+
+[npc.city_applicant]
+name = "Applicant"
+examine = "Holds ticket 4,411. The board is calling 209."
+options = ["Talk to"]
+model = "characters/umbrella_a.tscn"
+says = [
+    "It moves faster after midnight. Faster than what, I couldn't say.",
+    "I brought the form. They changed the form.",
+    "Don't step out of line. They count the gap.",
+]
+
+[npc.city_applicant_b]
+name = "Applicant"
+examine = "Has slept in this queue and it shows, neatly."
+options = ["Talk to"]
+model = "characters/umbrella_c.tscn"
+says = [
+    "Save my place? No. Nobody does that here.",
+    "The stamp expires before the queue does.",
+    "My cousin got through. We don't hear much.",
+]
+
+[npc.city_officer]
+name = "Gate officer"
+examine = "Looks at your hands first, your face if there is time."
+options = ["Talk to"]
+model = "characters/guard.tscn"
+says = [
+    "Papers ready. Not now. When asked.",
+    "Keep the yellow line between us.",
+    "Move along. Slower. Not that slow.",
+]
+
+[npc.city_inspector]
+name = "Inspector"
+examine = "A coat that has never been rained on for long."
+options = ["Talk to"]
+model = "characters/corpo.tscn"
+says = [
+    "Your district is noted.",
+    "Compliance is its own reward. There is no other one.",
+    "I am not here. Carry on as if I were.",
+]
+
+[npc.city_petitioner]
+name = "Petitioner"
+examine = "Carries a sign with every word scratched out but NO."
+options = ["Talk to"]
+model = "characters/punk_a.tscn"
+says = [
+    "They took the lifts from sector three. We walk.",
+    "Sign it or don't. They have your name either way.",
+    "We are allowed to stand here until the hour.",
+]
+
+[npc.city_candle_keeper]
+name = "Candle keeper"
+examine = "Relights the same seven candles all night."
+options = ["Talk to"]
+model = "characters/monk.tscn"
+says = [
+    "One for each sector. The eighth we don't discuss.",
+    "Rain puts them out. I have time.",
+    "Stand a moment. It costs nothing, so far.",
+]
+
+[npc.city_player]
+name = "Street player"
+examine = "Plays a two-string thing through half a loudspeaker."
+options = ["Talk to"]
+model = "characters/dancer.tscn"
+says = [
+    "This one's about the sea. I've had it described to me.",
+    "Coins go in the cap. Scrip goes in the boot.",
+    "I stop when the announcements start.",
+]
+
+[npc.city_vendor]
+name = "Barrow seller"
+examine = "Sells hot things from a cart with the licence taped on twice."
+options = ["Talk to"]
+model = "characters/noodle_cook.tscn"
+says = [
+    "Dumplings. Filled with what's filling.",
+    "Eat it standing. Sitting is extra.",
+    "If an officer asks, I'm passing through.",
+]
+
+[npc.city_mender]
+name = "Bench mender"
+examine = "Repairs handsets the City has stopped supporting, which is all of them."
+options = ["Talk to"]
+model = "characters/mechanic.tscn"
+says = [
+    "Leave it. Come back. Or don't, and I have a spare handset.",
+    "It's not broken. It's been discontinued.",
+    "Cells I can do. Locks I don't discuss.",
+]
+
+[npc.city_card_player]
+name = "Card player"
+examine = "Has been dealing the same hand since curfew."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "Sit. Sector rules: no talking about work.",
+    "The light's bad. That's why I win.",
+    "Your deal. Watch your sleeves.",
+]
+
+[npc.city_volunteer]
+name = "Ward volunteer"
+examine = "Three gloves in one pocket and none of them a pair."
+options = ["Talk to"]
+model = "characters/medic.tscn"
+says = [
+    "Cough into something. Not the soup.",
+    "The nurse is one person. I am the rest.",
+    "Sit down before you fall down, please.",
+]
+
+[npc.city_sleeper]
+name = "Sleeper"
+examine = "Awake, technically. Does not wish to discuss it."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = [
+    "Not your step. My step.",
+    "Wake me if the water gets to the second stair.",
+    "Mm. Tomorrow.",
+]
+
+[npc.city_night_worker]
+name = "Night shift"
+examine = "Coming off twelve hours, going on to another twelve."
+options = ["Talk to"]
+model = "characters/umbrella_b.tscn"
+says = [
+    "Lift's out. Forty floors. I'll eat first.",
+    "I clean the windows up there. They don't look out of them.",
+    "Is it still raining or is that the pipes?",
+]
+
+[npc.city_porter_bot]
+name = "Luggage unit"
+examine = "Carries other people's cases in a slow, offended circle."
+model = "neon/machines/porter_bot.tscn"
+
+[npc.city_sweeper_unit]
+name = "Sweeper unit"
+examine = "Cleans the Procession. Has opinions about feet."
+model = "neon/machines/sweeper.tscn"
+
+[npc.city_cat]
+name = "Court cat"
+examine = "Lives between two noodle counters and is thriving."
+model = "neon/machines/cat.tscn"
+
+[npc.city_hound]
+name = "Cordon hound"
+examine = "Sits very still. Watches very completely."
+model = "neon/machines/hound_black.tscn"

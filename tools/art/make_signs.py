@@ -26,7 +26,8 @@ WARM, RED, WHITE, BLUE, VIOLET = "#FFD9A0", "#FF4A38", "#E6F0FF", "#4F8BFF", "#9
 DARK = "#0B0E12"
 
 drawn = []  # (name, image, does), packed tallest first at the end
-LATE = {"way_grain": (924, 1812), "coop_emblem": (1312, 1812)}  # put in a gap by hand, so nobody else's cell moves
+LATE = {"way_grain": (924, 1812), "coop_emblem": (1312, 1812), "ministry_seal": (1412, 1812), "fill_cyan": (1512, 1812),
+        "fill_pink": (1548, 1812), "sign_dream": (1584, 1812), "sign_ministry": (1024, 1964)}  # put in a gap by hand, so nobody else's cell moves
 
 
 def put(name, image, does="steady"):
@@ -499,6 +500,22 @@ def _emblem(d, w, h):
 _big = Image.new("RGB", (256, 256), "#4C4D4B")
 _emblem(ImageDraw.Draw(_big), 256, 256)
 put("coop_emblem", _big.resize((96, 96), Image.LANCZOS))
+
+# ---- the City: the ministry's seal, flat colour for holograms, two shop signs ----
+def _seal(d, w, h):
+    d.ellipse([2, 2, w - 3, h - 3], fill="#10161C", outline="#D9E6F2", width=5)
+    d.polygon([(w / 2, 14), (w - 20, h - 24), (20, h - 24)], outline="#D9E6F2", width=5)
+    d.ellipse([w / 2 - 11, h * .48, w / 2 + 11, h * .48 + 22], fill="#FF8C38")
+    d.line([14, h - 17, w - 14, h - 17], fill="#D9E6F2", width=4)
+
+
+sticker("ministry_seal", _seal, 96, 96)
+put("fill_cyan", Image.new("RGB", (32, 32), "#0B5E63"))
+put("fill_pink", Image.new("RGB", (32, 32), "#66184F"))
+shop("sign_dream", "DREAM PARLOUR", VIOLET, "moon", MAGENTA, 0, "steady", "#140A22")
+_m = Image.new("RGB", (320, 80), "#0B0E12")
+middle(ImageDraw.Draw(_m), "MINISTRY OF PLACE", (8, 6, 312, 74), "#D9E6F2", BOLD)
+put("sign_ministry", _m)
 
 atlas, cells, used = pack()
 OUT.mkdir(parents=True, exist_ok=True)
