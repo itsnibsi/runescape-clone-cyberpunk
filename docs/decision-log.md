@@ -178,3 +178,6 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **`F6` opens on what is under the pointer**, so "New" then makes one of that kind.
 - **Tooltips wait 0.01 s, not 0**, in the whole client: Godot's code editor refuses 0.
 - **The interface as data was not started**: finishing four pieces beat starting a fifth.
+- **Trees that hide you outside the City fade** (the user's yes, 2026-12-22). This reverses the user's call of 2026-12-16, when a large
+  hole opened over the player and you were to turn the camera instead. Now a whole tree goes to 15%, only while it hides you or who
+  you fight, and Graphics can turn it off. **Revisit if** it feels restless on a walk through the woods.

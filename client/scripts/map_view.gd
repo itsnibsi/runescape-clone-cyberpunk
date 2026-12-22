@@ -821,15 +821,16 @@ var _aside := {}  # holder -> how far gone, 0 to 1
 var _tall: Array[Node3D] = []
 var _tall_wait := 0.0
 
-## In the City, whose old buildings are lowered for the player (whole_cutaway.gd), the tall placed things fade instead.
-func step_aside(delta: float, eye: Vector3, chest: Vector3, on: bool) -> void:
+## Tall placed things that hide any of `seen` (the player, and who they fight) fade, each as a whole, to `share`.
+## The City's own old buildings are lowered instead (whole_cutaway.gd).
+func step_aside(delta: float, eye: Vector3, seen: Array, on: bool, share := 1.0) -> void:
 	_tall_wait -= delta
 	if not on:
 		_tall.clear()
 		_tall_wait = 0.0
 	elif _tall_wait <= 0.0:
 		_tall_wait = 0.5
-		_tall = _tall_near(chest)
+		_tall = _tall_near(seen[0])
 	var hiding := {}
 	for holder: Node3D in _tall:
 		if not is_instance_valid(holder) or not holder.is_inside_tree():
@@ -837,7 +838,7 @@ func step_aside(delta: float, eye: Vector3, chest: Vector3, on: bool) -> void:
 		var box: AABB = holder.global_transform * (holder.get_meta("tall") as AABB)
 		var edge := minf(0.9, minf(box.size.x, box.size.z) * 0.2)
 		var body := AABB(box.position + Vector3(edge, 0.0, edge), box.size - Vector3(edge, 0.0, edge) * 2.0)
-		if body.has_point(eye) or body.intersects_segment(chest, eye) != null:
+		if body.has_point(eye) or seen.any(func(at: Vector3) -> bool: return body.intersects_segment(at, eye) != null):
 			hiding[holder] = true
 			if not _aside.has(holder):
 				_aside[holder] = 0.0
@@ -845,7 +846,7 @@ func step_aside(delta: float, eye: Vector3, chest: Vector3, on: bool) -> void:
 		if not is_instance_valid(holder):
 			_aside.erase(holder)
 			continue
-		var gone := move_toward(_aside[holder], 1.0 if hiding.has(holder) else 0.0, delta / ASIDE_TIME)
+		var gone := move_toward(_aside[holder], share if hiding.has(holder) else 0.0, delta / ASIDE_TIME)
 		_aside[holder] = gone
 		(holder as Node3D).visible = gone < 1.0
 		for part: GeometryInstance3D in (holder as Node3D).find_children("*", "GeometryInstance3D", true, false):

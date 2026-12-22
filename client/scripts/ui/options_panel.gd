@@ -278,7 +278,8 @@ func _build_graphics() -> void:
 		page.add_child(_note(about))
 		_effects[effect.id] = pick
 	page.add_child(_heading("Screen"))
-	for entry: Array in [["fullscreen", "Full screen"], ["vsync", "Wait for the screen (VSync)"]]:
+	for entry: Array in [["fullscreen", "Full screen"], ["vsync", "Wait for the screen (VSync)"],
+			["see_through", "Fade trees and buildings that hide you"]]:
 		var box := CheckBox.new()
 		box.text = entry[1]
 		box.focus_mode = Control.FOCUS_NONE
@@ -324,7 +325,7 @@ func _process(_delta: float) -> void:
 
 ## Show the Graphics page as `values` has it, without saying that anything was picked.
 func show_graphics(values: Dictionary) -> void:
-	for name: String in ["fullscreen", "vsync"]:
+	for name: String in ["fullscreen", "vsync", "see_through"]:
 		(_graphics[name] as CheckBox).set_pressed_no_signal(values[name])
 	(_graphics.frame_cap as OptionButton).select(maxi(FRAME_CAPS.find(values.frame_cap), 0))
 	(_graphics.camera_speed as HSlider).set_value_no_signal(values.camera_speed)

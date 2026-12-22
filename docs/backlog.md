@@ -189,7 +189,5 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 **Unused files:** 42 under `client/models` (grey blocks, blockout, old world models), 7.4 MB; waiting on the user.
 
 ## From Claude's playtest, 2026-12-22
-- Trees and roofs that hide the player outside the City should fade or lower as they do in it (`whole_cutaway.gd` is only used by
-  `district.gd`). Worst at the dog pen, where a fight cannot be seen.
+- Roofs and awnings that hide the player: named things over 5 m fade now (`MapView.step_aside`), lower or unnamed ones do not.
 - Less neon and another light in the farms and on the wild roads; needs the user's eye.
-- Room in front of the bank counter, so that a click on Odile is a click on Odile.

@@ -146,6 +146,9 @@ var quest_card: Control  # a quest finished
 var level_card: Control  # a level gained
 var combat_hud: CombatHud
 var _startup_commands: Array = []  # `--cmd="::tele 476 17;::var crossing 2"`, sent once when in the world (dev builds)
+## Whether tall things outside the City fade when they hide the player (Graphics page), and how far.
+var see_through := true
+const GHOST := 0.85
 var _quest_states := {}  # quest name -> its journal state, once the server has told us our vars
 var overlays: DevOverlays  # developer builds only draw anything
 var options: OptionsPanel  # the Settings window
@@ -671,6 +674,7 @@ func _apply_preferences() -> void:
 		# Only what was changed is applied: the window is otherwise left as it was opened.
 		if graphics[name] != usual:
 			DisplayPrefs.apply(name, graphics[name], rig)
+	see_through = graphics.see_through
 	options.show_graphics(graphics)
 	var saved := {"shadows": preferences.read("graphics", "shadows", true)}
 	for effect: Dictionary in Quality.EFFECTS:
@@ -685,6 +689,8 @@ func _apply_preferences() -> void:
 		for id: String in levels:
 			preferences.write("graphics", id, levels[id]))
 	options.graphics_changed.connect(func(name: String, value: Variant) -> void:
+		if name == "see_through":
+			see_through = value
 		DisplayPrefs.apply(name, value, rig)
 		preferences.write("graphics", name, value))
 	Accessibility.reduced_motion = preferences.read("access", "reduced_motion", false)
@@ -1291,7 +1297,10 @@ func _process(delta: float) -> void:
 		for place in _places:
 			place.update(TileSpace.to_tile(at), plane, rig.camera, people, delta)
 		var night := plane >= 0 and _district.near(TileSpace.to_tile(at))
-		map.step_aside(delta, rig.camera.global_position, at + Vector3.UP * 1.2, night)
+		var seen := [at + Vector3.UP * 1.2]
+		if views.has(combat_hud.target) and combat_hud.strip_rect().size != Vector2.ZERO:
+			seen.append(views[combat_hud.target].position + Vector3.UP * 0.6)
+		map.step_aside(delta, rig.camera.global_position, seen, night or (see_through and plane >= 0), 1.0 if night else GHOST)
 		if night != _night:
 			_night = night
 			_set_plane(plane)

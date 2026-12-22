@@ -131,8 +131,9 @@ models per stop.
 **Indoors**, when walls stand on at least three sides of the player, the walls on the camera's side are lowered
 (`client/scripts/cutaway.gd`); in the City whole objects between camera and player are lowered (`whole_cutaway.gd`),
 and placed things over 5 m (arches, the colossus, screen masts) go transparent (`MapView.step_aside`).
-Outdoors scenery does not fade to show the player: you turn the camera (the user's call). Trees and town pieces dissolve
-only close to the lens (`client/models/near_fade.gdshaderinc`).
+Outside the City a named thing over 5 m (most trees) that hides the player or who they fight fades to 15%, each as a whole,
+with the same `step_aside`; "Fade trees and buildings that hide you" on the Graphics page turns it off. Things without a name are
+drawn in batches and do not fade. Trees and town pieces also dissolve close to the lens (`client/models/near_fade.gdshaderinc`).
 
 **Water** is one transparent mesh per square (`water.gdshader`) with a shore mask read from the neighbouring squares, so
 joins have no seam. It is looks only; the tile grid decides where you can walk. **Sky and horizon:** `sky.gdshader` and

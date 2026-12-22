@@ -4,7 +4,7 @@ Six things wait on you: the **developer tools** (a 15-minute tour), the **new lo
 **combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
 the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
-Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/dev-tools`. Dev commands go in
+Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/android-demo` (`feat/dev-tools` lacks the last fixes). Dev commands go in
 the chat box.
 
 ## Played by Claude, 2026-12-22
@@ -13,16 +13,19 @@ shows whether it works and reads well in a still; not whether it is fun, how it 
 - **Developer tools: all six steps work.** Found and mended on the way: a misspelt call inside a function was saved without a word; `F6`
   opened the lamp in front of the person pointed at; a refused save was followed by a second, wrong message, and mending the script
   alone in another program never got it taken up; "appears when" left out vars without `sync` and did not say so.
-- **Combat:** a dog fought with fists in the woods and three in the arena: hits, XP, health, adrenaline, drops. **In the woods the
-  pines hide you, the dog and the fight.** Not played: styles, eating, effects, being knocked out (tests cover the rules).
-- **Gathering:** fishing from the first click to five fish. The shop and bank windows open. Not played: salvaging, cooking, the workbench.
+- **Combat:** dogs and a Shunter fought: hits, XP, health, adrenaline, drops, the Defence style (its XP goes to Defence), eating, Gash
+  (bleeding), Hobble, One-two, Brace, and being knocked out (by `::die`: the clinic, and a cache with your things). Mended: eating said
+  "You eat the cooked_canal_fish"; trees hid the fight, and now fade while they do. **For you:** does the fade feel calm on a walk
+  through the woods? Graphics can turn it off. Not seen: how Controlled splits its XP, a one-hit XP drop for Strength.
+- **Gathering and making:** fishing, salvaging, a shiv at the workbench, a fish at the cookfire. Mended: the workbench's list ran off the
+  top and bottom of the screen; it scrolls now. Not played: burning, a full pack, walking away mid-turn (tests cover the rules).
 - **The world, 25 places in stills:** handsome and lively. Three doubts for you: the same wet night, orange lamps and neon everywhere make
   the farms and wild roads feel less different than they should ("neon only where a city would have it"); roofs fill the view in the
-  station alley; the bank's counter is crowded (a click on Odile bought from the vending machine in front of her).
-  City street took 16.9 ms a frame, just over the 16.7 budget on this machine.
+  station alley. The bank's named place (`::tele junction.bank`) was across town from the bank; it is in front of Odile now, and a
+  click on her opens it. City street took 16.9 ms a frame once and 14.9 the next time; the budget is 16.7.
 
 ## The developer tools, 15 minutes
-On `feat/dev-tools`. Commit first, or run it on a copy: these write to `content/`. Afterwards `git status` shows what you made.
+On `feat/android-demo`. Commit first, or run it on a copy: these write to `content/`. Afterwards `git status` shows what you made.
 1. **An item (3 min).** `F6`, Items, `Ctrl+N`, type a name, `Enter`, type what examining it says. Click the model and pick another.
    "Recipe for it", go back (`Alt+Left`), "Sell it in", pick a shop. `F5`: it is saved and in your bag.
 2. **A person with a quest (4 min).** `F6`, People, `Ctrl+N`, a name. "Quest from them". Write over the red TODOs in the script and

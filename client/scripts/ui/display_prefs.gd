@@ -1,7 +1,7 @@
 extends RefCounted
 ## The settings on the Graphics page: what each starts as, and what applying it does.
 
-const DEFAULTS := {"fullscreen": false, "vsync": true, "frame_cap": 0, "camera_speed": 100}
+const DEFAULTS := {"fullscreen": false, "vsync": true, "frame_cap": 0, "camera_speed": 100, "see_through": true}
 
 ## `value` as something `name` can be set to, whatever the settings file said.
 static func clean(name: String, value: Variant) -> Variant:

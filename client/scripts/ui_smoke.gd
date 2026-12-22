@@ -92,6 +92,9 @@ func run(_args: PackedStringArray) -> void:
 	var unmade: Variant = await _making()
 	if not (unmade is String and unmade.is_empty()):
 		return _fail(str(unmade))
+	var hidden: Variant = _tree_steps_aside()
+	if not (hidden is String and hidden.is_empty()):
+		return _fail(str(hidden))
 	var twice: Variant = _ability_presses()
 	if not (twice is String and twice.is_empty()):
 		return _fail(str(twice))
@@ -586,6 +589,41 @@ func _smallest_chat() -> Variant:
 	window.queue_free()
 	return "" if whole else "the newest message is cut off: %s" % seen
 
+## A tree between the camera and the player, or who they fight, fades to a ghost and comes back; one beside them stays.
+func _tree_steps_aside() -> Variant:
+	var map: Node3D = load("res://scripts/map_view.gd").new()
+	var trees := []
+	for x: float in [0.0, 20.0]:
+		var tree := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(4.0, 8.0, 4.0)
+		tree.mesh = box
+		var holder := Node3D.new()
+		holder.add_child(tree)
+		holder.position = Vector3(x, 4.0, 5.0)
+		holder.set_meta("tall", AABB(Vector3(-2.0, -4.0, -2.0), box.size))
+		add_child(holder)
+		map._tall.append(holder)
+		trees.append(tree)
+	map._tall_wait = 100.0
+	var eye := Vector3(0.0, 8.0, 12.0)
+	var me := Vector3(0.0, 1.2, 0.0)
+	var foe := Vector3(30.0, 0.6, 0.0)
+	map.step_aside(1.0, eye, [me], true, 0.85)
+	var alone := [trees[0].transparency, trees[1].transparency, trees[0].get_parent().visible]
+	map.step_aside(1.0, eye + Vector3(20.0, 0.0, 0.0), [me + Vector3(-60.0, 0.0, 0.0), foe - Vector3(10.0, 0.0, 0.0)], true, 0.85)
+	var fight := [trees[0].transparency, trees[1].transparency]
+	map.step_aside(1.0, eye, [me], false)
+	var off := [trees[0].transparency, trees[1].transparency]
+	for tree: Node in trees:
+		tree.get_parent().queue_free()
+	map.free()
+	if not is_equal_approx(alone[0], 0.85) or alone[1] != 0.0 or not alone[2]:
+		return "a tree in the way: %s" % [alone]
+	if fight[0] != 0.0 or not is_equal_approx(fight[1], 0.85):
+		return "a tree hiding the enemy: %s" % [fight]
+	return "" if off == [0.0, 0.0] else "turned off, trees stay faded: %s" % [off]
+
 ## The make window over the shipped recipes: what each line says, which are dimmed and what a click asks for.
 func _making() -> Variant:
 	var library: RefCounted = ClassDB.instantiate("ContentLibrary")
@@ -609,6 +647,11 @@ func _making() -> Variant:
 	panel.show_levels({"Fabrication": 5})
 	panel.open(station)
 	await get_tree().process_frame
+	var screen: float = panel.get_viewport_rect().size.y
+	if panel.size.y > screen:
+		return "the make window is %s tall on a screen of %s" % [panel.size.y, screen]
+	if panel._list.size.y > panel._scroll.size.y and not panel._scroll.get_v_scroll_bar().visible:
+		return "the long list of the make window does not scroll"
 	# The list grows with the content (new rungs of the ladder), so check the starter recipes are there, not the whole list.
 	var starters := ["Nails", "Shiv", "Charge cell", "Nail gun", "Eel trap", "Pipe length", "Welding mask"]
 	var listed: Array = panel.names()
@@ -1077,7 +1120,7 @@ func _graphics_page() -> Variant:
 	var panel: Control = load("res://scripts/ui/options_panel.gd").new()
 	var heard := []
 	panel.graphics_changed.connect(func(name: String, value: Variant) -> void: heard.append([name, value]))
-	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "camera_speed": 150})
+	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "camera_speed": 150, "see_through": true})
 	var shown := [panel.graphics_control("vsync").button_pressed, panel.graphics_control("frame_cap").selected,
 		panel.graphics_control("camera_speed").value]
 	var quiet := heard.is_empty()
