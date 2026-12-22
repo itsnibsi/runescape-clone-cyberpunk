@@ -11,6 +11,7 @@ use super::*;
 use crate::harness::{TestWorld, gear_slot};
 use crate::script::{ScriptHost, read_sources};
 use shared::content::{Content, IdLock, load_defs};
+use shared::coords::TileCoord;
 use shared::protocol::{ClientMessage, EntityKind, ServerMessage};
 use shared::stats::StatId;
 use std::path::{Path, PathBuf};
@@ -318,4 +319,165 @@ fn xp_gained(out: &[Outbound], stat: StatId) -> Vec<u32> {
             _ => None,
         })
         .collect()
+}
+
+// ---- cut 6: a shop, a bank booth and a wearable ----
+
+/// A keeper with a shop of their own, a booth and something to wear, none of which anything else knows of.
+const COUNTERS: &str = r#"
+[item.test_visor]
+model = "items/hard_hat.tscn"
+name = "Test visor"
+examine = "Exists only as data."
+value = 30
+weight_g = 100
+tradeable = true
+actions = ["Wear"]
+wear = { slot = "head", model = "worn/hard_hat.tscn" }
+
+[shop.test_kiosk]
+name = "Test kiosk"
+restock_beats = 2
+stock = [{ item = "item.test_visor", count = 1 }]
+
+[npc.test_dealer]
+name = "Test dealer"
+examine = "Exists only as data."
+model = "creatures/feral_dog.tscn"
+options = ["Trade"]
+shop = "shop.test_kiosk"
+
+[object.test_booth]
+model = "cross/teller_window.tscn"
+category = "buildings"
+name = "Test booth"
+examine = "Exists only as data."
+options = ["Bank"]
+"#;
+
+const PLACED: &str = r#"
+[[npc]]
+key = "npc.test_dealer"
+x = 30
+y = 32
+
+[[object]]
+key = "object.test_booth"
+x = 34
+y = 32
+rot = 0
+"#;
+
+/// The shipped data with `COUNTERS`, on a map of one empty square that places them.
+fn counters() -> (Content, Scene, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    copy(&shipped().join("data"), &dir.path().join("data"));
+    std::fs::write(dir.path().join("data/zz_counters.toml"), COUNTERS).unwrap();
+    let defs = load_defs(dir.path()).unwrap();
+    let text = std::fs::read_to_string(shipped().join("ids.lock")).unwrap();
+    let mut lock = IdLock::parse(&text).unwrap();
+    lock.assign(&defs).unwrap();
+    std::fs::write(dir.path().join("ids.lock"), lock.to_text()).unwrap();
+    let content = Content::load(dir.path()).unwrap();
+    let row = format!("  \"{}\",\n", "m".repeat(64));
+    let map = format!(
+        "version = 2\nsquare = {{ x = 0, y = 0 }}\nspawn = {{ x = 32, y = 23 }}\n[ground]\nrows = [\n{}]\n{PLACED}",
+        row.repeat(64)
+    );
+    std::fs::create_dir_all(dir.path().join("maps")).unwrap();
+    std::fs::write(dir.path().join("maps/0_0.toml"), map).unwrap();
+    let map = shared::map::load_maps(dir.path(), &content.defs).unwrap_or_else(|e| panic!("{e:?}"));
+    let scene = Scene::new(&content, &map);
+    (content, scene, dir)
+}
+
+#[test]
+fn a_shop_a_booth_and_a_wearable_that_exist_only_as_data_work() {
+    let (content, scene, _dir) = counters();
+    let id = |key: &str| content.ids.id(key).unwrap();
+    let (visor, scrip) = (id("item.test_visor"), id("item.scrip"));
+    let cfg = WorldConfig {
+        dev: true,
+        autosave_ticks: 0,
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_scene(cfg, open_map(), scene);
+    // Every shipped script against the extended content, as a server would load them.
+    let scripts = ScriptHost::load(&read_sources(&shipped()).unwrap(), &content).unwrap();
+    w.world.set_scripts_quietly(scripts, None);
+    let c = w.join_as("Customer", TileCoord::new(31, 32, 0));
+    w.step(1);
+    let me = w.world.player_for(c).unwrap();
+    say(&mut w, c, "::item scrip 100");
+    let dealer = *w.world.npcs.keys().next().unwrap();
+    let send = |w: &mut TestWorld, msg: ClientMessage| {
+        w.send(c, msg);
+        w.step(30)
+    };
+    let carried = |w: &TestWorld, item: u32| -> u32 {
+        let held = w.world.inventory(me);
+        held.iter()
+            .filter(|s| s.item == item)
+            .map(|s| s.count)
+            .sum()
+    };
+
+    let out = send(
+        &mut w,
+        ClientMessage::InteractNpc {
+            entity: dealer,
+            option: 0,
+            run: false,
+        },
+    );
+    let opened = out
+        .iter()
+        .any(|o| matches!(o.msg, ServerMessage::ShopOpened { .. }));
+    assert!(opened, "{out:?}");
+    w.send(
+        c,
+        ClientMessage::Buy {
+            slot: 0,
+            item: visor,
+            amount: 1,
+        },
+    );
+    w.step(1);
+    assert_eq!((carried(&w, visor), carried(&w, scrip)), (1, 70));
+    assert_eq!(w.world.shelf(id("shop.test_kiosk"))[0].count, 0);
+    // Its own two beats, not the usual fifty.
+    w.step(12);
+    assert_eq!(w.world.shelf(id("shop.test_kiosk"))[0].count, 1);
+
+    let slot = w
+        .world
+        .inventory(me)
+        .iter()
+        .find(|s| s.item == visor)
+        .unwrap()
+        .slot;
+    send(&mut w, ClientMessage::Equip { slot });
+    assert_eq!(w.world.equipment(me)[0].item, visor);
+
+    let out = send(
+        &mut w,
+        ClientMessage::InteractObject {
+            object: id("object.test_booth"),
+            x: 34,
+            y: 32,
+            option: 0,
+            run: false,
+        },
+    );
+    let opened = out
+        .iter()
+        .any(|o| matches!(o.msg, ServerMessage::BankOpened { .. }));
+    assert!(opened, "{out:?}");
+    send(&mut w, ClientMessage::DepositAll { worn: true });
+    send(&mut w, ClientMessage::DepositAll { worn: false });
+    assert!(w.world.equipment(me).is_empty() && w.world.inventory(me).is_empty());
+    let banked = w.world.bank(me);
+    let slot = banked.iter().find(|s| s.item == visor).unwrap().slot;
+    send(&mut w, ClientMessage::BankEquip { slot, item: visor });
+    assert_eq!(w.world.equipment(me)[0].item, visor);
 }
