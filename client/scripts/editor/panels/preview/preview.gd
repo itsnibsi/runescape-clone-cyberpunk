@@ -79,6 +79,7 @@ func _scene(name: String) -> void:
 		"many":
 			state.set_selection(crates.slice(0, 5))
 		"npc":
+			palette.set_kind("npc")
 			for uid: int in state.doc.entries:
 				if state.doc.entries[uid].kind == "npc":
 					state.set_selection(PackedInt64Array([uid]))
