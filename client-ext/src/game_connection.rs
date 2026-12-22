@@ -1045,6 +1045,28 @@ impl GameConnection {
                         "y" => i64::from(at.y),
                     });
                 }
+                ClientEvent::Exhausted { added, removed } => {
+                    // `[content id, x, y, plane]` each.
+                    let list = |things: Vec<(u32, TileCoord)>| -> VarArray {
+                        things
+                            .into_iter()
+                            .map(|(id, at)| {
+                                Vector4i::new(
+                                    i32::try_from(id).unwrap_or(i32::MAX),
+                                    at.x,
+                                    at.y,
+                                    i32::from(at.plane),
+                                )
+                                .to_variant()
+                            })
+                            .collect()
+                    };
+                    out.push(&vdict! {
+                        "type" => "exhausted",
+                        "added" => &list(added),
+                        "removed" => &list(removed),
+                    });
+                }
                 ClientEvent::Implants(items) => {
                     out.push(&vdict! { "type" => "implants", "items" => &slot_list(items) });
                 }

@@ -188,6 +188,12 @@ func wear(models: Array) -> void:
 			"trim": brim = minf(brim, piece.get_meta("brim"))
 			"hide": brim = -INF
 	_trim_hair(brim)
+	if seen_through != null:
+		for part: GeometryInstance3D in _body.find_children("*", "GeometryInstance3D", true, false):
+			part.material_overlay = seen_through
+
+## Drawn over the body and all it wears where something hides it (`seen_through.gdshader`); null for none.
+var seen_through: Material
 
 ## The worn things hung on the body, by their models' names.
 func worn_pieces() -> Array:

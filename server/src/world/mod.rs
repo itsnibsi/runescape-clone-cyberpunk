@@ -51,6 +51,7 @@ mod energy_tests;
 mod equipment;
 #[cfg(test)]
 mod equipment_tests;
+mod exhaustion;
 #[cfg(test)]
 mod facing_tests;
 #[cfg(test)]
@@ -304,6 +305,8 @@ pub struct World {
     timers: BTreeMap<(u32, String), u64>,
     /// NPCs that jumped somewhere else this tick, and so must not be seen to walk there.
     jumped: BTreeSet<u32>,
+    /// Placed objects with nothing left to give for now.
+    exhaustion: exhaustion::Exhaustion,
     /// What happened in fights this tick, told in stage 8.
     combat_events: Vec<combat::Event>,
     /// Messages made outside any stage that has an outbound list, sent with the fight's news.
@@ -410,6 +413,7 @@ impl World {
             notices: Vec::new(),
             timers: BTreeMap::new(),
             jumped: BTreeSet::new(),
+            exhaustion: exhaustion::Exhaustion::default(),
             combat_events: Vec::new(),
             pending_out: Vec::new(),
             respawning: Vec::new(),
@@ -445,6 +449,7 @@ impl World {
         self.send_notices(&mut out);
         self.clock.lap(clock::INPUT);
         // Before work, so that nobody gets a turn at something that has just gone.
+        self.stage_exhaustion();
         self.stage_timers(&mut out);
         // Before new actions, so that work started this tick waits its whole turn.
         self.stage_actions(&mut out);
@@ -471,6 +476,7 @@ impl World {
         self.stage_combat_views(&mut out);
         self.stage_views(moves, &mut out);
         self.stage_item_views(&mut out);
+        self.stage_exhaustion_views(&mut out);
         self.stage_cache_views(&mut out);
         self.stage_ability_views(&mut out);
         self.stage_implant_views(&mut out);

@@ -176,6 +176,7 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
         Mode::World => {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());
+            args.extend(rest.iter().cloned()); // `--only=guarded` runs one part
             headless(args, "WORLD_OK", 260)
         }
         // The client frame times along the route, written to the file named first (`studio` fills in a default).
@@ -388,10 +389,14 @@ pub fn run(
                         .iter()
                         .map(|l| l.as_str())
                         .collect();
-                    break Outcome {
-                        ok: true,
-                        output: vec![format!("ok    shot ({} s) {}", secs(), tail.join(" "))],
-                    };
+                    // A tour says one line a place (`dev_tour.gd`).
+                    let mut output: Vec<String> = seen
+                        .iter()
+                        .filter_map(|l| l.strip_prefix("STOP:").or(l.strip_prefix("SHEET:")))
+                        .map(|l| format!("  {l}"))
+                        .collect();
+                    output.push(format!("ok    shot ({} s) {}", secs(), tail.join(" ")));
+                    break Outcome { ok: true, output };
                 }
                 let shown = code.map_or("a signal".to_string(), |c| c.to_string());
                 break fail(mode, &seen, format!("(exited with {shown} and no result)"));

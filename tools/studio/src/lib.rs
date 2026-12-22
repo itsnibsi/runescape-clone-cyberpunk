@@ -1,6 +1,7 @@
 //! `studio`: one cross-platform entry point for the checks developers and CI run.
 #![forbid(unsafe_code)]
 
+pub mod art;
 pub mod changed;
 pub mod check;
 pub mod doctor;

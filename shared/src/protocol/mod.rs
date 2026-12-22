@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 37;
+pub const PROTOCOL_VERSION: u16 = 38;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -492,6 +492,12 @@ pub enum ServerMessage {
         to: String,
         steps: u16,
         shot: u8,
+    },
+    /// Placed objects, `(content id, anchor tile)`, that have been picked clean for now, and those that have something
+    /// in them again. After joining, all that are; then each as it changes. Sent to everyone, near or far.
+    Exhausted {
+        added: Vec<(u32, TileCoord)>,
+        removed: Vec<(u32, TileCoord)>,
     },
 }
 

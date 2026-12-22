@@ -25,6 +25,11 @@ Look and palette: `docs/world/world.md`. Maps and pieces: `maps.md`.
   attachment points (head, hands, back, weapon sockets).
 - **Audio:** CC0 sound effects and music to start (logged the same way); an ambient zone system per region.
 
+## The neon kit
+The world's models since 2026-12-22: seven kits in `client/models/neon/` (tower, street, town, works, machines, people,
+wild), all built by scripts from shared pieces and five shared materials: `neon-kit.md`. Use these before any older model;
+`content/data/objects/neon.toml` has a key for each. `studio art neon [kit]` rebuilds them.
+
 ## Prop kit (the salvage-world set)
 The reusable props that make a place read as living inside a collapsed civilization. Built or cleaned once, used
 everywhere. Priority order is `../world/art-direction.md` > Priorities; one prop at a time through the workbench

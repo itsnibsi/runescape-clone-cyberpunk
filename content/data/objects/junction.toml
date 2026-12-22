@@ -10,7 +10,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
     65,
     92,
-] }
+], runs_dry = { one_in = 8, beats = 20 } }
 
 [object.chain_fence]
 model = "chain_fence.tscn"
@@ -183,4 +183,4 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [
     70,
     94,
-] }
+], runs_dry = { one_in = 8, beats = 22 } }

@@ -14,7 +14,9 @@ Resources run out so a run is a route, and the town visibly changes and fills as
 data.
 
 ## Steps
-1. Nodes run out. An object or NPC that gives a resource declares how many it gives (a range) and how long it stays
+1. **Done 2026-12-22**, with one change: instead of a count kept by the server, each item has a chance to be the last
+   (`data.gather.runs_dry`, script verb `exhaust`), so the rule stays in Luau and the engine only knows what is empty. NPCs
+   (fishing spots) do not run out; they drift. Nodes run out. An object or NPC that gives a resource declares how many it gives (a range) and how long it stays
    dead (beats). The server counts and rolls with the world's generator; work on it ends with a message; others at it
    end too; those in view see it dead and then back. Nothing declared: it never runs out, as today. Tests first
    (determinism, conservation, two players on one node).

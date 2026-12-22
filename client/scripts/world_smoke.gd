@@ -8,7 +8,7 @@ const UiThemeOf := preload("res://scripts/ui/ui_theme.gd")
 const GroundItemsOf := preload("res://scripts/ground_items.gd")
 const TileSpaceOf := preload("res://scripts/tile_space.gd")
 
-func run(_args: PackedStringArray) -> void:
+func run(args: PackedStringArray) -> void:
 	get_tree().root.size = Vector2i(1920, 1080)  # headless starts at 64x64, smaller than the menu
 	var world: Node3D = load("res://scripts/world_view.gd").new()
 	world.db_path = ":memory:"
@@ -125,6 +125,8 @@ func run(_args: PackedStringArray) -> void:
 			return _fail("there is still a flag in the world")
 		if leg[1].y > 0 and screen.y >= size.y / 2.0:
 			return _fail("north is not up on screen")
+		# A passer-by on that tile would take the click: let them move on.
+		await _until(func() -> bool: return world._entries_at(screen)[0].kind == "walk")
 		if not world.click_at(screen):
 			return _fail("clicking tile %s did not send an intent" % target)
 		if not world.has_destination or world.destination != target:
@@ -161,88 +163,37 @@ func run(_args: PackedStringArray) -> void:
 	world.rig.snap_to(world.views[own].position)
 	await get_tree().process_frame
 
-	# Compared this way so that a script error inside the check (which returns null) cannot pass.
-	var problem: Variant = await _interaction(world, conn)
-	if not (problem is String and problem.is_empty()):
-		return _fail(str(problem))
-
-	var wrong: Variant = await _minimap(world, conn)
-	if not (wrong is String and wrong.is_empty()):
-		return _fail(str(wrong))
-
-	var broken: Variant = await _windows(world, conn)
-	if not (broken is String and broken.is_empty()):
-		return _fail(str(broken))
-
-	var muddled: Variant = await _chat(world, conn)
-	if not (muddled is String and muddled.is_empty()):
-		return _fail(str(muddled))
-
-	var untidy: Variant = await _panels(world, conn)
-	if not (untidy is String and untidy.is_empty()):
-		return _fail(str(untidy))
-
-	var crude: Variant = await _dev_tools(world, conn)
-	if not (crude is String and crude.is_empty()):
-		return _fail(str(crude))
-
-	var lost: Variant = await _carrying(world, conn)
-	if not (lost is String and lost.is_empty()):
-		return _fail(str(lost))
-
-	var bare: Variant = await _dressing(world, conn)
-	if not (bare is String and bare.is_empty()):
-		return _fail(str(bare))
-
-	var broke: Variant = await _banking(world, conn)
-	if not (broke is String and broke.is_empty()):
-		return _fail(str(broke))
-
-	var unsold: Variant = await _shopping(world, conn)
-	if not (unsold is String and unsold.is_empty()):
-		return _fail(str(unsold))
-
-	var peer: Node = ClassDB.instantiate("GameConnection")
-	add_child(peer)
-	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
-		return _fail("peer could not connect: " + peer.last_error())
-	if not await _until(func() -> bool:
-		for event: Dictionary in peer.poll_events():
-			if event.type == "welcomed":
-				peer.say("::tele 33 23")  # a new character rides in from the tunnel, far outside our view; come to us
-		return world.views.size() - world.npcs.size() == 2):
-		return _fail("no view for the second player (views: %d)" % world.views.size())
-	peer.shutdown()
-	if not await _until(func() -> bool: return world.views.size() - world.npcs.size() == 1):
-		return _fail("the second player's view was not removed")
-
-	var idle: Variant = await _gathering(world, conn)
-	if not (idle is String and idle.is_empty()):
-		return _fail(str(idle))
-
-	var through: Variant = await _click_through(world)
-	if not (through is String and through.is_empty()):
-		return _fail(str(through))
-
-	var unskilled: Variant = await _abilities(world, conn)
-	if not (unskilled is String and unskilled.is_empty()):
-		return _fail(str(unskilled))
-
-	var dead: Variant = await _dying(world, conn)
-	if not (dead is String and dead.is_empty()):
-		return _fail(str(dead))
-
-	var unguarded: Variant = await _guarded(world, conn)
-	if not (unguarded is String and unguarded.is_empty()):
-		return _fail(str(unguarded))
-
-	var holstered: Variant = await _shooting(world, conn)
-	if not (holstered is String and holstered.is_empty()):
-		return _fail(str(holstered))
-
-	var jumped: Variant = await _jumping(world, conn)
-	if not (jumped is String and jumped.is_empty()):
-		return _fail(str(jumped))
+	# `--only=guarded,shooting` runs just those parts, for whoever is fixing one. Without it, all of them.
+	var only := PackedStringArray()
+	for arg in args:
+		if arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=").split(",")
+	for part: Callable in [
+		_interaction.bind(world, conn),
+		_minimap.bind(world, conn),
+		_windows.bind(world, conn),
+		_chat.bind(world, conn),
+		_panels.bind(world, conn),
+		_dev_tools.bind(world, conn),
+		_carrying.bind(world, conn),
+		_dressing.bind(world, conn),
+		_banking.bind(world, conn),
+		_shopping.bind(world, conn),
+		_second_player.bind(world, conn),
+		_gathering.bind(world, conn),
+		_click_through.bind(world),
+		_abilities.bind(world, conn),
+		_dying.bind(world, conn),
+		_guarded.bind(world, conn),
+		_shooting.bind(world, conn),
+		_jumping.bind(world, conn),
+	]:
+		if not only.is_empty() and not only.has(String(part.get_method()).trim_prefix("_")):
+			continue
+		# Compared this way so that a script error inside the check (which returns null) cannot pass.
+		var problem: Variant = await part.call()
+		if not (problem is String and problem.is_empty()):
+			return _fail(str(problem))
 
 	world.conn.shutdown()
 	world.queue_free()
@@ -252,6 +203,23 @@ func run(_args: PackedStringArray) -> void:
 		return _fail(str(forgotten))
 	print("WORLD_OK")
 	get_tree().quit(0)
+
+## Someone else comes into view, and leaves it.
+func _second_player(world: Node3D, conn: Node) -> Variant:
+	var peer: Node = ClassDB.instantiate("GameConnection")
+	add_child(peer)
+	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Two"):
+		return ("peer could not connect: " + peer.last_error())
+	if not await _until(func() -> bool:
+		for event: Dictionary in peer.poll_events():
+			if event.type == "welcomed":
+				peer.say("::tele 33 23")  # a new character rides in from the tunnel, far outside our view; come to us
+		return world.views.size() - world.npcs.size() == 2):
+		return ("no view for the second player (views: %d)" % world.views.size())
+	peer.shutdown()
+	if not await _until(func() -> bool: return world.views.size() - world.npcs.size() == 1):
+		return ("the second player's view was not removed")
+	return ""
 
 ## Log out from the Esc screen, then back in: the character is where it was left.
 func _logging_out() -> Variant:
@@ -301,10 +269,13 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	await get_tree().process_frame
 	var on_mara: Vector2 = world.rig.camera.unproject_position(world.views[mara].position + Vector3(0.0, 1.0, 0.0))
 
+	# The street lamp and the scales behind Mara may add their own lines to the menu, but never take the click.
+	var shown_text := [""]
 	if not await _until(func() -> bool:
 		world.hover_at(on_mara)
-		return world.hover_text() == "Talk to Mara" and world.tooltip.more_text() == "+ 2 more options"):
-		return "hovering Mara says '%s'" % world.hover_text()
+		shown_text[0] = "%s %s" % [world.hover_text(), world.tooltip.more_text()]
+		return shown_text[0].begins_with("Talk to Mara + ") and shown_text[0].ends_with(" more options")):
+		return "hovering Mara says '%s'" % shown_text[0]
 	if not world.hover_frame.box().has_point(on_mara):
 		return "no brackets round Mara: %s" % [world.hover_frame.box()]
 	world.open_menu(on_mara)
@@ -491,7 +462,7 @@ func _minimap(world: Node3D, conn: Node) -> Variant:
 	# With the camera turned, a click 3 tiles along the screen's "up" walks 3 tiles that way (west).
 	var own: int = conn.own_id()
 	var before := _tile(conn.entity_position(own))
-	await _stand_at(world, conn, Vector2i(37, 18))  # open ground, wherever the checks before left them
+	await _stand_at(world, conn, Vector2i(37, 34))  # open ground, wherever the checks before left them
 	var from := _tile(conn.entity_position(own))
 	world.rig.set_angles(PI / 2.0, deg_to_rad(52.0))
 	await get_tree().process_frame
@@ -729,6 +700,7 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 	if windows.window_rect("minimap").size != Vector2(300, 240) or not _in_top_corners(map):
 		return "resized minimap: %s, map %s" % [windows.window_rect("minimap"), map.map_rect()]
 	var own: int = conn.own_id()
+	await _stand_at(world, conn, Vector2i(37, 34))  # open ground to the west
 	var from := _tile(conn.entity_position(own))
 	world.rig.set_angles(0.0, deg_to_rad(52.0))
 	await get_tree().process_frame
@@ -830,9 +802,8 @@ func _chat(world: Node3D, conn: Node) -> Variant:
 	world.rig.set_angles(0.0, deg_to_rad(52.0))
 	world.rig.snap_to(world.views[own].position)
 	await get_tree().process_frame
-	var ground: Vector3 = world.views[own].position + Vector3(-3.0, 0.0, 0.0)
 	var elsewhere := {
-		"world": world.rig.camera.unproject_position(ground),
+		"world": _bare_ground(world, own),
 		"minimap": world.minimap.map_rect().get_center() + Vector2(10.0, 0.0),
 		"tab": windows.tab_rect("inventory").get_center(),
 	}
@@ -1177,8 +1148,8 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	for i in 3:
 		await get_tree().process_frame
 	var bag: Control = world.slot_panels.inventory
-	var here := _tile(conn.entity_position(own))
-	await _pause()
+	var here := Vector2i(42, 60)  # out of the streets: nobody walks over what is dropped
+	await _stand_at(world, conn, here)
 	conn.say("::item scrap_steel 2")
 	if not await _until(func() -> bool: return bag.items.size() == 2):
 		return "the command gave %s" % [bag.items]
@@ -1241,11 +1212,12 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
 	if world.using.get("slot", -1) != slots[0] or bag.selected != slots[0]:
 		return "left click selected %s" % [world.using]
+	await _stand_at(world, conn, Vector2i(26, 18))
+	await _until(func() -> bool: return world.npcs.values().any(func(n: Dictionary) -> bool: return n.name == "Mara"))
 	var mara := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Mara":
 			mara = id
-	await _walk_to(world, conn, here)
 	world.rig.distance = 26.0  # far enough out that Mara is on screen wherever they have wandered
 	world.rig.set_angles(0.0, deg_to_rad(52.0))
 	world.rig.snap_to(world.views[own].position)
@@ -1273,7 +1245,7 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 	if not Rect2(Vector2.ZERO, screen).encloses(tip.get_global_rect()):
 		return "the tooltip left the screen: %s" % tip.get_global_rect()
 	# Over bare ground the held item is still named; over another carried item, what it would be used on.
-	var bare: Vector2 = world.rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0))
+	var bare := _bare_ground(world, own)
 	world.hover_at(bare)
 	if world.hover_text() != "Use Scrap steel →":
 		return "using over bare ground says '%s'" % world.hover_text()
@@ -1323,13 +1295,7 @@ func _carrying(world: Node3D, conn: Node) -> Variant:
 		if not world.using.is_empty():
 			return "a click at %s kept the selection" % where
 	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
-	# Bare ground: someone wandering past may stand on the first choice.
-	var empty_ground := Vector2.ZERO
-	for offset: Vector3 in [Vector3(-3.0, 0.0, 0.0), Vector3(3.0, 0.0, 0.0), Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, -3.0)]:
-		empty_ground = world.rig.camera.unproject_position(world.views[own].position + offset)
-		if world._entries_at(empty_ground)[0].kind == "walk":
-			break
-	world.click_at(empty_ground)
+	world.click_at(_bare_ground(world, own))
 	if not world.using.is_empty() or not world.has_destination:
 		return "a click on the ground: using %s, walking %s" % [world.using, world.has_destination]
 	_press(world, bag.slot_rect(slots[0]).get_center(), MOUSE_BUTTON_LEFT)
@@ -1559,7 +1525,7 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 func _banking(world: Node3D, conn: Node) -> Variant:
 	var bank: Control = world.bank
 	var bag: Control = world.slot_panels.inventory
-	await _stand_at(world, conn, Vector2i(31, 34))
+	await _stand_at(world, conn, Vector2i(54, 31))
 	var odile := -1
 	for id: int in world.npcs:
 		if world.npcs[id].name == "Odile":
@@ -1740,7 +1706,7 @@ func _banking(world: Node3D, conn: Node) -> Variant:
 		return "at 1024 x 640 the bank is at %s" % [bank.get_global_rect()]
 	get_tree().root.size = Vector2i(1920, 1080)
 
-	await _stand_at(world, conn, Vector2i(31, 34))
+	await _stand_at(world, conn, Vector2i(54, 31))
 	if bank.visible:
 		return "walking off left the bank open"
 	if world.veils.inventory.notice() != "":
@@ -1929,6 +1895,17 @@ Currently unavailable":
 		return "walking off left the shop open"
 	return ""
 
+## Where on screen a click only walks: the street is full of people and things, and someone may stand on the first choice.
+func _bare_ground(world: Node3D, own: int) -> Vector2:
+	var at := Vector2.ZERO
+	for away: float in [3.0, 2.0, 4.0]:
+		for turn in 8:
+			at = world.rig.camera.unproject_position(world.views[own].position + Vector3.LEFT.rotated(Vector3.UP, turn * PI / 4.0) * away)
+			var targets: Array = world.targets_at(at).filter(func(t: Dictionary) -> bool: return not t.options.is_empty())
+			if targets.is_empty() and world.tile_at_screen(at) != null and world.pointer_in_world(at):
+				return at
+	return at
+
 ## Stand on a tile at once, with the dev command, so a check starts where it means to without a walk there. Walking
 ## itself is what `_walk_to` is for.
 ## Knocked out: the bag stays behind in a cache, which the minimap marks and a click empties again.
@@ -1977,7 +1954,7 @@ func _jumping(world: Node3D, conn: Node) -> Variant:
 	for part: GeometryInstance3D in world.views[own].find_children("*", "GeometryInstance3D", true, false):
 		if part.transparency > 0.0:
 			faded += 1
-		if part.material_overlay != null:
+		if part.material_overlay == world.departure._overlay:
 			overlaid += 1
 	if faded == 0 or overlaid == 0:
 		return "dissolving: %d parts faded, %d with the scan lines" % [faded, overlaid]
@@ -1986,7 +1963,7 @@ func _jumping(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return not world.departure.active()):
 		return "the departure did not end"
 	for part: GeometryInstance3D in world.views[own].find_children("*", "MeshInstance3D", true, false):
-		if part.transparency != 0.0 or part.material_overlay != null:
+		if part.transparency != 0.0 or part.material_overlay == world.departure._overlay:
 			return "the player is left faded after arriving"
 	await _stand_at(world, conn, Vector2i(32, 32))
 	await _pause()
@@ -2095,7 +2072,8 @@ func _guarded(world: Node3D, conn: Node) -> Variant:
 	var before: Array = world.npcs.keys()
 	conn.say("::spawn feral_dog")
 	var made := func() -> Array:
-		return world.npcs.keys().filter(func(id: int) -> bool: return not id in before and world.npcs[id].name == "Feral dog")
+		return world.npcs.keys().filter(func(id: int) -> bool: return not id in before and world.npcs[id].name == "Feral dog" \
+				and world.views.has(id) and world.views[id].position.distance_to(world.views[conn.own_id()].position) < 2.5)
 	if not await _until(func() -> bool: return not made.call().is_empty()):
 		return "no dog was made"
 	var dog: int = made.call()[0]

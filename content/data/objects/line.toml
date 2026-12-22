@@ -32,7 +32,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 15, xp = 46, item = "item.spring_steel", tool = "item.pry_bar", chance = [
     70,
     92,
-] }
+], runs_dry = { one_in = 9, beats = 27 } }
 
 [object.bridge_rail]
 model = "world/bridge_rail.tscn"

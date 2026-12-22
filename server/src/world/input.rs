@@ -261,5 +261,6 @@ impl World {
                 msg: ServerMessage::Layout { layout },
             });
         }
+        self.tell_exhausted(id, out);
     }
 }

@@ -83,6 +83,16 @@ pub const VERBS: &[Verb] = &[
         group: "entity",
     },
     Verb {
+        name: "exhaust",
+        lua: "exhaust",
+        group: "entity",
+    },
+    Verb {
+        name: "exhausted",
+        lua: "exhausted",
+        group: "entity",
+    },
+    Verb {
         name: "options",
         lua: "options",
         group: "ui",
@@ -358,6 +368,10 @@ pub enum Request {
     Tool(u32),
     /// Show the run's owner at work on the run's target (the `Working` message), until the run ends.
     Animate,
+    /// What the run is at has nothing left to give for this many ticks. Answered no if it is not a placed object.
+    Exhaust(u32),
+    /// Whether what the run is at has nothing left to give.
+    Exhausted,
     /// Do the buy or sell the handler was raised for, at this price each, in this money: as many as fit. Answered
     /// with a word for what stopped it (see `prelude.luau`).
     Trade {

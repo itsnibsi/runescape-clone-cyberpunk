@@ -294,6 +294,7 @@ impl EntityTable {
             | ClientEvent::Working { .. }
             | ClientEvent::Facing { .. }
             | ClientEvent::Cache(_)
+            | ClientEvent::Exhausted { .. }
             | ClientEvent::Layout(_)
             | ClientEvent::Pong { .. }
             | ClientEvent::TickStats { .. }

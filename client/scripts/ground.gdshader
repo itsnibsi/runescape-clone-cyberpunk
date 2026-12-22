@@ -78,7 +78,7 @@ void fragment() {
 	vec2 uv = at / repeat_metres;
 	vec3 albedo = texture(dirt_color, uv).rgb * dirt_tint * earth.x
 		+ texture(gravel_color, uv).rgb * gravel_tint * earth.y
-		+ texture(grass_color, uv).rgb * mix(grass_tint, vec3(0.86, 0.72, 0.36),
+		+ texture(grass_color, uv).rgb * mix(grass_tint, vec3(0.60, 0.53, 0.32),
 			smoothstep(wheat_from + 12.0, wheat_from - 12.0, world.x)) * earth.z;
 	vec3 lie = texture(dirt_normal, uv).rgb * earth.x + texture(gravel_normal, uv).rgb * earth.y
 		+ texture(grass_normal, uv).rgb * earth.z;

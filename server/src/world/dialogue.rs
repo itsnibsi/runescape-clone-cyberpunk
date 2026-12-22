@@ -495,6 +495,8 @@ impl World {
             | Request::Options(_)
             | Request::Wait(_)
             | Request::Animate
+            | Request::Exhaust(_)
+            | Request::Exhausted
             | Request::Relocate
             | Request::Hp(_)
             | Request::MaxHp(_)

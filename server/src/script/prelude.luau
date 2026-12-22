@@ -66,6 +66,16 @@ function animate(kind)
     yield("animate", kind)
 end
 
+-- The placed object this run is at has nothing left to give anyone for this many ticks.
+function exhaust(ticks)
+    return yield("exhaust", ticks)
+end
+
+-- Whether what this run is at has been picked clean, by anyone.
+function exhausted()
+    return yield("exhausted")
+end
+
 function exchange(trade)
     return yield("exchange", trade)
 end

@@ -48,10 +48,11 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Chat: rules `shared/src/chat.rs`, `world::chat`, `scripts/chat_box.gd`. Text markup: `shared/src/markup.rs`, `scripts/markup.gd`. Names: `shared/src/names.rs`, `scripts/login_screen.gd`.
 
 ## World, client and tools
-- Maps: `content/maps/` is the source of the world; `shared/src/map.rs` derives collision; the client builds from the same files (`scripts/map_view.gd`); object definitions are the piece catalogue, models in `client/models/`; checks `client/addons/map_export/`. `docs/design/maps.md`, ADRs 0008, 0009, 0017.
+- Maps: `content/maps/` is the source of the world; `shared/src/map.rs` derives collision; the client builds from the same files (`scripts/map_view.gd`); object definitions are the piece catalogue, models in `client/models/`; checks `client/addons/map_export/`. The look: `scripts/atmosphere.gd` (sky, fog, moon), `ground.gdshader`, `town_weather.gd`, `horizon.gd`; town life `client/life/*.json`; dressing by script `tools/mapkit/`. `docs/design/maps.md`, ADRs 0008, 0009, 0017.
+- Neon kit: `tools/blender/neon/` builds `client/models/neon/`, materials swapped in by `scripts/neon_materials.gd`; `studio art neon`. `docs/design/neon-kit.md`, ADR 0035.
 - Anchors (named places): `content/anchors.toml`, `shared/src/anchors.rs`. ADR 0027.
 - Districts (dense places; the City): `scripts/district/` reading `client/models/city/district.json`; `scripts/whole_cutaway.gd`. `docs/design/maps.md` > District data, ADR 0030 (districts).
-- Characters and creatures: `scripts/character.gd`, `client/models/characters/`, `models/creatures/`. `docs/design/characters.md`.
+- Characters and creatures: `scripts/character.gd`, `client/models/characters/`, `models/neon/machines/` (creatures). `docs/design/characters.md`.
 - Interface: window manager `ui/window_manager.gd`, `ui_window.gd`, `layout.gd`; theme `ui/ui_theme.gd` (textures `client/tools/make_ui_textures.gd`); layout saved with the character. `docs/design/interface.md`, `ui-elements.md`, ADRs 0011, 0018. Coming: windows and themes as data, `docs/design/ui-format.md` (ADR 0033).
 - Minimap and world map: `scripts/minimap*.gd`, `ui/world_map.gd`.
 - Settings and dev views: `ui/options_panel.gd`, `scripts/preferences.gd`, `dev_view.gd` (`F1`), `dev_overlays.gd`, `dev_render.gd`, `ui_inspector.gd` (`::show ui`), `ui/plan_view.gd` (`::plan`).

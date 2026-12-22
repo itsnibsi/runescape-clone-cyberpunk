@@ -495,6 +495,14 @@ impl World {
                     answer = Answer::Go;
                     continue;
                 }
+                Step::Ask(Request::Exhaust(ticks)) => {
+                    answer = Answer::Yes(run.at.is_some_and(|at| self.exhaust(at, ticks)));
+                    continue;
+                }
+                Step::Ask(Request::Exhausted) => {
+                    answer = Answer::Yes(run.at.is_some_and(|at| self.is_exhausted(at)));
+                    continue;
+                }
                 Step::Ask(request) => request,
                 Step::Finished => break,
                 Step::Failed(why) => {

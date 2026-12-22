@@ -729,7 +729,8 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 	var holder := Node3D.new()
 	if not String(def.get("name", "")).is_empty():
 		holder.set_meta("target", {"kind": "object", "name": def.name, "examine": def.examine,
-			"options": def.options, "level": 0, "id": def.id, "x": placed.x, "y": placed.y, "plane": input.plane})
+			"options": def.options, "level": 0, "id": def.id, "x": placed.x, "y": placed.y, "plane": input.plane,
+			"spent": _spent_model(def.get("model", "")) if not def.options.is_empty() else ""})
 	if def.get("wall", false):
 		holder.set_meta("edge", Cutaway.edge(placed.x, placed.y, placed.rot))
 	var lift := TileSpace.ground(Vector2(placed.x + 0.5, placed.y + 0.5)) if input.plane >= 0 else 0.0
@@ -752,6 +753,8 @@ func _add_object(root: Node3D, input: Dictionary, placed: Dictionary) -> void:
 		for part: GeometryInstance3D in casters:
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(holder)
+	if _exhausted.has(Vector4i(def.id, placed.x, placed.y, input.plane)) and holder.has_meta("target"):
+		_show_spent(holder, holder.get_meta("target").spent, true)
 	var cleared_by: int = def.get("cleared_by", 0)
 	if cleared_by != 0:
 		holder.set_meta("cleared_by", cleared_by)
@@ -793,6 +796,37 @@ func _clear_if_set(holder: Node3D) -> void:
 		holder.visible = false
 		if holder.has_meta("target"):
 			holder.remove_meta("target")
+
+## What the server says is picked clean: `(object id, x, y, level)` -> true.
+var _exhausted := {}
+
+## The thing has nothing left to give for now (or has again): it is drawn as its `<model>_spent` until it does.
+func set_exhausted(thing: Vector4i, empty: bool) -> void:
+	if empty:
+		_exhausted[thing] = true
+	else:
+		_exhausted.erase(thing)
+	for key: Vector3i in _targets:
+		for target: Dictionary in _targets[key]:
+			if target.kind == "object" and Vector4i(target.id, target.x, target.y, target.plane) == thing:
+				_show_spent(target.node, target.spent, empty)
+
+func _show_spent(holder: Node3D, spent: String, empty: bool) -> void:
+	if spent.is_empty() or not is_instance_valid(holder):
+		return
+	var remains: Node3D = holder.get_node_or_null("Spent")
+	if empty and remains == null:
+		remains = (load(spent) as PackedScene).instantiate()
+		remains.name = "Spent"
+		holder.add_child(remains)
+	for child: Node in holder.get_children():
+		if child is Node3D:
+			(child as Node3D).visible = (child == remains) == empty
+
+## The model of a thing picked clean, beside its own, or "" if it has none.
+static func _spent_model(model: String) -> String:
+	var path := "res://models/%s_spent.glb" % model.get_basename()
+	return path if ResourceLoader.exists(path) else ""
 
 ## Whether any corner of this square's tiles is off the level; the far edges belong to the neighbours.
 func _slopes(square: Vector2i) -> bool:

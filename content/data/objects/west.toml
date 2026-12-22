@@ -53,7 +53,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [
     70,
     94,
-] }
+], runs_dry = { one_in = 8, beats = 22 } }
 
 [object.panel_stack]
 model = "neon/works/panel_stack.glb"
@@ -66,7 +66,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 20, xp = 46, item = "item.panel_cell", tool = "item.pry_bar", chance = [
     80,
     95,
-] }
+], runs_dry = { one_in = 10, beats = 30 } }
 
 [object.scav_camp]
 model = "west/scav_camp.tscn"
@@ -87,7 +87,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
     65,
     92,
-] }
+], runs_dry = { one_in = 8, beats = 20 } }
 
 [object.flood_mast]
 model = "west/flood_mast.tscn"
@@ -186,7 +186,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 5, xp = 22, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
     60,
     90,
-] }
+], runs_dry = { one_in = 8, beats = 22 } }
 
 [object.combine_wreck]
 model = "neon/works/combine_wreck.glb"
@@ -199,7 +199,7 @@ options = ["Salvage"]
 data.gather = { stat = "stat.salvaging", level = 10, xp = 30, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
     60,
     90,
-] }
+], runs_dry = { one_in = 9, beats = 25 } }
 
 [object.hay_bales]
 model = "neon/wild/hay_bales.glb"

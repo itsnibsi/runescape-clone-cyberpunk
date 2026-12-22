@@ -23,15 +23,7 @@ Everything below works today on a stand-in. The icon of each new item is a **cop
 | vibro blade | shiv (worn model) | a blade |
 | Fabricator's apron | canvas pack (worn model) | an apron |
 
-## World (reuse existing models)
-| Source | Stands in as | Wants |
-|---|---|---|
-| gearbox pile | slag heap | a pile of gearboxes |
-| armoured hulk | service truck | an armoured van |
-| crane carcass, dead transformer, sealed hulk | combine harvester | a crane, a transformer, a welded hulk |
-| substation cabinet | cable spool | a grey cabinet |
-| server stack | stacked panels | racks |
-| turbine casing | derailed wagon | a turbine housing |
-| silt shoal, cooling pond | fishing spot | their own water effects |
-| lock pool, flooded underpass, settling basin, flooded atrium, sunken trench | deep water | each its own |
-| outfall, tide gate | eel run | each its own |
+## World
+The salvage sources got their own models with the neon kit (`client/models/neon/works/`). Still on a stand-in, all of them
+water: silt shoal and cooling pond (fishing spot), lock pool, flooded underpass, settling basin, flooded atrium and sunken
+trench (deep water), outfall and tide gate (eel run).

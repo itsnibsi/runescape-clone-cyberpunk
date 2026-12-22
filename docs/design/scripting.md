@@ -259,6 +259,8 @@ run next waits or ends, so a turn is written together.
 | `random(n)`, `random(low, high)` | A whole number, 1 to `n` or `low` to `high`, within ±1,000,000 |
 | `chance(permille)` | `random(1000) <= permille` |
 | `animate("work")` | Shows the player working at the run's target until the run ends; closes the Make window |
+| `exhaust(ticks)` | The placed object the run is at has nothing left to give, for anyone, for that long; `false` if it is not one. Clients draw its `<model>_spent.glb` |
+| `exhausted()` | Whether what the run is at is picked clean |
 | `relocate()` | Timers only, see above |
 | `def(key)` | Read-only table for an item, NPC, object, recipe or stat: `key`, `name` (recipes have none) and the fields of its `data` table. Engine fields such as `value` are not in it |
 | `all(kind)` | Every key of a kind in order: `all("item")` |

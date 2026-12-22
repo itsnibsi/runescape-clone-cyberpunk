@@ -19,6 +19,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## `--cmd="::spawn feral_dog;::hit hit 7"` sends commands like `--say=`, but after `--at=` (`;` between them).
 ## `--at=` also takes a name: a built-in place or a `::mark` bookmark. `--cam=yaw,pitch,zoom` (same as `--view=`) places the camera.
 ## `--wait=<seconds>` settles that much longer before the picture. `--seed=<n>` seeds the world's randomness (the server's `JIG_SEED`).
+## `--tour=<file>` photographs a list of places instead (`dev_tour.gd`, `studio look`).
 ## `--costs` also prints what each part of the picture costs there (`dev_costs.gd`).
 ## `--no-ui` hides the whole interface; `--only=<window,...>` puts away every window but those (`inventory`, `skills`...).
 ## Saving only part of the picture (far fewer pixels to look at): `--crop=x,y,w,h` is that rectangle of the screen;
@@ -40,6 +41,17 @@ func run(args: PackedStringArray) -> void:
 	var conn: Node = world.conn
 	while conn.own_id() < 0 or not world.views.has(conn.own_id()):
 		await get_tree().process_frame
+	for a in args:
+		if a.begins_with("--tour="):
+			var only := PackedStringArray()
+			for b in args:
+				if b.begins_with("--stops="):
+					only = b.trim_prefix("--stops=").split(",")
+			var tour := preload("res://scripts/dev_tour.gd")
+			await tour.run(world, out_path, tour.stops(a.trim_prefix("--tour="), only))
+			conn.shutdown()
+			get_tree().quit(0)
+			return
 	# `--view=yaw,pitch,distance` (degrees, degrees, metres) overrides the default camera.
 	for a in args:
 		if a.begins_with("--view=") or a.begins_with("--cam="):

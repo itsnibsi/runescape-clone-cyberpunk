@@ -78,6 +78,9 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	entity_id = id
 	_mine = mine
 	_character = Character.new()
+	if mine:
+		_character.seen_through = ShaderMaterial.new()
+		_character.seen_through.shader = preload("res://scripts/seen_through.gdshader")
 	add_child(_character)
 	var coat: Variant = (SELF_COLOR if mine else OTHER_COLOR) if model.is_empty() else null
 	if not _character.setup(PLAYER_MODEL if model.is_empty() else model, coat):

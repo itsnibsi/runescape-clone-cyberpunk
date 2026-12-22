@@ -4,4 +4,4 @@
 [[zone]]
 kind = "safe"
 min = [0, 8]
-max = [63, 49]
+max = [63, 44]

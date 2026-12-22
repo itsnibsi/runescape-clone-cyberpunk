@@ -17,6 +17,10 @@
     pose has the arms straight out, so this is no use for hands.
   - `body_part`: shows a part the build already has. Players' backpack is hidden until a pack is worn.
   - `hair`: `trim` leaves out the hair wholly above `brim` metres; `hide` leaves out all of it.
+- **Dressing an NPC:** beside `build` and `paint`, a variant scene's metadata may set `wears` (worn models, such as
+  `neon/people/*`), `skin`, `shine` (material name to glow), `sleeves` (a colour: covers bare arms), `drop` (materials of the
+  head to leave out), `shave`, `scale`, and a worn model may ask to be held upright (`hold`: umbrellas, lanterns).
+- **Cost:** people far off are animated every few frames and not at all off screen (`character.gd`, `tend`).
 - Not yet: attack and wave clips (working plays `Interact`), clothing on the body and legs (backlog).
 
 ## Visual families (direction, not built)
