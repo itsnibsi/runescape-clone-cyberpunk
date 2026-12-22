@@ -1,54 +1,57 @@
 # The in-game map editor (client side)
 
-Spec: `docs/design/map-editor.md`. The document API (`MapDocument`) is the contract there; `fake_document.gd` stands in
-for it until the Rust class is real, and GDScript never reads or writes map TOML.
+Spec: `docs/design/map-editor.md`. `F4` in the world opens it (developer builds only). The document API
+(`MapDocument`) is the contract in the spec; `fake_document.gd` stands in for it while the Rust binding cannot open the
+content, and GDScript never reads or writes map TOML. The preview document keeps everything in memory and says so.
 
-## Who owns what
-- **Shell and viewport:** everything in this folder except `panels/`.
-- **Panels:** `panels/` (palette, thumbnails, stamps, inspector).
+## What is where
+| File | What |
+|---|---|
+| `editor_mode.gd` | the mode: entering and leaving, input and keys, mirror, overlays, save and play |
+| `shell.gd`, `ui_kit.gd` | menus, toolbar, options strip, docks, status bar |
+| `editor_state.gd` | what the shell, tools and panels share (below) |
+| `edit_view.gd` | `map_view.gd` over the document, redrawn a Delta at a time |
+| `editor_camera.gd`, `gizmos.gd`, `grid_math.gd` | camera; drawn lines, outlines and ghosts; tile geometry |
+| `tools/` | one script per tool, each extending `tools/tool.gd` |
+| `underlay.gd` | the reference image; kept with the mirror axis per square in `client/areas/editor.json` |
+| `panels/` | palette, stamps, inspector, problems, map, stage list, dialogs (`panels/README.md`) |
+| `editor_smoke.gd` | headless check of the whole editor |
 
-## The interface between them
-The shell makes one `EditorState` (`editor_state.gd`) and, for each panel script that exists, does `new()`, puts it in
-its dock and calls `setup(state)`. A missing script gets a plain stand-in (`fallback_panels.gd`), so either side runs
-without the other.
-
-| Script | Dock | Must have |
-|---|---|---|
-| `panels/palette_panel.gd` | left | `setup(state)`, `focus_search()` (the `/` key) |
-| `panels/stamps_panel.gd` (optional) | left, under the palette | `setup(state)` |
-| `panels/inspector_panel.gd` | right, over Problems | `setup(state)` |
-
-Each extends `Control`. The shell gives the docks their width (palette 264, inspector 252) and the theme
-(`UiTheme.theme()`, inherited); a panel fills its dock and scrolls its own content.
-
-### `EditorState`, what a panel may use
+## `EditorState`
 ```
-var doc: Object               # the MapDocument (or the fake): read freely, edit only through edit()/apply()
-var library: RefCounted       # the game's ContentLibrary, for models and names
+var doc: Object               # the MapDocument or the preview: read freely, edit only through edit()/apply()
+var library: RefCounted       # the game's ContentLibrary
 var content_dir: String
-var tool: String              # "select" "place" "wall" "ground" "height" "people"
+var tool: String              # "select" "place" "wall" "ground" "height" "people" "zone" "measure"
 var level: int
 var brush: Dictionary         # what the next click places; {} for nothing
 var selection: PackedInt64Array
+var stage: Dictionary         # {var, value} to ghost what is not there then; {} shows everything
 
 signal brush_changed(brush: Dictionary)
 signal selection_changed(uids: PackedInt64Array)
 signal document_changed(delta: Dictionary)   # after every edit, undo and redo
 signal tool_changed(tool: String)
 signal level_changed(level: int)
-signal stamp_requested                        # Ctrl+G: the palette/stamps panel asks a name and saves selection_clip()
+signal stage_changed(stage: Dictionary)
+signal stamp_requested                        # Ctrl+G
 
 func set_brush(brush: Dictionary) -> void     # the shell switches to the fitting tool
 func set_selection(uids: PackedInt64Array) -> void
 func edit(label: String, work: Callable) -> bool   # `work` returns a Delta; one undo step; redraws; reports errors
-func apply(delta: Dictionary) -> bool         # for a Delta already made (inside begin/commit of your own)
+func apply(delta: Dictionary) -> bool         # for a Delta already made
 func selection_clip(name: String) -> Dictionary    # doc.copy() of the selection, {} if nothing is selected
 func say(text: String, bad := false) -> void  # the status bar
-func fly_to(tile: Vector2i, level: int) -> void
+func fly_to(tile: Vector2i, level: int, uid := 0) -> void
 ```
-Brushes: `{type: "entry", kind: "object"|"npc"|"item", key, rot}` (plus optional `nudge`, `yaw`, `scale`, `wander`), or
-`{type: "clip", clip: Clip}` for a stamp. A palette shows the current brush as selected on `brush_changed` (the shell
-also sets brushes: pick-up with `Alt`+click, the hotbar, paste).
+Brushes: `{type: "entry", kind: "object"|"npc"|"item", key, rot}` plus optional `nudge`, `yaw`, `scale`, `wander`,
+`var`, `from`, `until`; or `{type: "clip", clip: Clip}` for a stamp.
 
-Keys: the shell takes single-letter keys only while no `LineEdit`, `TextEdit` or `SpinBox` has focus. A panel's search
-box gives focus back (`release_focus()`) on `Enter` and `Esc`.
+## Keys
+Listed in the spec. The shell takes none while a text field has focus or a dialog is up. A new key goes in
+`editor_mode.gd` (`key_pressed`), or in the tool's `key()` if it only means something there.
+
+## Checking
+`godot --headless --path client -- --quit-after-editor-smoke --server=<server> --editor-settings=<file>
+--editor-lists=<file>` prints `EDITOR_OK`. Add `--content=<a copy of content/>` once the real document saves. With a
+window, `--editor-shots=<folder>` writes screenshots. The panels alone: `panels/preview/smoke.gd`.
