@@ -352,6 +352,9 @@ fn gear_is_seen_by_others_and_survives_a_server_restart() {
             l.iter()
                 .any(|e| matches!(e, ClientEvent::Appearance { worn, .. } if worn.is_empty()))
         });
+        // Until the wearer has heard it too, the last thing they heard is still "worn", and the wait below would pass
+        // before the server has put the hat back on.
+        c.wait("it off", |l| worn(l).is_some_and(|w| w.is_empty()));
         c.session.equip(0);
         c.wait("it worn again", |l| worn(l).is_some_and(|w| w.len() == 1));
     }
