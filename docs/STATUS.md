@@ -19,7 +19,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
 - Parked: the interface as data (`plans/2026-12-22-ui-from-data.md`) and client performance.
-- **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, waits for your 15-minute tour.
+- **Developer tools** (`plans/2026-12-22-dev-tools.md`): built; Claude played the tour (`playtest.md`, first section), your own is still welcome.
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.

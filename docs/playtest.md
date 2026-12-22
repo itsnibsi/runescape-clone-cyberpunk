@@ -7,6 +7,20 @@ the numbers to the ones the game had; what only you can judge is whether they st
 Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/dev-tools`. Dev commands go in
 the chat box.
 
+## Played by Claude, 2026-12-22
+The user could not play and asked Claude to. Done with real clicks and keys on a copy (`studio godot drive`), judged from pictures. That
+shows whether it works and reads well in a still; not whether it is fun, how it sounds, or how the beat feels.
+- **Developer tools: all six steps work.** Found and mended on the way: a misspelt call inside a function was saved without a word; `F6`
+  opened the lamp in front of the person pointed at; a refused save was followed by a second, wrong message, and mending the script
+  alone in another program never got it taken up; "appears when" left out vars without `sync` and did not say so.
+- **Combat:** a dog fought with fists in the woods and three in the arena: hits, XP, health, adrenaline, drops. **In the woods the
+  pines hide you, the dog and the fight.** Not played: styles, eating, effects, being knocked out (tests cover the rules).
+- **Gathering:** fishing from the first click to five fish. The shop and bank windows open. Not played: salvaging, cooking, the workbench.
+- **The world, 25 places in stills:** handsome and lively. Three doubts for you: the same wet night, orange lamps and neon everywhere make
+  the farms and wild roads feel less different than they should ("neon only where a city would have it"); roofs fill the view in the
+  station alley; the bank's counter is crowded (a click on Odile bought from the vending machine in front of her).
+  City street took 16.9 ms a frame, just over the 16.7 budget on this machine.
+
 ## The developer tools, 15 minutes
 On `feat/dev-tools`. Commit first, or run it on a copy: these write to `content/`. Afterwards `git status` shows what you made.
 1. **An item (3 min).** `F6`, Items, `Ctrl+N`, type a name, `Enter`, type what examining it says. Click the model and pick another.
