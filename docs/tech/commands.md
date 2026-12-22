@@ -21,7 +21,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 Checks run side by side, four at a time, and a failing one prints every problem it found. `--root <dir>` works on another copy of the
 project; a folder that is not one is refused.
 
-`studio godot` stops at the first `SCRIPT ERROR`, `ERROR:`, parse error or `*_FAIL`, and prints one `ok` line or the last
+`studio godot` fails on a `SCRIPT ERROR`, `ERROR:`, parse error or `*_FAIL`, lists every one it met, and prints one `ok` line or the last
 lines of output; `GODOT` names the Godot console exe (else `godot` on PATH); `--timeout=N` overrides the limit.
 CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `cargo test --doc`.
 
@@ -71,12 +71,13 @@ CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `ca
   new assets first (twice: a fresh checkout needs two passes); after a pull, plain F5 may show pink boxes until the editor
   or `play` has. `studio edit` opens the editor on `client/`.
 - Server alone: `cargo run -p server -- --port 0 [--db <path>|:memory:] [--content <dir>] [--exit-on-stdin-close] [--dev]`
-  prints `LISTENING 127.0.0.1:<port>`; `--dev` allows the `::` commands and rereads edited scripts; `RUST_LOG=debug`
+  prints `LISTENING 127.0.0.1:<port>`; `--dev` allows the `::` commands and rereads edited scripts, data and maps; `RUST_LOG=debug`
   shows per-tick timing.
 
 ## Content
-- `cargo run -p content-check` checks content and scripts; `-- --write` after adding content (ids, typings, schemas);
+- `cargo run -p content-check` checks content and scripts, every problem with its file and line, and lists texts that still say TODO; `-- --write` after adding content (ids, typings, schemas);
   `-- --rename <old> <new>`, `-- --retire <key>`; never edit `ids.lock` by hand. `--json`, `--index`, `--quests`.
+- The data editor (`F6` in the game) does what `studio new` does with forms; `studio new` is for scripts and terminals.
 - `studio new <item|npc|object|resource|recipe|shop|ability|skill|quest> <name> [--at x y]` writes starter content that
   passes `content-check` (into `content/data/`; a quest also gets a script and a scenario). `--at` also stands an npc,
   object, resource or shopkeeper on that tile of the map. A new item gets a placeholder model and icon.

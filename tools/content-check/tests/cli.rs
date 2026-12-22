@@ -492,3 +492,16 @@ fn the_index_says_where_each_definition_is() {
     assert_eq!(index["version"], 1);
     assert_eq!(index["definitions"]["item.a"]["file"], "data/a.toml");
 }
+
+#[test]
+fn texts_left_to_write_are_listed_and_stop_nothing() {
+    let dir = content(&format!(
+        "[item.a]\n{}",
+        "name = \"A\"\nexamine = \"TODO: one dry line.\"\n"
+    ));
+    assert_eq!(run(dir.path(), &["--init"]).0, 0);
+    let (code, out, _) = run(dir.path(), &[]);
+    assert_eq!(code, 0);
+    assert!(out.contains("1 still to write"), "{out}");
+    assert!(out.contains("data/a.toml:3: examine"), "{out}");
+}

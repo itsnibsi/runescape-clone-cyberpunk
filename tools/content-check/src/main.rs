@@ -133,18 +133,54 @@ fn main() -> ExitCode {
             for line in lines {
                 println!("{line}");
             }
+            let left = unwritten(&root);
+            if !left.is_empty() {
+                println!("{} still to write:", left.len());
+                for place in left {
+                    println!("  {place}");
+                }
+            }
             ExitCode::SUCCESS
         }
         Err(problems) => {
-            for problem in &problems {
+            // What to do is said once for a run of the same sort.
+            for (at, problem) in problems.iter().enumerate() {
                 eprintln!("{problem}");
-                eprintln!("  fix: {}", problem.category.action());
+                let next = problems.get(at + 1).map(|p| p.category);
+                if next != Some(problem.category) {
+                    eprintln!("  fix: {}", problem.category.action());
+                }
             }
             let s = if problems.len() == 1 { "" } else { "s" };
             eprintln!("{} problem{s} in {}", problems.len(), root.display());
             ExitCode::FAILURE
         }
     }
+}
+
+/// Texts in data and scripts that still say TODO, as `file:line: text`. They work, so they stop nothing.
+fn unwritten(root: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut folders = vec![root.join("data"), root.join("scripts/server")];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                folders.push(path);
+                continue;
+            }
+            let text = fs::read_to_string(&path).unwrap_or_default();
+            let file = path.strip_prefix(root).unwrap_or(&path).to_string_lossy();
+            let file = file.replace('\\', "/");
+            for (number, line) in (1..).zip(text.lines()) {
+                if line.contains("\"TODO") {
+                    out.push(format!("{file}:{number}: {}", line.trim()));
+                }
+            }
+        }
+    }
+    out.sort();
+    out
 }
 
 fn definitions(root: &Path) -> Result<Defs, Vec<Diagnostic>> {

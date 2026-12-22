@@ -472,6 +472,8 @@ func _on_data_reloaded(text: String) -> void:
 	_data_changed = PackedStringArray()
 	if text == "Data reloaded.":
 		_take_definitions(changed)
+		if not then.is_valid() and editor != null:
+			editor.definitions_changed()  # edited outside the game
 	if then.is_valid():
 		then.call(text == "Data reloaded.", text)
 

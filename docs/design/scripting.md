@@ -313,8 +313,8 @@ over budget. One gap: an engine run or interrupt that passes the 100-verb limit 
 With `--dev` the server rereads changed scripts within a second, or on `::reload`. The new set waits until no
 conversation is open, then replaces the old one; engine runs (gathering, wind-ups) are dropped. A broken set leaves the
 old one running and says so in the Messages window. NPC timers keep their time left, shortened if the new interval is
-shorter. Edited definitions (`content/data`) are taken up by `::reload data`, which the data editor sends when it saves
-(`data-editor.md`).
+shorter. Edited definitions (`content/data`) and maps are taken up too, once their files have been left alone for a
+second, or on `::reload data`, which the data editor sends when it saves (`data-editor.md`).
 
 ## Typings
 

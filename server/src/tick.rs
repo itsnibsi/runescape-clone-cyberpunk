@@ -359,7 +359,7 @@ struct LoopState {
     speed: u32,
 }
 
-/// How often, in ticks, a dev server looks for edited scripts.
+/// How often, in ticks, a dev server looks for edited files.
 const RELOAD_EVERY: u64 = 10;
 
 impl LoopState {
@@ -379,6 +379,22 @@ impl LoopState {
         }
     }
 
+    /// Data or maps edited outside the game are taken up too, once whoever writes them is done, and everyone is told.
+    fn reload_files(&mut self) {
+        // Not in the same tick as the look at the scripts.
+        if self.world.tick_count() % RELOAD_EVERY != RELOAD_EVERY / 2 {
+            return;
+        }
+        let changed = match &mut self.reloading {
+            Some(with) => with.reloader.files_changed(),
+            None => false,
+        };
+        if changed {
+            let everyone: Vec<ConnId> = self.conns.keys().copied().collect();
+            self.reload_data(&everyone);
+        }
+    }
+
     fn run(mut self) {
         let mut schedule = Schedule::new(self.interval, Instant::now());
         loop {
@@ -388,6 +404,7 @@ impl LoopState {
                 Ok(()) | Err(std_mpsc::RecvTimeoutError::Disconnected) => break,
             }
             self.reload_scripts();
+            self.reload_files();
             self.run_one_tick();
             schedule.interval = self.interval / self.speed;
             if let Some(late) = schedule.finish_tick(Instant::now()) {
@@ -529,7 +546,7 @@ impl LoopState {
                 Some("::trace") => self.trace_command(conn, words.next(), words.next()),
                 Some("::speed") => self.speed_command(conn, words.next()),
                 Some("::reload") if one.ends_with(" maps") => self.reload_maps(conn),
-                Some("::reload") if one.ends_with(" data") => self.reload_data(conn),
+                Some("::reload") if one.ends_with(" data") => self.reload_data(&[conn]),
                 _ => theirs.push(one),
             }
         }
@@ -559,6 +576,9 @@ impl LoopState {
             }
             Err(why) => format!("Maps not reloaded: {why}"),
         };
+        if let Some(with) = &mut self.reloading {
+            with.reloader.note_files();
+        }
         if let Some(tx) = self.conns.get(&conn) {
             // A full queue only misses the answer.
             let _ = tx.try_send(ServerMessage::GameMessage {
@@ -569,7 +589,7 @@ impl LoopState {
     }
 
     /// Reread definitions, maps and scripts, and put them under the running world: all of them or none.
-    fn reload_data(&mut self, conn: ConnId) {
+    fn reload_data(&mut self, tell: &[ConnId]) {
         let text = match self.take_data() {
             Ok(()) => {
                 tracing::info!("data reloaded");
@@ -577,10 +597,13 @@ impl LoopState {
             }
             Err(why) => format!("Data not reloaded: {why}"),
         };
-        if let Some(tx) = self.conns.get(&conn) {
+        if let Some(with) = &mut self.reloading {
+            with.reloader.note_files();
+        }
+        for tx in tell.iter().filter_map(|conn| self.conns.get(conn)) {
             // A full queue only misses the answer.
             let _ = tx.try_send(ServerMessage::GameMessage {
-                text,
+                text: text.clone(),
                 speaker: None,
             });
         }
@@ -848,6 +871,50 @@ mod tests {
             why.contains("item.fresh_thing stacks or is worn differently"),
             "{why}"
         );
+    }
+
+    #[test]
+    fn files_edited_outside_the_game_are_taken_up_once_they_settle() {
+        let dir = tempfile::tempdir().unwrap();
+        let shipped = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+        copy_folder(&shipped, dir.path());
+        let content = shared::content::Content::load(dir.path()).unwrap();
+        let world = crate::setup::build_world(dir.path(), 1, true).unwrap();
+        let entry = watch::Sender::new(Entry {
+            fingerprint: 0,
+            spawn: world.spawn(),
+        });
+        let reloader = Reloader::new(dir.path(), content);
+        let mut state = loop_state(world, Some(Reloading { reloader, entry }));
+        let (tx, mut rx) = mpsc::channel(8);
+        state.conns.insert(ConnId(1), tx);
+        let mut looks = |state: &mut LoopState, times: u64| {
+            for _ in 0..times * RELOAD_EVERY {
+                state.reload_files();
+                state.world.tick(Vec::new());
+            }
+            let mut told = Vec::new();
+            while let Ok(ServerMessage::GameMessage { text, .. }) = rx.try_recv() {
+                told.push(text);
+            }
+            told
+        };
+        assert!(looks(&mut state, 3).is_empty(), "nothing changed");
+        let file = dir.path().join("data/shops.toml");
+        let good = std::fs::read_to_string(&file).unwrap();
+        std::fs::write(&file, format!("{good}\n# a note\n")).unwrap();
+        assert!(
+            looks(&mut state, 1).is_empty(),
+            "it may still be written to"
+        );
+        assert_eq!(looks(&mut state, 3), ["Data reloaded."], "once");
+        std::fs::write(&file, good.replace("item.rag", "item.rga")).unwrap();
+        let told = looks(&mut state, 5);
+        assert_eq!(told.len(), 1, "said once: {told:?}");
+        assert!(told[0].contains("data/shops.toml:"), "{told:?}");
+        assert!(told[0].contains("did you mean item.rag?"), "{told:?}");
+        std::fs::write(&file, &good).unwrap();
+        assert_eq!(looks(&mut state, 3), ["Data reloaded."]);
     }
 
     #[test]
