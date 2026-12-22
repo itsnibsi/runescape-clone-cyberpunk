@@ -23,10 +23,8 @@ enum Outcome {
     PickUp(u32),
     /// Take what fits out of their recovery cache.
     Recover,
-    OpenBank,
     /// Read this departures board.
     OpenDepartures(ObjectKey),
-    OpenShop(u32),
     /// Set to work on it, with this option.
     Work(Target, String),
     /// Choose what to make at this station.
@@ -83,7 +81,6 @@ struct Found<'a> {
     options: &'a [String],
     /// The NPC's entity id and name.
     speaker: Option<(u32, &'a str)>,
-    shop: Option<u32>,
     /// The option that sets to work on it.
     work: Option<&'a str>,
     /// It can be fought.
@@ -107,7 +104,6 @@ impl World {
                 on_top: false,
                 options: &npc.scene.options,
                 speaker: Some((id, &npc.scene.name)),
-                shop: npc.scene.life.shop,
                 work: npc.scene.life.work.as_ref().map(|w| w.option.as_str()),
                 fights: npc.scene.life.fight.is_some(),
             }),
@@ -117,7 +113,6 @@ impl World {
                 on_top: false,
                 options: &object.options,
                 speaker: None,
-                shop: None,
                 work: object.work.as_ref().map(|w| w.option.as_str()),
                 fights: false,
             }),
@@ -133,7 +128,6 @@ impl World {
                 on_top: true,
                 options: &[],
                 speaker: None,
-                shop: None,
                 work: None,
                 fights: false,
             }),
@@ -151,7 +145,6 @@ impl World {
                     on_top: false,
                     options: &[],
                     speaker: None,
-                    shop: None,
                     work: None,
                     fights: false,
                 })
@@ -388,16 +381,8 @@ impl World {
                     self.recover_cache(id, out);
                     continue;
                 }
-                Outcome::OpenBank => {
-                    self.open_bank(id);
-                    continue;
-                }
                 Outcome::OpenDepartures(key) => {
                     self.open_departures(id, key, out);
-                    continue;
-                }
-                Outcome::OpenShop(shop) => {
-                    self.open_shop(id, shop);
                     continue;
                 }
                 Outcome::Work(target, option) => {
@@ -557,18 +542,10 @@ impl World {
             {
                 return Some(Outcome::ObjectScript(key, option.clone()));
             }
-            if option == "Bank" {
-                return Some(Outcome::OpenBank);
-            }
             if option == "Departures"
                 && let Target::Object(key) = action.target
             {
                 return Some(Outcome::OpenDepartures(key));
-            }
-            if option == "Trade"
-                && let Some(shop) = found.shop
-            {
-                return Some(Outcome::OpenShop(shop));
             }
             tell(
                 reply(option, found.speaker.map(|s| s.1)),

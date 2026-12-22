@@ -23,6 +23,7 @@ pub fn definitions(content: &Content) -> String {
     let items = union(defs.items.keys());
     let npcs = union(defs.npcs.keys());
     let stats = union(defs.stats.keys());
+    let shops = union(defs.shops.keys());
     let objects = union(
         defs.objects
             .iter()
@@ -87,6 +88,7 @@ pub fn definitions(content: &Content) -> String {
 
 export type ItemKey = {items}
 export type NpcKey = {npcs}
+export type ShopKey = {shops}
 export type ObjectKey = {objects}
 export type Actor = {{ id: number, kind: string, name: string, x: number, y: number, level: number,
     message: (self: Actor, text: string) -> (),
@@ -109,6 +111,7 @@ export type WorkEvent = {{ actor: Actor, target: Handle | Placed, option: string
 export type Recipe = {{ stat: {stats}, level: number, xp: number, station: string, inputs: {{ [ItemKey]: number }}, output: ItemKey, count: number?, burns: {{ item: ItemKey, chance: number, stops: number }}? }}
 export type MakeEvent = {{ actor: Actor, target: Placed, recipe: string, amount: number?, direct: boolean, key: string }}
 export type ObjectEvent = {{ actor: Actor, target: Placed, option: string, key: string }}
+export type TradeEvent = {{ actor: Actor, shop: ShopKey, keeper: string, item: ItemKey, amount: number?, value: number, tradeable: boolean, stock: number, buy_back: number, key: string }}
 export type InterruptEvent = {{ actor: Actor, reason: string, key: string }}
 
 declare function on_npc(npc: NpcKey | "*", option: string, run: (event: Event) -> ()): ()
@@ -148,6 +151,9 @@ declare function owns(item: ItemKey): boolean
 declare function room(item: ItemKey): boolean
 declare function tool(item: ItemKey): boolean
 declare function fits(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}?, container: "container.inventory" | "container.bank"? }}): boolean
+declare function trade(price: number, currency: ItemKey): "ok" | "stock" | "money" | "room" | "purse" | "shelf"
+declare function open_bank(): ()
+declare function open_shop(shop: ShopKey?): boolean
 declare function animate(kind: "work"): ()
 declare function exchange(trade: {{ take: {{ [ItemKey]: number }}?, give: {{ [ItemKey]: number }}?, container: "container.inventory" | "container.bank"? }}): boolean
 declare var: {}

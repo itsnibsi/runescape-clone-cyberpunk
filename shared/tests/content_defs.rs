@@ -394,6 +394,22 @@ fn shop_stock_is_checked() {
 }
 
 #[test]
+fn a_shop_says_how_fast_its_shelf_restocks_and_clears() {
+    let text = "[shop.usual]\nname = \"A\"\n[shop.own]\nname = \"B\"\nrestock_beats = 5\nclear_beats = 7\n";
+    let defs = load(&[("a.toml", text)]).unwrap();
+    let times = |key: &str| {
+        let shop = &defs.shops[key];
+        (shop.restock_beats, shop.clear_beats)
+    };
+    assert_eq!(times("shop.usual"), (50, 100));
+    assert_eq!(times("shop.own"), (5, 7));
+    for field in ["restock_beats", "clear_beats"] {
+        let text = format!("[shop.stall]\nname = \"S\"\n{field} = 0\n");
+        assert_one_error(&text, "shop.stall", "at least 1");
+    }
+}
+
+#[test]
 fn a_shop_has_no_more_lines_than_it_has_shelves() {
     let mut text = String::new();
     let mut stock = Vec::new();
@@ -829,6 +845,20 @@ fn a_stat_has_defaults_and_a_container_is_sized_or_named() {
 
 #[test]
 fn bad_stats_and_containers_are_refused() {
+    let named = |field: &str| format!("[container.a]\nslots = [\"x\"]\n{field}\n");
+    assert_one_error(&named("piles = [\"y\"]"), "container.a", "piles names y");
+    assert_one_error(
+        &named("closes_gaps = true"),
+        "container.a",
+        "closes_gaps is for plain slots",
+    );
+    assert_one_error(
+        "[container.a]\nsize = 3\npiles = [\"x\"]\n",
+        "container.a",
+        "piles",
+    );
+    // The bank is one stack for each kind of thing: the moves in and out of it count on that.
+    assert_one_error("[container.bank]\nsize = 3\n", "container.bank", "stacking");
     assert_one_error(
         "[stat.a]\nname = \"A\"\norder = 0\nstart_level = 0\n",
         "stat.a",

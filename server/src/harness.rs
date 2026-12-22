@@ -36,20 +36,30 @@ pub fn implant_slot(name: &str) -> usize {
         .unwrap()
 }
 
-/// The shipped combat scripts, and the content they are checked against, read once.
+/// The shipped scripts of the game's rules (fighting, shops, banks), and the content they are checked against, read
+/// once.
 fn combat_scripts() -> Option<(ScriptHost, Option<u32>)> {
     static CONTENT: std::sync::OnceLock<Option<Content>> = std::sync::OnceLock::new();
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
     let content = CONTENT.get_or_init(|| Content::load(&root).ok()).as_ref()?;
     let sources = read_sources(&root).ok()?;
-    let ours = |name: &str| name.starts_with("combat/") || name == "shared/combat.luau";
+    let ours = |name: &str| {
+        ["combat/", "shops/"].iter().any(|d| name.starts_with(d))
+            || [
+                "shared/combat.luau",
+                "shared/prices.luau",
+                "objects/bank.luau",
+            ]
+            .contains(&name)
+    };
     let sources: Vec<_> = sources.into_iter().filter(|s| ours(&s.name)).collect();
     let host = ScriptHost::load(&sources, content).ok()?;
     Some((host, content.ids.id("var.combat_style")))
 }
 
-/// A test world fights by the game's rules, which are scripts: the shipped combat scripts, and only those, so that
-/// the quests and conversations of the real world cannot answer an option a test scene happens to share with them.
+/// A test world plays by the game's rules, which are scripts: the shipped ones for fighting, shops and banks, and only
+/// those, so that the quests and conversations of the real world cannot answer an option a test scene happens to share
+/// with them.
 fn install_combat_scripts(world: &mut World) {
     if let Some((host, style)) = combat_scripts() {
         world.set_scripts_quietly(host, style);

@@ -16,7 +16,7 @@ use mlua::thread::ThreadStatus;
 use mlua::{Function, Lua, MultiValue, Thread, Value, VmState};
 use shared::content::{Content, DataValue, Kind, VarValue};
 use shared::stats::{StatId, StatTable};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -116,6 +116,21 @@ pub const VERBS: &[Verb] = &[
         name: "tool",
         lua: "tool",
         group: "container",
+    },
+    Verb {
+        name: "trade",
+        lua: "trade",
+        group: "container",
+    },
+    Verb {
+        name: "open_bank",
+        lua: "open_bank",
+        group: "ui",
+    },
+    Verb {
+        name: "open_shop",
+        lua: "open_shop",
+        group: "ui",
     },
     Verb {
         name: "var",
@@ -247,6 +262,21 @@ pub const FORMULAS: &[Formula] = &[
         about: "attack level, accuracy, defence level, armour: the chance in thousandths that a swing lands",
     },
     Formula {
+        name: "buy_price",
+        args: 1,
+        about: "an item's value: what a shop asks for one",
+    },
+    Formula {
+        name: "sell_price",
+        args: 1,
+        about: "an item's value: what a shop pays for one",
+    },
+    Formula {
+        name: "buy_back_price",
+        args: 2,
+        about: "an item's value, the counter's times: what a buy-back counter asks for one",
+    },
+    Formula {
         name: "max_hit",
         args: 2,
         about: "strength level, weapon damage: the largest ordinary hit",
@@ -328,6 +358,16 @@ pub enum Request {
     Tool(u32),
     /// Show the run's owner at work on the run's target (the `Working` message), until the run ends.
     Animate,
+    /// Do the buy or sell the handler was raised for, at this price each, in this money: as many as fit. Answered
+    /// with a word for what stopped it (see `prelude.luau`).
+    Trade {
+        price: u32,
+        currency: u32,
+    },
+    /// Open the player's bank window.
+    OpenBank,
+    /// Open a shop's window: this shop, or else the one kept by whoever is being talked to. Answered yes or no.
+    OpenShop(Option<u32>),
     /// Take and give in one container, all of it or nothing; only plain rows (the pack, the bank).
     Exchange {
         take: Vec<(u32, u32)>,
@@ -489,6 +529,7 @@ pub enum Answer {
     Number(i32),
     /// Which option, from 0.
     Choice(u8),
+    Word(&'static str),
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -527,6 +568,10 @@ pub enum EventKind {
     Work,
     /// A player asked for something to be made at a station (`Cook`, `Fabricate`). Its run is a work run.
     Make,
+    /// A player asked a shop for something. Handled at once, not as a run.
+    Buy,
+    /// A player offered a shop something. Handled at once, not as a run.
+    Sell,
 }
 
 impl EventKind {
@@ -538,6 +583,8 @@ impl EventKind {
             EventKind::Eat => "eat",
             EventKind::Work => "work",
             EventKind::Make => "make",
+            EventKind::Buy => "buy",
+            EventKind::Sell => "sell",
         }
     }
 }
@@ -587,6 +634,22 @@ pub enum EngineEvent<'a> {
         /// cannot be made, the window says why.
         direct: bool,
     },
+    Trade {
+        actor: &'a ScriptEntity,
+        /// The player is selling; otherwise buying.
+        selling: bool,
+        shop: u32,
+        keeper: &'a str,
+        item: u32,
+        /// How many were asked for; `None` is all of them.
+        amount: Option<u32>,
+        value: u32,
+        tradeable: bool,
+        /// How many the shelf has, or the counter holds for this player.
+        stock: u32,
+        /// Above 0 at a buy-back counter: how many times the usual price it asks.
+        buy_back: u32,
+    },
 }
 
 /// What a player is working at: a creature (a fishing spot), or a placed object.
@@ -605,6 +668,8 @@ impl EngineEvent<'_> {
             EngineEvent::Eat { .. } => EventKind::Eat,
             EngineEvent::Work { .. } => EventKind::Work,
             EngineEvent::Make { .. } => EventKind::Make,
+            EngineEvent::Trade { selling: false, .. } => EventKind::Buy,
+            EngineEvent::Trade { selling: true, .. } => EventKind::Sell,
         }
     }
 
@@ -616,7 +681,8 @@ impl EngineEvent<'_> {
             EngineEvent::Deal { actor, .. }
             | EngineEvent::Eat { actor, .. }
             | EngineEvent::Work { actor, .. }
-            | EngineEvent::Make { actor, .. } => actor,
+            | EngineEvent::Make { actor, .. }
+            | EngineEvent::Trade { actor, .. } => actor,
         }
     }
 }
@@ -693,6 +759,11 @@ struct Keys {
     vars: BTreeMap<String, Var>,
     /// By full key (`stat.fishing`).
     stats: BTreeMap<String, StatId>,
+    /// The keys of items and shops by content id, for events that name them.
+    item_keys: BTreeMap<u32, String>,
+    shop_keys: BTreeMap<u32, String>,
+    /// The items that stack, so may be money.
+    stacking: BTreeSet<u32>,
     /// Content id to key and display name, for the handles of NPCs and objects.
     named: BTreeMap<(&'static str, u32), (String, String)>,
 }
@@ -702,6 +773,13 @@ impl Keys {
         let defs = &content.defs;
         let items = defs.items.keys();
         let items = items.filter_map(|key| Some((key.clone(), content.ids.id(key)?)));
+        let by_id = |key: &String| Some((content.ids.id(key)?, key.clone()));
+        let stacking = defs.items.iter().filter(|(_, d)| d.stackable);
+        let stacking = stacking
+            .filter_map(|(key, _)| content.ids.id(key))
+            .collect();
+        let item_keys = defs.items.keys().filter_map(by_id).collect();
+        let shop_keys = defs.shops.keys().filter_map(by_id).collect();
         let vars = defs.vars.iter().filter_map(|(key, def)| {
             let (default, boolean) = match def.default {
                 VarValue::Int(n) => (n, false),
@@ -730,6 +808,9 @@ impl Keys {
         });
         Keys {
             named: named.collect(),
+            item_keys,
+            shop_keys,
+            stacking,
             items: items.collect(),
             vars: vars.collect(),
             stats: stats.collect(),
@@ -1112,6 +1193,14 @@ impl ScriptHost {
         self.work_handler(kind, target).is_some()
     }
 
+    /// The handler for a buy or sell at this shop: its own `<kind>:<shop>`, then `<kind>:*`.
+    fn trade_handler(&self, kind: EventKind, shop: u32) -> Option<&Function> {
+        let events = &self.registry.events;
+        let key = self.keys.shop_keys.get(&shop).map_or("", String::as_str);
+        let own = events.get(&format!("{}:{key}", kind.word()));
+        own.or_else(|| events.get(&format!("{}:*", kind.word())))
+    }
+
     /// Whether a handler is bound to `kind` for this creature (`None` for a player).
     pub fn has_event(&self, kind: EventKind, def: Option<u32>) -> bool {
         self.event_handler(kind, def).is_some()
@@ -1127,6 +1216,10 @@ impl ScriptHost {
             } => (
                 self.work_handler(event.kind(), target)?,
                 self.work_who(target),
+            ),
+            EngineEvent::Trade { shop, .. } => (
+                self.trade_handler(event.kind(), *shop)?,
+                self.keys.shop_keys.get(shop).cloned().unwrap_or_default(),
             ),
             _ => (
                 self.event_handler(event.kind(), owner.def)?,
@@ -1193,6 +1286,28 @@ impl ScriptHost {
                     table.set("recipe", recipe)?;
                     table.set("amount", amount)?;
                     table.set("direct", direct)?;
+                }
+                EngineEvent::Trade {
+                    actor,
+                    shop,
+                    keeper,
+                    item,
+                    amount,
+                    value,
+                    tradeable,
+                    stock,
+                    buy_back,
+                    selling: _,
+                } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                    table.set("shop", self.keys.shop_keys.get(&shop).map(String::as_str))?;
+                    table.set("keeper", keeper)?;
+                    table.set("item", self.keys.item_keys.get(&item).map(String::as_str))?;
+                    table.set("amount", amount)?;
+                    table.set("value", value)?;
+                    table.set("tradeable", tradeable)?;
+                    table.set("stock", stock)?;
+                    table.set("buy_back", buy_back)?;
                 }
             }
             Ok(vec![Value::Table(table)])
@@ -1297,6 +1412,10 @@ impl ScriptHost {
             (None, Answer::Number(n)) if script.boolean => vec![Value::Boolean(n != 0)],
             (None, Answer::Number(n)) => vec![Value::Number(f64::from(n))],
             (None, Answer::Choice(n)) => vec![Value::Number(f64::from(n) + 1.0)],
+            (None, Answer::Word(word)) => match self.lua.create_string(word) {
+                Ok(word) => vec![Value::String(word)],
+                Err(e) => return Step::Failed(e.to_string()),
+            },
         };
         script.boolean = false;
         let arguments: MultiValue = arguments.into_iter().collect();
@@ -1548,6 +1667,7 @@ fn sandbox(
         .chain(content.defs.objects.keys())
         .map(|k| (k.clone(), ()))
         .collect();
+    let shops: Vec<String> = content.defs.shops.keys().cloned().collect();
     let on_engine_event =
         lua.create_function(move |_, (kind, who, run): (String, String, Function)| {
             let fail = |why: String| Err(mlua::Error::runtime(why));
@@ -1561,6 +1681,10 @@ fn sandbox(
             } else if kind == "make" {
                 if who != "*" && !(who.starts_with("object.") && named.contains_key(&who)) {
                     return fail(format!("make is for object.<key> or *, not {who}"));
+                }
+            } else if kind == "buy" || kind == "sell" {
+                if who != "*" && !shops.contains(&who) {
+                    return fail(format!("{kind} is for shop.<key> or *, not {who}"));
                 }
             } else if who != "player" && who != "*" {
                 if !who.starts_with("npc.") {
@@ -1634,6 +1758,7 @@ fn unknown_key(code: &str, content: &Content) -> Option<String> {
             Some(("npc", _)) => defs.npcs.contains_key(key),
             Some(("var", _)) => defs.vars.contains_key(key),
             Some(("object", _)) => defs.objects.contains_key(key),
+            Some(("shop", _)) => defs.shops.contains_key(key),
             Some(_) => continue,
         };
         if !known {

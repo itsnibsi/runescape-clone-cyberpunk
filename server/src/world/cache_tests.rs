@@ -11,7 +11,8 @@ use shared::inventory::ItemStack;
 use shared::protocol::{ClientMessage, LostStack, RecoveryCache, ServerMessage};
 
 const BONE: u32 = 100;
-const COIN: u32 = 101;
+/// The shipped `item.scrip`: the shop scripts name the money by key.
+const COIN: u32 = 3;
 const CLUB: u32 = 102;
 const COUNTER: u32 = 500;
 const CLINIC: (i32, i32) = (30, 30);

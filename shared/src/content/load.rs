@@ -1,7 +1,8 @@
 //! Reading and validating `<content>/data/**/*.toml`.
 
+use super::Stacking;
 use super::{Defs, Kind, VarDef, VarValue, VarbitDef};
-use crate::containers::Layout;
+use crate::containers::{BANK, Layout};
 use crate::inventory::MAX_STACK;
 use crate::shop::{CURRENCY_KEY, SHOP_SLOTS};
 use crate::xp::MAX_LEVEL;
@@ -332,6 +333,9 @@ impl Loader {
             Kind::Container => {
                 let def: super::ContainerDef = parse(value)?;
                 check_container(&def)?;
+                if key == BANK && def.stacking != Stacking::All {
+                    return Err("the bank needs stacking = \"all\"".into());
+                }
                 self.defs.containers.insert(key, def);
             }
             Kind::Quest => {
@@ -364,6 +368,9 @@ impl Loader {
                 let def: super::ShopDef = parse(value)?;
                 if def.name.trim().is_empty() {
                     return Err("name must not be empty".into());
+                }
+                if def.restock_beats == 0 || def.clear_beats == 0 {
+                    return Err("restock_beats and clear_beats must be at least 1".into());
                 }
                 if def.stock.len() > SHOP_SLOTS {
                     return Err(format!("a shelf holds {SHOP_SLOTS} different things"));

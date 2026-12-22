@@ -70,6 +70,22 @@ function exchange(trade)
     return yield("exchange", trade)
 end
 
+-- In a `buy:` or `sell:` handler: do what the player asked at `price` each, in `currency`, as many as fit, all of one
+-- step or nothing. Once per handler. Says what stopped it: "ok", "stock" (the shelf has fewer), "money" (cannot pay),
+-- "room" (no room in the pack), "purse" (the pack can hold no more money) or "shelf" (the shop cannot take it).
+function trade(price, currency)
+    return yield("trade", price, currency)
+end
+
+function open_bank()
+    yield("open_bank")
+end
+
+-- Open `shop`'s window, or that of whoever is being talked to. False if there is none.
+function open_shop(shop)
+    return yield("open_shop", shop)
+end
+
 function var(key)
     return yield("var", key)
 end
@@ -187,7 +203,7 @@ function on_event(key, run)
     end
     -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`, `work:<object or npc>`, `make:<object>`...
     local event, who = string.match(key, "^(%a+):(.+)$")
-    if event == "swing" or event == "hit" or event == "deal" or event == "eat" or event == "work" or event == "make" then
+    if event == "swing" or event == "hit" or event == "deal" or event == "eat" or event == "work" or event == "make" or event == "buy" or event == "sell" then
         return on_engine_event(event, who, run)
     end
     error("unknown event key " .. key)

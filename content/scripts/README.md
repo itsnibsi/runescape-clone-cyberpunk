@@ -34,10 +34,13 @@ The folders under `server/` are only for people: the loader runs every `.luau` o
 | `objects/climbing.luau` | Ladders, manhole, stairs |
 | `objects/street_tech.luau` | Terminals, vending machines, ad screens (what they say depends on `x`) |
 | `objects/city.luau` | The City's terminal and vending machine |
+| `objects/bank.luau` | `"Bank"` on any NPC or object: opens the bank |
+| `shops/trade.luau` | `"Trade"`, `buy:*` and `sell:*`: every shop, its money, prices and refusals |
 | `shared/combat.luau` | Fight maths, one blow, abilities, XP shares, combat level |
 | `shared/chances.luau` | Gather and burn percentages |
 | `shared/words.luau` | "scrap_steel" to "scrap steel", "an eel" |
 | `shared/quest.luau` | `Quest.bind(var)` |
+| `shared/prices.luau` | What shops ask and pay; the client's copy is `shared/src/shop.rs` |
 
 ## How the pieces call each other
 
@@ -49,6 +52,7 @@ engine ── picked option ──> quests/  npcs/  objects/
        ── eat ────────────> combat/eat
        ── work, make ─────> skills/gather, skills/make ──> shared/chances, shared/words
        ── NPC timer ──────> skills/fishing_spots
+       ── buy, sell ──────> shops/trade ──> shared/prices ── trade
        ── formula ────────> shared/combat, shared/chances (bound in formulas.luau, chances.luau)
 ```
 
@@ -68,6 +72,12 @@ start.
   `count` and `burns`. `make.luau` does the rest.
 - **A ladder or stair:** place `object.ladder_up`, `ladder_down`, `manhole`, `stairs_up` or `stairs_down`
   (`docs/design/maps.md`).
+
+- **A shop:** add `[shop.<name>]` with its `stock` to `content/data/shops.toml`, and give an NPC `shop` and the `Trade`
+  option (`docs/guides/shop.md`). One with rules of its own binds `buy:shop.<name>` or `sell:shop.<name>`.
+  What a shop refuses (untradeable things, the money, anything worth nothing) and what it charges are checked only in
+  `shops/trade.luau`: the engine does what `trade` asks, so a shop with its own `buy:` or `sell:` handler must check them.
+- **A bank booth or clerk:** give the object or NPC the `Bank` option.
 
 ### A line or choice on an NPC or object
 

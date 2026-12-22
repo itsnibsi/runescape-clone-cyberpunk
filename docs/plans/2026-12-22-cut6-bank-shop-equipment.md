@@ -57,3 +57,7 @@ and the recovery cache's own rules (cut 7).
 ## Log
 - 2026-12-22: approved (client keeps its own price copy; restock numbers in shops.toml; gear bonuses wait for cut 7). Step 1 done: `world/trade_golden_tests.rs`, five stories fingerprinted from the Rust rules.
 - 2026-12-22: step 2 done: `shared::inventory::transfer` is the one move behind deposit and withdraw; `containers.toml` says the bank closes its gaps and which worn slot piles.
+- 2026-12-22: steps 3 to 6 built on `feat/cut6`, trade goldens unchanged. Differences from the text above: shelves are
+  `world/shelf.rs`, buy-back still reads what is held for the player; instead of `exchange` reaching a shelf there is one
+  verb, `trade(price, currency)`, in `buy:`/`sell:` handlers; `bank.rs` became `stored.rs`. Left: your play check.
+

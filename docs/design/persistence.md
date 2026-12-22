@@ -30,7 +30,7 @@ empty. The machinery stays:
 | Each turn of gathering or making, with its items, XP and vars: at once | `World` (`runs.rs`), for `skills/*.luau` |
 | Being knocked out, recovering from the cache or losing it: at once | `World` (`combat.rs`, `cache.rs`) |
 | Fitting or removing an implant, using a charge cell: at once | `World` (`implants.rs`) |
-| Equipping, unequipping, depositing, withdrawing, buying or selling: at once | `World` (`equipment.rs`, `bank.rs`, `shop.rs`) |
+| Equipping, unequipping, depositing, withdrawing, buying or selling: at once | `World` (`equipment.rs`, `stored.rs`, `shelf.rs`) |
 
 Economically important events (trades, Exchange) will save immediately when they exist.
 After a `kill -9` a character is at most one autosave interval (60 s) behind.

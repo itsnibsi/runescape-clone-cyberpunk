@@ -1,9 +1,9 @@
 # Items, inventory, equipment, bank, shops and ground items
 
 Code: the engine owns containers and every move between them (`shared::inventory`, `shared::containers` from
-`content/data/core/containers.toml`, `server/src/world/{items,equipment,bank,shop}.rs`; shop rules `shared::shop`); client
-`scripts/ground_items.gd` and `scripts/ui/{inventory,equipment,bank,shop}_panel.gd`. Bank and shop rules are due to
-become scripts (`docs/plans/2026-12-22-cut6-bank-shop-equipment.md`).
+`content/data/core/containers.toml`, `server/src/world/{items,equipment,stored,shelf}.rs`); what opens the bank, and what a
+shop charges and refuses, are scripts (`content/scripts/server/objects/bank.luau`, `shops/trade.luau`); client
+`scripts/ground_items.gd` and `scripts/ui/{inventory,equipment,bank,shop}_panel.gd`.
 
 ## Inventory
 - 28 slots. Slots are fixed; only the items in them are dragged. Onto an empty slot it moves, onto an item they swap.
@@ -52,7 +52,7 @@ dermal and OS core. They stay in you through a death.
   unavailable") and ignore clicks meanwhile.
 - On the Equipment tab a left click on banked gear puts it on, and what was worn there goes to the bank; other things
   still withdraw. Right click offers both on either tab.
-- Everything stacks there. It has no gaps: when a stack runs out the rest move up. Dragging onto an item swaps; onto
+- Everything stacks there (content is refused unless `container.bank` says `stacking = "all"`). It has no gaps: when a stack runs out the rest move up. Dragging onto an item swaps; onto
   empty space puts it last.
 - The bottom row picks what a left click moves (1, 5, 10, All); right click offers those and a typed amount. Of things
   that do not stack, an amount takes that many starting from the one clicked.
@@ -66,8 +66,8 @@ dermal and OS core. They stay in you through a death.
 - It sells at an item's `value` and pays half, rounded down. What would fetch nothing is refused, as are Scrip and
   untradeable things. Prices do not move with stock.
 - Everyone shares one shelf of 40 slots. A shop's own lines stay listed at 0 when sold out and come back one every 30
-  seconds. Whatever else it is sold, including extra of an own line, can be bought back and goes one every minute. A
-  full shelf takes only more of what it already has.
+  seconds (`restock_beats`, 50). Whatever else it is sold, including extra of an own line, can be bought back and goes one
+  every minute (`clear_beats`, 100). A full shelf takes only more of what it already has.
 - The shelf resets when the server restarts.
 - The panel has a **Buy** tab (the shelf) and a **Sell** tab (the inventory, flowing across the same
   width as the shelf, 12 slots). A left click only picks. The
