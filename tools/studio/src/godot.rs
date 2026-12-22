@@ -487,7 +487,11 @@ mod tests {
         let copy = Path::new(&folder).join("content/maps/0_0.toml");
         std::fs::write(&copy, "edited").unwrap();
         editor_folder(root.path()).unwrap();
-        assert_eq!(std::fs::read_to_string(&copy).unwrap(), "map", "fresh each time");
+        assert_eq!(
+            std::fs::read_to_string(&copy).unwrap(),
+            "map",
+            "fresh each time"
+        );
     }
 
     #[test]

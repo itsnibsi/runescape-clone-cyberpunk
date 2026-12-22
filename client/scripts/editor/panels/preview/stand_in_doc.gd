@@ -221,6 +221,12 @@ func problems() -> Array:
 static func _problem(severity: String, code: String, message: String, e: Dictionary) -> Dictionary:
 	return {"severity": severity, "code": code, "message": message, "square": square_of(e), "tile": e.tile, "uid": e.uid}
 
+func zones_dirty() -> bool:
+	return false
+
+func discard_changes() -> Dictionary:
+	return {"ok": true, "error": "", "squares": [], "zones": false, "backup": ""}
+
 func dirty() -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
 	out.assign(_dirty.keys())

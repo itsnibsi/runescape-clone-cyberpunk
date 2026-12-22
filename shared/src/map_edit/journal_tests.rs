@@ -320,6 +320,29 @@ fn discarding_removes_the_offered_journal_and_nothing_else() {
 }
 
 #[test]
+fn giving_up_changes_takes_back_squares_and_zones_and_keeps_a_copy() {
+    let dir = four();
+    let recovery = TempDir::new().unwrap();
+    let mut doc = with_recovery(&dir, recovery.path());
+    let before = all_text(&doc);
+    // Zones alone count as unsaved too.
+    doc.set_zone(None, Some(zone())).unwrap();
+    assert!(doc.dirty().is_empty() && doc.zones_dirty());
+    doc.discard_changes().unwrap();
+    assert!(!doc.zones_dirty());
+
+    doc.set_zone(None, Some(zone())).unwrap();
+    doc.place(&[object("crate", 1, 1, 0)]).unwrap();
+    let delta = doc.discard_changes().unwrap();
+    assert!(doc.dirty().is_empty() && !doc.zones_dirty());
+    assert_eq!(all_text(&doc), before);
+    let kept = fs::read_to_string(Path::new(&delta.backup).join("maps/0_0.toml")).unwrap();
+    assert!(kept.contains("crate"));
+    let next = with_recovery(&dir, recovery.path());
+    assert!(next.recovery().is_none(), "not offered as lost work");
+}
+
+#[test]
 fn another_content_folder_has_its_own_journal() {
     let dir = four();
     let other = content(&[("0_0.toml", &dirt(0, 0, "spawn = { x = 4, y = 4 }\n", ""))]);

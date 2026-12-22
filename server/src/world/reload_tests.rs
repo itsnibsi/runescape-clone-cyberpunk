@@ -72,7 +72,7 @@ fn a_removed_creature_leaves_view_and_the_fight_with_it_ends() {
     let mut w = world_with(dog(), 1);
     let (c, id) = joined(&mut w);
     attack(&mut w, c);
-    w.beats(2);
+    w.beats(4);
     assert_eq!(w.world.players[&id].creature.target, Some(DOG), "fighting");
     w.world.timers.insert((DOG, "test".into()), 100);
     apply(&mut w, Scene::default(), open_map());

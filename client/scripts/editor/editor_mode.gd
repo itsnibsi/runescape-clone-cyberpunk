@@ -30,7 +30,6 @@ const TOOL_SCRIPTS := {
 ## Where the mirror axis and reference image of each square are kept; `--editor-settings=` overrides.
 const SETTINGS := "res://areas/editor.json"
 const RELOAD_TIMEOUT := 5.0
-const NO_MAP_RELOAD := "Saved. This server cannot reread maps yet: restart the game to play them."
 const PROBLEM_DELAY := 0.25
 const GRID_REACH := 40
 const DRAG_PIXELS := 6.0
@@ -374,9 +373,13 @@ func heights_changed() -> void:
 
 func _refresh_document() -> void:
 	_problems = doc.problems()
-	var unsaved: int = doc.dirty().size()
+	var unsaved := _unsaved()
 	shell.show_document(unsaved, _problems.size(), doc.undo_label())
 	_draw_marks()
+
+## Files that saving would write: one a square, and one for all the zones.
+func _unsaved() -> int:
+	return doc.dirty().size() + int(doc.zones_dirty())
 
 # ---- tools, brush, selection ----
 
@@ -565,8 +568,8 @@ func escape() -> void:
 	elif not state.selection.is_empty():
 		state.set_selection(PackedInt64Array())
 	else:
-		var unsaved: int = doc.dirty().size()
-		var note := " The %d unsaved squares are kept until you quit." % unsaved if unsaved > 0 else ""
+		var unsaved := _unsaved()
+		var note := " The %d unsaved files are kept until you quit." % unsaved if unsaved > 0 else ""
 		shell.confirm("Leave the map editor?" + note, "Leave", leave)
 
 # ---- the mirror ----
@@ -721,12 +724,10 @@ func reload_server(then: Callable) -> void:
 func on_server_message(text: String) -> void:
 	if not _pending_reload.is_valid():
 		return
-	# A server without `::reload maps` takes it for `::reload` and answers about its scripts.
-	var no_maps := text.begins_with("Scripts ")
-	if no_maps or text.begins_with("Maps reloaded") or text.begins_with("Maps not reloaded"):
+	if text.begins_with("Maps reloaded") or text.begins_with("Maps not reloaded"):
 		var then := _pending_reload
 		_pending_reload = Callable()
-		then.call(text.begins_with("Maps reloaded"), NO_MAP_RELOAD if no_maps else text)
+		then.call(text.begins_with("Maps reloaded"), text)
 
 # ---- every frame ----
 

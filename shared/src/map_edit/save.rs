@@ -73,7 +73,8 @@ impl Document {
         self.root.join(ZONES)
     }
 
-    pub(super) fn zones_dirty(&self) -> bool {
+    /// Whether the zones differ from disk.
+    pub fn zones_dirty(&self) -> bool {
         self.zones != self.zones_base.1
     }
 
@@ -216,6 +217,16 @@ impl Document {
     /// Take the disk's version of these squares, and of the zones if they changed there. The document's own versions
     /// of what differs are copied to the recovery folder first. Clears undo.
     pub fn reload_from_disk(&mut self, keys: &[Key]) -> Result<Delta, String> {
+        self.take_disk(keys, false)
+    }
+
+    /// Give up everything unsaved, zones too. A copy goes to the recovery folder, as with [`Self::reload_from_disk`].
+    pub fn discard_changes(&mut self) -> Result<Delta, String> {
+        let keys = self.dirty();
+        self.take_disk(&keys, self.zones_dirty())
+    }
+
+    fn take_disk(&mut self, keys: &[Key], with_zones: bool) -> Result<Delta, String> {
         self.cancel();
         let mut read = Vec::new();
         for &key in keys {
@@ -228,7 +239,8 @@ impl Document {
             read.push((key, found));
         }
         let zones_text = read_if_there(&self.zones_path())?;
-        let zones = if zones_text == self.zones_base.0 && !self.is_stale(Part::Zones) {
+        let unchanged = zones_text == self.zones_base.0 && !self.is_stale(Part::Zones);
+        let zones = if unchanged && !with_zones {
             None
         } else {
             let doc = zones_text.as_deref().map(ZoneDoc::parse).transpose()?;

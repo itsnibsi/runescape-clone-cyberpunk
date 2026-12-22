@@ -50,12 +50,20 @@ func _notification(what: int) -> void:
 ## Do `then` (leave the editor, quit) once nothing unsaved would be lost, or the author says to lose it.
 func guard(then: Callable) -> void:
 	var dirty: Array = state.doc.dirty()
-	if dirty.is_empty():
+	var what := PackedStringArray()
+	if not dirty.is_empty():
+		what.append("%s (%s)" % [_count(dirty.size(), "square"), _names(dirty)])
+	if state.doc.zones_dirty():
+		what.append("the zones")
+	if what.is_empty():
 		then.call()
 		return
-	var asked := _ask("Unsaved changes", "%s changed and not saved: %s." % [_count(dirty.size(), "square"), _names(dirty)])
+	var asked := _ask("Unsaved changes", "Changed and not saved: %s." % " and ".join(what))
 	asked.button("Save", func() -> void: save(then))
-	asked.button("Discard", then)
+	asked.button("Discard", func() -> void:
+		# Really given up, or the next start would offer it as lost work.
+		if state.apply(state.doc.discard_changes()):
+			then.call())
 	asked.button("Cancel")
 
 ## `Ctrl+S`. `then` runs only if the files were written.

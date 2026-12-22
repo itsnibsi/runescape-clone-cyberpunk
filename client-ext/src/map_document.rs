@@ -658,6 +658,18 @@ impl MapDocument {
         self.edit(|d| d.reload_from_disk(&keys).map_err(EditError))
     }
 
+    /// Whether the zones differ from disk; `dirty` names only squares.
+    #[func]
+    fn zones_dirty(&self) -> bool {
+        self.document.as_ref().is_some_and(Document::zones_dirty)
+    }
+
+    /// Everything back to what is on disk, having kept a copy.
+    #[func]
+    fn discard_changes(&mut self) -> VarDictionary {
+        self.edit(|d| d.discard_changes().map_err(EditError))
+    }
+
     #[func]
     fn save(&mut self, force: bool) -> VarDictionary {
         let report = self.document.as_mut().map(|d| d.save(force));

@@ -225,6 +225,8 @@ redo_label() -> String
 
 problems() -> Array         # {severity: "error"|"warning", code, message, square, tile, uid (0 none)}
 dirty() -> Array[Vector3i]  # differs from disk; undoing back clears it
+zones_dirty() -> bool       # the same for zones.toml
+discard_changes() -> Dictionary   # Delta; everything back to disk after keeping a copy; clears undo
 changed_on_disk() -> Array[Vector3i]
 reload_from_disk(squares: Array[Vector3i]) -> Dictionary   # Delta; clears undo
 save(force: bool) -> Dictionary   # force: despite errors. {ok, written: PackedStringArray, error, problems, conflicts}
