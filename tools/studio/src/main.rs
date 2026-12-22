@@ -27,7 +27,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio look [name...] [--tour=<file>]       photograph the places of client/tours/world.txt (or those whose names begin so) into
                                               target/look/, with one sheet of them all and what each costs to draw
   studio art neon [kit...]                    build the neon kits from tools/blender/neon and import them (needs Blender: BLENDER=<exe>)
-  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|editor|shot|arena|route (shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
+  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|editor|drive|shot|arena|route (drive <steps file> [--keep] does a job in the editor on a copy, pictures in target/drive/shots; shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> draws the contact sheet)";
 
 fn main() -> ExitCode {
     let all: Vec<String> = std::env::args().skip(1).collect();
@@ -245,6 +245,22 @@ fn main() -> ExitCode {
                     Ok(folder) => rest.insert(0, folder),
                     Err(error) => {
                         eprintln!("cannot copy the content for the editor smoke: {error}");
+                        return ExitCode::from(1);
+                    }
+                }
+            }
+            if mode == godot::Mode::Drive {
+                let keep = rest.iter().any(|a| a == "--keep");
+                rest.retain(|a| a != "--keep");
+                if let Some(steps) = rest.first_mut()
+                    && let Ok(whole) = std::path::absolute(&*steps)
+                {
+                    *steps = whole.to_string_lossy().replace('\\', "/");
+                }
+                match godot::drive_folder(&root, keep) {
+                    Ok(folder) => rest.insert(0, folder),
+                    Err(error) => {
+                        eprintln!("cannot copy the content to work on: {error}");
                         return ExitCode::from(1);
                     }
                 }

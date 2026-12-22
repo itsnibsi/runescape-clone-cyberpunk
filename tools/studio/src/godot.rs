@@ -27,10 +27,12 @@ pub enum Mode {
     Maps,
     /// The map editor, driven by clicks and keys on a copy of the content (`editor_smoke.gd`).
     Editor,
+    /// A job done in the editor from a list of steps, with pictures (`editor_drive.gd`).
+    Drive,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 16] = [
+    pub const ALL: [Mode; 17] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
@@ -47,6 +49,7 @@ impl Mode {
         Mode::Net,
         Mode::Maps,
         Mode::Editor,
+        Mode::Drive,
     ];
 
     pub fn name(self) -> &'static str {
@@ -67,6 +70,7 @@ impl Mode {
             Mode::Net => "net",
             Mode::Maps => "maps",
             Mode::Editor => "editor",
+            Mode::Drive => "drive",
         }
     }
 
@@ -173,6 +177,31 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
             args.extend(rest[1..].iter().cloned());
             headless(args, "EDITOR_OK", 240)
         }
+        // `<folder> <steps file>`: the folder is a copy of the content, the pictures go beside it.
+        Mode::Drive => {
+            let [folder, steps, more @ ..] = rest else {
+                return Err("drive needs a file of steps (editor_drive.gd says how)".to_string());
+            };
+            let mut args = strings(&["--audio-driver", "Dummy", "--resolution", "1600x900", "--"]);
+            args.push(server_arg());
+            args.push(format!("--editor-drive={steps}"));
+            for (flag, file) in [
+                ("content", "content"),
+                ("editor-settings", "editor.json"),
+                ("editor-lists", "lists.json"),
+                ("editor-stamps", "stamps"),
+                ("editor-shots", "shots"),
+            ] {
+                args.push(format!("--{flag}={folder}/{file}"));
+            }
+            args.extend(more.iter().cloned());
+            Spec {
+                args,
+                ok_marker: Some("DRIVE_OK"),
+                limit_secs: 240,
+                headed: true,
+            }
+        }
         Mode::World => {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());
@@ -235,11 +264,24 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
 
 /// A fresh folder under `target/` with a copy of the content, for the editor smoke to write in.
 pub fn editor_folder(root: &Path) -> std::io::Result<String> {
-    let folder = root.join("target").join("editor-smoke");
-    if folder.exists() {
-        std::fs::remove_dir_all(&folder)?;
+    scratch(root, "editor-smoke", false)
+}
+
+/// The same for `studio godot drive`; `keep` goes on with the copy the last job left.
+pub fn drive_folder(root: &Path, keep: bool) -> std::io::Result<String> {
+    let folder = scratch(root, "drive", keep)?;
+    std::fs::create_dir_all(Path::new(&folder).join("shots"))?;
+    Ok(folder)
+}
+
+fn scratch(root: &Path, name: &str, keep: bool) -> std::io::Result<String> {
+    let folder = root.join("target").join(name);
+    if !(keep && folder.join("content").is_dir()) {
+        if folder.exists() {
+            std::fs::remove_dir_all(&folder)?;
+        }
+        copy_folder(&root.join("content"), &folder.join("content"))?;
     }
-    copy_folder(&root.join("content"), &folder.join("content"))?;
     Ok(folder.to_string_lossy().replace('\\', "/"))
 }
 
