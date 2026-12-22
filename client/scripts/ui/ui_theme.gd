@@ -292,6 +292,8 @@ static func dress(control: Control, style: String) -> void:
 		_set_field(made, "LineEdit", style)
 	elif control is PanelContainer:
 		made.set_stylebox("panel", "PanelContainer", style_box(style))
+	elif control is HSeparator and style != "separator":  # which it has already
+		_set_rule(made, style)
 	else:
 		return
 	control.theme = made
@@ -300,6 +302,16 @@ static func theme() -> Theme:
 	if _theme == null:
 		_theme = _build() if error.is_empty() else Theme.new()
 	return _theme
+
+## A separator is as thick as its box, which only the engine's line says by itself.
+static func _set_rule(made: Theme, style: String) -> void:
+	var rule := StyleBoxLine.new()
+	for layer: Dictionary in _part("frame", look(style).get("frame", ""), []):
+		if layer.kind == "bar":
+			rule.color = layer.color
+			rule.thickness = layer.size
+	made.set_stylebox("separator", "HSeparator", rule)
+	made.set_constant("separation", "HSeparator", rule.thickness)
 
 ## A panel's top row: its title and the button that closes it.
 static func header(title: Label, close: Control) -> HBoxContainer:
@@ -423,14 +435,7 @@ static func _build() -> Theme:
 	made.set_type_variation("Padded", "ScrollContainer")
 	made.set_stylebox("panel", "Padded", style_box("padded"))
 
-	# A separator is as thick as its box, which only the engine's line says by itself.
-	var rule := StyleBoxLine.new()
-	for layer: Dictionary in _part("frame", look("separator").get("frame", ""), []):
-		if layer.kind == "bar":
-			rule.color = layer.color
-			rule.thickness = layer.size
-	made.set_stylebox("separator", "HSeparator", rule)
-	made.set_constant("separation", "HSeparator", rule.thickness)
+	_set_rule(made, "separator")
 
 	_set_button(made, "Button", "button")
 	made.set_type_variation("ChatSend", "Button")

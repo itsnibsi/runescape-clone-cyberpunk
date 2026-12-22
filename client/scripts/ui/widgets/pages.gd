@@ -13,15 +13,17 @@ var shown := 0
 var _buttons: Array[Button] = []
 var _place := Place.new()
 
-func _init(titles: PackedStringArray) -> void:
-	add_theme_constant_override(&"separation", UiTheme.TIGHT)
+## `gap` is between the buttons and the page, `least` the narrowest a button is.
+func _init(titles: PackedStringArray, align := BoxContainer.ALIGNMENT_CENTER, gap: int = UiTheme.TIGHT, least := 0) -> void:
+	add_theme_constant_override(&"separation", gap)
 	var bar := HBoxContainer.new()
-	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.alignment = align
 	bar.add_theme_constant_override(&"separation", UiTheme.TIGHT)
 	add_child(bar)
 	for title: String in titles:
 		var button := Button.new()
 		button.text = title
+		button.custom_minimum_size.x = least
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE
 		button.set_pressed_no_signal(_buttons.is_empty())

@@ -204,7 +204,7 @@ fn inside(window: &Window, name: &str) -> Vec<String> {
         Widget::Row { children, .. }
         | Widget::Column { children, .. }
         | Widget::Panel { children, .. } => children.clone(),
-        Widget::Tabs { pages } => pages.iter().map(|(p, t)| format!("{p}={t}")).collect(),
+        Widget::Tabs { pages, .. } => pages.iter().map(|(p, t)| format!("{p}={t}")).collect(),
         other => panic!("{other:?}"),
     }
 }
@@ -212,7 +212,18 @@ fn inside(window: &Window, name: &str) -> Vec<String> {
 #[test]
 fn a_part_of_every_type_can_be_added() {
     for kind in [
-        "row", "column", "panel", "tabs", "label", "button", "field", "amount", "slots",
+        "row",
+        "column",
+        "panel",
+        "tabs",
+        "label",
+        "button",
+        "field",
+        "amount",
+        "slots",
+        "separator",
+        "price",
+        "quantity",
     ] {
         let (window, now) = after(&[], |doc| {
             assert_eq!(doc.add("pack", kind, "frame", 1).unwrap(), kind);

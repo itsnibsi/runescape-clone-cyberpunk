@@ -211,7 +211,7 @@ func _refined(of: Dictionary, name: String, node: Dictionary, type: String) -> D
 			of.merge({"default": "fit", "start": 120, "low": 1}, true)
 			of.about = "Points; fit, its natural size; or fill, a share of the room that is left"
 		"gap":
-			of.merge({"default": 0, "choices": theme().get("space", {}).keys(), "start": 0}, true)
+			of.merge({"default": "tight" if type == "tabs" else 0, "choices": theme().get("space", {}).keys(), "start": 0}, true)
 			of.about = "Between what is in it: a space of the look, or points"
 		"style":
 			var styles: Array = theme().get("style", {}).keys()
@@ -221,7 +221,11 @@ func _refined(of: Dictionary, name: String, node: Dictionary, type: String) -> D
 		"intent":
 			of.choices = Array(doc.intents_for("button", ""))
 		"do":
-			of.choices = ["close"]
+			of.choices = ["close", "trade"]
+		"bind":
+			of.choices = Array(doc.data_for(type))
+		"align":
+			of.default = "center" if type == "tabs" else "start"
 		"drag":
 			of.choices = Array(doc.intents_for("drag", node.get("bind", "")))
 		"worn_when_shown":
@@ -231,11 +235,11 @@ func _refined(of: Dictionary, name: String, node: Dictionary, type: String) -> D
 		"across":
 			of.merge({"start": 4, "low": 1}, true)
 			of.default = ""
-		"rows":
+		"rows", "title_width":
 			of.default = 0
-		"clear", "flush":
+		"clear", "flush", "hides":
 			of.default = false
-		"text":
+		"text", "unit":
 			of.default = ""
 		"places":
 			of.about = "A line for each row of slots, their names with spaces between, - for a gap"
@@ -254,8 +258,8 @@ func _menu_line(of: Dictionary, bind: String) -> Dictionary:
 	of.default = {"do": "examine"}
 	of.fields.intent.choices = Array(doc.intents_for("menu", bind))
 	of.fields["do"].choices = of.fields["do"].choices.filter(func(a: String) -> bool:
-		return a != "close" and (a != "use" or bind == "inventory.slots"))
-	of.fields.amounts = _choose(of.fields.amounts, named(["amount"]))
+		return a not in ["close", "trade"] and (a != "use" or bind == "inventory.slots"))
+	of.fields.amounts = _choose(of.fields.amounts, named(["amount", "quantity"]))
 	of.fields.first_when_shown = _choose(of.fields.first_when_shown, pages())
 	for name: String in of.fields.keys():
 		if of.fields[name].has("choices") and of.fields[name].choices.is_empty():

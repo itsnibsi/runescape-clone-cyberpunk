@@ -6,18 +6,6 @@ func send_intent(what: String, args: Dictionary) -> bool:
 	_say(what, [args])
 	return true
 
-func move_item(from: int, to: int) -> void:
-	_say("move_item", [from, to])
-
-func buy(slot: int, item: int, count: int) -> void:
-	_say("buy", [slot, item, count])
-
-func sell(slot: int, item: int, count: int) -> void:
-	_say("sell", [slot, item, count])
-
-func shop_close() -> void:
-	_say("shop_close", [])
-
 func make(recipe: int, count: int) -> void:
 	_say("make", [recipe, count])
 

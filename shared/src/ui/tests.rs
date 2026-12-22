@@ -7,6 +7,7 @@ use std::path::Path;
 
 const BANK: &str = include_str!("../../../content/ui/bank.toml");
 const INVENTORY: &str = include_str!("../../../content/ui/inventory.toml");
+const SHOP: &str = include_str!("../../../content/ui/shop.toml");
 const BASE_THEME: &str = include_str!("../../../content/ui/base.toml");
 
 fn root() -> std::path::PathBuf {
@@ -32,6 +33,7 @@ fn broken(file: &str, old: &str, new: &str) -> Vec<ContentError> {
         ("ui/bank.toml", BANK),
         ("ui/base.toml", BASE_THEME),
         ("ui/inventory.toml", INVENTORY),
+        ("ui/shop.toml", SHOP),
     ]
     .map(|(name, text)| {
         let text = text.replace("\r\n", "\n");
@@ -60,6 +62,7 @@ fn refused(file: &str, old: &str, new: &str, on: &str, says: &str) {
     let text = match file {
         "ui/bank.toml" => BANK,
         "ui/base.toml" => BASE_THEME,
+        "ui/shop.toml" => SHOP,
         _ => INVENTORY,
     };
     let text = text.replace("\r\n", "\n").replace(old, new);
@@ -78,6 +81,73 @@ fn base(old: &str, new: &str, on: &str, says: &str) {
 
 fn inventory(old: &str, new: &str, on: &str, says: &str) {
     refused("ui/inventory.toml", old, new, on, says);
+}
+
+fn shop(old: &str, new: &str, on: &str, says: &str) {
+    refused("ui/shop.toml", old, new, on, says);
+}
+
+#[test]
+fn a_widget_shows_only_what_it_can() {
+    for (old, new, says) in [
+        (
+            "bind = \"shop.name\"",
+            "bind = \"shop.money\"",
+            "`shop.money` is not words",
+        ),
+        (
+            "bind = \"shop.total\"",
+            "bind = \"shop.name\"",
+            "`shop.name` is not an amount of Scrip",
+        ),
+        (
+            "bind = \"shop.slots\"",
+            "bind = \"shop.name\"",
+            "`shop.name` is not items",
+        ),
+    ] {
+        shop(old, new, new, says);
+    }
+    shop(
+        ", bind = \"shop.money\"",
+        "",
+        "money =",
+        "`bind` is missing",
+    );
+    shop(
+        "rule = { type = \"separator\" }",
+        "rule = { type = \"separator\", text = \"x\" }",
+        "rule =",
+        "`text` is not a key of `separator`",
+    );
+    shop(
+        "gap = \"gap\"\ntitle_width",
+        "gap = \"wide\"\ntitle_width",
+        "gap = \"wide\"",
+        "wide",
+    );
+}
+
+#[test]
+fn a_shop_offers_amounts_in_order_and_only_what_it_buys() {
+    let ui = shipped();
+    let words = |node: &str, sellable: bool| -> Vec<String> {
+        let asked = Asked {
+            slot: 3,
+            item: 7,
+            actions: &[],
+            wearable: false,
+            sellable,
+            amounts: &[],
+            shown: &[],
+        };
+        let offers = resolve_menu(&ui.windows["shop"], node, &asked);
+        offers.into_iter().map(|offer| offer.verb).collect()
+    };
+    let shelf = ["Buy 1", "Buy 5", "Buy 10", "Buy All", "Buy X…", "", ""];
+    assert_eq!(words("shelf", false), shelf);
+    assert_eq!(words("carried", true)[3], "Sell All");
+    assert_eq!(words("carried", false), ["", ""]);
 }
 
 #[test]
@@ -140,9 +210,9 @@ fn the_shipped_theme_is_todays_look() {
 #[test]
 fn every_widget_reads() {
     let ui = shipped();
-    let mut seen: Vec<&str> = ui.windows["bank"]
-        .nodes
-        .values()
+    let mut seen: Vec<&str> = [&ui.windows["bank"], &ui.windows["shop"]]
+        .iter()
+        .flat_map(|window| window.nodes.values())
         .map(|n| match n.widget {
             Widget::Row { .. } => "row",
             Widget::Column { .. } => "column",
@@ -153,11 +223,14 @@ fn every_widget_reads() {
             Widget::Field { .. } => "field",
             Widget::Amount { .. } => "amount",
             Widget::Slots(_) => "slots",
+            Widget::Separator => "separator",
+            Widget::Price { .. } => "price",
+            Widget::Quantity { .. } => "quantity",
         })
         .collect();
     seen.sort_unstable();
     seen.dedup();
-    assert_eq!(seen.len(), 9, "{seen:?}");
+    assert_eq!(seen.len(), 12, "{seen:?}");
 }
 
 #[test]
@@ -174,6 +247,7 @@ fn the_order_things_are_written_in_does_not_matter() {
     assert_ne!(text, BANK);
     let again = load(&[
         ("ui/z.toml", &text),
+        ("ui/c.toml", SHOP),
         ("ui/b.toml", INVENTORY),
         ("ui/a.toml", BASE_THEME),
     ]);
@@ -598,6 +672,7 @@ fn offered(node: &str, actions: &[&str], wearable: bool, page: &str) -> Vec<(Str
         item: 7,
         actions: &actions,
         wearable,
+        sellable: true,
         amounts: &[("picks".to_string(), 5)],
         shown: &[page.to_string()],
     };
@@ -672,6 +747,7 @@ fn a_carried_item_offers_each_of_its_actions() {
         item: 7,
         actions: &actions,
         wearable: true,
+        sellable: true,
         amounts: &[],
         shown: &[],
     };
@@ -768,6 +844,23 @@ fn each_intent_sends_its_own_message() {
         ("deposit_worn", M::DepositWorn { slot: 1 }),
         ("deposit_all", M::DepositAll { worn: true }),
         ("bank_close", M::BankClose),
+        (
+            "buy",
+            M::Buy {
+                slot: 1,
+                item: 2,
+                amount: 3,
+            },
+        ),
+        (
+            "sell",
+            M::Sell {
+                slot: 1,
+                item: 2,
+                amount: 3,
+            },
+        ),
+        ("shop_close", M::ShopClose),
     ] {
         assert_eq!(sent(name), Some(message), "{name}");
     }

@@ -1,7 +1,7 @@
 //! `content/ui/*.toml` as written: every key optional, so that a wrong or missing one can be named. The schema is made
 //! from these types; the rules between keys are in `window.rs` and `theme.rs`.
 
-use super::{Action, Condition, Data, Event, Extra, Face, Icon, Intent, Placement, Side};
+use super::{Action, Align, Condition, Data, Event, Extra, Face, Icon, Intent, Placement, Side};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -61,6 +61,9 @@ pub enum RawType {
     Field,
     Amount,
     Slots,
+    Separator,
+    Price,
+    Quantity,
 }
 
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -87,7 +90,7 @@ pub struct RawNode {
     pub worn_when_shown: Option<String>,
     pub clear: Option<bool>,
     pub choices: Option<Vec<RawChoice>>,
-    /// The items it shows.
+    /// What it shows: items, words or an amount of Scrip, as the game says them.
     pub bind: Option<Data>,
     /// The side of a slot with its margin, in points.
     pub cell: Option<u32>,
@@ -102,6 +105,14 @@ pub struct RawNode {
     /// The `field` whose text is looked for.
     pub search: Option<String>,
     pub tooltip_extras: Option<Vec<Extra>>,
+    /// Where its words, or the buttons of its pages, stand.
+    pub align: Option<Align>,
+    /// Takes no room while there is nothing to say.
+    pub hides: Option<bool>,
+    /// Written after the number of a price.
+    pub unit: Option<String>,
+    /// The least width of the button of each page, in points.
+    pub title_width: Option<u32>,
 }
 
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

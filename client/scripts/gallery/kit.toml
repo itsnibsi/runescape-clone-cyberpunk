@@ -1,4 +1,4 @@
-# Every widget of docs/design/ui-format.md and the settings the bank and the inventory leave out, for the gallery and its
+# Every widget of docs/design/ui-format.md and the settings the game's windows leave out, for the gallery and its
 # smoke check. Not game content.
 
 [window.kit]
@@ -27,10 +27,15 @@ pages = { type = "tabs", pages = ["grids", "words"], titles = ["Grids", "Words"]
 grids = { type = "row", gap = "pad", children = ["fixed", "centred", "worn"] }
 fixed = { type = "slots", bind = "inventory.slots", cell = 40, across = 4, rows = 5, flush = true, search = "search" }
 centred = { type = "slots", bind = "inventory.slots", cell = 40, across = "auto", drag = "move_item", width = "fill" }
-words = { type = "column", gap = "tight", children = ["plain", "note", "caps", "card"] }
+words = { type = "column", gap = "tight", children = ["plain", "note", "caps", "rule", "sums", "card"] }
 plain = { type = "label", text = "A label" }
 note = { type = "label", style = "note", text = "A note" }
 caps = { type = "label", style = "window_title", text = "A window title" }
+rule = { type = "separator" }
+sums = { type = "row", gap = "gap", children = ["how_many", "price", "told"] }
+how_many = { type = "quantity", text = "Most", choices = [1, "all"] }
+price = { type = "price", text = "Total", unit = "each", bind = "shop.total", hides = true }
+told = { type = "label", text = "Not told yet", bind = "shop.name", align = "end", hides = true, width = "fill" }
 card = { type = "panel", style = "card", children = ["inside"], width = 200 }
 inside = { type = "label", text = "In a card" }
 

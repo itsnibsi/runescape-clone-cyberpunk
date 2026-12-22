@@ -9,7 +9,7 @@ use crate::ui_files::UiFiles;
 use godot::prelude::*;
 use shared::data_edit::Problem;
 use shared::ui::{
-    UiDocument as Document, intents_for, node_keys, node_types, usual_style, window_keys,
+    UiDocument as Document, data_for, intents_for, node_keys, node_types, usual_style, window_keys,
 };
 use std::path::Path;
 
@@ -161,6 +161,12 @@ impl UiDocument {
     #[func]
     fn usual_style(&self, kind: GString) -> GString {
         usual_style(&kind.to_string()).into()
+    }
+
+    /// The data names a node of this type can show.
+    #[func]
+    fn data_for(&self, kind: GString) -> PackedStringArray {
+        strings(data_for(&kind.to_string()))
     }
 
     /// The intents that may stand in `place` (`button`, `on_close`, `drag`, `menu`), the last two of slots with `data`.

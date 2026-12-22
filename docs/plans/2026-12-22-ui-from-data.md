@@ -70,3 +70,6 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
   the theme with each window in step 8: the journal's three quest colours, the scrip mark, the ability plates, and the black and
   white washes of the ability bar, meters, implants and experience drops. Next: step 7, the interface editor.
 - 2026-12-23: step 7 done (`2026-12-23-ui-editor.md`, `design/ui-editor.md`). Next: step 8, the other windows.
+- 2026-12-23: step 8, the shop. It comes from `content/ui/shop.toml`, which brought `separator`, `price`, `quantity` and labels the game fills in.
+  The world and UI smokes' shop checks pass unchanged, and its six gallery states match to the pixel. The scrip mark's colour is in the theme now.
+  Next: equipment, then skills, character, journal, abilities and messages.

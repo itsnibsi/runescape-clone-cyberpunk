@@ -12,6 +12,8 @@ pub struct Asked<'a> {
     pub actions: &'a [String],
     /// Whether it has a gear slot.
     pub wearable: bool,
+    /// Whether a shop would buy it.
+    pub sellable: bool,
     /// Each `amount` node with the amount picked in it.
     pub amounts: &'a [(String, u32)],
     /// The pages on show.
@@ -58,6 +60,7 @@ pub fn resolve_menu(window: &Window, node: &str, asked: &Asked<'_>) -> Vec<Offer
     for entry in &slots.menu {
         let wanted = match entry.when {
             Some(Condition::Wearable) => asked.wearable,
+            Some(Condition::Sellable) => asked.sellable,
             None => true,
         };
         if !wanted {
@@ -119,7 +122,9 @@ fn offers(window: &Window, entry: &Entry, asked: &Asked<'_>) -> Vec<Offer> {
     };
     let picked = asked.amounts.iter().find(|(name, _)| name == node);
     let mut amounts: Vec<u32> = picked.iter().map(|(_, amount)| *amount).collect();
-    if let Some(Widget::Amount { choices, .. }) = window.nodes.get(node).map(|n| &n.widget) {
+    if let Some(Widget::Amount { choices, .. } | Widget::Quantity { choices, .. }) =
+        window.nodes.get(node).map(|n| &n.widget)
+    {
         let others = choices.iter().map(|choice| choice.amount());
         amounts.extend(others.filter(|n| picked.is_none_or(|(_, p)| p != n)));
     }
@@ -189,6 +194,17 @@ impl Intent {
             Intent::DepositWorn => ClientMessage::DepositWorn { slot: args.slot? },
             Intent::DepositAll => ClientMessage::DepositAll { worn: args.worn? },
             Intent::BankClose => ClientMessage::BankClose,
+            Intent::Buy => ClientMessage::Buy {
+                slot: args.slot?,
+                item: args.item?,
+                amount: args.amount?,
+            },
+            Intent::Sell => ClientMessage::Sell {
+                slot: args.slot?,
+                item: args.item?,
+                amount: args.amount?,
+            },
+            Intent::ShopClose => ClientMessage::ShopClose,
         })
     }
 }

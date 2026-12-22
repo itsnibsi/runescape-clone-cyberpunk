@@ -1,0 +1,76 @@
+# A shop (docs/design/ui-format.md), as the game shows it. `client/scripts/ui/shop_panel.gd` works out the sums and knows the
+# nodes it needs by name; every other one can go, move or change here.
+
+[window.shop]
+place = "center"
+root = "frame"
+opens = "shop"
+on_close = "shop_close"
+suspends = ["inventory", "equipment"]
+
+[window.shop.node]
+head = { type = "row", gap = "tight", children = ["heading", "shut"] }
+heading = { type = "label", style = "title", text = "Shop", bind = "shop.name", width = "fill" }
+shut = { type = "button", icon = "close", do = "close" }
+rule = { type = "separator" }
+what = { type = "row", gap = "tight", children = ["picked", "each"], height = 32 }
+picked = { type = "label", text = "What is picked", bind = "shop.picked", width = "fill" }
+each = { type = "price", unit = "each", bind = "shop.each", hides = true }
+about_room = { type = "column", children = ["about"], height = 18 }
+about = { type = "label", style = "note", text = "What it is", bind = "shop.examine" }
+sum = { type = "row", gap = "tight", children = ["how_many", "between", "total", "refusal"], height = 32 }
+how_many = { type = "quantity", text = "Max", choices = [1, 5, 10, "all"] }
+between = { type = "row", children = [], width = "fill" }
+total = { type = "price", text = "Total", bind = "shop.total", hides = true }
+foot = { type = "row", gap = "tight", children = ["money", "beside", "trade"], height = 32 }
+money = { type = "price", text = "You have", bind = "shop.money" }
+beside = { type = "row", children = [], width = "fill" }
+trade = { type = "button", text = "Buy", do = "trade", width = 96 }
+
+[window.shop.node.frame]
+type = "panel"
+style = "board"
+gap = "gap"
+children = ["head", "pages", "rule", "what", "about_room", "sum", "foot"]
+
+[window.shop.node.pages]
+type = "tabs"
+pages = ["shelf", "carried"]
+titles = ["Buy", "Sell"]
+align = "start"
+gap = "gap"
+title_width = 64
+
+[window.shop.node.refusal]
+type = "label"
+style = "warning"
+text = "Why not"
+bind = "shop.refusal"
+align = "end"
+hides = true
+width = "fill"
+
+[window.shop.node.shelf]
+type = "slots"
+bind = "shop.slots"
+cell = 40
+across = "auto"
+flush = true
+width = 476
+height = 160
+menu = [{ verb = "Buy", intent = "buy", amounts = "how_many" }, { do = "examine" }, { do = "cancel" }]
+
+[window.shop.node.carried]
+type = "slots"
+bind = "inventory.slots"
+cell = 40
+across = "auto"
+flush = true
+width = 476
+height = 160
+drag = "move_item"
+menu = [
+    { verb = "Sell", intent = "sell", amounts = "how_many", when = "sellable" },
+    { do = "examine" },
+    { do = "cancel" },
+]

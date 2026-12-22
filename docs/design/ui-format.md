@@ -2,8 +2,8 @@
 
 Status: steps 1 to 6 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
-`built_window.gd` makes a window from its file. The bank and the inventory are made so. Decision: ADR 0033.
-It holds what the **bank and inventory windows** and the **whole of today's look** need. A widget, key, data name or
+`built_window.gd` makes a window from its file. The bank, the inventory and the shop are made so. Decision: ADR 0033.
+It holds what the **bank, inventory and shop windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, list, meter, icon, scroll, theme inheritance, ...).
 
 ## Files
@@ -23,9 +23,9 @@ editor point at a node by name.
 
 A dock window that has no file yet can be named in `suspends` while it is in `NOT_YET_FILES` (`shared/src/ui/window.rs`).
 
-`opens` is a closed list of data events; today `bank` (`BankOpened` opens, `BankClosed` closes). Opening also scrolls to
-the top, shuts the context menu and ends Use. Several `suspends` add up. While `shop_panel.gd` is hand-written,
-`_shade_windows` stays in `world_view.gd`: a dock window is shut if an open window suspends it or the shop is visible.
+`opens` is a closed list of data events; today `bank` (`BankOpened` opens, `BankClosed` closes) and `shop` (`ShopOpened`, `ShopClosed`). Opening also scrolls to
+the top, shuts the context menu and ends Use. Several `suspends` add up.
+A dock window is shut while an open window suspends it (`_shade_windows` in `world_view.gd`).
 
 ## Layout
 Sizes first, then positions, top down. `width`, `height`: a number, `"fit"` (default) or `"fill"`.
@@ -36,9 +36,10 @@ Sizes first, then positions, top down. `width`, `height`: a number, `"fit"` (def
   others share again); whole points, leftovers one each to the first. With no `fill` child the space stays at the end.
 - Across the axis, in this order: a number is kept, at the start; `fill` and `fit` take the whole width or height.
   There is no `align` or `justify`. `padding` comes only from the node's style, `gap` only from the node.
-- **`tabs`**: a bar (a `button` per page, `tight` apart, centred), `tight`, then the pages. Fit width is the widest of
+- **`tabs`**: a bar (a `button` per page, `tight` apart, at its `align`: `center` unless said; none narrower than `title_width`),
+  its `gap` (`tight` unless said), then the pages. A page's own size in points is the least it is given. Fit width is the widest of
   the bar and **every** page; fit height is bar plus the tallest page, so switching moves nothing. Every page gets the
-  same rectangle; one is shown. Nothing else is ever hidden: there are no hidden nodes.
+  same rectangle; one is shown. Else a node is only hidden by `hides`: it takes no room, nor a gap, while the game says there is nothing to show.
 - A `button` with `icon` is a square (26, `size.close`), never stretched, centred across the axis. A label's text starts at
   the left, in the middle of its height.
 - **Root**: a centred window's root takes its fit size and is centred on the screen (`fill` on it means fit). A dock
@@ -50,9 +51,12 @@ Sizes first, then positions, top down. `width`, `height`: a number, `"fit"` (def
 |---|---|---|---|
 | `row`, `column` | `children` | `gap` | layout |
 | `panel` | `children` | `gap` | a column drawn with its style's frame and padding |
-| `tabs` | `pages`, `titles` (same length) | | the shown page is kept while the game runs |
-| `label` | `text` | | one line, ellipsis when narrow |
-| `button` | one of `text` / `icon`; one of `intent` / `do` | `worn_when_shown` | click only, never focused |
+| `tabs` | `pages`, `titles` (same length) | `align`, `gap`, `title_width` | the shown page is kept while the game runs |
+| `label` | `text` | `bind`, `align` (`start`, `center`, `end`), `hides` | one line, ellipsis when narrow. With `bind` the game fills it in (`text` stands there until then), it asks for no width of its own, and cut short it tells the rest on hover |
+| `separator` | | | a line across |
+| `price` | `bind` | `text` before, `unit` after, `hides` | the mark for Scrip and a number, short and coloured by its size, "→" what it is about to become, the exact figure on hover |
+| `quantity` | `text` (on the button for the most), `choices` | | one fewer, a number to type over, one more, the most; dead while there is nothing to choose |
+| `button` | one of `text` / `icon`; one of `intent` / `do` (`close`, `trade`) | `worn_when_shown` | click only, never focused |
 | `field` | | `text` (placeholder), `clear` | a line of text; a search when `slots` name it |
 | `amount` | `text` (its label), `choices` | | toggles "1", "5", "10", "All"; the chosen one is kept |
 | `slots` | `bind`, `cell`, one of `across` / `places` | `rows`, `flush`, `drag`, `menu`, `search`, `tooltip_extras` | |
@@ -85,12 +89,13 @@ window also "+ N more options"). The words are the verb, then the item's name; w
 |---|---|
 | `intent` or `do` | exactly one |
 | `verb` | required with `intent` (`{action}` = the item's own action), forbidden with `do` |
-| `amounts` | an `amount` node; only with an intent that takes an amount: chosen first, the other choices, then `X…` |
-| `when` | only `wearable`: left out unless the item has a gear slot |
+| `amounts` | an `amount` node; only with an intent that takes an amount: chosen first, the other choices, then `X…`. Or a `quantity`: its choices in order, and `X…` picks the item and types into it |
+| `when` | `wearable`: left out unless the item has a gear slot; `sellable`: unless a shop would buy it |
 | `first_when_shown` | a page of a `tabs` node: while it is shown the entry moves to the top |
 
 ## Data names, intents, client actions (closed)
-Data: `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `bank.slots` (`BankOpened`, `Bank`).
+Data: `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `bank.slots` (`BankOpened`, `Bank`), `shop.slots` (`ShopOpened`, `Shop`).
+Words, for a `label`: `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`. Scrip, for a `price`: `shop.each`, `shop.total`, `shop.money`.
 A file only names an intent; its arguments (`slot`, the `item` seen there, the picked `amount`, a drag's `from` and
 `to`, `worn`) come from where it is used and are taken **when the menu is built**, because the bank closes up.
 | Intent | Sends | Allowed as |
@@ -101,9 +106,11 @@ A file only names an intent; its arguments (`slot`, the `item` seen there, the p
 | `withdraw`, `bank_equip` | `Withdraw`, `BankEquip` | menu of `bank.slots` |
 | `deposit`, `deposit_worn` | `Deposit`, `DepositWorn` | menu of `inventory.slots`, `equipment.slots` |
 | `deposit_all` | `DepositAll { worn }`; `worn` is whether the page `worn_when_shown` names is shown | a button |
-| `bank_close` | `BankClose` | `on_close` |
+| `bank_close`, `shop_close` | `BankClose`, `ShopClose` | `on_close` |
+| `buy`, `sell` | `Buy`, `Sell` | menu of `shop.slots`, `inventory.slots`; the button that does `trade` |
 
-Client actions (`do`): `use` (select a carried item; only on `inventory.slots`), `examine`, `cancel`, `close`.
+Client actions (`do`): `use` (select a carried item; only on `inventory.slots`), `examine`, `cancel`, `close`,
+`trade` (a button of the shop: buy or sell what is picked).
 
 ## Themes
 A theme replaces the colours and `_build` of `ui_theme.gd`; hand-written panels read its colours by name. The game uses
@@ -161,6 +168,7 @@ ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe573, `count_100k`
 | `check` | text, hover amber, no frames, gap 8; its 16-point box: edge #898580, fill #08090b, tick amber |
 | `scroll_bar` | grabber fill #605a53 radius 2; track #00000059, padding [3, 0] |
 | `separator` | bar #605a53, size 1 |
+| `price`, `price_mark`; `warning` | inter 14 dim, its mark ffe573; inter 12 amber |
 | `padded`; `card` | padding 9; fill #00000047 edge #ffffff0e 1, padding 8 |
 | `inset` | fill screen edge #38332d 1, fades, padding 0 |
 | `notice` | fill #1d1a178c radius 4, padding [10, 3] |
@@ -273,7 +281,7 @@ menu = [
 - World right-click and tooltip over a window ask it for a slot's entries. Tabs, amount and search are widget state.
 - Use: amber ring; another item takes it; the same or an empty slot, a drag, the item leaving, or a click elsewhere ends
   it; world targets offer "Use X → name". `tooltip_extras` sums (restored, compared with worn) are computed in the client.
-- Ribbon order, which windows may share a frame, the shop's dim and counts-always slots.
+- Ribbon order, which windows may share a frame, the shop's pick, sums, reasons for refusing and dim, and that its shelf writes every count.
 
 **Not expressible:** other conditions, sums, new verbs or messages, custom drawing, animation, translation.
 **One difference from before:** the bank offered banked food "Eat", wired to `BankEquip`, which the server refused; `wearable` drops it.
@@ -294,10 +302,12 @@ amounts, `when`) and `Intent::message`, the message each intent becomes.
   `asking` (before anything is sent), and `first_say`, by which Use comes before a click. Its
   buttons, drags and menus send through `conn`. Every widget is in the gallery ("Kit", from `gallery/kit.toml`) and
   checked by `ui_kit_smoke.gd`, which also holds the bank to its measurements and to what it sends.
-- `UiFiles.menu(window, node, {item, slot, actions, wearable, amounts, shown})` → `[{verb, do, intent, args, typed_in}]`.
+- `UiFiles.menu(window, node, {item, slot, actions, wearable, sellable, amounts, shown})` → `[{verb, do, intent, args, typed_in}]`.
 - `GameConnection.send_intent(name, args) -> bool`: `Intent` builds the `ClientMessage`; an unknown name or a missing or
   out-of-range argument warns and sends nothing. It replaced the functions only the two windows used.
 - `UiTheme.files` holds the parsed files for the whole client.
+- **`shop_panel.gd`** holds what a file cannot say: which thing is picked, the sums and why not. It needs six nodes by name and
+  gives the rest their words with `tell(data, words)` and `tell_price(data, count, after, known)`.
 - **`bank_panel.gd` is an adapter**: it extends the built window and gives its nodes the names the rest of the client uses
   (`grid` = `stored`, `title_label` = `heading`, `close_button` = `shut`, `deposit_all` = `bank_all`, `tab`, `show_tab`, `open`).
 - Export builds: the files are read like the rest of `content/`, from the folder beside the game or `--content=`, never

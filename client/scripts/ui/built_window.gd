@@ -11,6 +11,10 @@ const CloseButton := preload("res://scripts/ui/close_button.gd")
 const IconButton := preload("res://scripts/ui/widgets/icon_button.gd")
 const TextField := preload("res://scripts/ui/widgets/text_field.gd")
 const Pages := preload("res://scripts/ui/widgets/pages.gd")
+const Price := preload("res://scripts/ui/widgets/price.gd")
+const Quantity := preload("res://scripts/ui/widgets/quantity.gd")
+const ToldLabel := preload("res://scripts/ui/widgets/told_label.gd")
+const ALIGN := {"start": 0, "center": 1, "end": 2}  # as `BoxContainer.AlignmentMode` and `HorizontalAlignment` count
 
 signal menu_requested(entries: Array, at: Vector2)
 ## A left click: carry out this entry.
@@ -18,6 +22,9 @@ signal chosen(entry: Dictionary)
 
 ## Something is about to be asked of the server.
 signal asking(intent: String)
+
+## A button was pressed for something only this window's own code can do (`do = "trade"`).
+signal acted(action: String)
 
 ## Made again from its files: `parts` are new controls.
 signal rebuilt
@@ -41,6 +48,7 @@ var _files: RefCounted
 var _library: RefCounted
 var _over_the_world: bool
 var _items := {}  # data name -> the last items filled in
+var _told := {}  # data name -> what to call on each node that shows it
 
 ## `id` names a window in `files`; `library` is a loaded `ContentLibrary`, which knows the items.
 func _init(id: String, library: RefCounted, files := UiTheme.files) -> void:
@@ -76,6 +84,10 @@ func _make() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if _over_the_world and event is InputEventMouseButton:
 		accept_event()
+		if event.pressed:
+			for part: Control in parts.values():
+				if part is Quantity:
+					part.stop_typing()
 
 ## The items of `data` (`"bank.slots"`), as the server sent them, in every grid that shows them.
 func fill(data: String, items: Array) -> void:
@@ -84,6 +96,37 @@ func fill(data: String, items: Array) -> void:
 		var node: Dictionary = window.nodes[name_of]
 		if node.type == "slots" and node.bind == data:
 			parts[name_of].show_items(items)
+
+## The words of `data` (`"shop.name"`), in every label that shows them; `ink` is a colour of the theme, if not the style's.
+func tell(data: String, words: String, ink := "") -> void:
+	_told[data] = func(part: Control, node: Dictionary) -> void:
+		part.text = words
+		part.visible = not (node.hides and words.is_empty())
+		if ink.is_empty():
+			part.remove_theme_color_override(&"font_color")
+		else:
+			part.add_theme_color_override(&"font_color", UiTheme.color(ink))
+	_pass_on(data)
+
+## The Scrip of `data` in every price that shows it, and what it is about to become. `known` is whether there is one.
+func tell_price(data: String, count: int, after: int, known := true) -> void:
+	_told[data] = func(part: Control, node: Dictionary) -> void:
+		part.show_price(count, after)
+		part.visible = known or not node.hides
+	_pass_on(data)
+
+func _pass_on(data: String) -> void:
+	for name_of: String in window.nodes:
+		if window.nodes[name_of].type != "slots" and window.nodes[name_of].get("bind", "") == data:
+			_told[data].call(parts[name_of], window.nodes[name_of])
+
+## What the first part on show for `data` reads, or "".
+func shown_text(data: String) -> String:
+	for name_of: String in window.nodes:
+		var part: Control = parts[name_of]
+		if window.nodes[name_of].get("bind", "") == data and part.visible:
+			return part.text() if part is Price else part.text
+	return ""
 
 ## Every window again, after `UiTheme` took up new files or another look. Returns what is wrong; that window stays as it was.
 static func reload_all(tree: SceneTree) -> String:
@@ -108,7 +151,7 @@ func reload(files: RefCounted) -> String:
 		var part: Control = parts[name_of]
 		if part is Pages:
 			kept[name_of] = part.shown
-		elif part is AmountRow:
+		elif part is AmountRow or part is Quantity:
 			kept[name_of] = part.amount
 		elif part is TextField:
 			kept[name_of] = part.text
@@ -121,12 +164,16 @@ func reload(files: RefCounted) -> String:
 	_make()
 	for data: String in _items:
 		fill(data, _items[data])
+	for data: String in _told:
+		_pass_on(data)
 	for name_of: String in kept:
 		var part: Control = parts.get(name_of)
 		if part is Pages and kept[name_of] is int and kept[name_of] < window.nodes[name_of].pages.size():
 			part.show_page(kept[name_of])
 		elif part is AmountRow and kept[name_of] is int and window.nodes[name_of].choices.has(kept[name_of]):
 			part.pick(kept[name_of])
+		elif part is Quantity and kept[name_of] is int:
+			part.amount = kept[name_of]
 		elif part is TextField and kept[name_of] is String:
 			part.text = kept[name_of]
 	if _over_the_world:
@@ -157,7 +204,7 @@ func close() -> void:
 		if part is TextField:
 			part.clear()
 			part.release_focus()
-		elif part is AmountRow:
+		elif part is AmountRow or part is Quantity:
 			part.stop_typing()
 		elif part is InventoryPanel:
 			part.refresh()
@@ -194,7 +241,7 @@ func entries(name_of: String, slot: int) -> Array:
 		elif parts[other] is Pages:
 			shown.append(window.nodes[other].pages[parts[other].shown])
 	var asked := {"slot": slot, "item": grid_there.items[slot].item, "actions": PackedStringArray(def.actions),
-		"wearable": def.get("wear_slot", -1) >= 0, "amounts": amounts, "shown": shown}
+		"wearable": def.get("wear_slot", -1) >= 0, "sellable": def.get("sell_price", 0) > 0, "amounts": amounts, "shown": shown}
 	var list := []
 	for offer: Dictionary in _files.menu(_id, name_of, asked):
 		if not offer.do.is_empty():
@@ -202,9 +249,18 @@ func entries(name_of: String, slot: int) -> Array:
 			continue
 		var ask := func(amount := 0) -> void:
 			_send(offer.intent, offer.args if offer.typed_in.is_empty() else offer.args.merged({"amount": amount}))
-		list.append({"kind": "panel", "verb": offer.verb, "target": target,
-			"run": ask if offer.typed_in.is_empty() else parts[offer.typed_in].ask.bind(ask)})
+		var run := ask
+		if not offer.typed_in.is_empty():
+			var typed: Control = parts[offer.typed_in]
+			run = _pick_and_type.bind(name_of, slot, typed) if typed is Quantity else typed.ask.bind(ask)
+		list.append({"kind": "panel", "verb": offer.verb, "target": target, "run": run})
 	return list
+
+## A `quantity` is for what is picked, and says itself what the number comes to: typing one sends nothing yet.
+func _pick_and_type(name_of: String, slot: int, typed: Control) -> void:
+	if first_say.is_valid():
+		first_say.call(name_of, slot)
+	typed.ask()
 
 func _send(intent: String, args: Dictionary) -> void:
 	asking.emit(intent)
@@ -213,6 +269,8 @@ func _send(intent: String, args: Dictionary) -> void:
 func _pressed(node: Dictionary) -> void:
 	if node.do == "close":
 		dismiss()
+	elif not node.do.is_empty():
+		acted.emit(node.do)
 	else:
 		_send(node.intent, {} if node.worn_when_shown.is_empty() else {"worn": is_shown(node.worn_when_shown)})
 
@@ -234,12 +292,15 @@ func _build(name_of: String) -> Control:
 				made.mouse_filter = Control.MOUSE_FILTER_PASS
 			made.add_child(_stack(VBoxContainer.new(), node))
 		"tabs":
-			made = Pages.new(node.titles)
+			made = Pages.new(node.titles, ALIGN[node.align], _gap(node), node.title_width)
 			for page: String in node.pages:
-				made.add_page(_build(page))
+				var control := _build(page)
+				_give_size(control, window.nodes[page], "")
+				made.add_page(control)
 		"label":
-			made = Label.new()
+			made = Label.new() if node.bind.is_empty() else ToldLabel.new()
 			made.text = node.text
+			made.horizontal_alignment = ALIGN[node.align]
 			made.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		"button":
 			made = _button(node)
@@ -250,19 +311,36 @@ func _build(name_of: String) -> Control:
 			made.clear_button_enabled = node.clear
 		"amount":
 			made = AmountRow.new(node.text, node.choices)
+		"separator":
+			made = HSeparator.new()
+		"price":
+			made = Price.new(node.text, node.unit)
+		"quantity":
+			made = Quantity.new(node.text)
 		"slots":
 			made = _slots(name_of, node)
-	UiTheme.dress(made.label if node.type == "amount" else made, node.style)
+	var written: Control = made
+	match node.type:
+		"amount":
+			written = made.label
+		"price":
+			written = made.words
+		"quantity":
+			written = made.box
+	UiTheme.dress(written, node.style)
 	parts[name_of] = made
 	return made
 
 func _stack(box: BoxContainer, node: Dictionary) -> BoxContainer:
-	box.add_theme_constant_override(&"separation", UiTheme.space(node.gap) if node.gap is String else node.gap)
+	box.add_theme_constant_override(&"separation", _gap(node))
 	for child: String in node.children:
 		var control := _build(child)
 		_give_size(control, window.nodes[child], "width" if node.type == "row" else "height")
 		box.add_child(control)
 	return box
+
+static func _gap(node: Dictionary) -> int:
+	return UiTheme.space(node.gap) if node.gap is String else node.gap
 
 func _button(node: Dictionary) -> Button:
 	if node.icon == "close":
@@ -281,6 +359,7 @@ func _slots(name_of: String, node: Dictionary) -> Control:
 		bag.flush = node.flush
 		bag.across = node.across
 		bag.fixed = node.drag.is_empty()
+		bag.counts_all = node.bind == "shop.slots"  # there "none left" is news
 		var fit := Vector2(maxi(node.across, 1), maxi(node.rows, 1))
 		var bar := 0.0 if node.across > 0 and node.count <= node.across * node.rows else InventoryPanel.BAR
 		bag.custom_minimum_size = fit * node.cell + Vector2(bar, 0.0)

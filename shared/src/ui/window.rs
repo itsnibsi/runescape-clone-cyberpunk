@@ -2,7 +2,9 @@
 
 use super::load::{Problem, Report, unknown_key};
 use super::raw::{RawAcross, RawChoice, RawEntry, RawNode, RawSize, RawType, RawWindow, SizeRule};
-use super::{Action, Condition, Data, Event, Extra, Icon, Intent, Length, Placement, Role, Ui};
+use super::{
+    Action, Align, Condition, Data, Event, Extra, Icon, Intent, Length, Placement, Role, Sort, Ui,
+};
 use super::{BASE, Theme};
 use crate::content::ContainerDef;
 use std::collections::{BTreeMap, BTreeSet};
@@ -67,9 +69,35 @@ pub enum Widget {
     /// Each page with the title on its button.
     Tabs {
         pages: Vec<(String, String)>,
+        /// Where the buttons stand.
+        align: Align,
+        /// Between the buttons and the page.
+        gap: Length,
+        /// The least width of a button.
+        title_width: u32,
     },
     Label {
+        /// What it says until the game has told it more, if it is told at all.
         text: String,
+        bind: Option<Data>,
+        align: Align,
+        hides: bool,
+    },
+    /// A line across.
+    Separator,
+    /// An amount of Scrip.
+    Price {
+        text: String,
+        unit: String,
+        bind: Data,
+        hides: bool,
+    },
+    /// How many, from 1 to the most there can be.
+    Quantity {
+        /// The words on the button for the most.
+        text: String,
+        /// What a menu offers.
+        choices: Vec<Choice>,
     },
     Button {
         text: Option<String>,
@@ -153,7 +181,7 @@ pub(super) const DOCK: &[&str] = &["title", "icon", "min", "max", "home"];
 pub(super) const CENTER: &[&str] = &["opens", "on_close", "suspends"];
 
 impl RawType {
-    pub(super) const ALL: [RawType; 9] = [
+    pub(super) const ALL: [RawType; 12] = [
         RawType::Row,
         RawType::Column,
         RawType::Panel,
@@ -163,6 +191,9 @@ impl RawType {
         RawType::Field,
         RawType::Amount,
         RawType::Slots,
+        RawType::Separator,
+        RawType::Price,
+        RawType::Quantity,
     ];
 
     pub(super) fn named(name: &str) -> Option<RawType> {
@@ -180,6 +211,9 @@ impl RawType {
             RawType::Field => "field",
             RawType::Amount => "amount",
             RawType::Slots => "slots",
+            RawType::Separator => "separator",
+            RawType::Price => "price",
+            RawType::Quantity => "quantity",
         }
     }
 
@@ -187,11 +221,13 @@ impl RawType {
     fn keys(self) -> &'static [&'static str] {
         match self {
             RawType::Row | RawType::Column | RawType::Panel => &["children", "gap"],
-            RawType::Tabs => &["pages", "titles"],
-            RawType::Label => &["text"],
+            RawType::Tabs => &["pages", "titles", "align", "gap", "title_width"],
+            RawType::Label => &["text", "bind", "align", "hides"],
+            RawType::Separator => &[],
+            RawType::Price => &["text", "unit", "bind", "hides"],
             RawType::Button => &["text", "icon", "intent", "do", "worn_when_shown"],
             RawType::Field => &["text", "clear"],
-            RawType::Amount => &["text", "choices"],
+            RawType::Amount | RawType::Quantity => &["text", "choices"],
             RawType::Slots => &[
                 "bind",
                 "cell",
@@ -213,8 +249,9 @@ impl RawType {
             RawType::Row | RawType::Column | RawType::Panel => &["children"],
             RawType::Tabs => &["pages", "titles"],
             RawType::Label => &["text"],
-            RawType::Button | RawType::Field => &[],
-            RawType::Amount => &["text", "choices"],
+            RawType::Button | RawType::Field | RawType::Separator => &[],
+            RawType::Price => &["bind"],
+            RawType::Amount | RawType::Quantity => &["text", "choices"],
             RawType::Slots => &["bind", "cell"],
         };
         self.known()
@@ -238,6 +275,7 @@ impl RawType {
             RawType::Row | RawType::Column | RawType::Tabs => "plain",
             RawType::Amount => "label",
             RawType::Slots => "slot",
+            RawType::Quantity => "field",
             drawn => drawn.name(),
         }
     }
@@ -425,22 +463,64 @@ fn read_widget(
             }
             Widget::Tabs {
                 pages: pages.into_iter().zip(titles).collect(),
+                align: raw.align.unwrap_or(Align::Center),
+                gap: raw.gap.unwrap_or(Length::Space("tight".to_string())),
+                title_width: raw.title_width.unwrap_or(0),
             }
         }
         RawType::Label => Widget::Label {
             text: report.need(raw.text, "text")?,
+            bind: match raw.bind {
+                Some(bind) => Some(read_bind(bind, Sort::Words, report)?),
+                None => None,
+            },
+            align: raw.align.unwrap_or(Align::Start),
+            hides: raw.hides.unwrap_or(false),
         },
+        RawType::Separator => Widget::Separator,
+        RawType::Price => {
+            let bind = report.need(raw.bind, "bind")?;
+            Widget::Price {
+                text: raw.text.unwrap_or_default(),
+                unit: raw.unit.unwrap_or_default(),
+                bind: read_bind(bind, Sort::Price, report)?,
+                hides: raw.hides.unwrap_or(false),
+            }
+        }
         RawType::Button => read_button(raw, report)?,
         RawType::Field => Widget::Field {
             hint: raw.text.unwrap_or_default(),
             clear: raw.clear.unwrap_or(false),
         },
-        RawType::Amount => read_amount(raw, report)?,
+        RawType::Amount => {
+            let (text, choices) = read_amount(raw, report)?;
+            Widget::Amount { text, choices }
+        }
+        RawType::Quantity => {
+            let (text, choices) = read_amount(raw, report)?;
+            Widget::Quantity { text, choices }
+        }
         RawType::Slots => Widget::Slots(read_slots(raw, containers, report)?),
     })
 }
 
-fn read_amount(raw: RawNode, report: &mut Report<'_>) -> Option<Widget> {
+/// A data name that stands for what this widget can show.
+fn read_bind(bind: Data, wanted: Sort, report: &mut Report<'_>) -> Option<Data> {
+    if bind.sort() == wanted {
+        return Some(bind);
+    }
+    let what = match wanted {
+        Sort::Items => "items",
+        Sort::Words => "words",
+        Sort::Price => "an amount of Scrip",
+    };
+    report
+        .at("bind")
+        .wrong(format!("`{}` is not {what}", bind.name()));
+    None
+}
+
+fn read_amount(raw: RawNode, report: &mut Report<'_>) -> Option<(String, Vec<Choice>)> {
     let text = report.need(raw.text, "text");
     let choices = report.need(raw.choices, "choices")?;
     if choices.is_empty() || choices.iter().any(|c| matches!(c, RawChoice::Count(0))) {
@@ -460,10 +540,7 @@ fn read_amount(raw: RawNode, report: &mut Report<'_>) -> Option<Widget> {
         report.at("choices").wrong("the same amount is there twice");
         return None;
     }
-    Some(Widget::Amount {
-        text: text?,
-        choices,
-    })
+    Some((text?, choices))
 }
 
 fn read_button(raw: RawNode, report: &mut Report<'_>) -> Option<Widget> {
@@ -489,8 +566,10 @@ fn read_button(raw: RawNode, report: &mut Report<'_>) -> Option<Widget> {
             }
         }
         (None, Some(action)) => {
-            if action != Action::Close {
-                report.at("do").wrong("a button can only do `close`");
+            if ![Action::Close, Action::Trade].contains(&action) {
+                report
+                    .at("do")
+                    .wrong("a button can only do `close` or `trade`");
                 return None;
             }
             if worn_when_shown.is_some() {
@@ -524,6 +603,7 @@ fn read_slots(
         report.at("cell").wrong("a slot of 0 points shows nothing");
     }
     let bind = report.need(raw.bind, "bind")?;
+    let bind = read_bind(bind, Sort::Items, report)?;
     let across = match (raw.across, &raw.places) {
         (Some(RawAcross::Slots(across)), None) => {
             if across == 0 || raw.rows == Some(0) {
@@ -593,17 +673,14 @@ fn read_places(
     containers: &BTreeMap<String, ContainerDef>,
     report: &mut Report<'_>,
 ) -> Option<Across> {
-    let Some(container) = containers.get(bind.container()) else {
-        report.missing("container", bind.container(), []);
-        return None;
-    };
-    if container.slots.is_empty() {
+    let container = bind.container().and_then(|name| containers.get(name));
+    let Some(container) = container.filter(|c| !c.slots.is_empty()) else {
         report.wrong(format!(
             "the slots of `{}` have no names; use `across`",
             bind.name()
         ));
         return None;
-    }
+    };
     let before = report.found.len();
     let mut seen = BTreeSet::new();
     let mut places: Vec<Vec<Option<usize>>> = Vec::new();
@@ -673,7 +750,9 @@ fn read_entry(raw: RawEntry, bind: Data, report: &mut Report<'_>) -> Option<Entr
             }
         }
         (None, Some(action)) => {
-            if action == Action::Close || action == Action::Use && bind != Data::InventorySlots {
+            if [Action::Close, Action::Trade].contains(&action)
+                || action == Action::Use && bind != Data::InventorySlots
+            {
                 report.wrong(format!("this cannot be in the menu of `{}`", bind.name()));
             }
             if raw.verb.is_some() || raw.amounts.is_some() {
@@ -704,7 +783,9 @@ impl Widget {
             | Widget::Panel { children, .. } => {
                 ("children", children.iter().map(String::as_str).collect())
             }
-            Widget::Tabs { pages } => ("pages", pages.iter().map(|(page, _)| &**page).collect()),
+            Widget::Tabs { pages, .. } => {
+                ("pages", pages.iter().map(|(page, _)| &**page).collect())
+            }
             _ => ("", Vec::new()),
         }
     }
@@ -749,7 +830,7 @@ fn check_names(window: &Window, report: &mut Report<'_>) {
         nodes.map(|(name, _)| name.as_str()).collect()
     };
     let fields = of(|w| matches!(w, Widget::Field { .. }));
-    let amounts = of(|w| matches!(w, Widget::Amount { .. }));
+    let amounts = of(|w| matches!(w, Widget::Amount { .. } | Widget::Quantity { .. }));
     let pages: Vec<&str> = window
         .nodes
         .values()
@@ -862,8 +943,10 @@ fn check_looks(node: &Node, theme_id: &str, theme: &Theme, report: &mut Report<'
         let known = theme.styles.keys().map(String::as_str);
         report.at("style").missing(&what, &node.style, known);
     }
-    if let Widget::Row { gap, .. } | Widget::Column { gap, .. } | Widget::Panel { gap, .. } =
-        &node.widget
+    if let Widget::Row { gap, .. }
+    | Widget::Column { gap, .. }
+    | Widget::Panel { gap, .. }
+    | Widget::Tabs { gap, .. } = &node.widget
         && let Length::Space(name) = gap
         && !theme.spaces.contains_key(name)
     {

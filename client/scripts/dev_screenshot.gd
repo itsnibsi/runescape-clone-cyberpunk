@@ -243,7 +243,7 @@ func run(args: PackedStringArray) -> void:
 		if not world.shop.visible:
 			return _fail("no shop opened; stand near a keeper with --at=x,y")
 		for slot in 3:
-			conn.sell(slot, world.shop.carried.items[slot].item, 1)
+			conn.send_intent("sell", {"slot": slot, "item": world.shop.carried.items[slot].item, "amount": 1})
 			await get_tree().create_timer(0.15).timeout
 		world.shop.select(3)
 		var hat: Vector2 = world.shop.shelf.slot_rect(3).get_center()

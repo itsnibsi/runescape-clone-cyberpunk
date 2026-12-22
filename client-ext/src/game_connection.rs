@@ -310,18 +310,6 @@ impl GameConnection {
             .collect()
     }
 
-    /// Move a carried item to another slot.
-    #[func]
-    fn move_item(&mut self, from: i64, to: i64) {
-        let (Ok(from), Ok(to)) = (u8::try_from(from), u8::try_from(to)) else {
-            godot_warn!("GameConnection.move_item: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.move_item(from, to);
-        }
-    }
-
     /// Wear what is in an inventory slot.
     #[func]
     fn equip(&mut self, slot: i64) {
@@ -383,46 +371,6 @@ impl GameConnection {
         };
         session.send(&message);
         true
-    }
-
-    /// Buy `amount` of item `item` from a shelf slot; 4294967295 is as many as possible.
-    #[func]
-    fn buy(&mut self, slot: i64, item: i64, amount: i64) {
-        let (Ok(slot), Ok(item), Ok(amount)) = (
-            u8::try_from(slot),
-            u32::try_from(item),
-            u32::try_from(amount),
-        ) else {
-            godot_warn!("GameConnection.buy: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.buy(slot, item, amount);
-        }
-    }
-
-    /// Sell `amount` of item `item` from an inventory slot.
-    #[func]
-    fn sell(&mut self, slot: i64, item: i64, amount: i64) {
-        let (Ok(slot), Ok(item), Ok(amount)) = (
-            u8::try_from(slot),
-            u32::try_from(item),
-            u32::try_from(amount),
-        ) else {
-            godot_warn!("GameConnection.sell: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.sell(slot, item, amount);
-        }
-    }
-
-    /// Say that the shop has been closed.
-    #[func]
-    fn shop_close(&mut self) {
-        if let Some(session) = self.ready() {
-            session.shop_close();
-        }
     }
 
     /// Make `amount` of the recipe with content id `recipe` at the open station.

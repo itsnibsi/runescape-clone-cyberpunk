@@ -5,9 +5,9 @@ use crate::numeric::usize_i64;
 use godot::prelude::*;
 use shared::content::{ContentError, load_defs};
 use shared::ui::{
-    Across, Args, Asked, Color as Rgba, Data, Does, Entry, Font, Layer, Length, Look, Node, Offer,
-    Padding, Paint, Place, Placement, Press, Size, Slots, State, Style, Theme, Ui, Widget, Window,
-    load_ui_texts, read_ui_texts, resolve_menu,
+    Across, Args, Asked, Choice, Color as Rgba, Data, Does, Entry, Font, Layer, Length, Look, Node,
+    Offer, Padding, Paint, Place, Placement, Press, Size, Slots, State, Style, Theme, Ui, Widget,
+    Window, load_ui_texts, read_ui_texts, resolve_menu,
 };
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -48,8 +48,8 @@ impl UiFiles {
 
     /// What the slots `node` of `window` offer for one item, the left click's choice first: `[{verb, do, intent, args,
     /// typed_in}]`, empty for what does not apply. `typed_in` is the `amount` node to ask for an amount, which is then the
-    /// `amount` of `args`. `asked` is `{slot, item, actions, wearable, amounts, shown}`: the item's actions, whether it has a gear
-    /// slot, the amount picked in each `amount` node, and the pages on show.
+    /// `amount` of `args`. `asked` is `{slot, item, actions, wearable, sellable, amounts, shown}`: the item's actions, whether it
+    /// has a gear slot and whether a shop would buy it, the amount picked in each `amount` node, and the pages on show.
     #[func]
     fn menu(&self, window: GString, node: GString, asked: VarDictionary) -> VarArray {
         let offers = self.offers(&window.to_string(), &node.to_string(), &asked);
@@ -118,6 +118,7 @@ impl UiFiles {
             item: u32::try_from(asked.get("item")?.try_to::<i64>().ok()?).ok()?,
             actions: &actions,
             wearable: asked.get("wearable")?.try_to().ok()?,
+            sellable: asked.get("sellable")?.try_to().ok()?,
             amounts: &amounts?,
             shown: &shown,
         };
@@ -179,11 +180,47 @@ impl UiFiles {
             Widget::Row { children, gap } => stack("row", children, gap),
             Widget::Column { children, gap } => stack("column", children, gap),
             Widget::Panel { children, gap } => stack("panel", children, gap),
-            Widget::Tabs { pages } => {
+            Widget::Tabs {
+                pages,
+                align,
+                gap,
+                title_width,
+            } => {
                 let (pages, titles): (Vec<_>, Vec<_>) = pages.iter().cloned().unzip();
-                vdict! { "type" => "tabs", "pages" => &strings(&pages), "titles" => &strings(&titles) }
+                vdict! {
+                    "type" => "tabs",
+                    "pages" => &strings(&pages),
+                    "titles" => &strings(&titles),
+                    "align" => align.name(),
+                    "gap" => &length(gap),
+                    "title_width" => i64::from(*title_width),
+                }
             }
-            Widget::Label { text } => vdict! { "type" => "label", "text" => text.as_str() },
+            Widget::Label {
+                text,
+                bind,
+                align,
+                hides,
+            } => vdict! {
+                "type" => "label",
+                "text" => text.as_str(),
+                "bind" => bind.map_or("", |bind| bind.name()),
+                "align" => align.name(),
+                "hides" => *hides,
+            },
+            Widget::Separator => vdict! { "type" => "separator" },
+            Widget::Price {
+                text,
+                unit,
+                bind,
+                hides,
+            } => vdict! {
+                "type" => "price",
+                "text" => text.as_str(),
+                "unit" => unit.as_str(),
+                "bind" => bind.name(),
+                "hides" => *hides,
+            },
             Widget::Button { text, icon, press } => {
                 let mut out = pressed(press);
                 out.set("type", "button");
@@ -195,12 +232,10 @@ impl UiFiles {
                 vdict! { "type" => "field", "text" => hint.as_str(), "clear" => *clear }
             }
             Widget::Amount { text, choices } => {
-                let choices = choices.iter().map(|choice| i64::from(choice.amount()));
-                vdict! {
-                    "type" => "amount",
-                    "text" => text.as_str(),
-                    "choices" => &choices.collect::<PackedInt64Array>(),
-                }
+                vdict! { "type" => "amount", "text" => text.as_str(), "choices" => &amounts(choices) }
+            }
+            Widget::Quantity { text, choices } => {
+                vdict! { "type" => "quantity", "text" => text.as_str(), "choices" => &amounts(choices) }
             }
             Widget::Slots(slots) => self.slots(slots),
         };
@@ -336,20 +371,25 @@ fn read(root: &Path, extra: Option<(String, String)>) -> Result<Read, Vec<Conten
     }
     let texts: Vec<(&str, &str)> = texts.iter().map(|(l, t)| (&**l, &**t)).collect();
     let ui = load_ui_texts(&texts, &defs.containers)?;
-    let slots = [Data::InventorySlots, Data::EquipmentSlots, Data::BankSlots]
-        .into_iter()
-        .filter_map(|data| Some((data, defs.containers.get(data.container())?.slot_count())))
-        .collect();
+    let slots = Data::slot_counts(&defs.containers);
     Ok((ui, slots))
 }
 
 /// A gap is points, or the name of a space of the theme in use.
-fn stack(kind: &str, children: &[String], gap: &Length) -> VarDictionary {
-    let gap = match gap {
+fn length(gap: &Length) -> Variant {
+    match gap {
         Length::Points(points) => i64::from(*points).to_variant(),
         Length::Space(name) => name.to_variant(),
-    };
-    vdict! { "type" => kind, "children" => &strings(children), "gap" => &gap }
+    }
+}
+
+fn stack(kind: &str, children: &[String], gap: &Length) -> VarDictionary {
+    vdict! { "type" => kind, "children" => &strings(children), "gap" => &length(gap) }
+}
+
+fn amounts(choices: &[Choice]) -> PackedInt64Array {
+    let choices = choices.iter().map(|choice| i64::from(choice.amount()));
+    choices.collect()
 }
 
 /// `{intent, do, worn_when_shown}`, each empty if it is not said.

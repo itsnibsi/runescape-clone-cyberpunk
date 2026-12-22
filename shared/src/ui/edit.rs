@@ -2,6 +2,7 @@
 //! It works on what is written, so a window that is wrong for the moment can be edited like any other; only saving asks
 //! that all of it holds together.
 
+use super::Sort;
 use super::load::{UI_DIR, load_ui_texts};
 use super::raw::RawType;
 use super::window::{CENTER, DOCK, NOT_YET_FILES};
@@ -192,6 +193,9 @@ fn starter(kind: RawType) -> &'static str {
         RawType::Button => "text = \"Button\", do = \"close\"",
         RawType::Field => "text = \"Search\", clear = true",
         RawType::Amount => "text = \"Amount\", choices = [1, 5, 10, \"all\"]",
+        RawType::Separator => "",
+        RawType::Price => "text = \"Price\", bind = \"shop.money\"",
+        RawType::Quantity => "text = \"Max\", choices = [1, 5, 10, \"all\"]",
         RawType::Slots => {
             "bind = \"inventory.slots\", cell = 40, across = 4, rows = 7, \
              menu = [{ do = \"examine\" }, { do = \"cancel\" }]"
@@ -217,6 +221,18 @@ pub fn usual_style(kind: &str) -> &'static str {
 /// Every key a window placed so may have beside `place`, `root` and `node`.
 pub fn window_keys(place: &str) -> &'static [&'static str] {
     if place == "center" { CENTER } else { DOCK }
+}
+
+/// The data names a node of this type can show.
+pub fn data_for(kind: &str) -> Vec<&'static str> {
+    let sort = match RawType::named(kind) {
+        Some(RawType::Slots) => Sort::Items,
+        Some(RawType::Label) => Sort::Words,
+        Some(RawType::Price) => Sort::Price,
+        _ => return Vec::new(),
+    };
+    let all = Data::ALL.iter().filter(|data| data.sort() == sort);
+    all.map(|data| data.name()).collect()
 }
 
 /// The intents that may stand in `place` (`button`, `on_close`, `drag`, `menu`), the last two of slots that show `data`.
@@ -698,15 +714,12 @@ impl UiDocument {
 
     /// How many slots each kind of data has.
     pub fn slot_counts(&self) -> BTreeMap<Data, usize> {
-        Data::ALL
-            .iter()
-            .filter_map(|data| Some((*data, self.containers.get(data.container())?.slot_count())))
-            .collect()
+        Data::slot_counts(&self.containers)
     }
 
     /// The names of the slots of an item container that has names for them.
     pub fn slot_names(&self, data: &str) -> Vec<String> {
-        let container = Data::named(data).and_then(|d| self.containers.get(d.container()));
+        let container = Data::named(data).and_then(|d| self.containers.get(d.container()?));
         container.map_or_else(Vec::new, |c| c.slots.clone())
     }
 

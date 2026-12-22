@@ -19,7 +19,8 @@ const RECOVERY_DIR := "user://ui_recovery"
 const ABOUT := {
 	"row": "Holds others, side by side", "column": "Holds others, one under another", "panel": "A framed column",
 	"tabs": "Pages in one place, with a button for each", "label": "A line of words", "button": "Asks the server for something, or closes the window",
-	"field": "A line to type in, for a search", "amount": "How many: 1, 5, 10, all", "slots": "Items of the bag, the gear or the bank",
+	"field": "A line to type in, for a search", "amount": "How many: 1, 5, 10, all", "slots": "Items of the bag, the gear, the bank or a shop",
+	"separator": "A line across", "price": "An amount of Scrip", "quantity": "How many of what is picked, up to the most there can be",
 }
 const LOOK := "theme.base"
 ## The window frames and buttons are pictures painted with these.

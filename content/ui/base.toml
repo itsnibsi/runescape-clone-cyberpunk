@@ -116,6 +116,10 @@ check_tick = { color = "amber" }
 scroll_bar = { frame = "scroll_track", padding = [3, 0] }
 scroll_bar_grabber = { frame = "scroll_grabber" }
 separator = { frame = "rule" }
+# A price: its words, the mark that stands for Scrip, and why something cannot be had.
+price = { type = "body", color = "dim" }
+price_mark = { color = "#ffe573" }
+warning = { type = "small", color = "amber" }
 padded = { padding = 9 }
 card = { frame = "sunk", padding = "gap" }
 inset = { frame = "well_fading", padding = 0 }

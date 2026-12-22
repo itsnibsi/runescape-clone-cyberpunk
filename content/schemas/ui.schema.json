@@ -151,7 +151,8 @@
       "description": "Something the server sends that opens and closes a window.",
       "type": "string",
       "enum": [
-        "bank"
+        "bank",
+        "shop"
       ]
     },
     "Intent": {
@@ -167,7 +168,10 @@
         "deposit",
         "deposit_worn",
         "deposit_all",
-        "bank_close"
+        "bank_close",
+        "buy",
+        "sell",
+        "shop_close"
       ]
     },
     "RawNode": {
@@ -184,7 +188,10 @@
             "button",
             "field",
             "amount",
-            "slots"
+            "slots",
+            "separator",
+            "price",
+            "quantity"
           ]
         },
         "width": {
@@ -319,7 +326,7 @@
           }
         },
         "bind": {
-          "description": "The items it shows.",
+          "description": "What it shows: items, words or an amount of Scrip, as the game says them.",
           "anyOf": [
             {
               "$ref": "#/definitions/Data"
@@ -412,6 +419,43 @@
           "items": {
             "$ref": "#/definitions/Extra"
           }
+        },
+        "align": {
+          "description": "Where its words, or the buttons of its pages, stand.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hides": {
+          "description": "Takes no room while there is nothing to say.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "unit": {
+          "description": "Written after the number of a price.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "title_width": {
+          "description": "The least width of the button of each page, in points.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "default": null
         }
       },
       "additionalProperties": false
@@ -449,13 +493,14 @@
       ]
     },
     "Action": {
-      "description": "What the client does by itself.",
+      "description": "What the client does by itself. `Trade` buys or sells what is picked in a shop.",
       "type": "string",
       "enum": [
         "use",
         "examine",
         "cancel",
-        "close"
+        "close",
+        "trade"
       ]
     },
     "RawChoice": {
@@ -477,12 +522,20 @@
       ]
     },
     "Data": {
-      "description": "Items the server keeps the client told of.",
+      "description": "What the game keeps a window told of: items, words or an amount of Scrip.",
       "type": "string",
       "enum": [
         "inventory.slots",
         "equipment.slots",
-        "bank.slots"
+        "bank.slots",
+        "shop.slots",
+        "shop.name",
+        "shop.picked",
+        "shop.examine",
+        "shop.refusal",
+        "shop.each",
+        "shop.total",
+        "shop.money"
       ]
     },
     "RawAcross": {
@@ -567,7 +620,8 @@
       "description": "When a menu has an entry.",
       "type": "string",
       "enum": [
-        "wearable"
+        "wearable",
+        "sellable"
       ]
     },
     "Extra": {
@@ -576,6 +630,15 @@
       "enum": [
         "restores",
         "gear_compare"
+      ]
+    },
+    "Align": {
+      "description": "Where in the room it is given something stands.",
+      "type": "string",
+      "enum": [
+        "start",
+        "center",
+        "end"
       ]
     },
     "RawTheme": {

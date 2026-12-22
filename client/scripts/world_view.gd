@@ -1123,7 +1123,7 @@ func typing_amount() -> bool:
 ## close just after the other has opened.
 func _shade_windows() -> void:
 	for id: String in veils:
-		var shut: bool = shop.visible or (bank.visible and bank.window.suspends.has(id))
+		var shut := [bank, shop].any(func(panel: Control) -> bool: return panel.visible and panel.window.suspends.has(id))
 		veils[id].set_shut(shut)
 		slot_panels[id].locked = shut
 

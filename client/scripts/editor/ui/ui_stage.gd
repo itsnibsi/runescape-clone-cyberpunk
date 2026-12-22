@@ -135,6 +135,9 @@ func _fill() -> void:
 	built.fill("inventory.slots", some.call(20))
 	built.fill("equipment.slots", worn.values())
 	built.fill("bank.slots", some.call(60))
+	built.fill("shop.slots", some.call(30))
+	for price: Array in [["shop.each", 14, 14], ["shop.total", 42, 42], ["shop.money", 500, 458]]:
+		built.tell_price(price[0], price[1], price[2])
 
 func _ease_empty() -> void:
 	if built == null:

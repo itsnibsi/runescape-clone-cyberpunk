@@ -4,6 +4,7 @@ extends RefCounted
 
 const BuiltWindow := preload("res://scripts/ui/built_window.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
+const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ContentFolder := preload("res://scripts/content_folder.gd")
 const SecondTheme := preload("res://scripts/gallery/second_theme.gd")
@@ -18,14 +19,14 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _bank_layout, _bank_menus, _inventory, _reload, _second_look, _watch]:
+	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _reload, _second_look, _watch]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["bank", "inventory"]):
+	if UiTheme.files.windows() != PackedStringArray(["bank", "inventory", "shop"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
@@ -124,6 +125,79 @@ func _answers() -> Variant:
 	if p.search.has_focus():
 		return "Enter does not leave the search"
 	kit.queue_free()
+	return ""
+
+## A quantity, a price and words that the game fills in.
+func _sums() -> Variant:
+	var kit := _show(_read(FileAccess.get_file_as_string(States.KIT)), Vector2(800, 600))
+	kit.parts.pages.show_page(1)
+	await _settled()
+	var many: BuiltWindow.Quantity = kit.parts.how_many
+	var chosen := []
+	many.changed.connect(func(n: int) -> void: chosen.append(n))
+	if not many.more.disabled or many.box.editable or many.amount != 1:
+		return "a quantity of nothing can be changed"
+	many.offer(3)
+	for button: Button in [many.more, many.fewer, many.fewer, many.all]:
+		button.pressed.emit()
+	many.box.text_changed.emit("99")
+	many.box.text_changed.emit("x")
+	if chosen != [2, 1, 1, 3, 3, 1]:
+		return "a quantity went through %s" % [chosen]
+	many.offer(0)
+	if kit.shown_text("shop.name") != "Not told yet":
+		return "a label not told anything reads '%s'" % kit.shown_text("shop.name")
+	kit.tell("shop.name", "")
+	if kit.parts.told.visible:
+		return "a label with nothing to say still takes room"
+	kit.tell("shop.name", "Bel's stall", "amber")
+	kit.tell_price("shop.total", 150000, 150010)
+	if kit.shown_text("shop.total") != "Total 150K each" or kit.parts.told.get_theme_color(&"font_color") != UiTheme.AMBER:
+		return "a price reads '%s'" % kit.shown_text("shop.total")
+	kit.tell_price("shop.total", 5, 2)
+	if kit.shown_text("shop.total") != "Total 5 each → 2":
+		return "a price that changes reads '%s'" % kit.shown_text("shop.total")
+	kit.tell_price("shop.total", 0, 0, false)
+	if kit.parts.price.visible:
+		return "a price that is not known still takes room"
+	kit.queue_free()
+	return ""
+
+## The shop from its file: what it sends, and that made again it keeps its page, its pick and its sums.
+func _shop() -> Variant:
+	var shop := ShopPanel.new(_library)
+	var said := Heard.new()
+	shop.conn = said
+	_host.add_child(shop)
+	var run := func(entry: Dictionary) -> void: entry.run.call()
+	shop.chosen.connect(run)
+	var hat: int = _library.id_of("item.hard_hat")
+	var scrip: int = _library.id_of("item.scrip")
+	shop.show_carried([{"slot": 0, "item": scrip, "count": 1000}, {"slot": 3, "item": hat, "count": 2}])
+	shop.open(0, [{"slot": 5, "item": hat, "count": 9}])
+	await _settled()
+	shop.shelf.clicked.emit(5)
+	shop.plus_button.pressed.emit()
+	var before := [shop.size, shop.money_text(), shop.total_text(), shop.name_label.text, shop.quantity]
+	var wrong := shop.reload(UiTheme.files)
+	await _settled()
+	var after := [shop.size, shop.money_text(), shop.total_text(), shop.name_label.text, shop.quantity]
+	if not wrong.is_empty() or before != after or shop.quantity != 2 or shop.shelf.selected != 5:
+		return "made again the shop went from %s to %s %s" % [before, after, wrong]
+	shop.trade_button.pressed.emit()
+	shop.entries("shelf", 5)[3].run.call()
+	shop.show_tab(1)
+	if not shop.carried.is_dimmed(0) or shop.entries("carried", 0).size() != 2:
+		return "Scrip can be sold"
+	shop.carried.clicked.emit(3)
+	shop.trade_button.pressed.emit()
+	shop.close_button.pressed.emit()
+	var wanted := [["buy", {"slot": 5, "item": hat, "amount": 2}], ["buy", {"slot": 5, "item": hat, "amount": 4294967295}],
+		["sell", {"slot": 3, "item": hat, "amount": 1}], ["shop_close", {}]]
+	if said.heard != wanted or shop.visible:
+		return "the shop sent %s" % [said.heard]
+	shop.queue_free()
+	said.free()
 	return ""
 
 ## Where the bank's parts were when it was still laid out in code: `bank.toml` says the same.
