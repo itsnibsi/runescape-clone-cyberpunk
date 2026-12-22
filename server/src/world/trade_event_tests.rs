@@ -452,7 +452,7 @@ fn money_has_to_stack() {
 fn a_trade_waits_its_turn_for_script_time() {
     let mut s = stall_run_by(PLAIN, &["scrip 100"]);
     s.open();
-    s.w.world.set_script_budget(std::time::Duration::ZERO);
+    s.w.world.set_script_budget(0);
     let before = s.w.world.script_deferred();
     let buy = ClientMessage::Buy {
         slot: 0,
