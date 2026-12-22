@@ -273,6 +273,12 @@ category = "market"
 width = 7
 blocks_walk = false
 
+[object.grain_arch]
+model = "neon/street/grain_arch.glb"
+category = "market"
+width = 7
+blocks_walk = false
+
 [object.tarp_6]
 model = "neon/street/tarp_6.glb"
 category = "market"

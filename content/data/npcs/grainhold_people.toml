@@ -1,0 +1,159 @@
+# The people of Grainhold who are just living there: the co-op at its pump, its table and its greenhouses.
+# Nobody here holds a quest or a shop. Lines are drafts (tone: warm, argumentative, meetings about everything).
+
+[npc.grainhold_chair]
+name = "Meeting chair"
+examine = "Has a gavel made from a wrench. Has used it."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "We will take this up at the next meeting. We will take everything up.",
+    "Motion to stop having motions. It failed, narrowly.",
+    "Sit, eat. Then we argue.",
+]
+
+[npc.grainhold_grower]
+name = "Greenhouse grower"
+examine = "Violet to the elbows from the lamps."
+options = ["Talk to"]
+model = "characters/umbrella_c.tscn"
+says = [
+    "The tomatoes think it's always noon. I envy them.",
+    "Lamp three flickers. Lamp three has opinions.",
+    "Don't prop the door. The warm is the expensive part.",
+]
+
+[npc.grainhold_tinker]
+name = "Machine tinker"
+examine = "Every pocket has a different bolt in it."
+options = ["Talk to"]
+model = "characters/mechanic.tscn"
+says = [
+    "That harvester is three harvesters. Don't tell it.",
+    "It runs if you talk nicely. I'm not joking. Well, a bit.",
+    "I don't throw things out. I put them to one side, for years.",
+]
+
+[npc.grainhold_baker]
+name = "Bread woman"
+examine = "Flour on the sleeves, ledger in the apron."
+options = ["Talk to"]
+model = "characters/noodle_cook.tscn"
+says = [
+    "Loaves for members. Heels for guests. You look like a guest.",
+    "We all eat at the long table. It saves arguing twice.",
+    "Sit before it gets cold. The bread, not the dispute.",
+]
+
+[npc.grainhold_beekeeper]
+name = "Beekeeper"
+examine = "The hives hum at two pitches. One is the bees."
+options = ["Talk to"]
+model = "characters/monk.tscn"
+says = [
+    "Half the hives are servers. The bees moved in and never left.",
+    "They like the warm. So do the drives.",
+    "Walk slow past them. That goes for the machines too.",
+]
+
+[npc.grainhold_kid]
+name = "Field kid"
+examine = "Knows which gap in the fence is the good one."
+options = ["Talk to"]
+model = "characters/kid_runner.tscn"
+says = [
+    "I'm not allowed in Seven. I'm in Seven a lot.",
+    "The scarecrows voted. I wasn't invited.",
+    "Race you to the pump. You can have a head start. You look tired.",
+]
+
+[npc.grainhold_delegate]
+name = "Delegate"
+examine = "Carries a folder of amendments, all of them theirs."
+options = ["Talk to"]
+model = "characters/corpo.tscn"
+says = [
+    "I represent the eastern field. It is one field.",
+    "Quorum is nine. We have eight and a dog.",
+    "Do you have a view on drainage? Everyone should.",
+]
+
+[npc.grainhold_dissenter]
+name = "Dissenter"
+examine = "Voted no before hearing the question."
+options = ["Talk to"]
+model = "characters/punk_a.tscn"
+says = [
+    "Solar rights belong to whoever cleans the panels. Me.",
+    "I'm not against the co-op. I'm against this particular co-op.",
+    "They meet about meeting. I've got the minutes.",
+]
+
+[npc.grainhold_lamplighter]
+name = "Lamp minder"
+examine = "A coil of wire over one shoulder, fuses in the hat."
+options = ["Talk to"]
+model = "characters/salvager_b.tscn"
+says = [
+    "Power's rationed after ten. The lanterns are exempt. We voted.",
+    "If the square goes dark, that was me, and I'm sorry.",
+    "Good copper down by the panels. Don't bite the live end.",
+]
+
+[npc.grainhold_drover]
+name = "Feed carrier"
+examine = "Smells of sacking and patience."
+options = ["Talk to"]
+model = "characters/hauler.tscn"
+says = [
+    "Sixty sacks by dawn, then the bins, then bed.",
+    "The big walker drops one in ten. We budget for it.",
+    "Mind your feet by the weighbridge. It's touchy.",
+]
+
+[npc.grainhold_walker]
+name = "Loader walker"
+examine = "Four legs, one job, and a dent for every harvest."
+options = ["Talk to"]
+model = "neon/machines/cargo_walker.tscn"
+says = [
+    "(It shifts its weight and hums.)",
+]
+
+[npc.grainhold_porter]
+name = "Barrow unit"
+examine = "A porter frame fitted with a seed hopper."
+options = ["Talk to"]
+model = "neon/machines/porter_bot.tscn"
+says = [
+    "SACKS. SACKS. ONE SACK IS SPLIT.",
+    "I HAVE BEEN ADDED TO THE MINUTES.",
+    "PLEASE CONFIRM THE BEETS.",
+]
+
+[npc.grainhold_cat]
+name = "Barn cat"
+examine = "Employed. Unpaid. Very good at it."
+options = ["Talk to"]
+model = "neon/machines/cat.tscn"
+says = [
+    "Mrrp.",
+]
+
+[npc.grainhold_dog]
+name = "Yard dog"
+examine = "Guards the pump from nobody in particular."
+options = ["Talk to"]
+model = "neon/machines/hound.tscn"
+says = [
+    "(It thumps its tail once.)",
+]
+
+[npc.grainhold_gull]
+name = "Gull"
+examine = "Came a long way for your lunch."
+options = ["Talk to"]
+model = "neon/machines/gull.tscn"
+says = [
+    "Kree.",
+]

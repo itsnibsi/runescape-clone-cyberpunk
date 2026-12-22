@@ -184,8 +184,8 @@ note = "The scarecrow parliament."
 [[anchor]]
 key = "anchor.grainhold.elevator"
 alias = "elevator"
-x = -428
-y = 48
+x = -414
+y = 49
 note = "The foot of Grainhold's grain elevator."
 
 [[anchor]]

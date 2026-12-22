@@ -1715,23 +1715,109 @@ def greenhouse():
     for x in (-2.35, 2.35):
         for y in (-1.15, 0.95):
             m.box((x, y, 2.06), (2.2, 0.22, 0.09), "gunmetal", 0.02)
-            m.box((x, y, 2.0), (2.05, 0.14, 0.03), "glow:green*3", 0)
+            m.box((x, y, 2.0), (2.05, 0.14, 0.03), "glow:violet*4", 0)
             for s in (-0.9, 0.9):
                 m.rod((x + s, y, 2.1), (x + s, y * 0.9, 2.75), 0.008, "black", 3)
-        m.pool((x, -0.1, 0.14), 3.2, "green", 0.2)
-        m.halo((x, -1.3, 1.5), 2.2, "green", 0.09)
+        m.pool((x, -0.1, 0.14), 3.4, "violet", 0.3)
+        m.halo((x, -1.3, 1.5), 2.4, "violet", 0.2)
     door(m, -0.62, -d - 0.02, 0.1, "paint_teal", 0.04, 2.1)
     m.box((-1.05, -d - 0.45, 1.05), (0.75, 0.07, 2.0), "paint_teal", 0.02, turn=(0, 0, 38))
     tank(m, 0.0, 1.55, 0.1, 0.45, 1.3)
     m.pipe([(0.0, 1.1, 0.5), (0.0, 0.2, 0.2), (-1.0, 0.2, 0.2)], 0.05, "copper", 6)
     m.box((0.4, -d - 0.02, 1.0), (0.12, 0.12, 1.8), "gunmetal", 0.01)
     m.sign("screen_bars", (0.4, -d - 0.09, 1.55), width=0.42, power=1.1, depth=0.08)
-    m.sign("shop_general", (0.0, -d - 0.1, 2.52), width=1.7, power=0.6)
+    m.box((0.0, -d - 0.08, 2.45), (0.5, 0.04, 0.28), "paint_white", 0.01)
+    for x in (-0.09, 0.09):
+        m.box((x, -d - 0.11, 2.45), (0.07, 0.01, 0.17), "paint_black", 0)
     m.box((3.25, -2.35, 0.35), (0.6, 0.25, 0.45), "plastic_black", 0.03)
     m.cable((3.25, -2.35, 0.55), (3.8, -2.25, 2.3), -0.1, 0.02)
     m.box((3.25, -2.49, 0.45), (0.04, 0.02, 0.04), "pulse:green*3", 0)
     scrub(m, [(-3.7, -2.4), (-2.0, -2.4), (2.0, -2.4), (3.8, 0.3)], 0.32)
-    m.light((0, -0.3, 2.1), "green", 1.1, 6.0)
+    m.light((0, -0.3, 2.1), "violet", 2.2, 6.5)
+    return m.pop()
+
+
+def grain_elevator():
+    """The co-op's elevator, 9 x 10: four concrete silos about a work tower, stairs and lit catwalks, a head house with
+    somebody still up there, and the emblem. The camera cuts the top, so the story is in the first twelve metres."""
+    m = nk.Model("grain_elevator", 414)
+    m.push((4.0, 4.5, 0))
+    m.box((0, 0, 0.15), (8.9, 9.9, 0.3), "concrete_dark", 0.05)
+    # Silos, two a side, with their hoops and the rust that ran off them.
+    for x in (-2.85, 2.85):
+        for y in (-1.35, 1.9):
+            m.cyl((x, y, 8.4), 1.55, 16.2, "concrete", sides=18)
+            for z in (0.7, 4.0, 7.6, 11.2, 14.8):
+                m.cyl((x, y, z), 1.6, 0.16, "rust" if z in (4.0, 11.2) else "gunmetal", sides=18, cap=False)
+            m.cyl((x, y, 17.2), 1.62, 1.4, "corrugated_rust", sides=18, top=0.3)
+        for i in range(9):
+            a = math.radians(-90 + m.rng.uniform(-55, 55))
+            z = m.rng.choice((4.0, 7.6, 11.2, 14.8))
+            long = m.rng.uniform(0.8, 2.6)
+            m.box((x + 1.56 * math.cos(a), -1.35 + 1.56 * math.sin(a), z - long / 2), (m.rng.uniform(0.07, 0.2), 0.03, long),
+                  "rust", 0, turn=(0, 0, math.degrees(a) + 90))
+    # The work tower, the head house and the beacon.
+    m.box((0, 0.35, 9.6), (2.9, 4.5, 18.6), "concrete", 0.08)
+    for z in (6.2, 12.4):
+        m.box((0, 0.35, z), (3.0, 4.6, 0.18), "gunmetal", 0.02)
+    m.box((0, 0.3, 20.7), (5.0, 4.4, 3.6), "corrugated", 0.06)
+    for y in (-1.95, 2.55):
+        m.box((0, y, 22.5), (5.2, 0.14, 0.2), "rust", 0)
+    m.box((0, 0.3, 22.9), (5.3, 4.8, 0.5), "corrugated_rust", 0.1, taper=0.7)
+    m.window((0, -1.92, 21.1), 4.0, 1.3, cells=(4, 1), lit=0.95)
+    for x, f in ((-2.52, "-x"), (2.52, "+x")):
+        m.window((x, 0.3, 21.1), 3.0, 1.0, facing=f, cells=(3, 1), lit=0.7)
+    m.rod((0, 0.3, 23.1), (0, 0.3, 24.6), 0.07, "galv")
+    m.ball((0, 0.3, 24.7), 0.17, "pulse:red*6", 8, 6)
+    m.halo((0, 0.1, 24.7), 1.8, "red", 0.45)
+    # Galleries along the silo tops.
+    for x in (-2.85, 2.85):
+        m.box((x, 0.3, 17.95), (1.1, 4.6, 0.8), "corrugated_blue", 0.04)
+    # Catwalks across the front, railed and lamped.
+    for z in (5.0, 10.6):
+        m.box((0, -3.35, z), (8.6, 0.8, 0.12), "gunmetal", 0.01)
+        for k in range(9):
+            x = -4.25 + k * 1.0625
+            m.rod((x, -3.72, z), (x, -3.72, z + 0.95), 0.028, "galv", 4)
+        m.rod((-4.25, -3.72, z + 0.95), (4.25, -3.72, z + 0.95), 0.04, "paint_yellow", 4)
+        m.box((0, -3.76, z - 0.04), (8.5, 0.03, 0.06), "glow:amber*3", 0)
+        for x in (-3.9, -1.5, 1.5, 3.9):
+            m.box((x, -3.05, z + 1.5), (0.22, 0.14, 0.16), "glow:warm*5", 0)
+            m.halo((x, -3.2, z + 1.5), 1.3, "warm", 0.3)
+        for x in (-2.85, 2.85):
+            m.rod((x, -2.8, z - 1.1), (x, -3.65, z - 0.06), 0.05, "rust", 4)
+    # Stairs up both sides to the first walk, a ladder on to the second.
+    for s in (-1, 1):
+        for k in range(15):
+            x = s * (1.55 + 2.6 * (1 - k / 14))
+            z = 0.3 + (k + 1) * 0.31
+            m.box((x, -3.95, z), (0.3, 0.62, 0.07), "galv", 0)
+        m.rod((s * 4.15, -4.28, 1.3), (s * 1.55, -4.28, 5.9), 0.035, "paint_yellow", 4)
+        m.rod((s * 4.15, -4.28, 0.3), (s * 4.15, -4.28, 1.3), 0.035, "galv", 4)
+        for dx in (-0.2, 0.2):
+            m.rod((s * 3.9 + dx, -3.0, 5.0), (s * 3.9 + dx, -3.0, 11.6), 0.028, "galv", 4)
+        for k in range(16):
+            m.rod((s * 3.9 - 0.2, -3.0, 5.4 + k * 0.38), (s * 3.9 + 0.2, -3.0, 5.4 + k * 0.38), 0.016, "galv", 4)
+    # The emblem, the loading door and its hood.
+    m.box((0, -1.94, 7.9), (2.8, 0.06, 2.8), "plaster", 0.02)
+    m.sign("coop_emblem", (0, -1.99, 7.9), width=2.6, housing=None, power=0.15)
+    m.box((0, -1.93, 1.75), (2.2, 0.1, 2.9), "black", 0)
+    m.box((0, -1.98, 2.55), (1.95, 0.05, 1.1), "corrugated_rust", 0)
+    m.box((0, -1.97, 1.0), (1.95, 0.03, 1.4), "glow:warm*2", 0)
+    for x in (-0.55, 0.15, 0.6):
+        m.box((x, -2.05, 0.55 + 0.1 * abs(x)), (0.45, 0.2, 0.5), "cloth_cream", 0.12)
+    m.box((0, -2.4, 3.55), (2.8, 1.0, 0.1), "corrugated_rust", 0, turn=(14, 0, 0))
+    m.box((0, -2.2, 3.28), (0.7, 0.12, 0.14), "glow:warm*5", 0)
+    m.halo((0, -2.4, 3.1), 2.0, "warm", 0.3)
+    m.pool((0, -3.6, 0.3), 5.5, "warm", 0.3)
+    # The conveyor bridge from the yard up to the gallery, and the spout down to the siding.
+    for a, b, r in (((4.25, 4.6, 0.6), (2.85, 2.6, 17.6), 0.34), ((-0.9, -2.0, 14.6), (-3.6, -4.5, 6.8), 0.2)):
+        m.pipe([a, b], r, "corrugated_ochre" if r > 0.3 else "galv", 8, joints=False)
+    for t in (0.25, 0.55):
+        x, y, z = 4.25 - 1.4 * t, 4.6 - 2.0 * t, 0.6 + 17.0 * t
+        m.rod((x + 0.15, y + 0.3, 0.3), (x, y, z), 0.07, "rust", 4)
+    m.light((0, -3.4, 3.0), "warm", 2.6, 11.0)
+    m.light((0, -5.0, 8.4), "warm", 1.3, 9.0)
     return m.pop()
 
 
@@ -2328,7 +2414,7 @@ BUILDERS = [
     flowers, ivy_mound, weeds_a, weeds_b, crop_wheat, crop_stubble, crop_furrow, crop_greens,
     rock_a, rock_b, rock_c, rock_slab, rubble_a, rubble_b, pillar_broken, road_slab, sign_road, log, stump,
     pipe_half_buried, drain_outfall, billboard_dead, satellite_dish, server_grove,
-    farmhouse_a, farmhouse_b, barn, greenhouse, suburb_a, suburb_b, suburb_c, windpump, wind_turbine, silo_grain,
+    farmhouse_a, farmhouse_b, barn, greenhouse, grain_elevator, suburb_a, suburb_b, suburb_c, windpump, wind_turbine, silo_grain,
     scarecrow, hay_bales, beehive_server, tractor_wreck, irrigation_arm, mailbox, fence_wire, hedge, garden_gnome, flowerbed,
 ]
 

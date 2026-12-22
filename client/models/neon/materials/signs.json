@@ -497,6 +497,20 @@
 "w": 1020,
 "h": 48,
 "does": "scroll"
+},
+"way_grain": {
+"x": 924,
+"y": 1812,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"coop_emblem": {
+"x": 1312,
+"y": 1812,
+"w": 96,
+"h": 96,
+"does": "steady"
 }
 }
 }

@@ -1,0 +1,243 @@
+{
+ "west": -448,
+ "north": 128,
+ "size": [
+  72,
+  128
+ ],
+ "origin": [
+  0,
+  0
+ ],
+ "items": [],
+ "lights": [],
+ "vehicles": "neon/machines",
+ "preload": [
+  "av_hauler",
+  "blimp",
+  "drone_courier",
+  "drone_eye"
+ ],
+ "sound_dir": "city",
+ "life": {
+  "sky": [
+   {
+    "path": [
+     [
+      -620,
+      26,
+      -20
+     ],
+     [
+      -240,
+      26,
+      -20
+     ]
+    ],
+    "kind": "drone_courier",
+    "gap": 70,
+    "speed": 9
+   },
+   {
+    "path": [
+     [
+      -240,
+      30,
+      -74
+     ],
+     [
+      -620,
+      32,
+      -82
+     ]
+    ],
+    "kind": "av_hauler",
+    "gap": 260,
+    "speed": 8
+   },
+   {
+    "path": [
+     [
+      -620,
+      18,
+      -118
+     ],
+     [
+      -414,
+      14,
+      -100
+     ],
+     [
+      -240,
+      18,
+      -118
+     ]
+    ],
+    "kind": "drone_eye",
+    "gap": 120,
+    "speed": 5
+   },
+   {
+    "path": [
+     [
+      -240,
+      44,
+      -150
+     ],
+     [
+      -620,
+      46,
+      -160
+     ]
+    ],
+    "kind": "blimp",
+    "gap": 600,
+    "speed": 3
+   }
+  ],
+  "steam": [
+   [
+    -426,
+    1.6,
+    -9
+   ],
+   [
+    -391,
+    1.8,
+    -50
+   ],
+   [
+    -388,
+    6.0,
+    -52
+   ],
+   [
+    -403,
+    1.4,
+    -21
+   ],
+   [
+    -419,
+    1.2,
+    -107
+   ],
+   [
+    -426,
+    1.2,
+    -14
+   ],
+   [
+    -404,
+    1.2,
+    -14
+   ],
+   [
+    -421,
+    1.2,
+    -58
+   ]
+  ]
+ },
+ "sounds": [
+  {
+   "file": "shop_grocer",
+   "at": [
+    -422,
+    3,
+    -29
+   ],
+   "every": 33,
+   "range": 16
+  },
+  {
+   "file": "shop_noodle",
+   "at": [
+    -389,
+    3,
+    -50
+   ],
+   "every": 29,
+   "range": 18
+  },
+  {
+   "file": "shop_clinic",
+   "at": [
+    -431,
+    3,
+    -17
+   ],
+   "every": 43,
+   "range": 14
+  },
+  {
+   "file": "shop_repair",
+   "at": [
+    -442,
+    3,
+    -31
+   ],
+   "every": 26,
+   "range": 18
+  },
+  {
+   "file": "shop_radio",
+   "at": [
+    -407,
+    3,
+    -21
+   ],
+   "every": 47,
+   "range": 14
+  },
+  {
+   "file": "shop_cells",
+   "at": [
+    -405,
+    3,
+    -30
+   ],
+   "every": 39,
+   "range": 14
+  },
+  {
+   "file": "shop_moss",
+   "at": [
+    -415,
+    3,
+    -80
+   ],
+   "every": 31,
+   "range": 20
+  },
+  {
+   "file": "shop_dumpling",
+   "at": [
+    -421,
+    3,
+    -11
+   ],
+   "every": 37,
+   "range": 16
+  },
+  {
+   "file": "shop_pets",
+   "at": [
+    -390,
+    3,
+    -30
+   ],
+   "every": 53,
+   "range": 14
+  },
+  {
+   "file": "station",
+   "at": [
+    -378,
+    3,
+    -49
+   ],
+   "every": 75,
+   "range": 40
+  }
+ ]
+}

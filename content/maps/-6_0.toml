@@ -10,13 +10,13 @@ rows = [
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "ccccccccccccccccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "ccccccccccccccccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "ccccccccccccccccccccccgggggggggggggggggggggggggggggggggggggggggg",
@@ -26,24 +26,24 @@ rows = [
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "ggggggggggggggggggggggggggggggggggmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "ggggggggggggggggggggggggggggggggggmmmddddddddddddddddddddddddmmm",
-  "ggggggggggggggggggggggggggggggggggmmmddddddddddddddddddddddddmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggdggdgggddggmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggggggmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggggggggggggd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggggggmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggggggggggmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggggggggggmd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggggggd",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgmgggmgmmmgmgmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmddmdmdddmmmmddddmdddmmdmdddd",
-  "ggggggggggggggggggggggggggggggggdggggggggggaaaaaaaaaaaaaaaaaaadd",
-  "ggggggggggggggggggggggggggggggggaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaa",
-  "ggggggggggggggggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "ggggggggggggggggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggagggadddaaaaaaaaaaadd",
+  "ddddddddggggggggggggggggggggggggggmmmddddddddddddddddddddddddmmm",
+  "ddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddmmm",
+  "ddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddddmmm",
+  "ddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddmmd",
+  "ddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggdggdgggddggmd",
+  "ddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggggggmd",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggggggggggggd",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggggggmd",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggggggggggmd",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggggggggggmd",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggggggggggggd",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgmgggmgmmmgmgmmm",
+  "ccccccccmmmmmmmmmmmmmmmmmmmmmmmmdddmddmdmdddmmmmddddmdddmmdmdddd",
+  "pppppppppgggggggggggggggggggggggdggggggggggaaaaaaaaaaaaaaaaaaadd",
+  "aaaaaaaaagggggggggggggggggggggggaaaaaaaaaaaaddaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaagggggggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaagggggggggggggggggggggggaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "pppppppppmmmmmmmmmmmmmmmmmmmmmmmgggggggggggagggadddaaaaaaaaaaadd",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmdddddddddddddddddddddddmmdmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddmmmmm",
   "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddddddddddddddddmmmmm",
@@ -908,12 +908,6 @@ rot = 0
 key = "object.furrow"
 x = -327
 y = 23
-rot = 0
-
-[[object]]
-key = "object.street_lamp"
-x = -384
-y = 24
 rot = 0
 
 [[object]]
@@ -2081,13 +2075,6 @@ y = 55
 rot = 2
 
 [[object]]
-key = "object.market_barrels"
-x = -377
-y = 56
-rot = 0
-yaw = 16
-
-[[object]]
 key = "object.stubble"
 x = -347
 y = 57
@@ -2422,6 +2409,84 @@ rot = 1
 yaw = -11
 
 [[object]]
+key = "object.street_lamp_nk"
+x = -381
+y = 28
+rot = 0
+
+[[object]]
+key = "object.ad_pillar"
+x = -380
+y = 29
+rot = 0
+
+[[object]]
+key = "object.low_shack_c"
+x = -383
+y = 18
+rot = 3
+
+[[object]]
+key = "object.farm_wreck"
+x = -383
+y = 4
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = -383
+y = 37
+rot = 0
+
+[[object]]
+key = "object.platform_canopy"
+x = -383
+y = 49
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = -382
+y = 51
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = -376
+y = 51
+rot = 0
+
+[[object]]
+key = "object.lamp_low"
+x = -381
+y = 48
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = -383
+y = 55
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = -381
+y = 55
+rot = 0
+
+[[object]]
+key = "object.gas_bottles"
+x = -380
+y = 55
+rot = 0
+
+[[object]]
+key = "object.street_lamp_nk"
+x = -380
+y = 57
+rot = 0
+
+[[object]]
 key = "object.satellite_dish"
 x = -335
 y = 34
@@ -2508,6 +2573,12 @@ key = "npc.grainhold_hauler"
 x = -384
 y = 27
 wander = 7
+
+[[npc]]
+key = "npc.grainhold_drover"
+x = -379
+y = 49
+wander = 2
 
 [[npc]]
 key = "npc.road_listener"
