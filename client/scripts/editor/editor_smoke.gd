@@ -514,10 +514,48 @@ func _budget(at: Vector2i) -> void:
 	_editor.state.undo()
 	view.flush()
 	_report("height stroke step", heights)
-	await _frames(20)
+	# The rest is once, not a median: what a release or a first edit costs.
+	_doc.begin("bench")
+	var wet: Array[Vector2i] = []
+	wet.assign(Grid.brush(spot, 3))
+	_editor.state.apply(_doc.paint_ground(wet, 0, "w"))
+	_doc.commit()
+	var key := Vector3i(square.x, square.y, 0)
 	var started := Time.get_ticks_usec()
+	view._redo_water(key)
+	print("editor budget: a square's water, redrawn one a frame in a stroke that paints it %.1f ms" % _ms(started))
+	started = Time.get_ticks_usec()
 	_editor._refresh_document()
-	print("editor budget: problems and status after an edit %.1f ms (limit 30)" % ((Time.get_ticks_usec() - started) / 1000.0))
+	print("editor budget: problems and status right after an edit %.1f ms (limit 30)" % _ms(started))
+	_editor.state.undo()
+	view.flush()
+	view._land.clear()
+	_doc.begin("bench")
+	started = Time.get_ticks_usec()
+	_editor.state.apply(_doc.paint_ground(wet, 0, surface))
+	print("editor budget: first ground edit of a square %.1f ms" % _ms(started))
+	_doc.commit()
+	_editor.state.undo()
+	var many: PackedInt64Array = _doc.in_rect(Rect2i(Vector2i(square.x, square.y) * 64, Vector2i(64, 64)), 0,
+		PackedStringArray(["object"])).slice(0, 500)
+	_editor.state.set_selection(many)
+	started = Time.get_ticks_usec()
+	var moved: Dictionary = _doc.move_by(many, Vector2i(1, 0), 0)
+	var edit := _ms(started)
+	started = Time.get_ticks_usec()
+	var applied: bool = _editor.state.apply(moved)
+	var apply := _ms(started)
+	started = Time.get_ticks_usec()
+	_editor._redraw()
+	print("editor budget: move %d selected: edit %.1f  apply %.1f  outlines %.1f ms (limit 50 on release)%s" % [many.size(), edit,
+		apply, _ms(started), "" if applied else "  REFUSED: " + String(moved.error)])
+	if applied:
+		_editor.state.undo()
+	_editor.state.set_selection(PackedInt64Array())
+	view.flush()
+
+static func _ms(since: int) -> float:
+	return (Time.get_ticks_usec() - since) / 1000.0
 
 ## Run `work` as an edit and add `[edit, apply, draw, next frame]` in ms to `into`.
 func _timed(into: Array, work: Callable) -> void:
