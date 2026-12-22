@@ -65,6 +65,8 @@ func run(args: PackedStringArray) -> void:
 	if not _editor.camera.top:
 		_key(KEY_T)
 	await _frames(5)
+	if not await _thumbnails():
+		return
 	await _shot("1_opened")
 	# Every click below goes through the pointer's ray, so check that it lands where it says.
 	_move_to(at)
@@ -358,6 +360,50 @@ func run(args: PackedStringArray) -> void:
 	get_tree().quit()
 
 # ---- helpers ----
+
+## With a renderer, the palette's first page has a picture for every model, made afresh: none of them blank.
+func _thumbnails() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return true
+	var palette: Node = _editor.palette
+	var thumbs: Node = palette.thumbs
+	var usual: String = thumbs.cache_dir
+	thumbs.cache_dir = "user://editor_smoke_thumbs/"
+	_empty(thumbs.cache_dir)
+	thumbs.forget_queue()
+	await _until(func() -> bool: return thumbs.pending() == 0)
+	thumbs._textures.clear()
+	palette.refresh()
+	await _frames(3)
+	if not await _until(func() -> bool: return thumbs.pending() == 0):
+		_fail("the palette's pictures never finished")
+		return false
+	var made := 0
+	for row in palette.shown.size():
+		var model: String = palette.shown[row].model
+		if not thumbs._textures.has(model):
+			continue
+		var picture: Texture2D = thumbs._textures[model]
+		# Some models hold no mesh at all and keep the drawn footprint.
+		if picture == null:
+			continue
+		if picture.get_image().is_invisible() or palette.grid.get_item_icon(row) != picture:
+			_fail("the palette's picture of %s is blank or not shown" % model)
+			return false
+		made += 1
+	print("editor smoke: %d pictures made for the palette's first page" % made)
+	_empty(thumbs.cache_dir)
+	thumbs.cache_dir = usual
+	if made < 6:
+		_fail("only %d pictures on the palette's first page" % made)
+		return false
+	return true
+
+static func _empty(folder: String) -> void:
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
 
 ## What one edit costs, edit plus redraw, against the budgets in `docs/design/map-editor.md`: printed, not judged,
 ## as a loaded machine would fail it for no fault of the code. Everything is undone again.

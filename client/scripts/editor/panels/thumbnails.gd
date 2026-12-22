@@ -10,6 +10,7 @@ const DIR := "user://editor_thumbs/"
 const SIZE := 96
 ## The model is rendered larger and scaled down, which is the cheapest way to smooth its edges.
 const RENDER := 192
+const BLOCK := Color("9a8f7c")
 
 var cache_dir := DIR
 var _textures := {}  # model -> Texture2D, or null for one that cannot be pictured
@@ -32,7 +33,8 @@ func get_thumb(model: String) -> Texture2D:
 	var path := path_of(model)
 	if FileAccess.file_exists(path):
 		var image := Image.load_from_file(path)
-		if image != null:
+		# One with nothing in it (a render that failed) is made again.
+		if image != null and not image.is_invisible():
 			_textures[model] = ImageTexture.create_from_image(image)
 			return _textures[model]
 	if can_render():
@@ -73,7 +75,11 @@ func _render(model: String) -> void:
 	_stage.add_child(node)
 	var box := _bounds(node, Transform3D.IDENTITY)
 	if box.size == Vector3.ZERO:
-		# No mesh of its own (a spot where the City's district stands): the palette draws its footprint instead.
+		# A spot where the City's district stands holds only a hidden block of its size: picture that.
+		_reveal(node)
+		box = _bounds(node, Transform3D.IDENTITY)
+	if box.size == Vector3.ZERO:
+		# No mesh at all: the palette draws its footprint instead.
 		_stage.remove_child(node)
 		node.queue_free()
 		_finish(model, null)
@@ -91,7 +97,7 @@ func _render(model: String) -> void:
 	var image := _view.get_texture().get_image()
 	_stage.remove_child(node)
 	node.queue_free()
-	if image.get_used_rect().size == Vector2i.ZERO:
+	if image.is_invisible():
 		_finish(model, null)
 		return
 	image.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)
@@ -105,6 +111,16 @@ func _finish(model: String, texture: Texture2D) -> void:
 	_busy = false
 	if texture != null:
 		ready_for.emit(model, texture)
+
+static func _reveal(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh := node as MeshInstance3D
+		var block := StandardMaterial3D.new()
+		block.albedo_color = BLOCK
+		mesh.material_override = block
+		mesh.visible = true
+	for child in node.get_children():
+		_reveal(child)
 
 ## The wider of the box's width and height as the camera sees it.
 static func _extent(box: AABB, view: Basis) -> float:
