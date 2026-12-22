@@ -16,7 +16,13 @@ The bar: no hand-edited TOML, no lost work, no broken map that only shows up at 
 | Build a 10 x 8 room | `3`, pick wall, drag the rectangle: 3 |
 | Put a door in it | pick the door, click the wall edge (replaces the wall): 2 |
 | Lay a road 4 wide | `4`, pick surface, `]` `]` `]` for size, `Shift`+drag: 6 |
-| Mirrored tower floor | `M`, click the axis: 2. Everything after is done once for both wings |
+| Mirrored tower floor | `M`, click the axis: 2. Everything after is done once for both wings; `Alt` edits one |
+| Mirror what is already built | select, `Shift+F`: 2 |
+| A lamp that comes with Lights | select, inspector "appears when" `var.town_stage` 1: 3. Or pick the stage first and place |
+| Trace a paper plan | View > Reference image, pick it, drag to fit: 4 |
+| Make the town safe | `7`, drag the rectangle: 2 |
+| Start a new district | File > New region, drag over squares, pick surface: 4 |
+| Swap every old wall for a new one | right-click it > Replace all, pick, `Enter`: 4 |
 | Furnish a second room like the first | drag a box, `Ctrl+C`, `Ctrl+V`, `R`, click: 5 |
 | Save that room as a stamp | select, `Ctrl+G`, name, `Enter`: 3 + typing |
 | A person who strolls | `6`, pick, click, set wander in the inspector: 4 |
@@ -37,16 +43,18 @@ Ranked: within a release, higher first.
 5. Walls by dragging lines and rooms; click an edge to replace or erase.
 6. Ground brush and rectangle and flood fill; height raise, lower, flatten, smooth.
 7. Mirror tool: east-west, north-south or both, live.
-8. Copy, paste and named stamps (with the ground, if asked).
+8. Copy, paste and named stamps (with the ground, if asked); reflect the selection across the axis.
 9. Levels: switch, create, ghost of the level below.
 10. NPC wander and routes, item spawns, player spawn.
 11. Live validation on the map and in a list; overlays for blocked tiles and walls.
 12. Play from here.
+13. Stages: "appears when / until" on objects and people, a toolbar Stage view, condition-aware overlap checks.
+14. Tracing and measuring: reference-image underlay, size and axis readouts while dragging, a measure tool.
+15. Shapes: filled or outline rectangles, polygon ground fill, lines with width; grey wall, door, fence, solid blocks.
+16. Safe zones; new region of several squares; replace all of X with Y; crash-recovery journal.
 
-**R2, speed and safety.** Autosave and crash recovery; command palette; replace all of one key with another; scatter
-brush (random turn, nudge, scale within limits) for clutter; mirrored model variants (`mirror_of` in data); zones
-painted (`content/zones.toml`); var-gated placements once the engine has them; budget meter (the `square_check.gd`
-limits); measure tool; hide or lock layers.
+**R2, speed.** Command palette; scatter brush (random turn, nudge, scale within limits) for clutter; mirrored model
+variants (`mirror_of` in data); budget meter (the `square_check.gd` limits); hide or lock layers.
 
 **R3, depth.** Trigger areas with their Luau script panel; a whole-world overview that opens any square; prefabs that
 stay linked (edit one, all follow); side-by-side diff against the last commit; generators (building shell, road).
@@ -57,7 +65,7 @@ server.
 ## Screen
 ```
 +----------------------------------------------------------------------------------------------+
-| File  Edit  View   [1 Select][2 Place][3 Wall][4 Ground][5 Height][6 People][M Mirror]  [F5] |
+| File  Edit  View   [1][2][3][4][5][6][7 Zone][8 Measure][M Mirror][Stage: All v]  [F5] |
 +--------------+----------------------------------------------------------------+--------------+
 | / search...  |                                                                | INSPECTOR    |
 | All Walls .. |                                                                | object.crate |
@@ -69,7 +77,7 @@ server.
 | Recent       |                                                    [minimap]   | PROBLEMS 2   |
 |              |                                                                | ! off ground |
 +--------------+----------------------------------------------------------------+--------------+
-| [1-9 hotbar]   tile 41,17  level 0  square 0_0  | 2 squares unsaved | Undo: Place 3 crates   |
+| [hotbar 1-9]   tile 41,17  level 0  square 0_0  | 2 squares unsaved | Undo: Place 3 crates   |
 +----------------------------------------------------------------------------------------------+
 ```
 Built from `ui_theme.gd` and `ui/widgets/`; panels collapse (`F11` hides all). Each tool shows its options in a strip
@@ -82,15 +90,16 @@ under the toolbar, and the status bar says what the next click does. Minimum win
 | `W A S D`, middle drag / wheel | pan / zoom to the cursor |
 | `Q` `E` / right drag / `T` | turn 45 degrees / orbit / top-down toggle |
 | `Home` | frame the selection |
-| `1` to `6` | tools as in the toolbar |
+| `1` to `8` / `Shift+1` to `9` | tools: select, place, wall, ground, height, people, zone, measure / hotbar slot |
 | `/` | search the palette |
-| `Alt`+click | pick up what is under the cursor (key, turn, surface) |
+| `I` / `Alt` held | pick up what is under the cursor (key, turn, surface) / edit one side of a mirror |
 | `R` / `Shift+R` | turn the ghost or selection left / right |
 | `Shift`+drag / `Ctrl`+click | line or rectangle / add or remove from selection |
-| arrows | move the selection one tile; with `Alt`, nudge 5 cm |
-| `[` `]` | brush size, or spacing in a line |
+| arrows | move the selection one tile; with `Ctrl`, nudge 5 cm |
+| `[` `]` / `F` | brush size, line width or spacing / filled or outline |
+| `G` | polygon: click corners, `Enter` fills |
 | `X` (held) / `Del` | erase with the current tool / delete selection |
-| `M` | mirror on or off; while on, `Shift+M` moves the axis |
+| `M` / `Shift+F` | mirror on or off (`Shift+M` moves the axis) / reflect the selection |
 | `Ctrl+Z` / `Ctrl+Y` | undo / redo |
 | `Ctrl+C X V D` / `Ctrl+G` | copy, cut, paste, duplicate / save as stamp |
 | `PageUp` `PageDown` / `Ctrl+N` | level / create this square on this level |
@@ -107,7 +116,25 @@ While the editor is on it takes all input; the game HUD is hidden and the game c
   tile `x' = axis2 - x - 1`, corner `x' = axis2 - x`, turn 1 and 3 swap, `yaw` and east `nudge` negate. North-south the
   same in y, turn 0 and 2 swap, `yaw` negates. The anchor is chosen so the footprint is the exact reflection. Models
   are not flipped, so a lopsided one keeps its handedness. Editing with mirror on applies to the twin if there is one;
-  an entry on the axis is its own twin and is not doubled.
+  an entry on the axis is its own twin and is not doubled. Twins of the selection are outlined. Holding `Alt` edits one
+  side only. **Reflect** copies the selection across the axis (turns as above), skipping what already has a twin. The axis
+  is saved per square.
+- **Shapes.** Ground, walls, objects and zones share one gesture set: drag a rectangle (`F` filled or outline), a line
+  (`[` `]` width), and for ground a polygon. While dragging, a label shows width x height and each side's tile distance
+  to the axis. **Measure** (`8`) reads length in tiles and metres and stays until the next click.
+- **Stages.** A placed object or NPC may carry `var`, `from` and `until`: it is there while `var >= from` and
+  `var < until`, either bound optional; neither means always. This is the tower plan's step 2 and 3 condition; that
+  plan names no fields, so these names need its owner's yes. `cleared_by` stays as it is, on the definition. The
+  inspector says "appears when" and "until". The toolbar Stage list (a var, then a value or All) shows the world at
+  that value with the rest ghosted, and can give new entries its `from`.
+- **Reference image.** A PNG (say `docs/world/tower/plan.png`) drawn flat under the grid, with offset, tiles per pixel,
+  opacity and lock. Editor only.
+- **Zones.** `content/zones.toml`: inclusive rectangles, `safe`, on every level. Draw, drag edges, delete.
+- **Grey pieces.** New blocking pieces for blocking out: `object.grey_room_wall`, `grey_doorway` (a wall that does not
+  block), `grey_fence` (blocks walking, not shots), `grey_solid_2` and `grey_solid_4` (squares of that side). The
+  existing `grey_wall_0..4` are yard scenery that blocks nothing.
+- **Routes.** Drag a stop, click a leg to insert one, `Del` on a stop; a handle on the ring sets the wander radius.
+- Editor settings that belong to the map (axis, reference image) are in `client/areas/editor.json`, by square.
 - **Height** is per tile corner in 0.25 m steps, ground level only. The brush shows cliffs (over 4 steps) in red. A tile
   under a wall or large object is "pinned": flatten moves it as one, raise warns.
 - **Stamps** are JSON in `client/areas/templates/`, the old format plus optional `npcs`, `items`, `ground`, `nudge`,
@@ -118,7 +145,10 @@ While the editor is on it takes all input; the game HUD is hidden and the game c
 ## Validation
 The server's own rules, run on the document, so green here means it loads. Errors: everything `load_maps` refuses
 (unknown key, off the ground, overlap, placed twice, too loose, uneven ground, wet slope, blocked spawn, person or
-item, bad route, spawn count). Warnings, editor only: a ladder or stairs without its partner or with its arrival tile
+item, bad route, spawn count). Overlap and placed-twice count only entries that can exist together: the same `var` with
+disjoint ranges never do (nor does a `cleared_by` thing with one that comes `from` 1 of its var). Also errors: an
+unknown var, `from >= until`, a bound without `var`. Until the tower engine applies conditions, the game shows and
+blocks everything, and a warning says so. Warnings, editor only: a ladder or stairs without its partner or with its arrival tile
 blocked; a person or clickable object unreachable from the spawn or a level link in the loaded region; the CI smoke's
 walk (3 east, 3 north of the spawn) blocked. Each has a square, level, tile and, if it has one, the entry.
 
@@ -126,10 +156,12 @@ Errors do not stop editing. **Save** with errors asks first ("the game will not 
 jumps to the first one.
 
 ## Split of work
-- **Builder A (Rust):** `shared/src/map.rs` and a new `shared/src/map_edit/` (document, operations, undo, clips,
-  mirror, writer, checks; no Godot), `client-ext/src/map_document.rs` (the binding), server reload.
-- **Builder B (GDScript):** `client/scripts/editor/` (mode, camera, tools, view, panels), the few hooks in
-  `world_view.gd` and `map_view.gd`, the editor smoke. B never parses or writes map TOML.
+- **A (Rust core):** `shared/src/map.rs`, `zones.rs` and `map_edit/` (document, operations, undo, clips, mirror,
+  writer, checks, recovery; no Godot), `client-ext/src/map_document.rs`, server reload.
+- **B (shell and viewport):** `client/scripts/editor/` mode, camera, view, tools and gizmos, mirror, shapes, readouts,
+  underlay, routes, zones on the map, hooks in `world_view.gd` and `map_view.gd`, the smoke.
+- **C (palette and panels):** palette, thumbnails, inspector, stage list, problems, stamps, dialogs, grey pieces.
+  B and C never parse or write map or zone TOML.
 
 The API below is the contract. Changing it takes both.
 
@@ -139,10 +171,11 @@ Conventions: `tile: Vector2i` in world tiles, y north. `square: Vector3i` = (sx,
 where an int is meant (JSON stamps).
 
 An **Entry** dictionary: `{uid, kind: "object"|"npc"|"item", key, level, tile}`; objects add `rot`, `nudge: Vector2i`,
-`yaw`, `scale`; NPCs add `wander`, `route: Array[Vector2i]`. To create one, leave out `uid`; omitted fields default.
+`yaw`, `scale`; NPCs add `wander`, `route: Array[Vector2i]`; both may add `var`, `from`, `until` (absent when unset; set
+to `null` to clear). To create one, leave out `uid`; omitted fields default.
 
 A **Delta** is what every edit returns: `{ok: bool, error: String, squares: [{square, added: [Entry],
-removed: PackedInt64Array, ground: bool, heights: bool}]}`. A changed entry is in both `removed` and `added` under the
+removed: PackedInt64Array, ground: bool, heights: bool}], zones: bool, backup: String}`. A changed entry is in both `removed` and `added` under the
 same uid. A failed edit changes nothing.
 
 ```
@@ -194,14 +227,27 @@ problems() -> Array         # {severity: "error"|"warning", code, message, squar
 dirty() -> Array[Vector3i]  # differs from disk; undoing back clears it
 changed_on_disk() -> Array[Vector3i]
 reload_from_disk(squares: Array[Vector3i]) -> Dictionary   # Delta; clears undo
-save(force: bool) -> Dictionary   # {ok, written: PackedStringArray, error, problems}
+save(force: bool) -> Dictionary   # force: despite errors. {ok, written: PackedStringArray, error, problems, conflicts}
+save_over() -> Dictionary         # overwrite conflicting files, after backing them up; adds `backup`
+
+vars() -> PackedStringArray       # var keys, for the condition fields
+reflect(uids: PackedInt64Array) -> Dictionary                  # copies across the current mirror axes
+twins(uids: PackedInt64Array) -> PackedInt64Array
+replace_key(from: String, to: String, uids: PackedInt64Array) -> Dictionary   # empty uids: everywhere
+create_region(squares: Rect2i, level: int, surface: String) -> Dictionary     # in square coordinates, one step
+zones() -> Array                  # {kind, rect: Rect2i}
+set_zone(index: int, zone: Dictionary) -> Dictionary           # -1 adds; {} removes
+set_recovery_dir(path: String)
+recovery() -> Dictionary          # {} or {when, squares, stale: bool}
+recover() -> Dictionary           # Delta
+discard_recovery()
 ```
 
 A Clip: `{name, size: [w, h], objects: [{key, dx, dy, rot, ...}], npcs, items, ground: [rows]}`, relative to the
 south-west corner.
 
 **Server.** B sends `conn.say("::reload maps")` after a save and waits (5 s) for the message `Maps reloaded.` or
-`Maps not reloaded: <first problem>`. A defines both strings.
+`Maps not reloaded: <first problem>`. A defines both strings. The reload rereads `zones.toml` too.
 
 **Stub for B.** `editor/fake_document.gd`: `square`, `catalogue`, `place`, `erase`, `pick`, `paint_ground`, `undo` over
 dictionaries read from `ContentLibrary`. Deleted when the real class passes the smoke.
@@ -217,6 +263,14 @@ dictionaries read from `ContentLibrary`. Deleted when the real class passes the 
   plan adds some) fails to compile until written. A square equal to what was read is not rewritten at all. On open, a
   file the writer would not reproduce is flagged: saving it would drop hand comments or layout.
 - Save writes a temporary file and renames it, only for dirty squares, after comparing the disk text with what was read.
+- **Zones** are part of the document: each `[[zone]]` keeps the comment lines above it, the file keeps its header, and
+  undo, dirty, save and conflicts cover it. Saved only if changed.
+- **Recovery.** After each committed step, undo or redo, the dirty files (as they would be saved, plus the hash of what
+  was read) are written to the recovery folder (`user://editor_recovery/`); save clears it. On start B offers it;
+  `stale` means disk has moved on. Before `save_over` the disk versions, and before `reload_from_disk` the document's,
+  are copied there under a timestamp and reported as `backup`.
+- `var`, `from`, `until` are new optional fields of `Placement` and `NpcSpawn`, written after the existing ones; the
+  loader and the writer learn them together.
 - **Checks:** split `load_maps` into "build collision and report structured problems for these squares", used by both.
   `load_maps` keeps its behaviour and messages. The document rechecks only touched squares and their neighbours, with
   ground from two squares out, plus a cached global spawn count.
@@ -266,13 +320,13 @@ validation or open moves to a thread.
 - Round trip: every file in `content/maps/` parses and writes back byte-identically.
 - Property (`proptest`): random edit sequences, then undo all = original bytes; redo all = the edited document; save and
   reopen = the document. Mirroring a clip twice is identity; a mirrored footprint is the reflected tile set.
-- Cases: each operation's Delta; walls on shared edges; moves across squares and levels; clips; stale-file refusal.
+- Cases: condition overlaps; zone comments survive; recovery restores; backups exist; each operation's Delta; walls on shared edges; moves across squares and levels; clips; stale-file refusal.
 - Checks: the document's `problems()` errors equal `load_maps`' on the same broken content.
 - Server: `apply_maps` keeps untouched state, handles each removal, unsticks a player; same seed, same result.
 
 **Godot smoke (B),** `--quit-after-editor-smoke`, on a temporary copy of `content/` via `--content=`: enter the editor;
 place, box-move, mirror a wall room, paint ground and height, add an NPC; check node counts and footprints after each;
-undo all and compare `dirty()` empty; redo, save, reload, `F5`, assert the player's tile and that the new NPC is in
+set a stage condition and switch Stage; draw a zone; undo all and compare `dirty()` empty; redo, save, reload, `F5`, assert the player's tile and that the new NPC is in
 view; leave. Fails on any script error. Added to `studio check --godot`.
 
 **By eye (user):** the pass test is building one mirrored tower wing and one market corner without opening a file.
