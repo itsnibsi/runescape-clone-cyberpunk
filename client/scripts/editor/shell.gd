@@ -60,13 +60,13 @@ func _ready() -> void:
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(middle)
 	_left_panel = _dock(middle, LEFT_WIDTH)
-	left = _left_panel.get_child(0)
+	left = _left_panel.get_child(0).get_child(0)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	middle.add_child(gap)
 	_right_panel = _dock(middle, RIGHT_WIDTH)
-	right = _right_panel.get_child(0)
+	right = _right_panel.get_child(0).get_child(0)
 	_foot = _panel(column)
 	_build_foot(_foot)
 
@@ -90,10 +90,15 @@ func _dock(parent: Control, width: int) -> PanelContainer:
 	var made := _panel(parent)
 	made.custom_minimum_size.x = width
 	made.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
+	# The docks scroll when the window is too short for them, rather than push the status bar off it.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	made.add_child(scroll)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", UiTheme.TIGHT)
-	column.clip_contents = true
-	made.add_child(column)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(column)
 	return made
 
 func _build_top(panel: PanelContainer) -> void:

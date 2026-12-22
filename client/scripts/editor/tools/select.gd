@@ -131,6 +131,7 @@ func key(event: InputEventKey) -> bool:
 		return true
 	if _routing and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
 		_routing = false
+		state.say("Route set")
 		return true
 	if (event.keycode == KEY_DELETE or event.keycode == KEY_BACKSPACE) and _stop >= 0 and not person.is_empty() \
 			and _stop < person.route.size():

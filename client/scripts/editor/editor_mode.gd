@@ -162,10 +162,11 @@ func _add_panels() -> void:
 	stamps.setup(state)
 	var inspector := Inspector.new()
 	inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inspector.custom_minimum_size.y = 260
 	shell.right.add_child(inspector)
 	inspector.setup(state)
 	var tabs := TabContainer.new()
-	tabs.custom_minimum_size.y = 290
+	tabs.custom_minimum_size.y = 250
 	tabs.tab_focus_mode = Control.FOCUS_NONE
 	shell.right.add_child(tabs)
 	problems_panel = Problems.new()
