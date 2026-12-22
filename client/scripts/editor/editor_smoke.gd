@@ -72,6 +72,7 @@ func run(args: PackedStringArray) -> void:
 	if _editor.cursor != at:
 		return _fail("the pointer over %s reads %s" % [at, _editor.cursor])
 
+	await _budget(at)
 	_progress("Place, by the palette's brush and a click.")
 	# Place, by the palette's brush and a click.
 	var crate := _catalogued("object", func(e: Dictionary) -> bool: return not e.wall and e.blocks_walk and e.width == 1 and e.length == 1)
@@ -357,6 +358,100 @@ func run(args: PackedStringArray) -> void:
 	get_tree().quit()
 
 # ---- helpers ----
+
+## What one edit costs, edit plus redraw, against the budgets in `docs/design/map-editor.md`: printed, not judged,
+## as a loaded machine would fail it for no fault of the code. Everything is undone again.
+func _budget(at: Vector2i) -> void:
+	_progress("What an edit costs.")
+	var view: Node3D = _editor.view
+	var square := Grid.square_of(at, 0)
+	var data: Dictionary = _doc.square(Vector2i(square.x, square.y), 0)
+	var counts := {}
+	for placed: Dictionary in data.objects:
+		counts[placed.key] = counts.get(placed.key, 0) + 1
+	var plain := ""
+	var named := "object.crate"
+	for key: String in counts:
+		if view._defs.has(key) and view._defs[key].get("parts") != null and counts[key] > counts.get(plain, 0):
+			plain = key
+	print("editor budget: the square holds %d objects; the commonest batched kind is %s (%d)" % [data.objects.size(), plain, counts.get(plain, 0)])
+	var spot := at + Vector2i(3, 3)
+	for kind: Array in [["crate", named], ["batched", plain]]:
+		if String(kind[1]).is_empty():
+			continue
+		var placing := []
+		var moving := []
+		var erasing := []
+		for i in 5:
+			await _timed(placing, func() -> Dictionary: return _doc.place([{"kind": "object", "key": kind[1], "level": 0, "tile": spot}]))
+			var uid := _on(spot)
+			await _timed(moving, func() -> Dictionary: return _doc.move_by(PackedInt64Array([uid]), Vector2i(1, 0), 0))
+			await _timed(erasing, func() -> Dictionary: return _doc.erase(PackedInt64Array([_on(spot + Vector2i(1, 0))])))
+			for step in 3:
+				_editor.state.undo()
+		_report("place " + kind[0], placing)
+		_report("move " + kind[0], moving)
+		_report("erase " + kind[0], erasing)
+	var wall := _catalogued("object", func(e: Dictionary) -> bool: return e.wall)
+	var walls := []
+	for i in 5:
+		await _timed(walls, func() -> Dictionary: return _doc.place([{"kind": "object", "key": wall, "level": 0, "tile": spot + Vector2i(i, 0), "rot": 0}]))
+	for i in 5:
+		_editor.state.undo()
+	_report("place wall", walls)
+	var ground := []
+	var surface: String = "c" if _doc.ground_at(spot, 0) != "c" else "g"
+	_doc.begin("bench")
+	for i in 8:
+		var tiles: Array[Vector2i] = []
+		tiles.assign(Grid.brush(spot + Vector2i(i, 0), 3))
+		await _timed(ground, func() -> Dictionary: return _doc.paint_ground(tiles, 0, surface))
+	_doc.commit()
+	_editor.state.undo()
+	_report("ground stroke step", ground)
+	var heights := []
+	_doc.begin("bench")
+	for i in 8:
+		var corners: Array[Vector2i] = [spot + Vector2i(i, 0), spot + Vector2i(i, 1)]
+		await _timed(heights, func() -> Dictionary: return _doc.paint_height(corners, "add", 1))
+	_doc.commit()
+	view.flush()
+	_editor.state.undo()
+	view.flush()
+	_report("height stroke step", heights)
+	await _frames(20)
+	var started := Time.get_ticks_usec()
+	_editor._refresh_document()
+	print("editor budget: problems and status after an edit %.1f ms (limit 30)" % ((Time.get_ticks_usec() - started) / 1000.0))
+
+## Run `work` as an edit and add `[edit, apply, draw, next frame]` in ms to `into`.
+func _timed(into: Array, work: Callable) -> void:
+	var t0 := Time.get_ticks_usec()
+	var delta: Dictionary = work.call()
+	var t1 := Time.get_ticks_usec()
+	_editor.state.apply(delta)
+	var t2 := Time.get_ticks_usec()
+	_editor._redraw()
+	_editor._draw_due = false
+	if _editor._grid_due:
+		_editor._grid_due = false
+		_editor._draw_grid()
+		_editor._draw_marks()
+	var t3 := Time.get_ticks_usec()
+	# The rest of this frame and the next: where the renderer pays for what was made.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	into.append([(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
+
+## The median of each part.
+func _report(what: String, runs: Array) -> void:
+	var parts := []
+	for i in 4:
+		var values := runs.map(func(r: Array) -> float: return r[i])
+		values.sort()
+		parts.append(values[values.size() / 2])
+	print("editor budget: %-20s edit %5.1f  apply %5.1f  draw %5.1f  = %5.1f ms   (two frames after %.1f)" % [what,
+		parts[0], parts[1], parts[2], parts[0] + parts[1] + parts[2], parts[3]])
 
 ## The starter stamps into the stamp folder the run uses, so the author's folder is never written.
 func _copy_starters(to: String) -> void:
