@@ -37,7 +37,7 @@ BARK_SILVER = ["#C4C3B6", "#B2B2A8", "#D0CEC0"]
 # -- helpers ---------------------------------------------------------------------------------------------------------
 def tri(m, pts, colour, cls=nk.CLOTH, shade=1.0, cols=None):
     """One flat face of any hex colour, matte or cloth; `cols` gives a colour a corner (for blades, dark at the foot)."""
-    k = shade * m.rng.uniform(0.93, 1.07)
+    k = shade * m.rng.uniform(0.93, 1.07) * getattr(m, "lift", 1.0)
     lin = [min(c * k, 1.0) for c in nk.linear(colour)] if cols is None else [1, 1, 1]
     part = m._part("nk_main")
     start = len(part["c"])
@@ -176,8 +176,14 @@ class Wild(nk.Model):
         return super().surface(spec)
 
 
+LOW = ("grass", "fern", "bush", "bramble", "weeds", "flowers", "ivy")  # small things that sink into a night ground
+
+
 def model(name, seed, soft=False, grime=0.35, ao=True):
-    return Wild(name, seed, grime=0.0 if soft else grime, ao=False if soft else ao)
+    m = Wild(name, seed, grime=0.0 if soft else grime, ao=False if soft else ao)
+    if name.startswith(LOW):
+        m.lift = 1.22
+    return m
 
 
 def gem(m, p, r, spec, squash=1.3):
@@ -556,7 +562,7 @@ def shrub(m, spots, pal, leaves=8, size=0.16):
 
 def bush_a():
     m = model("bush_a", 127)
-    shrub(m, [(-0.12, 0.02, 0.32, 0.36), (0.2, 0.1, 0.24, 0.27), (0.0, -0.05, 0.62, 0.22)], BUSH)
+    shrub(m, [(-0.12, 0.02, 0.24, 0.36), (0.2, 0.1, 0.17, 0.27), (-0.02, -0.02, 0.54, 0.23)], BUSH)
     for x, y in ((-0.3, -0.25), (0.28, -0.2)):
         tuft(m, x, y, 4, 0.28, 0.12, "#2F3829", "#8A905C")
     return m
@@ -599,14 +605,16 @@ def bramble():
         a = i * 0.71 + m.rng.uniform(-0.2, 0.2)
         x, y = math.cos(a) * 0.34, math.sin(a) * 0.34
         top = Vector((m.rng.uniform(-0.2, 0.2), m.rng.uniform(-0.2, 0.2), m.rng.uniform(0.35, 0.6)))
-        pts = [Vector((x, y, 0)), top, Vector((-x * 1.3, -y * 1.3, 0.04))]
+        end = Vector((-x * 1.3, -y * 1.3, 0.04))
+        pts = [Vector((x, y, 0)), Vector((x * 0.7, y * 0.7, top.z * 0.8)), top, end.lerp(top, 0.4) + Vector((0, 0, 0.06)), end]
         limb(m, pts, 0.026, 0.016, ["#6A3C40", "#543234"], 3)
-        for t, (p, q) in ((0.55, pts[:2]), (0.95, pts[:2]), (0.45, pts[1:])):  # leaves grow on the canes
-            c = p.lerp(q, t)
+        for c in (pts[1], pts[2], pts[3]):  # leaves grow on the canes
             b = m.rng.uniform(0, TAU)
             two(m, [c, c + Vector((0.14 * math.cos(b), 0.14 * math.sin(b), 0.04)),
                     c + Vector((0.14 * math.cos(b + 1.1), 0.14 * math.sin(b + 1.1), -0.02))],
                 m.rng.choice(["#66704A", "#7A8254", "#6E5644"]))
+        if i % 2:
+            gem(m, pts[3] + Vector((0, -0.02, 0.03)), 0.03, "plastic_red", 1.0)
     return m
 
 
@@ -1045,7 +1053,7 @@ def log_ring(m, x, r, centre_z, n=9):
 
 def log():
     m = model("log", 263)
-    m.push((1.0, 0, 0), 6)
+    m.push((1.0, 0, 0), -9)
     n = 9
     xs = (-1.42, -0.5, 0.45, 1.35)
     rings = [[p + Vector((0, y, 0)) for p in log_ring(m, x, r, r * 0.92)]
@@ -1055,16 +1063,17 @@ def log():
             j = (k + 1) % n
             up = math.sin((k + 0.5) * TAU / n)
             moss = up > 0.7 or (up > 0.1 and (k + i) % 3 == 0)
-            tri(m, [a[j], a[k], b[k], b[j]], m.rng.choice(["#73844F", "#5E7042"]) if moss else ("#7A634E" if k % 2 else "#44362B"), nk.MATTE)
+            bark = "#86694F" if up > 0.3 else ("#685040" if up > -0.3 else "#3C2E24")
+            tri(m, [a[k], a[j], b[j], b[k]], m.rng.choice(["#84975A", "#6C804A"]) if moss else bark, nk.MATTE)
     for ring, flip, deep in ((rings[0], False, 0.16), (rings[-1], True, 0.02)):
         c = sum(ring, Vector()) / n
         inner = [c + (p - c) * 0.66 for p in ring]
         for k in range(n):
             j = (k + 1) % n
             face = [ring[k], ring[j], inner[j], inner[k]]
-            tri(m, face[::-1] if not flip else face, "#8A6E4A", nk.MATTE)
+            tri(m, face[::-1] if not flip else face, "#C29C6C" if flip else "#8A6E4A", nk.MATTE)
             hole = [inner[k], inner[j], c + Vector((deep if not flip else -deep, 0, 0))]
-            tri(m, hole[::-1] if not flip else hole, "#241C16" if not flip else "#6E563A", nk.MATTE)
+            tri(m, hole[::-1] if not flip else hole, "#241C16" if not flip else "#A07E54", nk.MATTE)
     for k in range(6):
         a = k * TAU / 6 + 0.3
         limb(m, [(-1.3, 0, 0.36), (-1.55, math.cos(a) * 0.34, 0.4 + math.sin(a) * 0.34), (-1.5, math.cos(a) * 0.55, max(0.4 + math.sin(a) * 0.6, 0.02))],
@@ -1118,10 +1127,10 @@ def pipe_half_buried():
             if x0 < -2 and 60 < angle < 215:
                 continue
             top = math.sin((k + 0.5) * TAU / n) > 0.8 and x0 > 0
-            tri(m, [a[j], a[k], b[k], b[j]], "#5F6E48" if top else tone, nk.MATTE)
-            tri(m, [c[k], c[j], d[j], d[k]], "#3E4044", nk.MATTE)
-            tri(m, [a[k], a[j], c[j], c[k]], "#8E8F8C", nk.MATTE)
-            tri(m, [b[j], b[k], d[k], d[j]], "#8E8F8C", nk.MATTE)
+            tri(m, [a[k], a[j], b[j], b[k]], "#5F6E48" if top else tone, nk.MATTE)
+            tri(m, [c[j], c[k], d[k], d[j]], "#3E4044", nk.MATTE)
+            tri(m, [c[k], c[j], a[j], a[k]], "#8E8F8C", nk.MATTE)
+            tri(m, [b[k], b[j], d[j], d[k]], "#8E8F8C", nk.MATTE)
     # Someone lives in the west end: pallet, bedroll, a sleeper, a lantern and a curtain.
     m.box((-1.45, 0, 0.1), (1.6, 1.0, 0.12), "wood", 0.02)
     m.box((-1.35, 0.05, 0.22), (1.3, 0.66, 0.14), "tarp_green", 0.06)
