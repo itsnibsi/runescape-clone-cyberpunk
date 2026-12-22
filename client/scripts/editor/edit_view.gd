@@ -99,17 +99,26 @@ func _ghost(node: Node, amount: float) -> void:
 	for child in node.get_children():
 		_ghost(child, amount)
 
+## The node of `uid`, or null. The map view frees squares it has left behind without telling, so each is checked.
+func _holder(uid: int) -> Node3D:
+	var found: Variant = _nodes.get(uid)
+	if is_instance_valid(found):
+		return found
+	_nodes.erase(uid)
+	return null
+
 func restage() -> void:
-	for uid: int in _nodes:
-		if _info.has(uid):
-			_ghost(_nodes[uid], 0.0 if state.shown_at_stage(_info[uid].entry) else GHOSTED)
+	for uid: int in _nodes.keys():
+		var holder := _holder(uid)
+		if holder != null and _info.has(uid):
+			_ghost(holder, 0.0 if state.shown_at_stage(_info[uid].entry) else GHOSTED)
 
 ## Walls down to the floor, to see into rooms.
 func set_lower_walls(on: bool) -> void:
 	lower_walls = on
-	for uid: int in _nodes:
-		var holder: Node3D = _nodes[uid]
-		if holder.has_meta("edge"):
+	for uid: int in _nodes.keys():
+		var holder := _holder(uid)
+		if holder != null and holder.has_meta("edge"):
 			holder.scale.y = CUT_HEIGHT if on else 1.0
 
 func _attach(key: Vector3i) -> void:
@@ -181,11 +190,10 @@ func apply(delta: Dictionary) -> void:
 func _take_away(uid: int, emptied: Dictionary) -> void:
 	var known: Dictionary = _info.get(uid, {})
 	_info.erase(uid)
-	if _nodes.has(uid):
-		var holder: Node3D = _nodes[uid]
+	var holder := _holder(uid)
+	if holder != null:
 		_nodes.erase(uid)
-		if is_instance_valid(holder):
-			holder.free()
+		holder.free()
 	elif not known.is_empty() and _built.has(known.square) and _defs.has(known.entry.key):
 		emptied[[known.square, known.entry.key]] = true  # made again without it, once all squares are read
 
@@ -207,8 +215,9 @@ func _put_in(key: Vector3i, added: Array) -> void:
 			batch_keys[entry.key] = true
 		else:
 			_add_object(root, {"defs": _defs, "plane": key.z}, placed)
-			if lower_walls and _nodes[entry.uid].has_meta("edge"):
-				_nodes[entry.uid].scale.y = CUT_HEIGHT
+			var made := _holder(entry.uid)
+			if lower_walls and made != null and made.has_meta("edge"):
+				made.scale.y = CUT_HEIGHT
 	for model_key: String in batch_keys:
 		_rebuild_batch(key, model_key)
 
@@ -363,12 +372,14 @@ func flush() -> void:
 ## The box round the drawn thing of `uid`, or an empty one for what is batched or not built.
 func box_of(uid: int) -> AABB:
 	var box := AABB()
-	if not _nodes.has(uid) or not (_nodes[uid] as Node3D).is_inside_tree():
+	var holder := _holder(uid)
+	if holder == null or not holder.is_inside_tree():
 		return box
 	var first := true
-	for part: GeometryInstance3D in _nodes[uid].find_children("*", "GeometryInstance3D", true, false) \
-			+ ([_nodes[uid]] if _nodes[uid] is GeometryInstance3D else []):
-		var of_part := part.global_transform * part.get_aabb()
+	for part: Node in holder.find_children("*", "GeometryInstance3D", true, false) \
+			+ ([holder] if holder is GeometryInstance3D else []):
+		var drawn := part as GeometryInstance3D
+		var of_part := drawn.global_transform * drawn.get_aabb()
 		box = of_part if first else box.merge(of_part)
 		first = false
 	return box
@@ -377,7 +388,7 @@ func box_of(uid: int) -> AABB:
 func ray_pick(from: Vector3, along: Vector3, plane: int) -> int:
 	var best := 0
 	var nearest := INF
-	for uid: int in _nodes:
+	for uid: int in _nodes.keys():
 		if not _info.has(uid) or _info[uid].square.z != plane:
 			continue
 		var box := box_of(uid)
@@ -391,10 +402,11 @@ func ray_pick(from: Vector3, along: Vector3, plane: int) -> int:
 
 ## For tests: how many things on built squares have a node of their own, and whether `uid` does.
 func node_count() -> int:
-	return _nodes.size()
+	return _nodes.keys().filter(func(uid: int) -> bool: return _holder(uid) != null).size()
 
 func has_node_for(uid: int) -> bool:
-	return _nodes.has(uid)
+	return _holder(uid) != null
 
 func drawn_tile(uid: int) -> Variant:
-	return TileSpace.to_tile(_nodes[uid].position) if _nodes.has(uid) else null
+	var holder := _holder(uid)
+	return TileSpace.to_tile(holder.position) if holder != null else null

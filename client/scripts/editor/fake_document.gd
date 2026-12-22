@@ -22,6 +22,9 @@ var _redo: Array = []
 var _open_step: Variant = null
 var _depth := 0
 var _spawn := Vector2i.ZERO
+var _at := {}  # Vector3i(x, y, level) -> the uids covering that tile
+var _edited := {}  # uid -> true, everything put in or changed since it was opened
+var _differs := {}  # Vector3i -> whether the square differs from `_saved`, until it is touched again
 var _mirror := 0
 var _axis2 := Vector2i.ZERO
 var _error := ""
@@ -42,6 +45,7 @@ func open(content_dir: String) -> bool:
 	_read_ids(content_dir)
 	_read_squares(content_dir)
 	_saved.clear()
+	_differs.clear()
 	_saved_zones = hash(_zones)
 	return true
 
@@ -101,6 +105,7 @@ func _read_squares(content_dir: String) -> void:
 
 ## Keep what square `key` was like before its first change, to tell whether it differs since.
 func _touch(key: Vector3i) -> void:
+	_differs.erase(key)
 	if not _saved.has(key):
 		_saved[key] = _hash(key)
 
@@ -110,6 +115,18 @@ func _adopt(square_key: Vector3i, entry_made: Dictionary) -> void:
 	_next_uid += 1
 	_entries[entry_made.uid] = entry_made
 	_squares[square_key].uids.append(entry_made.uid)
+	_index(entry_made, true)
+
+## Note which tiles `e` covers, so that looking under a tile does not walk the whole map.
+func _index(e: Dictionary, add: bool) -> void:
+	for tile: Vector2i in _covers(e):
+		var at := Vector3i(tile.x, tile.y, e.level)
+		if add:
+			if not _at.has(at):
+				_at[at] = []
+			_at[at].append(e.uid)
+		elif _at.has(at):
+			_at[at].erase(e.uid)
 
 func last_error() -> String:
 	return _error
@@ -171,32 +188,22 @@ func footprint(key: String, tile: Vector2i, rot: int) -> Array[Vector2i]:
 func _covers(e: Dictionary) -> Array[Vector2i]:
 	return footprint(e.key, e.tile, e.get("rot", 0))
 
-## Entries of `level` anchored within reach of `tiles`.
-func _near(tiles: Rect2i, level: int) -> Array:
-	var found := []
-	var low := Grid.square_of(tiles.position - Vector2i.ONE * 16, level)
-	var high := Grid.square_of(tiles.end + Vector2i.ONE * 16, level)
-	for sx in range(low.x, high.x + 1):
-		for sy in range(low.y, high.y + 1):
-			var key := Vector3i(sx, sy, level)
-			if _squares.has(key):
-				found.append_array(_squares[key].uids)
-	return found
-
 func pick(tile: Vector2i, level: int) -> PackedInt64Array:
 	var found := PackedInt64Array()
-	for uid: int in _near(Rect2i(tile, Vector2i.ONE), level):
-		if _covers(_entries[uid]).has(tile):
-			found.append(uid)
+	for uid: int in _at.get(Vector3i(tile.x, tile.y, level), []):
+		found.append(uid)
 	found.reverse()
 	return found
 
 func in_rect(rect: Rect2i, level: int, kinds: PackedStringArray) -> PackedInt64Array:
 	var found := PackedInt64Array()
-	for uid: int in _near(rect, level):
-		var e: Dictionary = _entries[uid]
-		if (kinds.is_empty() or kinds.has(e.kind)) and _covers(e).any(func(t: Vector2i) -> bool: return rect.has_point(t)):
-			found.append(uid)
+	var seen := {}
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			for uid: int in _at.get(Vector3i(x, y, level), []):
+				if not seen.has(uid) and (kinds.is_empty() or kinds.has(_entries[uid].kind)):
+					seen[uid] = true
+					found.append(uid)
 	return found
 
 func ground_at(tile: Vector2i, level: int) -> String:
@@ -235,7 +242,11 @@ func _refusal(e: Dictionary) -> String:
 	for tile: Vector2i in tiles:
 		if ground_at(tile, e.level) == ".":
 			return "off the ground"
-	for uid: int in _near(Grid.bounds(tiles), e.level):
+	var near := {}
+	for tile: Vector2i in tiles:
+		for uid: int in _at.get(Vector3i(tile.x, tile.y, e.level), []):
+			near[uid] = true
+	for uid: int in near:
 		var other: Dictionary = _entries[uid]
 		if uid == e.get("uid", 0) or not _together(e, other):
 			continue
@@ -392,8 +403,11 @@ func _change(change: Dictionary, forward: bool, delta: Dictionary) -> void:
 			if (change.type == "insert") == forward:
 				_entries[uid] = change.entry.duplicate(true)
 				_squares[key].uids.insert(mini(change.index, _squares[key].uids.size()), uid)
+				_index(_entries[uid], true)
+				_edited[uid] = true
 				_note_added(delta, key, uid)
 			else:
+				_index(_entries[uid], false)
 				_entries.erase(uid)
 				_squares[key].uids.erase(uid)
 				_note_removed(delta, key, uid)
@@ -403,7 +417,10 @@ func _change(change: Dictionary, forward: bool, delta: Dictionary) -> void:
 			var to: Dictionary = change.new if forward else change.old
 			var a := Grid.square_of(from.tile, from.level)
 			var b := Grid.square_of(to.tile, to.level)
+			_index(_entries[uid], false)
 			_entries[uid] = to.duplicate(true)
+			_index(_entries[uid], true)
+			_edited[uid] = true
 			if a != b:
 				_squares[a].uids.erase(uid)
 				_squares[b].uids.append(uid)
@@ -914,17 +931,17 @@ func redo_label() -> String:
 
 func problems() -> Array:
 	var found := []
-	# Only what differs from disk: what was read is taken to have loaded.
-	for key: Vector3i in dirty():
-		if not _squares.has(key):
+	# Only what was edited: what was read is taken to have loaded.
+	for uid: int in _edited:
+		if not _entries.has(uid):
 			continue
-		for uid: int in _squares[key].uids:
-			var e: Dictionary = _entries[uid]
-			if _catalogue.get(e.key, {}).get("wall", false):
-				continue
-			var why := _refusal(e)
-			if not why.is_empty():
-				found.append({"severity": "error", "code": why, "message": "%s %s" % [_name_of([e]), why], "square": key, "tile": e.tile, "uid": uid})
+		var e: Dictionary = _entries[uid]
+		if _catalogue.get(e.key, {}).get("wall", false):
+			continue
+		var why := _refusal(e)
+		if not why.is_empty():
+			found.append({"severity": "error", "code": why, "message": "%s %s" % [_name_of([e]), why],
+				"square": Grid.square_of(e.tile, e.level), "tile": e.tile, "uid": uid})
 	return found
 
 func _hash(key: Vector3i) -> int:
@@ -942,7 +959,9 @@ func _hash(key: Vector3i) -> int:
 func dirty() -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
 	for key: Vector3i in _saved:
-		if _saved[key] != _hash(key):
+		if not _differs.has(key):
+			_differs[key] = _saved[key] != _hash(key)
+		if _differs[key]:
 			out.append(key)
 	if hash(_zones) != _saved_zones:
 		out.append(Vector3i(0, 0, 9999))  # the zones file
@@ -957,6 +976,7 @@ func reload_from_disk(_which: Array[Vector3i]) -> Dictionary:
 func save(_force: bool) -> Dictionary:
 	for key: Vector3i in _saved:
 		_saved[key] = _hash(key)
+	_differs.clear()
 	_saved_zones = hash(_zones)
 	return {"ok": true, "written": PackedStringArray(), "error": "", "problems": problems(), "conflicts": []}
 
