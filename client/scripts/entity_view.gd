@@ -224,6 +224,15 @@ func set_targeted(on: bool) -> void:
 	if _bar != null:
 		_bar.visible = not on and _bar_left > 0.0
 
+## Animate this one as finely as anyone can see: `away` metres from the camera, and whether it is in the picture at all.
+func tend(away: float, seen: bool, delta: float) -> void:
+	_character.pace = 0 if not seen and away > 12.0 else 1 if away < 26.0 else 2 if away < 45.0 else 4
+	_character.tend(delta, Engine.get_process_frames() + entity_id)
+
+## Whether there is a reason to seek this one out: a trade or a quest, not one more face in the crowd.
+func notable() -> bool:
+	return _role != null or not quest_mark().is_empty()
+
 ## Whether it is close enough to be named. People are seen from much further off than their names are worth reading.
 func set_near(near: bool) -> void:
 	if near == _near:

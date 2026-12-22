@@ -19,6 +19,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## `--cmd="::spawn feral_dog;::hit hit 7"` sends commands like `--say=`, but after `--at=` (`;` between them).
 ## `--at=` also takes a name: a built-in place or a `::mark` bookmark. `--cam=yaw,pitch,zoom` (same as `--view=`) places the camera.
 ## `--wait=<seconds>` settles that much longer before the picture. `--seed=<n>` seeds the world's randomness (the server's `JIG_SEED`).
+## `--costs` also prints what each part of the picture costs there (`dev_costs.gd`).
 ## `--no-ui` hides the whole interface; `--only=<window,...>` puts away every window but those (`inventory`, `skills`...).
 ## Saving only part of the picture (far fewer pixels to look at): `--crop=x,y,w,h` is that rectangle of the screen;
 ## `--around=self`, `--around=npc/feral_dog` (the nearest), `--around=ui/<window>` or `--around=<tileX>,<tileY>` is a box
@@ -99,6 +100,9 @@ func run(args: PackedStringArray) -> void:
 	for i in 200:
 		await get_tree().process_frame
 	print("FRAME:%.2f ms average" % ((Time.get_ticks_usec() - started) / 200000.0))
+	if "--costs" in args:
+		preload("res://scripts/dev_costs.gd").parts(world)
+		await preload("res://scripts/dev_costs.gd").run(world)
 	var middle: Vector2 = size / 2.0
 	var picking := Time.get_ticks_usec()
 	for i in 200:

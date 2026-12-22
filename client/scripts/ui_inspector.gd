@@ -14,8 +14,11 @@ func _init() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_report)
 	add_child(_canvas)
-	set_process(false)
 	visible = false
+
+## Here and not in `_init`: a node with a `_process` is switched on when it is ready, and this one walks every node there is.
+func _ready() -> void:
+	set_process(visible)
 
 func set_active(on: bool) -> void:
 	visible = on

@@ -88,6 +88,28 @@ func setup(model: String, coat: Variant = null) -> bool:
 	wear([])
 	return true
 
+## How finely to animate: 0 not at all (nobody sees it), 1 every frame, more is once in that many frames.
+var pace := 1:
+	set(value):
+		if value == pace:
+			return
+		pace = value
+		if _player != null:
+			_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE if value == 1 \
+					else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		elif _creature != null:
+			_creature.set_process(value != 0)
+var _owed := 0.0
+
+## Call every frame. `turn` spreads those that move only now and then over the frames.
+func tend(delta: float, turn: int) -> void:
+	if pace == 1 or _player == null:
+		return
+	_owed += delta
+	if pace > 1 and turn % pace == 0:
+		_player.advance(_owed)
+		_owed = 0.0
+
 ## 0 standing, 1 walking, 2 running.
 func play(motion: int) -> void:
 	if _creature != null:
@@ -157,6 +179,10 @@ func wear(models: Array) -> void:
 			# Upright in the raised hand, whatever way the hand is turned; its grip in the palm.
 			piece.transform = Transform3D(_hold.bases[piece.get_meta("bone")].inverse(), Vector3(0.0, 0.08, 0.0))
 		holder.add_child(piece)
+		# A visor's shadow falls inside its owner's; only what stands clear of the body has one worth drawing.
+		if not (piece.get_meta("hold", false) or piece.get_meta("bone", "") == "Hips"):
+			for part: GeometryInstance3D in piece.find_children("*", "GeometryInstance3D", true, false):
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_pieces.append(holder)
 		match piece.get_meta("hair", ""):
 			"trim": brim = minf(brim, piece.get_meta("brim"))
