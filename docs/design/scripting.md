@@ -4,7 +4,7 @@ The reference for the Luau layer: how scripts load, what starts them, what they 
 For the shipped files and how to add one, read `content/scripts/README.md`. Why it is built this way:
 `tech/decisions/0032-engine-contract-and-scripting.md`, 0013 and 0014.
 
-Code: `server/src/script/` (the VM: `mod.rs`, `prelude.luau`, `request.rs`, `typings.rs`, `reload.rs`), and in
+Code: `server/src/script/` (the VM: `mod.rs`, `prelude.luau`, `request.rs`, `reload.rs`; the API typings are `shared/src/content/typings.rs`, because the data editor writes them too), and in
 `server/src/world/` what each verb does: `dialogue.rs` (conversations and player verbs), `runs.rs` (engine events),
 `timers.rs`, `vars.rs`, `shelf.rs` (trades).
 
@@ -167,7 +167,7 @@ out. It cannot call a verb, and answers are cached by name and arguments, so it 
 | `buy_price`, `sell_price` | an item's value | Scrip for one |
 | `buy_back_price` | value, the counter's `buy_back` | Scrip for one |
 
-The names are fixed in `FORMULAS` (`script/mod.rs`); shipped scripts must bind all of them or a server test fails.
+The names are fixed in `FORMULAS` (`shared/src/content/typings.rs`); shipped scripts must bind all of them or a server test fails.
 Scripts do not call formulas: they call the same plain function from `shared/`. `shared::combat` keeps client display
 copies of `max_hit`, `combat_level` and the three prices; a test compares the prices.
 
@@ -317,7 +317,7 @@ shorter. Content (`content/data`) is not reread: a new key needs a restart.
 
 ## Typings
 
-`content/scripts/types/server.d.luau` is generated from `script/typings.rs` and the content by
+`content/scripts/types/server.d.luau` is generated from `shared/src/content/typings.rs` and the content by
 `cargo run -p content-check -- --write`. Do not edit it. It spells out item, NPC, object, stat and var keys, so
 `luau-lsp` flags a misspelled one passed to most verbs. Files are checked in strict mode (`content/scripts/.luaurc`).
 
@@ -337,6 +337,6 @@ happens.
 
 ## Changing the API
 
-A new verb needs: a row in `VERBS` (`script/mod.rs`), a function in `prelude.luau`, a line in `typings.rs`, a `Request`
+A new verb needs: a row in `VERBS` (`script/mod.rs`), a function in `prelude.luau`, a line in `shared/src/content/typings.rs`, a `Request`
 variant with its parsing in `request.rs`, and its effect in the world (`simple_request` in `dialogue.rs` for a player
 verb, `entity_request` in `runs.rs` for a creature verb). A test compares the first four. Then regenerate the typings.

@@ -54,7 +54,7 @@ impl ContentError {
 }
 
 /// The line of `[key]`, `[key.sub]` or `[[key.sub]]` in a TOML text.
-fn header_line(text: &str, key: &str) -> Option<u32> {
+pub fn header_line(text: &str, key: &str) -> Option<u32> {
     let line = text.lines().position(|line| {
         let line = line.trim_start().trim_start_matches('[').trim_start();
         line.strip_prefix(key)
@@ -88,9 +88,23 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     let mut files = Vec::new();
     loader.find_files(&root.join("data"), "data", &mut files);
     files.sort();
+    let mut texts = Vec::new();
     for (label, path) in &files {
-        loader.read_file(label, path);
+        match fs::read_to_string(path) {
+            Ok(text) => texts.push((label.as_str(), text)),
+            Err(e) => loader.error_of(ErrorKind::Syntax, label, None, format!("cannot read: {e}")),
+        }
     }
+    let texts: Vec<(&str, &str)> = texts.iter().map(|(l, t)| (*l, t.as_str())).collect();
+    loader.load(&texts)
+}
+
+/// The same from texts in hand, each with its path relative to the content directory: what an editor has not saved.
+pub fn load_texts(files: &[(&str, &str)]) -> Result<Defs, Vec<ContentError>> {
+    Loader::default().load(files)
+}
+
+fn check_all(loader: &mut Loader) {
     loader.check_ability_stats();
     loader.check_varbits();
     loader.check_shops();
@@ -102,13 +116,6 @@ pub fn load_defs(root: &Path) -> Result<Defs, Vec<ContentError>> {
     loader.check_wearing();
     loader.check_implants();
     loader.check_quests();
-    if loader.errors.is_empty() {
-        Ok(loader.defs)
-    } else {
-        loader.errors.sort_by(|a, b| a.file.cmp(&b.file));
-        loader.find_lines(root);
-        Err(loader.errors)
-    }
 }
 
 #[derive(Default)]
@@ -150,6 +157,19 @@ pub(super) enum VarType {
 }
 
 impl Loader {
+    fn load(mut self, files: &[(&str, &str)]) -> Result<Defs, Vec<ContentError>> {
+        for (label, text) in files {
+            self.read_file(label, text);
+        }
+        check_all(&mut self);
+        if self.errors.is_empty() {
+            return Ok(self.defs);
+        }
+        self.errors.sort_by(|a, b| a.file.cmp(&b.file));
+        self.find_lines(files);
+        Err(self.errors)
+    }
+
     fn error(&mut self, file: &str, key: Option<&str>, message: impl Into<String>) {
         self.error_of(ErrorKind::Definition, file, key, message);
     }
@@ -165,17 +185,14 @@ impl Loader {
             .push(ContentError::new(kind, file, key, message));
     }
 
-    /// Give errors on a key the line of its header, reading each file once.
-    fn find_lines(&mut self, root: &Path) {
-        let mut texts: BTreeMap<String, Option<String>> = BTreeMap::new();
+    /// Give errors on a key the line of its header.
+    fn find_lines(&mut self, files: &[(&str, &str)]) {
         for error in &mut self.errors {
             let (Some(key), None) = (&error.key, error.line) else {
                 continue;
             };
-            let text = texts
-                .entry(error.file.clone())
-                .or_insert_with(|| fs::read_to_string(root.join(&error.file)).ok());
-            error.line = text.as_deref().and_then(|text| header_line(text, key));
+            let text = files.iter().find(|(label, _)| *label == error.file);
+            error.line = text.and_then(|(_, text)| header_line(text, key));
         }
     }
 
@@ -198,13 +215,7 @@ impl Loader {
         }
     }
 
-    fn read_file(&mut self, file: &str, path: &Path) {
-        let text = match fs::read_to_string(path) {
-            Ok(text) => text,
-            Err(e) => {
-                return self.error_of(ErrorKind::Syntax, file, None, format!("cannot read: {e}"));
-            }
-        };
+    fn read_file(&mut self, file: &str, text: &str) {
         let text = text.trim_start_matches('\u{feff}');
         let table: toml::Table = match text.parse() {
             Ok(table) => table,
@@ -905,7 +916,7 @@ fn check_container(def: &super::ContainerDef) -> Result<(), String> {
     Ok(())
 }
 
-fn valid_name(name: &str) -> bool {
+pub fn valid_name(name: &str) -> bool {
     name.starts_with(|c: char| c.is_ascii_lowercase())
         && name
             .chars()

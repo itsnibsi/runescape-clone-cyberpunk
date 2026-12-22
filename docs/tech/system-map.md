@@ -57,6 +57,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Minimap and world map: `scripts/minimap*.gd`, `ui/world_map.gd`.
 - Settings and dev views: `ui/options_panel.gd`, `scripts/preferences.gd`, `dev_view.gd` (`F1`), `dev_overlays.gd`, `dev_render.gd`, `ui_inspector.gd` (`::show ui`), `ui/plan_view.gd` (`::plan`).
 - Workbench and gallery: `client/workbench.tscn` with `scripts/workbench/`; `client/gallery.tscn` with `scripts/gallery/`. `godot-tools.md` > Workbench.
+- Data editor: files, in-place writer, ids, undo, recovery and "used by" `shared/src/data_edit/`; binding `client-ext/src/data_document.rs`. `docs/design/data-editor.md`.
 - Map editor (`F4` in a developer build): document, writer, checks and undo `shared/src/map_edit/`; binding `client-ext/src/map_document.rs`; window, tools and panels `client/scripts/editor/` (its `README.md`). `docs/design/map-editor.md`, ADR 0034.
 - Jig (editor panel): `client/addons/jig/`; runs `studio` and shows its JSON. ADRs 0023, 0026.
 - Repro bundles: `server/src/repro.rs`, `server/src/bin/replay.rs` (`studio replay`). `commands.md`.

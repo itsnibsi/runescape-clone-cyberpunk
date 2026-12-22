@@ -204,6 +204,24 @@ impl IdLock {
         Ok(())
     }
 
+    /// Whether a key was removed for good.
+    pub fn is_retired(&self, key: &str) -> bool {
+        self.retired.contains_key(key)
+    }
+
+    /// Give a retired key its id back: only for undoing a removal nobody has played with.
+    pub fn restore(&mut self, key: &str) {
+        if let Some(id) = self.retired.remove(key) {
+            self.active.insert(key.to_string(), id);
+        }
+    }
+
+    /// The live keys that are no longer defined.
+    pub fn undefined(&self, defs: &Defs) -> Vec<String> {
+        let keys = self.active.keys();
+        keys.filter(|k| !defs.contains(k)).cloned().collect()
+    }
+
     /// Park a removed key's id for good.
     pub fn retire(&mut self, defs: &Defs, key: &str) -> Result<(), String> {
         if defs.contains(key) {

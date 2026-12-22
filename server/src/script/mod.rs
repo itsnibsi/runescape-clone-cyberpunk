@@ -7,10 +7,9 @@ mod reload;
 mod request;
 #[cfg(test)]
 mod tests;
-mod typings;
 
 pub use reload::{ReadMaps, Reloader};
-pub use typings::{TYPINGS_FILE, definitions};
+pub use shared::content::{FORMULAS, Formula, TYPINGS_FILE, definitions};
 
 use mlua::thread::ThreadStatus;
 use mlua::{Function, Lua, MultiValue, Thread, Value, VmState};
@@ -236,60 +235,6 @@ pub const VERBS: &[Verb] = &[
         name: "charge",
         lua: "charge",
         group: "implant",
-    },
-];
-
-/// A pure function the engine asks of scripts when Rust needs the answer at once (`ScriptHost::formula`), not by
-/// event: it takes whole numbers, returns one, and may not wait, ask or roll dice.
-pub struct Formula {
-    pub name: &'static str,
-    /// How many numbers it takes.
-    pub args: usize,
-    /// What it answers, for the typings.
-    pub about: &'static str,
-}
-
-/// Every formula the engine may ask for. `content-check` fails when shipped scripts leave one unbound.
-pub const FORMULAS: &[Formula] = &[
-    Formula {
-        name: "gather_chance",
-        args: 4,
-        about: "chance at the level needed, chance well above it, the player's level, the level needed: percent",
-    },
-    Formula {
-        name: "burn_chance",
-        args: 4,
-        about: "chance at the level needed, the level nothing burns from, the player's level, the level needed: percent",
-    },
-    Formula {
-        name: "combat_level",
-        args: 5,
-        about: "attack, strength, defence, constitution, ranged levels: one number for how dangerous a fighter is",
-    },
-    Formula {
-        name: "hit_chance",
-        args: 4,
-        about: "attack level, accuracy, defence level, armour: the chance in thousandths that a swing lands",
-    },
-    Formula {
-        name: "buy_price",
-        args: 1,
-        about: "an item's value: what a shop asks for one",
-    },
-    Formula {
-        name: "sell_price",
-        args: 1,
-        about: "an item's value: what a shop pays for one",
-    },
-    Formula {
-        name: "buy_back_price",
-        args: 2,
-        about: "an item's value, the counter's times: what a buy-back counter asks for one",
-    },
-    Formula {
-        name: "max_hit",
-        args: 2,
-        about: "strength level, weapon damage: the largest ordinary hit",
     },
 ];
 

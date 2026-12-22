@@ -24,6 +24,7 @@
 | thiserror | 2.0.21 | |
 | sysinfo | 0.40.5, no default features, `system` | processor and memory use for the dev view (checked 2026-12-08) |
 | toml | 1.2.3 | content definitions and the id lock (checked 2026-12-07) |
+| toml_edit | 0.25.21 | the data editor changes content files in place, keeping comments and order (checked 2026-12-22) |
 | serde_json | 1.0.157 | character snapshots |
 | tempfile | 3.27.0 (dev only) | temporary database files in tests |
 | rand | 0.10.4 (dev only) | extension trait is `RngExt` in 0.10 |

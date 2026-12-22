@@ -10,6 +10,7 @@ pub mod constants;
 pub mod containers;
 pub mod content;
 pub mod coords;
+pub mod data_edit;
 pub mod implant;
 pub mod inventory;
 pub mod map;
