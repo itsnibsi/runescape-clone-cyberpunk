@@ -4,6 +4,7 @@
 const MODELS := "res://models/"
 const SETS := "res://workbench_sets/"
 const Character := preload("res://scripts/character.gd")
+const NeonMaterials := preload("res://scripts/neon_materials.gd")
 ## Models here are bodies, shown through `character.gd` as the game shows them.
 const BODIES := ["characters/", "creatures/", "spots/"]
 
@@ -109,6 +110,8 @@ func _glb(path: String) -> Node3D:
 	var node := document.generate_scene(state) as Node3D
 	if node == null:
 		error = "%s has nothing in it to show" % path
+	else:
+		NeonMaterials.apply(node)
 	return node
 
 func _body(path: String) -> Node3D:

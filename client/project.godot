@@ -36,3 +36,19 @@ enabled=PackedStringArray("res://addons/jig/plugin.cfg")
 timers/tooltip_delay_sec=0.0
 theme/custom_font="res://assets/third_party/fonts/inter/Inter.ttf"
 
+[importer_defaults]
+
+scene={
+"import_script/path": "res://tools/neon_import.gd"
+}
+
+[shader_globals]
+
+nk_wet={
+"type": "float",
+"value": 0.35
+}
+nk_flicker={
+"type": "float",
+"value": 1.0
+}

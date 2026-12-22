@@ -1,0 +1,502 @@
+{
+"size": 2048,
+"cells": {
+"blade_hotel": {
+"x": 0,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "steady"
+},
+"blade_loans": {
+"x": 100,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "flicker"
+},
+"blade_noodle": {
+"x": 200,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "steady"
+},
+"blade_parts": {
+"x": 300,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "steady"
+},
+"blade_glyph_a": {
+"x": 400,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "steady"
+},
+"blade_glyph_b": {
+"x": 500,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "flicker"
+},
+"blade_glyph_c": {
+"x": 600,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "steady"
+},
+"blade_glyph_d": {
+"x": 700,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "steady"
+},
+"blade_glyph_e": {
+"x": 800,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "steady"
+},
+"blade_eye": {
+"x": 900,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "steady"
+},
+"blade_moon": {
+"x": 1000,
+"y": 0,
+"w": 96,
+"h": 384,
+"does": "steady"
+},
+"board_concord": {
+"x": 1100,
+"y": 0,
+"w": 640,
+"h": 320,
+"does": "steady"
+},
+"board_halcyon": {
+"x": 0,
+"y": 388,
+"w": 640,
+"h": 320,
+"does": "flicker"
+},
+"board_volt": {
+"x": 644,
+"y": 388,
+"w": 640,
+"h": 320,
+"does": "steady"
+},
+"board_chrome": {
+"x": 1288,
+"y": 388,
+"w": 640,
+"h": 320,
+"does": "steady"
+},
+"poster_concord": {
+"x": 0,
+"y": 712,
+"w": 192,
+"h": 288,
+"does": "steady"
+},
+"poster_halcyon": {
+"x": 196,
+"y": 712,
+"w": 192,
+"h": 288,
+"does": "steady"
+},
+"poster_volt": {
+"x": 392,
+"y": 712,
+"w": 192,
+"h": 288,
+"does": "steady"
+},
+"poster_kestrel": {
+"x": 588,
+"y": 712,
+"w": 192,
+"h": 288,
+"does": "steady"
+},
+"poster_moss": {
+"x": 784,
+"y": 712,
+"w": 192,
+"h": 288,
+"does": "steady"
+},
+"poster_missing": {
+"x": 980,
+"y": 712,
+"w": 192,
+"h": 288,
+"does": "steady"
+},
+"poster_union": {
+"x": 1176,
+"y": 712,
+"w": 192,
+"h": 288,
+"does": "steady"
+},
+"poster_tidewell": {
+"x": 1372,
+"y": 712,
+"w": 192,
+"h": 288,
+"does": "steady"
+},
+"holo_koi": {
+"x": 1568,
+"y": 712,
+"w": 256,
+"h": 256,
+"does": "steady"
+},
+"holo_face": {
+"x": 0,
+"y": 1004,
+"w": 256,
+"h": 256,
+"does": "steady"
+},
+"holo_lotus": {
+"x": 260,
+"y": 1004,
+"w": 256,
+"h": 256,
+"does": "steady"
+},
+"holo_ring": {
+"x": 520,
+"y": 1004,
+"w": 256,
+"h": 256,
+"does": "steady"
+},
+"holo_arrow": {
+"x": 780,
+"y": 1004,
+"w": 256,
+"h": 256,
+"does": "steady"
+},
+"screen_boot": {
+"x": 1040,
+"y": 1004,
+"w": 192,
+"h": 144,
+"does": "screen"
+},
+"screen_bank": {
+"x": 1236,
+"y": 1004,
+"w": 192,
+"h": 144,
+"does": "screen"
+},
+"screen_wave": {
+"x": 1432,
+"y": 1004,
+"w": 192,
+"h": 144,
+"does": "screen"
+},
+"screen_map": {
+"x": 1628,
+"y": 1004,
+"w": 192,
+"h": 144,
+"does": "screen"
+},
+"screen_bars": {
+"x": 1824,
+"y": 1004,
+"w": 192,
+"h": 144,
+"does": "screen"
+},
+"screen_cctv": {
+"x": 0,
+"y": 1264,
+"w": 192,
+"h": 144,
+"does": "screen"
+},
+"screen_error": {
+"x": 196,
+"y": 1264,
+"w": 192,
+"h": 144,
+"does": "screen"
+},
+"screen_trains": {
+"x": 392,
+"y": 1264,
+"w": 192,
+"h": 144,
+"does": "screen"
+},
+"screen_med": {
+"x": 588,
+"y": 1264,
+"w": 192,
+"h": 144,
+"does": "screen"
+},
+"shop_noodles": {
+"x": 784,
+"y": 1264,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_broth": {
+"x": 1172,
+"y": 1264,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_parts": {
+"x": 1560,
+"y": 1264,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_repair": {
+"x": 0,
+"y": 1412,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_clinic": {
+"x": 388,
+"y": 1412,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_chrome": {
+"x": 776,
+"y": 1412,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_bank": {
+"x": 1164,
+"y": 1412,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_rooms": {
+"x": 1552,
+"y": 1412,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_charge": {
+"x": 0,
+"y": 1512,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_fish": {
+"x": 388,
+"y": 1512,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_optics": {
+"x": 776,
+"y": 1512,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_loans": {
+"x": 1164,
+"y": 1512,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_bar": {
+"x": 1552,
+"y": 1512,
+"w": 384,
+"h": 96,
+"does": "flicker"
+},
+"shop_general": {
+"x": 0,
+"y": 1612,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_signal": {
+"x": 388,
+"y": 1612,
+"w": 384,
+"h": 96,
+"does": "flicker"
+},
+"shop_closed": {
+"x": 776,
+"y": 1612,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"shop_open": {
+"x": 1164,
+"y": 1612,
+"w": 384,
+"h": 96,
+"does": "flicker"
+},
+"shop_tea": {
+"x": 1552,
+"y": 1612,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"way_line": {
+"x": 0,
+"y": 1712,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"way_tower": {
+"x": 388,
+"y": 1712,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"way_market": {
+"x": 776,
+"y": 1712,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"way_concord": {
+"x": 1164,
+"y": 1712,
+"w": 384,
+"h": 96,
+"does": "steady"
+},
+"graffiti_0": {
+"x": 1552,
+"y": 1712,
+"w": 192,
+"h": 96,
+"does": "steady"
+},
+"graffiti_1": {
+"x": 1748,
+"y": 1712,
+"w": 192,
+"h": 96,
+"does": "steady"
+},
+"graffiti_2": {
+"x": 0,
+"y": 1812,
+"w": 192,
+"h": 96,
+"does": "steady"
+},
+"graffiti_3": {
+"x": 196,
+"y": 1812,
+"w": 192,
+"h": 96,
+"does": "steady"
+},
+"hazard": {
+"x": 392,
+"y": 1812,
+"w": 256,
+"h": 64,
+"does": "steady"
+},
+"sticker_volt": {
+"x": 652,
+"y": 1812,
+"w": 64,
+"h": 64,
+"does": "steady"
+},
+"sticker_eye": {
+"x": 720,
+"y": 1812,
+"w": 64,
+"h": 64,
+"does": "steady"
+},
+"sticker_union": {
+"x": 788,
+"y": 1812,
+"w": 64,
+"h": 64,
+"does": "steady"
+},
+"sticker_no": {
+"x": 856,
+"y": 1812,
+"w": 64,
+"h": 64,
+"does": "steady"
+},
+"ticker_news": {
+"x": 0,
+"y": 1912,
+"w": 1020,
+"h": 48,
+"does": "scroll"
+},
+"ticker_line": {
+"x": 1024,
+"y": 1912,
+"w": 1020,
+"h": 48,
+"does": "scroll"
+},
+"ticker_trade": {
+"x": 0,
+"y": 1964,
+"w": 1020,
+"h": 48,
+"does": "scroll"
+}
+}
+}

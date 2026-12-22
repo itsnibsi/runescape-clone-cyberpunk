@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://models/neon/materials/nk_window.gdshader" id="1"]
+
+[resource]
+resource_name = "nk_window"
+shader = ExtResource("1")
