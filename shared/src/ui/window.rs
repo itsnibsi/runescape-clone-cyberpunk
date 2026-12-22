@@ -153,6 +153,22 @@ const DOCK: &[&str] = &["title", "icon", "min", "max", "home"];
 const CENTER: &[&str] = &["opens", "on_close", "suspends"];
 
 impl RawType {
+    const ALL: [RawType; 9] = [
+        RawType::Row,
+        RawType::Column,
+        RawType::Panel,
+        RawType::Tabs,
+        RawType::Label,
+        RawType::Button,
+        RawType::Field,
+        RawType::Amount,
+        RawType::Slots,
+    ];
+
+    pub(super) fn named(name: &str) -> Option<RawType> {
+        RawType::ALL.into_iter().find(|kind| kind.name() == name)
+    }
+
     fn name(self) -> &'static str {
         match self {
             RawType::Row => "row",

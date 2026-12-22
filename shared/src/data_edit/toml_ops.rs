@@ -5,7 +5,7 @@ use toml_edit::{
     Array, ArrayOfTables, Decor, DocumentMut, InlineTable, Item, RawString, Table, TableLike, Value,
 };
 
-const WIDTH: usize = 120;
+pub(crate) const WIDTH: usize = 120;
 const INDENT: &str = "    ";
 /// ` = `
 const EQUALS: usize = 3;
@@ -33,7 +33,7 @@ pub fn path_text(path: &[Step]) -> String {
 }
 
 /// A value without the spacing and comments around it.
-fn bare(value: &Value) -> Value {
+pub(crate) fn bare(value: &Value) -> Value {
     let mut value = value.clone();
     value.decor_mut().clear();
     value
@@ -57,14 +57,14 @@ fn each_table(table: &mut Table, visit: &mut impl FnMut(&mut Table)) {
     }
 }
 
-fn last_position(table: &mut Table) -> isize {
+pub(crate) fn last_position(table: &mut Table) -> isize {
     let mut last = 0;
     each_table(table, &mut |t| last = last.max(t.position().unwrap_or(0)));
     last
 }
 
 /// Put `table` and all in it at one place of the file; they are written in the order they are held.
-fn pin(table: &mut Table, position: isize) {
+pub(crate) fn pin(table: &mut Table, position: isize) {
     if !table.is_implicit() {
         table.set_position(Some(position));
     }
@@ -375,7 +375,7 @@ fn with_comments(list: &mut Array, work: impl FnOnce(&mut Vec<Row>)) {
 }
 
 /// A table with a header out of plain values; tables and lists of tables in it stay inline.
-fn table_of(value: &Value) -> Option<Table> {
+pub(crate) fn table_of(value: &Value) -> Option<Table> {
     let mut table = Table::new();
     for (name, value) in value.as_inline_table()? {
         set_field(&mut table, name, Some(value), 0);
@@ -554,8 +554,14 @@ pub fn remove(doc: &mut DocumentMut, key: &str) -> Result<Item, String> {
     let mut gone = kinds
         .and_then(|t| t.remove(name))
         .ok_or_else(|| format!("there is no {key}"))?;
+    leave_comments(doc, &mut gone);
+    Ok(gone)
+}
+
+/// Give the comments over a table that was taken out, and that are not its own, to what came after it.
+pub(crate) fn leave_comments(doc: &mut DocumentMut, gone: &mut Item) {
     let mut above: Option<(isize, String)> = None;
-    if let Item::Table(table) = &mut gone {
+    if let Item::Table(table) = gone {
         each_table(table, &mut |t| {
             let at = t.position().unwrap_or(0);
             if above.as_ref().is_none_or(|(first, _)| at < *first) {
@@ -564,12 +570,22 @@ pub fn remove(doc: &mut DocumentMut, key: &str) -> Result<Item, String> {
         });
     }
     let Some((at, prefix)) = above else {
-        return Ok(gone);
+        return;
     };
     let kept = prefix.rfind("\n\n").map_or("", |i| &prefix[..=i]);
-    if !kept.contains('#') {
-        return Ok(gone);
+    if kept.contains('#') {
+        leave_after(doc, at, kept);
     }
+}
+
+/// Put comments that stood last in `[owner.node]` over what comes after that table.
+pub(crate) fn leave_text(doc: &mut DocumentMut, owner: &str, kept: &str) {
+    let nodes = entry(doc, owner).and_then(|w| w.get("node")?.as_table());
+    let at = nodes.and_then(Table::position).unwrap_or(0);
+    leave_after(doc, at, &format!("\n{}", kept.trim_start_matches('\n')));
+}
+
+fn leave_after(doc: &mut DocumentMut, at: isize, kept: &str) {
     let mut next: Option<isize> = None;
     each_table(doc.as_table_mut(), &mut |t| {
         let position = t.position().unwrap_or(0);
@@ -589,7 +605,6 @@ pub fn remove(doc: &mut DocumentMut, key: &str) -> Result<Item, String> {
             doc.set_trailing(format!("{kept}{own}"));
         }
     }
-    Ok(gone)
 }
 
 /// `text` with every whole quoted `old` replaced by `new`, and how many there were.
