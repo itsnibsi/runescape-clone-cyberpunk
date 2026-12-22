@@ -7,6 +7,13 @@ const TIMEOUT_MS := 10000
 const UiThemeOf := preload("res://scripts/ui/ui_theme.gd")
 const GroundItemsOf := preload("res://scripts/ground_items.gd")
 const TileSpaceOf := preload("res://scripts/tile_space.gd")
+## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
+## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
+const GROUPS := [
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools"],
+	["carrying", "dressing", "banking", "shopping", "second_player"],
+	["gathering", "click_through", "abilities", "dying", "guarded", "shooting", "jumping", "logging_out"],
+]
 
 func run(args: PackedStringArray) -> void:
 	get_tree().root.size = Vector2i(1920, 1080)  # headless starts at 64x64, smaller than the menu
@@ -163,46 +170,45 @@ func run(args: PackedStringArray) -> void:
 	world.rig.snap_to(world.views[own].position)
 	await get_tree().process_frame
 
-	# `--only=guarded,shooting` runs just those parts, for whoever is fixing one. Without it, all of them.
-	var only := PackedStringArray()
+	# `--only=guarded,shooting` runs just those parts, for whoever is fixing one; `--group=2` one group. Without
+	# either, all of them.
+	var parts: Array = []
+	for group: Array in GROUPS:
+		parts.append_array(group)
 	for arg in args:
 		if arg.begins_with("--only="):
-			only = arg.trim_prefix("--only=").split(",")
-	for part: Callable in [
-		_interaction.bind(world, conn),
-		_minimap.bind(world, conn),
-		_windows.bind(world, conn),
-		_chat.bind(world, conn),
-		_panels.bind(world, conn),
-		_dev_tools.bind(world, conn),
-		_carrying.bind(world, conn),
-		_dressing.bind(world, conn),
-		_banking.bind(world, conn),
-		_shopping.bind(world, conn),
-		_second_player.bind(world, conn),
-		_gathering.bind(world, conn),
-		_click_through.bind(world),
-		_abilities.bind(world, conn),
-		_dying.bind(world, conn),
-		_guarded.bind(world, conn),
-		_shooting.bind(world, conn),
-		_jumping.bind(world, conn),
-	]:
-		if not only.is_empty() and not only.has(String(part.get_method()).trim_prefix("_")):
+			var only := arg.trim_prefix("--only=").split(",")
+			parts = parts.filter(func(part: String) -> bool: return only.has(part))
+		elif arg.begins_with("--group="):
+			var number := arg.trim_prefix("--group=").to_int()
+			if number < 1 or number > GROUPS.size():
+				return _fail("there is no group %s" % arg)
+			parts = GROUPS[number - 1]
+	if parts.is_empty():
+		return _fail("no such part: %s" % [args])
+	for part: String in parts:
+		if part == "logging_out":
 			continue
+		var problem: Variant = await _timed(part, Callable(self, "_" + part).bind(world, conn))
 		# Compared this way so that a script error inside the check (which returns null) cannot pass.
-		var problem: Variant = await part.call()
 		if not (problem is String and problem.is_empty()):
 			return _fail(str(problem))
 
 	world.conn.shutdown()
 	world.queue_free()
 	await get_tree().process_frame
-	var forgotten: Variant = await _logging_out()
-	if not (forgotten is String and forgotten.is_empty()):
-		return _fail(str(forgotten))
+	if parts.has("logging_out"):
+		var forgotten: Variant = await _timed("logging_out", _logging_out)
+		if not (forgotten is String and forgotten.is_empty()):
+			return _fail(str(forgotten))
 	print("WORLD_OK")
 	get_tree().quit(0)
+
+func _timed(part: String, check: Callable) -> Variant:
+	var began := Time.get_ticks_msec()
+	var problem: Variant = await check.call()
+	print("PART:%s %.1f s" % [part, (Time.get_ticks_msec() - began) / 1000.0])
+	return problem
 
 ## Someone else comes into view, and leaves it.
 func _second_player(world: Node3D, conn: Node) -> Variant:
@@ -223,7 +229,7 @@ func _second_player(world: Node3D, conn: Node) -> Variant:
 
 ## Log out from the Esc screen, then back in: the character is where it was left.
 func _logging_out() -> Variant:
-	var path := OS.get_temp_dir().path_join("logout_smoke.db")
+	var path := OS.get_temp_dir().path_join("logout_smoke_%d.db" % OS.get_process_id())
 	DirAccess.remove_absolute(path)
 	var left_at := Vector2i.ZERO
 	for visit in 2:
@@ -2001,7 +2007,7 @@ func _jumping(world: Node3D, conn: Node) -> Variant:
 
 ## With click-through on, the lines of the Messages window take no mouse while nobody is chatting: the GUI finds nothing
 ## under the pointer there and the world does. The title bar and the box to type in stay solid.
-func _click_through(world: Node3D) -> Variant:
+func _click_through(world: Node3D, _conn: Node) -> Variant:
 	var windows: Control = world.windows
 	windows.reset()
 	var rect: Rect2 = windows.window_rect("messages")

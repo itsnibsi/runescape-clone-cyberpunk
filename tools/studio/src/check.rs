@@ -203,11 +203,22 @@ pub fn godot_steps() -> Vec<Step> {
             false,
         )
     };
+    // One step a group, so that no more clients run at once than the check allows.
+    let world = |name: &'static str, group: &'static str| {
+        step(
+            name,
+            "cargo",
+            &["run", "-q", "-p", "studio", "--", "godot", "world", group],
+            false,
+        )
+    };
     // The longest first, so that none of them is left to run alone at the end.
     let mut steps = build_steps();
     steps.extend([
         mode("scripts"),
-        mode("world"),
+        world("world 1", "--group=1"),
+        world("world 2", "--group=2"),
+        world("world 3", "--group=3"),
         mode("ui"),
         mode("editor"),
         mode("maps"),
@@ -502,9 +513,11 @@ mod tests {
         let steps = godot_steps();
         assert_eq!(steps[0].name, "build");
         let names: Vec<&str> = steps.iter().map(|s| s.name).collect();
-        for needed in ["net", "world", "maps", "scripts"] {
+        for needed in ["net", "maps", "scripts"] {
             assert!(names.contains(&needed), "{needed} is missing");
         }
+        let groups = names.iter().filter(|n| n.starts_with("world ")).count();
+        assert_eq!(groups, crate::godot::WORLD_GROUPS);
         assert!(steps.iter().all(|s| !s.optional));
     }
 

@@ -141,7 +141,7 @@ relative to `client/`. Prefer `studio godot <mode>`, which also enforces a time 
 | `scripts` | `... --headless --path client -s res://tools/check_scripts.gd` | `SCRIPTS_OK` |
 | `smoke` | `... --headless --path client -- --quit-after-smoke` | `EXT_OK:<name>` |
 | `net` | `... --headless --path client -- --quit-after-net-smoke --server=../target/debug/server.exe` | `NET_OK`, `PERSIST_OK` |
-| `world` | `... --headless --path client -- --quit-after-world-smoke --server=...` | `WORLD_OK` |
+| `world` | `... --headless --path client -- --quit-after-world-smoke --server=...` (`--group=1` to `3` or `--only=shopping` for a part; `studio` runs the groups side by side) | `WORLD_OK` |
 | `login` / `ui` / `gallery` / `workbench` | `... --headless --path client -- --quit-after-<mode>-smoke` | `LOGIN_OK` / `UI_OK` / `GALLERY_OK` / `WORKBENCH_OK` |
 | `jig` | `... --headless --path client -s res://addons/jig/model_test.gd` | `JIG_TEST_OK` |
 | `maps` | `... --headless --path client -s res://addons/map_export/cli.gd` | `MAPS_OK` |

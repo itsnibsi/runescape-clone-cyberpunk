@@ -214,7 +214,7 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
         Mode::World => {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());
-            args.extend(rest.iter().cloned()); // `--only=guarded` runs one part
+            args.extend(rest.iter().cloned()); // `--only=guarded` runs one part, `--group=2` one group
             headless(args, "WORLD_OK", 260)
         }
         // The client frame times along the route, written to the file named first (`studio` fills in a default).
@@ -383,6 +383,32 @@ fn pump(stream: impl std::io::Read + Send + 'static, tx: mpsc::Sender<String>) {
             }
         }
     });
+}
+
+/// How many groups of checks `world_smoke.gd` has (`GROUPS`); none leans on another, so they run side by side.
+pub const WORLD_GROUPS: usize = 3;
+
+/// The whole world check: every group at once, each with a server of its own.
+pub fn run_world(binary: &str, root: &Path, timeout_secs: Option<u64>) -> Outcome {
+    let outcomes: Vec<Outcome> = std::thread::scope(|scope| {
+        let runs: Vec<_> = (1..=WORLD_GROUPS)
+            .map(|group| {
+                let rest = [format!("--group={group}")];
+                scope.spawn(move || run(binary, root, Mode::World, &rest, timeout_secs))
+            })
+            .collect();
+        runs.into_iter()
+            .map(|handle| {
+                handle.join().unwrap_or_else(|_| {
+                    fail(Mode::World, &[], "(the run itself panicked)".to_string())
+                })
+            })
+            .collect()
+    });
+    Outcome {
+        ok: outcomes.iter().all(|o| o.ok),
+        output: outcomes.into_iter().flat_map(|o| o.output).collect(),
+    }
 }
 
 pub fn run(
@@ -572,6 +598,18 @@ mod tests {
             strings(&["-s", "res://tools/check_scripts.gd"])
         );
         assert!(!scripts.headed);
+    }
+
+    #[test]
+    fn every_group_of_the_world_smoke_is_run() {
+        let smoke = include_str!("../../../client/scripts/world_smoke.gd");
+        let (_, from) = smoke.split_once("const GROUPS := [").unwrap();
+        let (groups, _) = from.split_once("\n]").unwrap();
+        let listed = groups
+            .lines()
+            .filter(|l| l.trim_start().starts_with('['))
+            .count();
+        assert_eq!(listed, WORLD_GROUPS);
     }
 
     #[test]

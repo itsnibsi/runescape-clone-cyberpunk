@@ -273,7 +273,11 @@ fn main() -> ExitCode {
                     }
                 }
             }
-            let outcome = godot::run(&godot::godot_binary(), &root, mode, &rest, timeout);
+            let outcome = if mode == godot::Mode::World && rest.is_empty() {
+                godot::run_world(&godot::godot_binary(), &root, timeout)
+            } else {
+                godot::run(&godot::godot_binary(), &root, mode, &rest, timeout)
+            };
             for line in &outcome.output {
                 println!("{line}");
             }
