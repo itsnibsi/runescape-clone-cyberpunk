@@ -31,9 +31,7 @@ static func for_state(editor_state: Object, host: Node) -> Node:
 func setup(editor_state: Object) -> void:
 	state = editor_state
 	if state.doc.has_method("set_recovery_dir"):
-		var dir := ProjectSettings.globalize_path(RECOVERY_DIR)
-		DirAccess.make_dir_recursive_absolute(dir)
-		state.doc.set_recovery_dir(dir)
+		state.doc.set_recovery_dir(Kit.recovery_dir(RECOVERY_DIR))
 		offer_recovery.call_deferred()
 
 # The window's close button asks too, for as long as there is an editor.

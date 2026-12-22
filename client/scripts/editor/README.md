@@ -58,7 +58,7 @@ Listed in the spec. The shell takes none while a text field has focus or a dialo
 
 ## Checking
 `godot --headless --path client -- --quit-after-editor-smoke --server=<server> --editor-settings=<file>
---editor-lists=<file> --editor-stamps=<folder>` prints `EDITOR_OK`. Add `--content=<a copy of content/>` to check
+--editor-lists=<file> --editor-stamps=<folder> --editor-recovery=<folder>` prints `EDITOR_OK`. Add `--content=<a copy of content/>` to check
 saving and playing. With a
 window, `--editor-shots=<folder>` writes screenshots and the palette's pictures are checked. The `editor budget:`
 lines say what edits cost (printed, not judged). The panels alone: `panels/preview/smoke.gd`.

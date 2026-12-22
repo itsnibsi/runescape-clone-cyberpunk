@@ -1,4 +1,4 @@
-//! Picking up edited scripts and maps on a dev server. Content is not reread: a new key needs a restart.
+//! Picking up edited scripts, maps and definitions on a dev server.
 
 use super::{ScriptHost, read_sources};
 use crate::world::WorldConfig;
@@ -13,6 +13,15 @@ pub struct ReadMaps {
     pub scene: Scene,
     pub settings: WorldConfig,
     pub fingerprint: u64,
+}
+
+/// All of the content as it is on disk now.
+pub struct ReadAll {
+    pub maps: ReadMaps,
+    pub scripts: ScriptHost,
+    pub content: Content,
+    /// The script files read.
+    pub seen: Vec<(String, String)>,
 }
 
 pub struct Reloader {
@@ -32,6 +41,44 @@ impl Reloader {
         };
         let _ = reloader.poll(true);
         reloader
+    }
+
+    /// Read everything afresh: the definitions, the maps against them, and the scripts with both. Nothing is taken up
+    /// until [`take`](Self::take).
+    pub fn everything(&self) -> Result<ReadAll, String> {
+        let content = Content::load(&self.content_dir).map_err(|errors| {
+            for error in &errors {
+                tracing::error!("{error}");
+            }
+            let first = errors.first().map(ToString::to_string);
+            first.unwrap_or_else(|| "unknown problem".to_string())
+        })?;
+        let with = Reloader {
+            content_dir: self.content_dir.clone(),
+            content,
+            seen: Vec::new(),
+        };
+        let maps = with.maps()?;
+        let sources = read_sources(&self.content_dir).map_err(|e| format!("scripts: {e}"))?;
+        let scripts = ScriptHost::load(&sources, &with.content).map_err(|errors| {
+            for error in &errors {
+                tracing::error!("{error}");
+            }
+            errors.first().cloned().unwrap_or_default()
+        })?;
+        let seen = sources.into_iter().map(|s| (s.name, s.code)).collect();
+        Ok(ReadAll {
+            maps,
+            scripts,
+            content: with.content,
+            seen,
+        })
+    }
+
+    /// From now on, maps and scripts are read against this content.
+    pub fn take(&mut self, content: Content, seen: Vec<(String, String)>) {
+        self.content = content;
+        self.seen = seen;
     }
 
     /// Read every map and the zones, by the rules the server starts by, or the first thing wrong with them.

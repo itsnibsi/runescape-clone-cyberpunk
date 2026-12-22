@@ -1,4 +1,4 @@
-//! Maps changed under a running world (`::reload maps`).
+//! Maps and definitions changed under a running world (`::reload maps`, `::reload data`).
 
 use super::combat_tests::{BONE, DOG, HOME, attack, dog, joined, scene, t, world_with};
 use super::demo::open_map;
@@ -300,4 +300,71 @@ fn the_same_reload_gives_the_same_world() {
         w.digest()
     };
     assert_eq!(run(), run());
+}
+
+fn info(name: &str) -> scene::ItemInfo {
+    scene::ItemInfo {
+        name: name.into(),
+        stackable: false,
+        weight_g: 0,
+        wear: None,
+        value: 1,
+        tradeable: true,
+        gear: None,
+        heal: 0,
+        implant: None,
+        charge: 0,
+    }
+}
+
+/// A scene with a shop that keeps ten of item 90, and that item.
+fn with_shop(count: u32) -> Scene {
+    let mut scene = scene(dog());
+    scene.items.insert(90, info("nail"));
+    scene.shops.insert(7, vec![(90, count)]);
+    scene
+}
+
+#[test]
+fn definitions_that_characters_depend_on_cannot_change_under_them() {
+    let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), with_shop(10));
+    w.world.var_info.clear();
+    assert_eq!(w.world.refuses_content(&with_shop(5)), None);
+    let mut gone = with_shop(10);
+    gone.items.remove(&90);
+    let why = w.world.refuses_content(&gone).unwrap();
+    assert_eq!(why, "item.nail is gone");
+    let mut stacks = with_shop(10);
+    stacks.items.get_mut(&90).unwrap().stackable = true;
+    assert!(w.world.refuses_content(&stacks).is_some());
+    let mut dearer = with_shop(10);
+    dearer.items.get_mut(&90).unwrap().value = 50;
+    dearer.items.insert(91, info("new"));
+    assert_eq!(w.world.refuses_content(&dearer), None);
+}
+
+#[test]
+fn edited_definitions_are_taken_up_and_what_did_not_change_carries_on() {
+    let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), with_shop(10));
+    let dog_id = *w.world.npcs.keys().next().unwrap();
+    w.world.npcs.get_mut(&dog_id).unwrap().creature.health = 7;
+    let state = |w: &TestWorld| w.world.shops[&7].state().take(2).collect::<Vec<_>>();
+    assert_eq!(state(&w), [90, 10]);
+
+    let mut next = with_shop(4);
+    next.items.get_mut(&90).unwrap().value = 50;
+    next.items.insert(91, info("new"));
+    next.shops.insert(8, vec![(91, 2)]);
+    next.npcs[0].life.fight.as_mut().unwrap().health = 5;
+    let cfg = settings(&w);
+    w.world.apply_content(open_map(), next, cfg);
+    assert_eq!(w.world.item_info[&90].value, 50);
+    assert_eq!(state(&w), [90, 4], "it now keeps four");
+    assert!(w.world.shops.contains_key(&8));
+    let dog = &w.world.npcs[&dog_id];
+    assert_eq!(dog.creature.health, 5, "no more than it can have now");
+
+    let cfg = settings(&w);
+    w.world.apply_content(open_map(), with_shop(4), cfg);
+    assert!(!w.world.shops.contains_key(&8));
 }

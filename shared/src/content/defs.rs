@@ -82,6 +82,7 @@ pub struct ItemDef {
     pub wear: Option<WearDef>,
     /// Scene under `client/models/`, shown on the ground and rendered into the icon.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-file" = "model")))]
     pub model: String,
     /// What it adds to a fight while worn.
     #[serde(default)]
@@ -103,6 +104,7 @@ pub struct ItemDef {
 #[serde(deny_unknown_fields)]
 pub struct ImplantDef {
     /// Name of a slot of `container.implants`.
+    #[cfg_attr(feature = "schema", schemars(extend("x-slot" = "container.implants")))]
     pub slot: String,
     /// What it takes of the capacity.
     pub load: u8,
@@ -111,6 +113,7 @@ pub struct ImplantDef {
     pub accuracy: u32,
     /// The ability it gives while fitted.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "ability")))]
     pub ability: Option<String>,
 }
 
@@ -180,6 +183,7 @@ pub struct DropsDef {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DropDef {
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "item")))]
     pub item: String,
     /// Fewest and most.
     #[serde(default = "one_one")]
@@ -203,9 +207,11 @@ fn one_u32() -> u32 {
 #[serde(deny_unknown_fields)]
 pub struct WearDef {
     /// Name of a slot of `container.equipment`.
+    #[cfg_attr(feature = "schema", schemars(extend("x-slot" = "container.equipment")))]
     pub slot: String,
     /// Scene under `client/models/` drawn on the character; needed in the slots that show.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-file" = "model")))]
     pub model: String,
 }
 
@@ -229,9 +235,11 @@ pub struct NpcDef {
     /// Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.
     /// Read with `def(key).<field>`. The engine ignores it.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(with = "super::work::WorkData"))]
     pub data: Data,
     pub examine: String,
     /// Scene or glTF under `client/models/` with the clips `Idle`, `Walk` and `Run`.
+    #[cfg_attr(feature = "schema", schemars(extend("x-file" = "model")))]
     pub model: String,
     #[serde(default)]
     pub combat_level: Option<u32>,
@@ -248,6 +256,7 @@ pub struct NpcDef {
     pub facing: Facing,
     /// Key of the shop it keeps, which its `Trade` option opens.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "shop")))]
     pub shop: Option<String>,
     /// It is in the water: it stands on a water tile and nowhere else.
     #[serde(default)]
@@ -271,6 +280,7 @@ pub struct NpcDef {
 pub struct RecipeDef {
     /// `[<key>.data]`: stat, level, xp, station, inputs, output, count and burns, and whatever else its script reads.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(with = "super::work::MakeDef"))]
     pub data: Data,
 }
 
@@ -308,6 +318,7 @@ fn clear_beats() -> u32 {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StockDef {
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "item")))]
     pub item: String,
     /// How many the shelf holds when full.
     pub count: u32,
@@ -348,8 +359,10 @@ pub struct ObjectDef {
     /// Anything else the scripts for this need to read, as `[<key>.data]`: whole numbers, flags, text, lists and tables.
     /// Read with `def(key).<field>`. The engine ignores it.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(with = "super::work::WorkData"))]
     pub data: Data,
     /// Scene or glTF under `client/models/`, built around the anchor tile.
+    #[cfg_attr(feature = "schema", schemars(extend("x-file" = "model")))]
     pub model: String,
     /// Groups the map palette.
     #[serde(default = "misc")]
@@ -372,6 +385,7 @@ pub struct ObjectDef {
     /// The object this is the left-handed form of: the map editor's mirror swaps the two. With the same `model` it is
     /// drawn as that one's mirror image; give it a model of its own where the image would read wrong, as a sign does.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "object")))]
     pub mirror_of: Option<String>,
     /// Stands over a hole left in the floor, as the head of a staircase does, so it needs no ground under it.
     #[serde(default)]
@@ -379,6 +393,7 @@ pub struct ObjectDef {
     /// The key of a synced var. Until it is set the object stands where it was placed; once it
     /// is, it is gone for that player: not drawn, and no longer in the way.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "var")))]
     pub cleared_by: Option<String>,
     /// A Line station's departures board: the name of the stop it stands at. The rail tile nearest to it is where the
     /// tram stops.
@@ -406,6 +421,7 @@ pub struct VarDef {
 #[serde(deny_unknown_fields)]
 pub struct VarbitDef {
     /// Key of the int var that holds the bits.
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "var")))]
     pub var: String,
     pub lsb: u8,
     pub msb: u8,
@@ -440,6 +456,7 @@ pub struct QuestDef {
     pub name: String,
     /// A synced int var. Left out, it is `var.` and the quest's own name, declared for you.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "var")))]
     pub var: String,
     /// Names for the var's values, as `name = value`; typed as `Stage.<quest>.<name>` in scripts. When any are given,
     /// every value the log, steps and endings use must have one.
@@ -465,6 +482,7 @@ pub struct QuestDef {
     pub giver: String,
     /// Key of the NPC who gives it, who wears the new-quest mark until it is taken up.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "npc")))]
     pub npc: Option<String>,
     /// What has happened, for the journal: every line whose values hold the var's is shown, in order.
     #[serde(default)]
@@ -504,14 +522,17 @@ pub struct QuestStepDef {
     pub at: Vec<i32>,
     /// Only while this item is carried.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "item")))]
     pub having: Option<String>,
     /// What to do, in a few words.
     pub text: String,
     /// Where, as `[x, y, level]`: the marker goes to the first on the player's level (a ladder or stairs on the way,
     /// when the goal is on another), else to the first.
+    #[cfg_attr(feature = "schema", schemars(extend("x-places" = true)))]
     pub places: Vec<[i32; 3]>,
     /// Key of the NPC this step is waiting at, who wears the waiting mark meanwhile.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "npc")))]
     pub npc: Option<String>,
 }
 
@@ -527,6 +548,7 @@ pub struct AbilityDef {
     pub kind: AbilityKind,
     /// The combat stat whose level opens it (`stat.attack`); none for what an implant gives.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "stat")))]
     pub stat: Option<String>,
     #[serde(default = "one")]
     pub level: u8,

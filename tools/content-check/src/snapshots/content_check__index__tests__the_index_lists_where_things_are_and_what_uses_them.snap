@@ -3,83 +3,84 @@ source: tools/content-check/src/index.rs
 expression: "serde_json::to_string_pretty(&index).unwrap()"
 ---
 {
+  "version": 1,
   "definitions": {
     "item.plank": {
-      "file": "data/sub/a.toml",
-      "id": 1,
       "kind": "item",
-      "name": "Plank"
+      "file": "data/sub/a.toml",
+      "name": "Plank",
+      "id": 1
     },
     "item.table": {
-      "file": "data/sub/a.toml",
-      "id": 2,
       "kind": "item",
-      "name": "Table"
+      "file": "data/sub/a.toml",
+      "name": "Table",
+      "id": 2
     },
     "object.bench": {
-      "file": "data/sub/a.toml",
-      "id": 1,
       "kind": "object",
-      "name": "Bench"
+      "file": "data/sub/a.toml",
+      "name": "Bench",
+      "id": 1
     },
     "recipe.table": {
+      "kind": "recipe",
       "file": "data/sub/a.toml",
-      "id": 1,
-      "kind": "recipe"
+      "id": 1
     },
     "stat.attack": {
-      "file": "data/sub/stats.toml",
-      "id": 5,
       "kind": "stat",
-      "name": "Attack"
+      "file": "data/sub/stats.toml",
+      "name": "Attack",
+      "id": 5
     },
     "stat.constitution": {
-      "file": "data/sub/stats.toml",
-      "id": 8,
       "kind": "stat",
-      "name": "Constitution"
+      "file": "data/sub/stats.toml",
+      "name": "Constitution",
+      "id": 8
     },
     "stat.cooking": {
-      "file": "data/sub/stats.toml",
-      "id": 4,
       "kind": "stat",
-      "name": "Cooking"
+      "file": "data/sub/stats.toml",
+      "name": "Cooking",
+      "id": 4
     },
     "stat.defence": {
-      "file": "data/sub/stats.toml",
-      "id": 7,
       "kind": "stat",
-      "name": "Defence"
+      "file": "data/sub/stats.toml",
+      "name": "Defence",
+      "id": 7
     },
     "stat.fabrication": {
-      "file": "data/sub/stats.toml",
-      "id": 2,
       "kind": "stat",
-      "name": "Fabrication"
+      "file": "data/sub/stats.toml",
+      "name": "Fabrication",
+      "id": 2
     },
     "stat.fishing": {
-      "file": "data/sub/stats.toml",
-      "id": 3,
       "kind": "stat",
-      "name": "Fishing"
+      "file": "data/sub/stats.toml",
+      "name": "Fishing",
+      "id": 3
     },
     "stat.ranged": {
-      "file": "data/sub/stats.toml",
-      "id": 9,
       "kind": "stat",
-      "name": "Ranged"
+      "file": "data/sub/stats.toml",
+      "name": "Ranged",
+      "id": 9
     },
     "stat.salvaging": {
-      "file": "data/sub/stats.toml",
-      "id": 1,
       "kind": "stat",
-      "name": "Salvaging"
+      "file": "data/sub/stats.toml",
+      "name": "Salvaging",
+      "id": 1
     },
     "stat.strength": {
-      "file": "data/sub/stats.toml",
-      "id": 6,
       "kind": "stat",
-      "name": "Strength"
+      "file": "data/sub/stats.toml",
+      "name": "Strength",
+      "id": 6
     }
   },
   "used_by": {
@@ -97,6 +98,5 @@ expression: "serde_json::to_string_pretty(&index).unwrap()"
     "stat.fabrication": [
       "recipe.table"
     ]
-  },
-  "version": 1
+  }
 }

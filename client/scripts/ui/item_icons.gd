@@ -8,4 +8,11 @@ static func of(key: String) -> Texture2D:
 	var path := "res://icons/%s.png" % key.trim_prefix("item.")
 	if not _loaded.has(path):
 		_loaded[path] = load(path) if ResourceLoader.exists(path) else null
+		if _loaded[path] == null and OS.is_debug_build() and FileAccess.file_exists(path):
+			# Drawn by the data editor and not imported yet.
+			_loaded[path] = ImageTexture.create_from_image(Image.load_from_file(path))
 	return _loaded[path]
+
+## A picture that has just been drawn again.
+static func replace(key: String, image: Image) -> void:
+	_loaded["res://icons/%s.png" % key.trim_prefix("item.")] = ImageTexture.create_from_image(image)

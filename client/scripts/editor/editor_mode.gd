@@ -54,6 +54,7 @@ var tools := {}
 var choices: PopupMenu  # what is under the pointer, to choose from
 var _tag: Label
 var palette: Palette
+var _inspector: Inspector
 var _side: TabContainer
 var problems_panel: Problems
 var dialogs: Node
@@ -199,6 +200,7 @@ func _add_panels() -> void:
 	inspector.custom_minimum_size.y = 200
 	shell.right.add_child(inspector)
 	inspector.setup(state)
+	_inspector = inspector
 	var tabs := _tabs(shell.right)
 	tabs.custom_minimum_size.y = 200
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -307,6 +309,7 @@ func _add_menus() -> void:
 	add.call("Edit", "Delete (Del)", delete_selection)
 	add.call("Edit", "Save selection as stamp (Ctrl+G)", func() -> void: state.stamp_requested.emit())
 	add.call("Edit", "Create this square on this level (Ctrl+N)", new_square)
+	add.call("Edit", "Its definition, in the data editor (F6)", edit_definition)
 	add.call("View", "Top-down (T)", func() -> void: camera.toggle_top(), func() -> bool: return camera.top)
 	add.call("View", "Lower walls", func() -> void: set_lower_walls(not view.lower_walls), func() -> bool: return view.lower_walls)
 	add.call("View", "Work light", func() -> void: set_work_light(not _work_light), func() -> bool: return _work_light)
@@ -542,6 +545,50 @@ func definition(key: String) -> Dictionary:
 		for entry: Dictionary in doc.catalogue():
 			_definitions[entry.key] = entry
 	return _definitions.get(key, {})
+
+## Take `key` in hand, to place.
+func take_up(key: String) -> void:
+	state.set_brush({"type": "entry", "kind": key.get_slice(".", 0), "key": key, "rot": 0})
+	state.say("%s is in hand: click to place it." % definition(key).get("name", key))
+
+## The definitions were edited: read them again, with any map that changed with them and is not being edited here.
+func definitions_changed() -> void:
+	if not _opened:
+		return
+	var error: String = doc.reread_definitions()
+	if not error.is_empty():
+		state.say(error, true)
+		return
+	_definitions.clear()
+	dialogs._catalogue = null
+	palette.read_catalogue()
+	palette.refresh(true)
+	_inspector.read_catalogue()
+	var unsaved: Array = doc.dirty()
+	var theirs: Array[Vector3i] = []
+	for square: Vector3i in doc.changed_on_disk():
+		if square not in unsaved:
+			theirs.append(square)
+	if not theirs.is_empty():
+		state.apply(doc.reload_from_disk(theirs))
+	view.forget()
+	_draw_due = true
+	_problem_wait = PROBLEM_DELAY
+
+func show_maps_on_leaving() -> void:
+	_saved_since_entry = true
+
+## The data editor over this one, at what is selected, in hand or under the pointer.
+func edit_definition() -> void:
+	var key := ""
+	if not state.selection.is_empty():
+		key = doc.entry(state.selection[0]).get("key", "")
+	elif state.brush.get("type", "") == "entry":
+		key = state.brush.key
+	elif cursor_ok:
+		var under := pick_at(_hover_screen)
+		key = doc.entry(under).get("key", "") if under != 0 else ""
+	_world.open_data_editor(key)
 
 func used_brush(brush: Dictionary) -> void:
 	var held := brush.duplicate(true)
@@ -1166,6 +1213,7 @@ func key_pressed(event: InputEventKey) -> void:
 		KEY_F4: leave()
 		KEY_F5: play()
 		KEY_F8: next_problem()
+		KEY_F6: edit_definition()
 		KEY_F11: shell.toggle_panels()
 		KEY_SLASH, KEY_KP_DIVIDE:
 			palette.focus_search()

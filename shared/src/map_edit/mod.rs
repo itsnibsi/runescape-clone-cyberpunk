@@ -376,6 +376,15 @@ impl Document {
         }
     }
 
+    /// Take the definitions as they are on disk now; every square is checked against them again.
+    pub fn reread_definitions(&mut self) -> Result<(), String> {
+        self.defs = load_defs(&self.root)
+            .map_err(|errors| errors.first().map(ToString::to_string).unwrap_or_default())?;
+        self.touched
+            .extend(self.squares.keys().map(|&key| Tiles::of_square(key)));
+        Ok(())
+    }
+
     pub fn defs(&self) -> &Defs {
         &self.defs
     }

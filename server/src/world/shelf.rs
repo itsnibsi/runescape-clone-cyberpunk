@@ -90,6 +90,26 @@ impl Shelf {
         Some(line.count)
     }
 
+    /// Take the lines and times of an edited shop. A line that was there keeps its count, up to what it now holds; what
+    /// the shop was sold stays.
+    pub(super) fn restocked_as(&mut self, mut fresh: Shelf) {
+        for line in &mut fresh.lines {
+            let old = self.lines.iter().find(|l| l.item == line.item);
+            if let Some(old) = old.filter(|old| old.keeps == line.keeps) {
+                *line = old.clone();
+            }
+        }
+        let own: Vec<u32> = fresh.lines.iter().map(|l| l.item).collect();
+        let sold = self.lines.iter();
+        let sold = sold.filter(|l| l.keeps == 0 && !own.contains(&l.item));
+        fresh.lines.extend(sold.cloned());
+        fresh.lines.truncate(SHOP_SLOTS);
+        self.lines = fresh.lines;
+        self.restock = fresh.restock;
+        self.clear = fresh.clear;
+        self.dirty = true;
+    }
+
     pub(super) fn set_keeper(&mut self, keeper: String) {
         self.keeper = keeper;
     }

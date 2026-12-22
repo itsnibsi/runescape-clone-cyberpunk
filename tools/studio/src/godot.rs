@@ -171,6 +171,7 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
                 ("editor-settings", "editor.json"),
                 ("editor-lists", "lists.json"),
                 ("editor-stamps", "stamps"),
+                ("editor-recovery", "recovery"),
             ] {
                 args.push(format!("--{flag}={folder}/{file}"));
             }
@@ -190,6 +191,7 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
                 ("editor-settings", "editor.json"),
                 ("editor-lists", "lists.json"),
                 ("editor-stamps", "stamps"),
+                ("editor-recovery", "recovery"),
                 ("editor-shots", "shots"),
             ] {
                 args.push(format!("--{flag}={folder}/{file}"));
@@ -566,7 +568,7 @@ mod tests {
         assert_eq!(editor.ok_marker, Some("EDITOR_OK"));
         assert!(!editor.headed);
         let ours = editor.args.iter().filter(|a| a.contains("=C:/scratch/"));
-        assert_eq!(ours.count(), 4, "{:?}", editor.args);
+        assert_eq!(ours.count(), 5, "{:?}", editor.args);
         let root = tempfile::tempdir().unwrap();
         let map = root.path().join("content/maps/0_0.toml");
         std::fs::create_dir_all(map.parent().unwrap()).unwrap();

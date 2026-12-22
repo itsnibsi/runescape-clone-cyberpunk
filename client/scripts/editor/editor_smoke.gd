@@ -10,6 +10,7 @@ const StageList := preload("res://scripts/editor/panels/stage_list.gd")
 const Dialogs := preload("res://scripts/editor/panels/dialogs.gd")
 const Models := preload("res://scripts/models.gd")
 const Stamps := preload("res://scripts/editor/panels/stamps_panel.gd")
+const DataSmoke := preload("res://scripts/editor/data/data_smoke.gd")
 const TIMEOUT_MS := 20000
 
 var _world: Node3D
@@ -394,6 +395,10 @@ func run(args: PackedStringArray) -> void:
 			return _fail("the saved maps lack the crate")
 		if not _doc.dirty().is_empty():
 			return _fail("saving left the document dirty: %s" % [_doc.dirty()])
+		_progress("The data editor.")
+		var why: String = await DataSmoke.new(self, _world).run()
+		if not why.is_empty():
+			return _fail("data editor: " + why)
 	else:
 		print("editor smoke: not saving: pass --content=<a copy of content/> to check save and play")
 	if _failed:

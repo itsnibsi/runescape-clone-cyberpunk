@@ -87,6 +87,7 @@ under the toolbar, and the status bar says what the next click does. Minimum win
 | Keys | Does |
 |---|---|
 | `F4` / `F5` | editor on or off / play from the cursor |
+| `F6` | the definition of what is selected, in the data editor |
 | `W A S D`, middle drag / wheel | pan / zoom to the cursor |
 | `Q` `E` / right drag / `T` | turn 45 degrees / orbit / top-down toggle |
 | `Home` | frame the selection |

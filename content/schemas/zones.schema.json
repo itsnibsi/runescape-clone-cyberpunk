@@ -1,55 +1,55 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ZoneFile",
+  "type": "object",
+  "properties": {
+    "zone": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Zone"
+      }
+    }
+  },
   "additionalProperties": false,
   "definitions": {
     "Zone": {
-      "additionalProperties": false,
       "description": "Tiles `min..=max` on every plane.",
+      "type": "object",
       "properties": {
         "kind": {
           "$ref": "#/definitions/ZoneKind"
         },
-        "max": {
-          "items": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "maxItems": 2,
-          "minItems": 2,
-          "type": "array"
-        },
         "min": {
+          "type": "array",
           "items": {
-            "format": "int32",
-            "type": "integer"
+            "type": "integer",
+            "format": "int32"
           },
-          "maxItems": 2,
           "minItems": 2,
-          "type": "array"
+          "maxItems": 2
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minItems": 2,
+          "maxItems": 2
         }
       },
+      "additionalProperties": false,
       "required": [
         "kind",
         "min",
         "max"
-      ],
-      "type": "object"
+      ]
     },
     "ZoneKind": {
+      "type": "string",
       "enum": [
         "safe"
-      ],
-      "type": "string"
+      ]
     }
-  },
-  "properties": {
-    "zone": {
-      "items": {
-        "$ref": "#/definitions/Zone"
-      },
-      "type": "array"
-    }
-  },
-  "title": "ZoneFile",
-  "type": "object"
+  }
 }

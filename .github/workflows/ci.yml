@@ -184,7 +184,7 @@ jobs:
           mkdir -p target/editor-smoke && cp -r content target/editor-smoke/content
           "$GODOT_BIN" --headless --path client -- --quit-after-editor-smoke --server="$server" \
             --content="$here/content" --editor-settings="$here/editor.json" --editor-lists="$here/lists.json" \
-            --editor-stamps="$here/stamps" 2>&1 | tee editor-smoke.log
+            --editor-stamps="$here/stamps" --editor-recovery="$here/recovery" 2>&1 | tee editor-smoke.log
           grep -q "EDITOR_OK" editor-smoke.log
           if grep -q "SCRIPT ERROR" editor-smoke.log; then exit 1; fi
       - name: Login screen smoke test (validation, nothing sent for a bad name)

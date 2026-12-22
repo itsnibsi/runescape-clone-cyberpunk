@@ -5,6 +5,15 @@ const ActionButton := preload("res://scripts/ui/widgets/action_button.gd")
 
 static var _theme: Theme
 
+## Where unsaved work is kept, for real or, in a test run, where `--editor-recovery=` says.
+static func recovery_dir(usual: String) -> String:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--editor-recovery="):
+			usual = argument.trim_prefix("--editor-recovery=").path_join(usual.get_file())
+	usual = ProjectSettings.globalize_path(usual)
+	DirAccess.make_dir_recursive_absolute(usual)
+	return usual
+
 static func theme() -> Theme:
 	if _theme != null:
 		return _theme
@@ -48,6 +57,15 @@ static func theme() -> Theme:
 		_theme.set_stylebox(state[0], "Chip", slim)
 	_theme.set_font_size("font_size", "Chip", UiTheme.FONT_SMALL)
 	_theme.set_color("font_disabled_color", "Chip", UiTheme.DIM.darkened(0.3))
+	_theme.set_color("font_pressed_color", "Chip", UiTheme.AMBER)
+	_theme.set_color("font_hover_pressed_color", "Chip", UiTheme.AMBER)
+	# A button as wide as a field, for choosing what goes in it: it looks like the fields beside it.
+	_theme.set_type_variation("Field", "Button")
+	for state: Array in [["normal", UiTheme.SLOT_EDGE], ["hover", UiTheme.DIM], ["pressed", UiTheme.AMBER], ["disabled", UiTheme.SLOT_EDGE]]:
+		var flat := UiTheme.inset(8.0, 3.0)
+		flat.border_color = state[1]
+		flat.set_border_width_all(1)
+		_theme.set_stylebox(state[0], "Field", flat)
 	return _theme
 
 static func chip(text: String, pressed: Callable, tip := "") -> Button:

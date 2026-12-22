@@ -36,6 +36,20 @@ pub struct StatTable {
     stats: Vec<(String, StatDef)>,
 }
 
+impl StatTable {
+    /// Whether a character levelled by one table can go on with the other: the same stats in the same places. Names and
+    /// free fields may differ.
+    pub fn fits(&self, other: &StatTable) -> bool {
+        let shape = |table: &StatTable| -> Vec<(String, u8, u8, bool)> {
+            let stats = table.stats.iter();
+            stats
+                .map(|(key, s)| (key.clone(), s.order, s.start_level, s.pool))
+                .collect()
+        };
+        shape(self) == shape(other)
+    }
+}
+
 /// The shipped stats.
 impl Default for StatTable {
     fn default() -> StatTable {

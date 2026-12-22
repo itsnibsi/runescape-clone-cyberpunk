@@ -180,6 +180,7 @@ func _attach(key: Vector3i) -> void:
 
 ## Free everything built, so the next `show_around` starts again from the document.
 func forget() -> void:
+	_defs.clear()
 	for key: Vector3i in _jobs.keys():
 		_drop(key)
 	for key: Vector3i in _built.keys():

@@ -48,13 +48,7 @@ var _twice := {}  # names that more than one entry has
 func setup(editor_state: Object, lists_path := UserLists.PATH) -> void:
 	state = editor_state
 	lists.load_from(lists_path)
-	var dir: String = state.get("content_dir") if state.get("content_dir") else Catalogue.content_dir()
-	var loaded := catalogue.load_content(dir)
-	var seen := {}
-	for entry: Dictionary in catalogue.entries:
-		if seen.has(entry.name):
-			_twice[entry.name] = true
-		seen[entry.name] = true
+	var loaded := read_catalogue()
 	if state.has_signal("brush_changed"):
 		state.brush_changed.connect(_on_brush_changed)
 	Dialogs.for_state(state, self)  # from the start, so unsaved work is offered and closing the window asks
@@ -62,6 +56,17 @@ func setup(editor_state: Object, lists_path := UserLists.PATH) -> void:
 	refresh()
 	if not loaded:
 		_count.text = "No catalogue: " + catalogue.error
+
+## The definitions as they are on disk now.
+func read_catalogue() -> bool:
+	var loaded := catalogue.load_content(state.get("content_dir") if state.get("content_dir") else Catalogue.content_dir())
+	var seen := {}
+	_twice.clear()
+	for entry: Dictionary in catalogue.entries:
+		if seen.has(entry.name):
+			_twice[entry.name] = true
+		seen[entry.name] = true
+	return loaded
 
 func focus_search() -> void:
 	search.grab_focus()

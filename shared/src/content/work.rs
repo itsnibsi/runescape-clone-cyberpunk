@@ -8,19 +8,23 @@ use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;
 
 /// Something a skill takes from an object or NPC, again and again (`data.gather`).
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GatherDef {
     /// Key of the stat it trains and needs the level of (`stat.fishing`).
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "stat")))]
     pub stat: String,
     /// Needed to try at all.
     pub level: u8,
     /// Gained for each one.
     pub xp: u32,
     /// Key of what comes out.
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "item")))]
     pub item: String,
     /// Key of what has to be carried or worn.
     #[serde(default)]
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "item")))]
     pub tool: Option<String>,
     /// Percent chance a turn brings one, at `level` and 20 levels above it.
     pub chance: [u8; 2],
@@ -30,6 +34,7 @@ pub struct GatherDef {
 }
 
 /// After each item there is one chance in `one_in` that the thing is picked clean, for everyone, for `beats`.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RunsDryDef {
@@ -39,19 +44,24 @@ pub struct RunsDryDef {
 
 /// Something made at a station out of other things: the `data` of a `recipe.*`. A script may read other fields of it
 /// too, so those are left alone.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct MakeDef {
     /// Key of the stat it trains and needs the level of (`stat.cooking`).
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "stat")))]
     pub stat: String,
     /// Needed to try at all.
     pub level: u8,
     /// Gained for each one made.
     pub xp: u32,
     /// Key of the object it is made at.
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "object")))]
     pub station: String,
     /// Item key to how many one takes.
+    #[cfg_attr(feature = "schema", schemars(extend("x-keys" = "item")))]
     pub inputs: BTreeMap<String, u32>,
     /// Key of what comes out.
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "item")))]
     pub output: String,
     /// How many come out of one turn; more than one only of what stacks.
     #[serde(default = "one_made")]
@@ -65,14 +75,25 @@ fn one_made() -> u32 {
     1
 }
 
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BurnDef {
     /// Key of what is left.
+    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "item")))]
     pub item: String,
     /// Percent chance at the recipe's level, falling evenly to nothing at `stops`.
     pub chance: u8,
     pub stops: u8,
+}
+
+/// The free fields of an object or NPC as the schema describes them: the one the engine reads, and any others.
+#[cfg(feature = "schema")]
+#[derive(schemars::JsonSchema)]
+#[allow(dead_code)]
+pub(super) struct WorkData {
+    /// It can be worked: its first option takes something from it, again and again.
+    gather: Option<GatherDef>,
 }
 
 fn toml_value(value: &DataValue) -> toml::Value {

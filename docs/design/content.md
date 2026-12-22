@@ -77,6 +77,10 @@ the real content against them with `taplo check --schema`. In an editor with Eve
 settings: `"evenBetterToml.schema.associations": {"content/data/.*\\.toml": "content/schemas/data.schema.json", "content/zones\\.toml": "content/schemas/zones.schema.json"}`
 (ADR 0022). By hand: `taplo check --schema file:///<abs path>/content/schemas/data.schema.json "content/data/**/*.toml"`.
 
+For the data editor the schema also says what a text means: `x-names` the kind a key is of, `x-keys` a table keyed by that
+kind, `x-file: "model"` a scene under `client/models/`, `x-slot` a slot of that container, `x-places` tiles. They come from
+`schemars(extend(…))` on the field in `shared/src/content/defs.rs`; a new field that names something needs one.
+
 ## Diagnostic codes (`content-check --json`)
 Each diagnostic has `code`, `severity` (always `error` for now), `category`, `file`, `key` and `line` (each null when unknown), `tile`
 (where in the world, when it is about one), `message` and `action`. A code never changes meaning; new ones go at the end. `line` is the parser's line for syntax errors, else the line of the

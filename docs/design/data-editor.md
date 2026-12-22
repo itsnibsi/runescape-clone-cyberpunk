@@ -3,6 +3,32 @@
 Items, people, objects, recipes, shops, quests and abilities, edited in the game (developer builds only). It writes the
 same `content/data/**/*.toml` files that are edited by hand, and either way stays open.
 
+`F6` opens it, on whatever is under the pointer, in the game or the map editor; `F6` or `Esc` goes back.
+
+## Keys
+| Keys | Does |
+|---|---|
+| `F6` / `Esc` | open on what is under the pointer / close |
+| `Ctrl+S` | save, and have the running game take it up |
+| `Ctrl+Z` / `Ctrl+Y` | undo / redo; typing in one field is one step |
+| `Ctrl+N` / `Ctrl+D` / `F2` | new / duplicate / rename everywhere |
+| `Ctrl+F` / `Ctrl+P` | search this kind / go to anything by name |
+| `Alt+Left` / `Alt+Right` | back / forward through what was shown |
+
+## The window
+- Left: the kind's definitions by file. Middle: a form made from `content/schemas/data.schema.json`. Right: the model
+  and icon, then **Used by** (definitions, maps and scripts, with lines) and **Problems**.
+- A field that is not written is dim and shows what the game takes instead. Sections not in use are `+ name` buttons.
+- A field that names another thing opens a picker with pictures; the arrow beside it goes there.
+- "Recipe for it", "Sell it in", "Give it a shop" and "Place on the map" make the next thing already filled in.
+- A new item's icon is drawn from its model when it is saved, and drawn again when the model changes.
+
+## Taking it up without a restart
+After a save the client sends `::reload data`. The server rereads definitions, maps and scripts and takes all of them or
+none (`World::apply_content`); then the client reads its library again and redraws what changed. What characters are
+saved by cannot change under a running game: the skills, the containers, an item or var that is gone, or an item that
+stacks or is worn differently. The answer says which, and that one needs a restart.
+
 ## Rules
 - **A file keeps its comments, its order and its layout.** Only the fields that change are rewritten, laid out as
   `taplo` would. Tests set every field of every shipped file to itself, and take out and put back an element of every
@@ -20,3 +46,6 @@ same `content/data/**/*.toml` files that are edited by hand, and either way stay
 ## Code
 `shared/src/data_edit/`: `mod.rs` (the document and its steps), `toml_ops.rs` (changes in place), `store.rs` (saving),
 `recovery.rs`, `uses.rs`. `client-ext/src/data_document.rs` converts values for GDScript.
+The window is `client/scripts/editor/data/`: `data_editor.gd`, `data_form.gd` (the form), `data_schema.gd`, `picker.gd`,
+`data_dialogs.gd` (new, rename, delete, save, conflicts, recovery), `icon_maker.gd`, and `data_smoke.gd`, its part of
+`studio godot editor`. The words in the schema that make pickers (`x-names` and others) are in `content.md`.

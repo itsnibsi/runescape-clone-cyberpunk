@@ -528,7 +528,8 @@ impl LoopState {
                 Some("::tick") => self.tick_command(conn, TickCommand::parse(words)),
                 Some("::trace") => self.trace_command(conn, words.next(), words.next()),
                 Some("::speed") => self.speed_command(conn, words.next()),
-                Some("::reload") if words.next() == Some("maps") => self.reload_maps(conn),
+                Some("::reload") if one.ends_with(" maps") => self.reload_maps(conn),
+                Some("::reload") if one.ends_with(" data") => self.reload_data(conn),
                 _ => theirs.push(one),
             }
         }
@@ -565,6 +566,47 @@ impl LoopState {
                 speaker: None,
             });
         }
+    }
+
+    /// Reread definitions, maps and scripts, and put them under the running world: all of them or none.
+    fn reload_data(&mut self, conn: ConnId) {
+        let text = match self.take_data() {
+            Ok(()) => {
+                tracing::info!("data reloaded");
+                "Data reloaded.".to_string()
+            }
+            Err(why) => format!("Data not reloaded: {why}"),
+        };
+        if let Some(tx) = self.conns.get(&conn) {
+            // A full queue only misses the answer.
+            let _ = tx.try_send(ServerMessage::GameMessage {
+                text,
+                speaker: None,
+            });
+        }
+    }
+
+    fn take_data(&mut self) -> Result<(), String> {
+        let Some(with) = &mut self.reloading else {
+            return Err("this server does not reread its files".into());
+        };
+        let read = with.reloader.everything()?;
+        if let Some(why) = self.world.refuses_content(&read.maps.scene) {
+            return Err(format!("{why}, which needs the game started again"));
+        }
+        self.world
+            .apply_content(read.maps.collision, read.maps.scene, read.maps.settings);
+        self.world.set_scripts(read.scripts);
+        with.reloader.take(read.content, read.seen);
+        with.entry.send_replace(Entry {
+            fingerprint: read.maps.fingerprint,
+            spawn: self.world.spawn(),
+        });
+        // The world changed, not through its inputs.
+        if let Some(recorder) = &mut self.recorder {
+            recorder.lose_track();
+        }
+        Ok(())
     }
 
     fn speed_command(&mut self, conn: ConnId, word: Option<&str>) {
@@ -745,6 +787,67 @@ mod tests {
                 std::fs::copy(entry.path(), target).unwrap();
             }
         }
+    }
+
+    #[test]
+    fn reload_data_takes_up_new_things_and_changes_nothing_when_something_is_wrong() {
+        use shared::content::Kind;
+        use shared::data_edit::{DataDocument, InlineTable, Step};
+        let dir = tempfile::tempdir().unwrap();
+        let shipped = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
+        copy_folder(&shipped, dir.path());
+        let content = shared::content::Content::load(dir.path()).unwrap();
+        let world = crate::setup::build_world(dir.path(), 1, true).unwrap();
+        let entry = watch::Sender::new(Entry {
+            fingerprint: 0,
+            spawn: world.spawn(),
+        });
+        let reloader = Reloader::new(dir.path(), content);
+        let mut state = loop_state(world, Some(Reloading { reloader, entry }));
+        let conn = ConnId(1);
+        let (tx, mut rx) = mpsc::channel(8);
+        state.conns.insert(conn, tx);
+        let mut answer = |state: &mut LoopState| {
+            assert_eq!(state.runner_commands(conn, "::reload data"), "");
+            match rx.try_recv().unwrap() {
+                ServerMessage::GameMessage { text, .. } => text,
+                other => panic!("{other:?}"),
+            }
+        };
+        assert_eq!(answer(&mut state), "Data reloaded.");
+        let revision = state.world.script_revision();
+
+        let mut doc = DataDocument::open(dir.path()).unwrap();
+        let plank = doc.keys(Kind::Item)[0].clone();
+        let file = doc.file_of(&plank).unwrap().to_string();
+        doc.create("item.fresh_thing", &file, Some(&plank), &InlineTable::new())
+            .unwrap();
+        assert!(doc.save().ok);
+        assert_eq!(answer(&mut state), "Data reloaded.");
+        assert_eq!(state.world.script_revision(), revision + 1);
+
+        // A script that no longer loads stops all of it, so the world never runs half of an edit.
+        let script = dir.path().join("scripts/server/broken.luau");
+        std::fs::write(&script, "on_npc(").unwrap();
+        let why = answer(&mut state);
+        assert!(why.starts_with("Data not reloaded: "), "{why}");
+        assert!(why.contains("broken"), "{why}");
+        assert_eq!(state.world.script_revision(), revision + 1);
+        std::fs::remove_file(&script).unwrap();
+
+        doc.set(
+            "item.fresh_thing",
+            &[Step::Field("stackable".into())],
+            Some(&true.into()),
+            false,
+        )
+        .unwrap();
+        assert!(doc.save().ok);
+        let why = answer(&mut state);
+        assert!(
+            why.contains("item.fresh_thing stacks or is worn differently"),
+            "{why}"
+        );
     }
 
     #[test]

@@ -1,12 +1,13 @@
-//! `::reload maps`: the maps as edited take the place of the running ones, and whatever did not change carries on.
-//! Runs between two ticks, never inside one. What the content defines (items, creatures, shops) is not reread.
+//! `::reload maps` and `::reload data`: the maps and definitions as edited take the place of the running ones, and
+//! whatever did not change carries on. Runs between two ticks, never inside one.
 
 use super::combat::Respawn;
 use super::interaction::Target;
 use super::items::{Lying, Spawn};
 use super::npc::Npc;
 use super::player::PlayerId;
-use super::scene::{ItemSpawn, Movement, ObjectKey, Scene, SceneNpc};
+use super::scene::{ItemInfo, ItemSpawn, Movement, ObjectKey, Scene, SceneNpc};
+use super::shelf::Shelf;
 use super::{World, WorldConfig, scene_npc_keeping};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::constants::TICKS_PER_BEAT;
@@ -17,6 +18,70 @@ use std::collections::{BTreeMap, BTreeSet};
 const NEARBY: i32 = 64;
 
 impl World {
+    /// Why definitions cannot be taken up by a running world: something characters hold, or are saved by, would no
+    /// longer mean what it did.
+    pub fn refuses_content(&self, scene: &Scene) -> Option<String> {
+        if !self.stats.fits(&scene.stats) {
+            return Some("the skills changed".into());
+        }
+        if self.layout != scene.layout {
+            return Some("the containers changed".into());
+        }
+        for (id, old) in &self.item_info {
+            let Some(new) = scene.items.get(id) else {
+                return Some(format!("item.{} is gone", old.name));
+            };
+            let place = |i: &ItemInfo| (i.stackable, i.wear, i.implant.map(|m| m.slot));
+            if place(old) != place(new) {
+                let name = &new.name;
+                return Some(format!("item.{name} stacks or is worn differently"));
+            }
+        }
+        let gone = |id: &&u32| !scene.vars.contains_key(id);
+        let var = self.var_info.keys().find(gone)?;
+        Some(format!("var.{} is gone", self.var_info[var].name))
+    }
+
+    /// Take up edited definitions, with the maps read against them. Ask [`refuses_content`](Self::refuses_content)
+    /// first. The scripts have to be loaded afresh too: they hold the definitions they started with.
+    pub fn apply_content(
+        &mut self,
+        collision: CollisionMap,
+        mut scene: Scene,
+        settings: WorldConfig,
+    ) {
+        self.item_info = std::mem::take(&mut scene.items);
+        self.var_info = std::mem::take(&mut scene.vars);
+        self.recipes = std::mem::take(&mut scene.recipes);
+        self.abilities = std::mem::take(&mut scene.abilities);
+        self.bestiary = std::mem::take(&mut scene.bestiary);
+        self.unlocks = std::mem::take(&mut scene.unlocks);
+        self.buy_backs = std::mem::take(&mut scene.buy_backs);
+        self.stats = scene.stats.clone();
+        self.currency = scene.currency;
+        self.combat_style = scene.combat_style;
+        self.playtime = scene.playtime;
+        self.record = scene.record;
+        self.trading = None;
+        self.shops.retain(|id, _| scene.shops.contains_key(id));
+        for (&id, stock) in &scene.shops {
+            let times = scene.shop_times.get(&id).copied();
+            let fresh = Shelf::new(String::new(), stock, times);
+            match self.shops.get_mut(&id) {
+                Some(shelf) => shelf.restocked_as(fresh),
+                None => {
+                    self.shops.insert(id, fresh);
+                }
+            }
+        }
+        // This names the keepers and closes the shops nobody keeps.
+        self.apply_maps(collision, scene, settings);
+        for npc in self.npcs.values_mut() {
+            let most = npc.scene.life.fight.as_ref().map_or(0, |f| f.health);
+            npc.creature.health = npc.creature.health.min(most);
+        }
+    }
+
     /// Put new maps under a running world. `settings` gives the spawn, clinics and zones; the rest of it is ignored.
     ///
     /// Two placed creatures are the same one if they are of the same kind and have the same home.

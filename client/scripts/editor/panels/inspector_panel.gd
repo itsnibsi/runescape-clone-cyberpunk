@@ -18,11 +18,15 @@ var _later := false
 
 func setup(editor_state: Object) -> void:
 	state = editor_state
-	catalogue.load_content(state.get("content_dir") if state.get("content_dir") else Catalogue.content_dir())
+	read_catalogue()
 	state.selection_changed.connect(func(_uids: PackedInt64Array) -> void: refresh_soon())
 	state.document_changed.connect(func(_delta: Dictionary) -> void: refresh_soon())
 	state.brush_changed.connect(func(_brush: Dictionary) -> void: refresh_soon())
 	refresh()
+
+## The definitions as they are on disk now.
+func read_catalogue() -> void:
+	catalogue.load_content(state.get("content_dir") if state.get("content_dir") else Catalogue.content_dir())
 
 func _init() -> void:
 	var column := Kit.frame(self, "Inspector")

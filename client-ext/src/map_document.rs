@@ -187,6 +187,16 @@ impl MapDocument {
 
 #[godot_api]
 impl MapDocument {
+    /// Take the definitions as they are on disk now, and answer what stopped it, or "".
+    #[func]
+    fn reread_definitions(&mut self) -> GString {
+        let read = self.document.as_mut().map(Document::reread_definitions);
+        match read {
+            Some(Err(error)) => error.as_str().into(),
+            _ => GString::new(),
+        }
+    }
+
     #[func]
     fn open(&mut self, content_dir: GString) -> bool {
         match Document::open(Path::new(&content_dir.to_string())) {

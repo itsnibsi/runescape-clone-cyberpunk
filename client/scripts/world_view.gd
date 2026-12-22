@@ -91,6 +91,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const HoverTip := preload("res://scripts/ui/hover_tip.gd")
 const HoverFrame := preload("res://scripts/ui/hover_frame.gd")
 const EditorMode := preload("res://scripts/editor/editor_mode.gd")
+const DataEditor := preload("res://scripts/editor/data/data_editor.gd")
 
 ## Rays hitting the ground further away than this are ignored (near-horizon clicks give absurd tiles).
 const MAX_CLICK_DISTANCE := 150.0
@@ -256,6 +257,9 @@ var _pointer_gone := false  # the mouse has left the game window
 var _highlighted: Node3D
 var _highlight: StandardMaterial3D
 var editor: EditorMode  # the map editor, developer builds only, made when first opened
+var data_editor: DataEditor  # the data editor, likewise
+var _data_changed := PackedStringArray()  # the keys the reload under way is for
+var _data_then := Callable()
 
 var _banner: PanelContainer
 var _banner_label: Label
@@ -373,7 +377,7 @@ func _stage(what: String) -> void:
 ## A click anywhere but the chat's own window leaves chat, so that game keys are not typed into it. The click goes on
 ## to do what it does. Scrolling and turning the camera leave chat alone.
 func _input(event: InputEvent) -> void:
-	if editing_map():
+	if editing_map() or editing_data():
 		return
 	if cinema != null and cinema.active and event is InputEventKey:
 		if event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ESCAPE] and _can_send():
@@ -393,11 +397,15 @@ func _input(event: InputEvent) -> void:
 		stop_using()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if editing_map():
+	if editing_map() or editing_data():
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4 and OS.is_debug_build() \
 			and _can_send() and not cinema.active and not riding:
 		open_editor()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6 and OS.is_debug_build() \
+			and _can_send() and not cinema.active and not riding:
+		open_data_editor(key_at(get_viewport().get_mouse_position()))
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
 		dev_view.cycle()
@@ -429,6 +437,86 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_map()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.slot_of(event) >= 0:
 		ability_bar.press_slot(binds.slot_of(event))
+
+# ---- the data editor ----
+
+func editing_data() -> bool:
+	return data_editor != null and data_editor.visible
+
+## With the definition of `key` shown, or the one last looked at.
+func open_data_editor(key := "") -> void:
+	if data_editor == null:
+		var made := DataEditor.new(self, content_path())
+		add_child(made)
+		if not made.open_content():
+			made.queue_free()
+			messages.add_line("The data editor could not open the content; see the output.")
+			return
+		data_editor = made
+	menu.close()
+	tooltip.visible = false
+	data_editor.enter(key)
+
+## The definitions were edited and saved: have the server take them up, then the client. `then.call(ok, message)`.
+func reload_data(changed: PackedStringArray, then: Callable) -> void:
+	_data_changed = changed
+	_data_then = then
+	if not say_to_server("::reload data"):
+		_data_then = Callable()
+		then.call(false, "Saved, but the server is not there to take it up.")
+
+func _on_data_reloaded(text: String) -> void:
+	var then := _data_then
+	var changed := _data_changed
+	_data_then = Callable()
+	_data_changed = PackedStringArray()
+	if text == "Data reloaded.":
+		_take_definitions(changed)
+	if then.is_valid():
+		then.call(text == "Data reloaded.", text)
+
+## Read the definitions again from disk, and show anew what `changed` (or anything, if that is empty) may have changed.
+func _take_definitions(changed: PackedStringArray) -> void:
+	var path := content_path()
+	if _library == null or not _library.load(path) or not _library.load_squares(path) or not _library.load_collision(path):
+		push_error("content: %s" % (_library.last_error() if _library != null else "no library"))
+		return
+	SkillBook.load_from(_library)
+	var kinds := {}
+	for key: String in changed:
+		kinds[key.get_slice(".", 0)] = true
+	if editing_map():
+		editor.show_maps_on_leaving()
+	elif changed.is_empty() or kinds.has("object") or kinds.has("var"):
+		reload_maps()
+	if changed.is_empty() or kinds.has("npc"):
+		for id: int in npcs.keys():
+			var content: int = npcs[id].content
+			var def: Dictionary = _library.npc(content)
+			if changed.is_empty() or changed.has(def.get("key", "")):
+				_remove_view(id)
+				_add_npc(id, content)
+	for panel: CanvasItem in find_children("*", "Control", true, false):
+		if panel.get("library") == _library:
+			panel.queue_redraw()
+
+## The definition of what is under the pointer, or "".
+func key_at(pos: Vector2) -> String:
+	if windows.covers(pos):
+		return ""
+	var there := targets_at(pos)
+	return there[0].get("key", "") if not there.is_empty() else ""
+
+## Where the character is, as the content writes a place.
+func standing() -> Array:
+	var at := TileSpace.to_tile(views[conn.own_id()].position) if views.has(conn.own_id()) else Vector2i.ZERO
+	return [at.x, at.y, plane]
+
+## The map editor with `key` in hand.
+func place_from_data(key: String) -> void:
+	open_editor()
+	if editing_map():
+		editor.take_up(key)
 
 # ---- the map editor ----
 
@@ -1192,7 +1280,7 @@ func _process(delta: float) -> void:
 			_set_plane(plane)  # redraws the background and haze for the new look
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
-	rig.keys_blocked = settings.visible or chat.active() or typing_amount()
+	rig.keys_blocked = settings.visible or chat.active() or typing_amount() or editing_data()
 	windows.set_chatting(chat.active())
 	cache.update(delta, plane)
 	dialogue.keep_clear(windows.window_rect("messages") if windows.is_shown("messages") else Rect2(), DIALOGUE_FOOT)
@@ -1260,6 +1348,8 @@ func _handle_event(event: Dictionary) -> void:
 				editor.on_server_message(event.text)
 			if not editing and event.text == "Maps reloaded.":
 				reload_maps()
+			if event.text.begins_with("Data reloaded.") or event.text.begins_with("Data not reloaded:"):
+				_on_data_reloaded(event.text)
 			_answered = true
 			# Someone speaking: their name in the box, the words over their head, and they turn to you.
 			if npcs.has(event.speaker):
