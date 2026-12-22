@@ -38,8 +38,8 @@ the default one cannot see the tower. At most two compiling agents at once, and 
 carries over as TOML.
 
 ## Waiting for you
-**Review** the Dead Tower draft (`world/tower/content.md`). **Confirm the grey shapes** (nothing placed): the cutting torch (branch `art/cutting-torch`, A recommended) and the server
-stack (branch `art/server-stack`, B recommended: cut its second back rack down).
+**Review** the Dead Tower draft (`world/tower/content.md`). Grey shapes are approved (cutting torch A, server stack B),
+not placed yet.
 **Play check** for combat, gathering and making, and bank and shops
 (`docs/playtest.md`). Open questions: final title and region names (placeholders); whether to merge the rework
 back over `art-direction-reassessment` or keep them apart.
