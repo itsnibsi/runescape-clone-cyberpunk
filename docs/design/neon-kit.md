@@ -49,3 +49,11 @@ The workbench reads the `.glb` straight from disk, so nothing needs importing fi
 little over), up to about 1.6 times life size, lying as dropped, and told apart by outline and colour. Cooked fish is the
 raw fish's shape, browned, on something (a skewer, a pan, a bowl). After a change, redraw the icons
 (`client/tools/render_item_icons.gd`) and look at them side by side.
+
+## The City
+`city.py` builds the capital's monuments, street pieces and shop fronts (`city_*`, defined in
+`content/data/objects/city_kit.toml`). A front is 2 deep, street face south until turned. `city_leg_1x1` / `city_leg_3x3`
+are unseen blockers for under arches, the overhead line and the tram shed.
+The old building shells (`client/models/axis/city.glb`) are dressed by `tools/art/city_facades.py`: it repaints their
+walls and hangs boxes on the walls people can reach, with the file's own materials so the district cut-away still works
+(the nk shaders cannot be cut away). Safe to run again.
