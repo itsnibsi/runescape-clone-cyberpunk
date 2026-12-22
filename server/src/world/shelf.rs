@@ -3,7 +3,6 @@
 //! What is bought from and sold to a shelf changes goods and money together or not at all, and saves the character at
 //! once with its audit lines.
 
-use super::items::{FULL, tell};
 use super::player::PlayerId;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
@@ -13,10 +12,7 @@ use shared::inventory::{MAX_STACK, SlotItem};
 use shared::numeric::sat_u8;
 use shared::protocol::LostStack;
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::shop::{CLEAR_BEATS, RESTOCK_BEATS, SHOP_SLOTS, buy_back_price, buy_price, sell_price};
-
-const CANNOT_AFFORD: &str = "You can't afford that.";
-const POCKETS_FULL: &str = "You can't carry any more Scrip.";
+use shared::shop::{CLEAR_BEATS, RESTOCK_BEATS, SHOP_SLOTS};
 
 /// One shelf slot.
 #[derive(Clone, Debug)]
@@ -258,10 +254,7 @@ impl World {
             amount,
             selling,
         };
-        if self.raise_trade(ask, out) {
-            return;
-        }
-        self.trade_by_rule(ask, out);
+        self.raise_trade(ask, out);
     }
 
     /// How many of what is asked for the shop or counter has, if the request matches what the player is looking at.
@@ -293,17 +286,17 @@ impl World {
         (ask.amount > 0).then_some(stock)
     }
 
-    /// Hand a buy or sell to its handler and run it to the end. False if no script is bound.
-    fn raise_trade(&mut self, ask: Ask, out: &mut Vec<Outbound>) -> bool {
+    /// Hand a buy or sell to its handler and run it to the end. With none bound, nothing is traded.
+    fn raise_trade(&mut self, ask: Ask, out: &mut Vec<Outbound>) {
         let Some(stock) = self.stock_asked(ask) else {
-            return true;
+            return;
         };
         let (Some(entity), Some(shelf), Some(scripts)) = (
             self.script_entity(ask.player.0),
             self.shops.get(&ask.shop),
             self.scripts.as_ref(),
         ) else {
-            return false;
+            return;
         };
         let info = self.item_info.get(&ask.item);
         let event = EngineEvent::Trade {
@@ -319,13 +312,12 @@ impl World {
             buy_back: self.buy_backs.get(&ask.shop).copied().unwrap_or(0),
         };
         let Some(script) = scripts.start_event(&event) else {
-            return false;
+            return;
         };
         let key = script.key().to_string();
         self.trading = Some(ask);
         self.run_to_end(ask.player.0, script, &key, out);
         self.trading = None;
-        true
     }
 
     /// The `trade` verb: do what is being asked about at `price` each in `currency`, and save it with its audit lines.
@@ -366,49 +358,6 @@ impl World {
             self.saves.push(save);
         }
         Some(trade.word)
-    }
-
-    /// The rules for a shop no script answers for.
-    fn trade_by_rule(&mut self, ask: Ask, out: &mut Vec<Outbound>) {
-        let Some(shelf) = self.shops.get(&ask.shop) else {
-            return;
-        };
-        let keeper = shelf.keeper.clone();
-        let currency = self.currency;
-        let counter = self.buy_backs.get(&ask.shop).copied();
-        let info = self.item_info.get(&ask.item);
-        let value = info.map_or(0, |i| i.value);
-        let tradeable = info.is_some_and(|i| i.tradeable);
-        let price = match (counter, ask.selling) {
-            (Some(_), true) => Err("They only sell things back here.".to_string()),
-            (Some(times), false) => Ok(buy_back_price(value, times)),
-            (None, false) => Ok(buy_price(value)),
-            (None, true) if !tradeable || ask.item == currency => {
-                Err(format!("{keeper} won't buy that."))
-            }
-            (None, true) if sell_price(value) == 0 => Err(format!("{keeper} won't pay for that.")),
-            (None, true) => Ok(sell_price(value)),
-        };
-        let text = match price {
-            Err(why) => Some(why),
-            Ok(0) => None,
-            Ok(price) => {
-                self.trading = Some(ask);
-                let word = self.trade(ask.player, price, currency);
-                self.trading = None;
-                match word {
-                    Some("stock") if counter.is_none() => Some(format!("{keeper} has none left.")),
-                    Some("money") => Some(CANNOT_AFFORD.into()),
-                    Some("room") => Some(FULL.into()),
-                    Some("purse") => Some(POCKETS_FULL.into()),
-                    Some("shelf") => Some(format!("{keeper} has no room for that.")),
-                    _ => None,
-                }
-            }
-        };
-        if let (Some(text), Some(player)) = (text, self.players.get(&ask.player)) {
-            tell(player, text, out);
-        }
     }
 
     /// Buy from the shelf, or back from what the counter holds.

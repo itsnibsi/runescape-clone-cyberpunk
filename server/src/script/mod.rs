@@ -262,6 +262,21 @@ pub const FORMULAS: &[Formula] = &[
         about: "attack level, accuracy, defence level, armour: the chance in thousandths that a swing lands",
     },
     Formula {
+        name: "buy_price",
+        args: 1,
+        about: "an item's value: what a shop asks for one",
+    },
+    Formula {
+        name: "sell_price",
+        args: 1,
+        about: "an item's value: what a shop pays for one",
+    },
+    Formula {
+        name: "buy_back_price",
+        args: 2,
+        about: "an item's value, the counter's times: what a buy-back counter asks for one",
+    },
+    Formula {
         name: "max_hit",
         args: 2,
         about: "strength level, weapon damage: the largest ordinary hit",

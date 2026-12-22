@@ -1,5 +1,6 @@
-//! The bank: a second, bigger container only reachable at a booth or lockbox. Everything stacks in it and it has no
-//! gaps. Every deposit and withdrawal saves the character at once with its audit lines.
+//! What is put away: the second, bigger container, shown where a script opens it (`open_bank`). Moving things in and
+//! out is the engine's: everything stacks, there are no gaps, and each move saves the character at once with its audit
+//! lines.
 
 use super::items::FULL;
 use super::player::{Player, PlayerId};

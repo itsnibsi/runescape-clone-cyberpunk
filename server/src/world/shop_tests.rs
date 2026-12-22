@@ -14,7 +14,8 @@ use shared::protocol::{ClientMessage, ServerMessage};
 use shared::shop::{CLEAR_BEATS, RESTOCK_BEATS, SHOP_SLOTS};
 
 const SCRAP: u32 = 11;
-const SCRIP: u32 = 12;
+/// The shipped `item.scrip`: the shop scripts name the money by key.
+const SCRIP: u32 = 3;
 const HAT: u32 = 14;
 const RATION: u32 = 15;
 const TIN: u32 = 16;

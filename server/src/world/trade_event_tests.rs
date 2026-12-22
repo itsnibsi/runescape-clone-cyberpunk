@@ -404,3 +404,36 @@ fn a_trade_event_names_a_shop_that_exists() {
         assert!(scripts(code).is_err(), "{code}");
     }
 }
+
+/// The client shows prices from its own copy of the rule, which must say what the script charges.
+#[test]
+fn the_clients_prices_are_the_scripts() {
+    use shared::shop::{buy_back_price, buy_price, sell_price};
+    let sources = crate::script::read_sources(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content"),
+    )
+    .unwrap();
+    let host = ScriptHost::load(&sources, &content()).unwrap();
+    let values = (0..300).chain([u32::MAX / 3, u32::MAX - 1, u32::MAX]);
+    for value in values {
+        let ask = |name: &str, args: &[i64]| host.formula(name, args).unwrap();
+        let v = i64::from(value);
+        assert_eq!(
+            ask("buy_price", &[v]),
+            i64::from(buy_price(value)),
+            "{value}"
+        );
+        assert_eq!(
+            ask("sell_price", &[v]),
+            i64::from(sell_price(value)),
+            "{value}"
+        );
+        for times in [1, 3, 7] {
+            assert_eq!(
+                ask("buy_back_price", &[v, i64::from(times)]),
+                i64::from(buy_back_price(value, times)),
+                "{value} x {times}"
+            );
+        }
+    }
+}

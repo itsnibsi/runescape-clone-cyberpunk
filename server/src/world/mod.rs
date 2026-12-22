@@ -13,7 +13,6 @@ mod aggression_tests;
 mod arrival;
 #[cfg(test)]
 mod arrival_tests;
-mod bank;
 #[cfg(test)]
 mod bank_tests;
 #[cfg(test)]
@@ -109,6 +108,7 @@ mod save;
 mod spawn;
 #[cfg(test)]
 mod spawn_tests;
+mod stored;
 #[cfg(test)]
 mod street_tests;
 #[cfg(test)]
