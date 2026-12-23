@@ -26,6 +26,7 @@ const TownWeather := preload("res://scripts/town_weather.gd")
 var _weather := TownWeather.new()
 const AreaLook := preload("res://scripts/area_look.gd")
 const District := preload("res://scripts/district/district.gd")
+const Wildlife := preload("res://scripts/wildlife.gd")
 const DISTRICT_DATA := "res://models/city/district.json"
 ## What flies, steams and sounds over the towns whose buildings are on the map: one file each, all of them loaded.
 const PLACE_LIFE := "res://life"
@@ -285,6 +286,7 @@ func _ready() -> void:
 	quality.world = self
 	quality.attach(_env, _sun)
 	add_child(quality)
+	add_child(Wildlife.new(self))
 	rig = CameraRig.new()
 	add_child(rig)
 	notices.camera = rig.camera

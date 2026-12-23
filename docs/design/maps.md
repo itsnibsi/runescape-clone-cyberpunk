@@ -103,6 +103,19 @@ neighbours). Each tile is two triangles split north-west to south-east.
   5 m, people with a shop, a role or a quest within 17 m.
 - Someone behind a building shows through it as an amber outline if they are the player (`seen_through.gdshader`).
 
+## Wildlife
+Animals are looks only, drawn by `client/scripts/wildlife.gd`: never clickable, never blocking, unknown to the server,
+off below ground and in the studio, and set by Graphics > Wildlife (Off, Some, All). **One sample so far**: a flock of
+pigeons on the road east of Brakeman's Cross, waiting for the user's yes before any other animal goes in.
+
+- `client/wildlife/wildlife.json`: one entry a species, and `flocks` (a group that is always at one tile). Ground,
+  collision and what can be perched on are read from the map.
+- Cells are peopled at 52 m and not drawn past 40 m, so nothing appears or vanishes in view.
+- The model is `tools/blender/neon/fauna.py`; each corner's UV says whether it is body, wing, head or leg, and
+  `client/wildlife/creature.gdshader` moves it.
+- Reduced motion: no pecking or hopping about, and a startled bird flies straight to its next place.
+- `-- --wildlife-stats` prints what it costs.
+
 ## District data
 A district is a dense piece of the world drawn from one JSON file, `client/models/<name>/district.json` (only the City
 has one; the generator that wrote it has been deleted, so change it by hand if at all), drawn by

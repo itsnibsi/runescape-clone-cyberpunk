@@ -1,0 +1,8 @@
+# The pigeon sample (`docs/design/maps.md` > Wildlife), on the road east of Brakeman's Cross, from the game's own camera
+# angle. They feed; you walk through; they go up, circle and come down again.
+shot pigeons 10
+arrive 88,31
+light 1.4
+lens 60
+key 0 98,22.6,10.4 > 98,33,1
+at 1 walk 95,31

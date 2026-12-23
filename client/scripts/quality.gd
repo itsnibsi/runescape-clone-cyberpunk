@@ -19,6 +19,8 @@ const EFFECTS: Array[Dictionary] = [
 		"about": "Bright windows and bulbs glow past their edges."},
 	{"id": "film", "group": "Atmosphere", "title": "Film colours", "levels": ["Off", "On"], "cost": "light",
 		"about": "More contrast and gentler highlights, like a photograph."},
+	{"id": "life", "group": "Atmosphere", "title": "Wildlife", "levels": ["Off", "Some", "All"], "cost": "light",
+		"about": "Pigeons that fly up when you walk at them. Only for looking at."},
 	{"id": "puddles", "group": "Image", "title": "Reflective puddles", "levels": ["Off", "On"], "cost": "light",
 		"about": "Standing water reflects what is around it."},
 	{"id": "aa", "group": "Image", "title": "Anti-aliasing", "levels": ["Off", "2x", "4x"], "cost": "light",
@@ -27,10 +29,10 @@ const EFFECTS: Array[Dictionary] = [
 		"about": "Below 100% the world is drawn smaller and sharpened up. Faster, a little softer."},
 ]
 const PRESETS := {
-	"Low": {"bounce": 0, "lamp_shadows": 0, "sun_shadows": 0, "ao": 0, "air": 0, "bloom": 0, "film": 0, "puddles": 0, "aa": 0, "resolution": 2},
-	"Medium": {"bounce": 0, "lamp_shadows": 0, "sun_shadows": 1, "ao": 0, "air": 0, "bloom": 1, "film": 0, "puddles": 0, "aa": 0, "resolution": 3},
-	"High": {"bounce": 0, "lamp_shadows": 0, "sun_shadows": 1, "ao": 1, "air": 0, "bloom": 1, "film": 0, "puddles": 1, "aa": 1, "resolution": 3},
-	"Ultra": {"bounce": 1, "lamp_shadows": 2, "sun_shadows": 2, "ao": 2, "air": 1, "bloom": 2, "film": 1, "puddles": 1, "aa": 1, "resolution": 2},
+	"Low": {"life": 1, "bounce": 0, "lamp_shadows": 0, "sun_shadows": 0, "ao": 0, "air": 0, "bloom": 0, "film": 0, "puddles": 0, "aa": 0, "resolution": 2},
+	"Medium": {"life": 2, "bounce": 0, "lamp_shadows": 0, "sun_shadows": 1, "ao": 0, "air": 0, "bloom": 1, "film": 0, "puddles": 0, "aa": 0, "resolution": 3},
+	"High": {"life": 2, "bounce": 0, "lamp_shadows": 0, "sun_shadows": 1, "ao": 1, "air": 0, "bloom": 1, "film": 0, "puddles": 1, "aa": 1, "resolution": 3},
+	"Ultra": {"life": 2, "bounce": 1, "lamp_shadows": 2, "sun_shadows": 2, "ao": 2, "air": 1, "bloom": 2, "film": 1, "puddles": 1, "aa": 1, "resolution": 2},
 }
 const DEFAULT_PRESET := "High"
 const PHONE_PRESET := "Low"
