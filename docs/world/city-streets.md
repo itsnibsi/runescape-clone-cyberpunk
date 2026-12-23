@@ -37,6 +37,10 @@ Sight line: step off the tram at x 918 and look east: queue rails run to the Min
   Leave a three-tile gap every eight tiles so nobody is fenced off; the centre lane stays open.
 - **Masts:** a white "counting lamp" every sixteen tiles on y 40 and 52, a loudspeaker post between. Sodium stays
   in the west, by the food.
+- **Lane lamps:** three posts in each lane are a `city_queue_lamp`, a cold strip bent over the line at x 929, 937, 944
+  (936 in the north), with a real light (no shadow built in; the nearest
+  lamps get one from the graphics setting, within its fixed count). The lanes are the brightest ground in the square; the
+  sides stay dark, so heads and coats read from the tram and from high up.
 - **Edges:** move the loose crates, cardboard and food crates out of the middle into the two southern corners. The north
   noodle row stays as the warm side; give the south one tarp and fire barrel at x 905, not a mirror of it.
 - **Light:** cold white from the arch and scanners down the centre, amber only in the two food pockets, one red lamp at
@@ -56,6 +60,9 @@ Who: porters, sweeper units, night workers on break, a sleeper: the people the P
   painted loading bay, vending under a work lamp, a barrel and a tarp. South stops are the wash, and stand by the kerb
   (y -10..-8) because the building behind, lowered for the camera, would hide them at the wall: standpipes and washing,
   the clerk's hatch with its own two rails, the boiling barrels, standpipes again.
+- **The south road is held in:** asphalt y -6..2 (nobody can stand on it), a worn lane line each side, straw troughs down
+  the middle between stops, and parked washing carts and crates. The walk between stops has carts, crates, pallets and a
+  bench on y -9..-8, so the paving is not bare; y -11 stays clear for the commuters.
 - Kerbs, drains, relaid paving and lamps between the stops are the same in both; one cable bundle crosses every 24
   tiles.
 
@@ -64,12 +71,13 @@ Small work only: queues (the same rail) at the four ration gates, litter gathere
 of spread evenly, and a bench row facing the Clerk at x 1056.
 
 ## Models
-- **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`.
+- **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`, `city_road_line`, `city_trough`,
+  `city_wash_cart`, `city_wash_stack` (the last three do not block: they stand where the road already does).
 - **Existing:** `city_lamp`, `city_bollard`, `city_scanner_1x1`, `city_kiosk`, `city_terminal`, `city_screen_tower`,
   `city_bench_1x1`, `city_bin_1x1`, `city_generator_1x1`, `city_standpipe_1x1`, `city_vending`, `city_stair_vent`,
   `city_front_shutter`, `city_front_noodle`, `city_billboard`, `tarp_6`, `laundry_line`, `fire_barrel`, `cables_8`.
 - **New, built for the gate square:** `city_queue_rail` (a wall), `city_lane_arrow`, `city_lane_mark_1` and `_2`
-  (flat), `city_speaker`, `city_lamp_cold`. `city_scanner_1x1` draws nothing (it is a spot for the district), so the
+  (flat), `city_speaker`, `city_lamp_cold`, `city_queue_lamp`. `city_scanner_1x1` draws nothing (it is a spot for the district), so the
   visible reader is `city_scanner_post`, the district's own model.
 - **Queue for people:** tiles x 930..946 on y 44 (south) and y 48 (north), one behind the other, facing east. The front
   is x 946.

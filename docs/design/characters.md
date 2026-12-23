@@ -29,6 +29,8 @@
   `neon/people/*`), `skin`, `shine` (material name to glow), `sleeves` (a colour: covers bare arms), `drop` (materials of the
   head to leave out), `shave`, `scale`, and a worn model may ask to be held upright (`hold`: umbrellas, lanterns).
 - **Cost:** people far off are animated every few frames and not at all off screen (`character.gd`, `tend`).
+  The skinned parts of a person are drawn as one mesh with the colours in its vertices (`character_merge.gd`), a
+  surface and one more for each thing that glows; the parts stay in the tree, only out of drawing range.
 - Not yet: attack and wave clips (working plays `Interact`), clothing on the body and legs (backlog).
 
 ## Visual families (direction, not built)
