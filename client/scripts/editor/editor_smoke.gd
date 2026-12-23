@@ -475,6 +475,7 @@ func _quick_ways(at: Vector2i, crate: String) -> bool:
 	if state.tool != "scatter":
 		return _fail_here("picking something left the scatter tool")
 	_editor.tools.scatter.density = 60
+	_editor.tools.scatter._rng.seed = 1  # by chance alone nothing lands once in some 500 runs
 	_editor.size = 3
 	_drag(at + Vector2i(8, 2), at + Vector2i(11, 4))
 	await _frames(2)
