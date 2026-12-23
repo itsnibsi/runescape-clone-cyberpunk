@@ -31,6 +31,8 @@
 - **Cost:** people far off are animated every few frames and not at all off screen (`character.gd`, `tend`).
   The skinned parts of a person are drawn as one mesh with the colours in its vertices (`character_merge.gd`), a
   surface and one more for each thing that glows; the parts stay in the tree, only out of drawing range.
+  Building a person is the dearest thing at login, so what people dressed alike share is worked out once: materials,
+  cut hair and sleeves, mesh readbacks and the merged mesh. The nearest people are built first.
 - Not yet: attack and wave clips (working plays `Interact`), clothing on the body and legs (backlog).
 
 ## Visual families (direction, not built)

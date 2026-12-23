@@ -12,6 +12,16 @@ const TEXTURES := ["albedo_texture", "normal_texture", "emission_texture", "roug
 ## Shared by everyone: the meshes made so far and the one material for each way of being lit.
 static var _meshes := {}
 static var _paints := {}
+static var _looks := {}  # material -> what else it is than its colour; people share their materials
+static var _arrays := {}  # [mesh, surface] -> its arrays
+
+## `surface_get_arrays`, asked once: it reads the mesh back from the graphics card, about a millisecond a surface,
+## and building one person used to ask fifty times. What is returned is shared: copy it before changing it.
+static func arrays(mesh: Mesh, surface: int) -> Array:
+	var key := [mesh, surface]
+	if not _arrays.has(key):
+		_arrays[key] = mesh.surface_get_arrays(surface)
+	return _arrays[key]
 
 ## Put the skinned parts under `skeleton` into one mesh, or take that mesh away when there is nothing to gain.
 static func dress(skeleton: Skeleton3D, build: String) -> void:
@@ -79,6 +89,8 @@ static func _said(part: MeshInstance3D) -> Array:
 
 ## All a material is besides its colour, or "" when it cannot be merged.
 static func _look(material: StandardMaterial3D) -> String:
+	if _looks.has(material):
+		return _looks[material]
 	var look := ""
 	var plain: bool = material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and material.next_pass == null \
 			and not material.vertex_color_use_as_albedo and TEXTURES.all(func(t: String) -> bool: return material.get(t) == null)
@@ -87,6 +99,7 @@ static func _look(material: StandardMaterial3D) -> String:
 			if property.usage & PROPERTY_USAGE_STORAGE and not str(property.name).begins_with("resource_") \
 					and property.name != "albedo_color":
 				look += "%s=%s;" % [property.name, material.get(property.name)]
+	_looks[material] = look
 	return look
 
 ## One surface for each way of being lit, each vertex carrying the colour of the surface it came from.
@@ -96,7 +109,7 @@ static func _join(parts: Array[MeshInstance3D]) -> ArrayMesh:
 		var mesh := part.mesh as ArrayMesh
 		for i in mesh.get_surface_count():
 			var material := part.get_active_material(i) as StandardMaterial3D
-			var from := mesh.surface_get_arrays(i)
+			var from := arrays(mesh, i)
 			var eight := mesh.surface_get_format(i) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 			var id := [_look(material), eight]
 			if not groups.has(id):
@@ -112,20 +125,23 @@ static func _join(parts: Array[MeshInstance3D]) -> ArrayMesh:
 			color.resize((from[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
 			color.fill(material.albedo_color)
 			into.color.append_array(color)
-			for index: int in from[Mesh.ARRAY_INDEX]:
-				into.index.append(first + index)
+			var indices: PackedInt32Array = from[Mesh.ARRAY_INDEX]
+			var at: int = into.index.size()
+			into.index.resize(at + indices.size())
+			for n in indices.size():
+				into.index[at + n] = first + indices[n]
 	var made := ArrayMesh.new()
 	for id: Array in groups:
 		var group: Dictionary = groups[id]
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = group.at
-		arrays[Mesh.ARRAY_NORMAL] = group.normal
-		arrays[Mesh.ARRAY_COLOR] = group.color
-		arrays[Mesh.ARRAY_BONES] = group.bones
-		arrays[Mesh.ARRAY_WEIGHTS] = group.weights
-		arrays[Mesh.ARRAY_INDEX] = group.index
-		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, id[1])
+		var whole := []
+		whole.resize(Mesh.ARRAY_MAX)
+		whole[Mesh.ARRAY_VERTEX] = group.at
+		whole[Mesh.ARRAY_NORMAL] = group.normal
+		whole[Mesh.ARRAY_COLOR] = group.color
+		whole[Mesh.ARRAY_BONES] = group.bones
+		whole[Mesh.ARRAY_WEIGHTS] = group.weights
+		whole[Mesh.ARRAY_INDEX] = group.index
+		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, whole, [], {}, id[1])
 		made.surface_set_material(made.get_surface_count() - 1, _paint(id[0], group.material))
 	return made
 
