@@ -329,3 +329,140 @@ name = "Service door"
 examine = "Nine. There is no ten."
 width = 3
 blocks_walk = false
+
+[object.city_yard_bay]
+model = "neon/city/city_yard_bay.glb"
+category = "city"
+width = 7
+length = 4
+blocks_walk = false
+
+[object.city_yard_digit_0]
+model = "neon/city/city_yard_digit_0.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_1]
+model = "neon/city/city_yard_digit_1.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_2]
+model = "neon/city/city_yard_digit_2.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_3]
+model = "neon/city/city_yard_digit_3.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_4]
+model = "neon/city/city_yard_digit_4.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_5]
+model = "neon/city/city_yard_digit_5.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_6]
+model = "neon/city/city_yard_digit_6.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_7]
+model = "neon/city/city_yard_digit_7.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_8]
+model = "neon/city/city_yard_digit_8.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_9]
+model = "neon/city/city_yard_digit_9.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_road_end]
+model = "neon/city/city_road_end.glb"
+category = "city"
+width = 10
+length = 8
+blocks_walk = false
+
+[object.city_road_end_narrow]
+model = "neon/city/city_road_end_narrow.glb"
+category = "city"
+width = 8
+length = 8
+blocks_walk = false
+
+[object.city_yard_car_a]
+model = "neon/machines/wreck_car.glb"
+category = "city"
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_car_b]
+model = "neon/machines/wreck_car_moss.glb"
+category = "city"
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_car_c]
+model = "neon/machines/wreck_car.glb"
+category = "city"
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_car_seized]
+model = "neon/machines/wreck_car_moss.glb"
+category = "city"
+name = "Impounded car"
+examine = "Clamped, tagged and fined for every day it has stood here since. The fine is larger than the car."
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_tram]
+model = "neon/city/city_yard_tram.glb"
+category = "city"
+name = "Impounded tram car"
+examine = "Seized for stopping where there was no stop. The doors were taken separately."
+width = 9
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_stack]
+model = "neon/city/city_yard_stack.tscn"
+category = "city"
+name = "Held containers"
+examine = "Sealed pending inspection. The seals are older than the inspectors."
+width = 6
+length = 3
+blocks_projectiles = true
+
+[object.city_tarp_load]
+model = "neon/city/city_tarp_load.glb"
+category = "city"
+name = "Tarped lot"
+examine = "The tag gives a lot number, a form number and no owner."
+width = 5
+length = 3
+blocks_projectiles = true
+
+[object.city_cart_heap]
+model = "neon/city/city_cart_heap.glb"
+category = "city"
+name = "Seized carts"
+examine = "Carts and signs, taken for trading without a permit. The permit office closed first."
+width = 5
+length = 3
+blocks_projectiles = true

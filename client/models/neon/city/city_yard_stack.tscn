@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/works/container_red.glb" id="1"]
+[ext_resource type="PackedScene" path="res://models/neon/works/container_red.glb" id="2"]
+
+[node name="CityYardStack" type="Node3D"]
+
+[node name="Under" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Over" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.99863, 0, 0.052336, 0, 1, 0, -0.052336, 0, 0.99863, 0.25, 2.75, 0.05)
