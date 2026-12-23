@@ -30,7 +30,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, running since 2026-12-23** (`feat/quality-passes`, the newest work, not pushed): each region's own light and weather, sound,
   the countryside, Footing and floor 1, people with things to do, wildlife. The City's gate
-  square, service streets, welded east door and impound yard are in. In work: the ring's other sides, countryside work, login stutter.
+  square, service streets, welded east door and impound yard are in. The countryside's people work, and the login and arrival stutter is mended. In work: the ring's other sides.
 
 ## Open branches
 - **`feat/quality-passes`** (on top of `fix/crowd-and-shaders`, not pushed); `quality/*` are its helpers' branches.
