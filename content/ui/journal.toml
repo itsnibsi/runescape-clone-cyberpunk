@@ -1,0 +1,30 @@
+# The journal (docs/design/ui-format.md), as the game shows it: a window of its own, and the left of the quest book.
+# `client/scripts/ui/journal_panel.gd` knows some of its nodes by name.
+
+[window.journal]
+title = "Journal"
+place = "dock"
+icon = "journal"
+min = [160, 100]
+home = [1700, 624, 212, 328]
+root = "all"
+
+[window.journal.node]
+all = { type = "column", gap = "tight", children = ["tools", "search", "listing"] }
+tools = { type = "row", gap = "tight", children = ["filter", "order"] }
+search = { type = "field", text = "Search quests", clear = true }
+listing = { type = "scroll", height = "fill", children = ["quests"] }
+quests = { type = "list", bind = "journal.quests", gap = "tight" }
+
+[window.journal.node.filter]
+type = "dropdown"
+bind = "journal.filter"
+titles = ["All", "Not started", "Active", "Done"]
+tip = "Show quests by where they stand."
+width = "fill"
+
+[window.journal.node.order]
+type = "cycle"
+bind = "journal.order"
+titles = ["Status", "A-Z"]
+tips = ["Sorted by status. Press to sort by name.", "Sorted by name. Press to sort by status."]

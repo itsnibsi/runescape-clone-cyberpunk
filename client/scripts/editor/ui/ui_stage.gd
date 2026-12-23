@@ -10,6 +10,7 @@ const Layout := preload("res://scripts/ui/layout.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
 const Card := preload("res://scripts/ui/widgets/card.gd")
 const Text := preload("res://scripts/ui/widgets/text.gd")
+const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const SkillTile := preload("res://scripts/ui/widgets/skill_tile.gd")
 const PartsTree := preload("res://scripts/editor/ui/ui_tree.gd")
 ## The screen the windows' `home` is written for.
@@ -148,6 +149,8 @@ func _fill() -> void:
 	built.tell("skills.total", "145")
 	built.fill_list("skills.tiles", _library.skills().map(func(skill: Dictionary) -> Control: return SkillTile.make(skill.name, 50, 0.4)))
 	built.fill_list("skills.ladder", ["A level and what it opens", "Another"].map(_card))
+	built.fill_list("journal.quests", [["new", "Not begun yet"], ["active", "Under way"], ["done", "Finished"]].map(func(quest: Array) -> Control:
+		return JournalPanel.quest_button_for(quest[1], quest[0])))
 	built.fill("bank.slots", some.call(60))
 	built.fill("shop.slots", some.call(30))
 	for price: Array in [["shop.each", 14, 14], ["shop.total", 42, 42], ["shop.money", 500, 458]]:

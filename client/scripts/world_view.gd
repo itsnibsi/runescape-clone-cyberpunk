@@ -2335,7 +2335,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	_add_built(skills)
 	_add_built(character)
 	journal = JournalPanel.new()
-	windows.add_window("journal", "Journal", journal, Vector2(160, 100), side)
+	_add_built(journal)
 	tracker = TrackerPanel.new()
 	windows.add_window("tracker", "Tracker", tracker, Vector2(160, 100), Rect2(1384, 8, 260, 330))
 	journal.pin_toggled.connect(toggle_pin)

@@ -9,7 +9,7 @@ const BUTTONS_DO := ["close", "trade", "back"]
 ## What the tree and the preview edit.
 const NOT_HERE := ["children", "pages", "titles"]
 ## The types whose `titles` are a list in the form; those of the tabs are written on the pages.
-const WITH_TITLES := ["choice"]
+const WITH_TITLES := ["choice", "dropdown", "cycle"]
 
 var doc: Object
 var window := ""

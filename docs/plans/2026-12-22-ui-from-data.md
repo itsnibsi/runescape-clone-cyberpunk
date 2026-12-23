@@ -78,4 +78,6 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
 - 2026-12-23: step 8, the skills. `content/ui/skills.toml` brought `list` (rows the game makes), `picture`, `tip` and labels that are `whole`. The
   colours of a skill's bar and the empty part of every bar are in the theme. The pictures match but for one shade in 255 of the bars.
 - 2026-12-23: step 8, the character. `content/ui/character.toml` brought `line` (words and what the game says of them) and `choice`. The
-  words, the order and the tips are all in the file now. Next: journal, then abilities and messages.
+  words, the order and the tips are all in the file now.
+- 2026-12-23: step 8, the journal. `content/ui/journal.toml` brought `dropdown` and `cycle`; the three quest colours are in the theme, for the
+  quest book and the tracker too. Meant change: as in the bank, Enter or a click elsewhere leaves the search box. Next: abilities, then messages.

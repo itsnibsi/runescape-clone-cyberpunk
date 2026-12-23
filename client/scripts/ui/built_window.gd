@@ -16,9 +16,12 @@ const Quantity := preload("res://scripts/ui/widgets/quantity.gd")
 const SkillIcon := preload("res://scripts/ui/skill_icon.gd")
 const Line := preload("res://scripts/ui/widgets/line.gd")
 const Choice := preload("res://scripts/ui/widgets/choice.gd")
+const Dropdown := preload("res://scripts/ui/widgets/dropdown.gd")
+const Cycle := preload("res://scripts/ui/widgets/cycle.gd")
 const ToldLabel := preload("res://scripts/ui/widgets/told_label.gd")
 const PICTURES := {"health": "Constitution", "total": "Total"}  # as `SkillIcon` knows them
 const WITH_A_HAND := ["back"]  # what a button does that shows the hand over it
+const NOT_TOLD := ["slots", "list", "choice", "dropdown", "cycle"]  # what the game fills or sets by itself, not with words
 const ALIGN := {"start": 0, "center": 1, "end": 2}  # as `BoxContainer.AlignmentMode` and `HorizontalAlignment` count
 
 signal menu_requested(entries: Array, at: Vector2)
@@ -123,7 +126,7 @@ func tell_price(data: String, count: int, after: int, known := true) -> void:
 
 func _pass_on(data: String) -> void:
 	for name_of: String in window.nodes:
-		if window.nodes[name_of].type not in ["slots", "list", "choice"] and window.nodes[name_of].get("bind", "") == data:
+		if window.nodes[name_of].type not in NOT_TOLD and window.nodes[name_of].get("bind", "") == data:
 			_told[data].call(parts[name_of], window.nodes[name_of])
 
 ## The rows of `data` (`"skills.tiles"`), in the list that shows them. A row that is a panel gets the list's style. They go
@@ -175,7 +178,7 @@ func reload(files: RefCounted) -> String:
 			kept[name_of] = part.shown
 		elif part is AmountRow or part is Quantity:
 			kept[name_of] = part.amount
-		elif part is Choice:
+		elif part is Choice or part is Dropdown or part is Cycle:
 			kept[name_of] = part.picked
 		elif part is TextField:
 			kept[name_of] = part.text
@@ -198,7 +201,7 @@ func reload(files: RefCounted) -> String:
 			part.pick(kept[name_of])
 		elif part is Quantity and kept[name_of] is int:
 			part.amount = kept[name_of]
-		elif part is Choice and kept[name_of] is int:
+		elif (part is Choice or part is Dropdown or part is Cycle) and kept[name_of] is int:
 			part.show_pick(kept[name_of])
 		elif part is TextField and kept[name_of] is String:
 			part.text = kept[name_of]
@@ -365,6 +368,10 @@ func _build(name_of: String) -> Control:
 			made = Choice.new(node.titles, node.tips, node.across, _gap(node))
 			for i: int in node.titles.size():
 				UiTheme.dress(made.button(i), node.style)
+		"dropdown":
+			made = Dropdown.new(node.titles)
+		"cycle":
+			made = Cycle.new(node.titles, node.tips)
 		"separator":
 			made = HSeparator.new()
 		"price":

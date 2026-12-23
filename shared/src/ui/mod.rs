@@ -28,7 +28,9 @@ pub use theme::{
     BASE, COLORS, Color, Font, Layer, Look, Outline, Padding, Paint, SPACES, STYLES, State, Style,
     Theme,
 };
-pub use window::{Across, Choice, Entry, Node, Place, Press, Size, Slots, Widget, Window};
+pub use window::{
+    Across, Choice, Choosing, Entry, Node, Place, Press, Size, Slots, Widget, Window,
+};
 
 use std::collections::BTreeMap;
 

@@ -22,6 +22,7 @@ const ABOUT := {
 	"field": "A line to type in, for a search", "amount": "How many: 1, 5, 10, all", "slots": "Items of the bag, the gear, the bank or a shop",
 	"list": "Rows that the game makes, such as the skills", "picture": "A small drawing",
 	"line": "Words, and what the game says of them on the right", "choice": "Buttons of which one is down",
+	"dropdown": "The one chosen, with the rest in a list under it", "cycle": "The one chosen; a press goes on to the next",
 	"separator": "A line across", "price": "An amount of Scrip", "quantity": "How many of what is picked, up to the most there can be",
 }
 const LOOK := "theme.base"

@@ -6,6 +6,7 @@ const BuiltWindow := preload("res://scripts/ui/built_window.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
+const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -22,14 +23,14 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _reload, _second_look, _watch]:
+	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _journal, _reload, _second_look, _watch]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["bank", "character", "equipment", "inventory", "shop", "skills"]):
+	if UiTheme.files.windows() != PackedStringArray(["bank", "character", "equipment", "inventory", "journal", "shop", "skills"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
@@ -392,6 +393,25 @@ func _character() -> Variant:
 	panel.style_button(1).pressed.emit()
 	if not said.is_empty() or kept != ["7/10", 2] or picked != [1]:
 		return "the character made again holds %s and said %s %s" % [kept, picked, said]
+	panel.queue_free()
+	return ""
+
+## The journal made again keeps its filter, order, search and rows.
+func _journal() -> Variant:
+	var panel := JournalPanel.new()
+	_host.add_child(panel)
+	panel.show_quests([["Beta", "active"], ["Alpha", "active"], ["Gamma", "new"]].map(func(quest: Array) -> Dictionary:
+		return {"name": quest[0], "state": quest[1], "text": "Go on."}))
+	panel.parts.order.pressed.emit()
+	panel.parts.filter.select(2)
+	panel.parts.filter.item_selected.emit(2)
+	var set_so := panel.shown().duplicate()
+	panel.parts.search.text = "alp"
+	panel.parts.search.text_changed.emit("alp")
+	var said: String = panel.reload(UiTheme.files)
+	var kept := [panel.parts.filter.picked, panel.parts.order.text, panel.parts.search.text, panel.parts.quests.get_child_count()]
+	if not said.is_empty() or set_so != ["Alpha", "Beta"] or kept != [2, "A-Z", "alp", 1] or panel.shown() != ["Alpha"]:
+		return "the journal showed %s, and made again %s %s %s" % [set_so, kept, panel.shown(), said]
 	panel.queue_free()
 	return ""
 

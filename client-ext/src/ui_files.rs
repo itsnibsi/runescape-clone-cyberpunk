@@ -5,9 +5,9 @@ use crate::numeric::usize_i64;
 use godot::prelude::*;
 use shared::content::{ContentError, load_defs};
 use shared::ui::{
-    Across, Args, Asked, Choice, Color as Rgba, Data, Does, Entry, Font, Layer, Length, Look, Node,
-    Offer, Padding, Paint, Place, Placement, Press, Size, Slots, State, Style, Theme, Ui, Widget,
-    Window, load_ui_texts, read_ui_texts, resolve_menu,
+    Across, Args, Asked, Choice, Choosing, Color as Rgba, Data, Does, Entry, Font, Layer, Length,
+    Look, Node, Offer, Padding, Paint, Place, Placement, Press, Size, Slots, State, Style, Theme,
+    Ui, Widget, Window, load_ui_texts, read_ui_texts, resolve_menu,
 };
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -228,17 +228,24 @@ impl UiFiles {
                 "hides" => false,
             },
             Widget::Choice {
+                show,
                 bind,
                 titles,
                 tips,
-                across,
                 gap,
             } => vdict! {
-                "type" => "choice",
+                "type" => match show {
+                    Choosing::Buttons { .. } => "choice",
+                    Choosing::Dropdown => "dropdown",
+                    Choosing::Cycle => "cycle",
+                },
                 "bind" => bind.name(),
                 "titles" => &strings(titles),
                 "tips" => &strings(tips),
-                "across" => i64::from(*across),
+                "across" => match show {
+                    Choosing::Buttons { across } => i64::from(*across),
+                    _ => 1,
+                },
                 "gap" => &length(gap),
             },
             Widget::Separator => vdict! { "type" => "separator" },

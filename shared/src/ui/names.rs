@@ -32,7 +32,7 @@ macro_rules! name {
 name!(Placement { Dock = "dock", Center = "center" });
 name!(
     /// A small drawing; each client has its own.
-    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character" }
+    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character", Journal = "journal" }
 );
 name!(
     /// What a `picture` shows; each client has its own drawing.
@@ -117,6 +117,9 @@ name!(
         CharacterMade = "character.made",
         CharacterFelled = "character.felled",
         CharacterKnockedOut = "character.knocked_out",
+        JournalFilter = "journal.filter",
+        JournalOrder = "journal.order",
+        JournalQuests = "journal.quests",
         BankSlots = "bank.slots",
         ShopSlots = "shop.slots",
         ShopName = "shop.name",
@@ -205,8 +208,8 @@ impl Data {
             | Data::ShopPicked
             | Data::ShopExamine
             | Data::ShopRefusal => Sort::Words,
-            Data::CharacterStyle => Sort::Choice,
-            Data::SkillsTiles | Data::SkillsLadder => Sort::List,
+            Data::CharacterStyle | Data::JournalFilter | Data::JournalOrder => Sort::Choice,
+            Data::SkillsTiles | Data::SkillsLadder | Data::JournalQuests => Sort::List,
             Data::ShopEach | Data::ShopTotal | Data::ShopMoney => Sort::Price,
         }
     }
@@ -214,7 +217,8 @@ impl Data {
     /// How many there are to choose from, in the game's order.
     pub fn choices(self) -> usize {
         match self {
-            Data::CharacterStyle => 4,
+            Data::CharacterStyle | Data::JournalFilter => 4,
+            Data::JournalOrder => 2,
             _ => 0,
         }
     }

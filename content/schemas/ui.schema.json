@@ -147,7 +147,8 @@
         "inventory",
         "equipment",
         "skills",
-        "character"
+        "character",
+        "journal"
       ]
     },
     "Event": {
@@ -198,6 +199,8 @@
             "picture",
             "line",
             "choice",
+            "dropdown",
+            "cycle",
             "separator",
             "price",
             "quantity"
@@ -608,6 +611,9 @@
         "character.made",
         "character.felled",
         "character.knocked_out",
+        "journal.filter",
+        "journal.order",
+        "journal.quests",
         "bank.slots",
         "shop.slots",
         "shop.name",

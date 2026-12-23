@@ -105,13 +105,13 @@ pub enum Widget {
         bind: Data,
         wraps: bool,
     },
-    /// Buttons of which one is down.
+    /// One of a few, as `show` lays them out.
     Choice {
+        show: Choosing,
         bind: Data,
         titles: Vec<String>,
         /// As many as there are titles, or none.
         tips: Vec<String>,
-        across: u32,
         gap: Length,
     },
     /// A line across.
@@ -144,6 +144,17 @@ pub enum Widget {
         choices: Vec<Choice>,
     },
     Slots(Slots),
+}
+
+/// How a choice is shown.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Choosing {
+    /// A button for each, of which one is down.
+    Buttons { across: u32 },
+    /// The one in force, with the rest in a list under it.
+    Dropdown,
+    /// The one in force; a press goes on to the next.
+    Cycle,
 }
 
 /// What a button or a menu entry does.
@@ -212,7 +223,7 @@ pub(super) const DOCK: &[&str] = &["title", "icon", "min", "max", "home"];
 pub(super) const CENTER: &[&str] = &["opens", "on_close", "suspends"];
 
 impl RawType {
-    pub(super) const ALL: [RawType; 17] = [
+    pub(super) const ALL: [RawType; 19] = [
         RawType::Row,
         RawType::Column,
         RawType::Panel,
@@ -227,6 +238,8 @@ impl RawType {
         RawType::Picture,
         RawType::Line,
         RawType::Choice,
+        RawType::Dropdown,
+        RawType::Cycle,
         RawType::Separator,
         RawType::Price,
         RawType::Quantity,
@@ -252,6 +265,8 @@ impl RawType {
             RawType::Picture => "picture",
             RawType::Line => "line",
             RawType::Choice => "choice",
+            RawType::Dropdown => "dropdown",
+            RawType::Cycle => "cycle",
             RawType::Separator => "separator",
             RawType::Price => "price",
             RawType::Quantity => "quantity",
@@ -270,6 +285,8 @@ impl RawType {
             RawType::Picture => &["picture"],
             RawType::Line => &["text", "bind", "wraps"],
             RawType::Choice => &["bind", "titles", "tips", "across", "gap"],
+            RawType::Dropdown => &["bind", "titles"],
+            RawType::Cycle => &["bind", "titles", "tips"],
             RawType::Separator => &[],
             RawType::Price => &["text", "unit", "bind", "hides"],
             RawType::Button => &["text", "icon", "intent", "do", "worn_when_shown"],
@@ -299,7 +316,7 @@ impl RawType {
             RawType::Button | RawType::Field | RawType::Separator => &[],
             RawType::Price | RawType::List => &["bind"],
             RawType::Line => &["text", "bind"],
-            RawType::Choice => &["bind", "titles"],
+            RawType::Choice | RawType::Dropdown | RawType::Cycle => &["bind", "titles"],
             RawType::Picture => &["picture"],
             RawType::Amount | RawType::Quantity => &["text", "choices"],
             RawType::Slots => &["bind", "cell"],
@@ -325,7 +342,7 @@ impl RawType {
             RawType::Row | RawType::Column | RawType::Tabs => "plain",
             RawType::Scroll => "padded",
             RawType::List => "card",
-            RawType::Choice => "button",
+            RawType::Choice | RawType::Dropdown | RawType::Cycle => "button",
             RawType::Amount | RawType::Picture => "label",
             RawType::Slots => "slot",
             RawType::Quantity => "field",
@@ -554,7 +571,7 @@ fn read_widget(
                 wraps: raw.wraps.unwrap_or(false),
             }
         }
-        RawType::Choice => {
+        RawType::Choice | RawType::Dropdown | RawType::Cycle => {
             let titles = report.need(raw.titles, "titles");
             let bind = report.need(raw.bind, "bind")?;
             let bind = read_bind(bind, Sort::Choice, report)?;
@@ -571,10 +588,16 @@ fn read_widget(
                 }
             }
             Widget::Choice {
+                show: match kind {
+                    RawType::Dropdown => Choosing::Dropdown,
+                    RawType::Cycle => Choosing::Cycle,
+                    _ => Choosing::Buttons {
+                        across: read_across(raw.across, report)?,
+                    },
+                },
                 bind,
                 titles,
                 tips,
-                across: read_across(raw.across, report)?,
                 gap,
             }
         }

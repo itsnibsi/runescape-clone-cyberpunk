@@ -68,6 +68,8 @@ pub enum RawType {
     Picture,
     Line,
     Choice,
+    Dropdown,
+    Cycle,
     Separator,
     Price,
     Quantity,

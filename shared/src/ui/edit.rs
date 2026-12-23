@@ -201,6 +201,10 @@ fn starter(kind: RawType) -> &'static str {
         RawType::Choice => {
             "bind = \"character.style\", titles = [\"Attack\", \"Strength\", \"Defence\", \"Controlled\"]"
         }
+        RawType::Dropdown => {
+            "bind = \"journal.filter\", titles = [\"All\", \"Not started\", \"Active\", \"Done\"]"
+        }
+        RawType::Cycle => "bind = \"journal.order\", titles = [\"Status\", \"A-Z\"]",
         RawType::Separator => "",
         RawType::Price => "text = \"Price\", bind = \"shop.money\"",
         RawType::Quantity => "text = \"Max\", choices = [1, 5, 10, \"all\"]",
@@ -238,7 +242,7 @@ pub fn data_for(kind: &str) -> Vec<&'static str> {
         Some(RawType::Label | RawType::Line) => Sort::Words,
         Some(RawType::Price) => Sort::Price,
         Some(RawType::List) => Sort::List,
-        Some(RawType::Choice) => Sort::Choice,
+        Some(RawType::Choice | RawType::Dropdown | RawType::Cycle) => Sort::Choice,
         _ => return Vec::new(),
     };
     let all = Data::ALL.iter().filter(|data| data.sort() == sort);
