@@ -96,7 +96,9 @@ silently, a family in pen 03 guarding one bag, a porter who sells tags.
 ## East, around the welded door: the dead files
 Built at x 1217..1250, y 101..135 (rows of archive racks, `city_file_rack*`, aisles four tiles, two cross aisles, burn
 drums, split boxes) and as single racks against the wall north and south of the door. At the far end of the rows one
-window is still lit (`city_file_hatch`): collections, and nobody collects. **The door is kept alone**: nothing tall stands
+window is still lit (`city_file_hatch`): collections, and nobody collects. The front row has collapsed into the open ground, one row is half emptied and one has lost its tarpaulins. West of
+the files the avenue the cars use (x 1202..1211) and its two cross streets to the east road are asphalt with lines.
+**The door is kept alone**: nothing tall stands
 within 15 tiles of it. **Suggested people, none placed:** an archivist feeding a drum from the wrong shelf, a claimant
 reading spines, nobody at the hatch.
 

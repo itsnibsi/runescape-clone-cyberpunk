@@ -933,7 +933,7 @@ def _file_box(m, x, y, z, k, turn=0):
         m.box((x, y - 0.37, z + 0.3), (0.3, 0.02, 0.16), "cloth_cream" if k % 5 else "paint_yellow", 0, turn=turn)
 
 
-def _rack(m, left, right, levels, seed):
+def _rack(m, left, right, levels, seed, gap=11):
     """Steel shelving from `left` to `right`, its boxes facing -y."""
     count = int((right - left) / 2.0) + 1
     step = (right - left) / (count - 1)
@@ -945,7 +945,7 @@ def _rack(m, left, right, levels, seed):
         m.box(((left + right) / 2, 0, z), (right - left, 1.15, 0.07), "galv", 0)
         x, k = left + 0.45, seed + level * 7
         while x < right - 0.35:
-            if (k * 13 + level) % 11 != 0:
+            if (k * 13 + level) % gap > (0 if gap > 3 else 1):
                 _file_box(m, x, -0.1 + (k % 3) * 0.05, z + 0.04, k, (k % 5 - 2) * 3)
             x += 0.78
             k += 1
@@ -957,6 +957,20 @@ def city_file_rack(m):
     _rack(m, -3.9, 3.9, 4, 1)
     for x, w in ((-2.2, 2.6), (2.5, 1.8)):
         m.box((x, 0.05, 3.42), (w, 1.35, 0.06), "tarp_blue", 0, turn=(3, 2, 0))
+
+
+@prop(8, 2)
+def city_file_rack_bare(m):
+    """The same shelves after the wind took the tarpaulin."""
+    _rack(m, -3.9, 3.9, 4, 5)
+    m.box((-1.7, -0.62, 3.0), (0.7, 0.03, 0.9), "tarp_blue", 0, turn=(0, 14, 0))
+
+
+@prop(8, 2)
+def city_file_rack_half(m):
+    """Half of it has been taken out and not brought back."""
+    _rack(m, -3.9, 3.9, 4, 3, gap=3)
+    m.box((2.5, 0.05, 3.42), (1.8, 1.35, 0.06), "tarp_blue", 0, turn=(-3, -2, 0))
 
 
 @prop(8, 2)

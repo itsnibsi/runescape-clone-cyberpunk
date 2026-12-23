@@ -775,18 +775,6 @@ y = 184
 rot = 1
 
 [[object]]
-key = "object.city_file_rack"
-x = 1217
-y = 128
-rot = 0
-
-[[object]]
-key = "object.city_file_rack_fallen"
-x = 1242
-y = 128
-rot = 0
-
-[[object]]
 key = "object.city_file_spill"
 x = 1233
 y = 128
@@ -808,4 +796,16 @@ rot = 0
 key = "object.paper_litter"
 x = 1245
 y = 131
+rot = 0
+
+[[object]]
+key = "object.city_file_rack_marked"
+x = 1217
+y = 128
+rot = 0
+
+[[object]]
+key = "object.city_file_rack_fallen"
+x = 1242
+y = 128
 rot = 0

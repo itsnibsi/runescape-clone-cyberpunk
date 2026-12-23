@@ -33,15 +33,15 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
@@ -415,66 +415,6 @@ y = 120
 rot = 1
 
 [[object]]
-key = "object.city_file_rack_marked"
-x = 1217
-y = 104
-rot = 0
-
-[[object]]
-key = "object.city_file_rack_fallen"
-x = 1229
-y = 104
-rot = 0
-
-[[object]]
-key = "object.city_file_rack"
-x = 1242
-y = 104
-rot = 0
-
-[[object]]
-key = "object.city_file_rack"
-x = 1217
-y = 110
-rot = 0
-
-[[object]]
-key = "object.city_file_rack"
-x = 1229
-y = 110
-rot = 0
-
-[[object]]
-key = "object.city_file_rack"
-x = 1242
-y = 110
-rot = 0
-
-[[object]]
-key = "object.city_file_rack_fallen"
-x = 1217
-y = 116
-rot = 0
-
-[[object]]
-key = "object.city_file_rack"
-x = 1229
-y = 116
-rot = 0
-
-[[object]]
-key = "object.city_file_rack"
-x = 1217
-y = 122
-rot = 0
-
-[[object]]
-key = "object.city_file_rack_marked"
-x = 1229
-y = 122
-rot = 0
-
-[[object]]
 key = "object.city_file_spill"
 x = 1243
 y = 116
@@ -610,4 +550,166 @@ rot = 0
 key = "object.city_burn_drum"
 x = 1269
 y = 111
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1220
+y = 90
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1220
+y = 94
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1220
+y = 98
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1228
+y = 90
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1228
+y = 94
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1228
+y = 98
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1236
+y = 90
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1236
+y = 94
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1236
+y = 98
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1244
+y = 90
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1244
+y = 94
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1244
+y = 98
+rot = 0
+
+[[object]]
+key = "object.city_file_rack_fallen"
+x = 1217
+y = 104
+rot = 0
+
+[[object]]
+key = "object.city_file_rack_fallen"
+x = 1236
+y = 105
+rot = 2
+
+[[object]]
+key = "object.city_file_rack_fallen"
+x = 1242
+y = 104
+rot = 0
+
+[[object]]
+key = "object.city_file_rack_marked"
+x = 1217
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_file_rack"
+x = 1229
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_file_rack"
+x = 1242
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_file_rack_half"
+x = 1217
+y = 116
+rot = 0
+
+[[object]]
+key = "object.city_file_rack_half"
+x = 1236
+y = 117
+rot = 2
+
+[[object]]
+key = "object.city_file_rack_bare"
+x = 1217
+y = 122
+rot = 0
+
+[[object]]
+key = "object.city_file_rack_bare"
+x = 1229
+y = 122
+rot = 0
+
+[[object]]
+key = "object.city_file_spill"
+x = 1221
+y = 100
+rot = 0
+
+[[object]]
+key = "object.city_file_spill"
+x = 1233
+y = 99
+rot = 0
+
+[[object]]
+key = "object.city_file_spill"
+x = 1237
+y = 101
+rot = 0
+
+[[object]]
+key = "object.city_file_spill"
+x = 1246
+y = 100
+rot = 0
+
+[[object]]
+key = "object.city_file_spill"
+x = 1228
+y = 101
 rot = 0

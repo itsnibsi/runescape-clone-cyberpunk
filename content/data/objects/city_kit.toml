@@ -609,3 +609,17 @@ examine = "Beans, greens, and a rule about whose turn it is."
 width = 5
 length = 3
 blocks_projectiles = true
+
+[object.city_file_rack_bare]
+model = "neon/city/city_file_rack_bare.glb"
+category = "city"
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_file_rack_half]
+model = "neon/city/city_file_rack_half.glb"
+category = "city"
+width = 8
+length = 2
+blocks_projectiles = true
