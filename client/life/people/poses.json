@@ -11,6 +11,7 @@
   "-163,33": {"who": "npc.road_data_monk", "pose": "sit_ground", "face": 3},
   "-183,30": {"who": "npc.road_surgeon", "pose": "work", "at": [-183.4, 29.95], "face": 3, "prop": "tool"},
   "-184,29": {"who": "npc.road_patient", "pose": "sit", "at": [-184.0, 29.94], "seat": 0.5, "face": 0},
+  "-210,59": {"who": "npc.grainhold_panel_picker", "pose": "crouch", "at": [-210.6, 59.3], "face": 3, "prop": "tool"},
   "-274,30": {"who": "npc.road_farmer", "pose": "reap", "at": [-274.0, 30.55], "face": 3},
   "-278,30": {"who": "npc.road_farmer", "pose": "reap", "at": [-278.0, 30.55], "face": 3},
   "-312,32": {"who": "npc.road_beekeeper", "pose": "work", "at": [-312.2, 32.0], "face": 3},
