@@ -4,7 +4,13 @@
  "fish": false,
  "species": {
   "pigeon": {"kind": "bird", "model": "pigeon", "scale": 1.15, "where": "town", "ground": "pcadg", "food": true, "chance": 0.13, "group": [3, 5], "perch": 0.3,
-    "flee": 5.0, "speed": 5.5, "height": 4.5, "flap": 9.0, "amp": 1.1, "air": [3.0, 6.0]}
+    "flee": 5.0, "speed": 5.5, "height": 4.5, "flap": 9.0, "amp": 1.1, "air": [3.0, 6.0]},
+  "gull": {"kind": "bird", "model": "gull", "scale": 1.15, "where": "any", "ground": "dgmpac", "water": 14, "chance": 0.3, "group": [2, 3], "perch": 0.3,
+    "flee": 5.5, "speed": 6.0, "height": 6.0, "flap": 3.6, "amp": 0.9, "air": [5.0, 9.0]},
+  "crow": {"kind": "bird", "model": "crow", "scale": 1.25, "where": "wild", "ground": "dgmpa", "areas": [[-704, -20], [190, 260], [318, 444]], "chance": 0.11, "group": [2, 3], "perch": 0.5,
+    "flee": 6.0, "speed": 6.0, "height": 6.5, "flap": 5.0, "amp": 1.0, "air": [4.0, 8.0]},
+  "heron": {"kind": "bird", "model": "heron", "where": "any", "shallows": true, "water": 14, "chance": 0.3, "group": [1, 1], "perch": 0.0,
+    "flee": 9.0, "speed": 4.2, "height": 5.0, "flap": 1.9, "amp": 0.85, "air": [5.0, 8.0]}
  },
  "flocks": [
   {"species": "pigeon", "at": [96, 32], "count": 7},
@@ -12,7 +18,12 @@
   {"species": "pigeon", "at": [23, 14], "count": 5},
   {"species": "pigeon", "at": [152, 22], "count": 5},
   {"species": "pigeon", "at": [473, 24], "count": 5},
-  {"species": "pigeon", "at": [1004, 46], "count": 5}
+  {"species": "pigeon", "at": [1004, 46], "count": 5},
+  {"species": "crow", "at": [97, 31], "count": 4},
+  {"species": "crow", "at": [30, 68], "count": 4},
+  {"species": "crow", "at": [460, 36], "count": 4},
+  {"species": "gull", "at": [148, 24], "count": 4},
+  {"species": "heron", "at": [146, 12], "count": 1}
  ],
  "bats": []
 }
