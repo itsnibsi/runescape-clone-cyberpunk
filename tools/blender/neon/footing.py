@@ -431,6 +431,16 @@ def footing_board():
     for k in range(4):
         m.cyl((0.6 + k * 0.17, 0.43, 0.665), 0.022, 0.1, "chalk", "x", 6)
     jug(m, 2.6, 0.2, 0.0, "plastic_yellow")
+    # The board itself stands side-on to anyone walking up from the south, so it flies its own notice over that end.
+    m.rod((0.1, 0.6, 2.6), (0.1, 0.6, 4.55), 0.07, "rust", 8)
+    m.box((0.1, 0.6, 3.75), (0.1, 1.55, 1.25), "paint_yellow", 0.02)
+    m.box((0.1, 0.6, 4.45), (0.16, 1.65, 0.1), "rust", 0.01)
+    face = 0.1 - 0.062
+    m.box((face, 0.6, 4.2), (0.014, 1.35, 0.22), "paint_red", 0)
+    for k, (y, z) in enumerate(((1.05, 3.74), (0.6, 3.7), (0.15, 3.76), (0.85, 3.34), (0.32, 3.32))):
+        m.box((face, y, z), (0.014, 0.34, 0.36), "paper", 0, turn=((k % 3 - 1) * 5, 0, 0))
+        for line in range(3):
+            m.box((face - 0.01, y, z + 0.09 - line * 0.09), (0.008, 0.22, 0.035), "black", 0)
     return done(m)
 
 
@@ -531,7 +541,12 @@ def footing_kitchen():
 
 
 # -- lamps ----------------------------------------------------------------------------------------------------------
-def _lamp(name, lit):
+# (glow, halo size, halo, pool width, pool, light energy, reach, wavers)
+LAMPS = {"full": (4, 1.6, 0.24, 4.4, 0.15, 1.9, 9.0, False), "weak": (2.5, 1.1, 0.15, 3.2, 0.09, 1.1, 7.0, False),
+         "tired": (3.5, 1.4, 0.2, 3.9, 0.12, 1.6, 8.5, True)}
+
+
+def _lamp(name, lit, kind="full"):
     m = new(name, 15)
     m.box((0.5, 0.5, 0.16), (0.55, 0.55, 0.32), "concrete_dark", 0.05)
     tyre(m, 0.5, 0.5, 0.28, 0.27, 0.14)
@@ -550,11 +565,12 @@ def _lamp(name, lit):
     m.cyl((0.5, -0.02, 3.98), 0.15, 0.03, "gunmetal", sides=8, cap=False)
     m.box((0.5, 0.42, 1.5), (0.18, 0.08, 0.26), "paint_grey", 0.02)
     if lit:
-        m.lathe((0.5, -0.02, 4.02), [(0.02, 0), (0.13, 0.08), (0.16, 0.2), (0.14, 0.36)], "glow:amber*5", 10)
+        glow, hs, hp, pw, pp, energy, reach, wavers = LAMPS[kind]
+        m.lathe((0.5, -0.02, 4.02), [(0.02, 0), (0.13, 0.08), (0.16, 0.2), (0.14, 0.36)], f"glow:amber*{glow}", 10)
         m.box((0.5, 0.37, 1.56), (0.03, 0.02, 0.03), "glow:amber*3", 0)
-        m.halo((0.5, -0.24, 4.15), 1.8, "amber", 0.4)
-        m.pool((0.5, -0.1, 0.0), 4.6, "sodium", 0.28)
-        m.light((0.5, -0.1, 4.0), "amber", 2.8, 10.0)
+        m.halo((0.5, -0.24, 4.15), hs, "amber", hp)
+        m.pool((0.5, -0.1, 0.0), pw, "sodium", pp)
+        m.light((0.5, -0.1, 4.0), "amber", energy, reach, wavers)
     else:
         m.lathe((0.5, -0.02, 4.02), [(0.02, 0), (0.13, 0.08), (0.16, 0.2), (0.14, 0.36)], "glass", 10)
         m.box((0.5, 0.37, 1.56), (0.03, 0.02, 0.03), "black", 0)
@@ -567,6 +583,14 @@ def footing_lamp_dark():
 
 def footing_lamp_lit():
     return _lamp("lamp_lit", True)
+
+
+def footing_lamp_weak():
+    return _lamp("lamp_weak", True, "weak")
+
+
+def footing_lamp_tired():
+    return _lamp("lamp_tired", True, "tired")
 
 
 # -- water ----------------------------------------------------------------------------------------------------------
@@ -1452,7 +1476,7 @@ def tower_planter():
 BUILDERS = (
     footing_fence, footing_fence_b, footing_post, footing_gate_pier, footing_reeve_house, footing_reeve_house_dark,
     footing_shack, footing_shack_dark, footing_works, footing_board, footing_bank, footing_fire, footing_kitchen,
-    footing_lamp_dark, footing_lamp_lit, footing_tank_stand, footing_tank, footing_washing,
+    footing_lamp_dark, footing_lamp_lit, footing_lamp_weak, footing_lamp_tired, footing_tank_stand, footing_tank, footing_washing,
     causeway_wreck, causeway_wreck_spent, gate_wreck, gate_wreck_spent, tower_delivery_cart, tower_delivery_cart_spent,
     wire_shutter, wire_shutter_spent, cell_rack, cell_rack_spent, pump_scrap, pump_scrap_spent,
     tower_wall_8, tower_wall_8x6, tower_wall_4x6, tower_inner_wall, tower_column, tower_core_door, tower_core_head,

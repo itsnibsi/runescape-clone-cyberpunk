@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 90
 npc = 240
-object = 978
+object = 980
 var = 29
 shop = 10
 recipe = 47
@@ -787,6 +787,8 @@ footing_gate_pier = 922
 footing_kitchen = 923
 footing_lamp_dark = 924
 footing_lamp_lit = 925
+footing_lamp_tired = 978
+footing_lamp_weak = 979
 footing_lantern_line = 970
 footing_post = 926
 footing_reeve_house = 927

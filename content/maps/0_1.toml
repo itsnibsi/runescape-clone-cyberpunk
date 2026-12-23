@@ -1486,7 +1486,7 @@ var = "var.footing_lamp"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_weak"
 x = 28
 y = 95
 rot = 0
@@ -1518,7 +1518,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_weak"
 x = 4
 y = 80
 rot = 0
@@ -1534,7 +1534,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_tired"
 x = 13
 y = 73
 rot = 2
@@ -1582,7 +1582,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_tired"
 x = 30
 y = 80
 rot = 0
@@ -1598,7 +1598,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_weak"
 x = 39
 y = 73
 rot = 2
@@ -1630,7 +1630,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_tired"
 x = 48
 y = 73
 rot = 2
@@ -1646,7 +1646,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_weak"
 x = 48
 y = 80
 rot = 0

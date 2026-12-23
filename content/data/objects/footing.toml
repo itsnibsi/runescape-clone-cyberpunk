@@ -109,6 +109,18 @@ category = "tower"
 name = "Lamp"
 examine = "You did that. It buzzes."
 
+[object.footing_lamp_weak]
+model = "neon/footing/lamp_weak.tscn"
+category = "tower"
+name = "Lamp"
+examine = "You did that. It buzzes."
+
+[object.footing_lamp_tired]
+model = "neon/footing/lamp_tired.tscn"
+category = "tower"
+name = "Lamp"
+examine = "You did that. It buzzes."
+
 [object.footing_tank_stand]
 model = "grey/tower/water_tank_stand.glb"
 category = "tower"
