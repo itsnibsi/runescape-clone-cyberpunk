@@ -2926,9 +2926,9 @@ rot = 3
 
 [[object]]
 key = "object.neon_arch"
-x = -9
-y = 23
-rot = 1
+x = -8
+y = 29
+rot = 3
 
 [[object]]
 key = "object.phone_pod"
