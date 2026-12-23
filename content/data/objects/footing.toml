@@ -62,7 +62,7 @@ length = 5
 blocks_projectiles = true
 
 [object.footing_works]
-model = "grey/tower/town_shelter.glb"
+model = "neon/footing/works.glb"
 category = "tower"
 width = 6
 length = 4
@@ -77,7 +77,7 @@ width = 3
 options = ["Hand in", "Read"]
 
 [object.footing_bank]
-model = "grey/tower/bank_crate.tscn"
+model = "neon/footing/bank.glb"
 category = "tower"
 name = "Bank crate"
 examine = "A vault door bolted to a crate. The crate is the weak point."
