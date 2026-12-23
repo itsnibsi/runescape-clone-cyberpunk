@@ -291,3 +291,7 @@ locked by level. The buffer covers about four such drops.
 - Every dark/lit pair of models shares one silhouette.
 - **Floor 1** is Concord's dead concourse, laid out in pairs (runners, marble squares, benches, planters) with forty
   years on top (moss, fallen ceiling). Amber emergency lamps only.
+- **The whole of it is modelled** (kit `tools/blender/neon/footing.py`, grey models kept), after the user approved the
+  Reeve's-yard sample. Dressing never stands on a route; the flat things and fallen ceiling do not block at all.
+- Lamps come in three strengths (one slowly failing); the build board flies a notice on its south post so it reads
+  from the road.
