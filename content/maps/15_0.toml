@@ -1154,18 +1154,6 @@ x = 1016
 y = 1
 rot = 0
 
-[[object]]
-key = "object.city_wash_stack"
-x = 981
-y = 0
-rot = 0
-
-[[object]]
-key = "object.city_wash_cart"
-x = 1008
-y = 0
-rot = 0
-
 [[npc]]
 key = "npc.city_resident"
 x = 960

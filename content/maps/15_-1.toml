@@ -71,6 +71,18 @@ rows = [
 ]
 
 [[object]]
+key = "object.city_wash_cart"
+x = 992
+y = -2
+rot = 0
+
+[[object]]
+key = "object.city_wash_stack"
+x = 985
+y = -2
+rot = 0
+
+[[object]]
 key = "object.city_shack_6x4"
 x = 997
 y = -61
@@ -678,14 +690,14 @@ rot = 0
 
 [[object]]
 key = "object.city_wash_cart"
-x = 998
-y = -4
+x = 1007
+y = -2
 rot = 0
 
 [[object]]
 key = "object.city_wash_stack"
-x = 1002
-y = -4
+x = 1010
+y = -2
 rot = 0
 
 [[object]]

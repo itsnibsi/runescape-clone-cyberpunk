@@ -1126,18 +1126,6 @@ x = 1064
 y = 1
 rot = 0
 
-[[object]]
-key = "object.city_wash_cart"
-x = 1045
-y = 0
-rot = 0
-
-[[object]]
-key = "object.city_wash_stack"
-x = 1055
-y = 0
-rot = 0
-
 [[npc]]
 key = "npc.city_cook"
 x = 1036
