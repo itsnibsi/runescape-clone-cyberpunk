@@ -1,7 +1,7 @@
 # World, tone and writing
 
-Proposed; refine with the user. The first area is `junction.md`. The whole world (map, regions, travel, factions, build
-order) is `world-map.md` and the files it links; its frame was settled on 2026-12-09, names come region by region.
+Proposed; refine with the user. What is being built now is the Dead Tower (`tower/pitch.md`); the first town is
+`brakemans-cross.md`. The older world map and faction papers were cut in the rework (git history).
 
 ## World, lore and tone
 Write the world bible in `docs/world/` as it grows. Starting proposal:

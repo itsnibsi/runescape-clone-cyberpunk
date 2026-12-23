@@ -4,6 +4,10 @@ Written 2026-12-16 from a long design conversation with the user. **Part 1** is 
 proposed milestone, not yet approved and not yet checked against the running game. Anything marked *(suggestion)*,
 and every example name or line of text, was proposed by Claude and is not canon until the user says so.
 
+> **Partly superseded 2026-12-22.** The place being built is now the Dead Tower and the town at its foot
+> (`world/tower/pitch.md`), not the market town. Part 1 still says how the game should feel; its place and landmark,
+> and all of Part 2, are history. The current milestone is in `STATUS.md`.
+
 ## Part 1: The vision
 
 ### In one paragraph

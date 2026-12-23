@@ -34,6 +34,7 @@ headings and read only that section. Finished plans are deleted; git history is 
 | `design/ui-elements.md` | Element kinds and their states | a new panel or widget |
 | `design/ui-format.md` | Windows and themes as data (being built: ADR 0033) | the interface plan |
 | `design/ui-editor.md` | The interface editor (`F7`): keys, screen, rules, code | changing a window or the look, or the editor |
+| `design/map-editor.md` / `data-editor.md` | The map editor (`F4`) and the data editor (`F6`): keys, screen, rules, code | changing the world, a definition or the editors |
 | `design/interaction.md` | Hover, click, menus, walking to things | input and cursor behaviour |
 | `design/items.md` / `economy.md` | Inventory, equipment, bank, shops; sinks and sources | item or price changes |
 | `design/skills.md` / `progression-ladders.md` / `grind.md` / `combat.md` | Skills, XP, recipes; combat maths | gameplay numbers |
@@ -45,6 +46,7 @@ headings and read only that section. Finished plans are deleted; git history is 
 | `design/art-wishlist.md` | Items and things still drawn with a stand-in | picking what to model next |
 | **world/** (lore; tone and names are the user's call) | | |
 | `world/world.md` | Tone, look, the short version | any text, quest or area |
+| `world/tower/pitch.md` / `content.md` | **The Dead Tower, what is being built now**: hook, core loop, first 30 minutes; its draft content | work on the tower, Footing or their quests |
 | `world/brakemans-cross.md` | The first town: plan, people, tone | work in or on the Cross |
 | `design/neon-kit.md` | How a kit model is made, its materials, light and budget | any new model |
 | `world/art-direction.md` | How the world should look: premise, three tech layers, palette, lighting, factions, regions | any art, model, area or UI look decision |
