@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 90
 npc = 240
-object = 981
+object = 982
 var = 29
 shop = 10
 recipe = 47
@@ -351,6 +351,7 @@ acres_flowerbed = 117
 acres_gnome = 118
 acres_home = 979
 acres_lamp = 949
+acres_notice = 981
 acres_sprinkler = 119
 acres_tulips = 980
 ad_pillar = 697

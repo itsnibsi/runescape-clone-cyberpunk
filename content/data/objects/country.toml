@@ -135,6 +135,12 @@ width = 8
 length = 7
 blocks_projectiles = true
 
+[object.acres_notice]
+model = "neon/country/acres_notice.glb"
+category = "scenery"
+name = "Residents' notice"
+examine = "CONCORD RESIDENTS' NOTICE: Your lawn is happiest at 4 cm! Lawns above 4 cm will be helped. Have a Model day."
+
 [object.acres_fence]
 model = "neon/country/acres_fence.glb"
 category = "scenery"

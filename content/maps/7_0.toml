@@ -145,24 +145,6 @@ y = 0
 rot = 0
 
 [[object]]
-key = "object.solar_array"
-x = 453
-y = 1
-rot = 0
-
-[[object]]
-key = "object.solar_array"
-x = 462
-y = 1
-rot = 0
-
-[[object]]
-key = "object.solar_array"
-x = 490
-y = 1
-rot = 0
-
-[[object]]
 key = "object.house_wall"
 x = 472
 y = 3
@@ -3046,12 +3028,6 @@ y = 20
 rot = 0
 
 [[object]]
-key = "object.notice_board_nk"
-x = 468
-y = 18
-rot = 0
-
-[[object]]
 key = "object.acres_lamp"
 x = 453
 y = 13
@@ -3181,6 +3157,12 @@ rot = 0
 key = "object.acres_lamp"
 x = 484
 y = 39
+rot = 0
+
+[[object]]
+key = "object.acres_notice"
+x = 468
+y = 18
 rot = 0
 
 [[npc]]
