@@ -10,7 +10,8 @@ items = { "item.pry_bar" = 1, "item.copper_wire" = 2 }
 do = "interact"
 object = "object.wire_shutter"
 at = [46, 143]
-wait = 120
+# Long enough for a run of missed rolls, short enough that floor 1's guards don't knock us out (100 seeds pass).
+wait = 180
 
 [[expect]]
 after = 1
