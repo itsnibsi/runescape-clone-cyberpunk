@@ -1470,11 +1470,11 @@ def sweeper():
              part("head", (0, -0.06, 1.55), head, "body", "head", amp=0.05),
              part("arm", (0.56, -0.05, 1.2), arm, "body", "arm", amp=0.35, phase=0.1),
              part("claw", (0.76, -0.17, 0.86), forearm, "arm", "arm", amp=0.3, phase=0.1),
-             part("broom", (-0.56, -0.05, 1.18), broom, "body", "arm", amp=0.18, phase=0.6),
-             part("roller", (0, -0.52, 0.19), roller, "", "spin", axis=(1, 0, 0), speed=14.0, idle_speed=2.5)]
+             part("broom", (-0.56, -0.05, 1.18), broom, "body", "arm", amp=0.45, phase=0.6),
+             part("roller", (0, -0.52, 0.19), roller, "", "spin", axis=(1, 0, 0), speed=14.0, idle_speed=12.0)]
     for pid, x, way in (("brush_l", 0.52, 1), ("brush_r", -0.52, -1)):
         parts.append(part(pid, (x, -0.46, 0.11), brush, "", "spin", mesh="brush", axis=(0, 0, 1), speed=13.0 * way,
-                          idle_speed=3.0 * way))
+                          idle_speed=13.0 * way))
     for pid, x in (("wheel_l", 0.56), ("wheel_r", -0.56)):
         parts.append(part(pid, (x, 0.22, 0.24), wheel_part, "", "wheel", mesh="wheel", amp=0.6))
     return Creature("sweeper", parts, 1.9, walk_pace=9.0, run_pace=15.0, bob=0.02, sway=0.045, lean=0.12,
