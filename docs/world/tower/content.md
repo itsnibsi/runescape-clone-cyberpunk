@@ -295,3 +295,7 @@ locked by level. The buffer covers about four such drops.
   Reeve's-yard sample. Dressing never stands on a route; the flat things and fallen ceiling do not block at all.
 - Lamps come in three strengths (one slowly failing); the build board flies a notice on its south post so it reads
   from the road.
+- Every model keeps the box of the grey one it replaced (gate piers and hall columns 15 m, partitions 4 m).
+- At stage 0 the south yards are found by cold cloud-light, pale footpaths, two banked drums and a tired lantern
+  (which goes out when the street lights). The last stage strings bunting and lanterns over both roads and opens two
+  green stalls. `client/plays/footing.txt` walks the errands and floor 1.

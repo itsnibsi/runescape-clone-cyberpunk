@@ -214,7 +214,7 @@ def _fence(name, seed, variant):
         m.cable((0.07, 0.55, z), (1.5, 0.55, z), 0.06, 0.008, surface="black", steps=4)
         m.cable((1.5, 0.55, z), (2.93, 0.55, z), 0.07, 0.008, surface="black", steps=4)
     m.quad((0.5, 0.55, 1.78), (0.72, 0.55, 1.76), (0.78, 0.5, 1.45), (0.55, 0.5, 1.4), r.choice(["cloth_red", "tarp_blue"]), True)
-    return done(m)
+    return fitted(done(m), height=1.88, depth=0.16)
 
 
 def footing_fence():
@@ -234,7 +234,22 @@ def footing_post():
         m.cyl((0.53, 0.55, 1.4 + k * 0.045), 0.17, 0.025, "black", sides=10, cap=False)
     m.cable((0.55, 0.55, 1.75), (0.95, 0.3, 0.05), 0.1, 0.012, surface="black")
     m.quad((0.5, 0.45, 1.95), (0.85, 0.4, 1.85), (0.8, 0.4, 1.55), (0.5, 0.45, 1.65), "tarp_orange", True)
-    return done(m)
+    return fitted(done(m), depth=0.9)
+
+
+def fitted(m, width=None, height=None, depth=None):
+    """Scale a finished model to the box of the grey one it replaces; light quads do not count towards it."""
+    body = [v for key, part in m.parts.items() if "glow" not in str(key) for v in part["v"]]
+    lo = [min(v[i] for v in body) for i in range(3)]
+    hi = [max(v[i] for v in body) for i in range(3)]
+    k = [1.0 if want is None else want / (hi[i] - lo[i]) for i, want in enumerate((width, depth, height))]
+    mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, 0.0]
+    def at(v):
+        return v.__class__([mid[i] + (v[i] - mid[i]) * k[i] for i in range(3)])
+    for part in m.parts.values():
+        part["v"] = [at(v) for v in part["v"]]
+    m.lights = [(at(light[0]), *light[1:]) for light in m.lights]
+    return m
 
 
 def footing_gate_pier():
@@ -253,6 +268,21 @@ def footing_gate_pier():
         m.box((0.3 + k * 0.45, 0.28, 0.14), (0.42, 0.3, 0.26), "cloth_cream", 0.09, turn=r.uniform(-12, 12))
     for k in range(3):
         m.box((0.52 + k * 0.45, 0.3, 0.38), (0.42, 0.28, 0.22), "cloth_cream", 0.09, turn=r.uniform(-12, 12))
+    m.box((1.0, 1.2, 7.6), (1.2, 1.1, 8.7), "concrete", 0.06, taper=0.86)
+    for z in (4.0, 8.0, 12.0):
+        m.box((1.0, 1.2, z), (1.5, 1.36, 0.3), "concrete_dark", 0.05)
+    for k in (-1, 1):
+        m.box((1.0 + k * 0.33, 0.66, 8.0), (0.09, 0.06, 7.6), "clad_dark", 0.01)
+    m.box((1.0, 1.2, 13.0), (0.95, 0.9, 1.9), "concrete", 0.08, taper=0.7)
+    m.box((0.82, 1.2, 14.35), (0.4, 0.55, 0.9), "concrete_dark", 0.06, taper=0.6)
+    for k in range(5):
+        x, y = r.uniform(0.75, 1.3), r.uniform(0.95, 1.45)
+        m.rod((x, y, 13.8), (x + r.uniform(-0.15, 0.15), y, 14.5 + r.random() * 0.5), 0.02, "rust", 4)
+    m.rod((1.12, 1.2, 13.8), (1.12, 1.2, 15.0), 0.025, "rust", 4)
+    concord(m, (1.0, 0.56, 5.4), 1.2, False, "teal", -3)
+    for k, z in enumerate((6.6, 7.3, 9.4)):
+        m.ball((0.45 + 0.3 * k, 0.62, z), 0.14, "leaf", 6, 3, 0.8)
+    m.pipe([(0.4, 0.62, 3.3), (0.5, 0.6, 5.0), (0.42, 0.62, 7.0), (0.6, 0.6, 9.6)], 0.035, "root", 4, joints=False)
     return done(m)
 
 
@@ -360,11 +390,11 @@ def _small(name, lit):
 
 
 def footing_shack():
-    return _small("shack", True)
+    return fitted(_small("shack", True), height=4.15)
 
 
 def footing_shack_dark():
-    return _small("shack_dark", False)
+    return fitted(_small("shack_dark", False), height=4.15)
 
 
 # -- the works, the board, the bank, the fire, the kitchen ----------------------------------------------------------
@@ -431,17 +461,17 @@ def footing_board():
     for k in range(4):
         m.cyl((0.6 + k * 0.17, 0.43, 0.665), 0.022, 0.1, "chalk", "x", 6)
     jug(m, 2.6, 0.2, 0.0, "plastic_yellow")
-    # The board itself stands side-on to anyone walking up from the south, so it flies its own notice over that end.
-    m.rod((0.1, 0.6, 2.6), (0.1, 0.6, 4.55), 0.07, "rust", 8)
-    m.box((0.1, 0.6, 3.75), (0.1, 1.55, 1.25), "paint_yellow", 0.02)
-    m.box((0.1, 0.6, 4.45), (0.16, 1.65, 0.1), "rust", 0.01)
-    face = 0.1 - 0.062
-    m.box((face, 0.6, 4.2), (0.014, 1.35, 0.22), "paint_red", 0)
-    for k, (y, z) in enumerate(((1.05, 3.74), (0.6, 3.7), (0.15, 3.76), (0.85, 3.34), (0.32, 3.32))):
-        m.box((face, y, z), (0.014, 0.34, 0.36), "paper", 0, turn=((k % 3 - 1) * 5, 0, 0))
+    # The board stands side-on to anyone walking up from the south: its roof and south end are painted to be found.
+    m.box((1.5, 0.45, 2.66), (3.0, 0.5, 0.025), "paint_yellow", 0, turn=(16, 0, 0))
+    for k in range(5):
+        m.box((0.45 + k * 0.52, 0.45, 2.69), (0.22, 0.34, 0.02), "paper", 0, turn=(16, 0, (k % 3 - 1) * 6))
+    m.box((0.06, 0.6, 2.0), (0.06, 0.6, 1.2), "paint_yellow", 0.01)
+    m.box((0.02, 0.6, 2.46), (0.012, 0.54, 0.18), "paint_red", 0)
+    for k, (y, z) in enumerate(((0.75, 2.12), (0.45, 2.08), (0.62, 1.68))):
+        m.box((0.02, y, z), (0.012, 0.24, 0.3), "paper", 0, turn=((k % 3 - 1) * 5, 0, 0))
         for line in range(3):
-            m.box((face - 0.01, y, z + 0.09 - line * 0.09), (0.008, 0.22, 0.035), "black", 0)
-    return done(m)
+            m.box((0.01, y, z + 0.07 - line * 0.07), (0.008, 0.16, 0.03), "black", 0)
+    return fitted(done(m), height=2.74, depth=0.66)
 
 
 def footing_bank():
@@ -467,7 +497,7 @@ def footing_bank():
         m.ball(hub + d, 0.04, "brass", 6, 3)
     m.box((0.5, 0.55, 1.05), (0.5, 0.45, 0.08), "tarp_green", 0.02, turn=14)
     m.box((0.42, 0.5, 1.13), (0.22, 0.3, 0.07), "paint_red", 0.01, turn=-12)
-    return done(m)
+    return fitted(done(m), height=1.0, depth=0.95)
 
 
 def footing_fire():
@@ -495,7 +525,7 @@ def footing_fire():
     m.halo((0.5, 0.12, 1.3), 2.6, "sodium", 0.34)
     m.pool((0.5, 0.5, 0.0), 6.0, "sodium", 0.28)
     m.light((0.5, 0.5, 1.9), "sodium", 3.2, 14.0, wavers=True)
-    return done(m)
+    return fitted(done(m), width=0.81, height=1.17, depth=0.78)
 
 
 def footing_kitchen():
@@ -549,32 +579,32 @@ LAMPS = {"full": (4, 1.6, 0.24, 4.4, 0.15, 1.9, 9.0, False), "weak": (2.5, 1.1, 
 def _lamp(name, lit, kind="full"):
     m = new(name, 15)
     m.box((0.5, 0.5, 0.16), (0.55, 0.55, 0.32), "concrete_dark", 0.05)
-    tyre(m, 0.5, 0.5, 0.28, 0.27, 0.14)
+    tyre(m, 0.5, 0.5, 0.28, 0.33, 0.14)
     m.rod((0.5, 0.5, 0.3), (0.5, 0.5, 2.6), 0.085, "rust", 8)
-    m.rod((0.5, 0.5, 2.6), (0.5, 0.5, 4.2), 0.06, "galv", 8)
+    m.rod((0.5, 0.5, 2.6), (0.5, 0.5, 4.6), 0.06, "galv", 8)
     for z in (0.9, 2.6, 3.6):
         m.cyl((0.5, 0.5, z), 0.11, 0.09, "gunmetal", sides=8)
-    m.pipe([(0.5, 0.5, 4.2), (0.5, 0.4, 4.6), (0.5, 0.14, 4.68), (0.5, -0.02, 4.55)], 0.045, "galv", 6)
-    m.cable((0.56, 0.5, 4.1), (0.55, 0.54, 0.35), 0.05, 0.016, surface="rubber", steps=10)
+    m.pipe([(0.5, 0.5, 4.6), (0.5, 0.46, 5.0), (0.5, 0.36, 5.08), (0.5, 0.28, 4.95)], 0.045, "galv", 6)
+    m.cable((0.56, 0.5, 4.5), (0.55, 0.54, 0.35), 0.05, 0.016, surface="rubber", steps=10)
     # The head: a Concord corridor fitting in a cage of bar.
-    m.lathe((0.5, -0.02, 4.18), [(0.2, 0.2), (0.26, 0.24), (0.3, 0.32), (0.14, 0.45), (0.04, 0.48)], "paint_green", 10)
+    m.lathe((0.5, 0.28, 4.6), [(0.24, 0.2), (0.31, 0.24), (0.36, 0.32), (0.16, 0.45), (0.04, 0.48)], "paint_green", 10)
     for k in range(4):
         a = k * math.tau / 4 + math.pi / 4
-        x, y = 0.5 + math.cos(a) * 0.2, -0.02 + math.sin(a) * 0.2
-        m.rod((x, y, 4.38), (0.5 + math.cos(a) * 0.13, -0.02 + math.sin(a) * 0.13, 3.98), 0.014, "gunmetal", 4)
-    m.cyl((0.5, -0.02, 3.98), 0.15, 0.03, "gunmetal", sides=8, cap=False)
+        x, y = 0.5 + math.cos(a) * 0.24, 0.28 + math.sin(a) * 0.24
+        m.rod((x, y, 4.8), (0.5 + math.cos(a) * 0.13, 0.28 + math.sin(a) * 0.13, 4.4), 0.014, "gunmetal", 4)
+    m.cyl((0.5, 0.28, 4.4), 0.15, 0.03, "gunmetal", sides=8, cap=False)
     m.box((0.5, 0.42, 1.5), (0.18, 0.08, 0.26), "paint_grey", 0.02)
     if lit:
         glow, hs, hp, pw, pp, energy, reach, wavers = LAMPS[kind]
-        m.lathe((0.5, -0.02, 4.02), [(0.02, 0), (0.13, 0.08), (0.16, 0.2), (0.14, 0.36)], f"glow:amber*{glow}", 10)
+        m.lathe((0.5, 0.28, 4.44), [(0.02, 0), (0.13, 0.08), (0.16, 0.2), (0.14, 0.36)], f"glow:amber*{glow}", 10)
         m.box((0.5, 0.37, 1.56), (0.03, 0.02, 0.03), "glow:amber*3", 0)
-        m.halo((0.5, -0.24, 4.15), hs, "amber", hp)
-        m.pool((0.5, -0.1, 0.0), pw, "sodium", pp)
-        m.light((0.5, -0.1, 4.0), "amber", energy, reach, wavers)
+        m.halo((0.5, 0.06, 4.57), hs, "amber", hp)
+        m.pool((0.5, 0.2, 0.0), pw, "sodium", pp)
+        m.light((0.5, 0.2, 4.4), "amber", energy, reach, wavers)
     else:
-        m.lathe((0.5, -0.02, 4.02), [(0.02, 0), (0.13, 0.08), (0.16, 0.2), (0.14, 0.36)], "glass", 10)
+        m.lathe((0.5, 0.28, 4.44), [(0.02, 0), (0.13, 0.08), (0.16, 0.2), (0.14, 0.36)], "glass", 10)
         m.box((0.5, 0.37, 1.56), (0.03, 0.02, 0.03), "black", 0)
-    return done(m)
+    return fitted(done(m), depth=0.74)
 
 
 def footing_lamp_dark():
@@ -609,12 +639,12 @@ def _tank(name, full):
         m.box((2.5, y, 3.45), (3.9, 0.22, 0.2), "rust", 0.02)
     for k in range(8):
         m.box((0.75 + k * 0.5, 2.5, 3.6), (0.46, 3.9, 0.08), "root" if k % 3 else "wood", 0.015)
-    town.ladder(m, 0.8, 0.0, 3.7, 0.5)
+    town.ladder(m, 0.8, 0.0, 3.3, 0.5)
     if not full:
         # What it is waiting for, lying by its feet.
         for k, y in enumerate((0.35, 0.6, 0.85)):
             m.cyl((2.6 + 0.1 * k, y, 0.13), 0.12, 2.6, "galv", "x", 10)
-        m.pipe([(2.5, 2.5, 3.65), (2.5, 2.5, 4.3)], 0.14, "galv", 8)
+        m.pipe([(2.5, 2.5, 3.65), (2.5, 2.5, 3.9)], 0.14, "galv", 8)
         for k in range(4):
             m.box((2.0 + k * 0.3, 2.9, 3.72), (0.25, 1.0, 0.06), "clad", 0.01, turn=8 * k)
         tyre(m, 3.6, 1.5, 3.65, 0.4, 0.2)
@@ -651,15 +681,14 @@ def footing_washing():
     m = new("washing", 19)
     for x in (0.5, 3.5):
         m.box((x, 0.5, 1.15), (0.1, 0.1, 2.3), "rust", 0.02)
-        m.box((x, 0.5, 2.2), (0.08, 0.7, 0.08), "root", 0)
-        tyre(m, x, 0.5, 0, 0.3, 0.18)
-    town.washing(m, (0.5, 0.25, 2.22), (3.5, 0.25, 2.22), sag=0.14, h=0.85)
+        m.box((x, 0.5, 0.05), (0.1, 0.1, 0.1), "concrete_dark", 0.01)
+    town.washing(m, (0.5, 0.5, 2.2), (3.5, 0.5, 2.2), sag=0.14, h=0.85)
     town.washing(m, (0.5, 0.78, 2.18), (3.5, 0.78, 2.18), sag=0.12, h=0.55)
     m.lathe((2.0, 0.5, 0), [(0.25, 0), (0.34, 0.3), (0.36, 0.32), (0.3, 0.3)], "plastic_blue", 10)
     for k in range(4):
         m.ball((2.0 + m.rng.uniform(-.12, .12), 0.5 + m.rng.uniform(-.1, .1), 0.3), 0.14,
                m.rng.choice(["cloth_cream", "cloth_red", "tarp_blue"]), 6, 3, 0.6)
-    return done(m)
+    return fitted(done(m), height=2.2, depth=0.1)
 
 
 # -- wrecks and sources ----------------------------------------------------------------------------------------------
@@ -703,11 +732,11 @@ def _hauler(name, spent):
 
 
 def causeway_wreck():
-    return _hauler("hauler", False)
+    return fitted(_hauler("hauler", False), height=2.03)
 
 
 def causeway_wreck_spent():
-    return _hauler("hauler_spent", True)
+    return fitted(_hauler("hauler_spent", True), height=2.03)
 
 
 def _security(name, spent):
@@ -776,11 +805,11 @@ def _delivery(name, spent):
 
 
 def tower_delivery_cart():
-    return _delivery("delivery_cart", False)
+    return fitted(_delivery("delivery_cart", False), height=2.03)
 
 
 def tower_delivery_cart_spent():
-    return _delivery("delivery_cart_spent", True)
+    return fitted(_delivery("delivery_cart_spent", True), height=2.03)
 
 
 def _shutter(name, spent):
@@ -1010,15 +1039,15 @@ def tower_wall_4x6():
 
 
 def tower_inner_wall():
-    """A partition, a little over three metres, low enough to see a room over: marble dado, pale composite, one strip of bronze."""
+    """A partition, four metres and thin, as in grey: marble dado, pale composite, one strip of bronze."""
     m = new("inner_wall", 44)
-    m.box((0.5, 0.9, 1.55), (1.0, 0.18, 3.1), "clad", 0)
-    m.box((0.5, 0.79, 0.5), (1.0, 0.07, 1.0), "marble", 0.012)
-    m.box((0.5, 0.76, 1.04), (1.0, 0.1, 0.08), "bronze", 0.01)
-    m.box((0.5, 0.8, 2.15), (0.9, 0.03, 1.9), "clad_pale", 0.015)
-    m.box((0.5, 0.9, 3.17), (1.0, 0.3, 0.16), "marble_dark", 0.02)
+    m.box((0.5, 0.9, 1.95), (1.0, 0.17, 3.9), "clad", 0)
+    m.box((0.5, 0.825, 0.5), (1.0, 0.04, 1.0), "marble", 0.012)
+    m.box((0.5, 0.82, 1.04), (1.0, 0.06, 0.08), "bronze", 0.01)
+    m.box((0.5, 0.812, 2.55), (0.9, 0.02, 2.6), "clad_pale", 0.015)
+    m.box((0.5, 0.9, 3.92), (1.0, 0.2, 0.16), "marble_dark", 0.02)
     for k in range(3):
-        m.ball((0.15 + k * 0.33 + m.rng.uniform(-0.1, 0.1), 0.74, 0.05), m.rng.uniform(0.05, 0.11), "moss", 6, 3, 0.6)
+        m.ball((0.15 + k * 0.33 + m.rng.uniform(-0.1, 0.1), 0.85, 0.05), m.rng.uniform(0.04, 0.05), "moss", 6, 3, 0.6)
     return done(m)
 
 
@@ -1027,15 +1056,15 @@ def tower_column():
     r = m.rng
     m.box((1.0, 1.0, 0.35), (1.9, 1.9, 0.7), "marble_dark", 0.08)
     m.box((1.0, 1.0, 0.85), (1.6, 1.6, 0.3), "marble", 0.07)
-    m.cyl((1.0, 1.0, 5.0), 0.62, 8.0, "clad_pale", sides=16)
+    m.cyl((1.0, 1.0, 7.55), 0.62, 13.1, "clad_pale", sides=16)
     for k in range(12):
         a = k * math.tau / 12
-        m.rod((1.0 + math.cos(a) * 0.63, 1.0 + math.sin(a) * 0.63, 1.2), (1.0 + math.cos(a) * 0.63, 1.0 + math.sin(a) * 0.63, 8.4),
+        m.rod((1.0 + math.cos(a) * 0.63, 1.0 + math.sin(a) * 0.63, 1.2), (1.0 + math.cos(a) * 0.63, 1.0 + math.sin(a) * 0.63, 13.6),
               0.035, "clad", 4)
-    for z in (1.15, 3.6, 8.6):
+    for z in (1.15, 3.6, 8.6, 13.8):
         m.cyl((1.0, 1.0, z), 0.72, 0.22, "bronze", sides=16)
-    m.lathe((1.0, 1.0, 8.7), [(0.64, 0), (0.95, 0.5), (0.95, 0.62), (0.0, 0.62)], "marble", 16)
-    m.box((1.0, 1.0, 9.55), (1.95, 1.95, 0.45), "marble_dark", 0.06)
+    m.lathe((1.0, 1.0, 13.9), [(0.64, 0), (0.95, 0.5), (0.95, 0.62), (0.0, 0.62)], "marble", 16)
+    m.box((1.0, 1.0, 14.75), (1.95, 1.95, 0.45), "marble_dark", 0.06)
     # Concord's direction plate, and what it has been corrected to.
     m.box((1.0, 0.33, 2.3), (0.75, 0.06, 0.5), "panels_dark", 0.02)
     for k, w in enumerate((0.55, 0.4)):
@@ -1093,6 +1122,13 @@ def tower_core_head():
         m.box((4 + math.sin(a) * 1.0, 0.08, 7.3 + math.cos(a) * 1.0), (0.07, 0.02, 0.24), "black", 0, turn=(0, math.degrees(a), 0))
     m.box((3.72, 0.06, 7.3), (0.66, 0.02, 0.1), "black", 0)
     m.box((4.0, 0.05, 7.78), (0.07, 0.02, 0.96), "black", 0)
+    m.box((4.0, 2.3, 11.55), (7.8, 3.4, 4.3), "clad_dark", 0.06)
+    for k in range(5):
+        x = 1.0 + k * 1.5
+        m.box((x, 0.58, 11.5), (0.9, 0.08, 3.0), "black", 0)
+        m.box((x, 0.53, 11.5), (0.07, 0.04, 3.0), "bronze", 0)
+        m.box((x, 0.53, 11.9), (0.9, 0.04, 0.07), "bronze", 0)
+    m.box((4.0, 0.6, 13.62), (8.0, 0.9, 0.36), "marble", 0.04)
     return done(m)
 
 
@@ -1137,16 +1173,16 @@ def tower_fountain():
 def _hall_light(name, halo, pool, energy, wavers):
     """A concourse standard running on whatever is left: amber, the emergency circuit."""
     m = new(name, 56)
-    m.cyl((0.5, 0.5, 0.08), 0.32, 0.16, "marble_dark", sides=12)
+    m.cyl((0.5, 0.5, 0.08), 0.16, 0.16, "marble_dark", sides=12)
     m.cyl((0.5, 0.5, 2.2), 0.055, 4.4, "bronze", sides=8)
     for z in (1.0, 3.6):
         m.cyl((0.5, 0.5, z), 0.09, 0.07, "bronze", sides=8)
-    m.box((0.5, 0.5, 4.42), (0.9, 0.08, 0.06), "bronze", 0.015)
+    m.box((0.5, 0.5, 4.42), (0.56, 0.08, 0.06), "bronze", 0.015)
     for s in (-1, 1):
-        x = 0.5 + s * 0.42
-        m.lathe((x, 0.5, 4.12), [(0.05, 0), (0.17, 0.08), (0.2, 0.22), (0.11, 0.32)], "glow:amber*3" if s > 0 else "glass", 10)
-        m.cyl((x, 0.5, 4.46), 0.14, 0.05, "bronze", sides=10)
-    m.halo((0.92, 0.35, 4.25), 1.3, "amber", halo)
+        x = 0.5 + s * 0.26
+        m.lathe((x, 0.5, 4.12), [(0.04, 0), (0.12, 0.08), (0.14, 0.22), (0.08, 0.32)], "glow:amber*3" if s > 0 else "glass", 10)
+        m.cyl((x, 0.5, 4.46), 0.1, 0.05, "bronze", sides=10)
+    m.halo((0.76, 0.35, 4.25), 1.3, "amber", halo)
     m.pool((0.5, 0.5, 0.0), 8.0, "sodium", pool)
     m.light((0.5, 0.5, 4.0), "warm", energy, 15.0, wavers)
     return done(m)
@@ -1184,11 +1220,11 @@ def _barred(name, seed, sign):
 
 
 def cell_room_bar():
-    return _barred("cell_door", 58, "pulse:amber*4")
+    return fitted(_barred("cell_door", 58, "pulse:amber*4"), depth=0.4)
 
 
 def pump_hall_door():
-    return _barred("pump_door", 60, "pulse:red*3")
+    return fitted(_barred("pump_door", 60, "pulse:red*3"), depth=0.4)
 
 
 # -- dressing: what makes it lived in --------------------------------------------------------------------------------
@@ -1482,6 +1518,97 @@ def tower_planter():
     return done(m)
 
 
+# -- what the south yards are seen by, and what the last stage brings -----------------------------------------------
+def footing_moonlight():
+    """Cloud-light falling in a yard: pale stones that catch it, and a weak cold fill high over them."""
+    m = new("moonlight", 90)
+    r = m.rng
+    for _ in range(9):
+        m.box((r.uniform(0.1, 0.9), r.uniform(0.1, 0.9), 0.025), (r.uniform(0.08, 0.2), r.uniform(0.08, 0.16), 0.05),
+              "chalk", 0.02, turn=r.uniform(0, 180))
+    m.light((0.5, 0.5, 6.0), "white", 0.85, 13.0)
+    return done(m)
+
+
+def footing_stones():
+    """A footpath of cladding offcuts, pale enough to find in the dark."""
+    m = new("stones", 91)
+    r = m.rng
+    for k in range(6):
+        m.box((0.5 + r.uniform(-0.1, 0.1), 0.3 + k * 0.67, 0.03), (r.uniform(0.6, 0.78), r.uniform(0.46, 0.56), 0.05),
+              "chalk" if k % 3 == 1 else "clad_pale", 0.02, turn=r.uniform(-9, 9))
+    return done(m)
+
+
+def footing_embers():
+    """A drum cut down low, last night's fire still in it."""
+    m = new("embers", 92)
+    r = m.rng
+    m.cyl((0.5, 0.5, 0.2), 0.36, 0.4, "rust", sides=12, cap=False)
+    m.cyl((0.5, 0.5, 0.33), 0.33, 0.04, "black", sides=12)
+    for _ in range(12):
+        m.box((0.5 + r.uniform(-0.2, 0.2), 0.5 + r.uniform(-0.2, 0.2), 0.37), (0.09, 0.07, 0.05),
+              "glow:red*%.1f" % r.uniform(1.5, 3.5), 0, turn=r.uniform(0, 180))
+    m.halo((0.5, 0.3, 0.55), 0.9, "sodium", 0.18)
+    m.pool((0.5, 0.5, 0.0), 2.6, "sodium", 0.13)
+    m.light((0.5, 0.5, 0.9), "sodium", 1.1, 5.5)
+    return done(m)
+
+
+def footing_hand_lamp():
+    """One lantern on a stick, on its last cell."""
+    m = new("hand_lamp", 93)
+    tyre(m, 0.5, 0.5, 0.0, 0.3, 0.18)
+    m.rod((0.5, 0.5, 0.1), (0.5, 0.5, 1.75), 0.04, "rust", 6)
+    m.rod((0.5, 0.5, 1.72), (0.5, 0.24, 1.72), 0.025, "rust", 4)
+    m.cyl((0.5, 0.22, 1.52), 0.09, 0.2, "glow:amber*2.5", sides=8)
+    for z in (1.4, 1.65):
+        m.cyl((0.5, 0.22, z), 0.11, 0.04, "gunmetal", sides=8)
+    m.halo((0.5, 0.1, 1.52), 0.8, "amber", 0.2)
+    m.pool((0.5, 0.3, 0.0), 2.8, "sodium", 0.1)
+    m.light((0.5, 0.2, 1.6), "amber", 0.9, 6.0, True)
+    return done(m)
+
+
+def footing_festoon():
+    """Ten metres of jar lanterns and Concord bunting over a road: power to spare, at last."""
+    m = new("festoon", 94)
+    for x in (0.5, 9.5):
+        m.box((x, 0.5, 2.25), (0.12, 0.12, 4.5), "rust", 0.02)
+        tyre(m, x, 0.5, 0, 0.3, 0.18)
+    town.string_lights(m, (0.5, 0.5, 4.45), (9.5, 0.5, 4.45), 11, 0.5, ["amber", "warm", "amber"])
+    town.washing(m, (0.5, 0.56, 4.15), (9.5, 0.56, 4.15), sag=0.45, h=0.38)
+    for x in (3.0, 7.0):
+        m.pool((x, 0.5, 0.0), 4.2, "sodium", 0.11)
+    m.light((5.0, 0.5, 3.6), "warm", 1.4, 9.0)
+    return done(m)
+
+
+def footing_stall():
+    """Somebody has enough to sell: greens off the beds and water by the can, under a new stripe."""
+    m = new("stall", 95)
+    r = m.rng
+    m.box((1.5, 1.05, 0.5), (2.6, 0.8, 0.9), "wood", 0.04)
+    m.box((1.5, 1.0, 0.98), (2.8, 0.95, 0.07), "clad_pale", 0.02)
+    for x in (0.15, 2.85):
+        m.box((x, 1.55, 1.3), (0.1, 0.1, 2.6), "rust", 0.015)
+    m.push((0, 1.55, 0))
+    town.awning(m, 1.5, 2.6, 2.9, 1.3, ("cloth_cream", "tarp_green"), 0.35, False)
+    m.pop()
+    for k in range(14):
+        m.ball((0.45 + (k % 7) * 0.2 + r.uniform(-0.04, 0.04), 0.78 + (k // 7) * 0.24, 1.08), r.uniform(0.07, 0.1),
+               ["leaf", "leaf", "paint_red", "paint_yellow"][k % 4], 6, 3, 0.8)
+    for k, kind in enumerate(("plastic_blue", "plastic_yellow", "plastic_blue")):
+        jug(m, 2.05 + k * 0.28, 1.05, 1.02, kind)
+    m.box((1.5, 0.63, 0.55), (1.2, 0.03, 0.34), "paper", 0, turn=(0, 3, 0))
+    for k, w in enumerate((0.9, 0.7)):
+        m.box((1.5, 0.61, 0.62 - k * 0.12), (w, 0.008, 0.045), "black", 0)
+    m.box((0.3, 0.9, 1.15), (0.13, 0.13, 0.24), "glow:amber*4", 0)
+    m.halo((0.3, 0.72, 1.18), 0.8, "amber", 0.3)
+    m.pool((1.5, 0.4, 0.0), 3.6, "sodium", 0.14)
+    return done(m)
+
+
 BUILDERS = (
     footing_fence, footing_fence_b, footing_post, footing_gate_pier, footing_reeve_house, footing_reeve_house_dark,
     footing_shack, footing_shack_dark, footing_works, footing_board, footing_bank, footing_fire, footing_kitchen,
@@ -1491,7 +1618,7 @@ BUILDERS = (
     tower_wall_8, tower_wall_8x6, tower_wall_4x6, tower_inner_wall, tower_column, tower_core_door, tower_core_head,
     tower_fountain, tower_hall_light, tower_hall_light_tired, cell_room_bar, pump_hall_door,
     footing_tarp, footing_cladding_stack, footing_water_butt, footing_stool, footing_veg_bed, footing_tyre_steps,
-    footing_cable_run, footing_chalk, footing_scrap, footing_table, footing_lantern_line, footing_tap, footing_sign,
+    footing_cable_run, footing_chalk, footing_moonlight, footing_stones, footing_embers, footing_hand_lamp, footing_festoon, footing_stall, footing_scrap, footing_table, footing_lantern_line, footing_tap, footing_sign,
     tower_floor_inlay, tower_floor_band, tower_moss, tower_debris, tower_bench, tower_planter)
 
 if __name__ == "__main__":
