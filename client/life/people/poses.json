@@ -2,6 +2,8 @@
 "keys": {
 },
 "tiles": {
+  "-101,32": {"who": "npc.road_scrapper", "pose": "sit_eat", "at": [-101.0, 31.06], "seat": 0.5, "face": 0},
+  "-105,32": {"who": "npc.road_scrapper_b", "pose": "hammer", "at": [-105.35, 32.0], "face": 3},
   "1012,106": {"who": "npc.city_commuter", "pose": "talk", "face": 1},
   "1013,106": {"who": "npc.city_vendor", "pose": "talk", "face": 3},
   "1015,-10": {"who": "npc.city_resident", "pose": "stand", "face": 3},
@@ -16,8 +18,8 @@
   "1065,106": {"who": "npc.city_volunteer", "pose": "warm", "face": 1, "at": [1065.15, 106.0]},
   "1066,-10": {"who": "npc.city_tenant", "pose": "work", "face": 3},
   "1068,107": {"who": "npc.city_sleeper", "pose": "sit_ground", "face": 0},
-  "1270,48": {"who": "npc.city_door_applicant", "pose": "wait", "face": 1},
   "1269,50": {"who": "npc.city_door_watchman", "pose": "arms", "face": 3},
+  "1270,48": {"who": "npc.city_door_applicant", "pose": "wait", "face": 1},
   "147,22": {"who": "npc.market_clerk", "pose": "arms", "face": 1},
   "148,22": {"who": "npc.market_resident", "pose": "talk", "face": 3},
   "153,23": {"who": "npc.market_tenant", "pose": "sit_eat", "at": [153.0, 23.94], "seat": 0.52, "face": 0},
