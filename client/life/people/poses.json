@@ -1,5 +1,6 @@
 {
 "keys": {
+  "npc.grainhold_drover": {"haul": "sack"}
 },
 "tiles": {
   "-101,32": {"who": "npc.road_scrapper", "pose": "sit_eat", "at": [-101.0, 31.06], "seat": 0.5, "face": 0},
@@ -15,6 +16,9 @@
   "-312,32": {"who": "npc.road_beekeeper", "pose": "work", "at": [-312.2, 32.0], "face": 3},
   "-401,66": {"who": "npc.grainhold_grower", "pose": "crouch", "at": [-401.4, 66.4], "face": 3, "prop": "tool"},
   "-401,69": {"who": "npc.grainhold_grower", "pose": "reap", "at": [-401.2, 69.4], "face": 3},
+  "-425,50": {"who": "npc.grainhold_drover", "pose": "carry", "prop": "sack", "face": 0},
+  "-427,48": {"who": "npc.grainhold_drover", "pose": "carry", "prop": "sack", "face": 3},
+  "-429,48": {"who": "npc.grainhold_weigher", "pose": "read", "face": 1},
   "-87,29": {"who": "npc.road_angler", "pose": "fish", "face": 1},
   "1012,106": {"who": "npc.city_commuter", "pose": "talk", "face": 1},
   "1013,106": {"who": "npc.city_vendor", "pose": "talk", "face": 3},

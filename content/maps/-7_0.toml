@@ -1835,9 +1835,9 @@ route = [[-428, 26], [-397, 26]]
 
 [[npc]]
 key = "npc.grainhold_drover"
-x = -425
+x = -427
 y = 48
-route = [[-412, 48], [-412, 30], [-412, 48], [-425, 48]]
+route = [[-414, 48], [-427, 48]]
 
 [[npc]]
 key = "npc.grainhold_delegate"
@@ -1874,3 +1874,8 @@ key = "npc.grainhold_gull"
 x = -392
 y = 24
 wander = 3
+
+[[npc]]
+key = "npc.grainhold_drover"
+x = -425
+y = 50
