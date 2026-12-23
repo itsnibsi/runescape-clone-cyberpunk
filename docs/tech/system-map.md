@@ -9,7 +9,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 | `shared/` | used by server, client extension and tools: constants, branding, `xp`, `coords`, `collision`, `pathfinding`, `protocol`, `content`, `map` | `docs/design/pathfinding.md`, `protocol.md` |
 | `server/` | headless server; the authority on all rules | `tick-order.md` |
 | `client-ext/` | Rust GDExtension: `session` (pure-Rust client: `Session`, `EntityTable` interpolation, `LocalServer` child process), the `GameConnection`, `ContentLibrary` and `NameRules` nodes | ADR 0005 |
-| `client/` | Godot project: `main.gd` (start and smoke modes), `scripts/world_view.gd` (the world scene), `scripts/tile_space.gd` (tiles to world, north is -z), `scripts/ui/` | `docs/design/interface.md` |
+| `client/` | Godot project: `main.gd` (start and smoke modes), `scripts/world_view.gd` (the world scene: input, camera, each frame), `scripts/server_news.gd` (what the server says, one function an event), `scripts/world_ui.gd` (makes the windows), `scripts/tile_space.gd` (tiles to world, north is -z), `scripts/ui/` | `docs/design/interface.md` |
 | `content/` | `data/` (TOML definitions), `scripts/server/` (Luau rules), `maps/` (one file per map square), `zones.toml`, `anchors.toml`, `ids.lock`, `schemas/` | `docs/design/content.md` |
 | `tools/` | `studio` (the CLI, ADR 0021), `content-check`, `sim` (balance labs), `blender/` and `audio/` (asset generators) | `commands.md` |
 

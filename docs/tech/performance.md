@@ -38,6 +38,10 @@ rules moved to Luau** (cuts 4 and 5 of the rework) and not re-run since.
 
 At 500 players: about 2 570 messages and 150 kB a tick outbound; encoding takes 0.7 ms.
 
+One player beside 644 creatures, with the rules in Luau (2026-12-23, the user's PC, release, area 120): mean 1.4 ms, p99 5.7 ms;
+50 players 2.4 ms, 200 players 6.9 ms. Before a walker asked about one tile instead of listing everybody's, the same run took
+2.7, 3.7 and 7.9 ms.
+
 Fifty fights with scripted combat (2026-12-21, test profile, 318 creatures): mean 8.1 ms, worst 29.4 ms, no script
 resume deferred.
 

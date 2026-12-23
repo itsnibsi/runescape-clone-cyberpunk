@@ -210,7 +210,7 @@ debug builds start compact, release builds off.
 
 Names and speech over heads are 22 pt, speech wrapping at 640 px.
 
-**Adding a window:** `windows.add_window(id, title, content, min_size, default_rect)` in `world_view.gd`, and a picture
+**Adding a window:** `windows.add_window(id, title, content, min_size, default_rect)` in `world_ui.gd`, and a picture
 in `ui/window_icons.gd`. Contents are any `Control`; give it `MOUSE_FILTER_PASS` or `IGNORE` so a camera drag can cross it. In saved
 layouts that predate the window it joins a window it shares tabs with by default, else takes its default place.
 

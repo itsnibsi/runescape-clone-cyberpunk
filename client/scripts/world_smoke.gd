@@ -607,7 +607,7 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 		if frame.tabs.has("messages"):
 			frame.w = 300.0
 	world.last_layout_sent = ""
-	world._handle_event({"type": "layout", "text": JSON.stringify(saved)})
+	world.news.handle({"type": "layout", "text": JSON.stringify(saved)})
 	if windows.window_rect("messages").size.x != 300.0 or not world.last_layout_sent.is_empty():
 		return "a layout from the server was not applied quietly"
 	windows.reset()
