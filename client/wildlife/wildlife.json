@@ -1,7 +1,8 @@
 {
  "towns": [[-8, 8, 75, 44], [-8, 57, 51, 96], [116, 0, 195, 63], [270, 20, 320, 70], [448, 0, 510, 63], [-448, 0, -384, 110], [900, -10, 1070, 160]],
- "moths": false,
+ "moths": true,
  "fish": true,
+ "fireflies": {"areas": [[-704, -46], [190, 255], [424, 440]]},
  "species": {
   "pigeon": {"kind": "bird", "model": "pigeon", "scale": 1.15, "where": "town", "ground": "pcadg", "food": true, "chance": 0.13, "group": [3, 5], "perch": 0.3,
     "flee": 5.0, "speed": 5.5, "height": 4.5, "flap": 9.0, "amp": 1.1, "air": [3.0, 6.0]},
@@ -37,5 +38,8 @@
   {"species": "deer", "at": [-147, 34], "count": 3},
   {"species": "fox", "at": [-197, 33], "count": 1}
  ],
- "bats": []
+ "bats": [
+  {"at": [22, 104], "up": 9.0, "count": 12},
+  {"at": [34, 96], "up": 7.0, "count": 8}
+ ]
 }
