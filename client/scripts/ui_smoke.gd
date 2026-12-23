@@ -676,6 +676,14 @@ func _making() -> Variant:
 	var entries: Array = panel.entries("Shiv")
 	if entries[0].verb != "Make 5" or entries.back().kind != "cancel":
 		return "the menu is %s" % [entries.map(func(e: Dictionary) -> String: return e.get("verb", e.kind))]
+	# What is far off waits behind a button, and the window stays small with all of it shown.
+	if not panel.is_listed("Shiv") or panel.is_listed("Field coil") or not panel.more_button().visible:
+		return "at 5 the make window should hold back the field coil"
+	var small: float = panel.size.y
+	panel.more_button().pressed.emit()
+	await get_tree().process_frame
+	if not panel.is_listed("Field coil") or panel.size.y > maxf(small, 380.0):
+		return "with all shown the make window is %s tall, was %s" % [panel.size.y, small]
 	panel.show_levels({"Fabrication": 15})
 	if panel.note_of("Welding mask") != "1 copper wire, 1 spring steel":
 		return "at 15 the mask reads %s" % panel.note_of("Welding mask")

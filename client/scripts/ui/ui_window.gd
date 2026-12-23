@@ -211,6 +211,10 @@ func tab_rect(id: String) -> Rect2:
 func close_rect() -> Rect2:
 	return Rect2(position + _close.position, _close.size) if _close.visible else Rect2()
 
+## The height a frame takes around its contents.
+static func around(bar: bool) -> float:
+	return (UiTheme.BEZEL + TAB_HEIGHT + 4.0 if bar else PADDING) + PADDING
+
 func tab_row_rect() -> Rect2:
 	return Rect2(position + _tab_row.position, _tab_row.size) if _tab_row.visible else Rect2()
 

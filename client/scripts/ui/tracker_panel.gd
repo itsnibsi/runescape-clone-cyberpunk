@@ -17,6 +17,8 @@ signal unpinned(quest: String)
 signal book_requested(quest: String)
 ## A card was opened (the others close).
 signal opened(quest: String)
+## The cards take more or less room than before: the window fits itself to `wanted_height`.
+signal height_changed
 
 var _list := VBoxContainer.new()
 var _entries: Array = []  # the pinned entries, in pin order
@@ -32,6 +34,12 @@ func _init() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", UiTheme.TIGHT)
 	add_child(_list)
+	_list.minimum_size_changed.connect(height_changed.emit)
+
+## How tall the cards are together: a window alone in its frame is no taller than this.
+func wanted_height() -> float:
+	var padding := get_theme_stylebox(&"panel")
+	return _list.get_combined_minimum_size().y + (padding.get_minimum_size().y if padding != null else 0.0)
 
 ## `entries` as `quest_guide.journal()` gives them and `pins`, the quest names in the order pinned. The open card stays open
 ## while it is pinned; else the first one opens.

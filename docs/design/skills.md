@@ -39,7 +39,8 @@ The pry bar and hand line lie where they are used and Bel sells both. The eel tr
 
 ## Making
 - Click the workbench (`Fabricate`) or the cookfire (`Cook`), or use an ingredient on it, for the make window: a line per
-  recipe with what it takes, dimmed until the level and ingredients are there.
+  recipe with what it takes, dimmed until the level and ingredients are there. What can be made now is on top. It lists what
+  you have the level for and the next two things; the rest is behind "Show N more", and six lines show at once.
 - Using an ingredient skips the window and makes one when there is nothing to choose: you carry exactly one of it, one
   recipe at that station takes it, and it can be made now. So a lone raw fish just cooks; scrap steel, which several
   recipes take, still asks.
