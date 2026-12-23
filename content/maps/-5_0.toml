@@ -4904,9 +4904,8 @@ route = [[-336, 26], [-350, 26], [-336, 26]]
 
 [[npc]]
 key = "npc.road_farmer"
-x = -269
+x = -274
 y = 30
-wander = 2
 
 [[npc]]
 key = "npc.road_mourner"
@@ -4916,12 +4915,16 @@ wander = 3
 
 [[npc]]
 key = "npc.road_beekeeper"
-x = -309
-y = 31
-wander = 3
+x = -312
+y = 32
 
 [[npc]]
 key = "npc.road_cat"
 x = -307
 y = 30
 wander = 4
+
+[[npc]]
+key = "npc.road_farmer"
+x = -278
+y = 30

@@ -3270,7 +3270,7 @@ route = [[483, 15], [481, 25], [483, 15], [503, 13]]
 key = "npc.acres_sweeper"
 x = 458
 y = 13
-route = [[476, 13], [458, 13]]
+route = [[464, 13], [470, 13], [476, 13], [470, 13], [464, 13], [458, 13]]
 
 [[npc]]
 key = "npc.acres_porter"
@@ -3298,15 +3298,14 @@ wander = 2
 
 [[npc]]
 key = "npc.acres_mower"
-x = 494
-y = 10
+x = 468
+y = 17
 wander = 2
 
 [[npc]]
 key = "npc.acres_trimmer"
-x = 473
-y = 35
-wander = 2
+x = 455
+y = 18
 
 [[npc]]
 key = "npc.acres_night_cook"
@@ -3326,9 +3325,8 @@ y = 14
 
 [[npc]]
 key = "npc.acres_trimmer"
-x = 453
-y = 15
-route = [[465, 15], [453, 15], [453, 7], [453, 15]]
+x = 455
+y = 12
 
 [[npc]]
 key = "npc.acres_cat"

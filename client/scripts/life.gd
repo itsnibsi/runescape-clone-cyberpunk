@@ -14,10 +14,12 @@ const ATTENTION := 7.0
 const BREAK_EVERY := [6.0, 17.0]
 ## Head height of a pose above the floor in the build's metres, and above the seat where `seated`; 0 is standing.
 const HEIGHTS := {"sit": 1.03, "sit_talk": 1.03, "sit_eat": 1.0, "sit_cards": 1.0, "sit_work": 0.98, "sit_ground": 1.08,
-	"sleep": 0.38, "crouch": 1.4}
+	"sleep": 0.38, "crouch": 1.4, "reap": 1.45}
 ## What a pose has in the hand unless its entry names something else (or "").
 const PROPS := {"hammer": "hammer", "sweep": "broom", "stir": "ladle", "smoke": "cigarette", "sit_eat": "bowl",
-	"sit_cards": "cards", "carry": "crate", "read": "paper", "eat": "bowl"}
+	"sit_cards": "cards", "carry": "crate", "read": "paper", "eat": "bowl",
+	"fish": "rod", "reap": "sickle", "push": "mower"}
+const Tools := preload("res://scripts/life_tools.gd")
 
 static var _table := {}
 static var _read := false
@@ -66,6 +68,7 @@ func tick(delta: float, moving: bool) -> void:
 		_still = 0.0
 		_away = 0.0
 		_drop()
+		_haul()
 		return
 	_still += delta
 	_away = maxf(0.0, _away - delta)
@@ -88,6 +91,14 @@ func tick(delta: float, moving: bool) -> void:
 				_character.take_break(gaps[_rng.randi() % gaps.size()])
 	if _prop != null and _character.pace != 0:
 		_hold()
+
+## A load that goes along on a walk (`"keys": {"npc.x": {"haul": "sack"}}`).
+func _haul() -> void:
+	var kind: Variant = table().get("keys", {}).get(_key)
+	if kind is Dictionary and kind.has("haul"):
+		_arm(kind["haul"])
+		if _prop != null:
+			_hold()
 
 func _entry_for(tile: Vector2i) -> Dictionary:
 	var data := table()
@@ -160,6 +171,9 @@ func _hold() -> void:
 	var hand := right.origin + right.basis.y.normalized() * 0.07
 	var other := left.origin + left.basis.y.normalized() * 0.07
 	var along := Vector3.UP
+	if _prop_name in Tools.NAMES:
+		Tools.hold(_prop, _prop_name, hand, other, skeleton, _character.posed())
+		return
 	match _prop_name:
 		"broom":
 			# From just above the upper hand, through the lower one, to the floor.
@@ -273,6 +287,8 @@ static func _make(name: String) -> Node3D:
 		"tool":
 			_part(thing, _rod(0.016, 0.2), Vector3(0.0, 0.05, 0.0), steel)
 			_part(thing, _box(0.09, 0.05, 0.03), Vector3(0.0, 0.16, 0.0), steel)
+		_ when name in Tools.NAMES:
+			Tools.make(thing, name, _part)
 		_:
 			push_warning("nothing to hold called %s" % name)
 	return thing

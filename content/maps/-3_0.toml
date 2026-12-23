@@ -4237,8 +4237,7 @@ scale = 121
 [[npc]]
 key = "npc.road_surgeon"
 x = -183
-y = 31
-wander = 2
+y = 30
 
 [[npc]]
 key = "npc.road_patient"
@@ -4248,23 +4247,25 @@ y = 29
 [[npc]]
 key = "npc.road_data_monk"
 x = -163
-y = 31
-wander = 2
+y = 33
 
 [[npc]]
 key = "npc.road_data_monk"
-x = -159
-y = 30
-wander = 2
+x = -158
+y = 33
 
 [[npc]]
 key = "npc.road_salvager"
 x = -137
 y = 30
-wander = 2
 
 [[npc]]
 key = "npc.road_drifter"
 x = -132
 y = 26
 route = [[-158, 26], [-184, 26], [-158, 26]]
+
+[[npc]]
+key = "npc.road_salvager"
+x = -140
+y = 28

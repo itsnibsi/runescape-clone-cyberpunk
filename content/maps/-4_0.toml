@@ -3131,9 +3131,8 @@ scale = 91
 
 [[npc]]
 key = "npc.grainhold_panel_picker"
-x = -208
-y = 63
-wander = 4
+x = -210
+y = 59
 
 [[npc]]
 key = "npc.road_harpist"

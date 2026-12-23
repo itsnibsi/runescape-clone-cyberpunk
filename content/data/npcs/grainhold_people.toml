@@ -16,7 +16,7 @@ says = [
 name = "Greenhouse grower"
 examine = "Violet to the elbows from the lamps."
 options = ["Talk to"]
-model = "characters/umbrella_c.tscn"
+model = "characters/worker.tscn"
 says = [
     "The tomatoes think it's always noon. I envy them.",
     "Lamp three flickers. Lamp three has opinions.",

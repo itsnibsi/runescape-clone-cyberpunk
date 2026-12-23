@@ -3036,12 +3036,6 @@ rot = 0
 scale = 101
 
 [[npc]]
-key = "npc.grainhold_hauler"
-x = -384
-y = 27
-wander = 7
-
-[[npc]]
 key = "npc.grainhold_drover"
 x = -379
 y = 49
