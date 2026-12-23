@@ -59,6 +59,9 @@ Who: porters, sweeper units, night workers on break, a sleeper: the people the P
   painted loading bay, vending under a work lamp, a barrel and a tarp. South stops are the wash, and stand by the kerb
   (y -10..-8) because the building behind, lowered for the camera, would hide them at the wall: standpipes and washing,
   the clerk's hatch with its own two rails, the boiling barrels, standpipes again.
+- **The south road is held in:** asphalt y -6..2 (nobody can stand on it), a worn lane line each side, straw troughs down
+  the middle between stops, and parked washing carts and crates. The walk between stops has carts, crates, pallets and a
+  bench on y -9..-8, so the paving is not bare; y -11 stays clear for the commuters.
 - Kerbs, drains, relaid paving and lamps between the stops are the same in both; one cable bundle crosses every 24
   tiles.
 
@@ -67,7 +70,8 @@ Small work only: queues (the same rail) at the four ration gates, litter gathere
 of spread evenly, and a bench row facing the Clerk at x 1056.
 
 ## Models
-- **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`.
+- **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`, `city_road_line`, `city_trough`,
+  `city_wash_cart`, `city_wash_stack` (the last three do not block: they stand where the road already does).
 - **Existing:** `city_lamp`, `city_bollard`, `city_scanner_1x1`, `city_kiosk`, `city_terminal`, `city_screen_tower`,
   `city_bench_1x1`, `city_bin_1x1`, `city_generator_1x1`, `city_standpipe_1x1`, `city_vending`, `city_stair_vent`,
   `city_front_shutter`, `city_front_noodle`, `city_billboard`, `tarp_6`, `laundry_line`, `fire_barrel`, `cables_8`.

@@ -511,6 +511,57 @@ def city_tap(m):
     m.pool((0, 0, 0), 1.8, "cyan", 0.08)
 
 
+@prop(8, 1)
+def city_road_line(m):
+    """Eight tiles of a lane line, worn to dashes."""
+    for i in range(4):
+        m.box((-3.0 + i * 2.0, 0, PAINT_Z), (1.3 if i != 2 else 0.7, 0.14, 0.012), "glow:white*0.22", 0)
+
+
+@prop(4, 1)
+def city_trough(m):
+    """A concrete trough down the middle of the road: what the city calls a garden, gone to straw."""
+    for x in (-0.98, 0.98):
+        m.box((x, 0, 0.22), (1.86, 0.8, 0.44), "concrete", 0.04)
+        m.box((x, 0, 0.445), (1.66, 0.6, 0.012), "soil", 0)
+    for x in (-1.93, 1.93):
+        m.box((x, 0, 0.25), (0.1, 0.86, 0.5), "paint_yellow", 0.02)
+    m.box((0, -0.42, 0.4), (3.76, 0.05, 0.1), "paint_white", 0.01)
+    for _ in range(90):
+        x, y = m.rng.uniform(-1.75, 1.75), m.rng.uniform(-0.22, 0.22)
+        if abs(x) < 0.18:
+            continue
+        lean = (m.rng.uniform(-0.14, 0.14), m.rng.uniform(-0.14, 0.14))
+        m.rod((x, y, 0.44), (x + lean[0], y + lean[1], 0.44 + m.rng.uniform(0.25, 0.75)), 0.022, "leaf_dry", 3, top=0.003)
+
+
+@prop(2, 1)
+def city_wash_cart(m):
+    """A two-wheeled cart parked with the washing still on it."""
+    m.box((-0.1, 0, 0.62), (1.5, 0.82, 0.08), "wood", 0.01)
+    for y in (-0.5, 0.5):
+        m.cyl((-0.15, y, 0.4), 0.4, 0.08, "gunmetal", axis="y", sides=12)
+        m.cyl((-0.15, y * 1.1, 0.4), 0.09, 0.05, "galv", axis="y", sides=8)
+        m.rod((0.6, y * 0.7, 0.62), (1.0, y * 0.55, 0.5), 0.03, "wood", 4)
+    m.box((0.55, 0, 0.3), (0.07, 0.07, 0.6), "wood", 0)
+    for x, y, z, surface in ((-0.55, -0.18, 0.86, "panels_white"), (-0.5, 0.22, 0.82, "plastic_blue"),
+                             (0.02, -0.12, 0.88, "paint_white"), (0.12, 0.2, 0.84, "tarp_orange"),
+                             (-0.25, 0.02, 1.2, "composite"), (0.45, -0.05, 0.82, "paint_teal")):
+        m.box((x, y, z), (0.52, 0.4, 0.36), surface, 0.12, turn=(0, 0, m.rng.uniform(-14, 14)))
+
+
+@prop(2, 1)
+def city_wash_stack(m):
+    """Washing crates stacked to be collected, folded work clothes in the open ones."""
+    for x, high, surface in ((-0.55, 3, "plastic_blue"), (0.15, 2, "plastic_yellow"), (0.72, 1, "plastic_blue")):
+        turn = (0, 0, m.rng.uniform(-9, 9))
+        for i in range(high):
+            z = 0.19 + i * 0.36
+            m.box((x, 0, z), (0.6, 0.52, 0.32), surface, 0.03, turn=turn)
+            m.box((x, 0, z + 0.165), (0.66, 0.58, 0.04), "gunmetal", 0.01, turn=turn)
+        m.box((x, 0, 0.19 + high * 0.36 - 0.11), (0.46, 0.38, 0.14), "panels_white", 0.05, turn=turn)
+
+
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------
 # The footprint is 2 deep: the street face is at y -1, the back against the building at y +1.
 def carcass(m, w, wall="concrete_dark", trim="concrete", roof=5.0):

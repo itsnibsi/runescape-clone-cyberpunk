@@ -4,12 +4,12 @@ square = { x = 16, y = -1 }
 
 [ground]
 rows = [
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "ccccccccccpppppppppppppcccccccccccccpppppppppppppccccccccccccccc",
   "ccccccccccpppppppppppppcccccccccccccpppppppppppppccccccccccccccc",
@@ -501,6 +501,162 @@ key = "object.cables_8"
 x = 1070
 y = -6
 rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1024
+y = -5
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1032
+y = -5
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1040
+y = -5
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1048
+y = -5
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1056
+y = -5
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1064
+y = -5
+rot = 0
+
+[[object]]
+key = "object.city_trough"
+x = 1025
+y = -2
+rot = 0
+
+[[object]]
+key = "object.city_trough"
+x = 1029
+y = -2
+rot = 0
+
+[[object]]
+key = "object.city_trough"
+x = 1047
+y = -2
+rot = 0
+
+[[object]]
+key = "object.city_trough"
+x = 1051
+y = -2
+rot = 0
+
+[[object]]
+key = "object.city_trough"
+x = 1055
+y = -2
+rot = 0
+
+[[object]]
+key = "object.city_wash_stack"
+x = 1030
+y = -4
+rot = 0
+
+[[object]]
+key = "object.city_wash_cart"
+x = 1033
+y = -4
+rot = 0
+
+[[object]]
+key = "object.city_wash_cart"
+x = 1058
+y = -4
+rot = 0
+
+[[object]]
+key = "object.city_wash_stack"
+x = 1069
+y = -4
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1038
+y = -2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1042
+y = -2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1064
+y = -2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1068
+y = -2
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 1025
+y = -9
+rot = 0
+
+[[object]]
+key = "object.hand_cart"
+x = 1030
+y = -8
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 1048
+y = -9
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 1051
+y = -8
+rot = 0
+
+[[object]]
+key = "object.hand_cart"
+x = 1056
+y = -8
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = 1059
+y = -9
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 1071
+y = -8
+rot = 0
 
 [[npc]]
 key = "npc.city_child"

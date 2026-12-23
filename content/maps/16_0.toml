@@ -65,9 +65,9 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
 ]
 
 [[object]]
@@ -1089,6 +1089,54 @@ key = "object.cables_8"
 x = 1070
 y = 2
 rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1024
+y = 1
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1032
+y = 1
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1040
+y = 1
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1048
+y = 1
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1056
+y = 1
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1064
+y = 1
+rot = 0
+
+[[object]]
+key = "object.city_wash_cart"
+x = 1045
+y = 0
+rot = 0
+
+[[object]]
+key = "object.city_wash_stack"
+x = 1055
+y = 0
+rot = 0
 
 [[npc]]
 key = "npc.city_cook"
