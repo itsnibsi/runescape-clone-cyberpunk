@@ -3418,8 +3418,9 @@ y = 23
 
 [[npc]]
 key = "npc.cross_resident"
-x = 28
-y = 43
+x = 62
+y = 33
+route = [[62, 33], [40, 33], [40, 30]]
 
 [[npc]]
 key = "npc.cross_guard"
@@ -3453,8 +3454,9 @@ route = [[62, 31], [28, 31], [20, 31], [20, 43]]
 
 [[npc]]
 key = "npc.cross_umbrella_c"
-x = 26
-y = 43
+x = 39
+y = 40
+route = [[39, 40], [38, 37], [38, 32], [45, 30]]
 
 [[npc]]
 key = "npc.cross_noodle_cook"
@@ -3508,8 +3510,9 @@ y = 23
 
 [[npc]]
 key = "npc.cross_drinker"
-x = 28
-y = 17
+x = 46
+y = 26
+wander = 1
 
 [[npc]]
 key = "npc.cross_punk_b"
@@ -3528,18 +3531,21 @@ y = 23
 
 [[npc]]
 key = "npc.cross_drifter"
-x = 34
-y = 17
+x = 21
+y = 14
+wander = 2
 
 [[npc]]
 key = "npc.cross_drifter"
-x = 42
-y = 15
+x = 18
+y = 55
+wander = 1
 
 [[npc]]
 key = "npc.cross_drifter"
-x = 36
-y = 18
+x = 25
+y = 55
+wander = 1
 
 [[npc]]
 key = "npc.cross_preacher"
@@ -3558,8 +3564,9 @@ y = 26
 
 [[npc]]
 key = "npc.cross_elder"
-x = 37
-y = 16
+x = 45
+y = 1
+wander = 1
 
 [[npc]]
 key = "npc.cross_cat"
