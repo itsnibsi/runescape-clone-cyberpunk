@@ -3304,9 +3304,8 @@ wander = 2
 
 [[npc]]
 key = "npc.acres_trimmer"
-x = 473
-y = 35
-wander = 2
+x = 455
+y = 18
 
 [[npc]]
 key = "npc.acres_night_cook"
@@ -3326,9 +3325,8 @@ y = 14
 
 [[npc]]
 key = "npc.acres_trimmer"
-x = 453
-y = 15
-route = [[465, 15], [453, 15], [453, 7], [453, 15]]
+x = 455
+y = 12
 
 [[npc]]
 key = "npc.acres_cat"

@@ -99,6 +99,8 @@
   "45,23": {"who": "npc.cross_dancer", "pose": "talk", "face": 1},
   "45,41": {"who": "npc.cross_umbrella_c", "pose": "wait", "face": 1},
   "45,43": {"who": "npc.line_passenger", "pose": "wait", "face": 2},
+  "455,12": {"who": "npc.acres_trimmer", "pose": "work", "at": [454.75, 12.0], "face": 3, "prop": "shears"},
+  "455,18": {"who": "npc.acres_trimmer", "pose": "work", "at": [454.75, 18.0], "face": 3, "prop": "shears"},
   "46,23": {"who": "npc.cross_drinker", "pose": "smoke", "face": 3},
   "54,25": {"who": "npc.cross_punk_b", "pose": "talk", "face": 2},
   "54,26": {"who": "npc.cross_netrunner", "pose": "sit_ground", "face": 0},
