@@ -748,3 +748,9 @@ key = "npc.city_resident"
 x = 1044
 y = -8
 route = [[1062, -8], [1044, -8]]
+
+[[npc]]
+key = "npc.city_commuter"
+x = 1025
+y = -7
+route = [[1036, -7], [1025, -7]]
