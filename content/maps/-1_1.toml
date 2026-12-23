@@ -4651,13 +4651,13 @@ y = 96
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = -8
 y = 64
 rot = 1
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = -8
 y = 67
 rot = 1
@@ -4681,7 +4681,7 @@ y = 76
 rot = 1
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = -8
 y = 79
 rot = 1
@@ -4739,7 +4739,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_tired"
 x = -5
 y = 73
 rot = 2
@@ -4825,6 +4825,18 @@ y = 81
 rot = 0
 var = "var.footing_street"
 from = 1
+
+[[object]]
+key = "object.footing_chalk"
+x = -2
+y = 66
+rot = 0
+
+[[object]]
+key = "object.footing_tarp"
+x = -6
+y = 69
+rot = 0
 
 [[npc]]
 key = "npc.feral_dog"

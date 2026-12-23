@@ -3036,13 +3036,13 @@ y = 22
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = -8
 y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = -5
 y = 57
 rot = 0
@@ -3956,6 +3956,12 @@ x = -33
 y = 35
 rot = 0
 yaw = -14
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = -4
+y = 62
+rot = 0
 
 [[npc]]
 key = "npc.road_courier"

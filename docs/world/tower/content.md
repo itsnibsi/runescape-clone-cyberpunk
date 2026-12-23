@@ -1,6 +1,7 @@
 # Dead Tower slice: content and text
 
-Companion to `pitch.md`. **Built in grey 2026-12-23** (`plan_grey.png`, `content/data/quests/footing.toml`): Lights, then Water, with their items,
+Companion to `pitch.md`. **Built in grey 2026-12-23** (`plan_grey.png`, `content/data/quests/footing.toml`), **modelled the same day**
+(`tools/blender/neon/footing.py`, `client/models/neon/footing/`; grey files kept): Lights, then Water, with their items,
 sources, enemies, recipes, stall and board. Not built: Clinic, the choice between projects, Ibby, announcements, notices and hints. Where the two
 differ, `content/` is right. All names and numbers are proposals. `[waits]` marks what needs `docs/plans/2026-12-22-tower-engine.md` or more; the rest should work today.
 
@@ -281,8 +282,16 @@ locked by level. The buffer covers about four such drops.
 5. Two motors by an even chance each: an unlucky player fells many sweepers for the pumps.
 6. The stall being open from the start departs from the pitch. (An empty bank is fine: the clinic bill takes nothing.)
 
-## Look: the sample corner
+## Look
 
-Reeve's yard and Sutter's kitchen (north-west, x -8 to 15, y 81 to 96) is modelled as the one sample to approve before
-the rest of the town (`docs/design/content.md`, Review before building). Kit: `tools/blender/neon/footing.py`. The grey
-models stay. Lamps and fences share one definition each, so those change town-wide.
+- **Footing** is made of what fell off the tower: cladding panels, lift doors, tram windows, Concord's boards hung
+  upside down, tarps and tyres. At stage 0 the barrel fire is nearly the only light. Each stage lights or adds
+  something (`lamp` cables from the works, `street` cables along the road, `kitchen` table and stools, `pumps` vegetable
+  beds, tap and lantern lines). `var.footing_band` belongs to the tower's windows alone: the world smoke counts them.
+- Every dark/lit pair of models shares one silhouette.
+- **Floor 1** is Concord's dead concourse, laid out in pairs (runners, marble squares, benches, planters) with forty
+  years on top (moss, fallen ceiling). Amber emergency lamps only.
+- **The whole of it is modelled** (kit `tools/blender/neon/footing.py`, grey models kept), after the user approved the
+  Reeve's-yard sample. Dressing never stands on a route; the flat things and fallen ceiling do not block at all.
+- Lamps come in three strengths (one slowly failing); the build board flies a notice on its south post so it reads
+  from the road.
