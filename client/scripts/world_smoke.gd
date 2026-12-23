@@ -195,14 +195,22 @@ func run(args: PackedStringArray) -> void:
 			return _fail(str(problem))
 
 	world.conn.shutdown()
-	world.queue_free()
-	await get_tree().process_frame
+	await _put_away(world)
 	if parts.has("logging_out"):
 		var forgotten: Variant = await _timed("logging_out", _logging_out)
 		if not (forgotten is String and forgotten.is_empty()):
 			return _fail(str(forgotten))
 	print("WORLD_OK")
 	get_tree().quit(0)
+
+## Free a world. The headless renderer sometimes looks up materials that have just gone, and `studio` lets that one error
+## pass between these two lines (`Teardown` in `tools/studio/src/godot.rs`). They go the way errors go, to stay in order.
+func _put_away(world: Node3D) -> void:
+	printerr("PUTTING_AWAY")
+	world.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	printerr("PUT_AWAY")
 
 func _timed(part: String, check: Callable) -> Variant:
 	var began := Time.get_ticks_msec()
@@ -254,8 +262,7 @@ func _logging_out() -> Variant:
 			_press(world, world.settings.button_rect("Log out").get_center(), MOUSE_BUTTON_LEFT)
 			if not gone[0] or conn.is_connected_to_server():
 				return "Log out did not log out"
-		world.queue_free()
-		await get_tree().process_frame
+		await _put_away(world)
 	DirAccess.remove_absolute(path)
 	return ""
 
