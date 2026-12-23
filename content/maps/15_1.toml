@@ -23,15 +23,15 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccppaaaaappcccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccppaaaaappcccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccppaaaaappcccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccppaaaaappcccccccccccccccccc",
+  "ccccccccccccccccccccccpppppppppppppcdddaaaaappccpppppppppppppcdd",
+  "ccccccccccccccccccccccpppppppppppppcdddcccccccccpppppppppppppcdd",
+  "ccccccccccccccccccccccpppppppppppppcdddcccccccccpppppppppppppcdd",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccpppcc",
+  "cccccccccccccccccccccccccccccccpppppcccccccccccccccccccccccpppcc",
+  "cccccccccccccccccccccccccccccccpppppcccccccccccccccccccccccpppcc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccpppcc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "aaaaaaaaaaaaaaacacacacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -44,9 +44,9 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccpppppcccccccccccccccccpppcccccccccccccc",
+  "cccccccccccccccccccccccccpppppcccccccccccccccccpppcccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccpppcccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -471,6 +471,330 @@ x = 1004
 y = 121
 rot = 0
 yaw = 15
+
+[[object]]
+key = "object.city_kerb"
+x = 982
+y = 89
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 989
+y = 99
+rot = 2
+
+[[object]]
+key = "object.city_kerb"
+x = 990
+y = 89
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 997
+y = 99
+rot = 2
+
+[[object]]
+key = "object.city_kerb"
+x = 998
+y = 89
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1005
+y = 99
+rot = 2
+
+[[object]]
+key = "object.city_kerb"
+x = 1006
+y = 89
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1013
+y = 99
+rot = 2
+
+[[object]]
+key = "object.city_kerb"
+x = 1014
+y = 89
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1021
+y = 99
+rot = 2
+
+[[object]]
+key = "object.city_kerb"
+x = 1022
+y = 89
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 985
+y = 89
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 991
+y = 99
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 998
+y = 89
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1004
+y = 99
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1011
+y = 89
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1017
+y = 99
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 1001
+y = 100
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 988
+y = 88
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 1014
+y = 88
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 990
+y = 86
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 1016
+y = 86
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 983
+y = 85
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 984
+y = 85
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 1009
+y = 85
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 1010
+y = 85
+rot = 0
+
+[[object]]
+key = "object.noodle_cart"
+x = 987
+y = 106
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 990
+y = 105
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 985
+y = 108
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 991
+y = 108
+rot = 0
+
+[[object]]
+key = "object.table_umbrella"
+x = 992
+y = 105
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 984
+y = 108
+rot = 0
+
+[[object]]
+key = "object.manhole_steam"
+x = 985
+y = 105
+rot = 0
+
+[[object]]
+key = "object.city_front_noodle"
+x = 1010
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_bay"
+x = 1011
+y = 101
+rot = 0
+
+[[object]]
+key = "object.manhole_steam"
+x = 1009
+y = 105
+rot = 0
+
+[[object]]
+key = "object.manhole_steam"
+x = 1019
+y = 108
+rot = 0
+
+[[object]]
+key = "object.dumpster"
+x = 1019
+y = 107
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 1018
+y = 108
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 1021
+y = 108
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 1008
+y = 108
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = 1009
+y = 108
+rot = 0
+
+[[object]]
+key = "object.gas_bottles"
+x = 1007
+y = 107
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 1018
+y = 104
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 1015
+y = 104
+rot = 0
+
+[[object]]
+key = "object.cables_8"
+x = 974
+y = 86
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 974
+y = 94
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 974
+y = 102
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 998
+y = 86
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 998
+y = 94
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 998
+y = 102
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 1022
+y = 86
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 1022
+y = 94
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 1022
+y = 102
+rot = 1
 
 [[npc]]
 key = "npc.city_commuter"

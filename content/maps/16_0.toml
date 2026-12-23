@@ -61,7 +61,7 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "ccccccccccccccccccccpppppccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -975,6 +975,120 @@ x = 1034
 y = 46
 rot = 0
 yaw = 15
+
+[[object]]
+key = "object.city_kerb"
+x = 1030
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1038
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1046
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1054
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1062
+y = 2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1024
+y = 2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1037
+y = 2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1050
+y = 2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1063
+y = 2
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 1040
+y = 4
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 1066
+y = 4
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 1042
+y = 6
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 1068
+y = 6
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 1035
+y = 7
+rot = 0
+
+[[object]]
+key = "object.cardboard"
+x = 1036
+y = 7
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 1061
+y = 7
+rot = 0
+
+[[object]]
+key = "object.cardboard"
+x = 1062
+y = 7
+rot = 0
+
+[[object]]
+key = "object.cables_8"
+x = 1046
+y = 2
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 1070
+y = 2
+rot = 1
 
 [[npc]]
 key = "npc.city_cook"

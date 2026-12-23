@@ -418,16 +418,19 @@ def city_queue_rail(m):
     m.box((0, 0.5, 1.08), (1.0, 0.13, 0.13), "paint_yellow", 0.02)
 
 
+PAINT_Z = 0.095  # road paint sits above the map's puddles (town/puddle.tscn is at 0.085)
+
+
 def lane_arrow(m, x, surface="glow:white*0.55"):
     """A painted arrow on the ground, pointing east, its tail at `x`."""
-    m.box((x + 0.3, 0, 0.012), (0.6, 0.26, 0.012), surface, 0)
-    m.quad((x + 0.6, -0.42, 0.018), (x + 1.1, 0, 0.018), (x + 0.6, 0.42, 0.018), (x + 0.6, 0, 0.018), surface)
+    m.box((x + 0.3, 0, PAINT_Z), (0.6, 0.26, 0.012), surface, 0)
+    m.quad((x + 0.6, -0.42, PAINT_Z + 0.006), (x + 1.1, 0, PAINT_Z + 0.006), (x + 0.6, 0.42, PAINT_Z + 0.006), (x + 0.6, 0, PAINT_Z + 0.006), surface)
 
 
 def lane_digit(m, bars):
     """A stencilled number, to be read walking east: (u, v, across, up) bars in the reader's own frame."""
     for u, v, w, h in bars:
-        m.box((v * 1.6, -u * 1.6, 0.02), (h * 1.5, w * 1.5, 0.012), "glow:sodium*0.9", 0)
+        m.box((v * 1.6, -u * 1.6, PAINT_Z), (h * 1.5, w * 1.5, 0.012), "glow:sodium*0.9", 0)
 
 
 @prop(1, 1)
@@ -457,6 +460,42 @@ def city_speaker(m):
         m.rod((dx * 0.28, dy * 0.28, z), (dx * 0.55, dy * 0.55, z), 0.08, "paint_grey", 10, top=0.2)
     m.box((0, 0, 4.4), (0.16, 0.16, 0.12), "glow:red*3", 0.02)
     m.box((0, -0.1, 1.5), (0.26, 0.08, 0.36), "panels_dark", 0.02)
+
+
+# -- the service streets ------------------------------------------------------------------------------------------------
+@prop(8, 1)
+def city_kerb(m):
+    """Eight tiles of kerb stone on the north edge, one of them sunk and one replaced."""
+    for i in range(16):
+        x = -3.75 + i * 0.5
+        high = 0.08 if i == 5 else 0.14
+        stone = "concrete_dark" if i == 11 else "concrete"
+        m.box((x, 0.5, high / 2), (0.47, 0.22, high), stone, 0.02)
+
+
+@prop(6, 3)
+def city_bay(m):
+    """A painted loading bay: a yellow frame and the stripes that mean do not stand here."""
+    paint = "paint_yellow"
+    for y in (-1.35, 1.35):
+        m.box((0, y, PAINT_Z), (5.7, 0.14, 0.012), paint, 0)
+    for x in (-2.78, 2.78):
+        m.box((x, 0, PAINT_Z), (0.14, 2.7, 0.012), paint, 0)
+    for k in range(4):
+        m.box((-1.95 + k * 1.3, 0, PAINT_Z), (0.12, 3.0, 0.012), paint, 0, turn=(0, 0, -38))
+
+
+@prop(1, 1)
+def city_tap(m):
+    """A standpipe: one tap, one basin, one bucket waiting its turn."""
+    m.box((0, 0.1, 0.1), (0.9, 0.7, 0.2), "concrete_dark", 0.03)
+    m.box((0, 0.05, 0.205), (0.66, 0.46, 0.012), "glow:cyan*0.18", 0)
+    m.rod((0, 0.34, 0.1), (0, 0.34, 1.25), 0.05, "galv", 8)
+    m.rod((0, 0.34, 1.2), (0, 0.02, 1.2), 0.04, "galv", 8)
+    m.rod((0, 0.02, 1.2), (0, 0.02, 1.06), 0.035, "brass", 6)
+    m.box((0, 0.34, 1.32), (0.2, 0.05, 0.05), "paint_red", 0.01)
+    m.cyl((0.28, -0.28, 0.2), 0.16, 0.36, "paint_blue", sides=10, top=0.2)
+    m.pool((0, 0, 0), 1.8, "cyan", 0.08)
 
 
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------

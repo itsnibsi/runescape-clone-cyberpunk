@@ -60,9 +60,9 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccpppcccccccccccccc",
+  "cccccccccccccccccccccccccpppppcccccccccccccccccpppcccccccccccccc",
+  "cccccccccccccccccccccccccpppppcccccccccccccccccpppcccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -997,6 +997,126 @@ x = 977
 y = 40
 rot = 0
 yaw = 45
+
+[[object]]
+key = "object.city_kerb"
+x = 982
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 990
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 998
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1006
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1014
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1022
+y = 2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 985
+y = 2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 998
+y = 2
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1011
+y = 2
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 988
+y = 4
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 1014
+y = 4
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 990
+y = 6
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 1016
+y = 6
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 983
+y = 7
+rot = 0
+
+[[object]]
+key = "object.cardboard"
+x = 984
+y = 7
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 1009
+y = 7
+rot = 0
+
+[[object]]
+key = "object.cardboard"
+x = 1010
+y = 7
+rot = 0
+
+[[object]]
+key = "object.cables_8"
+x = 974
+y = 2
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 998
+y = 2
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 1022
+y = 2
+rot = 1
 
 [[npc]]
 key = "npc.city_resident"

@@ -219,3 +219,23 @@ model = "city/scanner_post.glb"
 category = "city"
 name = "Authority scanner"
 examine = "It reads you, your pass and your mood. Only the pass is required."
+
+# The service streets: kerbs, a painted loading bay and a standpipe.
+[object.city_kerb]
+model = "neon/city/city_kerb.glb"
+category = "city"
+width = 8
+blocks_walk = false
+
+[object.city_bay]
+model = "neon/city/city_bay.glb"
+category = "city"
+width = 6
+length = 3
+blocks_walk = false
+
+[object.city_tap]
+model = "neon/city/city_tap.glb"
+category = "city"
+name = "Standpipe"
+examine = "Cold, free, and on from four until six. The bucket is queuing."
