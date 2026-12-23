@@ -81,7 +81,7 @@ Hand in takes whatever you carry toward open lines. Each take is one `exchange`,
 | `var.footing_lamp` | 8 steel, 6 coil | GATE LAMP. So we can see who's coming. | The gate lamp comes on. Cell room unbarred. | Salv 60, Fab 90 |
 | `var.footing_street` | 2 cell packs | STREET. So nobody else finds the ditch. | Lamp Street lights, one post at a time. | |
 | `var.footing_kitchen` | 5 canal fish | KITCHEN. Sutter says five. Sutter means eight. | Steam from Sutter's kitchen. | Cooking 30 |
-| `var.footing_band` | 1 charge cell | THE TOWER. Just to see. | A band of windows lights, high up. | |
+| `var.footing_band` | 1 charge cell | THE TOWER. Just to see. | The lowest band of windows lights: the only one in view from the town. | |
 | `var.footing_tank` | 6 pipe lengths | WATER: TANK. Legs first. | The tank stands up. | |
 | `var.footing_pumps` | 2 servo motors | WATER: PUMPS. They're upstairs. Sorry. | The pumps thump. Washing goes up. | |
 | `var.footing_beds` | 4 rags | CLINIC: BEDS. Clean is a direction. | Four beds, made. | |
@@ -89,7 +89,7 @@ Hand in takes whatever you carry toward open lines. Each take is one `exchange`,
 | `var.footing_broth` | 6 canal fish | CLINIC: MEALS. Patients stay if fed. | Two patients stay. | |
 
 Partial counts live in `var.footing_<line>_count` (`lamp_steel` and `lamp_coil` for the lamp). All vars are synced
-ints. Lamps and tower band `[waits: steps 2, 4]`, tank, washing, beds `[waits: 2]`, people `[waits: 3]`; until then the
+ints. The tower band works (`var.footing_band`: 1 is this line, 2 to 6 are for later projects). Lamps `[waits: step 5]`, tank, washing, beds `[waits: 2]`, people `[waits: 3]`; until then the
 completion is a message. Barriers work today: `cleared_by` on the cell room (`var.footing_lamp`), pump hall
 (`var.footing_lights`) and pharmacy (`var.footing_clinic_open`, set when the clinic is chosen or second).
 

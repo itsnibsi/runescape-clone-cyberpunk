@@ -138,6 +138,8 @@ drawn in batches and do not fade. Trees and town pieces also dissolve close to t
 **Water** is one transparent mesh per square (`water.gdshader`) with a shore mask read from the neighbouring squares, so
 joins have no seam. It is looks only; the tile grid decides where you can walk. **Sky and horizon:** `sky.gdshader` and
 `horizon.gd` (hills, the Dead Tower and its dead neighbours, matching the fog colour so far land has no edge).
+The far Dead Tower wears whatever the map puts on the near one's own tile (22, 116) with an "appears when": its lit windows
+(`object.tower_band_1` to `_5`) and crown light (`object.tower_beacon`), from 1 to 6 of `var.footing_band`. Try `::var footing_band 1`.
 
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after

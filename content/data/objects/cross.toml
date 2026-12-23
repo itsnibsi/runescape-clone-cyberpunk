@@ -747,6 +747,38 @@ width = 38
 length = 12
 blocks_projectiles = true
 
+# Its windows lit again, a band of floors each, and the light on its crown. The map puts them on the tower's own tile, each from
+# a value of `var.footing_band`; the tower on the horizon wears the same ones (`horizon.gd`).
+[object.tower_band_1]
+model = "neon/tower/tower_band_1.glb"
+category = "tower"
+blocks_walk = false
+
+[object.tower_band_2]
+model = "neon/tower/tower_band_2.glb"
+category = "tower"
+blocks_walk = false
+
+[object.tower_band_3]
+model = "neon/tower/tower_band_3.glb"
+category = "tower"
+blocks_walk = false
+
+[object.tower_band_4]
+model = "neon/tower/tower_band_4.glb"
+category = "tower"
+blocks_walk = false
+
+[object.tower_band_5]
+model = "neon/tower/tower_band_5.glb"
+category = "tower"
+blocks_walk = false
+
+[object.tower_beacon]
+model = "neon/tower/tower_beacon.glb"
+category = "tower"
+blocks_walk = false
+
 # The west half of the tower's foot: the model hangs on the east half, this only stands in the way.
 [object.dead_tower_foot]
 model = "line/none.tscn"

@@ -2713,6 +2713,60 @@ x = 22
 y = 116
 rot = 0
 
+[[object]]
+key = "object.tower_band_1"
+x = 22
+y = 116
+rot = 0
+nudge = [-50, -50]
+var = "var.footing_band"
+from = 1
+
+[[object]]
+key = "object.tower_band_2"
+x = 22
+y = 116
+rot = 0
+nudge = [-50, -50]
+var = "var.footing_band"
+from = 2
+
+[[object]]
+key = "object.tower_band_3"
+x = 22
+y = 116
+rot = 0
+nudge = [-50, -50]
+var = "var.footing_band"
+from = 3
+
+[[object]]
+key = "object.tower_band_4"
+x = 22
+y = 116
+rot = 0
+nudge = [-50, -50]
+var = "var.footing_band"
+from = 4
+
+[[object]]
+key = "object.tower_band_5"
+x = 22
+y = 116
+rot = 0
+nudge = [-50, -50]
+var = "var.footing_band"
+from = 5
+
+[[object]]
+key = "object.tower_beacon"
+x = 22
+y = 116
+rot = 0
+nudge = [-50, -50]
+var = "var.footing_band"
+from = 6
+
 [[npc]]
 key = "npc.cross_monk"
 x = 21

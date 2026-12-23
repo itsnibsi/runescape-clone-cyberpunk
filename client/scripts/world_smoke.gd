@@ -10,7 +10,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
-	["interaction", "minimap", "windows", "chat", "panels", "dev_tools"],
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline"],
 	["carrying", "dressing", "banking", "shopping", "second_player"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "shooting", "jumping", "logging_out"],
 ]
@@ -2006,6 +2006,25 @@ func _jumping(world: Node3D, conn: Node) -> Variant:
 	if world.map.prepared_left() != 0:
 		return "a jump called off left %d squares to build" % world.map.prepared_left()
 	return ""
+
+## The Dead Tower's windows light with a var, on the tower itself and on the one the horizon draws from afar.
+func _skyline(world: Node3D, conn: Node) -> Variant:
+	await _stand_at(world, conn, Vector2i(32, 32))
+	if not await _until(func() -> bool: return world.map.settled()):
+		return "the map never settled"
+	for lit: int in [0, 1, 6, 0]:
+		conn.say("::var footing_band %d" % lit)
+		if not await _until(func() -> bool: return _tower_lights(world) == [lit, lit, 6]):
+			return "at %d the near and far towers show %s (lit near, lit far, of)" % [lit, _tower_lights(world)]
+	return ""
+
+func _tower_lights(world: Node3D) -> Array:
+	var near := 0
+	for holder: Node in world.map.find_children("*", "Node3D", true, false):
+		if holder.has_meta("when") and holder.get_meta("when").var == "var.footing_band" and holder.visible:
+			near += 1
+	var far: int = world._horizon._lit.filter(func(lit: Array) -> bool: return lit[0].visible).size()
+	return [near, far, world._horizon._lit.size()]
 
 ## With click-through on, the lines of the Messages window take no mouse while nobody is chatting: the GUI finds nothing
 ## under the pointer there and the world does. The title bar and the box to type in stay solid.

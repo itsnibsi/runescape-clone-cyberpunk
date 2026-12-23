@@ -1,0 +1,6 @@
+# The Dead Tower's town (`docs/world/tower/content.md`). The quest itself is still a draft; only what the engine shows is here.
+
+# How much of the tower is lit again: 0 dark, 1 to 5 its bands of windows, 6 the light on its crown as well.
+[var.footing_band]
+type = "int"
+sync = true

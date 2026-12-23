@@ -52,6 +52,8 @@ Did you have to open a file? Where did you wait or guess? Are `F4` for maps, `F6
 3. **Quiet places**: Pleasant Acres, Grainhold, the Cokeworks and the roads between. Are they different enough from each other?
 4. **Wait by the Line** for a few trams: a black freight with one red eye comes through now and then and does not stop.
 5. **Salvage one heap** until it is picked clean. Too often, too long, or fine? (`runs_dry` in the object's TOML.)
+6. **The tower wakes.** In Brakeman's Cross type `::var footing_band 1`, then up to `6`; `0` is dark again. Look north, and again from
+   `::tele -414 14`. Does one band feel like a reward? Is the lowest the right one to start with?
 
 Yes or no: the constant light rain; this much neon in towns; the player's glow through walls; the names Concord and the Constant Clerk.
 

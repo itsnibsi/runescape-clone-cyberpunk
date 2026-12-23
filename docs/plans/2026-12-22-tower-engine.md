@@ -2,7 +2,7 @@
 status: in-progress
 milestone: m3
 depends: [2026-12-21-rework.md, 2026-12-22-cut6-bank-shop-equipment.md]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # What the engine needs for the Dead Tower
@@ -24,7 +24,8 @@ data.
    (`cleared_by` is the one-sided form of this). Collision, reach, server options and the client's drawing all follow
    the var. Protocol and collision: tests first, a review of the diff.
 3. **Done 2026-12-22**, with step 2. People who move in: the same condition on a placed NPC.
-4. A skyline: a client backdrop of the tower with window bands lit by a synced var.
+4. **Done 2026-12-23** (`design/maps.md`, "Sky and horizon"): the bands are placed objects that "appear when", and the horizon copies
+   them, so no new format. A skyline: a client backdrop of the tower with window bands lit by a synced var.
 5. The town and floor 1 laid out in grey blocks, with stage 1 and 2 as data and scripts. Shown to the user before any
    modelling.
 

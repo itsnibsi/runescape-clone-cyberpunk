@@ -14,8 +14,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Cut 6 (bank, shop, equipment) is built as scripts and merged; it waits for a play check. Content developer
   improvements are merged.
 - **Map editor, release 1, is built and merged** (`plans/2026-12-22-map-editor.md`, `design/map-editor.md`): `F4` in a
-  developer build. It waits for your playtest. **`plans/2026-12-22-tower-engine.md`** steps 1 to 3 are done:
-  "appears when" works in the game (`design/maps.md`). Next there: step 4, the skyline.
+  developer build. It waits for your playtest. **`plans/2026-12-22-tower-engine.md`** steps 1 to 4 are done:
+  things "appear when", and the tower's windows light with `var.footing_band` (`design/maps.md`). Next there: step 5, the grey town.
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
 - **The interface as data** (`plans/2026-12-22-ui-from-data.md`): steps 1 to 7 built, and of step 8 the seven windows it was started for. The look, the bank, the inventory, the shop, the
@@ -33,13 +33,12 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - `art/tower-grey` (grey tower and town kit), `art/cutting-torch`, `art/server-stack`.
 
 ## Last session
-2026-12-23: step 8 of `plans/2026-12-22-ui-from-data.md`: seven more windows are made from files, a commit each, on `feat/android-demo`, not
-pushed. First the world check was split into groups that run side by side. Mended on the way: a message right after a floating notice
-ended failed; the strewing check failed by chance. Still made in code: the tracker, minimap, ability bar, make window, quest book, dialogue,
-settings and other boards.
+2026-12-23: step 4 of `plans/2026-12-22-tower-engine.md`, on `feat/android-demo`, not pushed: five bands of windows and the crown light come
+on with `var.footing_band` (1 to 6), on the tower and on the horizon. Nothing in play sets it yet. Before that, the same day: seven more windows
+made from files. Still made in code: the tracker, minimap, ability bar, make window, quest book, dialogue, settings and other boards.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
-86 items, 230 NPCs, 788 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 156 map squares, 12 Luau scripts.
+86 items, 230 NPCs, 794 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 156 map squares, 12 Luau scripts.
 
 ## Waiting for you
 **Tour the developer tools** (`docs/playtest.md`, first section). **Walk the new world** (second section): does it look and feel right? Then the map editor, and a play check

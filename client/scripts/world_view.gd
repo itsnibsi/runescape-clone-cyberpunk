@@ -298,6 +298,8 @@ func _ready() -> void:
 	_build_backdrop()
 	_horizon = Horizon.new()
 	add_child(_horizon)
+	if _library != null:
+		_horizon.dress_tower(_library)
 	_district = District.new(DISTRICT_DATA)
 	add_child(_district)
 	for file in ResourceLoader.list_directory(PLACE_LIFE):
@@ -615,6 +617,7 @@ func reload_maps() -> void:
 	add_child(map)
 	for thing: Vector4i in picked_clean:
 		map.set_exhausted(thing, true)
+	_horizon.dress_tower(_library)
 	minimap.repaint()
 	world_map.repaint()
 
@@ -1439,6 +1442,7 @@ func _handle_event(event: Dictionary) -> void:
 		"vars":
 			if _library.set_vars(event.values):
 				map.apply_stage()
+				_horizon.light_tower(_library)
 				minimap.repaint()
 				world_map.repaint()
 			guide.set_vars(event.values)

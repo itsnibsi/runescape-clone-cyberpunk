@@ -6,6 +6,7 @@ extends Node3D
 ## Colours are matched to the sky's horizon and the fog so the land fades into the glow without a line.
 
 const Atmosphere := preload("res://scripts/atmosphere.gd")
+const Models := preload("res://scripts/models.gd")
 const HORIZON := Atmosphere.HORIZON
 const RING := 430.0
 const SEED := 20261209
@@ -15,6 +16,10 @@ const MOUNTAIN_AT := Vector2(8 * 64 + 32, -2 * 64 + 32)
 ## The middle of the Dead Tower's front, and the furthest it is drawn.
 const DEAD_TOWER_AT := Vector2(22, 116)
 const TOWER_RING := 330.0
+## The lit windows are this much larger than the far tower they hang on, and turn about its middle, so that from afar the
+## dark glass behind them never shows through.
+const LIT_SIZE := 1.008
+const LIT_MIDDLE := Vector3(0.0, 0.0, -27.6)
 ## The other towers: model, where it stands (tiles east and north), the furthest it is drawn, its size and its turn.
 const FAR: Array[Array] = [
 	["far_needle", Vector2(1120, 110), 340.0, 1.0, 0.4], ["far_slab", Vector2(1080, 330), 330.0, 1.0, -1.1],
@@ -46,6 +51,7 @@ const FLYER_LANE := 700.0
 var _bats: Array = []  # [node, radius, height, speed, phase, wobble]
 var _far_towers: Array = []  # [node, where it stands, the furthest it is drawn, size]
 var _dead_tower: Node3D
+var _lit: Array = []  # [node, the placed object it stands for]
 var _landmarks: Array = []  # [node, where it really is, how far out it is drawn]
 var _gulls: Array = []  # [node, radius, height, speed, phase]
 var _crossing: Array = []  # [node, start along x, z, height, speed, lane length, beacon or null]
@@ -188,6 +194,29 @@ func _model(kind: String) -> Node3D:
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	return node
+
+## The far Dead Tower wears what the map puts on the near one's own tile, such as its lit windows, so both always agree.
+func dress_tower(library: RefCounted) -> void:
+	for lit: Array in _lit:
+		(lit[0] as Node3D).queue_free()
+	_lit.clear()
+	var at := Vector2i(DEAD_TOWER_AT)
+	for placed: Dictionary in library.square(Vector2i((DEAD_TOWER_AT / 64.0).floor()), 0).get("objects", []):
+		if Vector2i(placed.x, placed.y) != at or not placed.has("var"):
+			continue
+		var node := Models.from_scene(load("res://models/" + String(library.object(placed.key).model)), placed.key)
+		for mesh: GeometryInstance3D in node.find_children("*", "GeometryInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.scale = Vector3.ONE * LIT_SIZE
+		node.position = LIT_MIDDLE * (1.0 - LIT_SIZE)
+		_dead_tower.add_child(node)
+		_lit.append([node, placed])
+	light_tower(library)
+
+## Show what is there at the player's stage (the library has been told of their vars).
+func light_tower(library: RefCounted) -> void:
+	for lit: Array in _lit:
+		(lit[0] as Node3D).visible = library.is_there(lit[1])
 
 ## A tower stands where it stands until that is too far to draw; from there it is drawn on `edge`, as much smaller as
 ## it would look, though never so small that it stops being a landmark.
