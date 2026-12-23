@@ -1341,12 +1341,6 @@ rot = 0
 yaw = 11
 
 [[object]]
-key = "object.lamp_low"
-x = 204
-y = 55
-rot = 0
-
-[[object]]
 key = "object.server_stack_nk"
 x = 200
 y = 55
@@ -1440,18 +1434,6 @@ y = 36
 rot = 0
 
 [[object]]
-key = "object.tree_glow"
-x = 236
-y = 37
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 250
-y = 34
-rot = 0
-
-[[object]]
 key = "object.planter"
 x = 249
 y = 35
@@ -1483,12 +1465,6 @@ x = 247
 y = 27
 rot = 0
 yaw = 11
-
-[[object]]
-key = "object.lamp_low"
-x = 211
-y = 35
-rot = 0
 
 [[object]]
 key = "object.flood_mast"
