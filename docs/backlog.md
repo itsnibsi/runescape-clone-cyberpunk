@@ -5,6 +5,7 @@ picks them up. Later milestones (the Exchange, multiplayer, crews, Construction,
 repeated here.
 
 ## Code quality and tooling
+- 2026-12-23 (Claude): `studio godot world` now and then fails with `Parameter "material" is null` while headless Godot shuts down; it can turn CI red.
 - **GDScript loop types** (2026-12-15): 434 `for` loop variables have no static type; type them (a mechanical pass,
   file by file, with `studio godot scripts`), then set `debug/gdscript/warnings/untyped_declaration=2` in
   `project.godot` so CI enforces full static typing.

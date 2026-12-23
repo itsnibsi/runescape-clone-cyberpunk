@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: playtest
 milestone: m3
 depends: [2026-12-22-tower-engine.md]
 updated: 2026-12-23
@@ -7,7 +7,7 @@ updated: 2026-12-23
 
 # The Dead Tower's three missing mechanics
 
-Status: approved 2026-12-23, being built. Design: `docs/world/tower/pitch.md` ("Smallest playable slice", 4, 5 and 7).
+Status: built 2026-12-23, waits for the user to play it. Design: `docs/world/tower/pitch.md` ("Smallest playable slice", 4, 5 and 7).
 
 ## Goal
 Salvaging becomes a choice, the choice has a price, and the sweeper can be answered by moving. Until these stand the slice
@@ -45,3 +45,7 @@ Ranged drones, stealth, noise from fighting, upper floors, models.
 
 ## Checking
 `studio check`, scenarios and Godot smokes per step; the user plays the arcade and one sweeper.
+
+## Log
+- 2026-12-23: all four steps built. The starting numbers stood: in ten simulated minutes a new character gets more wire by Pry, a
+  fighter of level 15 more by Rip, and Rip always costs more health. A heavy blow lands on the marked tile, not on whoever is still in reach.
