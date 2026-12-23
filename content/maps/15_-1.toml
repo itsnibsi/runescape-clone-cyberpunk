@@ -869,3 +869,39 @@ key = "npc.city_commuter"
 x = 1003
 y = -11
 route = [[1028, -11]]
+
+[[npc]]
+key = "npc.city_tenant"
+x = 986
+y = -10
+
+[[npc]]
+key = "npc.city_resident"
+x = 988
+y = -10
+
+[[npc]]
+key = "npc.city_mender"
+x = 990
+y = -8
+
+[[npc]]
+key = "npc.city_resident"
+x = 1015
+y = -10
+
+[[npc]]
+key = "npc.city_card_player"
+x = 1016
+y = -10
+
+[[npc]]
+key = "npc.city_petitioner"
+x = 1017
+y = -10
+
+[[npc]]
+key = "npc.city_porter"
+x = 993
+y = -8
+route = [[1010, -8], [993, -8]]

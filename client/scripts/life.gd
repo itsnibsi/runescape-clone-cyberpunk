@@ -17,7 +17,7 @@ const HEIGHTS := {"sit": 1.03, "sit_talk": 1.03, "sit_eat": 1.0, "sit_cards": 1.
 	"sleep": 0.38, "crouch": 1.4}
 ## What a pose has in the hand unless its entry names something else (or "").
 const PROPS := {"hammer": "hammer", "sweep": "broom", "stir": "ladle", "smoke": "cigarette", "sit_eat": "bowl",
-	"sit_cards": "cards", "carry": "crate", "read": "paper"}
+	"sit_cards": "cards", "carry": "crate", "read": "paper", "eat": "bowl"}
 
 static var _table := {}
 static var _read := false
@@ -179,6 +179,8 @@ func _hold() -> void:
 		"bowl", "cards":
 			along = Vector3.UP if _prop_name == "bowl" else Vector3(0.0, 0.6, -0.8)
 			_prop.position = other + Vector3(0.0, 0.03, 0.03)
+		"bucket":  # hanging from the right hand
+			_prop.position = hand + Vector3(0.0, -0.2, 0.0)
 		"crate":
 			_prop.position = (hand + other) * 0.5 + Vector3(0.0, -0.04, 0.07)
 		"paper":
@@ -254,6 +256,9 @@ static func _make(name: String) -> Node3D:
 			_part(thing, _rod(0.033, 0.09, 0.042), Vector3(0.0, 0.01, 0.0), Color(0.55, 0.5, 0.44))
 		"cards":
 			_part(thing, _box(0.13, 0.085, 0.006), Vector3(0.0, 0.05, 0.0), Color(0.82, 0.8, 0.72))
+		"bucket":
+			_part(thing, _rod(0.09, 0.2, 0.12), Vector3.ZERO, Color(0.42, 0.45, 0.47))
+			_part(thing, _rod(0.108, 0.008), Vector3(0.0, 0.085, 0.0), Color(0.2, 0.42, 0.5))
 		"paper":
 			_part(thing, _box(0.2, 0.26, 0.006), Vector3(0.0, 0.05, 0.0), Color(0.86, 0.84, 0.76))
 		"bag":  # one metre of holdall, squashed to the height it is sat at

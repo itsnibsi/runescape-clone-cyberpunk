@@ -2,6 +2,20 @@
 "keys": {
 },
 "tiles": {
+  "1012,106": {"who": "npc.city_commuter", "pose": "talk", "face": 1},
+  "1013,106": {"who": "npc.city_vendor", "pose": "talk", "face": 3},
+  "1015,-10": {"who": "npc.city_resident", "pose": "stand", "face": 3},
+  "1016,-10": {"who": "npc.city_card_player", "pose": "read", "face": 3},
+  "1017,-10": {"who": "npc.city_petitioner", "pose": "wait", "face": 3},
+  "1019,104": {"who": "npc.city_tenant", "pose": "warm", "face": 3, "at": [1018.9, 104.0]},
+  "1038,107": {"who": "npc.city_night_worker", "pose": "stand", "face": 2},
+  "1039,-9": {"who": "npc.city_vendor", "pose": "stir", "face": 1, "at": [1039.3, -9.0]},
+  "1041,106": {"who": "npc.city_commuter", "pose": "sit", "seat": 0.52, "face": 0, "at": [1041.0, 106.94]},
+  "1042,-9": {"who": "npc.city_porter", "pose": "sit", "seat": 0.34, "prop": "bag", "face": 3},
+  "1064,-10": {"who": "npc.city_mender", "pose": "work", "face": 1},
+  "1065,106": {"who": "npc.city_volunteer", "pose": "warm", "face": 1, "at": [1065.15, 106.0]},
+  "1066,-10": {"who": "npc.city_tenant", "pose": "work", "face": 3},
+  "1068,107": {"who": "npc.city_sleeper", "pose": "sit_ground", "face": 0},
   "147,22": {"who": "npc.market_clerk", "pose": "arms", "face": 1},
   "148,22": {"who": "npc.market_resident", "pose": "talk", "face": 3},
   "153,23": {"who": "npc.market_tenant", "pose": "sit_eat", "at": [153.0, 23.94], "seat": 0.52, "face": 0},
@@ -78,6 +92,12 @@
   "945,44": {"who": "npc.city_resident", "pose": "stand", "face": 1, "at": [945.03, 43.94]},
   "946,44": {"who": "npc.city_applicant", "pose": "stand", "face": 1, "at": [945.96, 43.95]},
   "946,48": {"who": "npc.city_commuter", "pose": "stand", "face": 1, "at": [946.02, 47.99]},
-  "950,47": {"who": "npc.city_officer", "pose": "arms", "face": 3}
+  "950,47": {"who": "npc.city_officer", "pose": "arms", "face": 3},
+  "985,105": {"who": "npc.city_porter", "pose": "smoke", "face": 1},
+  "986,-10": {"who": "npc.city_tenant", "pose": "work", "face": 1},
+  "988,-10": {"who": "npc.city_resident", "pose": "stand", "prop": "bucket", "face": 3},
+  "988,108": {"who": "npc.city_vendor", "pose": "arms", "face": 0},
+  "990,-8": {"who": "npc.city_mender", "pose": "arms", "face": 3},
+  "991,105": {"who": "npc.city_resident", "pose": "eat", "face": 3}
 }
 }
