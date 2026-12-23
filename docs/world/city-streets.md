@@ -77,8 +77,8 @@ of spread evenly, and a bench row facing the Clerk at x 1056.
 ## The east end: where the line stops
 The answer to "why does it end here" is shut, not finished. At x 1275 on the axis the rails run into the Ministry's own
 way east (`city_shut_door`): welded, braced, crossed out, seal and name unlit, old notices at reading height. A buffer
-stop, one length of queue rail, a shuttered `city_guard_post`, one counting lamp still burning and one dead. No people
-are placed; it could take a watchman who is still paid to guard it, or one applicant who has not been told.
+stop, one length of queue rail, a shuttered `city_guard_post`, one counting lamp still burning and one dead. Two people stay: a watchman at the guard post who is still paid to guard it, and one applicant
+at the queue rail whom nobody has told.
 
 ## The outer ring: sample stretch (north-west)
 Built at x 912..972, y 256..319, waiting to be looked at before the other sides follow.

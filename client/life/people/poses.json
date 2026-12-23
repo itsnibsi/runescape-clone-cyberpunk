@@ -16,6 +16,8 @@
   "1065,106": {"who": "npc.city_volunteer", "pose": "warm", "face": 1, "at": [1065.15, 106.0]},
   "1066,-10": {"who": "npc.city_tenant", "pose": "work", "face": 3},
   "1068,107": {"who": "npc.city_sleeper", "pose": "sit_ground", "face": 0},
+  "1270,48": {"who": "npc.city_door_applicant", "pose": "wait", "face": 1},
+  "1269,50": {"who": "npc.city_door_watchman", "pose": "arms", "face": 3},
   "147,22": {"who": "npc.market_clerk", "pose": "arms", "face": 1},
   "148,22": {"who": "npc.market_resident", "pose": "talk", "face": 3},
   "153,23": {"who": "npc.market_tenant", "pose": "sit_eat", "at": [153.0, 23.94], "seat": 0.52, "face": 0},
