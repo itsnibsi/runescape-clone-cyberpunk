@@ -42,7 +42,7 @@ By hand, without the `::item` lines, both stages should take about half an hour 
 **What it cannot tell you yet:** how loud and how rich *Rip* should be is a first guess; sweepers strike without a
 wind-up you can see. So do not judge the salvaging or the fights from this.
 
-## The quality passes, 15 minutes
+## The quality passes, 20 minutes
 Seen by Claude in pictures and short clips only; nobody has walked them, and nobody has heard the sound.
 1. **Sound, with headphones (4 min).** Stand still for half a minute in Brakeman's Cross, `::tele -414 80` (Grainhold), `::tele 281 50`
    (the Cokeworks) and `::tele 22 82` (Footing). Can you tell them apart with your eyes shut? Any hiss, hum or loop that annoys?
@@ -51,6 +51,9 @@ Seen by Claude in pictures and short clips only; nobody has walked them, and nob
 3. **People (3 min).** The noodle stall, `::tele 34 23`. Talk to someone sitting: they should stand, turn, and sit again. Trade with Pell.
 4. **Animals (2 min).** Walk at the pigeons at `::tele 90 32`. Then `::tele -147 34` and wait for deer. Settings has a Wildlife choice.
 5. **Pleasant Acres (3 min).** Neat and slightly wrong, or just dull? Read the notice by the overgrown garden.
+6. **The City (5 min).** `::tele 938 46` (the queues: scroll all the way in), `::tele 1012 102` (noodles, back doors), `::tele 1014 -7`
+   (washing, the clerk's hatch), `::tele 950 296` (the impound yard), then the welded door where the line ends, by x 1274, y 46: talk
+   to both people there. Does it feel big and cold, or only empty? Does anything still hide you? Known: a shop front right beside you.
 
 ## Played by Claude, 2026-12-22
 The user could not play and asked Claude to. Done with real clicks and keys on a copy (`studio godot drive`), judged from pictures. That
