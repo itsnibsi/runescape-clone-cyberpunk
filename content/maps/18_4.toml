@@ -4,15 +4,15 @@ square = { x = 18, y = 4 }
 
 [ground]
 rows = [
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -212,4 +212,100 @@ rot = 0
 key = "object.city_fill_14x9"
 x = 1200
 y = 312
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1157
+y = 311
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1157
+y = 316
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1165
+y = 311
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1165
+y = 316
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1173
+y = 311
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1173
+y = 316
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1181
+y = 311
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1181
+y = 316
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1189
+y = 311
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1189
+y = 316
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1197
+y = 311
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1197
+y = 316
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1205
+y = 311
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1205
+y = 316
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1213
+y = 311
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1213
+y = 316
 rot = 0

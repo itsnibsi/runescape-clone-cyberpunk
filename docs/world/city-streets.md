@@ -80,11 +80,39 @@ way east (`city_shut_door`): welded, braced, crossed out, seal and name unlit, o
 stop, one length of queue rail, a shuttered `city_guard_post`, one counting lamp still burning and one dead. Two people stay: a watchman at the guard post who is still paid to guard it, and one applicant
 at the queue rail whom nobody has told.
 
-## The outer ring: sample stretch (north-west), the impound yard
-Built at x 912..972, y 256..319, waiting to be looked at before the other sides follow. The Ministry has taken everyone's
+## The ring road
+The outer ring is asphalt with three lane lines wherever cars drive on it (`life.routes` in `district.json`), so the four
+stretches join. It stops at the service streets (y 92 and -4), which take over.
+
+## West, by the gate: arrivals holding
+Built at x 914..961, y 63..115, north of the gate square; it feeds the queues. People come off the tram, wait in one of
+three numbered pens, then walk under the wash frame (`city_decon_arch`) in the passage and follow the arrows south to
+the queue's mouth. A pen is tall mesh panels on concrete feet (`city_pen_fence`), tight rows of benches, and a shell
+(`city_pen_shell_*`: pale slab, roof over the back, the number over the gate, one real light). The pens stand clear of
+the two shop doors behind them, with a three tile walk (y 112..114) along the fronts. Every bag stays behind in one heap
+(`city_luggage_mountain`) by the intake post. **Suggested people, none placed:** an attendant who reads the numbers
+silently, a family in pen 03 guarding one bag, a porter who sells tags.
+
+## East, around the welded door: the dead files
+Built at x 1217..1250, y 101..135 (rows of archive racks, `city_file_rack*`, aisles four tiles, two cross aisles, burn
+drums, split boxes) and as single racks against the wall north and south of the door. At the far end of the rows one
+window is still lit (`city_file_hatch`): collections, and nobody collects. The front row has collapsed into the open ground, one row is half emptied and one has lost its tarpaulins. West of
+the files the avenue the cars use (x 1202..1211) and its two cross streets to the east road are asphalt with lines.
+**The door is kept alone**: nothing tall stands
+within 15 tiles of it. **Suggested people, none placed:** an archivist feeding a drum from the wrong shelf, a claimant
+reading spines, nobody at the hatch.
+
+## South: where the water comes in
+At x 1100..1156, between the south road and the wall: banded cisterns (`city_cistern`) and the pump house
+(`city_pump_house`) against the wall, the old main on trestles (`city_water_main`) with four homes under it
+(`city_pipe_home`), lanterns and washing, then a strip of earth with drip gardens (`city_drip_garden`) and valve wheels.
+The one warm side of the ring. **Suggested people, none placed:** a pump keeper on a round of the wheels, two tenants
+weeding, a child counting drips, somebody's grandparent on the bench by the fire.
+
+## The outer ring, north-west: the impound yard
+Built at x 912..972, y 256..319. The Ministry has taken everyone's
 things and lost the forms; the checkpoint and the numbered doors belong to it.
-- **The road** (x 963..972, car lanes at x 965.7 and 970.3) is asphalt with three lane lines and a kerb. It turns east at
-  the top; at both open ends it breaks into slabs (`city_road_end*`) where the next stretch takes it on.
+- **The road** is the ring road below; the impound checkpoint sits on it.
 - **The yard**: rows of painted bays (`city_yard_bay`, floor numbers `city_yard_digit_*`), about half full: dead cars, a
   stripped tram car, stacked containers, tarped lots, heaps of seized carts and signs. One number is used twice and one
   is missing. Aisles four tiles wide, a cross aisle, two lamps. The nameless pieces are drawn in batches.
