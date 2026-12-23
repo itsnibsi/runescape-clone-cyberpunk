@@ -38,7 +38,8 @@ Sight line: step off the tram at x 918 and look east: queue rails run to the Min
 - **Masts:** a white "counting lamp" every sixteen tiles on y 40 and 52, a loudspeaker post between. Sodium stays
   in the west, by the food.
 - **Lane lamps:** three posts in each lane are a `city_queue_lamp`, a cold strip bent over the line at x 929, 937, 944
-  (936 in the north), with a real light and no shadow of its own. The lanes are the brightest ground in the square; the
+  (936 in the north), with a real light (no shadow built in; the nearest
+  lamps get one from the graphics setting, within its fixed count). The lanes are the brightest ground in the square; the
   sides stay dark, so heads and coats read from the tram and from high up.
 - **Edges:** move the loose crates, cardboard and food crates out of the middle into the two southern corners. The north
   noodle row stays as the warm side; give the south one tarp and fire barrel at x 905, not a mirror of it.
