@@ -60,6 +60,24 @@
   "46,23": {"who": "npc.cross_drinker", "pose": "smoke", "face": 3},
   "54,25": {"who": "npc.cross_punk_b", "pose": "talk", "face": 2},
   "54,26": {"who": "npc.cross_netrunner", "pose": "sit_ground", "face": 0},
-  "58,46": {"who": "npc.yard_guard", "pose": "smoke", "face": 0}
+  "58,46": {"who": "npc.yard_guard", "pose": "smoke", "face": 0},
+  "930,44": {"who": "npc.city_night_worker", "pose": "stand", "face": 1, "at": [930.03, 44.06]},
+  "930,48": {"who": "npc.city_tenant", "pose": "wait", "face": 1, "at": [930.01, 47.94]},
+  "932,44": {"who": "npc.city_suit", "pose": "talk", "face": [933, 44.2], "at": [932.15, 43.9]},
+  "933,44": {"who": "npc.city_mender", "pose": "talk", "face": [932, 43.8], "at": [933.0, 44.0]},
+  "934,48": {"who": "npc.city_porter", "pose": "arms", "face": 1, "at": [934.03, 47.98]},
+  "936,44": {"who": "npc.city_commuter", "pose": "peer", "face": 1, "at": [935.91, 43.94]},
+  "936,48": {"who": "npc.city_volunteer", "pose": "stand", "face": 1, "at": [935.94, 48.01]},
+  "937,48": {"who": "npc.city_resident", "pose": "read", "face": 1, "at": [936.96, 48.04]},
+  "939,44": {"who": "npc.city_sleeper", "pose": "sit", "seat": 0.34, "prop": "bag", "face": 1, "at": [938.91, 43.99]},
+  "940,48": {"who": "npc.city_applicant_b", "pose": "arms", "face": 1, "at": [939.93, 47.95]},
+  "941,44": {"who": "npc.city_porter", "pose": "stand", "face": 1, "at": [940.91, 44.0]},
+  "942,44": {"who": "npc.city_tenant", "pose": "read", "face": 1, "at": [942.01, 43.98]},
+  "943,48": {"who": "npc.city_card_player", "pose": "watch", "face": 1, "at": [943.07, 47.97]},
+  "944,48": {"who": "npc.city_petitioner", "pose": "stand", "face": 1, "at": [944.1, 47.94]},
+  "945,44": {"who": "npc.city_resident", "pose": "stand", "face": 1, "at": [945.03, 43.94]},
+  "946,44": {"who": "npc.city_applicant", "pose": "stand", "face": 1, "at": [945.96, 43.95]},
+  "946,48": {"who": "npc.city_commuter", "pose": "stand", "face": 1, "at": [946.02, 47.99]},
+  "950,47": {"who": "npc.city_officer", "pose": "arms", "face": 3}
 }
 }
