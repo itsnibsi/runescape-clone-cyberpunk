@@ -189,3 +189,21 @@ key = "object.tower_hall_light"
 x = -3
 y = 157
 rot = 0
+
+[[object]]
+key = "object.tower_debris"
+x = -5
+y = 153
+rot = 0
+
+[[object]]
+key = "object.tower_moss"
+x = -2
+y = 154
+rot = 0
+
+[[object]]
+key = "object.tower_moss"
+x = -6
+y = 160
+rot = 0

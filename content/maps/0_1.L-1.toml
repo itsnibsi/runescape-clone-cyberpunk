@@ -527,7 +527,109 @@ y = 127
 rot = 0
 
 [[object]]
-key = "object.tower_hall_light"
+key = "object.tower_hall_light_tired"
 x = 2
 y = 126
+rot = 0
+
+[[object]]
+key = "object.tower_floor_band"
+x = 21
+y = 116
+rot = 1
+
+[[object]]
+key = "object.tower_floor_band"
+x = 22
+y = 116
+rot = 1
+
+[[object]]
+key = "object.tower_floor_band"
+x = 21
+y = 120
+rot = 1
+
+[[object]]
+key = "object.tower_floor_band"
+x = 22
+y = 120
+rot = 1
+
+[[object]]
+key = "object.tower_floor_band"
+x = 21
+y = 124
+rot = 1
+
+[[object]]
+key = "object.tower_floor_band"
+x = 22
+y = 124
+rot = 1
+
+[[object]]
+key = "object.tower_floor_inlay"
+x = 18
+y = 122
+rot = 0
+
+[[object]]
+key = "object.tower_floor_inlay"
+x = 22
+y = 122
+rot = 0
+
+[[object]]
+key = "object.tower_planter"
+x = 30
+y = 123
+rot = 0
+
+[[object]]
+key = "object.tower_planter"
+x = 12
+y = 127
+rot = 0
+
+[[object]]
+key = "object.tower_debris"
+x = 31
+y = 126
+rot = 0
+
+[[object]]
+key = "object.tower_moss"
+x = 11
+y = 122
+rot = 0
+
+[[object]]
+key = "object.tower_moss"
+x = 13
+y = 126
+rot = 0
+
+[[object]]
+key = "object.tower_moss"
+x = 30
+y = 126
+rot = 0
+
+[[object]]
+key = "object.tower_moss"
+x = 18
+y = 118
+rot = 0
+
+[[object]]
+key = "object.tower_moss"
+x = 23
+y = 119
+rot = 0
+
+[[object]]
+key = "object.tower_moss"
+x = 14
+y = 123
 rot = 0

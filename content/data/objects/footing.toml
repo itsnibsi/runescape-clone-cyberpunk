@@ -1,5 +1,5 @@
 # The Dead Tower's town, Footing, and floor 1: a grey blockout to walk before anything is modelled
-# (`docs/world/tower/plan_grey.png`). Most models come from `tools/blender/tower_kit.py`. Names are placeholders.
+# (`docs/world/tower/plan_grey.png`). Models: `tools/blender/neon/footing.py`. Names are placeholders.
 
 # ---- The town
 
@@ -162,7 +162,7 @@ data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_
 ], runs_dry = { one_in = 3, beats = 100 } }
 
 [object.gate_wreck]
-model = "grey/tower/delivery_cart.glb"
+model = "neon/footing/security_cart.glb"
 category = "tower"
 name = "Security cart"
 examine = "Parked across the hall. It was holding someone back."
@@ -175,7 +175,7 @@ data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_
 ], runs_dry = { one_in = 3, beats = 100 } }
 
 [object.tower_delivery_cart]
-model = "grey/tower/delivery_cart.glb"
+model = "neon/footing/delivery_cart.glb"
 category = "tower"
 name = "Delivery cart"
 examine = "Still carrying forty-storey lunches. Do not open the lunches."
@@ -188,7 +188,7 @@ data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_
 ], runs_dry = { one_in = 6, beats = 100 } }
 
 [object.wire_shutter]
-model = "grey/tower/wire_shutter.glb"
+model = "neon/footing/shutter.glb"
 category = "tower"
 name = "Wire shutter"
 examine = "A shop shutter with a motor still wired behind it."
@@ -202,7 +202,7 @@ data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.copper
 ], runs_dry = { one_in = 4, beats = 100 }, ways = { Pry = {}, Rip = { count = 2, noise = 8 } } }
 
 [object.cell_rack]
-model = "grey/tower/cell_rack.glb"
+model = "neon/footing/cell_rack.glb"
 category = "tower"
 name = "Cell rack"
 examine = "Rows of amber lamps. Most of them are lying."
@@ -214,7 +214,7 @@ data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.spent_
 ], runs_dry = { one_in = 4, beats = 100 } }
 
 [object.pump_scrap]
-model = "grey/tower/pump_unit.glb"
+model = "neon/footing/pump.glb"
 category = "tower"
 name = "Stripped pump"
 examine = "Someone took the good parts and left a note. No note now."
@@ -230,41 +230,41 @@ data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_
 # ---- Floor 1
 
 [object.tower_wall_8]
-model = "grey/tower/tower_wall_8.glb"
+model = "neon/footing/wall_8.glb"
 category = "tower"
 width = 8
 length = 4
 blocks_projectiles = true
 
 [object.tower_wall_8x6]
-model = "grey/tower/tower_wall_8x6.glb"
+model = "neon/footing/wall_8x6.glb"
 category = "tower"
 width = 8
 length = 6
 blocks_projectiles = true
 
 [object.tower_wall_4x6]
-model = "grey/tower/tower_wall_4x6.glb"
+model = "neon/footing/wall_4x6.glb"
 category = "tower"
 width = 4
 length = 6
 blocks_projectiles = true
 
 [object.tower_inner_wall]
-model = "grey/tower/inner_wall.tscn"
+model = "neon/footing/inner_wall.glb"
 category = "tower"
 shape = "wall"
 blocks_projectiles = true
 
 [object.tower_column]
-model = "grey/tower/tower_gate_pier.glb"
+model = "neon/footing/column.glb"
 category = "tower"
 width = 2
 length = 2
 blocks_projectiles = true
 
 [object.tower_core_door]
-model = "grey/tower/tower_core_door.glb"
+model = "neon/footing/core_door.glb"
 category = "tower"
 name = "Core door"
 examine = "Very shut."
@@ -272,14 +272,14 @@ width = 8
 blocks_projectiles = true
 
 [object.tower_core_head]
-model = "grey/tower/tower_gate_lintel.glb"
+model = "neon/footing/core_head.glb"
 category = "tower"
 width = 8
 length = 4
 blocks_walk = false
 
 [object.tower_fountain]
-model = "grey/tower/atrium_fountain.glb"
+model = "neon/footing/fountain.glb"
 category = "tower"
 name = "Dry fountain"
 examine = "Coins in the bottom. Nobody has been that desperate yet."
@@ -287,12 +287,17 @@ width = 8
 length = 8
 
 [object.tower_hall_light]
-model = "grey/tower/hall_light.tscn"
+model = "neon/footing/hall_light.tscn"
+category = "tower"
+blocks_walk = false
+
+[object.tower_hall_light_tired]
+model = "neon/footing/hall_light_tired.tscn"
 category = "tower"
 blocks_walk = false
 
 [object.cell_room_bar]
-model = "grey/tower/barred_door.tscn"
+model = "neon/footing/cell_door.glb"
 category = "tower"
 name = "Barred door"
 examine = "Barred from this side. Reeve wants a lamp at the gate before anyone goes further."
@@ -300,14 +305,62 @@ width = 2
 blocks_projectiles = true
 
 [object.pump_hall_door]
-model = "grey/tower/barred_door.tscn"
+model = "neon/footing/pump_door.glb"
 category = "tower"
 name = "Pump hall door"
 examine = "No power, no door. It is waiting for the lights."
 width = 2
 blocks_projectiles = true
 
-# ---- Sample corner: dressing
+# ---- Dressing: what makes the camp and the concourse lived in
+
+[object.footing_fence_b]
+model = "neon/footing/fence_b.glb"
+category = "tower"
+name = "Town wall"
+examine = "A Concord board, hung upside down on purpose. Twice, they say."
+width = 3
+
+[object.footing_tarp]
+model = "neon/footing/tarp.glb"
+category = "tower"
+name = "Tarp"
+examine = "Crates under it. The tarp has better things to do than keep them dry."
+width = 3
+length = 2
+
+[object.footing_cladding_stack]
+model = "neon/footing/cladding_stack.glb"
+category = "tower"
+name = "Stacked cladding"
+examine = "Panels off the tower. Somebody has chalked a claim on the top one."
+width = 2
+
+[object.footing_water_butt]
+model = "neon/footing/water_butt.glb"
+category = "tower"
+name = "Water butt"
+examine = "Rain, mostly. Do not ask about the rest."
+
+[object.footing_stool]
+model = "neon/footing/stool.glb"
+category = "tower"
+name = "Stool"
+examine = "Three legs, two of them matching."
+blocks_walk = false
+
+[object.footing_veg_bed]
+model = "neon/footing/veg_bed.glb"
+category = "tower"
+name = "Vegetable bed"
+examine = "Something green in a tyre. Everyone pretends not to check it hourly."
+width = 2
+
+[object.footing_tyre_steps]
+model = "neon/footing/tyre_steps.glb"
+category = "tower"
+name = "Tyres"
+examine = "Waiting to be a step, a roof weight or a planter. They have time."
 
 [object.footing_cable_run]
 model = "neon/footing/cable_run.glb"
@@ -324,28 +377,6 @@ width = 2
 length = 2
 blocks_walk = false
 
-[object.footing_cladding_stack]
-model = "neon/footing/cladding_stack.glb"
-category = "tower"
-name = "Stacked cladding"
-examine = "Panels off the tower. Somebody has chalked a claim on the top one."
-width = 2
-
-[object.footing_fence_b]
-model = "neon/footing/fence_b.glb"
-category = "tower"
-name = "Town wall"
-examine = "A Concord board, hung upside down on purpose. Twice, they say."
-width = 3
-
-[object.footing_lantern_line]
-model = "neon/footing/lantern_line.glb"
-category = "tower"
-name = "Jar lanterns"
-examine = "Jars, wire and one spare hour."
-width = 5
-blocks_walk = false
-
 [object.footing_scrap]
 model = "neon/footing/scrap.glb"
 category = "tower"
@@ -354,13 +385,6 @@ examine = "Sorted, in the sense that it is all over here now."
 width = 2
 length = 2
 
-[object.footing_stool]
-model = "neon/footing/stool.glb"
-category = "tower"
-name = "Stool"
-examine = "Three legs, two of them matching."
-blocks_walk = false
-
 [object.footing_table]
 model = "neon/footing/table.glb"
 category = "tower"
@@ -368,32 +392,13 @@ name = "Drum table"
 examine = "Four cups and an argument about whose is whose."
 width = 2
 
-[object.footing_tarp]
-model = "neon/footing/tarp.glb"
+[object.footing_lantern_line]
+model = "neon/footing/lantern_line.glb"
 category = "tower"
-name = "Tarp"
-examine = "Crates under it. The tarp has better things to do than keep them dry."
-width = 3
-length = 2
-
-[object.footing_tyre_steps]
-model = "neon/footing/tyre_steps.glb"
-category = "tower"
-name = "Tyres"
-examine = "Waiting to be a step, a roof weight or a planter. They have time."
-
-[object.footing_veg_bed]
-model = "neon/footing/veg_bed.glb"
-category = "tower"
-name = "Vegetable bed"
-examine = "Something green in a tyre. Everyone pretends not to check it hourly."
-width = 2
-
-[object.footing_water_butt]
-model = "neon/footing/water_butt.glb"
-category = "tower"
-name = "Water butt"
-examine = "Rain, mostly. Do not ask about the rest."
+name = "Jar lanterns"
+examine = "Jars, wire and one spare hour."
+width = 5
+blocks_walk = false
 
 [object.footing_tap]
 model = "neon/footing/tap.glb"
@@ -408,3 +413,47 @@ category = "tower"
 name = "Welcome board"
 examine = "EVERYTHING YOU NEED IS UPSTAIRS. Somebody has turned it over."
 width = 3
+
+[object.tower_floor_inlay]
+model = "neon/footing/floor_inlay.glb"
+category = "tower"
+width = 4
+length = 4
+blocks_walk = false
+
+[object.tower_floor_band]
+model = "neon/footing/floor_band.glb"
+category = "tower"
+width = 4
+blocks_walk = false
+
+[object.tower_moss]
+model = "neon/footing/moss.glb"
+category = "tower"
+width = 2
+length = 2
+blocks_walk = false
+
+[object.tower_debris]
+model = "neon/footing/debris.glb"
+category = "tower"
+name = "Fallen ceiling"
+examine = "Floor two, arriving early."
+width = 2
+length = 2
+blocks_walk = false
+
+[object.tower_bench]
+model = "neon/footing/bench.glb"
+category = "tower"
+name = "Shoppers' bench"
+examine = "Someone left a parcel. It has been closing early ever since."
+width = 3
+
+[object.tower_planter]
+model = "neon/footing/planter.glb"
+category = "tower"
+name = "Dead planter"
+examine = "A tree that was watered by schedule until the schedule ended."
+width = 2
+length = 2
