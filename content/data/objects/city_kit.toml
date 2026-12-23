@@ -193,6 +193,13 @@ name = "Queue rail"
 examine = "Polished at hip height by people who were told it would not be long."
 shape = "wall"
 
+[object.city_queue_lamp]
+model = "neon/city/city_queue_lamp.tscn"
+category = "city"
+name = "Queue rail"
+examine = "A lamp bent over the line, at the height of a face. Nobody in the queue needs it."
+shape = "wall"
+
 [object.city_lane_arrow]
 model = "neon/city/city_lane_arrow.glb"
 category = "city"
@@ -239,3 +246,38 @@ model = "neon/city/city_tap.glb"
 category = "city"
 name = "Standpipe"
 examine = "Cold, free, and on from four until six. The bucket is queuing."
+
+[object.city_road_line]
+model = "neon/city/city_road_line.glb"
+category = "city"
+name = "Lane line"
+examine = "Painted for traffic. The traffic was reassigned."
+width = 8
+blocks_walk = false
+
+
+[object.city_trough]
+model = "neon/city/city_trough.glb"
+category = "city"
+name = "Road trough"
+examine = "A garden, by the form that paid for it."
+width = 4
+blocks_walk = false
+
+
+[object.city_wash_cart]
+model = "neon/city/city_wash_cart.glb"
+category = "city"
+name = "Washing cart"
+examine = "Parked where nothing drives. The wash is nearly dry, which in this rain is a claim."
+width = 2
+blocks_walk = false
+
+
+[object.city_wash_stack]
+model = "neon/city/city_wash_stack.glb"
+category = "city"
+name = "Washing crates"
+examine = "Other people's shirts, folded better than their lives allow."
+width = 2
+blocks_walk = false
