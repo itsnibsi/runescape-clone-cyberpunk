@@ -145,7 +145,8 @@
       "enum": [
         "close",
         "inventory",
-        "equipment"
+        "equipment",
+        "skills"
       ]
     },
     "Event": {
@@ -192,6 +193,8 @@
             "field",
             "amount",
             "slots",
+            "list",
+            "picture",
             "separator",
             "price",
             "quantity"
@@ -220,6 +223,14 @@
         },
         "style": {
           "description": "A style of the theme; without one, the style named after the type.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "tip": {
+          "description": "What pointing at it says.",
           "type": [
             "string",
             "null"
@@ -278,6 +289,16 @@
           "anyOf": [
             {
               "$ref": "#/definitions/Icon"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "picture": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Picture"
             },
             {
               "type": "null"
@@ -350,7 +371,7 @@
           "default": null
         },
         "across": {
-          "description": "Slots in a row, or `\"auto\"` for as many as fit.",
+          "description": "Slots or rows of a list side by side, or, of slots, `\"auto\"` for as many as fit.",
           "anyOf": [
             {
               "$ref": "#/definitions/RawAcross"
@@ -434,6 +455,14 @@
             }
           ]
         },
+        "whole": {
+          "description": "Asks for the width of its words, however long, instead of cutting them short.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
         "hides": {
           "description": "Takes no room while there is nothing to say.",
           "type": [
@@ -495,15 +524,24 @@
         }
       ]
     },
+    "Picture": {
+      "description": "What a `picture` shows; each client has its own drawing.",
+      "type": "string",
+      "enum": [
+        "health",
+        "total"
+      ]
+    },
     "Action": {
-      "description": "What the client does by itself. `Trade` buys or sells what is picked in a shop.",
+      "description": "What the client does by itself. `Trade` buys or sells what is picked in a shop, `Back` leaves a\nskill's ladder.",
       "type": "string",
       "enum": [
         "use",
         "examine",
         "cancel",
         "close",
-        "trade"
+        "trade",
+        "back"
       ]
     },
     "RawChoice": {
@@ -525,7 +563,7 @@
       ]
     },
     "Data": {
-      "description": "What the game keeps a window told of: items, words or an amount of Scrip.",
+      "description": "What the game keeps a window told of: items, words, an amount of Scrip or a list.",
       "type": "string",
       "enum": [
         "inventory.slots",
@@ -533,6 +571,10 @@
         "implants.slots",
         "implants.load",
         "implants.charge",
+        "skills.health",
+        "skills.total",
+        "skills.tiles",
+        "skills.ladder",
         "bank.slots",
         "shop.slots",
         "shop.name",

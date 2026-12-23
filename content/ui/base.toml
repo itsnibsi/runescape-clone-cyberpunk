@@ -108,6 +108,8 @@ label = { type = "body", color = "text" }
 title = { type = "title", color = "text" }
 note = { type = "small", color = "dim" }
 small = { type = "small", color = "text" }
+# A number that matters.
+figure = { type = "body", color = "amber" }
 charge = { type = "small", color = "charge" }
 panel = { frame = "panel", padding = "pad" }
 screen = { frame = "panel", padding = "pad" }
@@ -124,6 +126,10 @@ separator = { frame = "rule" }
 price = { type = "body", color = "dim" }
 price_mark = { color = "#ffe573" }
 warning = { type = "small", color = "amber" }
+# The empty part of a bar, and a skill's bar at the start of a level and just before the next.
+meter = { color = "#00000073" }
+skill_bar_empty = { color = "#c74040" }
+skill_bar_full = { color = "#42c740" }
 padded = { padding = 9 }
 card = { frame = "sunk", padding = "gap" }
 inset = { frame = "well_fading", padding = 0 }

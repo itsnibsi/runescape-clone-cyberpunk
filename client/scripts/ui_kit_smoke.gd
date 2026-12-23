@@ -5,6 +5,7 @@ extends RefCounted
 const BuiltWindow := preload("res://scripts/ui/built_window.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
+const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ContentFolder := preload("res://scripts/content_folder.gd")
@@ -20,14 +21,14 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _reload, _second_look, _watch]:
+	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _reload, _second_look, _watch]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["bank", "equipment", "inventory", "shop"]):
+	if UiTheme.files.windows() != PackedStringArray(["bank", "equipment", "inventory", "shop", "skills"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
@@ -355,6 +356,26 @@ func _equipment() -> Variant:
 		return "a slot scrolled out of sight can be pointed at"
 	worn.queue_free()
 	said.free()
+	return ""
+
+## The game's rows are in the lists, also after the window is made again, and "Back" leaves a ladder.
+func _skills() -> Variant:
+	var panel := SkillsPanel.new()
+	_host.add_child(panel)
+	panel.show_skills(["Salvaging", "Fishing"].map(func(skill: String) -> Dictionary:
+		return {"name": skill, "level": 5, "max": 99, "xp": 450, "floor": 388, "next": 512}))
+	panel.open_ladder("Fishing")
+	var seen := func() -> Array:
+		return [panel.parts.tiles.get_child_count(), panel.parts.rungs.get_child_count(), panel.parts.overview.visible, panel.parts.ladder.visible]
+	var ladder: Array = seen.call()
+	var said: String = panel.reload(UiTheme.files)
+	var again: Array = seen.call()
+	panel.parts.back.pressed.emit()
+	if not said.is_empty() or ladder != [2, 2, false, true] or again != ladder or seen.call() != [2, 0, true, false]:
+		return "the skills show %s, made again %s, and after Back %s %s" % [ladder, again, seen.call(), said]
+	if panel.total_text() != "10" or panel.parts.health_card.tooltip_text.is_empty():
+		return "the skills total %s, and health says '%s'" % [panel.total_text(), panel.parts.health_card.tooltip_text]
+	panel.queue_free()
 	return ""
 
 ## The bank with `change` made to its file, `[from, to]`.

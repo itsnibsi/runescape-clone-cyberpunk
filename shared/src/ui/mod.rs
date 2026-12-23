@@ -20,7 +20,8 @@ pub use edit::{
 pub use load::{UI_DIR, load_ui, load_ui_texts, read_ui_texts};
 pub use menu::{Args, Asked, Does, Offer, resolve_menu};
 pub use names::{
-    Action, Align, Condition, Data, Event, Extra, Face, Icon, Intent, Placement, Role, Side, Sort,
+    Action, Align, Condition, Data, Event, Extra, Face, Icon, Intent, Picture, Placement, Role,
+    Side, Sort,
 };
 pub use raw::Length;
 pub use theme::{

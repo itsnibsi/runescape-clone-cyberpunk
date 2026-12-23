@@ -67,7 +67,7 @@ impl UiFiles {
     }
 
     /// A window as `{place, root, nodes: {name: node}}` with, docked, `title`, `icon`, `min`, `max` (zero for none) and
-    /// `home`; centered, `opens`, `on_close` and `suspends`. A node is `{type, width, height, style}` and its type's own
+    /// `home`; centered, `opens`, `on_close` and `suspends`. A node is `{type, width, height, style, tip}` and its type's own
     /// keys, all there; a size is points, `"fit"` or `"fill"`. Empty if there is no such window.
     #[func]
     fn window(&self, id: GString) -> VarDictionary {
@@ -202,13 +202,24 @@ impl UiFiles {
                 bind,
                 align,
                 hides,
+                whole,
             } => vdict! {
                 "type" => "label",
                 "text" => text.as_str(),
                 "bind" => bind.map_or("", |bind| bind.name()),
                 "align" => align.name(),
                 "hides" => *hides,
+                "whole" => *whole,
             },
+            Widget::List { bind, across, gap } => vdict! {
+                "type" => "list",
+                "bind" => bind.name(),
+                "across" => i64::from(*across),
+                "gap" => &length(gap),
+            },
+            Widget::Picture(picture) => {
+                vdict! { "type" => "picture", "picture" => picture.name() }
+            }
             Widget::Separator => vdict! { "type" => "separator" },
             Widget::Price {
                 text,
@@ -251,6 +262,7 @@ impl UiFiles {
             );
         }
         out.set("style", node.style.as_str());
+        out.set("tip", node.tip.as_str());
         out
     }
 

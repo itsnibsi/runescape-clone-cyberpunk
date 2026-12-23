@@ -1,7 +1,9 @@
 //! `content/ui/*.toml` as written: every key optional, so that a wrong or missing one can be named. The schema is made
 //! from these types; the rules between keys are in `window.rs` and `theme.rs`.
 
-use super::{Action, Align, Condition, Data, Event, Extra, Face, Icon, Intent, Placement, Side};
+use super::{
+    Action, Align, Condition, Data, Event, Extra, Face, Icon, Intent, Picture, Placement, Side,
+};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -62,6 +64,8 @@ pub enum RawType {
     Field,
     Amount,
     Slots,
+    List,
+    Picture,
     Separator,
     Price,
     Quantity,
@@ -78,6 +82,8 @@ pub struct RawNode {
     pub height: Option<RawSize>,
     /// A style of the theme; without one, the style named after the type.
     pub style: Option<String>,
+    /// What pointing at it says.
+    pub tip: Option<String>,
     pub children: Option<Vec<String>>,
     /// Points or a `space` name.
     pub gap: Option<Length>,
@@ -85,6 +91,7 @@ pub struct RawNode {
     pub titles: Option<Vec<String>>,
     pub text: Option<String>,
     pub icon: Option<Icon>,
+    pub picture: Option<Picture>,
     pub intent: Option<Intent>,
     pub r#do: Option<Action>,
     /// `deposit_all` banks what is worn while this page is shown.
@@ -95,7 +102,7 @@ pub struct RawNode {
     pub bind: Option<Data>,
     /// The side of a slot with its margin, in points.
     pub cell: Option<u32>,
-    /// Slots in a row, or `"auto"` for as many as fit.
+    /// Slots or rows of a list side by side, or, of slots, `"auto"` for as many as fit.
     pub across: Option<RawAcross>,
     /// A picture of where each named slot sits, a string a row, `-` for a gap.
     pub places: Option<Vec<String>>,
@@ -108,6 +115,8 @@ pub struct RawNode {
     pub tooltip_extras: Option<Vec<Extra>>,
     /// Where its words, or the buttons of its pages, stand.
     pub align: Option<Align>,
+    /// Asks for the width of its words, however long, instead of cutting them short.
+    pub whole: Option<bool>,
     /// Takes no room while there is nothing to say.
     pub hides: Option<bool>,
     /// Written after the number of a price.

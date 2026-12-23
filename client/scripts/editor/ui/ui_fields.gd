@@ -4,6 +4,8 @@
 
 const Schema := preload("res://scripts/editor/data/data_schema.gd")
 const TITLE_OF := "title of "
+## What a button can do, and a menu cannot.
+const BUTTONS_DO := ["close", "trade", "back"]
 ## What the tree and the preview edit.
 const NOT_HERE := ["children", "pages", "titles"]
 
@@ -221,7 +223,7 @@ func _refined(of: Dictionary, name: String, node: Dictionary, type: String) -> D
 		"intent":
 			of.choices = Array(doc.intents_for("button", ""))
 		"do":
-			of.choices = ["close", "trade"]
+			of.choices = BUTTONS_DO
 		"bind":
 			of.choices = Array(doc.data_for(type))
 		"align":
@@ -234,12 +236,14 @@ func _refined(of: Dictionary, name: String, node: Dictionary, type: String) -> D
 			of = _choose(of, named(["field"]))
 		"across":
 			of.merge({"start": 4, "low": 1}, true)
-			of.default = ""
+			of.default = "" if type != "list" else 1
+			if type == "list":
+				of.merge({"type": "number", "about": "Rows side by side"}, true)
 		"rows", "title_width":
 			of.default = 0
-		"clear", "flush", "hides":
+		"clear", "flush", "hides", "whole":
 			of.default = false
-		"text", "unit":
+		"text", "unit", "tip":
 			of.default = ""
 		"places":
 			of.about = "A line for each row of slots, their names with spaces between, - for a gap"
@@ -258,7 +262,7 @@ func _menu_line(of: Dictionary, bind: String) -> Dictionary:
 	of.default = {"do": "examine"}
 	of.fields.intent.choices = Array(doc.intents_for("menu", bind))
 	of.fields["do"].choices = of.fields["do"].choices.filter(func(a: String) -> bool:
-		return a not in ["close", "trade"] and (a != "use" or bind == "inventory.slots"))
+		return a not in BUTTONS_DO and (a != "use" or bind == "inventory.slots"))
 	of.fields.amounts = _choose(of.fields.amounts, named(["amount", "quantity"]))
 	of.fields.first_when_shown = _choose(of.fields.first_when_shown, pages())
 	for name: String in of.fields.keys():

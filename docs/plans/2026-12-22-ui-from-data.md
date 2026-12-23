@@ -74,4 +74,7 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
   The world and UI smokes' shop checks pass unchanged, and its six gallery states match to the pixel. The scrip mark's colour is in the theme now.
 - 2026-12-23: step 8, the equipment. `content/ui/equipment.toml` brought `scroll`, `<style>_filled` and the implants' data names; the implants'
   colours are in the theme. The Gear tab matches to the pixel. Meant change: the edge of an implant slot lies inside the slot, as the gear's
-  does since step 2. Next: skills, then character, journal, abilities and messages.
+  does since step 2.
+- 2026-12-23: step 8, the skills. `content/ui/skills.toml` brought `list` (rows the game makes), `picture`, `tip` and labels that are `whole`. The
+  colours of a skill's bar and the empty part of every bar are in the theme. The pictures match but for one shade in 255 of the bars.
+  Next: character, then journal, abilities and messages.

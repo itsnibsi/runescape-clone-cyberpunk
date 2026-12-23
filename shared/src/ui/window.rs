@@ -3,7 +3,8 @@
 use super::load::{Problem, Report, unknown_key};
 use super::raw::{RawAcross, RawChoice, RawEntry, RawNode, RawSize, RawType, RawWindow, SizeRule};
 use super::{
-    Action, Align, Condition, Data, Event, Extra, Icon, Intent, Length, Placement, Role, Sort, Ui,
+    Action, Align, Condition, Data, Event, Extra, Icon, Intent, Length, Picture, Placement, Role,
+    Sort, Ui,
 };
 use super::{BASE, Theme};
 use crate::content::ContainerDef;
@@ -42,6 +43,8 @@ pub struct Node {
     pub height: Size,
     /// The style it is drawn in: the one it names, else the one named after its type.
     pub style: String,
+    /// What pointing at it says, or nothing.
+    pub tip: String,
     pub widget: Widget,
 }
 
@@ -87,7 +90,15 @@ pub enum Widget {
         bind: Option<Data>,
         align: Align,
         hides: bool,
+        whole: bool,
     },
+    /// Rows that the game makes, in its style.
+    List {
+        bind: Data,
+        across: u32,
+        gap: Length,
+    },
+    Picture(Picture),
     /// A line across.
     Separator,
     /// An amount of Scrip.
@@ -178,12 +189,15 @@ pub struct Entry {
     pub first_when_shown: Option<String>,
 }
 
-const COMMON: &[&str] = &["type", "width", "height", "style"];
+/// What a button can do, and a menu cannot.
+const BUTTONS_DO: &[Action] = &[Action::Close, Action::Trade, Action::Back];
+
+const COMMON: &[&str] = &["type", "width", "height", "style", "tip"];
 pub(super) const DOCK: &[&str] = &["title", "icon", "min", "max", "home"];
 pub(super) const CENTER: &[&str] = &["opens", "on_close", "suspends"];
 
 impl RawType {
-    pub(super) const ALL: [RawType; 13] = [
+    pub(super) const ALL: [RawType; 15] = [
         RawType::Row,
         RawType::Column,
         RawType::Panel,
@@ -194,6 +208,8 @@ impl RawType {
         RawType::Field,
         RawType::Amount,
         RawType::Slots,
+        RawType::List,
+        RawType::Picture,
         RawType::Separator,
         RawType::Price,
         RawType::Quantity,
@@ -215,6 +231,8 @@ impl RawType {
             RawType::Field => "field",
             RawType::Amount => "amount",
             RawType::Slots => "slots",
+            RawType::List => "list",
+            RawType::Picture => "picture",
             RawType::Separator => "separator",
             RawType::Price => "price",
             RawType::Quantity => "quantity",
@@ -228,7 +246,9 @@ impl RawType {
                 &["children", "gap"]
             }
             RawType::Tabs => &["pages", "titles", "align", "gap", "title_width"],
-            RawType::Label => &["text", "bind", "align", "hides"],
+            RawType::Label => &["text", "bind", "align", "hides", "whole"],
+            RawType::List => &["bind", "across", "gap"],
+            RawType::Picture => &["picture"],
             RawType::Separator => &[],
             RawType::Price => &["text", "unit", "bind", "hides"],
             RawType::Button => &["text", "icon", "intent", "do", "worn_when_shown"],
@@ -256,7 +276,8 @@ impl RawType {
             RawType::Tabs => &["pages", "titles"],
             RawType::Label => &["text"],
             RawType::Button | RawType::Field | RawType::Separator => &[],
-            RawType::Price => &["bind"],
+            RawType::Price | RawType::List => &["bind"],
+            RawType::Picture => &["picture"],
             RawType::Amount | RawType::Quantity => &["text", "choices"],
             RawType::Slots => &["bind", "cell"],
         };
@@ -280,7 +301,8 @@ impl RawType {
             // Only their children are drawn.
             RawType::Row | RawType::Column | RawType::Tabs => "plain",
             RawType::Scroll => "padded",
-            RawType::Amount => "label",
+            RawType::List => "card",
+            RawType::Amount | RawType::Picture => "label",
             RawType::Slots => "slot",
             RawType::Quantity => "field",
             drawn => drawn.name(),
@@ -426,6 +448,7 @@ fn read_node(
         }
     });
     let style = raw.style.clone();
+    let tip = raw.tip.clone().unwrap_or_default();
     let widget = read_widget(kind, raw, containers, report)?;
     good.then(|| Node {
         width: sizes[0],
@@ -434,6 +457,7 @@ fn read_node(
             Widget::Slots(slots) if slots.is_placed() => "gear_slot".to_string(),
             _ => kind.style().to_string(),
         }),
+        tip,
         widget,
     })
 }
@@ -487,7 +511,25 @@ fn read_widget(
             },
             align: raw.align.unwrap_or(Align::Start),
             hides: raw.hides.unwrap_or(false),
+            whole: raw.whole.unwrap_or(false),
         },
+        RawType::List => {
+            let bind = report.need(raw.bind, "bind")?;
+            let across = match raw.across {
+                None => 1,
+                Some(RawAcross::Slots(across)) if across > 0 => across,
+                _ => {
+                    report.at("across").wrong("a list is a number across");
+                    return None;
+                }
+            };
+            Widget::List {
+                bind: read_bind(bind, Sort::List, report)?,
+                across,
+                gap,
+            }
+        }
+        RawType::Picture => Widget::Picture(report.need(raw.picture, "picture")?),
         RawType::Separator => Widget::Separator,
         RawType::Price => {
             let bind = report.need(raw.bind, "bind")?;
@@ -524,6 +566,7 @@ fn read_bind(bind: Data, wanted: Sort, report: &mut Report<'_>) -> Option<Data> 
         Sort::Items => "items",
         Sort::Words => "words",
         Sort::Price => "an amount of Scrip",
+        Sort::List => "a list",
     };
     report
         .at("bind")
@@ -577,10 +620,10 @@ fn read_button(raw: RawNode, report: &mut Report<'_>) -> Option<Widget> {
             }
         }
         (None, Some(action)) => {
-            if ![Action::Close, Action::Trade].contains(&action) {
+            if !BUTTONS_DO.contains(&action) {
                 report
                     .at("do")
-                    .wrong("a button can only do `close` or `trade`");
+                    .wrong("a button can only do `close`, `trade` or `back`");
                 return None;
             }
             if worn_when_shown.is_some() {
@@ -761,8 +804,7 @@ fn read_entry(raw: RawEntry, bind: Data, report: &mut Report<'_>) -> Option<Entr
             }
         }
         (None, Some(action)) => {
-            if [Action::Close, Action::Trade].contains(&action)
-                || action == Action::Use && bind != Data::InventorySlots
+            if BUTTONS_DO.contains(&action) || action == Action::Use && bind != Data::InventorySlots
             {
                 report.wrong(format!("this cannot be in the menu of `{}`", bind.name()));
             }
@@ -958,6 +1000,7 @@ fn check_looks(node: &Node, theme_id: &str, theme: &Theme, report: &mut Report<'
     | Widget::Column { gap, .. }
     | Widget::Panel { gap, .. }
     | Widget::Scroll { gap, .. }
+    | Widget::List { gap, .. }
     | Widget::Tabs { gap, .. } = &node.widget
         && let Length::Space(name) = gap
         && !theme.spaces.contains_key(name)

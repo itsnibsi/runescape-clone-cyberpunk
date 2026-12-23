@@ -2332,7 +2332,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	veils = {"inventory": Veil.new(bag_window, bag_window.window.title), "equipment": Veil.new(gear, gear.window.title)}
 	_add_built(bag_window, veils.inventory)
 	_add_built(gear, veils.equipment)
-	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
+	_add_built(skills)
 	windows.add_window("character", "Character", character, Vector2(160, 100), side)
 	journal = JournalPanel.new()
 	windows.add_window("journal", "Journal", journal, Vector2(160, 100), side)

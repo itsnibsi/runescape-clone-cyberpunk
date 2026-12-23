@@ -1,10 +1,11 @@
 extends Label
-## A line whose words the game fills in. It never asks for more width than it is given; cut short, it says the rest on
-## hover.
+## A line whose words the game fills in. Unless it is `whole` it never asks for more width than it is given, and cut short
+## says the rest on hover.
 
-func _init() -> void:
-	clip_text = true
-	text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+func _init(whole := false) -> void:
+	if not whole:
+		clip_text = true
+		text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 func _get_tooltip(_at: Vector2) -> String:

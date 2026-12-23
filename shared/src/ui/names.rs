@@ -32,20 +32,26 @@ macro_rules! name {
 name!(Placement { Dock = "dock", Center = "center" });
 name!(
     /// A small drawing; each client has its own.
-    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment" }
+    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills" }
+);
+name!(
+    /// What a `picture` shows; each client has its own drawing.
+    Picture { Health = "health", Total = "total" }
 );
 name!(
     /// Something the server sends that opens and closes a window.
     Event { Bank = "bank", Shop = "shop" }
 );
 name!(
-    /// What the client does by itself. `Trade` buys or sells what is picked in a shop.
+    /// What the client does by itself. `Trade` buys or sells what is picked in a shop, `Back` leaves a
+    /// skill's ladder.
     Action {
         Use = "use",
         Examine = "examine",
         Cancel = "cancel",
         Close = "close",
         Trade = "trade",
+        Back = "back",
     }
 );
 name!(
@@ -89,13 +95,17 @@ name!(
     }
 );
 name!(
-    /// What the game keeps a window told of: items, words or an amount of Scrip.
+    /// What the game keeps a window told of: items, words, an amount of Scrip or a list.
     Data {
         InventorySlots = "inventory.slots",
         EquipmentSlots = "equipment.slots",
         ImplantsSlots = "implants.slots",
         ImplantsLoad = "implants.load",
         ImplantsCharge = "implants.charge",
+        SkillsHealth = "skills.health",
+        SkillsTotal = "skills.total",
+        SkillsTiles = "skills.tiles",
+        SkillsLadder = "skills.ladder",
         BankSlots = "bank.slots",
         ShopSlots = "shop.slots",
         ShopName = "shop.name",
@@ -114,6 +124,8 @@ pub enum Sort {
     Items,
     Words,
     Price,
+    /// Rows that the game makes.
+    List,
 }
 
 /// Where an intent may stand.
@@ -164,10 +176,13 @@ impl Data {
             | Data::ShopSlots => Sort::Items,
             Data::ImplantsLoad
             | Data::ImplantsCharge
+            | Data::SkillsHealth
+            | Data::SkillsTotal
             | Data::ShopName
             | Data::ShopPicked
             | Data::ShopExamine
             | Data::ShopRefusal => Sort::Words,
+            Data::SkillsTiles | Data::SkillsLadder => Sort::List,
             Data::ShopEach | Data::ShopTotal | Data::ShopMoney => Sort::Price,
         }
     }

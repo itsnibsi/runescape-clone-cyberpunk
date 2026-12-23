@@ -6,6 +6,7 @@ use crate::protocol::ClientMessage;
 use std::path::Path;
 
 const BANK: &str = include_str!("../../../content/ui/bank.toml");
+const SKILLS: &str = include_str!("../../../content/ui/skills.toml");
 const INVENTORY: &str = include_str!("../../../content/ui/inventory.toml");
 const EQUIPMENT: &str = include_str!("../../../content/ui/equipment.toml");
 const SHOP: &str = include_str!("../../../content/ui/shop.toml");
@@ -36,6 +37,7 @@ fn broken(file: &str, old: &str, new: &str) -> Vec<ContentError> {
         ("ui/equipment.toml", EQUIPMENT),
         ("ui/inventory.toml", INVENTORY),
         ("ui/shop.toml", SHOP),
+        ("ui/skills.toml", SKILLS),
     ]
     .map(|(name, text)| {
         let text = text.replace("\r\n", "\n");
@@ -212,7 +214,7 @@ fn the_shipped_theme_is_todays_look() {
 #[test]
 fn every_widget_reads() {
     let ui = shipped();
-    let mut seen: Vec<&str> = ["bank", "shop", "equipment"]
+    let mut seen: Vec<&str> = ["bank", "shop", "equipment", "skills"]
         .iter()
         .flat_map(|window| ui.windows[*window].nodes.values())
         .map(|n| match n.widget {
@@ -226,6 +228,8 @@ fn every_widget_reads() {
             Widget::Field { .. } => "field",
             Widget::Amount { .. } => "amount",
             Widget::Slots(_) => "slots",
+            Widget::List { .. } => "list",
+            Widget::Picture(_) => "picture",
             Widget::Separator => "separator",
             Widget::Price { .. } => "price",
             Widget::Quantity { .. } => "quantity",
@@ -233,7 +237,7 @@ fn every_widget_reads() {
         .collect();
     seen.sort_unstable();
     seen.dedup();
-    assert_eq!(seen.len(), 13, "{seen:?}");
+    assert_eq!(seen.len(), 15, "{seen:?}");
 }
 
 #[test]
@@ -253,6 +257,7 @@ fn the_order_things_are_written_in_does_not_matter() {
         ("ui/c.toml", SHOP),
         ("ui/b.toml", INVENTORY),
         ("ui/d.toml", EQUIPMENT),
+        ("ui/e.toml", SKILLS),
         ("ui/a.toml", BASE_THEME),
     ]);
     assert_eq!(again.unwrap(), ui);

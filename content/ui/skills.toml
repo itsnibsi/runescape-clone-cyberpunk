@@ -1,0 +1,28 @@
+# The skills (docs/design/ui-format.md), as the game shows them. `client/scripts/ui/skills_panel.gd` knows some of its nodes by
+# name: it shows the overview, or in its place the ladder of one skill.
+
+[window.skills]
+title = "Skills"
+place = "dock"
+icon = "skills"
+min = [160, 100]
+home = [1700, 624, 212, 328]
+root = "all"
+
+[window.skills.node]
+all = { type = "scroll", children = ["overview", "ladder"] }
+overview = { type = "column", gap = "tight", children = ["health_card", "tiles", "total_card"] }
+health_card = { type = "panel", style = "card", tip = "Health\nEat food to get it back.", children = ["health_line"] }
+health_line = { type = "row", gap = "gap", children = ["health_picture", "health_name", "health"] }
+health_picture = { type = "picture", picture = "health", width = 22 }
+health_name = { type = "label", text = "Health", width = "fill" }
+health = { type = "label", style = "figure", text = "-", bind = "skills.health", whole = true }
+tiles = { type = "list", bind = "skills.tiles", across = 4, gap = "tight" }
+total_card = { type = "panel", style = "card", children = ["total_line"] }
+total_line = { type = "row", gap = "gap", children = ["total_picture", "total_name", "total"] }
+total_picture = { type = "picture", picture = "total", width = 22 }
+total_name = { type = "label", text = "Total level", width = "fill" }
+total = { type = "label", style = "figure", text = "0", bind = "skills.total", whole = true }
+ladder = { type = "column", gap = "tight", children = ["back", "rungs"] }
+back = { type = "button", text = "Back", do = "back" }
+rungs = { type = "list", bind = "skills.ladder", gap = "tight" }

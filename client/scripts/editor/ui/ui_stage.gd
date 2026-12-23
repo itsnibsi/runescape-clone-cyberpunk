@@ -8,6 +8,9 @@ const BuiltWindow := preload("res://scripts/ui/built_window.gd")
 const UiWindow := preload("res://scripts/ui/ui_window.gd")
 const Layout := preload("res://scripts/ui/layout.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
+const Card := preload("res://scripts/ui/widgets/card.gd")
+const Text := preload("res://scripts/ui/widgets/text.gd")
+const SkillTile := preload("res://scripts/ui/widgets/skill_tile.gd")
 const PartsTree := preload("res://scripts/editor/ui/ui_tree.gd")
 ## The screen the windows' `home` is written for.
 const HOME_SCREEN := Vector2(1920, 1080)
@@ -138,10 +141,17 @@ func _fill() -> void:
 	built.fill("implants.slots", range(implants.size()).map(func(slot: int) -> Dictionary: return {"slot": slot, "item": implants[slot], "count": 1}))
 	built.tell("implants.load", "Load 2 / 8")
 	built.tell("implants.charge", "Charge 45%")
+	built.tell("skills.health", "72/100")
+	built.tell("skills.total", "145")
+	built.fill_list("skills.tiles", _library.skills().map(func(skill: Dictionary) -> Control: return SkillTile.make(skill.name, 50, 0.4)))
+	built.fill_list("skills.ladder", ["A level and what it opens", "Another"].map(_card))
 	built.fill("bank.slots", some.call(60))
 	built.fill("shop.slots", some.call(30))
 	for price: Array in [["shop.each", 14, 14], ["shop.total", 42, 42], ["shop.money", 500, 458]]:
 		built.tell_price(price[0], price[1], price[2])
+
+static func _card(words: String) -> Control:
+	return Card.make(Text.label(words, UiTheme.TEXT))
 
 func _ease_empty() -> void:
 	if built == null:
