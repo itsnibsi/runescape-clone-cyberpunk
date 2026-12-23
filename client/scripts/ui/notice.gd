@@ -49,6 +49,7 @@ func show_text(text: String, lasting := false, where := Callable()) -> void:
 		if old.get_meta(&"text") == text:
 			_stack.remove_child(old)
 			old.queue_free()
+	_drop_ended()
 	for held: Dictionary in _over.duplicate():
 		if held.panel.get_meta(&"text") == text:
 			_over.erase(held)
@@ -93,9 +94,13 @@ func show_text(text: String, lasting := false, where := Callable()) -> void:
 func _process(_delta: float) -> void:
 	_place()
 
+## A notice frees itself when its time is up, which may be since the last frame.
+func _drop_ended() -> void:
+	_over = _over.filter(func(held: Dictionary) -> bool: return is_instance_valid(held.panel) and not held.panel.is_queued_for_deletion())
+
 ## Put each notice over its thing, the older ones of one thing above the newer, and keep them on the screen.
 func _place() -> void:
-	_over = _over.filter(func(held: Dictionary) -> bool: return is_instance_valid(held.panel) and not held.panel.is_queued_for_deletion())
+	_drop_ended()
 	var taken := {}  # point -> height already used above it
 	var screen := get_viewport().get_visible_rect().size
 	# Newest first: it sits nearest its thing, and older words about the same one are read above it.
@@ -122,9 +127,11 @@ static func seconds_for(text: String) -> float:
 
 ## What is showing, oldest first.
 func texts() -> Array:
+	_drop_ended()
 	var shown: Array = _stack.get_children() + _over.map(func(held: Dictionary) -> Node: return held.panel)
 	return shown.filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()) 		.map(func(n: Node) -> String: return n.get_meta(&"text"))
 
 ## The notices floating over things, by their text and where they sit on the screen.
 func floating() -> Array:
+	_drop_ended()
 	return _over.filter(func(held: Dictionary) -> bool: return held.panel.visible) 		.map(func(held: Dictionary) -> Array: return [held.panel.get_meta(&"text"), held.panel.position + held.panel.size / 2.0])

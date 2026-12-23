@@ -1518,6 +1518,12 @@ func _floating_notices() -> Variant:
 	await get_tree().process_frame
 	if not notices.floating().is_empty():
 		return "a notice stayed over something that is gone"
+	# One whose time ran out since the last frame, when the next message comes.
+	for held: Dictionary in notices._over:
+		held.panel.free()
+	notices.show_text("The tide is out.")
+	if notices.texts().back() == null or not notices.texts().has("The tide is out."):
+		return "after a notice ended there are %s" % [notices.texts()]
 	notices.queue_free()
 	camera.queue_free()
 	return _quest_guide()
