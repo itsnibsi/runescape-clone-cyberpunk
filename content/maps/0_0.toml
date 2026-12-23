@@ -418,9 +418,9 @@ rot = 0
 
 [[object]]
 key = "object.neon_arch"
-x = 34
-y = 29
-rot = 0
+x = 40
+y = 28
+rot = 2
 
 [[object]]
 key = "object.line_block"
