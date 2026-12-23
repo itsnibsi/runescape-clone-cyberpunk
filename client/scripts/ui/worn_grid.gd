@@ -21,8 +21,13 @@ var items := {}  # slot -> {item, count}
 var locked := false
 ## Side of a slot with its gap.
 var cell: float
-## The theme style of a slot's box; its count and name are written in `<style>_count` and `<style>_name`.
+## The theme style of a slot's box; `<style>_filled` is the box of one that holds something, and its
+## count and name are written in `<style>_count` and `<style>_name`.
 var style := "gear_slot"
+
+## What the library calls the slots' names by, and whether each is kept on one line.
+var names_of := "gear_slots"
+var one_line := false
 
 var _at := {}  # slot -> Vector2i(column, row)
 var _across: int
@@ -63,6 +68,11 @@ func slot_rect(slot: int) -> Rect2:
 func slot_under(point: Vector2) -> int:
 	if not (is_visible_in_tree() and get_global_rect().has_point(point)):
 		return -1
+	var up := get_parent_control()
+	while up != null:  # scrolled out of sight is not there
+		if up is ScrollContainer and not up.get_global_rect().has_point(point):
+			return -1
+		up = up.get_parent_control()
 	return _slot_at(point - global_position)
 
 ## Always false here; the bank asks the same of all its panels.
@@ -98,10 +108,10 @@ func _gui_input(event: InputEvent) -> void:
 		menu_requested.emit(slot, global_position + event.position)
 
 func _draw() -> void:
-	var names: PackedStringArray = library.gear_slots() if library != null else PackedStringArray()
+	var names: PackedStringArray = library.call(names_of) if library != null else PackedStringArray()
 	for slot: int in _at:
 		var rect := _local_rect(slot).grow(-GAP)
-		draw_style_box(UiTheme.style_box(style), rect)
+		draw_style_box(UiTheme.style_box(style + "_filled" if items.has(slot) else style), rect)
 		if items.has(slot):
 			var icon := ItemIcons.of(info(slot).key)
 			if icon != null:
@@ -112,7 +122,7 @@ func _draw() -> void:
 			if held > 1:
 				UiTheme.write(self, style + "_count", rect.position + Vector2(3.0, 11.0), ItemCounts.short(held), ItemCounts.color(held))
 		elif slot < names.size():
-			var lines := names[slot].split(" ")
+			var lines := PackedStringArray([names[slot]]) if one_line else names[slot].split(" ")
 			var top := rect.get_center().y - (lines.size() - 1) * 5.0 + 3.0
 			for i in lines.size():
 				UiTheme.write(self, style + "_name", Vector2(rect.position.x, top + i * 10.0), lines[i], null, rect.size.x)

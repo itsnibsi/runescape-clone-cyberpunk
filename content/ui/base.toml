@@ -51,6 +51,7 @@ pad = 14
 body = { face = "inter", size = 14 }
 small = { face = "inter", size = 12 }
 tiny = { face = "inter", size = 9 }
+minute = { face = "inter", size = 8 }
 title = { face = "barlow_condensed_semibold", size = 18 }
 count = { face = "inter", size = 11, outline = 4, outline_color = "#000000" }
 gear_count = { face = "inter", size = 12 }
@@ -74,6 +75,7 @@ scroll_track = { kind = "fill", color = "#00000059" }
 scroll_grabber = { kind = "fill", color = "#605a53", radius = 2 }
 rule = { kind = "bar", color = "#605a53", side = "top", size = 1 }
 sunk = { kind = "fill", color = "#00000047", edge = "#ffffff0e" }
+sunk_charge = { kind = "fill", color = "#00000047", edge = "#5af0d0cc" }
 notice = { kind = "fill", color = "#1d1a178c", radius = 4 }
 window = [
     { kind = "shadow", color = "#0000004d", size = 5, radius = 6 },
@@ -105,6 +107,8 @@ plain = {}
 label = { type = "body", color = "text" }
 title = { type = "title", color = "text" }
 note = { type = "small", color = "dim" }
+small = { type = "small", color = "text" }
+charge = { type = "small", color = "charge" }
 panel = { frame = "panel", padding = "pad" }
 screen = { frame = "panel", padding = "pad" }
 board = { frame = "panel", padding = "pad" }
@@ -143,6 +147,12 @@ slot_count = { type = "count" }
 gear_slot = { frame = "sunk" }
 gear_slot_count = { type = "gear_count" }
 gear_slot_name = { type = "tiny", color = "#b3a998bf" }
+# The box of one that holds something.
+gear_slot_filled = { frame = "sunk" }
+implant_slot = { frame = "sunk" }
+implant_slot_count = { type = "gear_count" }
+implant_slot_name = { type = "minute", color = "#b3a998bf" }
+implant_slot_filled = { frame = "sunk_charge" }
 slot_selected = { frame = "amber_ring" }
 drag_source = { frame = "drag_source" }
 drag_target = { frame = "drag_target" }

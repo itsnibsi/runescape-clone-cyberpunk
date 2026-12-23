@@ -1,6 +1,6 @@
 //! The names a file may use. Each list grows with the first window that needs more.
 
-use crate::containers::{BANK, EQUIPMENT, INVENTORY};
+use crate::containers::{BANK, EQUIPMENT, IMPLANTS, INVENTORY};
 use crate::content::ContainerDef;
 use crate::shop::SHOP_SLOTS;
 use serde::Deserialize;
@@ -32,7 +32,7 @@ macro_rules! name {
 name!(Placement { Dock = "dock", Center = "center" });
 name!(
     /// A small drawing; each client has its own.
-    Icon { Close = "close", Inventory = "inventory" }
+    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment" }
 );
 name!(
     /// Something the server sends that opens and closes a window.
@@ -76,6 +76,7 @@ name!(
         BankMove = "bank_move",
         ItemAction = "item_action",
         Drop = "drop",
+        Unequip = "unequip",
         Withdraw = "withdraw",
         BankEquip = "bank_equip",
         Deposit = "deposit",
@@ -92,6 +93,9 @@ name!(
     Data {
         InventorySlots = "inventory.slots",
         EquipmentSlots = "equipment.slots",
+        ImplantsSlots = "implants.slots",
+        ImplantsLoad = "implants.load",
+        ImplantsCharge = "implants.charge",
         BankSlots = "bank.slots",
         ShopSlots = "shop.slots",
         ShopName = "shop.name",
@@ -130,7 +134,7 @@ impl Intent {
                 Role::Menu(Data::InventorySlots)
             }
             Intent::Withdraw | Intent::BankEquip => Role::Menu(Data::BankSlots),
-            Intent::DepositWorn => Role::Menu(Data::EquipmentSlots),
+            Intent::DepositWorn | Intent::Unequip => Role::Menu(Data::EquipmentSlots),
             Intent::DepositAll => Role::Button,
             Intent::Buy => Role::Menu(Data::ShopSlots),
             Intent::BankClose | Intent::ShopClose => Role::OnClose,
@@ -153,12 +157,17 @@ impl Intent {
 impl Data {
     pub fn sort(self) -> Sort {
         match self {
-            Data::InventorySlots | Data::EquipmentSlots | Data::BankSlots | Data::ShopSlots => {
-                Sort::Items
-            }
-            Data::ShopName | Data::ShopPicked | Data::ShopExamine | Data::ShopRefusal => {
-                Sort::Words
-            }
+            Data::InventorySlots
+            | Data::EquipmentSlots
+            | Data::ImplantsSlots
+            | Data::BankSlots
+            | Data::ShopSlots => Sort::Items,
+            Data::ImplantsLoad
+            | Data::ImplantsCharge
+            | Data::ShopName
+            | Data::ShopPicked
+            | Data::ShopExamine
+            | Data::ShopRefusal => Sort::Words,
             Data::ShopEach | Data::ShopTotal | Data::ShopMoney => Sort::Price,
         }
     }
@@ -168,6 +177,7 @@ impl Data {
         match self {
             Data::InventorySlots => Some(INVENTORY),
             Data::EquipmentSlots => Some(EQUIPMENT),
+            Data::ImplantsSlots => Some(IMPLANTS),
             Data::BankSlots => Some(BANK),
             _ => None,
         }

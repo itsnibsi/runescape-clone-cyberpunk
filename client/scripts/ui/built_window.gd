@@ -155,7 +155,7 @@ func reload(files: RefCounted) -> String:
 			kept[name_of] = part.amount
 		elif part is TextField:
 			kept[name_of] = part.text
-		elif part is InventoryPanel:
+		elif part is ScrollContainer:
 			kept[name_of] = part.scroll_vertical
 	_files = files
 	for child in get_children():
@@ -187,7 +187,7 @@ func _scroll_back(kept: Dictionary) -> void:
 	for i in 2:
 		await get_tree().process_frame
 	for name_of: String in kept:
-		if parts.get(name_of) is InventoryPanel and kept[name_of] is int:
+		if parts.get(name_of) is ScrollContainer and kept[name_of] is int:
 			parts[name_of].scroll_vertical = kept[name_of]
 
 ## Whether `page` is the one its tabs show.
@@ -291,6 +291,15 @@ func _build(name_of: String) -> Control:
 			if not _over_the_world:  # the frame it is docked in decides what passes
 				made.mouse_filter = Control.MOUSE_FILTER_PASS
 			made.add_child(_stack(VBoxContainer.new(), node))
+		"scroll":
+			made = ScrollContainer.new()
+			made.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			made.add_theme_stylebox_override(&"panel", UiTheme.style_box(node.style))  # a theme of its own would reach those inside
+			if not _over_the_world:
+				made.mouse_filter = Control.MOUSE_FILTER_PASS
+			var inside := _stack(VBoxContainer.new(), node)
+			inside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			made.add_child(inside)
 		"tabs":
 			made = Pages.new(node.titles, ALIGN[node.align], _gap(node), node.title_width)
 			for page: String in node.pages:
@@ -367,6 +376,9 @@ func _slots(name_of: String, node: Dictionary) -> Control:
 		grid = bag
 	else:
 		grid = WornGrid.new(node.cell, node.places)
+		if node.bind == "implants.slots":
+			grid.names_of = "implant_slots"
+			grid.one_line = true
 	grid.style = node.style
 	grid.library = _library
 	grid.clicked.connect(func(slot: int) -> void:

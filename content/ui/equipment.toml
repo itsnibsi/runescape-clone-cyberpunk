@@ -1,0 +1,32 @@
+# The equipment (docs/design/ui-format.md), as the game shows it. `client/scripts/ui/equipment_panel.gd` knows some of its nodes by name.
+
+[window.equipment]
+title = "Equipment"
+place = "dock"
+icon = "equipment"
+min = [160, 100]
+home = [1700, 624, 212, 328]
+root = "pages"
+
+[window.equipment.node]
+pages = { type = "tabs", pages = ["worn", "fitted"], titles = ["Gear", "Implants"] }
+worn = { type = "scroll", style = "plain", children = ["gear"] }
+fitted = { type = "scroll", style = "plain", gap = 2, children = ["implants", "sums"] }
+sums = { type = "column", children = ["load", "charge"] }
+load = { type = "label", style = "small", text = "Load", bind = "implants.load", align = "center", height = 19 }
+charge = { type = "label", style = "charge", text = "Charge", bind = "implants.charge", align = "center", height = 18 }
+
+[window.equipment.node.gear]
+type = "slots"
+bind = "equipment.slots"
+cell = 48
+menu = [{ verb = "Unequip", intent = "unequip" }, { do = "examine" }, { do = "cancel" }]
+places = ["- head pocket", "back neck ammo", "main_hand body off_hand", "- legs -", "hands feet ring"]
+
+[window.equipment.node.implants]
+type = "slots"
+style = "implant_slot"
+bind = "implants.slots"
+cell = 48
+menu = [{ do = "examine" }, { do = "cancel" }]
+places = ["- neural ocular", "skeletal circulatory dermal", "arms os_core legs"]

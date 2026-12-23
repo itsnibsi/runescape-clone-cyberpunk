@@ -37,8 +37,8 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Stats and skills: declared in `content/data/core/stats.toml` (`shared/src/stats.rs`); XP and levels `world::skills`. `docs/design/skills.md`.
 - Gathering and making: scripts in `content/scripts/server/skills/` read `data.gather` and `[recipe.*.data]` (engine side `shared/src/content/work.rs`); Make window `world::station`, `ui/make_panel.gd`, `ui/skills_panel.gd`.
 - Containers and items: rows declared in `content/data/core/containers.toml` (`shared/src/containers.rs`, `inventory.rs`); carried and ground items and the audit log `world::items`; `ui/inventory_panel.gd`, `scripts/ground_items.gd`. `docs/design/items.md`, `economy.md`.
-- Equipment: `world::equipment`; `ui/equipment_panel.gd`; worn gear drawn by `scripts/character.gd` from `client/models/neon/items/worn_*.tscn`.
-- Implants: `shared/src/implant.rs`, `world::implants`, script `content/scripts/server/npcs/lask.luau`, `ui/implants_page.gd`.
+- Equipment: `world::equipment`; `content/ui/equipment.toml` with `ui/equipment_panel.gd`; worn gear drawn by `scripts/character.gd` from `client/models/neon/items/worn_*.tscn`.
+- Implants: `shared/src/implant.rs`, `world::implants`, script `content/scripts/server/npcs/lask.luau`, `ui/equipment_panel.gd`.
 - Bank: `world::stored`, `scripts/server/objects/bank.luau`, `ui/bank_panel.gd`. ADR 0012.
 - Shops: `content/data/shops.toml`, `scripts/server/shops/trade.luau` and `shared/prices.luau` (client copy `shared/src/shop.rs`),
   `world::shelf`, `ui/shop_panel.gd`.

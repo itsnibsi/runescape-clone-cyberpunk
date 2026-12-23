@@ -5,7 +5,7 @@
 use super::Sort;
 use super::load::{UI_DIR, load_ui_texts};
 use super::raw::RawType;
-use super::window::{CENTER, DOCK, NOT_YET_FILES};
+use super::window::{CENTER, DOCK};
 use super::{Data, Intent, Role, Ui};
 use crate::content::{ContainerDef, ContentError, load_defs, valid_name};
 use crate::data_edit::toml_ops::{self, WIDTH, bare, last_position, pin, table_of};
@@ -187,7 +187,9 @@ impl Written {
 /// What a new node says, so that it can be seen at once.
 fn starter(kind: RawType) -> &'static str {
     match kind {
-        RawType::Row | RawType::Column | RawType::Panel => "children = [], gap = \"gap\"",
+        RawType::Row | RawType::Column | RawType::Panel | RawType::Scroll => {
+            "children = [], gap = \"gap\""
+        }
         RawType::Tabs => "pages = [], titles = []",
         RawType::Label => "text = \"Label\"",
         RawType::Button => "text = \"Button\", do = \"close\"",
@@ -297,11 +299,11 @@ impl UiDocument {
         out
     }
 
-    /// Every window that a file may speak of, those the client still builds by itself too.
+    /// Every window that a file may speak of, by its id.
     pub fn window_names(&self) -> Vec<String> {
         let owners = self.owners().into_iter();
-        let ours = owners.filter_map(|(id, _)| Some(id.strip_prefix("window.")?.to_string()));
-        ours.chain(NOT_YET_FILES.iter().map(|id| (*id).to_string()))
+        owners
+            .filter_map(|(id, _)| Some(id.strip_prefix("window.")?.to_string()))
             .collect()
     }
 

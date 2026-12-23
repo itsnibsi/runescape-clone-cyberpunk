@@ -2,7 +2,7 @@ extends Tree
 ## The parts of a window as a tree. Click one to choose it, drag it to another place, or drop a new one from the palette.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const LISTS := {"row": "children", "column": "children", "panel": "children", "tabs": "pages"}
+const LISTS := {"row": "children", "column": "children", "panel": "children", "scroll": "children", "tabs": "pages"}
 
 signal picked(name: String)
 ## Something dragged came down: `carried` is `{part}` or `{kind}`.

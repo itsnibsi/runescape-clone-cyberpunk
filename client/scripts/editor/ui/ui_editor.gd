@@ -17,7 +17,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const RECOVERY_DIR := "user://ui_recovery"
 ## What each type of part is, for the palette.
 const ABOUT := {
-	"row": "Holds others, side by side", "column": "Holds others, one under another", "panel": "A framed column",
+	"row": "Holds others, side by side", "column": "Holds others, one under another", "panel": "A framed column", "scroll": "A column that scrolls when it is too high",
 	"tabs": "Pages in one place, with a button for each", "label": "A line of words", "button": "Asks the server for something, or closes the window",
 	"field": "A line to type in, for a search", "amount": "How many: 1, 5, 10, all", "slots": "Items of the bag, the gear, the bank or a shop",
 	"separator": "A line across", "price": "An amount of Scrip", "quantity": "How many of what is picked, up to the most there can be",

@@ -7,6 +7,7 @@ use std::path::Path;
 
 const BANK: &str = include_str!("../../../content/ui/bank.toml");
 const INVENTORY: &str = include_str!("../../../content/ui/inventory.toml");
+const EQUIPMENT: &str = include_str!("../../../content/ui/equipment.toml");
 const SHOP: &str = include_str!("../../../content/ui/shop.toml");
 const BASE_THEME: &str = include_str!("../../../content/ui/base.toml");
 
@@ -32,6 +33,7 @@ fn broken(file: &str, old: &str, new: &str) -> Vec<ContentError> {
     let files = [
         ("ui/bank.toml", BANK),
         ("ui/base.toml", BASE_THEME),
+        ("ui/equipment.toml", EQUIPMENT),
         ("ui/inventory.toml", INVENTORY),
         ("ui/shop.toml", SHOP),
     ]
@@ -210,13 +212,14 @@ fn the_shipped_theme_is_todays_look() {
 #[test]
 fn every_widget_reads() {
     let ui = shipped();
-    let mut seen: Vec<&str> = [&ui.windows["bank"], &ui.windows["shop"]]
+    let mut seen: Vec<&str> = ["bank", "shop", "equipment"]
         .iter()
-        .flat_map(|window| window.nodes.values())
+        .flat_map(|window| ui.windows[*window].nodes.values())
         .map(|n| match n.widget {
             Widget::Row { .. } => "row",
             Widget::Column { .. } => "column",
             Widget::Panel { .. } => "panel",
+            Widget::Scroll { .. } => "scroll",
             Widget::Tabs { .. } => "tabs",
             Widget::Label { .. } => "label",
             Widget::Button { .. } => "button",
@@ -230,7 +233,7 @@ fn every_widget_reads() {
         .collect();
     seen.sort_unstable();
     seen.dedup();
-    assert_eq!(seen.len(), 12, "{seen:?}");
+    assert_eq!(seen.len(), 13, "{seen:?}");
 }
 
 #[test]
@@ -249,6 +252,7 @@ fn the_order_things_are_written_in_does_not_matter() {
         ("ui/z.toml", &text),
         ("ui/c.toml", SHOP),
         ("ui/b.toml", INVENTORY),
+        ("ui/d.toml", EQUIPMENT),
         ("ui/a.toml", BASE_THEME),
     ]);
     assert_eq!(again.unwrap(), ui);
@@ -472,17 +476,18 @@ fn slots_are_laid_out_one_way() {
 
 #[test]
 fn placed_slots_have_styles_for_what_is_written_on_them() {
-    bank(
-        "style = \"gear_slot\"",
-        "style = \"slot\"",
-        "style",
-        "also need the style `slot_name`",
-    );
+    let errors = broken("ui/bank.toml", "style = \"gear_slot\"", "style = \"slot\"");
+    for (error, part) in errors.iter().zip(["slot_name", "slot_filled"]) {
+        let says = format!("also need the style `{part}`");
+        assert!(error.message.contains(&says), "{errors:#?}");
+    }
+    assert_eq!(errors.len(), 2);
     let plain = BANK.replace("style = \"gear_slot\"\n", "");
     assert_ne!(plain, BANK);
     let files = [
         ("ui/bank.toml", &*plain),
         ("ui/inventory.toml", INVENTORY),
+        ("ui/equipment.toml", EQUIPMENT),
         ("ui/base.toml", BASE_THEME),
     ];
     let ui = load(&files).expect("reads");

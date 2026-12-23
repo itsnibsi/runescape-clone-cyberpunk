@@ -66,6 +66,11 @@ pub enum Widget {
         children: Vec<String>,
         gap: Length,
     },
+    /// A column that scrolls when it is higher than its room.
+    Scroll {
+        children: Vec<String>,
+        gap: Length,
+    },
     /// Each page with the title on its button.
     Tabs {
         pages: Vec<(String, String)>,
@@ -173,18 +178,16 @@ pub struct Entry {
     pub first_when_shown: Option<String>,
 }
 
-/// Dock windows the client still builds by itself, so that a file can speak of them. Each goes when it gets a file.
-pub(super) const NOT_YET_FILES: &[&str] = &["equipment"];
-
 const COMMON: &[&str] = &["type", "width", "height", "style"];
 pub(super) const DOCK: &[&str] = &["title", "icon", "min", "max", "home"];
 pub(super) const CENTER: &[&str] = &["opens", "on_close", "suspends"];
 
 impl RawType {
-    pub(super) const ALL: [RawType; 12] = [
+    pub(super) const ALL: [RawType; 13] = [
         RawType::Row,
         RawType::Column,
         RawType::Panel,
+        RawType::Scroll,
         RawType::Tabs,
         RawType::Label,
         RawType::Button,
@@ -205,6 +208,7 @@ impl RawType {
             RawType::Row => "row",
             RawType::Column => "column",
             RawType::Panel => "panel",
+            RawType::Scroll => "scroll",
             RawType::Tabs => "tabs",
             RawType::Label => "label",
             RawType::Button => "button",
@@ -220,7 +224,9 @@ impl RawType {
     /// Its own keys, beside the common ones.
     fn keys(self) -> &'static [&'static str] {
         match self {
-            RawType::Row | RawType::Column | RawType::Panel => &["children", "gap"],
+            RawType::Row | RawType::Column | RawType::Panel | RawType::Scroll => {
+                &["children", "gap"]
+            }
             RawType::Tabs => &["pages", "titles", "align", "gap", "title_width"],
             RawType::Label => &["text", "bind", "align", "hides"],
             RawType::Separator => &[],
@@ -246,7 +252,7 @@ impl RawType {
     /// Every key it may have but `type`, and whether it must have it by itself.
     pub(super) fn all_keys(self) -> Vec<(&'static str, bool)> {
         let must: &[&str] = match self {
-            RawType::Row | RawType::Column | RawType::Panel => &["children"],
+            RawType::Row | RawType::Column | RawType::Panel | RawType::Scroll => &["children"],
             RawType::Tabs => &["pages", "titles"],
             RawType::Label => &["text"],
             RawType::Button | RawType::Field | RawType::Separator => &[],
@@ -273,6 +279,7 @@ impl RawType {
         match self {
             // Only their children are drawn.
             RawType::Row | RawType::Column | RawType::Tabs => "plain",
+            RawType::Scroll => "padded",
             RawType::Amount => "label",
             RawType::Slots => "slot",
             RawType::Quantity => "field",
@@ -448,6 +455,10 @@ fn read_widget(
             gap,
         },
         RawType::Panel => Widget::Panel {
+            children: report.need(raw.children, "children")?,
+            gap,
+        },
+        RawType::Scroll => Widget::Scroll {
             children: report.need(raw.children, "children")?,
             gap,
         },
@@ -780,7 +791,8 @@ impl Widget {
         match self {
             Widget::Row { children, .. }
             | Widget::Column { children, .. }
-            | Widget::Panel { children, .. } => {
+            | Widget::Panel { children, .. }
+            | Widget::Scroll { children, .. } => {
                 ("children", children.iter().map(String::as_str).collect())
             }
             Widget::Tabs { pages, .. } => {
@@ -890,7 +902,6 @@ pub(super) fn check_together(ui: &Ui, found: &mut Vec<Problem>) {
         .iter()
         .filter(|(_, w)| matches!(w.place, Place::Dock { .. }))
         .map(|(id, _)| id.as_str())
-        .chain(NOT_YET_FILES.iter().copied())
         .collect();
     let mut opened: BTreeMap<Event, &str> = BTreeMap::new();
     let mut windows = top.at("window");
@@ -927,7 +938,7 @@ fn check_looks(node: &Node, theme_id: &str, theme: &Theme, report: &mut Report<'
     if known(&node.style) {
         // What is written on a slot has styles of its own.
         let written: &[&str] = match &node.widget {
-            Widget::Slots(slots) if slots.is_placed() => &["_count", "_name"],
+            Widget::Slots(slots) if slots.is_placed() => &["_count", "_name", "_filled"],
             Widget::Slots(_) => &["_count"],
             _ => &[],
         };
@@ -946,6 +957,7 @@ fn check_looks(node: &Node, theme_id: &str, theme: &Theme, report: &mut Report<'
     if let Widget::Row { gap, .. }
     | Widget::Column { gap, .. }
     | Widget::Panel { gap, .. }
+    | Widget::Scroll { gap, .. }
     | Widget::Tabs { gap, .. } = &node.widget
         && let Length::Space(name) = gap
         && !theme.spaces.contains_key(name)

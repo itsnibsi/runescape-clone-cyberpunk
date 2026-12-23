@@ -178,6 +178,7 @@ impl Intent {
                 }
             }
             Intent::Drop => ClientMessage::DropItem { slot: args.slot? },
+            Intent::Unequip => ClientMessage::Unequip { slot: args.slot? },
             Intent::Withdraw => ClientMessage::Withdraw {
                 slot: args.slot?,
                 item: args.item?,

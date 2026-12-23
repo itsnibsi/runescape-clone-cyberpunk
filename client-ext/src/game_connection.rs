@@ -342,18 +342,6 @@ impl GameConnection {
         }
     }
 
-    /// Take off what is in a gear slot.
-    #[func]
-    fn unequip(&mut self, slot: i64) {
-        let Ok(slot) = u8::try_from(slot) else {
-            godot_warn!("GameConnection.unequip: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.unequip(slot);
-        }
-    }
-
     /// Send what a window's button, menu or drag asks for (`shared::ui::Intent`), with the arguments it needs: `slot`, `item`,
     /// `amount` (4294967295 is all), `from`, `to`, `worn`, `action`. `false`, a warning and nothing sent if it is not known or
     /// `args` lacks something or is out of range.

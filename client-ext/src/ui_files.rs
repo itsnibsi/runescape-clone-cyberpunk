@@ -180,6 +180,7 @@ impl UiFiles {
             Widget::Row { children, gap } => stack("row", children, gap),
             Widget::Column { children, gap } => stack("column", children, gap),
             Widget::Panel { children, gap } => stack("panel", children, gap),
+            Widget::Scroll { children, gap } => stack("scroll", children, gap),
             Widget::Tabs {
                 pages,
                 align,

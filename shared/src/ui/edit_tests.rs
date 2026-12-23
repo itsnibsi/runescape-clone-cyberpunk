@@ -625,6 +625,9 @@ fn the_keys_of_every_type_are_the_loaders() {
             assert_eq!(missing, must, "{kind}.{key}: {:?}", doc.problems());
         }
     }
-    assert_eq!(intents_for("menu", "equipment.slots"), ["deposit_worn"]);
+    assert_eq!(
+        intents_for("menu", "equipment.slots"),
+        ["unequip", "deposit_worn"]
+    );
     assert_eq!(intents_for("drag", "equipment.slots"), [""; 0]);
 }

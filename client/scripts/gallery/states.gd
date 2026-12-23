@@ -73,6 +73,8 @@ func list() -> Array:
 		out.append(_window("Inventory: huge stacks" + size[0], size[1], _inventory.bind(_stacks(28))))
 		out.append(_window("Equipment: nothing worn" + size[0], size[1], _equipment.bind([])))
 		out.append(_window("Equipment: all worn" + size[0], size[1], _equipment.bind(_worn())))
+		out.append(_window("Equipment: no implants" + size[0], size[1], _implants.bind([], 100)))
+		out.append(_window("Equipment: implants" + size[0], size[1], _implants.bind(_fitted(), 45)))
 		out.append(_window("Skills: level 1" + size[0], size[1], _skills.bind(1, 0, 0, 83)))
 		out.append(_window("Skills: mid-level" + size[0], size[1], _skills.bind(50, 106000, 101333, 111945)))
 		out.append(_window("Skills: level 99" + size[0], size[1], _skills.bind(99, 200000000, 13034431, 0)))
@@ -176,6 +178,11 @@ func _worn() -> Array:
 		if slot >= 0:
 			by_slot[slot] = {"slot": slot, "item": id, "count": 1}
 	return by_slot.values()
+
+## Every implant there is, in the first places.
+func _fitted() -> Array:
+	var ids := _all.filter(func(id: int) -> bool: return library.item(id).get("load", 0) > 0)
+	return range(mini(ids.size(), 6)).map(func(slot: int) -> Dictionary: return {"slot": slot, "item": ids[slot], "count": 1})
 
 func _longest_item() -> int:
 	var longest: int = _all[0]
@@ -345,10 +352,18 @@ func _inventory(items: Array) -> Array:
 		return true]
 
 func _equipment(items: Array) -> Array:
-	var panel := EquipmentPanel.new()
-	panel.library = library
+	var panel := EquipmentPanel.new(library)
 	return [panel, func() -> bool:
 		panel.show_items(items)
+		return true]
+
+func _implants(items: Array, charge: int) -> Array:
+	var panel := EquipmentPanel.new(library)
+	return [panel, func() -> bool:
+		panel.show_items(_worn())
+		panel.show_implants(items)
+		panel.show_charge(charge)
+		panel.show_tab(1)
 		return true]
 
 func _ladder() -> Array:

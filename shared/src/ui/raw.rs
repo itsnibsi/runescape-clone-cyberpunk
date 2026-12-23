@@ -55,6 +55,7 @@ pub enum RawType {
     Row,
     Column,
     Panel,
+    Scroll,
     Tabs,
     Label,
     Button,

@@ -1,92 +1,71 @@
-extends VBoxContainer
-## What is worn, laid out roughly like a body, and a tab for implants. It shows what the server sent and reports
-## what was clicked.
+extends "res://scripts/ui/built_window.gd"
+## The Equipment window (`content/ui/equipment.toml`): what is worn, and a tab for implants with the load carried and the
+## charge left. It shows what the server sent; Dr. Lask does the fitting of implants. What the file cannot say is here: the sum
+## of the load.
 
-const WornGrid := preload("res://scripts/ui/worn_grid.gd")
-const ImplantsPage := preload("res://scripts/ui/implants_page.gd")
-
-## A left click on a worn item.
-signal clicked(slot: int)
-## A right click on one.
-signal menu_requested(slot: int, at: Vector2)
-
-## A loaded `ContentLibrary`.
-var library: RefCounted:
-	set(value):
-		library = value
-		_grid.library = value
-		implants.library = value
-## The Implants tab.
-var implants: ImplantsPage
+var gear: WornGrid:
+	get:
+		return parts.gear
+var implants: WornGrid:
+	get:
+		return parts.implants
 var items: Dictionary:  # gear slot -> {item, count}
 	get:
-		return _grid.items
-
-var _tabs: Array[Button] = []
-var _pages: Array[Control] = []
-var _grid: WornGrid
+		return gear.items
+var charge := 100
+var constitution := 10
 
 ## Takes no clicks, while the bank has its own copy open.
 var locked := false:
 	set(value):
 		locked = value
-		_grid.locked = value
+		gear.locked = value
+		implants.locked = value
 
-func _init(cell := 48.0, tabbed := true) -> void:
-	_grid = WornGrid.new(cell)
-	_grid.clicked.connect(clicked.emit)
-	_grid.menu_requested.connect(menu_requested.emit)
-	implants = ImplantsPage.new(cell)
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.visible = tabbed
-	add_child(row)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	scroll.add_child(_grid)
-	var fitted := ScrollContainer.new()
-	fitted.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	fitted.mouse_filter = Control.MOUSE_FILTER_PASS
-	implants.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fitted.add_child(implants)
-	_pages = [scroll, fitted]
-	for page: Control in _pages:
-		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		add_child(page)
-	for title: String in ["Gear", "Implants"]:
-		var tab := Button.new()
-		tab.text = title
-		tab.toggle_mode = true
-		tab.focus_mode = Control.FOCUS_NONE
-		tab.pressed.connect(show_tab.bind(_tabs.size()))
-		row.add_child(tab)
-		_tabs.append(tab)
-	show_tab(0)
-
-## Always false here; the bank asks the same of all its panels.
-func dragging() -> bool:
-	return false
+func _init(library: RefCounted) -> void:
+	super("equipment", library)
+	needs = {"gear": "slots", "implants": "slots", "pages": "tabs"}
+	# An implant only has its menu: a left click does nothing to it.
+	first_say = func(node: String, _slot: int) -> bool: return node == "implants"
+	rebuilt.connect(func() -> void: locked = locked)
+	_show_load()
+	show_charge(charge)
 
 func show_tab(index: int) -> void:
-	for i in _pages.size():
-		_pages[i].visible = i == index
-		_tabs[i].set_pressed_no_signal(i == index)
+	parts.pages.show_page(index)
 
 ## `list` is every filled gear slot, as the server sent it.
 func show_items(list: Array) -> void:
-	_grid.show_items(list)
+	fill("equipment.slots", list)
+
+## `list` is every fitted implant, as the server sent it.
+func show_implants(list: Array) -> void:
+	fill("implants.slots", list)
+	_show_load()
+
+func show_charge(percent: int) -> void:
+	charge = percent
+	tell("implants.charge", "Charge %d%%" % charge)
+
+func show_constitution(level: int) -> void:
+	constitution = level
+	_show_load()
+
+func _show_load() -> void:
+	var carried := 0
+	for slot: int in implants.items:
+		carried += int(implants.info(slot).get("load", 0))
+	var limit: int = _library.implant_capacity(constitution) if _library != null else 0
+	tell("implants.load", "Load %d / %d" % [carried, limit])
 
 ## The item's definition, or a stand-in for one the content no longer has.
 func info(slot: int) -> Dictionary:
-	return _grid.info(slot)
+	return gear.info(slot)
 
 ## Where a gear slot is on screen.
 func slot_rect(slot: int) -> Rect2:
-	return _grid.slot_rect(slot)
+	return gear.slot_rect(slot)
 
 ## The gear slot at a screen point, or -1.
 func slot_under(point: Vector2) -> int:
-	# The scroll is what shows of the grid.
-	return _grid.slot_under(point) if _pages[0].get_global_rect().has_point(point) else -1
+	return gear.slot_under(point)

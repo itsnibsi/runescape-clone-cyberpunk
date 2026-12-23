@@ -100,6 +100,7 @@ pub const STYLES: &[&str] = &[
     "gear_slot",
     "gear_slot_count",
     "gear_slot_name",
+    "gear_slot_filled",
     "slot_selected",
     "drag_source",
     "drag_target",

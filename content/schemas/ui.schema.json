@@ -144,7 +144,8 @@
       "type": "string",
       "enum": [
         "close",
-        "inventory"
+        "inventory",
+        "equipment"
       ]
     },
     "Event": {
@@ -163,6 +164,7 @@
         "bank_move",
         "item_action",
         "drop",
+        "unequip",
         "withdraw",
         "bank_equip",
         "deposit",
@@ -183,6 +185,7 @@
             "row",
             "column",
             "panel",
+            "scroll",
             "tabs",
             "label",
             "button",
@@ -527,6 +530,9 @@
       "enum": [
         "inventory.slots",
         "equipment.slots",
+        "implants.slots",
+        "implants.load",
+        "implants.charge",
         "bank.slots",
         "shop.slots",
         "shop.name",

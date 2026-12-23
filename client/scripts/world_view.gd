@@ -351,6 +351,7 @@ func _ready() -> void:
 		add_child(ui_watch)
 	bank.conn = conn
 	bag_window.conn = conn
+	slot_panels.equipment.conn = conn
 	shop.conn = conn
 	making.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
@@ -1066,10 +1067,6 @@ func perform(entry: Dictionary) -> bool:
 			if _can_send():
 				entry.run.call()
 				return true
-		"unequip":
-			if _can_send():
-				conn.unequip(entry.target.slot)
-				return true
 		"useon":
 			stop_using()
 			if not _can_send():
@@ -1175,23 +1172,11 @@ func _use_on_slot(_node: String, slot: int) -> bool:
 		conn.use_item(from, "slot", slot, 0, 0, false)
 	return true
 
-## What can be done with a worn item, the left click's choice first.
-func _worn_entries(slot: int) -> Array:
-	var def: Dictionary = slot_panels.equipment.info(slot)
-	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
-	return [{"kind": "unequip", "target": target}, {"kind": "examine", "target": target}, {"kind": "cancel"}]
-
-## What can be done with a fitted implant: only a look at it. Dr. Lask takes them out.
-func _implant_entries(slot: int) -> Array:
-	var def: Dictionary = slot_panels.equipment.implants.info(slot)
-	var target := {"kind": "item", "name": def.name, "examine": def.examine, "level": 0, "slot": slot}
-	return [{"kind": "examine", "target": target}, {"kind": "cancel"}]
-
 ## The charge orb and the ability bar follow what is fitted and what is left in it.
 func _show_charge() -> void:
-	var page: Control = slot_panels.equipment.implants
-	ability_bar.set_fitted(not page.items.is_empty())
-	abilities.set_charge(page.charge)
+	var worn: EquipmentPanel = slot_panels.equipment
+	ability_bar.set_fitted(not worn.implants.items.is_empty())
+	abilities.set_charge(worn.charge)
 
 ## The models that show for these item ids.
 func _worn_models(ids: Array) -> Array:
@@ -1522,13 +1507,13 @@ func _handle_event(event: Dictionary) -> void:
 				levels[skill.name] = skill.level
 			making.show_levels(levels)
 			abilities.set_levels(levels)
-			slot_panels.equipment.implants.show_constitution(levels.get("Constitution", 10))
+			slot_panels.equipment.show_constitution(levels.get("Constitution", 10))
 		"implants":
-			slot_panels.equipment.implants.show_items(event.items)
+			slot_panels.equipment.show_implants(event.items)
 			abilities.set_given(event.items.map(func(i: Dictionary) -> int: return _library.item(i.item).get("gives", 0)))
 			_show_charge()
 		"charge":
-			slot_panels.equipment.implants.show_charge(event.percent)
+			slot_panels.equipment.show_charge(event.percent)
 			_show_charge()
 		"adrenaline":
 			abilities.set_adrenaline(event.percent)
@@ -1929,11 +1914,8 @@ func _equipment_words(pos: Vector2) -> Array:
 	var gear: Control = slot_panels.equipment
 	if menu.visible or settings.visible or windows.editing() or windows.top_at(pos) != "equipment":
 		return []
-	var implant: int = gear.implants.slot_under(pos)
-	if implant >= 0:
-		return Interaction.parts(_implant_entries(implant)[0])
-	var slot: int = gear.slot_under(pos)
-	return Interaction.parts(_worn_entries(slot)[0]) if gear.items.has(slot) else []
+	var offered: Array = gear.entries_at(pos)
+	return [] if offered.is_empty() else Interaction.parts(offered[0])
 
 func hover_text() -> String:
 	return tooltip.text()
@@ -2336,12 +2318,10 @@ func _build_windows(layer: CanvasLayer) -> void:
 		_shade_windows())
 	bag_window.chosen.connect(perform)
 	bag_window.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
-	var gear := EquipmentPanel.new()
-	gear.library = _library
-	gear.clicked.connect(func(slot: int) -> void: perform(_worn_entries(slot)[0]))
-	gear.menu_requested.connect(func(slot: int, at: Vector2) -> void: menu.open(at, _worn_entries(slot)))
-	gear.implants.menu_requested.connect(func(slot: int, at: Vector2) -> void:
-		menu.open(at, _implant_entries(slot)))
+	var gear := EquipmentPanel.new(_library)
+	gear.rebuilt.connect(func() -> void: menu.close())
+	gear.chosen.connect(perform)
+	gear.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
 	var skills := SkillsPanel.new()
 	skills.goal_toggled.connect(func(skill: String, level: int) -> void: toggle_pin(Goals.name_of(skill, level)))
 	character = CharacterPanel.new()
@@ -2349,10 +2329,9 @@ func _build_windows(layer: CanvasLayer) -> void:
 		if _can_send():
 			conn.set_combat_style(style))
 	slot_panels = {"inventory": bag_window.parts.bag, "equipment": gear, "skills": skills}
-	veils = {"inventory": Veil.new(bag_window, bag_window.window.title), "equipment": Veil.new(gear, "Equipment")}
-	windows.add_window("inventory", bag_window.window.title, veils.inventory, bag_window.window.min, side,
-		bag_window.window.max if bag_window.window.max != Vector2.ZERO else Vector2.INF)
-	windows.add_window("equipment", "Equipment", veils.equipment, Vector2(160, 100), side)
+	veils = {"inventory": Veil.new(bag_window, bag_window.window.title), "equipment": Veil.new(gear, gear.window.title)}
+	_add_built(bag_window, veils.inventory)
+	_add_built(gear, veils.equipment)
 	windows.add_window("skills", "Skills", slot_panels.skills, Vector2(160, 100), side)
 	windows.add_window("character", "Character", character, Vector2(160, 100), side)
 	journal = JournalPanel.new()
@@ -2365,6 +2344,11 @@ func _build_windows(layer: CanvasLayer) -> void:
 		help.close()
 		quest_book.show_quest(quest))
 	_build_abilities(side)
+
+## A dock window made from its file, as it says to open it. `content` is what holds it, if not itself.
+func _add_built(built: BuiltWindow, content: Control = built) -> void:
+	var said: Dictionary = built.window
+	windows.add_window(built.id(), said.title, content, said.min, said.home, said.max if said.max != Vector2.ZERO else Vector2.INF)
 
 ## The bar sits along the bottom, between the messages and the side windows; the book shares their tabs.
 func _build_abilities(side: Rect2) -> void:

@@ -134,6 +134,10 @@ func _fill() -> void:
 		return range(many).map(func(slot: int) -> Dictionary: return {"slot": slot, "item": all[slot % all.size()], "count": [1, 1, 25, 1, 130000][slot % 5]})
 	built.fill("inventory.slots", some.call(20))
 	built.fill("equipment.slots", worn.values())
+	var implants := all.filter(func(id: int) -> bool: return _library.item(id).get("load", 0) > 0)
+	built.fill("implants.slots", range(implants.size()).map(func(slot: int) -> Dictionary: return {"slot": slot, "item": implants[slot], "count": 1}))
+	built.tell("implants.load", "Load 2 / 8")
+	built.tell("implants.charge", "Charge 45%")
 	built.fill("bank.slots", some.call(60))
 	built.fill("shop.slots", some.call(30))
 	for price: Array in [["shop.each", 14, 14], ["shop.total", 42, 42], ["shop.money", 500, 458]]:
