@@ -154,3 +154,24 @@ model = "neon/machines/cat.tscn"
 name = "Cordon hound"
 examine = "Sits very still. Watches very completely."
 model = "neon/machines/hound_black.tscn"
+
+# The east end, where the line stops at a welded door (docs/world/city-streets.md).
+[npc.city_door_watchman]
+name = "Watchman"
+examine = "Guards a welded door. Signs for the shift at both ends."
+options = ["Talk to"]
+model = "characters/guard.tscn"
+says = [
+    "Nothing goes through. That's what I'm here to see.",
+    "They still pay on the fourth. I haven't asked why.",
+]
+
+[npc.city_door_applicant]
+name = "Applicant"
+examine = "Holds a ticket for a window that is somewhere behind the weld."
+options = ["Talk to"]
+model = "characters/umbrella_c.tscn"
+says = [
+    "I was told to wait here until it opens.",
+    "If it was shut for good, the watchman would have said.",
+]

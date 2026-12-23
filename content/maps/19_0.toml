@@ -339,3 +339,13 @@ key = "object.trash_bags"
 x = 1273
 y = 39
 rot = 0
+
+[[npc]]
+key = "npc.city_door_watchman"
+x = 1269
+y = 50
+
+[[npc]]
+key = "npc.city_door_applicant"
+x = 1270
+y = 48
