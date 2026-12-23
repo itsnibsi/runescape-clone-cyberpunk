@@ -8,7 +8,7 @@
 [node name="Model" parent="." instance=ExtResource("1")]
 
 [node name="Light0" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 1.900, -0.000)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.003, 1.466, 0.017)
 light_color = Color(1.000, 0.549, 0.220, 1)
 light_energy = 3.2
 omni_range = 14.0
