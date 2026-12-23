@@ -58,7 +58,7 @@ Any two creatures can fight; all creatures are melee.
   Scrip, which they keep. It is bought back from a shop with `buy_back = 3` in `shops.toml`: three times value, never
   free, and it buys nothing. Audit: `buy_back`. Names are placeholders.
 - **The bill:** the clinic takes 5 Scrip per combat level from the bank on every knock-out, or whatever is there if less
-  (audit `clinic_bill`).
+  (audit `clinic_bill`). The bill, what is dropped, for how long and what is said are `scripts/server/combat/death.luau`.
 - Cache audit reasons: `cache_store`, `cache_take`, `cache_lost`. Quest items go in too.
 
 ## Abilities

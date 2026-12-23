@@ -578,6 +578,17 @@ impl World {
                 Answer::Number(count(self.combat_stat_of(target, stat)))
             }
             Request::TakeSure => Answer::Yes(self.take_sure(owner)),
+            Request::Guard { percent, beats } => {
+                self.guard(owner, percent, beats);
+                Answer::Go
+            }
+            Request::Sure(beats) => {
+                let until = self.tick + u64::from(beats) * shared::constants::TICKS_PER_BEAT;
+                if let Some(c) = self.creature_mut(owner) {
+                    c.sure_until = until;
+                }
+                Answer::Go
+            }
             Request::TakeShot { target } => Answer::Yes(self.take_shot(owner, target)),
             Request::AbilityStat { id, field } => {
                 Answer::Number(count(self.ability_stat(id, field)))
@@ -736,6 +747,6 @@ impl World {
 }
 
 /// A count as the `i32` scripts are answered with.
-fn count(n: u32) -> i32 {
+pub(super) fn count(n: u32) -> i32 {
     i32::try_from(n).unwrap_or(i32::MAX)
 }

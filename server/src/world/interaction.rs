@@ -24,8 +24,6 @@ enum Outcome {
     PickUp(u32),
     /// Take what fits out of their recovery cache.
     Recover,
-    /// Read this departures board.
-    OpenDepartures(ObjectKey),
     /// Set to work on it, with this option.
     Work(Target, String),
     /// Choose what to make at this station.
@@ -391,10 +389,6 @@ impl World {
                     self.recover_cache(id, out);
                     continue;
                 }
-                Outcome::OpenDepartures(key) => {
-                    self.open_departures(id, key, out);
-                    continue;
-                }
                 Outcome::Work(target, option) => {
                     self.raise_work(id, target, &option);
                     continue;
@@ -552,11 +546,6 @@ impl World {
                     .is_some_and(|s| s.handles_object(key.0, option))
             {
                 return Some(Outcome::ObjectScript(key, option.clone()));
-            }
-            if option == "Departures"
-                && let Target::Object(key) = action.target
-            {
-                return Some(Outcome::OpenDepartures(key));
             }
             tell(
                 reply(option, found.speaker.map(|s| s.1)),

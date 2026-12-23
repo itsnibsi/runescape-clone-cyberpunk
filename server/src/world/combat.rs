@@ -4,7 +4,6 @@
 //! Every roll comes from the world's seeded generator, in entity-id order. Content states swing speeds in beats.
 
 use super::abilities::Bleed;
-use super::cache::LEFT;
 use super::interaction::{Action, Order, Target};
 use super::interest::chebyshev;
 use super::items::{PRIVATE_TICKS, PUBLIC_TICKS, tell};
@@ -121,7 +120,6 @@ pub(super) struct Stats {
 /// How many combat styles the client offers; `combat.luau` says what each trains.
 const COMBAT_STYLES: usize = 4;
 const NO_NAILS: &str = "You have no nails.";
-const KNOCKED_OUT: &str = "You black out. You wake at the clinic.";
 const NOT_FOOD: &str = "You can't eat that.";
 pub(super) const NO_FIGHTING: &str = "You can't fight here.";
 /// Quiet beats before health starts to come back.
@@ -139,9 +137,6 @@ fn footprint_of(pos: TileCoord) -> Footprint {
         plane: pos.plane,
     }
 }
-
-/// Scrip the clinic charges for each combat level of whoever it patches up.
-const CLINIC_PER_LEVEL: u32 = 5;
 
 /// The saved hit points among a character's pools: the pool of Constitution.
 pub(super) fn hit_points(pools: &[(u8, u32)]) -> Option<u32> {
@@ -861,10 +856,8 @@ impl World {
                 n.creature.target = None;
             }
         }
-        let mut lines = self.leave_cache(id);
-        let left_things = !lines.is_empty();
-        let bill = self.clinic_bill(id);
-        lines.extend(bill.clone());
+        // Where they fell, before they are moved: what is lost, what it costs and what they are told is the script's.
+        let (lines, mut told) = self.raise_death(id);
         self.tally(id, self.record.knocked_out);
         let fell = self.players.get(&id).map_or(self.cfg.spawn, |p| p.pos);
         let clinic = wake_at(&self.clinics_for(id), self.cfg.spawn, fell);
@@ -888,15 +881,7 @@ impl World {
                 conn: player.conn,
                 msg: ServerMessage::Teleported { at: clinic },
             });
-            tell(player, KNOCKED_OUT, &mut self.pending_out);
-            if left_things {
-                tell(player, LEFT, &mut self.pending_out);
-            }
-            if let Some(bill) = &bill {
-                player.bank_dirty = true;
-                let text = format!("The clinic has billed you {} Scrip.", -bill.count);
-                tell(player, text, &mut self.pending_out);
-            }
+            self.pending_out.append(&mut told);
             // After the move, so the save has them at the clinic and the cache where they fell.
             let mut save = save_of(player);
             save.audit = lines;
@@ -905,7 +890,6 @@ impl World {
         self.tell_health(id.0);
     }
 
-    /// What being patched up costs: so much a combat level, out of the bank, and never more than is in it.
     /// The clinics that are there for this player.
     fn clinics_for(&self, id: PlayerId) -> Vec<TileCoord> {
         let stage = self.players.get(&id).map(|p| &p.stage);
@@ -917,28 +901,6 @@ impl World {
             .collect();
         let clinics = self.cfg.clinics.iter().copied();
         clinics.filter(|at| !away.contains(at)).collect()
-    }
-
-    fn clinic_bill(&mut self, id: PlayerId) -> Option<AuditEntry> {
-        let (tick, currency) = (self.tick, self.currency);
-        let level = self.combat_level_of(&self.players.get(&id)?.skills);
-        let player = self.players.get_mut(&id)?;
-        let due = CLINIC_PER_LEVEL * level;
-        let slot = player
-            .bank
-            .items()
-            .into_iter()
-            .find(|s| s.item == currency)?
-            .slot;
-        let paid = player.bank.remove(usize::from(slot), due);
-        player.bank.compact();
-        (paid > 0).then_some(AuditEntry {
-            tick,
-            character_id: Some(player.character_id),
-            item: currency,
-            count: -i64::from(paid),
-            reason: "clinic_bill",
-        })
     }
 
     /// One NPC that has a target: give up if it has strayed from home, else close in. `None` if it is not fighting.

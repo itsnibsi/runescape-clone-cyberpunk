@@ -132,6 +132,16 @@ pub const VERBS: &[Verb] = &[
         group: "container",
     },
     Verb {
+        name: "drop_pack",
+        lua: "drop_pack",
+        group: "container",
+    },
+    Verb {
+        name: "bill",
+        lua: "bill",
+        group: "container",
+    },
+    Verb {
         name: "open_bank",
         lua: "open_bank",
         group: "ui",
@@ -139,6 +149,11 @@ pub const VERBS: &[Verb] = &[
     Verb {
         name: "open_shop",
         lua: "open_shop",
+        group: "ui",
+    },
+    Verb {
+        name: "open_departures",
+        lua: "open_departures",
         group: "ui",
     },
     Verb {
@@ -204,6 +219,16 @@ pub const VERBS: &[Verb] = &[
     Verb {
         name: "afflict",
         lua: "afflict",
+        group: "stat",
+    },
+    Verb {
+        name: "guard",
+        lua: "guard",
+        group: "stat",
+    },
+    Verb {
+        name: "sure",
+        lua: "sure",
         group: "stat",
     },
     Verb {
@@ -323,8 +348,18 @@ pub enum Request {
         price: u32,
         currency: u32,
     },
+    /// In a `death` handler: leave everything carried in a cache where they fell, for this many ticks. Answered no if
+    /// nothing was carried.
+    DropPack(u32),
+    /// In a `death` handler: take up to this much out of the bank. Answered with what was taken.
+    Bill {
+        amount: u32,
+        currency: u32,
+    },
     /// Open the player's bank window.
     OpenBank,
+    /// Show the departures of the board they stand by. Answered no if there is none.
+    OpenDepartures,
     /// Open a shop's window: this shop, or else the one kept by whoever is being talked to. Answered yes or no.
     OpenShop(Option<u32>),
     /// Take and give in one container, all of it or nothing; only plain rows (the pack, the bank).
@@ -375,6 +410,13 @@ pub enum Request {
     },
     /// Whether the run's owner had a sure hit waiting; it is used up by asking.
     TakeSure,
+    /// The owner turns aside a share of what hits them for some beats.
+    Guard {
+        percent: u32,
+        beats: u32,
+    },
+    /// The owner's next hit within this many beats cannot miss.
+    Sure(u32),
     /// Fire one shot if the run's owner is a player with a gun: its ammunition is taken and the shot is shown.
     /// Answered yes if the blow may go on (always, for anyone without a gun), no if the gun is empty.
     TakeShot {
@@ -454,6 +496,13 @@ pub enum AbilityField {
     /// Percent of the largest hit that bleeds, and for how many beats; 0 if it does not bleed.
     BleedPercent,
     BleedBeats,
+    /// Percent of a hit that a guard turns aside, and for how many beats; 0 if it does not guard.
+    GuardPercent,
+    GuardBeats,
+    /// Percent of all hit points it gives back.
+    Heal,
+    /// Beats in which one hit cannot miss.
+    Sure,
     /// Beats the target cannot swing for.
     Stun,
 }
@@ -531,6 +580,10 @@ pub enum EventKind {
     Buy,
     /// A player offered a shop something. Handled at once, not as a run.
     Sell,
+    /// A player's hit points ran out. Handled at once, where they fell, before they are moved.
+    Death,
+    /// A player used an ability that does something for themself. Handled at once.
+    Ability,
 }
 
 impl EventKind {
@@ -544,6 +597,8 @@ impl EventKind {
             EventKind::Make => "make",
             EventKind::Buy => "buy",
             EventKind::Sell => "sell",
+            EventKind::Death => "death",
+            EventKind::Ability => "ability",
         }
     }
 }
@@ -609,6 +664,14 @@ pub enum EngineEvent<'a> {
         /// Above 0 at a buy-back counter: how many times the usual price it asks.
         buy_back: u32,
     },
+    Death {
+        actor: &'a ScriptEntity,
+    },
+    Ability {
+        actor: &'a ScriptEntity,
+        /// The ability's number, as a swing's `option` is.
+        option: &'a str,
+    },
 }
 
 /// What a player is working at: a creature (a fishing spot), or a placed object.
@@ -629,6 +692,8 @@ impl EngineEvent<'_> {
             EngineEvent::Make { .. } => EventKind::Make,
             EngineEvent::Trade { selling: false, .. } => EventKind::Buy,
             EngineEvent::Trade { selling: true, .. } => EventKind::Sell,
+            EngineEvent::Death { .. } => EventKind::Death,
+            EngineEvent::Ability { .. } => EventKind::Ability,
         }
     }
 
@@ -641,7 +706,9 @@ impl EngineEvent<'_> {
             | EngineEvent::Eat { actor, .. }
             | EngineEvent::Work { actor, .. }
             | EngineEvent::Make { actor, .. }
-            | EngineEvent::Trade { actor, .. } => actor,
+            | EngineEvent::Trade { actor, .. }
+            | EngineEvent::Death { actor }
+            | EngineEvent::Ability { actor, .. } => actor,
         }
     }
 }
@@ -1277,6 +1344,13 @@ impl ScriptHost {
                     table.set("stock", stock)?;
                     table.set("buy_back", buy_back)?;
                 }
+                EngineEvent::Death { actor } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                }
+                EngineEvent::Ability { actor, option } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                    table.set("option", option)?;
+                }
             }
             Ok(vec![Value::Table(table)])
         })
@@ -1653,6 +1727,10 @@ fn sandbox(
             } else if kind == "buy" || kind == "sell" {
                 if who != "*" && !shops.contains(&who) {
                     return fail(format!("{kind} is for shop.<key> or *, not {who}"));
+                }
+            } else if kind == "death" || kind == "ability" {
+                if who != "player" && who != "*" {
+                    return fail(format!("{kind} is for player or *, not {who}"));
                 }
             } else if who != "player" && who != "*" {
                 if !who.starts_with("npc.") {

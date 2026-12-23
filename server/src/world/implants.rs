@@ -5,7 +5,7 @@ use super::items::FULL;
 use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use shared::implant::{CHARGE_MAX, capacity};
+use shared::implant::CHARGE_MAX;
 use shared::protocol::ServerMessage;
 use shared::stats::StatId;
 
@@ -23,7 +23,9 @@ impl World {
         let Some(implant) = self.item_info.get(&item).and_then(|i| i.implant) else {
             return false;
         };
-        let limit = capacity(self.level(id, StatId::CONSTITUTION));
+        let constitution = i64::from(self.level(id, StatId::CONSTITUTION));
+        let limit = self.formula("implant_capacity", &[constitution]);
+        let limit = limit.map_or(0, |n| u32::try_from(n).unwrap_or(0));
         let Some(player) = self.players.get(&id) else {
             return false;
         };

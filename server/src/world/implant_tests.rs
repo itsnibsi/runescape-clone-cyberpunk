@@ -191,6 +191,20 @@ fn capacity_grows_with_constitution() {
     assert_eq!(shared::implant::capacity(99), 38);
 }
 
+/// The client shows the capacity from its own copy of the rule, which must say what the script allows.
+#[test]
+fn the_clients_capacity_is_the_scripts() {
+    let w = TestWorld::new();
+    for level in 1..=99u8 {
+        let allowed = w.world.formula("implant_capacity", &[i64::from(level)]);
+        assert_eq!(
+            allowed,
+            Some(i64::from(shared::implant::capacity(level))),
+            "level {level}"
+        );
+    }
+}
+
 #[test]
 fn a_fitted_implant_adds_to_the_chance_to_hit() {
     let mut w = world();

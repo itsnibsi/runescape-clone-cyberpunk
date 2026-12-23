@@ -26,12 +26,14 @@ export type Recipe = { stat: "stat.attack" | "stat.constitution" | "stat.cooking
 export type MakeEvent = { actor: Actor, target: Placed, recipe: string, amount: number?, direct: boolean, key: string }
 export type ObjectEvent = { actor: Actor, target: Placed, option: string, key: string }
 export type TradeEvent = { actor: Actor, shop: ShopKey, keeper: string, item: ItemKey, amount: number?, value: number, tradeable: boolean, stock: number, buy_back: number, key: string }
+export type DeathEvent = { actor: Actor, key: string }
+export type AbilityEvent = { actor: Actor, option: string, key: string }
 export type InterruptEvent = { actor: Actor, reason: string, key: string }
 
 declare function on_npc(npc: NpcKey | "*", option: string, run: (event: Event) -> ()): ()
 declare function on_object(object: ObjectKey | "*", option: string, run: (event: ObjectEvent) -> ()): ()
 declare function on_event(key: string, run: (event: any) -> ()): ()
-declare on_formula: ((name: "gather_chance", run: (number, number, number, number) -> number) -> ()) & ((name: "burn_chance", run: (number, number, number, number) -> number) -> ()) & ((name: "combat_level", run: (number, number, number, number, number) -> number) -> ()) & ((name: "hit_chance", run: (number, number, number, number) -> number) -> ()) & ((name: "buy_price", run: (number) -> number) -> ()) & ((name: "sell_price", run: (number) -> number) -> ()) & ((name: "buy_back_price", run: (number, number) -> number) -> ()) & ((name: "max_hit", run: (number, number) -> number) -> ())
+declare on_formula: ((name: "gather_chance", run: (number, number, number, number) -> number) -> ()) & ((name: "burn_chance", run: (number, number, number, number) -> number) -> ()) & ((name: "combat_level", run: (number, number, number, number, number) -> number) -> ()) & ((name: "implant_capacity", run: (number) -> number) -> ()) & ((name: "hit_chance", run: (number, number, number, number) -> number) -> ()) & ((name: "buy_price", run: (number) -> number) -> ()) & ((name: "sell_price", run: (number) -> number) -> ()) & ((name: "buy_back_price", run: (number, number) -> number) -> ()) & ((name: "max_hit", run: (number, number) -> number) -> ())
 declare function wait_until(check: () -> boolean): boolean
 declare function random(low: number, high: number?): number
 declare function chance(permille: number): boolean
@@ -43,8 +45,10 @@ declare hp: {
     strike: (target: Handle | number, amount: number, kind: ("hit" | "miss" | "sure")?) -> number }
 declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range"): number
 declare function take_sure(): boolean
+declare function guard(percent: number, beats: number): ()
+declare function sure(beats: number): ()
 declare function take_shot(target: Handle | number): boolean
-declare function ability(option: string, name: "accuracy" | "hits" | "hit" | "bleed_percent" | "bleed_beats" | "stun", index: number?): number
+declare function ability(option: string, name: "accuracy" | "hits" | "hit" | "bleed_percent" | "bleed_beats" | "stun" | "guard_percent" | "guard_beats" | "heal" | "sure", index: number?): number
 declare function afflict(target: Handle | number, kind: "bleed" | "stun", first: number, second: number?): ()
 declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(stat: "stat.attack" | "stat.constitution" | "stat.cooking" | "stat.defence" | "stat.fabrication" | "stat.fishing" | "stat.ranged" | "stat.salvaging" | "stat.strength"): number
@@ -66,7 +70,10 @@ declare function room(item: ItemKey): boolean
 declare function tool(item: ItemKey): boolean
 declare function fits(trade: { take: { [ItemKey]: number }?, give: { [ItemKey]: number }?, container: "container.inventory" | "container.bank"? }): boolean
 declare function trade(price: number, currency: ItemKey): "ok" | "stock" | "money" | "room" | "purse" | "shelf"
+declare function drop_pack(ticks: number): boolean
+declare function bill(amount: number, currency: ItemKey): number
 declare function open_bank(): ()
+declare function open_departures(): boolean
 declare function open_shop(shop: ShopKey?): boolean
 declare function animate(kind: "work"): ()
 declare function exhaust(ticks: number): boolean

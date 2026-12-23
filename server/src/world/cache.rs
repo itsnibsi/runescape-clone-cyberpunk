@@ -5,19 +5,16 @@ use super::items::{FULL, tell};
 use super::player::PlayerId;
 use super::{Outbound, World, save_of};
 use crate::persist::{AuditEntry, SaveRequest};
+use crate::script::EngineEvent;
 use shared::constants::TICKS_PER_BEAT_U32;
 use shared::inventory::{ItemStack, MAX_STACK};
 use shared::protocol::{LostStack, RecoveryCache, ServerMessage};
 
-/// Fifteen minutes in the world.
-pub const CACHE_TICKS: u32 = 1500 * TICKS_PER_BEAT_U32;
 /// How long what nobody fetched is held for sale: a week of its owner's play.
 pub const LOST_TICKS: u32 = 7 * 24 * 60 * 60 * 10;
 /// When the owner is warned: one minute left.
 pub const CACHE_WARNING_TICKS: u32 = 100 * TICKS_PER_BEAT_U32;
 
-pub(super) const LEFT: &str =
-    "Your things are in a recovery cache where you fell. You have fifteen minutes.";
 const WARNING: &str = "Your recovery cache has one minute left.";
 const LOST: &str = "Your recovery cache is gone. Somebody found it before you did.";
 const RECOVERED: &str = "You take your things back.";
@@ -56,20 +53,43 @@ fn hold_for_sale(lost: &mut Vec<LostStack>, items: Vec<ItemStack>, currency: u32
 }
 
 impl World {
-    /// Move everything `id` carries into a cache on their tile. An earlier one counts as found by somebody else. With nothing
-    /// carried, an earlier cache stays as it is. Returns the audit lines for the save that records it.
-    pub(super) fn leave_cache(&mut self, id: PlayerId) -> Vec<AuditEntry> {
-        let tick = self.tick;
-        let Some(player) = self.players.get_mut(&id) else {
-            return Vec::new();
+    /// Ask the `death` handler what falling costs `id`, where they fell. Hands back the audit lines of what it moved, for
+    /// the one save that records the death, and what it said. With no handler nothing is lost.
+    pub(super) fn raise_death(&mut self, id: PlayerId) -> (Vec<AuditEntry>, Vec<Outbound>) {
+        let mut told = Vec::new();
+        // A handler that knocks somebody out does not start another: the first one's audit lines must outlive it.
+        if self.dying.is_some() {
+            return (Vec::new(), told);
+        }
+        let (Some(actor), Some(scripts)) = (self.script_entity(id.0), self.scripts.as_ref()) else {
+            return (Vec::new(), told);
         };
+        let Some(script) = scripts.start_event(&EngineEvent::Death { actor: &actor }) else {
+            return (Vec::new(), told);
+        };
+        // Never put off: they are down now.
+        self.script_runs += 1;
+        let key = script.key().to_string();
+        self.dying = Some((id, Vec::new()));
+        self.run_to_end(id.0, script, &key, &mut told);
+        let lines = self.dying.take().map_or_else(Vec::new, |(_, lines)| lines);
+        (lines, told)
+    }
+
+    /// The `drop_pack` verb: move everything `id` carries into a cache on their tile, for `ticks`. An earlier one counts
+    /// as found by somebody else. With nothing carried, an earlier cache stays as it is and the answer is no. `None`
+    /// outside a `death` handler.
+    pub(super) fn drop_pack(&mut self, id: PlayerId, ticks: u32) -> Option<bool> {
+        self.dying.as_ref().filter(|(who, _)| *who == id)?;
+        let tick = self.tick;
+        let player = self.players.get_mut(&id)?;
         let carried: Vec<ItemStack> = (0..self.layout.inventory)
             .filter_map(|slot| player.inventory.take(slot))
             .collect();
         if carried.is_empty() {
-            return Vec::new();
+            return Some(false);
         }
-        let lines = carried
+        let lines: Vec<AuditEntry> = carried
             .iter()
             .map(|s| AuditEntry {
                 tick,
@@ -89,11 +109,38 @@ impl World {
         player.cache = Some(RecoveryCache {
             position: player.pos,
             items,
-            ticks_left: CACHE_TICKS,
+            ticks_left: ticks,
         });
         player.cache_dirty = true;
         player.inventory_dirty = true;
-        lines
+        self.dying.as_mut()?.1.extend(lines);
+        Some(true)
+    }
+
+    /// The `bill` verb: take up to `amount` of `currency` out of `id`'s bank. Returns what there was to take. `None`
+    /// outside a `death` handler.
+    pub(super) fn bill(&mut self, id: PlayerId, amount: u32, currency: u32) -> Option<u32> {
+        self.dying.as_ref().filter(|(who, _)| *who == id)?;
+        let tick = self.tick;
+        let player = self.players.get_mut(&id)?;
+        let held = player.bank.items().into_iter().find(|s| s.item == currency);
+        let Some(held) = held else {
+            return Some(0);
+        };
+        let paid = player.bank.remove(usize::from(held.slot), amount);
+        if paid > 0 {
+            player.bank.compact();
+            player.bank_dirty = true;
+            let line = AuditEntry {
+                tick,
+                character_id: Some(player.character_id),
+                item: currency,
+                count: -i64::from(paid),
+                reason: "clinic_bill",
+            };
+            self.dying.as_mut()?.1.push(line);
+        }
+        Some(paid)
     }
 
     /// The player has reached their cache: take what fits.

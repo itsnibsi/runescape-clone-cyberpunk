@@ -13,6 +13,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Cuts 4 (combat) and 5 (gathering and making) are done as scripts; both wait for your play check.
 - Cut 6 (bank, shop, equipment) is built as scripts and merged; it waits for a play check. Content developer
   improvements are merged.
+- Cut 7 (death, abilities, implants, departures) is built as scripts on `fix/crowd-and-shaders`; it waits for a play check. Cut 8 (generic
+  container messages, panels as data) is left.
 - **Map editor, release 1, is built and merged** (`plans/2026-12-22-map-editor.md`, `design/map-editor.md`): `F4` in a
   developer build. It waits for your playtest. **`plans/2026-12-22-tower-engine.md`** steps 1 to 4 are done:
   things "appear when", and the tower's windows light with `var.footing_band` (`design/maps.md`). **Step 5, the grey town and floor 1, is built**
@@ -28,21 +30,23 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 
 
-## Open branches (nothing pushed)
+## Open branches
+- **`fix/crowd-and-shaders`** (on top of `feat/android-demo`, not pushed): the audit's fixes and cut 7.
+- **`feat/android-demo`**: pushed, draft pull request 5 into `main`.
 - **`feat/dev-tools`** (on top of `feat/neon-rework`) waits for your tour.
 - **`feat/neon-rework`** waits for your playtest, then merges into `rework/fresh-start`.
 - `art/tower-grey` (grey tower and town kit), `art/cutting-torch`, `art/server-stack`.
 
 ## Last session
-2026-12-23: step 5 of `plans/2026-12-22-tower-engine.md` on `feat/android-demo`, not pushed: Footing, a grey town on the causeway, and floor 1 of the Dead
-Tower on level -1, with stages 1 (Lights) and 2 (Water) working through Reeve's board. Next: the user's answers, then change the grey and only
-then model it. Left out: Clinic and Ibby; a second way to work a thing, noise and a visible wind-up (engine work with no plan yet).
+2026-12-23: the audit's fixes on `fix/crowd-and-shaders`: walkers no longer list every NPC (one-player tick 2.7 to 1.4 ms, same
+results), a cheaper ground shader and puddles (`tech/performance.md`), `world_view.gd` split in three (`server_news.gd`, `world_ui.gd`),
+stale docs corrected, and cut 7. Next: the user's notes from the grey walk; then `plans/2026-12-23-tower-mechanics.md` once approved.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 88 items, 238 NPCs, 828 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
 
 ## Waiting for you
-**Walk the grey town and floor 1** (`docs/playtest.md`, first section, 10 minutes). **Tour the developer tools** (third section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
+**Approve `plans/2026-12-23-tower-mechanics.md`** (pry or rip, noise, the sweeper's wind-up). **Walk the grey town and floor 1** (`docs/playtest.md`, first section, 10 minutes). **Tour the developer tools** (third section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.
 **Review** the Dead Tower draft (`world/tower/content.md`).
 Open questions: region names (placeholders, now also Concord and the Constant Clerk); whether to merge the rework

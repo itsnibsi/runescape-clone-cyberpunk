@@ -36,7 +36,7 @@ pub fn implant_slot(name: &str) -> usize {
         .unwrap()
 }
 
-/// The shipped scripts of the game's rules (fighting, shops, banks), and the content they are checked against, read
+/// The shipped scripts of the game's rules (fighting, shops, banks, trams), and the content they are checked against, read
 /// once.
 fn combat_scripts() -> Option<(ScriptHost, Option<u32>)> {
     static CONTENT: std::sync::OnceLock<Option<Content>> = std::sync::OnceLock::new();
@@ -50,6 +50,7 @@ fn combat_scripts() -> Option<(ScriptHost, Option<u32>)> {
                 "shared/prices.luau",
                 "shared/words.luau",
                 "objects/bank.luau",
+                "objects/trams.luau",
             ]
             .contains(&name)
     };
@@ -58,7 +59,7 @@ fn combat_scripts() -> Option<(ScriptHost, Option<u32>)> {
     Some((host, content.ids.id("var.combat_style")))
 }
 
-/// A test world plays by the game's rules, which are scripts: the shipped ones for fighting, shops and banks, and only
+/// A test world plays by the game's rules, which are scripts: the shipped ones for fighting, shops, banks and trams, and only
 /// those, so that the quests and conversations of the real world cannot answer an option a test scene happens to share
 /// with them.
 fn install_combat_scripts(world: &mut World) {
