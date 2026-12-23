@@ -562,6 +562,52 @@ def city_wash_stack(m):
         m.box((x, 0, 0.19 + high * 0.36 - 0.11), (0.46, 0.38, 0.14), "panels_white", 0.05, turn=turn)
 
 
+@prop(15, 2)
+def city_shut_door(m):
+    """The Ministry's way east, welded shut: two leaves, a seam, two braces and a cross nobody needs to read."""
+    for s in (-1, 1):
+        m.box((s * 6.6, -0.15, 4.4), (1.6, 0.9, 8.8), "concrete", 0.08)
+        m.box((s * 6.6, -0.15, 8.95), (1.9, 1.05, 0.3), "concrete_dark", 0.05)
+        # A leaf: ribbed plate, a hazard kick rail, notices pasted over notices.
+        m.box((s * 2.9, 0.1, 3.8), (5.75, 0.3, 7.6), "paint_grey", 0.02)
+        for z in (0.95, 2.6, 4.3, 6.0, 7.45):
+            m.box((s * 2.9, -0.09, z), (5.75, 0.1, 0.18), "gunmetal", 0.01)
+        for k in range(8):
+            m.box((s * (0.45 + k * 0.72), -0.16, 0.45), (0.36, 0.05, 0.62), "paint_yellow", 0, turn=(0, 35, 0))
+        for k, (x, z, w, h) in enumerate(((1.4, 1.7, 0.55, 0.75), (2.05, 1.55, 0.5, 0.65), (2.6, 1.8, 0.6, 0.8), (3.7, 1.6, 0.5, 0.7))):
+            m.box((s * x, -0.07 - k * 0.004, z), (w, 0.03, h), "panels_white" if k % 3 else "paint_white", 0, turn=(0, (k * 7 - 9) * s, 0))
+        # The braces that cross the whole leaf, bolted at both ends.
+        for t in (-1, 1):
+            m.box((s * 2.9, -0.2, 3.9), (8.6, 0.08, 0.3), "rust", 0.01, turn=(0, t * 50, 0))
+    for i in range(40):
+        m.ball((m.rng.uniform(-0.04, 0.04), -0.1, 0.15 + i * 0.19), m.rng.uniform(0.07, 0.11), "rust", 6, 4)
+    m.box((0, -0.1, 8.15), (14.8, 0.8, 0.9), "concrete_dark", 0.06)
+    # The seal and the name, both left to go dark.
+    m.sign("ministry_seal", (0, -0.55, 8.2), height=1.2, housing="gunmetal", power=0.16)
+    for s in (-1, 1):
+        m.sign("sign_ministry", (s * 3.6, -0.52, 8.15), width=3.4, housing="gunmetal", power=0.1)
+    # The cross, in the paint they use for lanes.
+    for t in (-1, 1):
+        m.box((0, -0.27, 4.1), (7.4, 0.02, 0.42), "paint_white", 0, turn=(0, t * 38, 0))
+
+
+@prop(2, 2)
+def city_guard_post(m):
+    """A guard's booth with the shutter down and the stool still outside."""
+    m.box((0, 0, 0.08), (1.9, 1.9, 0.16), "concrete_dark", 0.02)
+    m.box((0, 0.15, 1.35), (1.6, 1.4, 2.4), "panels_olive", 0.04)
+    m.box((0, -0.05, 2.65), (1.95, 1.9, 0.2), "gunmetal", 0.03)
+    for k in range(7):
+        m.box((0, -0.57, 1.25 + k * 0.14), (1.2, 0.05, 0.12), "corrugated", 0.01)
+    m.box((0, -0.66, 1.13), (1.35, 0.2, 0.06), "steel", 0.01)
+    m.box((0.35, -0.62, 1.6), (0.32, 0.02, 0.42), "panels_white", 0, turn=(0, -6, 0))
+    m.cyl((-0.62, -0.78, 0.6), 0.2, 0.08, "wood", sides=8)
+    for dx in (-0.12, 0.12):
+        m.rod((-0.62 + dx, -0.78, 0.16), (-0.62, -0.78, 0.58), 0.025, "gunmetal", 4)
+    m.rod((0.7, 0.5, 2.7), (0.7, 0.5, 3.4), 0.04, "gunmetal", 6)
+    m.ball((0.7, 0.5, 3.45), 0.1, "pulse:red*3", 6, 4)
+
+
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------
 # The footprint is 2 deep: the street face is at y -1, the back against the building at y +1.
 def carcass(m, w, wall="concrete_dark", trim="concrete", roof=5.0):

@@ -74,8 +74,14 @@ Who: porters, sweeper units, night workers on break, a sleeper: the people the P
 Small work only: queues (the same rail) at the four ration gates, litter gathered at the gates, bins and vents instead
 of spread evenly, and a bench row facing the Clerk at x 1056.
 
+## The east end: where the line stops
+The answer to "why does it end here" is shut, not finished. At x 1275 on the axis the rails run into the Ministry's own
+way east (`city_shut_door`): welded, braced, crossed out, seal and name unlit, old notices at reading height. A buffer
+stop, one length of queue rail, a shuttered `city_guard_post`, one counting lamp still burning and one dead. No people
+are placed; it could take a watchman who is still paid to guard it, or one applicant who has not been told.
+
 ## Models
-- **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`, `city_road_line`, `city_trough`,
+- **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`, `city_shut_door`, `city_guard_post`, `city_road_line`, `city_trough`,
   `city_wash_cart`, `city_wash_stack` (the last three do not block: they stand where the road already does).
 - **Existing:** `city_lamp`, `city_bollard`, `city_scanner_1x1`, `city_kiosk`, `city_terminal`, `city_screen_tower`,
   `city_bench_1x1`, `city_bin_1x1`, `city_generator_1x1`, `city_standpipe_1x1`, `city_vending`, `city_stair_vent`,
