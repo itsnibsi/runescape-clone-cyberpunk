@@ -3,7 +3,7 @@ version = 1
 
 [next]
 item = 90
-npc = 240
+npc = 242
 object = 1041
 var = 29
 shop = 10
@@ -137,6 +137,8 @@ city_child = 56
 city_clerk = 57
 city_commuter = 58
 city_cook = 59
+city_door_applicant = 240
+city_door_watchman = 241
 city_fixer = 60
 city_hound = 220
 city_inspector = 221
