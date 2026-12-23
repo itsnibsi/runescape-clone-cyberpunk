@@ -12,7 +12,7 @@ const BODY_Y := 0.834  # where Idle carries the `Body` bone
 const ANKLE := Vector3(0.0, 0.08, 0.004)  # above a `Foot` bone, which lies on the floor under it
 ## Poses whose hands and head are free for a short break: a look round, a scratch.
 const BREAKS := ["look_l", "look_r", "scratch"]
-const NO_SCRATCH := ["hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch"]
+const NO_SCRATCH := ["carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch"]
 
 static var _libraries := {}  # build + pose + seat -> AnimationLibrary
 
@@ -139,6 +139,11 @@ static func _shape(pose: String, seat: float, t: float, gap: String) -> Dictiona
 			_feet(s, Vector3(0.15, 0.1, 0.03), Vector3(-0.15, 0.1, -0.03))
 			_hands(s, Vector3(0.09 + 0.035 * maxf(0.0, -slow) * -1.0, 1.12 + rub, 0.45), Vector3(-0.09, 1.12 - rub, 0.45))
 			s.head = Vector2(0.12, 0.12 * slow)
+		"carry":  # a crate held to the belly, waiting for somebody to say where
+			s.pitch = -0.05
+			s.body.x = 0.02 * slow
+			_hands(s, Vector3(0.17, 1.02 + 0.006 * quick, 0.3), Vector3(-0.17, 1.02 + 0.006 * quick, 0.3))
+			s.head = Vector2(0.02, 0.2 * slow)
 		"work":  # hands busy on something at waist height
 			s.pitch = 0.17
 			s.twist = 0.06 * slow

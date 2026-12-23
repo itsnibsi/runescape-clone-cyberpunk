@@ -2,8 +2,18 @@
 "keys": {
 },
 "tiles": {
+  "147,22": {"who": "npc.market_clerk", "pose": "arms", "face": 1},
+  "148,22": {"who": "npc.market_resident", "pose": "talk", "face": 3},
+  "153,23": {"who": "npc.market_tenant", "pose": "sit_eat", "at": [153.0, 23.94], "seat": 0.52, "face": 0},
+  "154,23": {"who": "npc.market_shopper", "pose": "sit", "at": [154.0, 23.94], "seat": 0.52, "face": 0},
+  "154,26": {"who": "npc.market_bargee", "pose": "carry", "face": [155, 27]},
+  "156,26": {"who": "npc.market_lantern_mender", "pose": "talk", "face": [154, 26]},
+  "158,23": {"who": "npc.market_singer", "pose": "sit_talk", "at": [158.0, 23.94], "seat": 0.52, "face": [159.0, 24.7]},
+  "159,23": {"who": "npc.market_shopper", "pose": "sit_talk", "at": [159.0, 23.94], "seat": 0.52, "face": [158.0, 24.7]},
   "16,23": {"who": "npc.shopkeeper_bel", "pose": "work", "face": 1},
   "17,18": {"who": "npc.cross_salvager_a", "pose": "work", "face": 2, "prop": "tool"},
+  "170,19": {"who": "npc.market_medic", "pose": "talk", "face": [171, 19]},
+  "171,19": {"who": "npc.market_trader_food", "pose": "arms", "face": [170, 19]},
   "19,12": {"who": "npc.cross_mechanic", "pose": "warm", "at": [19.0, 12.12], "face": 2},
   "19,14": {"who": "npc.cross_salvager_b", "pose": "warm", "at": [19.0, 13.88], "face": 0},
   "19,19": {"who": "npc.cross_salvager_b", "pose": "crouch", "face": 3, "prop": "tool"},
