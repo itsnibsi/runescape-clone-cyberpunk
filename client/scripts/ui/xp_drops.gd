@@ -104,8 +104,8 @@ func _refresh(skill: String) -> void:
 func _paint(on: Control, entry: Dictionary) -> void:
 	var middle := on.size / 2.0
 	var radius := minf(on.size.x, on.size.y) / 2.0 - RING_WIDTH
-	on.draw_circle(middle, radius + RING_WIDTH / 2.0, Color(0.0, 0.0, 0.0, 0.55))
-	on.draw_arc(middle, radius, 0.0, TAU, 48, Color(1.0, 1.0, 1.0, 0.18), RING_WIDTH, true)
+	on.draw_circle(middle, radius + RING_WIDTH / 2.0, UiTheme.ink("xp_ring"))
+	on.draw_arc(middle, radius, 0.0, TAU, 48, UiTheme.ink("xp_ring_empty"), RING_WIDTH, true)
 	if entry.progress > 0.0:
 		on.draw_arc(middle, radius, -PI / 2.0, -PI / 2.0 + TAU * entry.progress, 48, UiTheme.AMBER, RING_WIDTH, true)
 

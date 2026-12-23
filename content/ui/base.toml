@@ -106,6 +106,7 @@ drag_target = { kind = "dash", color = "amber", dash = 4 }
 plain = {}
 label = { type = "body", color = "text" }
 title = { type = "title", color = "text" }
+heading = { type = "title", color = "amber" }
 note = { type = "small", color = "dim" }
 small = { type = "small", color = "text" }
 # A number that matters.
@@ -132,6 +133,25 @@ line_figure = { type = "small", color = "amber" }
 quest_new = { color = "#e66152" }
 quest_active = { color = "#edc24d" }
 quest_done = { color = "#73cc6b" }
+# An ability's place, in the book and on the bar: under it, its edge, the shade while it is not ready, a press, the padlock's
+# plate (held shut, and pointed at), the colour of its skill, and the pip of a strong one.
+ability_cell = { color = "#00000059", hover = { color = "#4a443c73" } }
+ability_edge = { color = "#ffffff12" }
+ability_wait = { color = "#00000099" }
+ability_flash = { color = "#ffffff2e" }
+ability_lock = { color = "#ffffff14", hover = { color = "#ffffff0d" } }
+ability_attack = { color = "#c74538" }
+ability_strength = { color = "#d18524" }
+ability_defence = { color = "#457db8" }
+ability_constitution = { color = "#5c9e47" }
+ability_ranged = { color = "#9461bd" }
+ability_implant = { color = "#339e9e" }
+ability_pip = { color = "#ffd973" }
+# Where on the adrenaline bar a strong ability can be used.
+vital_mark = { color = "#ffffff59" }
+# The rings of gained experience: behind one, and the part still to go.
+xp_ring = { color = "#0000008c" }
+xp_ring_empty = { color = "#ffffff2e" }
 # The empty part of a bar, and a skill's bar at the start of a level and just before the next.
 meter = { color = "#00000073" }
 skill_bar_empty = { color = "#c74040" }

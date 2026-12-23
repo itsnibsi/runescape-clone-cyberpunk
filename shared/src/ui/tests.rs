@@ -9,6 +9,7 @@ const BANK: &str = include_str!("../../../content/ui/bank.toml");
 const SKILLS: &str = include_str!("../../../content/ui/skills.toml");
 const CHARACTER: &str = include_str!("../../../content/ui/character.toml");
 const JOURNAL: &str = include_str!("../../../content/ui/journal.toml");
+const ABILITIES: &str = include_str!("../../../content/ui/abilities.toml");
 const INVENTORY: &str = include_str!("../../../content/ui/inventory.toml");
 const EQUIPMENT: &str = include_str!("../../../content/ui/equipment.toml");
 const SHOP: &str = include_str!("../../../content/ui/shop.toml");
@@ -39,6 +40,7 @@ fn broken(file: &str, old: &str, new: &str) -> Vec<ContentError> {
         ("ui/equipment.toml", EQUIPMENT),
         ("ui/inventory.toml", INVENTORY),
         ("ui/shop.toml", SHOP),
+        ("ui/abilities.toml", ABILITIES),
         ("ui/journal.toml", JOURNAL),
         ("ui/character.toml", CHARACTER),
         ("ui/skills.toml", SKILLS),
@@ -278,6 +280,7 @@ fn the_order_things_are_written_in_does_not_matter() {
         ("ui/e.toml", SKILLS),
         ("ui/f.toml", CHARACTER),
         ("ui/g.toml", JOURNAL),
+        ("ui/h.toml", ABILITIES),
         ("ui/a.toml", BASE_THEME),
     ]);
     assert_eq!(again.unwrap(), ui);

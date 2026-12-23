@@ -1,9 +1,8 @@
-extends VBoxContainer
-## The Abilities window: one scrolling list with a sub-heading for each style, a grid of ability icons under it (dimmed while
+extends "res://scripts/ui/built_window.gd"
+## The Abilities window (`content/ui/abilities.toml`): one scrolling list with a sub-heading for each style, a grid of ability icons under it (dimmed while
 ## locked, with the level that opens each). Pointing at one gives its detail as a tooltip: cost, cooldown, effect. A cell drags
 ## onto the ability bar.
 
-const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const AbilityIcon := preload("res://scripts/ui/ability_icon.gd")
 const AbilityBar := preload("res://scripts/ui/ability_bar.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
@@ -14,14 +13,12 @@ const COLUMNS := 4
 const IMPLANTS := "Implants"
 
 ## A right click on an ability.
-signal menu_requested(key: String, at: Vector2)
+signal menu_wanted(key: String, at: Vector2)
 ## A left click on an ability.
 signal clicked(key: String)
 
 var state: AbilityState
 
-var _scroll := ScrollContainer.new()
-var _sections := VBoxContainer.new()
 var _headings := {}  # category -> Label
 var _grids := {}  # category -> GridContainer
 var _tab := ""
@@ -30,25 +27,15 @@ var _built: Array = []
 var _hover := ""
 
 func _init(shared: AbilityState) -> void:
+	super("abilities", null)
+	needs = {"all": "scroll", "book": "list"}
 	state = shared
-	theme = UiTheme.theme()
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	add_theme_constant_override("separation", UiTheme.GAP)
-	var scroll := _scroll
-	scroll.theme_type_variation = &"Padded"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
-	_sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_sections.add_theme_constant_override("separation", UiTheme.GAP)
-	scroll.add_child(_sections)
-	add_child(scroll)
 	state.changed.connect(refresh)
+	rebuilt.connect(_make_rows)
 
 func refresh() -> void:
 	if _built != state.list:
-		_build()
+		_make_rows()
 	for cell: Control in _cells.values():
 		cell.queue_redraw()
 	_set_tooltips()
@@ -66,13 +53,13 @@ func select_tab(tab: String) -> void:
 	if not _headings.has(tab):
 		return
 	_tab = tab
-	_scroll.ensure_control_visible(_headings[tab])
+	parts.all.ensure_control_visible(_headings[tab])
 
 ## Scroll to an ability (so its cell can be pointed at).
 func show_ability(key: String) -> void:
 	_tab = _tab_of(state.by_key(key))
 	if _cells.has(key):
-		_scroll.ensure_control_visible(_cells[key])
+		parts.all.ensure_control_visible(_cells[key])
 
 ## The keys listed, in order.
 func keys_shown() -> Array:
@@ -88,11 +75,9 @@ func tooltip(key: String) -> String:
 func _tab_of(def: Dictionary) -> String:
 	return IMPLANTS if AbilityState.of_implant(def) else String(def.skill)
 
-func _build() -> void:
+func _make_rows() -> void:
 	_built = state.list
-	for child: Node in _sections.get_children():
-		_sections.remove_child(child)
-		child.queue_free()
+	var rows := []
 	_headings.clear()
 	_grids.clear()
 	_cells.clear()
@@ -106,19 +91,17 @@ func _build() -> void:
 	for tab: String in order:
 		var heading := Label.new()
 		heading.text = tab.to_upper()
-		heading.theme_type_variation = &"Title"
-		heading.add_theme_font_size_override("font_size", UiTheme.FONT_TITLE)
-		heading.add_theme_color_override("font_color", UiTheme.AMBER)
+		UiTheme.dress(heading, "heading")
 		heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_sections.add_child(heading)
-		_sections.add_child(HSeparator.new())
+		rows.append_array([heading, HSeparator.new()])
 		var grid := GridContainer.new()
 		grid.columns = COLUMNS
 		grid.add_theme_constant_override("h_separation", UiTheme.TIGHT)
 		grid.add_theme_constant_override("v_separation", UiTheme.TIGHT)
-		_sections.add_child(grid)
+		rows.append(grid)
 		_headings[tab] = heading
 		_grids[tab] = grid
+	fill_list("abilities.book", rows)
 	for def: Dictionary in state.list:
 		_add_cell(def)
 	_set_tooltips()
@@ -156,10 +139,10 @@ func _draw_cell(key: String, cell: Control) -> void:
 	if def.is_empty():
 		return
 	var open := _is_open(def)
-	cell.draw_rect(Rect2(Vector2.ZERO, cell.size), Color(0.0, 0.0, 0.0, 0.35))
+	cell.draw_rect(Rect2(Vector2.ZERO, cell.size), UiTheme.ink("ability_cell"))
 	AbilityIcon.plate(cell, def, Rect2(Vector2.ZERO, cell.size), 1.0 if open else 0.4)
 	if _hover == key:
-		cell.draw_rect(Rect2(Vector2.ZERO, cell.size), Color(UiTheme.STEEL, 0.45))
+		cell.draw_rect(Rect2(Vector2.ZERO, cell.size), UiTheme.ink("ability_cell", "hover"))
 		cell.draw_rect(Rect2(Vector2.ONE, cell.size - Vector2.ONE * 2.0), UiTheme.AMBER, false, 1.0)
 	AbilityIcon.draw(cell, key, (cell.size - Vector2.ONE * ICON) / 2.0, ICON,
 		UiTheme.TEXT if open else Color(UiTheme.DIM, 0.4))
@@ -182,7 +165,7 @@ func _on_input(event: InputEvent, key: String, cell: Control) -> void:
 			clicked.emit(key)
 	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 		cell.accept_event()
-		menu_requested.emit(key, event.global_position)
+		menu_wanted.emit(key, event.global_position)
 
 func _drag_from(_at: Vector2, key: String, cell: Control) -> Variant:
 	cell.set_drag_preview(AbilityBar.preview_of(key))

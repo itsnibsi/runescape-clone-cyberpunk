@@ -32,7 +32,7 @@ macro_rules! name {
 name!(Placement { Dock = "dock", Center = "center" });
 name!(
     /// A small drawing; each client has its own.
-    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character", Journal = "journal" }
+    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character", Journal = "journal", Abilities = "abilities" }
 );
 name!(
     /// What a `picture` shows; each client has its own drawing.
@@ -120,6 +120,7 @@ name!(
         JournalFilter = "journal.filter",
         JournalOrder = "journal.order",
         JournalQuests = "journal.quests",
+        AbilitiesBook = "abilities.book",
         BankSlots = "bank.slots",
         ShopSlots = "shop.slots",
         ShopName = "shop.name",
@@ -209,7 +210,9 @@ impl Data {
             | Data::ShopExamine
             | Data::ShopRefusal => Sort::Words,
             Data::CharacterStyle | Data::JournalFilter | Data::JournalOrder => Sort::Choice,
-            Data::SkillsTiles | Data::SkillsLadder | Data::JournalQuests => Sort::List,
+            Data::SkillsTiles | Data::SkillsLadder | Data::JournalQuests | Data::AbilitiesBook => {
+                Sort::List
+            }
             Data::ShopEach | Data::ShopTotal | Data::ShopMoney => Sort::Price,
         }
     }

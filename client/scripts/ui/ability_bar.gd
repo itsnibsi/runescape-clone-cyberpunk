@@ -279,16 +279,16 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var pad := lock_rect()
 	if _locked or _lock_hot:
-		draw_rect(pad, Color(1.0, 1.0, 1.0, 0.08 if _locked else 0.05))
+		draw_rect(pad, UiTheme.ink("ability_lock", "plain" if _locked else "hover"))
 	WindowIcons.draw(self, "lock" if _locked else "unlock", pad.position + (pad.size - Vector2(12.0, 12.0)) / 2.0, 12.0,
 		UiTheme.TEXT if _locked or _lock_hot else Color(UiTheme.DIM, 0.8))
 	for bar: Array in vitals():
 		var track: Rect2 = bar[1]
-		draw_rect(track, Color(0.0, 0.0, 0.0, 0.45))
+		draw_rect(track, UiTheme.ink("meter"))
 		draw_rect(Rect2(track.position, Vector2(track.size.x * bar[4], track.size.y)), Color(bar[5], 0.9))
-		draw_rect(track, Color(1.0, 1.0, 1.0, 0.07), false, 1.0)
+		draw_rect(track, UiTheme.ink("ability_edge"), false, 1.0)
 		if bar[0] == "adrenaline":  # where a threshold ability becomes possible
-			draw_rect(Rect2(track.position.x + track.size.x / 2.0, track.position.y, 1.0, VITALS), Color(1.0, 1.0, 1.0, 0.35))
+			draw_rect(Rect2(track.position.x + track.size.x / 2.0, track.position.y, 1.0, VITALS), UiTheme.ink("vital_mark"))
 		var extent := font.get_string_size(bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL)
 		var at := Vector2(track.get_center().x - extent.x / 2.0, track.get_center().y - extent.y / 2.0 + font.get_ascent(UiTheme.FONT_SMALL))
 		draw_string_outline(font, at, bar[2], HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL, 3, Color.BLACK)
@@ -297,9 +297,9 @@ func _draw() -> void:
 func _draw_cell(slot: int, cell: Control) -> void:
 	var box := Rect2(Vector2.ZERO, cell.size).grow(-2.0)
 	var font := get_theme_default_font()
-	cell.draw_rect(box, Color(0.0, 0.0, 0.0, 0.35))
+	cell.draw_rect(box, UiTheme.ink("ability_cell"))
 	var def := state.by_key(slots[slot])
-	var edge := Color(1.0, 1.0, 1.0, 0.07)
+	var edge := UiTheme.ink("ability_edge")
 	if not def.is_empty():
 		var tint := UiTheme.TEXT if state.affordable(def) else Color(UiTheme.DIM, 0.35)
 		AbilityIcon.plate(cell, def, box, 1.0 if state.affordable(def) else 0.4)
@@ -307,7 +307,7 @@ func _draw_cell(slot: int, cell: Control) -> void:
 		var wait := state.wait(def.id)
 		if wait.x > 0.0:
 			var high := box.size.y * clampf(wait.x / maxf(wait.y, 0.01), 0.0, 1.0)
-			cell.draw_rect(Rect2(box.position.x, box.end.y - high, box.size.x, high), Color(0.0, 0.0, 0.0, 0.6))
+			cell.draw_rect(Rect2(box.position.x, box.end.y - high, box.size.x, high), UiTheme.ink("ability_wait"))
 		if state.locked(def):
 			cell.draw_string(font, Vector2(box.position.x, box.end.y - 3.0), str(def.level),
 				HORIZONTAL_ALIGNMENT_RIGHT, box.size.x - 3.0, UiTheme.FONT_SMALL, UiTheme.DIM)
@@ -324,7 +324,7 @@ func _draw_cell(slot: int, cell: Control) -> void:
 		if state.queued == def.id:
 			edge = UiTheme.AMBER
 	if _flash.has(slot):
-		cell.draw_rect(box, Color(1.0, 1.0, 1.0, 0.18))
+		cell.draw_rect(box, UiTheme.ink("ability_flash"))
 	if _hover == slot and not def.is_empty():
 		edge = UiTheme.AMBER
 	cell.draw_rect(box, edge, false, 1.0)

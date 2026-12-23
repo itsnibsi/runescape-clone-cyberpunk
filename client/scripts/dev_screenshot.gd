@@ -329,7 +329,6 @@ func run(args: PackedStringArray) -> void:
 	if "--abilities" in args:  # the book on the Defence tab, pointing at Brace
 		world.windows.show_window("abilities")
 		world.ability_book.show_ability("ability.brace")
-		world.ability_book._show_detail("ability.brace")
 		await get_tree().create_timer(0.3).timeout
 	for arg: String in args:
 		if arg.begins_with("--search="):

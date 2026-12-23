@@ -2,8 +2,8 @@
 
 Status: steps 1 to 6 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
-`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the character and the journal are made so. Decision: ADR 0033.
-It holds what the **bank, inventory, shop, equipment, skills, character and journal windows** and the **whole of today's look** need. A widget, key, data name or
+`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the character, the journal and the abilities are made so. Decision: ADR 0033.
+It holds what the **bank, inventory, shop, equipment, skills, character, journal and abilities windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, meter, theme inheritance, ...).
 
 ## Files
@@ -104,7 +104,7 @@ window also "+ N more options"). The words are the verb, then the item's name; w
 Data: `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `implants.slots` (`Implants`), `bank.slots` (`BankOpened`, `Bank`), `shop.slots` (`ShopOpened`, `Shop`).
 Words, for a `label`: `implants.load`, `implants.charge`, `skills.health`, `skills.total`, `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`. Scrip, for a `price`: `shop.each`, `shop.total`, `shop.money`.
 For a `label` or a `line` also `character.level`, `.health`, `.max_hit`, `.accuracy`, `.armour`, `.playtime`, `.gathered`, `.made`, `.felled`,
-`.knocked_out`. For a `choice`, `dropdown` or `cycle`: `character.style` (4), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`.
+`.knocked_out`. For a `choice`, `dropdown` or `cycle`: `character.style` (4), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `abilities.book`.
 A file only names an intent; its arguments (`slot`, the `item` seen there, the picked `amount`, a drag's `from` and
 `to`, `worn`) come from where it is used and are taken **when the menu is built**, because the bank closes up.
 | Intent | Sends | Allowed as |
@@ -181,6 +181,8 @@ ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe573, `count_100k`
 | `price`, `price_mark`; `warning` | inter 14 dim, its mark ffe573; inter 12 amber |
 | `line`, `line_figure` | inter 12 text, and amber |
 | `quest_new`, `quest_active`, `quest_done` | e66152, edc24d, 73cc6b |
+| `heading` | barlow 18 amber |
+| `ability_*`, `vital_mark`, `xp_ring*` | colours only: an ability's place, its skill's plate, and the experience rings |
 | `figure`; `meter`; `skill_bar_empty`, `skill_bar_full` | amber; the empty part of a bar #00000073; a skill's bar at both ends of a level, the hues between them on the way |
 | `padded`; `card` | padding 9; fill #00000047 edge #ffffff0e 1, padding 8 |
 | `inset` | fill screen edge #38332d 1, fades, padding 0 |
@@ -324,6 +326,7 @@ amounts, `when`) and `Intent::message`, the message each intent becomes.
   gives the rest their words with `tell(data, words)` and `tell_price(data, count, after, known)`.
 - **`equipment_panel.gd`** adds up the load of the implants, and keeps a left click on one from doing anything.
 - **`skills_panel.gd`** makes the tiles and the ladder (`fill_list(data, rows)`, anew on `rebuilt`) and shows the overview or the ladder.
+- **`ability_book.gd`** makes the headings and the abilities under them.
 - **`journal_panel.gd`** filters, sorts and searches the quests and makes their rows.
 - **`character_panel.gd`** gives the lines their words.
 - **`bank_panel.gd` is an adapter**: it extends the built window and gives its nodes the names the rest of the client uses

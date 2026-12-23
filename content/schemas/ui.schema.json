@@ -148,7 +148,8 @@
         "equipment",
         "skills",
         "character",
-        "journal"
+        "journal",
+        "abilities"
       ]
     },
     "Event": {
@@ -614,6 +615,7 @@
         "journal.filter",
         "journal.order",
         "journal.quests",
+        "abilities.book",
         "bank.slots",
         "shop.slots",
         "shop.name",

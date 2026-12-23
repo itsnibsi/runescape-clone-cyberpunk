@@ -7,6 +7,8 @@ const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
+const AbilityBook := preload("res://scripts/ui/ability_book.gd")
+const AbilityState := preload("res://scripts/ui/ability_state.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -23,14 +25,14 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _journal, _reload, _second_look, _watch]:
+	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _journal, _abilities, _reload, _second_look, _watch]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["bank", "character", "equipment", "inventory", "journal", "shop", "skills"]):
+	if UiTheme.files.windows() != PackedStringArray(["abilities", "bank", "character", "equipment", "inventory", "journal", "shop", "skills"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
@@ -413,6 +415,31 @@ func _journal() -> Variant:
 	if not said.is_empty() or set_so != ["Alpha", "Beta"] or kept != [2, "A-Z", "alp", 1] or panel.shown() != ["Alpha"]:
 		return "the journal showed %s, and made again %s %s %s" % [set_so, kept, panel.shown(), said]
 	panel.queue_free()
+	return ""
+
+## The abilities made again are all there, and still say what was clicked.
+func _abilities() -> Variant:
+	var state := AbilityState.new()
+	state.load_from(_library)
+	var book := AbilityBook.new(state)
+	_host.add_child(book)
+	state.set_levels({"Attack": 99})
+	var before := [book.tabs(), book.keys_shown()]
+	var said: String = book.reload(UiTheme.files)
+	var heard := []
+	book.clicked.connect(func(key: String) -> void: heard.append(key))
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	var first: String = book.keys_shown()[0]
+	book._cells[first].gui_input.emit(press)
+	press = press.duplicate()
+	press.pressed = false
+	book._cells[first].gui_input.emit(press)
+	var rows: int = book.parts.book.get_child_count()
+	if not said.is_empty() or before != [book.tabs(), book.keys_shown()] or rows != book.tabs().size() * 3 or heard != [first]:
+		return "the abilities were %s, and made again %s in %d rows; heard %s %s" % [before, book.tabs(), rows, heard, said]
+	book.queue_free()
 	return ""
 
 ## The bank with `change` made to its file, `[from, to]`.

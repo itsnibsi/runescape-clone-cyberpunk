@@ -2301,7 +2301,6 @@ func _build_windows(layer: CanvasLayer) -> void:
 		menu.close()
 		settings.close() if settings.visible else settings.open())
 	bag_window = BuiltWindow.new("inventory", _library)
-	var side: Rect2 = bag_window.window.home  # the bag and its tabs, bottom right, ending above the ribbon
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1652, 8, 260, 260), Vector2(480, 480))
 	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 740, 620, 252))
 	windows.set_through_part("messages", chat.well)  # click-through frees the lines only, not the title bar or the box to type in
@@ -2343,7 +2342,7 @@ func _build_windows(layer: CanvasLayer) -> void:
 	tracker.book_requested.connect(func(quest: String) -> void:
 		help.close()
 		quest_book.show_quest(quest))
-	_build_abilities(side)
+	_build_abilities()
 
 ## A dock window made from its file, as it says to open it. `content` is what holds it, if not itself.
 func _add_built(built: BuiltWindow, content: Control = built) -> void:
@@ -2351,11 +2350,11 @@ func _add_built(built: BuiltWindow, content: Control = built) -> void:
 	windows.add_window(built.id(), said.title, content, said.min, said.home, said.max if said.max != Vector2.ZERO else Vector2.INF)
 
 ## The bar sits along the bottom, between the messages and the side windows; the book shares their tabs.
-func _build_abilities(side: Rect2) -> void:
+func _build_abilities() -> void:
 	ability_bar = AbilityBar.new(abilities)
 	ability_book = AbilityBook.new(abilities)
 	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(666, 910, 588, 82))
-	windows.add_window("abilities", "Abilities", ability_book, Vector2(160, 100), side)
+	_add_built(ability_book)
 	abilities.load_from(_library)
 	ability_bar.set_slots([])
 	abilities.pressed.connect(func(id: int) -> void:
@@ -2369,7 +2368,7 @@ func _build_abilities(side: Rect2) -> void:
 	windows.locked_changed.connect(ability_bar.set_locked)
 	ability_bar.menu_requested.connect(func(slot: int, at: Vector2) -> void:
 		menu.open(at, _ability_entries(ability_bar.slots[slot], slot)))
-	ability_book.menu_requested.connect(func(key: String, at: Vector2) -> void:
+	ability_book.menu_wanted.connect(func(key: String, at: Vector2) -> void:
 		menu.open(at, _ability_entries(key, -1)))
 	ability_book.clicked.connect(func(key: String) -> void: perform(_ability_entries(key, -1)[0]))
 
