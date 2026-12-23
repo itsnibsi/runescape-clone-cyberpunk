@@ -455,6 +455,24 @@ def acres_home():
     return done(m)
 
 
+def acres_notice():
+    """The residents' notice: a glazed case on two posts, a red heading, tidy lines and one approved green tick."""
+    m = new("acres_notice", 473)
+    m.grime = 0.1
+    m.push((0.5, 0.5, 0))
+    for x in (-0.36, 0.36):
+        m.box((x, 0, 0.5), (0.08, 0.08, 1.0), "issue_white", 0.01)
+    m.box((0, 0, 1.32), (0.96, 0.1, 0.78), "issue_white", 0.02)
+    m.box((0, -0.06, 1.58), (0.84, 0.02, 0.16), "issue_red", 0)
+    for k, w in enumerate((0.7, 0.62, 0.72, 0.4)):
+        m.box((-0.36 + w / 2, -0.06, 1.39 - k * 0.11), (w, 0.02, 0.04), "paint_blue", 0)
+    m.box((0.27, -0.065, 1.07), (0.14, 0.02, 0.05), "paint_green", 0, turn=(0, 45, 0))
+    m.box((0.33, -0.065, 1.12), (0.22, 0.02, 0.05), "paint_green", 0, turn=(0, -45, 0))
+    m.box((0, 0, 1.75), (1.08, 0.22, 0.07), "issue_roof", 0.02)
+    m.pop()
+    return done(m)
+
+
 def acres_fence():
     """Regulation height, regulation white, no picket missing."""
     m = new("acres_fence", 471)
@@ -539,7 +557,7 @@ def highway_span():
 
 
 BUILDERS = [home_cream, home_sage, home_tall, home_long, shed_small, picket_fence, field_gate, veg_patch, apple_tree,
-            pear_tree, haystack, woodpile, hand_cart, post_lantern, acres_lamp, acres_home, acres_fence, acres_tulips, highway_pier, highway_span]
+            pear_tree, haystack, woodpile, hand_cart, post_lantern, acres_lamp, acres_home, acres_notice, acres_fence, acres_tulips, highway_pier, highway_span]
 
 if __name__ == "__main__":
     nk.run("country", {f.__name__: f for f in BUILDERS})
