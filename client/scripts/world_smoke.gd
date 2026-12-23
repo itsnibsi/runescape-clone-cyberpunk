@@ -12,7 +12,7 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
 	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life"],
-	["carrying", "dressing", "banking", "shopping", "second_player"],
+	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
 ]
 
@@ -2113,6 +2113,42 @@ func _skyline(world: Node3D, conn: Node) -> Variant:
 
 ## The animals: there in the open, gone when switched off, in the studio and below ground, still under reduced motion,
 ## and never through a wall on the wing.
+## A tower as wide as the City's spire is lowered when its walls hide the walker or fill the picture beside them, and
+## stands when only the empty corner of its box is in between. The ground is never lowered.
+func _cutaway(world: Node3D, _conn: Node) -> Variant:
+	var cut := preload("res://scripts/whole_cutaway.gd").new()
+	var set_up := Node3D.new()
+	world.add_child(set_up)
+	var round_tower := CylinderMesh.new()
+	round_tower.top_radius = 51.0
+	round_tower.bottom_radius = 51.0
+	round_tower.height = 500.0
+	var ground := BoxMesh.new()
+	ground.size = Vector3(300.0, 6.0, 300.0)
+	for shape: PrimitiveMesh in [round_tower, ground]:
+		var holder := Node3D.new()
+		var part := MeshInstance3D.new()
+		shape.material = StandardMaterial3D.new()
+		part.mesh = shape
+		part.position.y = shape.get_aabb().size.y / 2.0
+		holder.add_child(part)
+		set_up.add_child(holder)
+		cut.dress(holder, Rect2(-200.0, -200.0, 400.0, 400.0))
+	var wrong := ""
+	if cut._objects.size() != 1:
+		wrong = "%d things can be lowered, not only the tower" % cut._objects.size()
+	else:
+		var inside := Vector3(0.0, 100.0, 0.0)
+		cut.lower(1.0, Vector3(0.0, 15.0, -40.0), Vector3(0.0, 1.2, -55.0), true)
+		if not cut.lowered_at(inside):
+			wrong = "a wide tower hides the walker and stands"
+		cut.lower(1.0, Vector3(45.0, 15.0, -33.0), Vector3(45.0, 1.2, -48.0), true)
+		if cut.lowered_at(inside):
+			wrong = "the empty corner of a tower's box lowers it"
+	cut.undress()
+	set_up.queue_free()
+	return wrong
+
 func _wildlife(world: Node3D, conn: Node) -> Variant:
 	await _stand_at(world, conn, Vector2i(92, 31))
 	if not await _until(func() -> bool: return world.map.settled()):

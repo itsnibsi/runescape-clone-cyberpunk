@@ -15,6 +15,12 @@ const OVERHANG := 0.9
 ## Only what stands within this of the walkable ground can ever be in the way; the skyline keeps its own materials.
 ## (It also keeps the renderer's per-object values within its limit.)
 const NEAR := 40.0
+## Wider than this both ways is the ground or the wires, unless it is as tall as a building (`TALL`). A building that
+## big has open street within its box, so its walls are asked too, not only the box.
+const WIDE := Vector2(100.0, 80.0)
+const TALL := 30.0
+## A wall this close to the camera fills half the picture, though it stands beside the walker and not before them.
+const BESIDE := 1.5
 
 var _materials := {}
 ## One entry for each object that could hide someone: its box, its surfaces' cutaway materials and how far it is down.
@@ -39,7 +45,8 @@ func dress(part: Node, near: Rect2) -> void:
 		box = own if i == 0 else box.merge(own)
 	if meshes.is_empty() or not near.intersects(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)):
 		return
-	if box.end.y < 1.5 or (box.size.x > 100.0 and box.size.z > 80.0):
+	var wide := box.size.x > WIDE.x and box.size.z > WIDE.y
+	if box.end.y < 1.5 or (wide and box.size.y < TALL):
 		return
 	var surfaces := []
 	for mesh: MeshInstance3D in meshes:
@@ -55,7 +62,8 @@ func dress(part: Node, near: Rect2) -> void:
 			surfaces.append([mesh, surface, _materials[key]])
 	var shrink := minf(OVERHANG, minf(box.size.x, box.size.z) * 0.2)
 	var body := AABB(box.position + Vector3(shrink, 0.0, shrink), box.size - Vector3(shrink * 2.0, 0.0, shrink * 2.0))
-	_objects.append({"box": box, "body": body, "meshes": meshes, "surfaces": surfaces, "down": 0.0, "worn": false})
+	_objects.append({"box": box, "body": body, "meshes": meshes, "surfaces": surfaces, "down": 0.0, "worn": false,
+			"wide": wide})
 
 func _wear(object: Dictionary, cutaway: bool) -> void:
 	if object.worn == cutaway:
@@ -101,6 +109,18 @@ func _height(object: Dictionary) -> float:
 	var up := 1.0 - smoothstep(0.0, 1.0, object.down)
 	return lerpf(LOWERED, (object.box as AABB).end.y + 0.5, up * up)
 
+## Whether a wall of the object itself, not just its box, is between two points.
+func _wall_between(object: Dictionary, from: Vector3, to: Vector3) -> bool:
+	if not object.has("walls"):
+		object.walls = object.meshes.map(func(mesh: MeshInstance3D) -> TriangleMesh:
+			return mesh.mesh.generate_triangle_mesh() if mesh.mesh != null else null)
+	for i in object.meshes.size():
+		var walls: TriangleMesh = object.walls[i]
+		var into: Transform3D = (object.meshes[i] as MeshInstance3D).global_transform.affine_inverse()
+		if walls != null and not walls.intersect_segment(into * from, into * to).is_empty():
+			return true
+	return false
+
 ## Lower what stands between `eye` and the walker, and raise what no longer does.
 func lower(delta: float, eye: Vector3, chest: Vector3, cut: bool) -> void:
 	for material: ShaderMaterial in _materials.values():
@@ -119,7 +139,9 @@ func lower(delta: float, eye: Vector3, chest: Vector3, cut: bool) -> void:
 				if body.intersects_segment(aim, eye) != null:
 					blocks = true
 					break
-			blocks = blocks or body.has_point(eye)
+			blocks = blocks or body.grow(BESIDE).has_point(eye)
+			if blocks and object.wide:
+				blocks = aims.any(func(aim: Vector3) -> bool: return _wall_between(object, aim, eye))
 		var down: float = move_toward(object.down, 1.0 if blocks else 0.0, delta / CUT_TIME)
 		if down == object.down and not (blocks or down > 0.0):
 			_wear(object, false)
