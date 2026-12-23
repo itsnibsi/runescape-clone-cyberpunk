@@ -80,12 +80,17 @@ way east (`city_shut_door`): welded, braced, crossed out, seal and name unlit, o
 stop, one length of queue rail, a shuttered `city_guard_post`, one counting lamp still burning and one dead. Two people stay: a watchman at the guard post who is still paid to guard it, and one applicant
 at the queue rail whom nobody has told.
 
-## The outer ring: sample stretch (north-west)
-Built at x 912..972, y 256..319, waiting to be looked at before the other sides follow.
-- **The road** the cars really use (x 963..972, lanes at x 965.7 and 970.3) is asphalt with three lane lines and a kerb.
-- **The wall** has service doors `07` `08` `09` (`city_wall_door_*`, stencilled, a small hood light, no real light),
-  turned 45 degrees to the diagonal face and nudged to stand just clear of it, with two street lamps between.
-- **One checkpoint** by the road: guard post, boom, two rails, a scanner, a counting lamp, a loading bay and crates.
+## The outer ring: sample stretch (north-west), the impound yard
+Built at x 912..972, y 256..319, waiting to be looked at before the other sides follow. The Ministry has taken everyone's
+things and lost the forms; the checkpoint and the numbered doors belong to it.
+- **The road** (x 963..972, car lanes at x 965.7 and 970.3) is asphalt with three lane lines and a kerb. It turns east at
+  the top; at both open ends it breaks into slabs (`city_road_end*`) where the next stretch takes it on.
+- **The yard**: rows of painted bays (`city_yard_bay`, floor numbers `city_yard_digit_*`), about half full: dead cars, a
+  stripped tram car, stacked containers, tarped lots, heaps of seized carts and signs. One number is used twice and one
+  is missing. Aisles four tiles wide, a cross aisle, two lamps. The nameless pieces are drawn in batches.
+- **The wall** has service doors `07` `08` `09` (`city_wall_door_*`, stencil numbers, a hood light, no real light).
+- **Suggested people, none placed:** a clerk with a ledger that stops half way, a claimant holding a ticket for a bay
+  that is not there, a watchman asleep in the guard post.
 
 ## Models
 - **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`, `city_shut_door`, `city_guard_post`, `city_road_line`, `city_trough`,
