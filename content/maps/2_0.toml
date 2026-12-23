@@ -2555,15 +2555,13 @@ y = 20
 
 [[npc]]
 key = "npc.market_resident"
-x = 130
-y = 21
-wander = 2
+x = 148
+y = 22
 
 [[npc]]
 key = "npc.market_shopper"
-x = 153
-y = 21
-wander = 5
+x = 154
+y = 23
 
 [[npc]]
 key = "npc.market_clerk"
@@ -2572,15 +2570,13 @@ y = 22
 
 [[npc]]
 key = "npc.market_shopper"
-x = 161
-y = 25
-wander = 4
+x = 159
+y = 23
 
 [[npc]]
 key = "npc.market_medic"
-x = 140
-y = 31
-wander = 2
+x = 170
+y = 19
 
 [[npc]]
 key = "npc.market_trader_parts"
@@ -2604,15 +2600,13 @@ y = 15
 
 [[npc]]
 key = "npc.market_bargee"
-x = 165
-y = 10
-route = [[161, 11], [168, 10], [165, 10]]
+x = 154
+y = 26
 
 [[npc]]
 key = "npc.market_lantern_mender"
-x = 145
-y = 11
-route = [[160, 11], [176, 11], [145, 11]]
+x = 156
+y = 26
 
 [[npc]]
 key = "npc.market_night_shifter"
@@ -2634,7 +2628,7 @@ y = 19
 [[npc]]
 key = "npc.market_singer"
 x = 158
-y = 17
+y = 23
 
 [[npc]]
 key = "npc.market_watchman"
@@ -2650,9 +2644,8 @@ route = [[152, 4], [155, 12], [172, 11], [182, 8], [186, 4], [152, 4], [131, 4]]
 
 [[npc]]
 key = "npc.market_tenant"
-x = 179
-y = 17
-wander = 2
+x = 153
+y = 23
 
 [[npc]]
 key = "npc.market_porter_bot"

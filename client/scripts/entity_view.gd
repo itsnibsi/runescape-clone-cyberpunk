@@ -121,6 +121,13 @@ func set_life(key: String) -> void:
 func facing() -> float:
 	return _facing
 
+## The pose held while standing about, "" for none; and where the name hangs, for tests.
+func posed() -> String:
+	return _character.pose_name()
+
+func tag_point() -> Vector3:
+	return position + _tag.position.rotated(Vector3.UP, rotation.y)
+
 ## A pose has begun (turn to `turned`, the body drawn `shift` off the tile) or ended (null): the name and bar follow.
 func settle(turned: Variant, shift: Vector3) -> void:
 	_shift = shift

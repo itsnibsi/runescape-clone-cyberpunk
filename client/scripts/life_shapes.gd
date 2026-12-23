@@ -12,12 +12,12 @@ const BODY_Y := 0.834  # where Idle carries the `Body` bone
 const ANKLE := Vector3(0.0, 0.08, 0.004)  # above a `Foot` bone, which lies on the floor under it
 ## Poses whose hands and head are free for a short break: a look round, a scratch.
 const BREAKS := ["look_l", "look_r", "scratch"]
-const NO_SCRATCH := ["hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch"]
+const NO_SCRATCH := ["carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch"]
 
 static var _libraries := {}  # build + pose + seat -> AnimationLibrary
 
-## The clip to play for `pose` on this body, baked if it was not yet: `life_<pose>_<cm>/loop` and, for poses that
-## break off now and then, `.../look_l` and so on. `seat` is the seat's height in the build's metres (0 none).
+## The clips for `pose` on this body, the loop baked if it was not yet: `life_<pose>_<cm>/loop`. `seat` is the seat's
+## height in the build's metres (0 none). A break is baked when first taken (`ensure_break`), so arriving costs less.
 static func ensure(player: AnimationPlayer, skeleton: Skeleton3D, build: String, pose: String, seat: float) -> String:
 	var name := "life_%s_%d" % [pose, roundi(seat * 100.0)]
 	if player.has_animation_library(name):
@@ -27,13 +27,19 @@ static func ensure(player: AnimationPlayer, skeleton: Skeleton3D, build: String,
 		var library := AnimationLibrary.new()
 		var idle := player.get_animation(BASE)
 		library.add_animation("loop", _bake(skeleton, idle, pose, seat, ""))
-		if pose != "sleep":
-			for gap: String in BREAKS:
-				if gap != "scratch" or not pose in NO_SCRATCH:
-					library.add_animation(gap, _bake(skeleton, idle, pose, seat, gap))
 		_libraries[key] = library
 	player.add_animation_library(name, _libraries[key])
 	return name
+
+## Whether `pose` breaks off that way.
+static func breaks(pose: String, gap: String) -> bool:
+	return pose != "sleep" and (gap != "scratch" or not pose in NO_SCRATCH)
+
+## Bake the break `gap` of an ensured pose, if it was not yet.
+static func ensure_break(player: AnimationPlayer, skeleton: Skeleton3D, pose: String, seat: float, gap: String) -> void:
+	var library := player.get_animation_library("life_%s_%d" % [pose, roundi(seat * 100.0)])
+	if not library.has_animation(gap):
+		library.add_animation(gap, _bake(skeleton, player.get_animation(BASE), pose, seat, gap))
 
 ## Whether `ensure` would have to bake: that is a few ms, so only one body a frame does it.
 static func baked(build: String, pose: String, seat: float) -> bool:
@@ -133,6 +139,11 @@ static func _shape(pose: String, seat: float, t: float, gap: String) -> Dictiona
 			_feet(s, Vector3(0.15, 0.1, 0.03), Vector3(-0.15, 0.1, -0.03))
 			_hands(s, Vector3(0.09 + 0.035 * maxf(0.0, -slow) * -1.0, 1.12 + rub, 0.45), Vector3(-0.09, 1.12 - rub, 0.45))
 			s.head = Vector2(0.12, 0.12 * slow)
+		"carry":  # a crate held to the belly, waiting for somebody to say where
+			s.pitch = -0.05
+			s.body.x = 0.02 * slow
+			_hands(s, Vector3(0.17, 1.02 + 0.006 * quick, 0.3), Vector3(-0.17, 1.02 + 0.006 * quick, 0.3))
+			s.head = Vector2(0.02, 0.2 * slow)
 		"work":  # hands busy on something at waist height
 			s.pitch = 0.17
 			s.twist = 0.06 * slow
