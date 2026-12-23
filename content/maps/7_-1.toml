@@ -2581,12 +2581,6 @@ y = -2
 rot = 2
 
 [[object]]
-key = "object.mushrooms"
-x = 478
-y = -2
-rot = 3
-
-[[object]]
 key = "object.broadleaf_b"
 x = 450
 y = -1

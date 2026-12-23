@@ -4,8 +4,7 @@ The City has its own rules (`art-direction.md`); out here the rule is **warm lig
 nobody does**. No bollards, ad boards or lit umbrellas on farms or wild road. Cluster things into scenes that say who was
 there; leave the space between them empty. Models made for this: `tools/blender/neon/country.py`.
 
-**Status (2026-12-23):** Grainhold's look is approved. The east road, dead highway and west road are built.
-Pleasant Acres is next.
+**Status (2026-12-23):** Grainhold's look is approved. The other places below are built and wait for the user's look.
 
 ## Grainhold (x -480..-352): a co-op that works
 - **Purpose:** the food. People here grow, mend and argue about shares.
@@ -39,7 +38,8 @@ Pleasant Acres is next.
 
 ## Pleasant Acres (x 440..520): still trying to be tidy
 - **Purpose:** a model suburb keeping up appearances; the joke is order.
-- **Focal point:** the green with the noticeboard; one lawn gone wild.
-- **Main path:** a straight paved walk between identical fronts.
-- **Edges:** clipped hedges, one line of them, no gaps but the gates.
-- **Removes:** neon, amber barrels, anything that is not issued; lamps become forty of one white model.
+- **Focal point:** the store and clinic on the green; beside them, the one lawn gone wild and the notice nailed up about it.
+- **Main path:** a straight paved walk, a white lamp every eight paces.
+- **Edges:** clipped hedges round the estate; night workers eat their noodles outside them.
+- **Removed:** billboards, bollards, the hologram head, the neon arch, glowing machines, litter. One house (Model 4) stands
+  where seven different wrecks did, with the same fence, mailbox, gnome and tulips. The unbuilt lots have mailboxes.
