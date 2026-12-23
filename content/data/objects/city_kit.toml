@@ -281,3 +281,10 @@ name = "Washing crates"
 examine = "Other people's shirts, folded better than their lives allow."
 width = 2
 blocks_walk = false
+
+[object.city_wash_cart_parked]
+model = "neon/city/city_wash_cart.glb"
+category = "city"
+name = "Washing cart"
+examine = "Left on the walk with the brake of a half brick. Someone will be back for the shirts."
+width = 2
