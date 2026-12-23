@@ -418,16 +418,19 @@ def city_queue_rail(m):
     m.box((0, 0.5, 1.08), (1.0, 0.13, 0.13), "paint_yellow", 0.02)
 
 
+PAINT_Z = 0.095  # road paint sits above the map's puddles (town/puddle.tscn is at 0.085)
+
+
 def lane_arrow(m, x, surface="glow:white*0.55"):
     """A painted arrow on the ground, pointing east, its tail at `x`."""
-    m.box((x + 0.3, 0, 0.012), (0.6, 0.26, 0.012), surface, 0)
-    m.quad((x + 0.6, -0.42, 0.018), (x + 1.1, 0, 0.018), (x + 0.6, 0.42, 0.018), (x + 0.6, 0, 0.018), surface)
+    m.box((x + 0.3, 0, PAINT_Z), (0.6, 0.26, 0.012), surface, 0)
+    m.quad((x + 0.6, -0.42, PAINT_Z + 0.006), (x + 1.1, 0, PAINT_Z + 0.006), (x + 0.6, 0.42, PAINT_Z + 0.006), (x + 0.6, 0, PAINT_Z + 0.006), surface)
 
 
 def lane_digit(m, bars):
     """A stencilled number, to be read walking east: (u, v, across, up) bars in the reader's own frame."""
     for u, v, w, h in bars:
-        m.box((v * 1.6, -u * 1.6, 0.02), (h * 1.5, w * 1.5, 0.012), "glow:sodium*0.9", 0)
+        m.box((v * 1.6, -u * 1.6, PAINT_Z), (h * 1.5, w * 1.5, 0.012), "glow:sodium*0.9", 0)
 
 
 @prop(1, 1)
