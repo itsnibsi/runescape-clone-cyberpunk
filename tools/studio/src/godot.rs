@@ -29,10 +29,12 @@ pub enum Mode {
     Editor,
     /// A job done in the editor from a list of steps, with pictures (`editor_drive.gd`).
     Drive,
+    /// A stretch of the real game played with real clicks, filmed and reported on (`play_bot.gd`).
+    PlayBot,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 17] = [
+    pub const ALL: [Mode; 18] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
@@ -50,6 +52,7 @@ impl Mode {
         Mode::Maps,
         Mode::Editor,
         Mode::Drive,
+        Mode::PlayBot,
     ];
 
     pub fn name(self) -> &'static str {
@@ -71,6 +74,7 @@ impl Mode {
             Mode::Maps => "maps",
             Mode::Editor => "editor",
             Mode::Drive => "drive",
+            Mode::PlayBot => "play-bot",
         }
     }
 
@@ -208,6 +212,18 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
                 args,
                 ok_marker: Some("DRIVE_OK"),
                 limit_secs: 240,
+                headed: true,
+            }
+        }
+        // The arguments come from `bot::Run`.
+        Mode::PlayBot => {
+            let mut args = strings(&["--audio-driver", "Dummy", "--resolution", "1280x720", "--"]);
+            args.push(server_arg());
+            args.extend(rest.iter().cloned());
+            Spec {
+                args,
+                ok_marker: Some("BOT_OK"),
+                limit_secs: 900,
                 headed: true,
             }
         }
@@ -469,14 +485,25 @@ pub fn run(
         }
         match rx.recv_timeout(Duration::from_millis(50)) {
             Ok(line) => {
+                if mode == Mode::PlayBot
+                    && (line.starts_with("BOT") || line.starts_with("SCRIPT ERROR"))
+                {
+                    println!("{line}");
+                }
                 seen.push(line.clone());
                 match classify(&line, spec.ok_marker) {
+                    // A playthrough goes on past an error: its report says how far it came.
+                    Some(Verdict::Bad) if mode == Mode::PlayBot && !line.contains("BOT_FAIL") => {}
                     // From the last error on, so that a list of them is heard to its end.
                     Some(Verdict::Bad) => {
                         let first = bad_since.map_or(secs(), |(_, at)| at);
                         bad_since = Some((Instant::now(), first));
                     }
                     Some(Verdict::Ok) if bad_since.is_none() => {
+                        // Only a playthrough comes this far with errors behind it.
+                        if seen.iter().any(|l| classify(l, None) == Some(Verdict::Bad)) {
+                            break failures(mode, &seen, secs());
+                        }
                         break Outcome {
                             ok: true,
                             output: vec![format!("ok    {}  {line} ({} s)", mode.name(), secs())],

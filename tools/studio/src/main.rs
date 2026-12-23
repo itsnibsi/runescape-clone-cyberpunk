@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use std::process::ExitCode;
-use studio::{check, doctor, find_root, godot, play, route_client};
+use studio::{bot, check, doctor, find_root, godot, play, route_client};
 
 const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio check [--ci] [--json]               fmt, clippy, tests, content-check, and the optional tool checks
@@ -27,7 +27,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio look [name...] [--tour=<file>]       photograph the places of client/tours/world.txt (or those whose names begin so) into
                                               target/look/, with one sheet of them all and what each costs to draw
   studio art neon [kit...]                    build the neon kits from tools/blender/neon and import them (needs Blender: BLENDER=<exe>)
-  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|editor|drive|shot|arena|route (drive <steps file> [--keep] does a job in the editor on a copy, pictures in target/drive/shots; shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> [--only=shop] draws the contact sheet, or one window of it)";
+  studio godot <mode> [args] [--timeout=N]    mode: scripts|jig|plugin|ui-live|smoke|ui|login|gallery|workbench|world|editor|drive|play-bot|shot|arena|route (play-bot <name> plays client/plays/<name>.txt with real clicks and leaves a video and a report in target/bot/<name>; drive <steps file> [--keep] does a job in the editor on a copy, pictures in target/drive/shots; shot <abs .png> [game args]; arena is a shot of yourself in the empty arena; gallery --sheet <abs .png> [--only=shop] draws the contact sheet, or one window of it)";
 
 fn main() -> ExitCode {
     let all: Vec<String> = std::env::args().skip(1).collect();
@@ -273,12 +273,27 @@ fn main() -> ExitCode {
                     }
                 }
             }
+            let mut played = None;
+            if mode == godot::Mode::PlayBot {
+                let run = match bot::Run::prepare(&root, rest.first().map_or("", String::as_str)) {
+                    Ok(run) => run,
+                    Err(why) => {
+                        eprintln!("studio: {why}");
+                        return ExitCode::from(2);
+                    }
+                };
+                rest = run.args();
+                played = Some(run);
+            }
             let outcome = if mode == godot::Mode::World && rest.is_empty() {
                 godot::run_world(&godot::godot_binary(), &root, timeout)
             } else {
                 godot::run(&godot::godot_binary(), &root, mode, &rest, timeout)
             };
             for line in &outcome.output {
+                println!("{line}");
+            }
+            for line in played.iter().flat_map(bot::Run::finish) {
                 println!("{line}");
             }
             let over = mode == godot::Mode::Route && outcome.ok && client_report(&trace);

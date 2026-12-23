@@ -42,10 +42,14 @@ const INTRO_SHOTS := [
 	],
 ]
 
+## Everything the server says, after it is done: for `play_bot.gd`, which keeps score.
+signal heard(event: Dictionary)
+
 func handle(event: Dictionary) -> void:
 	var on := "_on_" + str(event.type)
 	if has_method(on):
 		call(on, event)
+	heard.emit(event)
 
 func _on_welcomed(event: Dictionary) -> void:
 	world._add_view(event.player_id, true)

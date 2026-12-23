@@ -93,6 +93,13 @@ For a run of its own, prefer the cropped kind (cheaper to look at): `studio godo
   nothing). One screenshot at a time, with a timeout; check the file exists before the next. In PowerShell, quote
   arguments with commas or spaces (`"--at=41,12"`); `studio` does no argument repair.
 
+## The play bot
+`studio godot play-bot <name>` plays `client/plays/<name>.txt` in the real game with real clicks, and leaves `video.mp4`, `sheet.jpg`,
+`stills/` and `report.md` in `target/bot/<name>/`, to judge from a phone. The step language is at the top of
+`client/scripts/play_bot.gd`. By itself it fights back, eats when low and steps off a marked tile after 0.3 to 0.6 s. Two at a time
+run well on the user's machine; frame times then say nothing. The video needs `ffmpeg`. Not run by CI: it shows, it does not check.
+It says whether a thing works, how long it takes and how it looks; not whether it is fun or how it sounds.
+
 ## The arena
 `::tele arena` (or `--at=arena`): an empty flat square at x 0..63, y 512..575 (square 0, 8), kept in
 `content/maps/0_8.toml`. Nothing is in it until you spawn it. It is a "studio"

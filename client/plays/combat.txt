@@ -1,0 +1,22 @@
+# docs/playtest.md, "Combat": a fight, eating, an ability, and what a dog drops.
+title Combat: a feral dog, start to finish
+ask Do hits, misses and XP read clearly, or is it a clutter of numbers?
+ask Does the fight have a rhythm, or does it look like standing about?
+
+arrive 55,55
+cmd ::item cooked_canal_fish 5
+cmd ::item shiv
+cmd ::setlevel attack 3
+cmd ::setlevel strength 3
+look 0,58,10
+bag Equip Shiv
+wait 1
+
+caption A feral dog, at levels 1 to 3
+keep Attack Feral dog | felled 1 Feral dog | 120
+shot beaten
+do Pick up Gnawed bone
+goal The bone is picked up | has 1 Gnawed bone | 15
+caption And another, with the health it has left
+keep Attack Feral dog | felled 1 Feral dog | 150
+wait 2

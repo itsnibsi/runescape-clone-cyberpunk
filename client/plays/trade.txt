@@ -1,0 +1,39 @@
+# docs/playtest.md, "Bank and shops".
+title Bank and shop: put it away, buy, sell
+ask Can you read the bank and the shop at this size?
+ask After a click, is it clear what happened?
+
+arrive 50,34
+cmd ::item scrip 500
+cmd ::item scrap_steel 6
+cmd ::item copper_wire 4
+look -90,44,12
+wait 1
+caption The bank, with Odile
+do Bank Odile
+goal The bank opens | shows Deposit all | 15
+wait 1
+shot bank_open
+press All
+slot bank.carried Scrap steel
+wait 1
+goal The steel is in the bank | without Scrap steel | 10
+shot deposited
+slot bank.grid Scrap steel
+wait 1
+goal And out again | has 6 Scrap steel | 10
+shot withdrawn
+caption Bel's stall
+close bank
+arrive 15,16,0
+look 20,44,12
+do Trade Bel
+goal The shop opens | shows Buy | 15
+wait 1
+slot shop.shelf Hand line
+wait 1
+shot picked
+press shop.trade_button
+goal A hand line is bought | has 1 Hand line | 10
+shot bought
+wait 1

@@ -1,0 +1,33 @@
+# docs/playtest.md, "Gathering and making": from a heap and a fishing spot to things made.
+title Gathering and making: steel to a shiv, fish to a meal
+ask Can you tell at a glance that the work is going on, and when it stops?
+ask Is a turn too slow, right, or too quick?
+
+arrive 15,16
+cmd ::item pry_bar
+cmd ::item hand_line
+cmd ::setlevel cooking 5
+look 10,46,12
+wait 1
+caption Salvage a slag heap
+keep Salvage Slag heap | has 4 Scrap steel | 90
+shot steel
+caption The workbench
+do Fabricate Workbench
+goal The Make window opens | shows Shiv | 15
+shot bench
+press Shiv
+goal A shiv is made | has 1 Shiv | 30
+caption Fish the canal
+arrive 45,-3
+look 180,46,12
+keep Fish Fishing spot | has 3 Raw canal fish | 120
+shot fish
+caption Cook the catch
+do Cook Cookfire
+goal The Make window opens | shows Canal fish | 15
+press All
+press Canal fish
+goal A meal is cooked | has 1 Canal fish | 45
+shot meal
+wait 1

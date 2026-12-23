@@ -48,7 +48,7 @@ minutes of each way. Next: the user's notes from the grey walk; then cut 8.
 88 items, 238 NPCs, 828 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
 
 ## Waiting for you
-**Approve `plans/2026-12-23-play-bot.md`**: a bot that plays with real clicks and sends videos, so you can judge from a phone.
+**Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.
 **Walk the grey town and floor 1** (`docs/playtest.md`, first section, 10 minutes), now with Pry or Rip and a sweeper you can dodge. **Tour the developer tools** (third section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.
 **Review** the Dead Tower draft (`world/tower/content.md`).

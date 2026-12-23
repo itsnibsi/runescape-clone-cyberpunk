@@ -1,0 +1,26 @@
+# The tower mechanics (docs/plans/2026-12-23-tower-mechanics.md): two ways to salvage, and the noise. The heavy blow is `sweeper.txt`.
+title The tower: Pry, Rip and the noise
+ask Pry is quiet and slow, Rip is loud and quick. Is the difference clear from what you see?
+ask A rat comes when the noise is heard. Fair warning, or out of nowhere?
+
+arrive 43,143,-1
+cmd ::item pry_bar
+cmd ::item ration_bar 6
+cmd ::setlevel attack 10
+cmd ::setlevel strength 10
+cmd ::setlevel defence 10
+cmd ::setlevel constitution 20
+look -90,48,11
+bag Equip Pry bar
+wait 1
+
+caption Pry a shutter: one wire at a time, quiet
+keep Pry Wire shutter | has 2 Copper wire | 60
+shot pry
+caption Rip it: two at a time, and loud
+keep Rip Wire shutter | heard heard that | 90
+caption Something heard that
+goal The noise brings a rat, and it is beaten | felled 1 Tower rat | 60
+shot rat
+
+wait 2
