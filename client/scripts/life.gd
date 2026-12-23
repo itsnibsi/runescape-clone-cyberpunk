@@ -14,7 +14,8 @@ const ATTENTION := 7.0
 const BREAK_EVERY := [6.0, 17.0]
 ## Head height of a pose above the floor in the build's metres, and above the seat where `seated`; 0 is standing.
 const HEIGHTS := {"sit": 1.03, "sit_talk": 1.03, "sit_eat": 1.0, "sit_cards": 1.0, "sit_work": 0.98, "sit_ground": 1.08,
-	"sleep": 0.38, "crouch": 1.4, "reap": 1.45}
+	"sleep": 0.38, "crouch": 1.4, "reap": 1.45,
+	"doze": 1.0}
 ## What a pose has in the hand unless its entry names something else (or "").
 const PROPS := {"hammer": "hammer", "sweep": "broom", "stir": "ladle", "smoke": "cigarette", "sit_eat": "bowl",
 	"sit_cards": "cards", "carry": "crate", "read": "paper", "eat": "bowl",
@@ -98,6 +99,7 @@ func _haul() -> void:
 	if kind is Dictionary and kind.has("haul"):
 		_arm(kind["haul"])
 		if _prop != null:
+			Tools.walk(_character.get("_player"), _character.skeleton(), _character.build(), _prop_name)
 			_hold()
 
 func _entry_for(tile: Vector2i) -> Dictionary:
@@ -172,7 +174,7 @@ func _hold() -> void:
 	var other := left.origin + left.basis.y.normalized() * 0.07
 	var along := Vector3.UP
 	if _prop_name in Tools.NAMES:
-		Tools.hold(_prop, _prop_name, hand, other, skeleton, _character.posed())
+		Tools.hold(_prop, _prop_name, hand, other)
 		return
 	match _prop_name:
 		"broom":

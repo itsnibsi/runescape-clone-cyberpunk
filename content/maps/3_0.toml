@@ -3041,8 +3041,8 @@ y = 29
 
 [[npc]]
 key = "npc.road_scrapper"
-x = 237
-y = 23
+x = 239
+y = 24
 
 [[npc]]
 key = "npc.road_keeper"
