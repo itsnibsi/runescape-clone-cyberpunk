@@ -11,14 +11,14 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "ccccccccccccccccccccccpppppppppppppcccccccccccccpppppppppppppccc",
+  "ccccccccccccccccccccccpppppppppppppcccccccccccccpppppppppppppccc",
+  "ccccccccccccccccccccccpppppppppppppcccccccccccccpppppppppppppccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccpppcc",
+  "cccccccccccccccccccccccccccccccpppppcccccccccccccccccccccccpppcc",
+  "cccccccccccccccccccccccccccccccpppppcccccccccccccccccccccccpppcc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccpppcc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -345,6 +345,270 @@ key = "object.city_fill_12x2"
 x = 964
 y = -1
 rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 982
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 990
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 998
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1006
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1014
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_kerb"
+x = 1022
+y = -7
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 991
+y = -7
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1004
+y = -7
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1017
+y = -7
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 1001
+y = -8
+rot = 0
+
+[[object]]
+key = "object.city_tap"
+x = 986
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_tap"
+x = 988
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_tap"
+x = 990
+y = -9
+rot = 0
+
+[[object]]
+key = "object.laundry_line"
+x = 985
+y = -8
+rot = 0
+
+[[object]]
+key = "object.laundry_line"
+x = 990
+y = -10
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 983
+y = -10
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 994
+y = -10
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 993
+y = -9
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 987
+y = -9
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 990
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_kiosk"
+x = 1014
+y = -10
+rot = 1
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1015
+y = -11
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1015
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1016
+y = -11
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1016
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1017
+y = -11
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1017
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1018
+y = -11
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1018
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1019
+y = -11
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 1019
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_speaker"
+x = 1011
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 1010
+y = -10
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 1021
+y = -9
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 1016
+y = -12
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 1019
+y = -10
+rot = 0
+
+[[object]]
+key = "object.vending_nk"
+x = 1008
+y = -10
+rot = 0
+
+[[object]]
+key = "object.trash_bags"
+x = 1021
+y = -10
+rot = 0
+
+[[object]]
+key = "object.cables_8"
+x = 974
+y = -14
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 974
+y = -6
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 998
+y = -14
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 998
+y = -6
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 1022
+y = -14
+rot = 1
+
+[[object]]
+key = "object.cables_8"
+x = 1022
+y = -6
+rot = 1
 
 [[npc]]
 key = "npc.city_porter"

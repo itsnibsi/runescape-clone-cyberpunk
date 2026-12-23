@@ -1,6 +1,6 @@
 # The City's streets: the plan
 
-Status (2026-12-23): **the gate square is built and waits for the user's look**; the rest is on paper. Tone and look: `art-direction.md`, `world.md`.
+Status (2026-12-23): **the gate square and both service streets are built**; the Procession's queues are on paper. Tone and look: `art-direction.md`, `world.md`.
 Kit: `content/data/objects/city_kit.toml`, `city.toml`. Map tiles; +y is north; the axis of the City is **y 46**.
 
 ## The rule
@@ -51,16 +51,20 @@ Who: porters, sweeper units, night workers on break, a sleeper: the people the P
  walk   ...lamp....................generator......lamp..................bollards..
  wall   crates . laundry . . . . . stair head . . . . . . . vending . . . . . . . .
 ```
-- One **stop** every 30 tiles (x 945, 975, 1005, 1035, 1065): a lit thing with a person at it, dark between.
-- The two streets are mirror images in lamps and stops, and differ in what the stop is: north has the back doors of the
-  eating places (steam, bins, a cook), south has the wash (standpipes, laundry, a clerk's hatch with three waiting).
-- Sight line: end each street on the sealed door or a billboard, so it never runs into black.
+- Four **stops** a street, at x 988, 1014, 1040 and 1066, one before each facade: a lit thing with room for people,
+  dark between. North stops stand against the back doors (y 104..108): the shave shop's cart, a noodle counter with a
+  painted loading bay, vending under a work lamp, a barrel and a tarp. South stops are the wash, and stand by the kerb
+  (y -10..-8) because the building behind, lowered for the camera, would hide them at the wall: standpipes and washing,
+  the clerk's hatch with its own two rails, the boiling barrels, standpipes again.
+- Kerbs, drains, relaid paving and lamps between the stops are the same in both; one cable bundle crosses every 24
+  tiles.
 
 ## The Procession
 Small work only: queues (the same rail) at the four ration gates, litter gathered at the gates, bins and vents instead
 of spread evenly, and a bench row facing the Clerk at x 1056.
 
 ## Models
+- **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`.
 - **Existing:** `city_lamp`, `city_bollard`, `city_scanner_1x1`, `city_kiosk`, `city_terminal`, `city_screen_tower`,
   `city_bench_1x1`, `city_bin_1x1`, `city_generator_1x1`, `city_standpipe_1x1`, `city_vending`, `city_stair_vent`,
   `city_front_shutter`, `city_front_noodle`, `city_billboard`, `tarp_6`, `laundry_line`, `fire_barrel`, `cables_8`.
