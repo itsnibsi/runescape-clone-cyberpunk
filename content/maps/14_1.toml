@@ -142,6 +142,444 @@ x = 958
 y = 64
 rot = 0
 
+[[object]]
+key = "object.city_pen_fence"
+x = 922
+y = 105
+rot = 1
+
+[[object]]
+key = "object.city_pen_fence"
+x = 922
+y = 109
+rot = 1
+
+[[object]]
+key = "object.city_pen_fence"
+x = 935
+y = 105
+rot = 1
+
+[[object]]
+key = "object.city_pen_fence"
+x = 935
+y = 109
+rot = 1
+
+[[object]]
+key = "object.city_pen_fence"
+x = 948
+y = 105
+rot = 1
+
+[[object]]
+key = "object.city_pen_fence"
+x = 948
+y = 109
+rot = 1
+
+[[object]]
+key = "object.city_pen_fence"
+x = 923
+y = 104
+rot = 0
+
+[[object]]
+key = "object.city_pen_fence"
+x = 931
+y = 104
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 924
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 928
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 932
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 924
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 928
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 932
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_pen_fence"
+x = 936
+y = 104
+rot = 0
+
+[[object]]
+key = "object.city_pen_fence"
+x = 944
+y = 104
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 937
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 941
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 945
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 937
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 941
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 945
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_pen_fence"
+x = 949
+y = 104
+rot = 0
+
+[[object]]
+key = "object.city_pen_fence"
+x = 957
+y = 104
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 950
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 954
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 958
+y = 107
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 950
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 954
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_pen_bench"
+x = 958
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_pen_lamp"
+x = 928
+y = 112
+rot = 0
+
+[[object]]
+key = "object.city_pen_line"
+x = 925
+y = 103
+rot = 0
+
+[[object]]
+key = "object.city_pen_lamp"
+x = 941
+y = 112
+rot = 0
+
+[[object]]
+key = "object.city_pen_line"
+x = 938
+y = 103
+rot = 0
+
+[[object]]
+key = "object.city_pen_lamp"
+x = 954
+y = 112
+rot = 0
+
+[[object]]
+key = "object.city_pen_line"
+x = 951
+y = 103
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_0"
+x = 928
+y = 102
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 929
+y = 102
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_0"
+x = 941
+y = 102
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 942
+y = 102
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_0"
+x = 954
+y = 102
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 955
+y = 102
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 921
+y = 101
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 948
+y = 101
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 921
+y = 79
+rot = 0
+
+[[object]]
+key = "object.city_speaker"
+x = 921
+y = 112
+rot = 0
+
+[[object]]
+key = "object.city_speaker"
+x = 934
+y = 101
+rot = 0
+
+[[object]]
+key = "object.city_guard_post"
+x = 915
+y = 110
+rot = 0
+
+[[object]]
+key = "object.city_scanner_post"
+x = 915
+y = 103
+rot = 0
+
+[[object]]
+key = "object.city_scanner_post"
+x = 919
+y = 103
+rot = 0
+
+[[object]]
+key = "object.city_pen_gate_notice"
+x = 916
+y = 106
+rot = 0
+
+[[object]]
+key = "object.city_luggage_heap"
+x = 957
+y = 99
+rot = 0
+
+[[object]]
+key = "object.city_luggage_heap"
+x = 955
+y = 99
+rot = 1
+
+[[object]]
+key = "object.city_luggage_heap"
+x = 958
+y = 82
+rot = 3
+
+[[object]]
+key = "object.city_luggage_heap"
+x = 957
+y = 73
+rot = 0
+
+[[object]]
+key = "object.city_luggage_heap"
+x = 916
+y = 100
+rot = 1
+
+[[object]]
+key = "object.city_luggage_heap"
+x = 914
+y = 84
+rot = 0
+
+[[object]]
+key = "object.city_luggage_heap"
+x = 914
+y = 81
+rot = 3
+
+[[object]]
+key = "object.city_decon_arch"
+x = 914
+y = 71
+rot = 0
+
+[[object]]
+key = "object.city_leg_1x1"
+x = 914
+y = 71
+rot = 0
+
+[[object]]
+key = "object.city_leg_1x1"
+x = 921
+y = 71
+rot = 0
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 918
+y = 68
+rot = 3
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 918
+y = 65
+rot = 3
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 918
+y = 77
+rot = 3
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 918
+y = 84
+rot = 3
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 918
+y = 90
+rot = 3
+
+[[object]]
+key = "object.paper_litter"
+x = 925
+y = 103
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 946
+y = 99
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 932
+y = 99
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 917
+y = 95
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 917
+y = 73
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 952
+y = 113
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 938
+y = 108
+rot = 0
+
 [[npc]]
 key = "npc.city_porter"
 x = 956

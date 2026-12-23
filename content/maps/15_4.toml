@@ -59,15 +59,15 @@ rows = [
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
 ]
 
 [[object]]
@@ -443,16 +443,10 @@ y = 316
 rot = 0
 
 [[object]]
-key = "object.city_road_end"
-x = 963
+key = "object.city_kerb"
+x = 962
 y = 257
-rot = 0
-
-[[object]]
-key = "object.city_road_end_narrow"
-x = 980
-y = 312
-rot = 1
+rot = 3
 
 [[npc]]
 key = "npc.city_tenant"

@@ -387,20 +387,6 @@ model = "neon/city/city_yard_digit_9.glb"
 category = "city"
 blocks_walk = false
 
-[object.city_road_end]
-model = "neon/city/city_road_end.glb"
-category = "city"
-width = 10
-length = 8
-blocks_walk = false
-
-[object.city_road_end_narrow]
-model = "neon/city/city_road_end_narrow.glb"
-category = "city"
-width = 8
-length = 8
-blocks_walk = false
-
 [object.city_yard_car_a]
 model = "neon/machines/wreck_car.glb"
 category = "city"
@@ -466,3 +452,47 @@ examine = "Carts and signs, taken for trading without a permit. The permit offic
 width = 5
 length = 3
 blocks_projectiles = true
+
+[object.city_pen_fence]
+model = "neon/city/city_pen_fence.glb"
+category = "city"
+width = 4
+
+[object.city_pen_bench]
+model = "town/clutter_bench.glb"
+category = "city"
+width = 2
+
+[object.city_decon_arch]
+model = "neon/city/city_decon_arch.tscn"
+category = "city"
+name = "Wash frame"
+examine = "Stand under it until the light says you are clean. The light has one setting."
+width = 8
+length = 2
+blocks_walk = false
+
+[object.city_luggage_heap]
+model = "neon/city/city_luggage_heap.glb"
+category = "city"
+name = "Unclaimed luggage"
+examine = "Every bag has a tag. Every tag says it will be called."
+width = 3
+length = 3
+
+[object.city_pen_gate_notice]
+model = "neon/street/notice_board.glb"
+category = "city"
+name = "Holding notice"
+examine = "Wait here until your number is read. Numbers are not read aloud."
+width = 2
+
+[object.city_pen_lamp]
+model = "neon/city/city_pen_lamp.glb"
+category = "city"
+
+[object.city_pen_line]
+model = "neon/city/city_pen_line.glb"
+category = "city"
+width = 8
+blocks_walk = false

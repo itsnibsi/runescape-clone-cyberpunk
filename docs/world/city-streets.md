@@ -80,11 +80,21 @@ way east (`city_shut_door`): welded, braced, crossed out, seal and name unlit, o
 stop, one length of queue rail, a shuttered `city_guard_post`, one counting lamp still burning and one dead. Two people stay: a watchman at the guard post who is still paid to guard it, and one applicant
 at the queue rail whom nobody has told.
 
-## The outer ring: sample stretch (north-west), the impound yard
-Built at x 912..972, y 256..319, waiting to be looked at before the other sides follow. The Ministry has taken everyone's
+## The ring road
+The outer ring is asphalt with three lane lines wherever cars drive on it (`life.routes` in `district.json`), so the four
+stretches join. It stops at the service streets (y 92 and -4), which take over.
+
+## West, by the gate: arrivals holding
+Built at x 914..961, y 63..114, north of the gate square; it feeds the queues. People come off the tram, wait in one of
+three numbered pens (`city_pen_fence`, benches), then walk under the wash frame (`city_decon_arch`) in the passage and
+follow the arrows south to the queue's mouth. Bags stay behind in heaps (`city_luggage_heap`). Intake is a guard post and
+two scanners at the west end. **Suggested people, none placed:** an attendant who reads the numbers silently, a family in
+pen 03 guarding one bag, a porter who sells tags.
+
+## The outer ring, north-west: the impound yard
+Built at x 912..972, y 256..319. The Ministry has taken everyone's
 things and lost the forms; the checkpoint and the numbered doors belong to it.
-- **The road** (x 963..972, car lanes at x 965.7 and 970.3) is asphalt with three lane lines and a kerb. It turns east at
-  the top; at both open ends it breaks into slabs (`city_road_end*`) where the next stretch takes it on.
+- **The road** is the ring road below; the impound checkpoint sits on it.
 - **The yard**: rows of painted bays (`city_yard_bay`, floor numbers `city_yard_digit_*`), about half full: dead cars, a
   stripped tram car, stacked containers, tarped lots, heaps of seized carts and signs. One number is used twice and one
   is missing. Aisles four tiles wide, a cross aisle, two lamps. The nameless pieces are drawn in batches.

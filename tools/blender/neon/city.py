@@ -809,38 +809,85 @@ def city_cart_heap(m):
         m.box((top[0], top[1] - 0.035, top[2]), (0.62, 0.01, 0.09), "black", 0, turn=(0, lean, k * 9 - 14))
 
 
-def _road_end(m, width):
-    """Where a road surface gives up: a ragged lip against the last whole tile (at +y), then slabs of it, fewer and
-    smaller the further out."""
-    colour, uv, lit = m.surface("asphalt")
+# -- arrivals holding -----------------------------------------------------------------------------------------------
 
-    def flat(points):
-        m.face([Vector((x, y, 0.078)) for x, y in points], colour, uv, lit)
-
-    half, top = width / 2, 4.3
-    bites = [2.9, 1.4, 2.2, 0.3, 1.1, -0.6, 0.7, 2.0, 1.2, 2.7, 1.9]
-    step = width / (len(bites) - 1)
-    for k in range(len(bites) - 1):
-        x0, x1 = -half + k * step, -half + (k + 1) * step
-        flat([(x0, bites[k]), (x1, bites[k + 1]), (x1, top), (x0, top)])
-    for k, (u, y, w, d, turn) in enumerate(((-0.78, 1.0, 1.7, 1.1, 8), (-0.22, -0.6, 2.1, 1.4, -6), (0.5, 0.2, 1.5, 1.2, 14),
-                                            (0.82, 1.1, 1.1, 0.8, -18), (-0.62, -1.3, 1.2, 0.9, 21), (0.18, -2.1, 1.4, 0.8, 4),
-                                            (0.68, -1.7, 0.8, 0.7, -25), (-0.3, -3.0, 0.8, 0.6, 33), (0.42, -3.4, 0.5, 0.45, -12),
-                                            (-0.82, -2.8, 0.45, 0.4, 17))):
-        c, sn = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-        x = u * half
-        corners = ((-0.5, -0.28), (-0.22, -0.5), (0.5, -0.42), (0.5, 0.2), (0.26, 0.5), (-0.5, 0.4))
-        flat([(x + a * w * c - b * d * sn, y + a * w * sn + b * d * c) for a, b in corners])
+@prop(4, 1)
+def city_pen_fence(m):
+    """Four metres of holding pen: taller than a person, open enough to see the faces through."""
+    for x in (-1.95, -0.65, 0.65, 1.95):
+        m.box((x, 0, 1.2), (0.13, 0.13, 2.4), "galv", 0.02)
+    for z in (0.3, 1.25, 2.3):
+        m.box((0, 0, z), (4.0, 0.08, 0.1), "galv", 0)
+    for k in range(13):
+        m.box((-1.8 + k * 0.3, 0, 1.3), (0.04, 0.04, 2.0), "galv", 0)
+    m.box((0, 0, 2.4), (4.0, 0.1, 0.1), "paint_yellow", 0)
 
 
-@prop(10, 8, grime=0.0, ao=False)
-def city_road_end(m):
-    _road_end(m, 10.0)
+@prop(1, 1)
+def city_pen_lamp(m):
+    """A lamp on a stick over a pen: all glare, no warmth, no real light."""
+    m.rod((0, 0, 0), (0, 0, 3.4), 0.06, "galv", 7)
+    m.box((0, -0.3, 3.4), (0.9, 0.7, 0.14), "gunmetal", 0.03)
+    m.box((0, -0.3, 3.32), (0.7, 0.45, 0.04), "glow:white*3", 0)
+    m.halo((0, -0.4, 3.3), 1.3, "white", 0.3)
+    m.pool((0, -1.9, 0), 6.5, "white", 0.55)
 
 
-@prop(8, 8, grime=0.0, ao=False)
-def city_road_end_narrow(m):
-    _road_end(m, 8.0)
+@prop(8, 1)
+def city_pen_line(m):
+    """The yellow line a pen's front stands on."""
+    for k in range(6):
+        m.box((-3.4 + k * 1.36, 0, PAINT_Z), (1.0, 0.16, 0.012), "paint_yellow", 0)
+
+
+@prop(8, 2)
+def city_decon_arch(m):
+    """A wash frame over the way out: two legs, a beam with nozzles, a drain under it. People walk through."""
+    for x in (-3.45, 3.45):
+        m.box((x, 0, 1.75), (0.8, 1.3, 3.5), "paint_grey", 0.08)
+        m.box((x, 0, 0.3), (0.9, 1.4, 0.6), "concrete_dark", 0.05)
+        for k in range(3):
+            m.box((x, -0.67, 0.85 + k * 0.3), (0.82, 0.02, 0.14), "paint_yellow", 0)
+        inner = x - 0.42 if x > 0 else x + 0.42
+        for z in (0.9, 1.6, 2.3):
+            m.rod((inner, 0, z), (inner + (-0.16 if x > 0 else 0.16), 0, z), 0.07, "galv", 6)
+        m.box((inner, -0.5, 1.9), (0.04, 0.08, 2.4), "glow:white*1.6", 0)
+    m.box((0, 0, 3.75), (7.8, 1.1, 0.55), "paint_grey", 0.1)
+    m.box((0, -0.57, 3.75), (3.2, 0.03, 0.3), "paint_yellow", 0)
+    for k in range(5):
+        m.box((-1.3 + k * 0.65, -0.59, 3.75), (0.18, 0.02, 0.3), "black", 0, turn=(0, 30, 0))
+    for k in range(9):
+        x = -2.6 + k * 0.65
+        m.rod((x, 0, 3.5), (x, 0, 3.25), 0.06, "galv", 6)
+    m.rod((-3.45, 0.45, 4.15), (3.45, 0.45, 4.15), 0.11, "rust", 7)
+    for k in range(12):
+        m.box((-2.75 + k * 0.5, 0, PAINT_Z), (0.12, 1.3, 0.014), "black", 0)
+    m.light((0, -0.3, 3.1), "white", 1.6, 5.0)
+    m.pool((0, 0, 0), 4.5, "white", 0.14)
+
+
+def _case(m, x, y, z, w, d, h, turn, surface, strap="black"):
+    m.box((x, y, z + h / 2), (w, d, h), surface, 0.05, turn=turn)
+    m.box((x, y, z + h / 2), (w * 0.12, d + 0.02, h + 0.02), strap, 0, turn=turn)
+    m.box((x, y, z + h + 0.04), (w * 0.3, 0.05, 0.07), "black", 0, turn=turn)
+
+
+@prop(3, 3)
+def city_luggage_heap(m):
+    """Bags nobody has been let come back for: cases, sacks, a rolled mattress, a child's chair."""
+    cols = ("rust", "paint_blue", "paint_grey", "cloth_cream", "cloth_red", "paint_teal", "cloth_black")
+    for k, (x, y, z, w, d, h, turn) in enumerate((
+            (-0.8, -0.6, 0, 1.0, 0.65, 0.42, 14), (0.35, -0.75, 0, 0.8, 0.6, 0.55, -22), (0.95, 0.15, 0, 0.9, 0.7, 0.4, 70),
+            (-0.55, 0.55, 0, 1.15, 0.7, 0.5, -8), (0.45, 0.7, 0, 0.75, 0.55, 0.62, 31), (-0.25, -0.05, 0.42, 1.0, 0.6, 0.38, 47),
+            (0.5, -0.05, 0.45, 0.75, 0.55, 0.45, -38), (0.05, 0.4, 0.8, 0.8, 0.5, 0.3, 9), (-0.6, -0.1, 0.8, 0.55, 0.45, 0.4, -55),
+            (1.05, -0.95, 0, 0.45, 0.35, 0.6, 5), (-1.15, 0.05, 0, 0.5, 0.4, 0.35, 80))):
+        _case(m, x, y, z, w, d, h, turn, cols[(k * 3) % len(cols)])
+    m.rod((-1.1, 0.95, 0.2), (0.2, 1.15, 0.2), 0.22, "cloth_cream", 9)
+    m.rod((-0.15, -0.3, 1.18), (0.6, 0.1, 1.3), 0.17, "tarp_blue", 8)
+    for x, y in ((0.95, 0.8), (1.25, 0.8), (0.95, 1.1), (1.25, 1.1)):
+        m.rod((x, y, 0), (x, y, 0.32), 0.025, "paint_yellow", 4)
+    m.box((1.1, 0.95, 0.34), (0.38, 0.38, 0.05), "paint_yellow", 0)
+    m.box((1.1, 1.13, 0.55), (0.38, 0.04, 0.3), "paint_yellow", 0)
 
 
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------
