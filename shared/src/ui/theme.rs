@@ -101,6 +101,8 @@ pub const STYLES: &[&str] = &[
     "gear_slot_count",
     "gear_slot_name",
     "gear_slot_filled",
+    "line",
+    "line_figure",
     "meter",
     "skill_bar_empty",
     "skill_bar_full",

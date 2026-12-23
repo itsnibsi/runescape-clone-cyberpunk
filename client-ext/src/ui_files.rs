@@ -220,6 +220,27 @@ impl UiFiles {
             Widget::Picture(picture) => {
                 vdict! { "type" => "picture", "picture" => picture.name() }
             }
+            Widget::Line { text, bind, wraps } => vdict! {
+                "type" => "line",
+                "text" => text.as_str(),
+                "bind" => bind.name(),
+                "wraps" => *wraps,
+                "hides" => false,
+            },
+            Widget::Choice {
+                bind,
+                titles,
+                tips,
+                across,
+                gap,
+            } => vdict! {
+                "type" => "choice",
+                "bind" => bind.name(),
+                "titles" => &strings(titles),
+                "tips" => &strings(tips),
+                "across" => i64::from(*across),
+                "gap" => &length(gap),
+            },
             Widget::Separator => vdict! { "type" => "separator" },
             Widget::Price {
                 text,

@@ -1,0 +1,50 @@
+# The character (docs/design/ui-format.md), as the game shows it. `client/scripts/ui/character_panel.gd` fills it in.
+
+[window.character]
+title = "Character"
+place = "dock"
+icon = "character"
+min = [160, 100]
+home = [1700, 624, 212, 328]
+root = "all"
+
+[window.character.node]
+all = { type = "scroll", gap = "tight", children = ["figures", "fighting", "record"] }
+level = { type = "line", text = "Combat level", bind = "character.level" }
+health = { type = "line", text = "Health", bind = "character.health" }
+max_hit = { type = "line", text = "Max hit", bind = "character.max_hit" }
+accuracy = { type = "line", text = "Accuracy", bind = "character.accuracy" }
+armour = { type = "line", text = "Armour", bind = "character.armour" }
+playtime = { type = "line", text = "Time played", bind = "character.playtime" }
+fighting = { type = "panel", style = "card", gap = "tight", children = ["fighting_heading", "style"] }
+fighting_heading = { type = "label", style = "small", text = "Fighting style" }
+record_heading = { type = "label", style = "small", text = "Your life so far" }
+gathered = { type = "line", text = "Things gathered", bind = "character.gathered", wraps = true }
+made = { type = "line", text = "Things made", bind = "character.made", wraps = true }
+felled = { type = "line", text = "Creatures put down", bind = "character.felled", wraps = true }
+knocked_out = { type = "line", text = "Times you woke at the clinic", bind = "character.knocked_out", wraps = true }
+
+[window.character.node.figures]
+type = "panel"
+style = "card"
+gap = "tight"
+children = ["level", "health", "max_hit", "accuracy", "armour", "playtime"]
+
+[window.character.node.style]
+type = "choice"
+bind = "character.style"
+across = 2
+gap = "tight"
+titles = ["Attack", "Strength", "Defence", "Controlled"]
+tips = [
+    "Fights train Attack: how often your hits land.\nConstitution gains with it.",
+    "Fights train Strength: how hard your hits can be.\nConstitution gains with it.",
+    "Fights train Defence: how often others miss you.\nConstitution gains with it.",
+    "Fights train Attack, Strength and Defence, a third each.\nConstitution gains with it.",
+]
+
+[window.character.node.record]
+type = "panel"
+style = "card"
+gap = "tight"
+children = ["record_heading", "gathered", "made", "felled", "knocked_out"]

@@ -14,6 +14,8 @@ const Pages := preload("res://scripts/ui/widgets/pages.gd")
 const Price := preload("res://scripts/ui/widgets/price.gd")
 const Quantity := preload("res://scripts/ui/widgets/quantity.gd")
 const SkillIcon := preload("res://scripts/ui/skill_icon.gd")
+const Line := preload("res://scripts/ui/widgets/line.gd")
+const Choice := preload("res://scripts/ui/widgets/choice.gd")
 const ToldLabel := preload("res://scripts/ui/widgets/told_label.gd")
 const PICTURES := {"health": "Constitution", "total": "Total"}  # as `SkillIcon` knows them
 const WITH_A_HAND := ["back"]  # what a button does that shows the hand over it
@@ -102,7 +104,8 @@ func fill(data: String, items: Array) -> void:
 
 ## The words of `data` (`"shop.name"`), in every label that shows them; `ink` is a colour of the theme, if not the style's.
 func tell(data: String, words: String, ink := "") -> void:
-	_told[data] = func(part: Control, node: Dictionary) -> void:
+	_told[data] = func(shown: Control, node: Dictionary) -> void:
+		var part: Label = shown.figure if shown is Line else shown
 		part.text = words
 		part.visible = not (node.hides and words.is_empty())
 		if ink.is_empty():
@@ -120,7 +123,7 @@ func tell_price(data: String, count: int, after: int, known := true) -> void:
 
 func _pass_on(data: String) -> void:
 	for name_of: String in window.nodes:
-		if window.nodes[name_of].type not in ["slots", "list"] and window.nodes[name_of].get("bind", "") == data:
+		if window.nodes[name_of].type not in ["slots", "list", "choice"] and window.nodes[name_of].get("bind", "") == data:
 			_told[data].call(parts[name_of], window.nodes[name_of])
 
 ## The rows of `data` (`"skills.tiles"`), in the list that shows them. A row that is a panel gets the list's style. They go
@@ -144,7 +147,7 @@ func shown_text(data: String) -> String:
 	for name_of: String in window.nodes:
 		var part: Control = parts[name_of]
 		if window.nodes[name_of].get("bind", "") == data and part.visible:
-			return part.text() if part is Price else part.text
+			return part.text() if part is Price else (part.figure if part is Line else part).text
 	return ""
 
 ## Every window again, after `UiTheme` took up new files or another look. Returns what is wrong; that window stays as it was.
@@ -172,6 +175,8 @@ func reload(files: RefCounted) -> String:
 			kept[name_of] = part.shown
 		elif part is AmountRow or part is Quantity:
 			kept[name_of] = part.amount
+		elif part is Choice:
+			kept[name_of] = part.picked
 		elif part is TextField:
 			kept[name_of] = part.text
 		elif part is ScrollContainer:
@@ -193,6 +198,8 @@ func reload(files: RefCounted) -> String:
 			part.pick(kept[name_of])
 		elif part is Quantity and kept[name_of] is int:
 			part.amount = kept[name_of]
+		elif part is Choice and kept[name_of] is int:
+			part.show_pick(kept[name_of])
 		elif part is TextField and kept[name_of] is String:
 			part.text = kept[name_of]
 	if _over_the_world:
@@ -351,6 +358,13 @@ func _build(name_of: String) -> Control:
 		"picture":
 			made = SkillIcon.new(PICTURES[node.picture])
 			made.color = UiTheme.ink(node.style)
+		"line":
+			made = Line.new(node.text, node.wraps)
+			UiTheme.dress(made.figure, node.style + "_figure")
+		"choice":
+			made = Choice.new(node.titles, node.tips, node.across, _gap(node))
+			for i: int in node.titles.size():
+				UiTheme.dress(made.button(i), node.style)
 		"separator":
 			made = HSeparator.new()
 		"price":
@@ -363,7 +377,7 @@ func _build(name_of: String) -> Control:
 	match node.type:
 		"amount":
 			written = made.label
-		"price":
+		"price", "line":
 			written = made.words
 		"quantity":
 			written = made.box

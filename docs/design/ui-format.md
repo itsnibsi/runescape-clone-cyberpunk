@@ -2,8 +2,8 @@
 
 Status: steps 1 to 6 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
-`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment and the skills are made so. Decision: ADR 0033.
-It holds what the **bank, inventory, shop, equipment and skills windows** and the **whole of today's look** need. A widget, key, data name or
+`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills and the character are made so. Decision: ADR 0033.
+It holds what the **bank, inventory, shop, equipment, skills and character windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, meter, theme inheritance, ...).
 
 ## Files
@@ -55,6 +55,8 @@ Sizes first, then positions, top down. `width`, `height`: a number, `"fit"` (def
 | `tabs` | `pages`, `titles` (same length) | `align`, `gap`, `title_width` | the shown page is kept while the game runs |
 | `label` | `text` | `bind`, `align` (`start`, `center`, `end`), `hides`, `whole` | one line, ellipsis when narrow. With `bind` the game fills it in (`text` stands there until then), it asks for no width of its own, and cut short it tells the rest on hover; `whole` makes it ask for the width of its words and never cut them |
 | `list` | `bind` | `across`, `gap` | rows the game makes, one under another or `across` side by side; its style (`card`) is theirs |
+| `line` | `text`, `bind` | `wraps` | words on the left and on the right what the game says of them, in `<style>_figure` |
+| `choice` | `bind`, `titles` (as many as the game has, in its order) | `tips`, `across`, `gap` | buttons of which one is down |
 | `picture` | `picture` (`health`, `total`) | | a small drawing in its style's colour, 22 points unless `width` says so |
 | `separator` | | | a line across |
 | `price` | `bind` | `text` before, `unit` after, `hides` | the mark for Scrip and a number, short and coloured by its size, "→" what it is about to become, the exact figure on hover |
@@ -100,7 +102,8 @@ window also "+ N more options"). The words are the verb, then the item's name; w
 ## Data names, intents, client actions (closed)
 Data: `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `implants.slots` (`Implants`), `bank.slots` (`BankOpened`, `Bank`), `shop.slots` (`ShopOpened`, `Shop`).
 Words, for a `label`: `implants.load`, `implants.charge`, `skills.health`, `skills.total`, `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`. Scrip, for a `price`: `shop.each`, `shop.total`, `shop.money`.
-Rows, for a `list`: `skills.tiles`, `skills.ladder`.
+For a `label` or a `line` also `character.level`, `.health`, `.max_hit`, `.accuracy`, `.armour`, `.playtime`, `.gathered`, `.made`, `.felled`,
+`.knocked_out`. For a `choice`: `character.style` (4). Rows, for a `list`: `skills.tiles`, `skills.ladder`.
 A file only names an intent; its arguments (`slot`, the `item` seen there, the picked `amount`, a drag's `from` and
 `to`, `worn`) come from where it is used and are taken **when the menu is built**, because the bank closes up.
 | Intent | Sends | Allowed as |
@@ -175,6 +178,7 @@ ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe573, `count_100k`
 | `scroll_bar` | grabber fill #605a53 radius 2; track #00000059, padding [3, 0] |
 | `separator` | bar #605a53, size 1 |
 | `price`, `price_mark`; `warning` | inter 14 dim, its mark ffe573; inter 12 amber |
+| `line`, `line_figure` | inter 12 text, and amber |
 | `figure`; `meter`; `skill_bar_empty`, `skill_bar_full` | amber; the empty part of a bar #00000073; a skill's bar at both ends of a level, the hues between them on the way |
 | `padded`; `card` | padding 9; fill #00000047 edge #ffffff0e 1, padding 8 |
 | `inset` | fill screen edge #38332d 1, fades, padding 0 |
@@ -318,6 +322,7 @@ amounts, `when`) and `Intent::message`, the message each intent becomes.
   gives the rest their words with `tell(data, words)` and `tell_price(data, count, after, known)`.
 - **`equipment_panel.gd`** adds up the load of the implants, and keeps a left click on one from doing anything.
 - **`skills_panel.gd`** makes the tiles and the ladder (`fill_list(data, rows)`, anew on `rebuilt`) and shows the overview or the ladder.
+- **`character_panel.gd`** gives the lines their words.
 - **`bank_panel.gd` is an adapter**: it extends the built window and gives its nodes the names the rest of the client uses
   (`grid` = `stored`, `title_label` = `heading`, `close_button` = `shut`, `deposit_all` = `bank_all`, `tab`, `show_tab`, `open`).
 - Export builds: the files are read like the rest of `content/`, from the folder beside the game or `--content=`, never

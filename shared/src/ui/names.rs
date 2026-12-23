@@ -32,7 +32,7 @@ macro_rules! name {
 name!(Placement { Dock = "dock", Center = "center" });
 name!(
     /// A small drawing; each client has its own.
-    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills" }
+    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character" }
 );
 name!(
     /// What a `picture` shows; each client has its own drawing.
@@ -95,7 +95,7 @@ name!(
     }
 );
 name!(
-    /// What the game keeps a window told of: items, words, an amount of Scrip or a list.
+    /// What the game keeps a window told of: items, words, an amount of Scrip, a list or a choice.
     Data {
         InventorySlots = "inventory.slots",
         EquipmentSlots = "equipment.slots",
@@ -106,6 +106,17 @@ name!(
         SkillsTotal = "skills.total",
         SkillsTiles = "skills.tiles",
         SkillsLadder = "skills.ladder",
+        CharacterLevel = "character.level",
+        CharacterHealth = "character.health",
+        CharacterMaxHit = "character.max_hit",
+        CharacterAccuracy = "character.accuracy",
+        CharacterArmour = "character.armour",
+        CharacterPlaytime = "character.playtime",
+        CharacterStyle = "character.style",
+        CharacterGathered = "character.gathered",
+        CharacterMade = "character.made",
+        CharacterFelled = "character.felled",
+        CharacterKnockedOut = "character.knocked_out",
         BankSlots = "bank.slots",
         ShopSlots = "shop.slots",
         ShopName = "shop.name",
@@ -126,6 +137,8 @@ pub enum Sort {
     Price,
     /// Rows that the game makes.
     List,
+    /// One of a few.
+    Choice,
 }
 
 /// Where an intent may stand.
@@ -178,12 +191,31 @@ impl Data {
             | Data::ImplantsCharge
             | Data::SkillsHealth
             | Data::SkillsTotal
+            | Data::CharacterLevel
+            | Data::CharacterHealth
+            | Data::CharacterMaxHit
+            | Data::CharacterAccuracy
+            | Data::CharacterArmour
+            | Data::CharacterPlaytime
+            | Data::CharacterGathered
+            | Data::CharacterMade
+            | Data::CharacterFelled
+            | Data::CharacterKnockedOut
             | Data::ShopName
             | Data::ShopPicked
             | Data::ShopExamine
             | Data::ShopRefusal => Sort::Words,
+            Data::CharacterStyle => Sort::Choice,
             Data::SkillsTiles | Data::SkillsLadder => Sort::List,
             Data::ShopEach | Data::ShopTotal | Data::ShopMoney => Sort::Price,
+        }
+    }
+
+    /// How many there are to choose from, in the game's order.
+    pub fn choices(self) -> usize {
+        match self {
+            Data::CharacterStyle => 4,
+            _ => 0,
         }
     }
 

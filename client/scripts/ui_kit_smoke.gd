@@ -5,6 +5,7 @@ extends RefCounted
 const BuiltWindow := preload("res://scripts/ui/built_window.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
+const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -21,14 +22,14 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _reload, _second_look, _watch]:
+	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _reload, _second_look, _watch]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["bank", "equipment", "inventory", "shop", "skills"]):
+	if UiTheme.files.windows() != PackedStringArray(["bank", "character", "equipment", "inventory", "shop", "skills"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
@@ -375,6 +376,22 @@ func _skills() -> Variant:
 		return "the skills show %s, made again %s, and after Back %s %s" % [ladder, again, seen.call(), said]
 	if panel.total_text() != "10" or panel.parts.health_card.tooltip_text.is_empty():
 		return "the skills total %s, and health says '%s'" % [panel.total_text(), panel.parts.health_card.tooltip_text]
+	panel.queue_free()
+	return ""
+
+## The character window made again keeps its figures and the style in force, and its buttons still say what they did.
+func _character() -> Variant:
+	var panel := CharacterPanel.new()
+	_host.add_child(panel)
+	panel.show_health(7, 10)
+	panel.show_style(2)
+	var said: String = panel.reload(UiTheme.files)
+	var picked := []
+	panel.style_chosen.connect(func(style: int) -> void: picked.append(style))
+	var kept := [panel.figure("Health"), panel.chosen_style()]
+	panel.style_button(1).pressed.emit()
+	if not said.is_empty() or kept != ["7/10", 2] or picked != [1]:
+		return "the character made again holds %s and said %s %s" % [kept, picked, said]
 	panel.queue_free()
 	return ""
 

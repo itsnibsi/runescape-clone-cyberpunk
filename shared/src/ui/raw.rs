@@ -66,6 +66,8 @@ pub enum RawType {
     Slots,
     List,
     Picture,
+    Line,
+    Choice,
     Separator,
     Price,
     Quantity,
@@ -89,6 +91,8 @@ pub struct RawNode {
     pub gap: Option<Length>,
     pub pages: Option<Vec<String>>,
     pub titles: Option<Vec<String>>,
+    /// What pointing at each choice says.
+    pub tips: Option<Vec<String>>,
     pub text: Option<String>,
     pub icon: Option<Icon>,
     pub picture: Option<Picture>,
@@ -117,6 +121,8 @@ pub struct RawNode {
     pub align: Option<Align>,
     /// Asks for the width of its words, however long, instead of cutting them short.
     pub whole: Option<bool>,
+    /// Goes on to another line where there is no room.
+    pub wraps: Option<bool>,
     /// Takes no room while there is nothing to say.
     pub hides: Option<bool>,
     /// Written after the number of a price.

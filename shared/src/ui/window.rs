@@ -99,6 +99,21 @@ pub enum Widget {
         gap: Length,
     },
     Picture(Picture),
+    /// Words on the left, and on the right what the game says of them.
+    Line {
+        text: String,
+        bind: Data,
+        wraps: bool,
+    },
+    /// Buttons of which one is down.
+    Choice {
+        bind: Data,
+        titles: Vec<String>,
+        /// As many as there are titles, or none.
+        tips: Vec<String>,
+        across: u32,
+        gap: Length,
+    },
     /// A line across.
     Separator,
     /// An amount of Scrip.
@@ -197,7 +212,7 @@ pub(super) const DOCK: &[&str] = &["title", "icon", "min", "max", "home"];
 pub(super) const CENTER: &[&str] = &["opens", "on_close", "suspends"];
 
 impl RawType {
-    pub(super) const ALL: [RawType; 15] = [
+    pub(super) const ALL: [RawType; 17] = [
         RawType::Row,
         RawType::Column,
         RawType::Panel,
@@ -210,6 +225,8 @@ impl RawType {
         RawType::Slots,
         RawType::List,
         RawType::Picture,
+        RawType::Line,
+        RawType::Choice,
         RawType::Separator,
         RawType::Price,
         RawType::Quantity,
@@ -233,6 +250,8 @@ impl RawType {
             RawType::Slots => "slots",
             RawType::List => "list",
             RawType::Picture => "picture",
+            RawType::Line => "line",
+            RawType::Choice => "choice",
             RawType::Separator => "separator",
             RawType::Price => "price",
             RawType::Quantity => "quantity",
@@ -249,6 +268,8 @@ impl RawType {
             RawType::Label => &["text", "bind", "align", "hides", "whole"],
             RawType::List => &["bind", "across", "gap"],
             RawType::Picture => &["picture"],
+            RawType::Line => &["text", "bind", "wraps"],
+            RawType::Choice => &["bind", "titles", "tips", "across", "gap"],
             RawType::Separator => &[],
             RawType::Price => &["text", "unit", "bind", "hides"],
             RawType::Button => &["text", "icon", "intent", "do", "worn_when_shown"],
@@ -277,6 +298,8 @@ impl RawType {
             RawType::Label => &["text"],
             RawType::Button | RawType::Field | RawType::Separator => &[],
             RawType::Price | RawType::List => &["bind"],
+            RawType::Line => &["text", "bind"],
+            RawType::Choice => &["bind", "titles"],
             RawType::Picture => &["picture"],
             RawType::Amount | RawType::Quantity => &["text", "choices"],
             RawType::Slots => &["bind", "cell"],
@@ -302,6 +325,7 @@ impl RawType {
             RawType::Row | RawType::Column | RawType::Tabs => "plain",
             RawType::Scroll => "padded",
             RawType::List => "card",
+            RawType::Choice => "button",
             RawType::Amount | RawType::Picture => "label",
             RawType::Slots => "slot",
             RawType::Quantity => "field",
@@ -515,17 +539,42 @@ fn read_widget(
         },
         RawType::List => {
             let bind = report.need(raw.bind, "bind")?;
-            let across = match raw.across {
-                None => 1,
-                Some(RawAcross::Slots(across)) if across > 0 => across,
-                _ => {
-                    report.at("across").wrong("a list is a number across");
-                    return None;
-                }
-            };
             Widget::List {
                 bind: read_bind(bind, Sort::List, report)?,
-                across,
+                across: read_across(raw.across, report)?,
+                gap,
+            }
+        }
+        RawType::Line => {
+            let text = report.need(raw.text, "text");
+            let bind = report.need(raw.bind, "bind")?;
+            Widget::Line {
+                bind: read_bind(bind, Sort::Words, report)?,
+                text: text?,
+                wraps: raw.wraps.unwrap_or(false),
+            }
+        }
+        RawType::Choice => {
+            let titles = report.need(raw.titles, "titles");
+            let bind = report.need(raw.bind, "bind")?;
+            let bind = read_bind(bind, Sort::Choice, report)?;
+            let titles = titles?;
+            let tips = raw.tips.unwrap_or_default();
+            for (key, many) in [("titles", titles.len()), ("tips", tips.len())] {
+                if many != bind.choices() && (key == "titles" || many > 0) {
+                    report.at(key).wrong(format!(
+                        "`{}` is a choice of {}",
+                        bind.name(),
+                        bind.choices()
+                    ));
+                    return None;
+                }
+            }
+            Widget::Choice {
+                bind,
+                titles,
+                tips,
+                across: read_across(raw.across, report)?,
                 gap,
             }
         }
@@ -557,6 +606,20 @@ fn read_widget(
     })
 }
 
+/// How many side by side, 1 unless it says so.
+fn read_across(across: Option<RawAcross>, report: &mut Report<'_>) -> Option<u32> {
+    match across {
+        None => Some(1),
+        Some(RawAcross::Slots(across)) if across > 0 => Some(across),
+        _ => {
+            report
+                .at("across")
+                .wrong("`across` is a number here, at least 1");
+            None
+        }
+    }
+}
+
 /// A data name that stands for what this widget can show.
 fn read_bind(bind: Data, wanted: Sort, report: &mut Report<'_>) -> Option<Data> {
     if bind.sort() == wanted {
@@ -567,6 +630,7 @@ fn read_bind(bind: Data, wanted: Sort, report: &mut Report<'_>) -> Option<Data> 
         Sort::Words => "words",
         Sort::Price => "an amount of Scrip",
         Sort::List => "a list",
+        Sort::Choice => "a choice",
     };
     report
         .at("bind")
@@ -982,12 +1046,13 @@ fn check_looks(node: &Node, theme_id: &str, theme: &Theme, report: &mut Report<'
         let written: &[&str] = match &node.widget {
             Widget::Slots(slots) if slots.is_placed() => &["_count", "_name", "_filled"],
             Widget::Slots(_) => &["_count"],
+            Widget::Line { .. } => &["_figure"],
             _ => &[],
         };
         for part in written.iter().map(|part| format!("{}{part}", node.style)) {
             if !known(&part) {
                 report.at("style").wrong(format!(
-                    "these slots also need the style `{part}` in theme `{theme_id}`"
+                    "this also needs the style `{part}` in theme `{theme_id}`"
                 ));
             }
         }
@@ -1001,6 +1066,7 @@ fn check_looks(node: &Node, theme_id: &str, theme: &Theme, report: &mut Report<'
     | Widget::Panel { gap, .. }
     | Widget::Scroll { gap, .. }
     | Widget::List { gap, .. }
+    | Widget::Choice { gap, .. }
     | Widget::Tabs { gap, .. } = &node.widget
         && let Length::Space(name) = gap
         && !theme.spaces.contains_key(name)

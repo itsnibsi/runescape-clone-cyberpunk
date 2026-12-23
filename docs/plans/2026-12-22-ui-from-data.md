@@ -77,4 +77,5 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
   does since step 2.
 - 2026-12-23: step 8, the skills. `content/ui/skills.toml` brought `list` (rows the game makes), `picture`, `tip` and labels that are `whole`. The
   colours of a skill's bar and the empty part of every bar are in the theme. The pictures match but for one shade in 255 of the bars.
-  Next: character, then journal, abilities and messages.
+- 2026-12-23: step 8, the character. `content/ui/character.toml` brought `line` (words and what the game says of them) and `choice`. The
+  words, the order and the tips are all in the file now. Next: journal, then abilities and messages.

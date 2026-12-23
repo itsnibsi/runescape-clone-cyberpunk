@@ -7,6 +7,7 @@ use std::path::Path;
 
 const BANK: &str = include_str!("../../../content/ui/bank.toml");
 const SKILLS: &str = include_str!("../../../content/ui/skills.toml");
+const CHARACTER: &str = include_str!("../../../content/ui/character.toml");
 const INVENTORY: &str = include_str!("../../../content/ui/inventory.toml");
 const EQUIPMENT: &str = include_str!("../../../content/ui/equipment.toml");
 const SHOP: &str = include_str!("../../../content/ui/shop.toml");
@@ -37,6 +38,7 @@ fn broken(file: &str, old: &str, new: &str) -> Vec<ContentError> {
         ("ui/equipment.toml", EQUIPMENT),
         ("ui/inventory.toml", INVENTORY),
         ("ui/shop.toml", SHOP),
+        ("ui/character.toml", CHARACTER),
         ("ui/skills.toml", SKILLS),
     ]
     .map(|(name, text)| {
@@ -67,6 +69,7 @@ fn refused(file: &str, old: &str, new: &str, on: &str, says: &str) {
         "ui/bank.toml" => BANK,
         "ui/base.toml" => BASE_THEME,
         "ui/shop.toml" => SHOP,
+        "ui/character.toml" => CHARACTER,
         _ => INVENTORY,
     };
     let text = text.replace("\r\n", "\n").replace(old, new);
@@ -214,7 +217,7 @@ fn the_shipped_theme_is_todays_look() {
 #[test]
 fn every_widget_reads() {
     let ui = shipped();
-    let mut seen: Vec<&str> = ["bank", "shop", "equipment", "skills"]
+    let mut seen: Vec<&str> = ["bank", "shop", "equipment", "skills", "character"]
         .iter()
         .flat_map(|window| ui.windows[*window].nodes.values())
         .map(|n| match n.widget {
@@ -230,6 +233,8 @@ fn every_widget_reads() {
             Widget::Slots(_) => "slots",
             Widget::List { .. } => "list",
             Widget::Picture(_) => "picture",
+            Widget::Line { .. } => "line",
+            Widget::Choice { .. } => "choice",
             Widget::Separator => "separator",
             Widget::Price { .. } => "price",
             Widget::Quantity { .. } => "quantity",
@@ -237,7 +242,7 @@ fn every_widget_reads() {
         .collect();
     seen.sort_unstable();
     seen.dedup();
-    assert_eq!(seen.len(), 15, "{seen:?}");
+    assert_eq!(seen.len(), 17, "{seen:?}");
 }
 
 #[test]
@@ -258,6 +263,7 @@ fn the_order_things_are_written_in_does_not_matter() {
         ("ui/b.toml", INVENTORY),
         ("ui/d.toml", EQUIPMENT),
         ("ui/e.toml", SKILLS),
+        ("ui/f.toml", CHARACTER),
         ("ui/a.toml", BASE_THEME),
     ]);
     assert_eq!(again.unwrap(), ui);
@@ -483,7 +489,7 @@ fn slots_are_laid_out_one_way() {
 fn placed_slots_have_styles_for_what_is_written_on_them() {
     let errors = broken("ui/bank.toml", "style = \"gear_slot\"", "style = \"slot\"");
     for (error, part) in errors.iter().zip(["slot_name", "slot_filled"]) {
-        let says = format!("also need the style `{part}`");
+        let says = format!("also needs the style `{part}`");
         assert!(error.message.contains(&says), "{errors:#?}");
     }
     assert_eq!(errors.len(), 2);
@@ -561,6 +567,25 @@ fn intents_stay_where_they_make_sense() {
         "{ do = \"close\" }",
         "close",
         "menu of `inventory.slots`",
+    );
+}
+
+#[test]
+fn a_choice_has_as_many_titles_as_the_game_has() {
+    let short = "titles = [\"Attack\", \"Strength\", \"Defence\"]";
+    refused(
+        "ui/character.toml",
+        "titles = [\"Attack\", \"Strength\", \"Defence\", \"Controlled\"]",
+        short,
+        "titles",
+        "a choice of 4",
+    );
+    refused(
+        "ui/character.toml",
+        "bind = \"character.style\"",
+        "bind = \"character.level\"",
+        "bind",
+        "is not a choice",
     );
 }
 

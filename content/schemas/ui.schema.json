@@ -146,7 +146,8 @@
         "close",
         "inventory",
         "equipment",
-        "skills"
+        "skills",
+        "character"
       ]
     },
     "Event": {
@@ -195,6 +196,8 @@
             "slots",
             "list",
             "picture",
+            "line",
+            "choice",
             "separator",
             "price",
             "quantity"
@@ -269,6 +272,17 @@
           "default": null
         },
         "titles": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null
+        },
+        "tips": {
+          "description": "What pointing at each choice says.",
           "type": [
             "array",
             "null"
@@ -463,6 +477,14 @@
           ],
           "default": null
         },
+        "wraps": {
+          "description": "Goes on to another line where there is no room.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
         "hides": {
           "description": "Takes no room while there is nothing to say.",
           "type": [
@@ -563,7 +585,7 @@
       ]
     },
     "Data": {
-      "description": "What the game keeps a window told of: items, words, an amount of Scrip or a list.",
+      "description": "What the game keeps a window told of: items, words, an amount of Scrip, a list or a choice.",
       "type": "string",
       "enum": [
         "inventory.slots",
@@ -575,6 +597,17 @@
         "skills.total",
         "skills.tiles",
         "skills.ladder",
+        "character.level",
+        "character.health",
+        "character.max_hit",
+        "character.accuracy",
+        "character.armour",
+        "character.playtime",
+        "character.style",
+        "character.gathered",
+        "character.made",
+        "character.felled",
+        "character.knocked_out",
         "bank.slots",
         "shop.slots",
         "shop.name",

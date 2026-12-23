@@ -126,6 +126,8 @@ separator = { frame = "rule" }
 price = { type = "body", color = "dim" }
 price_mark = { color = "#ffe573" }
 warning = { type = "small", color = "amber" }
+line = { type = "small", color = "text" }
+line_figure = { type = "small", color = "amber" }
 # The empty part of a bar, and a skill's bar at the start of a level and just before the next.
 meter = { color = "#00000073" }
 skill_bar_empty = { color = "#c74040" }

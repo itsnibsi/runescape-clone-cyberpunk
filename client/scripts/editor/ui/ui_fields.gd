@@ -8,6 +8,8 @@ const TITLE_OF := "title of "
 const BUTTONS_DO := ["close", "trade", "back"]
 ## What the tree and the preview edit.
 const NOT_HERE := ["children", "pages", "titles"]
+## The types whose `titles` are a list in the form; those of the tabs are written on the pages.
+const WITH_TITLES := ["choice"]
 
 var doc: Object
 var window := ""
@@ -75,8 +77,10 @@ func value(_which: String) -> Dictionary:
 	var held: Dictionary = nodes()[part].duplicate()
 	var titles: Array = held.get("titles", [])
 	var turned: Array = held.get("pages", [])
+	var titled: bool = held.get("type") in WITH_TITLES
 	for key_of: String in NOT_HERE + ["type"]:
-		held.erase(key_of)
+		if not (titled and key_of == "titles"):
+			held.erase(key_of)
 	for i: int in mini(titles.size(), turned.size()):
 		held[TITLE_OF + turned[i]] = titles[i]
 	return held
@@ -191,7 +195,7 @@ func _of_node() -> Dictionary:
 	order = order.filter(func(k: String) -> bool: return _node.fields[k].type != "list") + order.filter(func(k: String) -> bool:
 		return _node.fields[k].type == "list")
 	for name: String in order:
-		if name in NOT_HERE or not keys.has(name):
+		if name in NOT_HERE and not (type in WITH_TITLES and name == "titles") or not keys.has(name):
 			continue
 		var of := _refined(_node.fields[name].duplicate(true), name, node, type)
 		if of.is_empty():
@@ -207,6 +211,8 @@ func _refined(of: Dictionary, name: String, node: Dictionary, type: String) -> D
 		of.optional = false  # shown with what it then is
 		if of.get("default") == null:
 			of.default = ""
+	elif of.type == "list" and of.get("default") == null:  # taken out by hand
+		of.default = []
 	of.nothing = "none"
 	match name:
 		"width", "height":
@@ -236,12 +242,12 @@ func _refined(of: Dictionary, name: String, node: Dictionary, type: String) -> D
 			of = _choose(of, named(["field"]))
 		"across":
 			of.merge({"start": 4, "low": 1}, true)
-			of.default = "" if type != "list" else 1
-			if type == "list":
+			of.default = "" if type == "slots" else 1
+			if type != "slots":
 				of.merge({"type": "number", "about": "Rows side by side"}, true)
 		"rows", "title_width":
 			of.default = 0
-		"clear", "flush", "hides", "whole":
+		"clear", "flush", "hides", "whole", "wraps":
 			of.default = false
 		"text", "unit", "tip":
 			of.default = ""
