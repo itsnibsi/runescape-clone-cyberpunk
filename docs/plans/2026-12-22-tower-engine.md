@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: playtest
 milestone: m3
 depends: [2026-12-21-rework.md, 2026-12-22-cut6-bank-shop-equipment.md]
 updated: 2026-12-23
@@ -7,7 +7,7 @@ updated: 2026-12-23
 
 # What the engine needs for the Dead Tower
 
-Status: under way on the user's "continue autonomously" (2026-12-22). Design: `docs/world/tower/pitch.md`.
+Status: all five steps built; step 5 waits for the user's walk (`docs/playtest.md`, first section). Design: `docs/world/tower/pitch.md`.
 
 ## Goal
 Resources run out so a run is a route, and the town visibly changes and fills as it is rebuilt. All of it declared in
@@ -26,8 +26,9 @@ data.
 3. **Done 2026-12-22**, with step 2. People who move in: the same condition on a placed NPC.
 4. **Done 2026-12-23** (`design/maps.md`, "Sky and horizon"): the bands are placed objects that "appear when", and the horizon copies
    them, so no new format. A skyline: a client backdrop of the tower with window bands lit by a synced var.
-5. The town and floor 1 laid out in grey blocks, with stage 1 and 2 as data and scripts. Shown to the user before any
-   modelling.
+5. **Built 2026-12-23**, waits for the user's walk. The town and floor 1 laid out in grey blocks, with stage 1 (Lights) and 2 (Water) as
+   data and scripts. The user chose a town of its own on the causeway, with Brakeman's Cross left as it is. Plan:
+   `world/tower/plan_grey.png`. Nothing is modelled before the walk.
 
 Each step is one commit with its docs (`design/maps.md`, `content.md`, `protocol.md`, `guides/`).
 
@@ -43,3 +44,7 @@ Ranged drones, upper floors, a build-board window, floor resets.
 
 ## Checking
 `studio check`, scenarios and Godot smokes per step; the user walks the grey town at step 5.
+
+## Log
+- 2026-12-23: step 5 built. No engine change; `content-check` now lets a room behind a door that goes away later count as reachable
+  (without it no locked room could pass).

@@ -1,11 +1,44 @@
 # Playtest
 
-Six things wait on you: the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
+Seven things wait on you: **the Dead Tower's town in grey** (first, 10 minutes), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
 **combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
 the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
 Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/android-demo` (`feat/dev-tools` lacks the last fixes). Dev commands go in
 the chat box.
+
+## The Dead Tower's town in grey, 10 minutes
+Judge size, mood and the walk, not looks: everything of Footing is grey blocks on purpose. This starts a separate character in a
+separate database, so your own save is not touched. Plan: `world/tower/plan_grey.png`.
+
+```powershell
+cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/footing.db --name=Walker "--cmd=::tele footing"
+```
+
+1. **The camp (2 min).** Walk north up the causeway to the fire. Turn once right round: the tower ahead, the Cross behind. Talk to
+   Reeve by the board (you get a pry bar), then Sutter at the fire (line, food).
+2. **In and out on foot (3 min).** North through the piers, over the basin, down the steps in the tower's gateway. Through the
+   gate hall, once round the fountain, into the east arcade. Salvage one shutter; a rat will come. Walk back to the workbench.
+3. **Stage 1, Lights (2 min).** To skip the gathering, stand by the board and type this, then click the board (Hand in):
+   `::item scrap_steel 8; ::item cable_coil 6`. Look north. Then `::item cell_pack 2; ::item cooked_canal_fish 5; ::item charge_cell 1`,
+   and hand in again. Walk Lamp Street, talk to the two at the kitchen, look up at the tower.
+4. **Stage 2, Water (2 min).** `::tele floor1` and see the cell room (north-east) and pump hall (north-west), now open. Then
+   `::tele footing`, `::item pipe_length 6; ::item servo_motor 2`, hand in, and walk to the south-east corner.
+5. **Again:** `::reset quests` puts the town back to one fire.
+
+By hand, without the `::item` lines, both stages should take about half an hour (computed, not played); `::setlevel attack 20` and
+`::setlevel defence 20` make the sweepers easy.
+
+**Questions**
+1. From the fire, does the tower feel huge, and the camp small and poor under it? Is the town too wide, too empty, or right?
+2. Fire to shutter and back to the bench is about 70 seconds. Too long, right, or too short?
+3. Which single change made you look up: gate lamps, street, kitchen, tower windows, tank? Which did you miss?
+4. Is the Cross's glow behind you a good contrast, or does it spoil the dark camp?
+5. Steps down into the tower instead of a door on the level: fine, or wrong for a gate this big?
+6. Inside, is it a dead palace or just a dark box? Can you always see where you are?
+
+**What it cannot tell you yet:** shutters have one way to be worked, not quiet or greedy; noise draws nothing; sweepers strike without a
+wind-up you can see. So do not judge the salvaging or the fights from this.
 
 ## Played by Claude, 2026-12-22
 The user could not play and asked Claude to. Done with real clicks and keys on a copy (`studio godot drive`), judged from pictures. That

@@ -15,13 +15,14 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   improvements are merged.
 - **Map editor, release 1, is built and merged** (`plans/2026-12-22-map-editor.md`, `design/map-editor.md`): `F4` in a
   developer build. It waits for your playtest. **`plans/2026-12-22-tower-engine.md`** steps 1 to 4 are done:
-  things "appear when", and the tower's windows light with `var.footing_band` (`design/maps.md`). Next there: step 5, the grey town.
+  things "appear when", and the tower's windows light with `var.footing_band` (`design/maps.md`). **Step 5, the grey town and floor 1, is built**
+  and waits for your walk; nothing is modelled before it.
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
 - **The interface as data** (`plans/2026-12-22-ui-from-data.md`): steps 1 to 7 built, and of step 8 the seven windows it was started for. The look, the bank, the inventory, the shop, the
   equipment, the skills, the character, the journal, the abilities and the messages are made from `content/ui` and follow it while the
   game runs. **The interface editor** (`F7`, `design/ui-editor.md`) changes them all and waits for your tour. Parked: client performance.
-- **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, newest on `feat/android-demo`; Claude played the tour (`playtest.md`, first section), your own is still welcome.
+- **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, newest on `feat/android-demo`; Claude played the tour (`playtest.md`, "Played by Claude"), your own is still welcome.
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
@@ -33,15 +34,15 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - `art/tower-grey` (grey tower and town kit), `art/cutting-torch`, `art/server-stack`.
 
 ## Last session
-2026-12-23: step 4 of `plans/2026-12-22-tower-engine.md`, on `feat/android-demo`, not pushed: five bands of windows and the crown light come
-on with `var.footing_band` (1 to 6), on the tower and on the horizon. Nothing in play sets it yet. Before that, the same day: seven more windows
-made from files. Still made in code: the tracker, minimap, ability bar, make window, quest book, dialogue, settings and other boards.
+2026-12-23: step 5 of `plans/2026-12-22-tower-engine.md` on `feat/android-demo`, not pushed: Footing, a grey town on the causeway, and floor 1 of the Dead
+Tower on level -1, with stages 1 (Lights) and 2 (Water) working through Reeve's board. Next: the user's answers, then change the grey and only
+then model it. Left out: Clinic and Ibby; a second way to work a thing, noise and a visible wind-up (engine work with no plan yet).
 
 ## Content volume (`cargo run -q -p content-check` prints it)
-86 items, 230 NPCs, 794 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 156 map squares, 12 Luau scripts.
+88 items, 238 NPCs, 828 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
 
 ## Waiting for you
-**Tour the developer tools** (`docs/playtest.md`, first section). **Walk the new world** (second section): does it look and feel right? Then the map editor, and a play check
+**Walk the grey town and floor 1** (`docs/playtest.md`, first section, 10 minutes). **Tour the developer tools** (third section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.
 **Review** the Dead Tower draft (`world/tower/content.md`).
 Open questions: region names (placeholders, now also Concord and the Constant Clerk); whether to merge the rework
