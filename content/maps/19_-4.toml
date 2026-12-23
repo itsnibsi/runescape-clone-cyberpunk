@@ -40,7 +40,7 @@ rows = [
   "aaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccaaaaaaaaaaccccccccccccc",
   "aaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccaaaaaaaaaaccccccccccccc",
   "aaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -1165,12 +1165,6 @@ y = -216
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 1256
-y = -216
-rot = 1
-
-[[object]]
 key = "object.city_road_line"
 x = 1257
 y = -208
@@ -1190,12 +1184,6 @@ y = -208
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 1256
-y = -208
-rot = 1
-
-[[object]]
 key = "object.city_road_line"
 x = 1257
 y = -200
@@ -1211,12 +1199,6 @@ nudge = [50, 0]
 [[object]]
 key = "object.city_road_line"
 x = 1266
-y = -200
-rot = 1
-
-[[object]]
-key = "object.city_kerb"
-x = 1256
 y = -200
 rot = 1
 

@@ -46,28 +46,28 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaccaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccc",
 ]
 
 [[object]]
@@ -801,3 +801,15 @@ key = "object.city_sp_11x5"
 x = 1094
 y = 63
 rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1089
+y = 3
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1089
+y = 11
+rot = 1

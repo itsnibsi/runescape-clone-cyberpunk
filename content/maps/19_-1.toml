@@ -4,13 +4,13 @@ square = { x = 19, y = -1 }
 
 [ground]
 rows = [
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
@@ -601,12 +601,6 @@ y = -8
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 1256
-y = -8
-rot = 1
-
-[[object]]
 key = "object.city_file_rack"
 x = 1272
 y = -23
@@ -629,3 +623,68 @@ key = "object.city_file_spill"
 x = 1268
 y = -18
 rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1217
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1217
+y = -3
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1225
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1225
+y = -3
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1233
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1233
+y = -3
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1241
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1241
+y = -3
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1249
+y = -7
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1249
+y = -3
+rot = 0
+nudge = [0, 50]

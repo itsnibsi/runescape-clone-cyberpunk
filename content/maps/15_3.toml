@@ -49,16 +49,16 @@ rows = [
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -473,6 +473,120 @@ key = "object.city_road_line"
 x = 972
 y = 250
 rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 978
+y = 201
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 978
+y = 205
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 978
+y = 210
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 986
+y = 201
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 986
+y = 205
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 986
+y = 210
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 994
+y = 201
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 994
+y = 205
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 994
+y = 210
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1002
+y = 201
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1002
+y = 205
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1002
+y = 210
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1010
+y = 201
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1010
+y = 205
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1010
+y = 210
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1018
+y = 201
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1018
+y = 205
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1018
+y = 210
+rot = 0
 
 [[npc]]
 key = "npc.city_tenant"

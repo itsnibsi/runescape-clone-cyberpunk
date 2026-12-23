@@ -4,70 +4,70 @@ square = { x = 16, y = 0 }
 
 [ground]
 rows = [
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaacccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaacccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "ccaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaacccccccccc",
-  "ccccccccccccccccccccccccccccccccccccccccccppppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppcccccccccc",
-  "ccccccccccccccccccccccccccccccccccccccccccppppppppppppcccccccccc",
-  "ccaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaacccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaacccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaacccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaacccccccccc",
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "ccccccccccccccccccccpppppccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
-  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
-  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaaaaaaaccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaaaaaaaccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaaaaaaaccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaacccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaacccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaacccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaacccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaccccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaccccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaccccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaccccccc",
+  "ccccccccccccccccccccccccccccccccccccccccccppppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaappppppppppppaaaccccccc",
+  "ccccccccccccccccccccccccccccccccccccccccccppppppppppppaaaccccccc",
+  "ccaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaccccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaccccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaccccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaccccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaccccccc",
+  "ccppppppppppppppppccppppppppppppppppccpppppppppppaaaaaaaaacccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaacccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaacccccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaacccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaaaaaaaccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaaaaaaaccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaaaaaaaccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaaaaaaaccccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaaaaaaaacccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacaaaaacccc",
+  "pppppppppppppppppppppppppppppppppppppppppppppppppaaaaacaaaaacccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaacccc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccpppppcccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 ]
 
 [[object]]
@@ -1125,6 +1125,32 @@ key = "object.city_road_line"
 x = 1064
 y = 1
 rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1080
+y = 3
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1084
+y = 3
+rot = 1
+nudge = [50, 0]
+
+[[object]]
+key = "object.city_road_line"
+x = 1080
+y = 11
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1084
+y = 11
+rot = 1
+nudge = [50, 0]
 
 [[npc]]
 key = "npc.city_cook"

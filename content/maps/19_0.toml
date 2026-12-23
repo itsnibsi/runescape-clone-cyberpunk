@@ -20,6 +20,11 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
+  "accccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
+  "accccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
+  "accccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
+  "accccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
+  "accccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
@@ -60,14 +65,9 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccc",
 ]
 
 [[object]]
@@ -360,12 +360,6 @@ y = 0
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 1256
-y = 0
-rot = 1
-
-[[object]]
 key = "object.city_road_line"
 x = 1257
 y = 8
@@ -532,6 +526,36 @@ rot = 3
 key = "object.city_burn_drum"
 x = 1269
 y = 9
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1217
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1225
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1233
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1241
+y = 2
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1249
+y = 2
 rot = 0
 
 [[npc]]

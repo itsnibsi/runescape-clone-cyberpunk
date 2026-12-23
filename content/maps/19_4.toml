@@ -1089,12 +1089,6 @@ y = 280
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 1256
-y = 280
-rot = 1
-
-[[object]]
 key = "object.city_road_line"
 x = 1257
 y = 288
@@ -1110,12 +1104,6 @@ nudge = [50, 0]
 [[object]]
 key = "object.city_road_line"
 x = 1266
-y = 288
-rot = 1
-
-[[object]]
-key = "object.city_kerb"
-x = 1256
 y = 288
 rot = 1
 
@@ -1139,12 +1127,6 @@ y = 296
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 1256
-y = 296
-rot = 1
-
-[[object]]
 key = "object.city_road_line"
 x = 1257
 y = 304
@@ -1160,12 +1142,6 @@ nudge = [50, 0]
 [[object]]
 key = "object.city_road_line"
 x = 1266
-y = 304
-rot = 1
-
-[[object]]
-key = "object.city_kerb"
-x = 1256
 y = 304
 rot = 1
 
