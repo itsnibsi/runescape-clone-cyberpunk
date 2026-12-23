@@ -147,20 +147,38 @@ impl Npc {
 }
 
 impl World {
+    /// The NPCs that NPC `id` must not stand on: everyone but itself, and those never there at the same stage.
+    fn in_the_way(&self, id: u32) -> impl Iterator<Item = &Npc> {
+        let beside = self.beside(self.npcs.get(&id).and_then(|n| n.scene.when));
+        let apart = move |when: Option<usize>| {
+            let together = beside.as_ref().zip(when).and_then(|(b, w)| b.get(w));
+            together.is_some_and(|together| !together)
+        };
+        self.npcs
+            .iter()
+            .filter(move |(other, npc)| **other != id && !apart(npc.scene.when))
+            .map(|(_, npc)| npc)
+    }
+
+    /// Whether NPC `id`, `size` tiles wide, would overlap another NPC on `tile`. For asking about one tile, which
+    /// everyone walking does each step; a search asks `crowded_for`.
+    pub(super) fn crowded_at(&self, id: u32, size: u8, tile: TileCoord) -> bool {
+        let size = i32::from(size);
+        self.in_the_way(id).any(|npc| {
+            let at = npc.footprint();
+            at.plane == tile.plane
+                && at.x < tile.x + size
+                && tile.x < at.x + at.width
+                && at.y < tile.y + size
+                && tile.y < at.y + at.length
+        })
+    }
+
     /// Whether a tile is one where NPC `id`, `size` tiles wide, would overlap another NPC. The others are read once,
     /// so a search can ask about thousands of tiles.
     pub(super) fn crowded_for(&self, id: u32, size: u8) -> impl Fn(TileCoord) -> bool + use<> {
         let mut taken = BTreeSet::new();
-        let beside = self.beside(self.npcs.get(&id).and_then(|n| n.scene.when));
-        // Someone who is never there at the same stage is in nobody's way.
-        let apart = |when: Option<usize>| {
-            let together = beside.as_ref().zip(when).and_then(|(b, w)| b.get(w));
-            together.is_some_and(|together| !together)
-        };
-        for (&other, npc) in &self.npcs {
-            if other == id || apart(npc.scene.when) {
-                continue;
-            }
+        for npc in self.in_the_way(id) {
             let at = npc.footprint();
             for x in at.x..at.x + at.width {
                 for y in at.y..at.y + at.length {
@@ -179,8 +197,8 @@ impl World {
     fn walking_step(&mut self, id: u32) -> Option<TileCoord> {
         let npc = self.npcs.get(&id)?;
         let next = *npc.path.front()?;
-        let crowded = self.crowded_for(id, npc.scene.size);
-        if !crowded(next) {
+        let size = npc.scene.size;
+        if !self.crowded_at(id, size, next) {
             let npc = self.npcs.get_mut(&id)?;
             npc.blocked = 0;
             return npc.path.pop_front();
@@ -189,7 +207,7 @@ impl World {
         let strolling = matches!(npc.scene.life.movement,
             Movement::Wander(r) if chebyshev(home, here) <= i64::from(r));
         // A stroll is not worth a detour, and nobody can finish a walk on top of somebody.
-        if strolling || crowded(goal) && npc.path.len() == 1 {
+        if strolling || npc.path.len() == 1 && self.crowded_at(id, size, goal) {
             let npc = self.npcs.get_mut(&id)?;
             npc.path.clear();
             npc.blocked = 0;
@@ -199,9 +217,10 @@ impl World {
         }
         let waited = npc.blocked;
         // Once a beat: a search that finds nothing covers the whole window.
-        let round = waited
-            .is_multiple_of(TICKS_PER_BEAT)
-            .then(|| find_path_avoiding(self.map_for(id), here, goal, |t| t == goal, &crowded));
+        let round = waited.is_multiple_of(TICKS_PER_BEAT).then(|| {
+            let crowded = self.crowded_for(id, size);
+            find_path_avoiding(self.map_for(id), here, goal, |t| t == goal, crowded)
+        });
         let npc = self.npcs.get_mut(&id)?;
         if let Some(found) = round.filter(|f| f.reached) {
             npc.path = found.steps.into();

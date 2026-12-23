@@ -1029,7 +1029,7 @@ impl World {
         self.respawning = waiting;
         for r in due {
             // Nobody appears on top of somebody; it tries again next tick.
-            if self.crowded_for(r.id, r.npc.scene.size)(r.npc.pos) {
+            if self.crowded_at(r.id, r.npc.scene.size, r.npc.pos) {
                 self.respawning.push(r);
             } else {
                 self.npcs.insert(r.id, r.npc);
