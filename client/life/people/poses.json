@@ -1,0 +1,12 @@
+{
+"keys": {
+},
+"tiles": {
+  "32,26": {"who": "npc.cross_diner", "pose": "sit_eat", "at": [32.55, 26.18], "seat": 0.56, "face": 2},
+  "33,26": {"who": "npc.cross_resident", "pose": "sit_talk", "at": [33.15, 26.18], "seat": 0.56, "face": [32.75, 26.6]},
+  "34,26": {"who": "npc.cross_mechanic", "pose": "sit_eat", "at": [34.4, 26.18], "seat": 0.56, "face": 2},
+  "36,25": {"who": "npc.cross_diner", "pose": "talk", "face": 1},
+  "36,27": {"who": "npc.cross_noodle_cook", "pose": "stir", "at": [35.15, 27.7], "face": 3},
+  "37,25": {"who": "npc.cross_diner", "pose": "arms", "face": 3}
+}
+}

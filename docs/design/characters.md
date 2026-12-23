@@ -8,6 +8,14 @@
 - **Code:** `client/scripts/character.gd` loads, repaints by material name and cross-fades clips. `client-ext` reports
   standing, walking or running from the step being drawn (`EntityTable::motion_at`), with 100 ms of grace so a late step
   does not read as a stop.
+- **Standing about:** an NPC with an entry in `client/life/people/poses.json` takes a pose while it stands; one without
+  stands as before. An entry is keyed by the NPC's tile (`"x,y"`, with `who` naming its kind) or by kind (`keys`): `pose`,
+  `face` (quarter turns from south, or a tile), `at` (where the body is drawn, in tiles with fractions: the stool), `seat`
+  (its height, m) and `prop`. The pack has no sit, lean or work clips, so `life_shapes.gd` builds them on the skeleton (hips,
+  hands and feet placed, knees and elbows solved over `Idle`) and bakes each into an animation once, so a sitter costs what
+  a stander does. `life.gd` gives each its own speed and phase, a look round or a scratch now and then, and what it holds.
+  Walking ends the pose; being talked to or struck ends it for a few seconds. A new scene: move the NPCs on the map
+  (take their `wander` off), add the entries, and look from the ordinary camera and from close.
 - **Feet:** each model's `STRIDE` entry is the ground speed its clips were made for, measured from the planted foot. A
   new model needs its own entry, or its clips play unscaled and the feet skate.
 - **Gear:** `character.gd`'s `wear` takes the worn models; each says in its metadata where it goes

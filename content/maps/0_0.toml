@@ -3470,8 +3470,8 @@ route = [[39, 40], [38, 37], [38, 32], [45, 30]]
 
 [[npc]]
 key = "npc.cross_noodle_cook"
-x = 34
-y = 26
+x = 36
+y = 27
 
 [[npc]]
 key = "npc.cross_fishmonger"
@@ -3504,19 +3504,16 @@ wander = 1
 key = "npc.cross_diner"
 x = 32
 y = 26
-wander = 1
+
+[[npc]]
+key = "npc.cross_diner"
+x = 36
+y = 25
 
 [[npc]]
 key = "npc.cross_diner"
 x = 37
-y = 19
-wander = 1
-
-[[npc]]
-key = "npc.cross_diner"
-x = 31
-y = 18
-wander = 1
+y = 25
 
 [[npc]]
 key = "npc.cross_drinker"
@@ -3573,15 +3570,13 @@ y = 54
 
 [[npc]]
 key = "npc.cross_resident"
-x = 44
-y = 2
-wander = 3
+x = 33
+y = 26
 
 [[npc]]
 key = "npc.cross_mechanic"
-x = 27
-y = 9
-wander = 1
+x = 34
+y = 26
 
 [[npc]]
 key = "npc.cross_elder"

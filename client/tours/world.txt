@@ -1,6 +1,8 @@
 # The places `studio look` photographs: a name, the tile to stand on, and the camera (yaw, pitch, metres away).
 # The first of each town is what a player sees on arriving there.
 cross          37,30    0,42,20
+noodle_stall   34,22    0,42,14
+noodle_close   34,23    -35,28,6.5
 cross_yard     21,24    0,28,22
 cross_alley    55,24    0,28,16
 cross_station  36,42    60,30,20

@@ -1419,6 +1419,7 @@ func _add_npc(id: int, content_id: int) -> void:
 	_add_view(id, false, def.name, def.model)
 	views[id].stand_facing(def.facing)
 	views[id].set_role(def.get("role", ""))
+	views[id].set_life(def.get("key", ""))
 	npcs[id] = def
 	npcs[id]["content"] = content_id
 	views[id].set_quest_mark(guide.marks().get(content_id, ""), guide.blocked().has(content_id))
