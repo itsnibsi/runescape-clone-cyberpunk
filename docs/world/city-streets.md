@@ -62,7 +62,11 @@ Who: porters, sweeper units, night workers on break, a sleeper: the people the P
   the clerk's hatch with its own two rails, the boiling barrels, standpipes again.
 - **The south road is held in:** asphalt y -6..2 (nobody can stand on it), a worn lane line each side, straw troughs down
   the middle between stops, and parked washing carts and crates. The walk between stops has carts, crates, pallets and a
-  bench on y -9..-8, so the paving is not bare; y -11 stays clear for the commuters.
+  bench on y -9..-8, so the paving is not bare; y -11 stays clear for the commuters. South of them (y -15..-12) only
+  flat things, since the lowered building hides anything tall: relaid patches, drains, puddles, steaming manholes, two
+  painted bays.
+- **Car lanes** are `life.routes` in `client/models/city/district.json` (south road: y -4.3 and 0.3). Nothing solid to
+  look at stands within 1.6 m of a lane's middle.
 - Kerbs, drains, relaid paving and lamps between the stops are the same in both; one cable bundle crosses every 24
   tiles.
 

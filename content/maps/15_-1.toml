@@ -15,10 +15,10 @@ rows = [
   "ccccccccccccccccccccccpppppppppppppcccccccccccccpppppppppppppccc",
   "ccccccccccccccccccccccpppppppppppppcccccccccccccpppppppppppppccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccpppcc",
-  "cccccccccccccccccccccccccccccccpppppcccccccccccccccccccccccpppcc",
-  "cccccccccccccccccccccccccccccccpppppcccccccccccccccccccccccpppcc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccpppcc",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccppppc",
+  "cccccccccccccccccccccccpppcccccpppppccccccccccccppcccccccccppppc",
+  "cccccccccccccccccccccccpppcccccpppppccccccccccccppcccccccccpppcc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccppcccccccccpppcc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -737,7 +737,7 @@ y = -8
 rot = 0
 
 [[object]]
-key = "object.hand_cart"
+key = "object.city_wash_cart_parked"
 x = 999
 y = -9
 rot = 0
@@ -752,6 +752,87 @@ rot = 0
 key = "object.pallets"
 x = 1023
 y = -8
+rot = 0
+
+[[object]]
+key = "object.city_bay"
+x = 997
+y = -15
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 978
+y = -12
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1023
+y = -12
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 981
+y = -12
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 993
+y = -12
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1005
+y = -12
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1017
+y = -12
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 987
+y = -14
+rot = 0
+yaw = 29
+
+[[object]]
+key = "object.market_puddle"
+x = 1003
+y = -12
+rot = 0
+yaw = 21
+
+[[object]]
+key = "object.market_puddle"
+x = 1013
+y = -14
+rot = 0
+yaw = 11
+
+[[object]]
+key = "object.manhole_steam"
+x = 990
+y = -13
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 979
+y = -14
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 1011
+y = -12
 rot = 0
 
 [[npc]]

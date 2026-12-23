@@ -16,9 +16,9 @@ rows = [
   "ccccccccccpppppppppppppcccccccccccccpppppppppppppccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccppppccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccppppccccccccccccccccccccccccccccc",
-  "cccccccppppppccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccppppppccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccccccccccppppccccccppppcccccccccccppcccccccccccccccc",
+  "cccccccppcccpccccccccppppcccccccccccccccccccccppcccccccccccccccc",
+  "cccccccppcccpcccccccccccccccccccccccccccccccccppcccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -635,7 +635,7 @@ y = -9
 rot = 0
 
 [[object]]
-key = "object.hand_cart"
+key = "object.city_wash_cart_parked"
 x = 1030
 y = -8
 rot = 0
@@ -653,7 +653,7 @@ y = -8
 rot = 0
 
 [[object]]
-key = "object.hand_cart"
+key = "object.city_wash_cart_parked"
 x = 1056
 y = -8
 rot = 0
@@ -668,6 +668,95 @@ rot = 0
 key = "object.crates_a"
 x = 1071
 y = -8
+rot = 0
+
+[[object]]
+key = "object.city_bay"
+x = 1051
+y = -15
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1029
+y = -12
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1041
+y = -12
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1053
+y = -12
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 1065
+y = -12
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 1027
+y = -15
+rot = 0
+yaw = 29
+
+[[object]]
+key = "object.market_puddle"
+x = 1037
+y = -13
+rot = 0
+yaw = 19
+
+[[object]]
+key = "object.market_puddle"
+x = 1049
+y = -12
+rot = 0
+yaw = 23
+
+[[object]]
+key = "object.market_puddle"
+x = 1063
+y = -15
+rot = 0
+yaw = 1
+
+[[object]]
+key = "object.market_puddle"
+x = 1073
+y = -13
+rot = 0
+yaw = 31
+
+[[object]]
+key = "object.manhole_steam"
+x = 1031
+y = -13
+rot = 0
+
+[[object]]
+key = "object.manhole_steam"
+x = 1056
+y = -12
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 1043
+y = -15
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 1067
+y = -13
 rot = 0
 
 [[npc]]

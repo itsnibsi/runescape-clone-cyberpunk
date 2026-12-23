@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 90
 npc = 240
-object = 1014
+object = 1015
 var = 29
 shop = 10
 recipe = 47
@@ -707,6 +707,7 @@ city_w_8x6 = 654
 city_w_8x7 = 655
 city_w_9x1 = 656
 city_wash_cart = 1012
+city_wash_cart_parked = 1014
 city_wash_stack = 1013
 city_washer_1x1 = 683
 city_wn_10x1 = 657
