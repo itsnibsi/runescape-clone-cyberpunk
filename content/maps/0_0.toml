@@ -3252,7 +3252,6 @@ y = 23
 key = "npc.clinic_medic"
 x = 45
 y = 12
-wander = 1
 
 [[npc]]
 key = "npc.bank_clerk_odile"
@@ -3287,13 +3286,11 @@ route = [[60, 32], [105, 31]]
 key = "npc.line_passenger"
 x = 37
 y = 43
-wander = 1
 
 [[npc]]
 key = "npc.line_passenger"
 x = 45
 y = 43
-wander = 1
 
 [[npc]]
 key = "npc.yard_guard"
@@ -3328,7 +3325,7 @@ route = [[54, 0], [55, 0]]
 key = "npc.cross_umbrella_a"
 x = 17
 y = 20
-route = [[17, 20], [17, 30], [16, 43]]
+route = [[30, 31], [39, 42], [30, 31], [16, 43], [17, 30]]
 
 [[npc]]
 key = "npc.cross_umbrella_b"
@@ -3338,15 +3335,14 @@ route = [[45, 30], [28, 30], [6, 29]]
 
 [[npc]]
 key = "npc.cross_umbrella_c"
-x = 26
-y = 35
-route = [[26, 35], [56, 35], [40, 35]]
+x = 45
+y = 41
 
 [[npc]]
 key = "npc.cross_umbrella_a"
 x = 30
 y = 23
-route = [[30, 23], [42, 23], [42, 19], [31, 19]]
+route = [[31, 25], [40, 31], [44, 42], [40, 31], [31, 19]]
 
 [[npc]]
 key = "npc.cross_courier"
@@ -3356,21 +3352,18 @@ route = [[2, 32], [62, 32], [46, 32], [46, 14], [46, 32]]
 
 [[npc]]
 key = "npc.cross_courier"
-x = 21
-y = 30
-route = [[21, 30], [21, 55], [21, 20], [31, 22]]
+x = 20
+y = 13
 
 [[npc]]
 key = "npc.cross_salvager_a"
-x = 20
-y = 16
-route = [[20, 16], [21, 50], [21, 55], [21, 49]]
+x = 17
+y = 18
 
 [[npc]]
 key = "npc.cross_salvager_b"
-x = 14
-y = 11
-route = [[14, 11], [23, 15], [22, 30], [19, 12]]
+x = 19
+y = 14
 
 [[npc]]
 key = "npc.cross_corpo"
@@ -3404,33 +3397,29 @@ route = [[33, 21], [30, 25], [28, 30], [33, 30]]
 
 [[npc]]
 key = "npc.cross_mechanic"
-x = 26
-y = 4
-route = [[26, 4], [26, 12], [18, 15]]
+x = 19
+y = 12
 
 [[npc]]
 key = "npc.cross_elder"
 x = 29
 y = 20
-route = [[29, 20], [34, 15], [41, 19]]
+route = [[36, 20], [34, 15], [41, 19], [36, 20], [31, 25]]
 
 [[npc]]
 key = "npc.cross_resident"
-x = 3
-y = 35
-route = [[3, 35], [15, 35], [30, 34]]
+x = 37
+y = 20
 
 [[npc]]
 key = "npc.cross_resident"
-x = 30
-y = 9
-route = [[30, 9], [45, 9], [46, 2], [50, 2], [35, 2]]
+x = 37
+y = 23
 
 [[npc]]
 key = "npc.cross_resident"
-x = 62
-y = 33
-route = [[62, 33], [40, 33], [40, 30]]
+x = 28
+y = 43
 
 [[npc]]
 key = "npc.cross_guard"
@@ -3464,9 +3453,8 @@ route = [[62, 31], [28, 31], [20, 31], [20, 43]]
 
 [[npc]]
 key = "npc.cross_umbrella_c"
-x = 39
-y = 40
-route = [[39, 40], [38, 37], [38, 32], [45, 30]]
+x = 26
+y = 43
 
 [[npc]]
 key = "npc.cross_noodle_cook"
@@ -3492,13 +3480,11 @@ y = 23
 key = "npc.cross_cloth_trader"
 x = 42
 y = 18
-wander = 1
 
 [[npc]]
 key = "npc.cross_tea_seller"
 x = 40
 y = 26
-wander = 1
 
 [[npc]]
 key = "npc.cross_diner"
@@ -3519,49 +3505,41 @@ y = 25
 key = "npc.cross_drinker"
 x = 46
 y = 23
-wander = 1
 
 [[npc]]
 key = "npc.cross_drinker"
-x = 46
-y = 26
-wander = 1
+x = 28
+y = 17
 
 [[npc]]
 key = "npc.cross_punk_b"
 x = 54
 y = 25
-wander = 1
 
 [[npc]]
 key = "npc.cross_netrunner"
-x = 55
-y = 22
-wander = 1
+x = 54
+y = 26
 
 [[npc]]
 key = "npc.cross_dancer"
 x = 45
-y = 21
-wander = 1
+y = 23
 
 [[npc]]
 key = "npc.cross_drifter"
-x = 21
-y = 14
-wander = 2
+x = 34
+y = 17
 
 [[npc]]
 key = "npc.cross_drifter"
-x = 18
-y = 55
-wander = 1
+x = 42
+y = 15
 
 [[npc]]
 key = "npc.cross_drifter"
-x = 25
-y = 55
-wander = 1
+x = 36
+y = 18
 
 [[npc]]
 key = "npc.cross_preacher"
@@ -3580,9 +3558,8 @@ y = 26
 
 [[npc]]
 key = "npc.cross_elder"
-x = 45
-y = 1
-wander = 1
+x = 37
+y = 16
 
 [[npc]]
 key = "npc.cross_cat"
@@ -3616,15 +3593,13 @@ wander = 8
 
 [[npc]]
 key = "npc.cross_umbrella_a"
-x = 39
-y = 38
-wander = 2
+x = 40
+y = 43
 
 [[npc]]
 key = "npc.cross_umbrella_b"
-x = 34
+x = 41
 y = 43
-wander = 2
 
 [[npc]]
 key = "npc.footing_tap_b"
@@ -3633,6 +3608,21 @@ y = 62
 wander = 1
 var = "var.footing_pumps"
 from = 1
+
+[[npc]]
+key = "npc.cross_resident"
+x = 44
+y = 41
+
+[[npc]]
+key = "npc.cross_salvager_a"
+x = 43
+y = 41
+
+[[npc]]
+key = "npc.cross_salvager_b"
+x = 19
+y = 19
 
 [[item]]
 key = "item.spent_cell"
