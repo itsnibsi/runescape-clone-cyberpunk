@@ -39,6 +39,10 @@ func _ready() -> void:
 			_run_smoke("res://scripts/route_profile.gd", args, WORLD_WATCHDOG_S)
 			return
 	for arg in args:
+		if arg.begins_with("--film="):
+			_run_smoke("res://scripts/film_crew.gd", args, BOT_WATCHDOG_S)
+			return
+	for arg in args:
 		if arg.begins_with("--play-bot="):
 			_run_smoke("res://scripts/play_bot.gd", args, BOT_WATCHDOG_S)
 			return

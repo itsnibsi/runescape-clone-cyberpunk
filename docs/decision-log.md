@@ -210,3 +210,8 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **Placeholders:** Footing (at the tower's foot), Reeve (an old village steward), Sutter (sutlers fed armies), "Diner" and "Resident" for those who move in.
 - **A sweeper drops a motor or scrap, evenly**, from its drop table. The draft's "the first always, then 1 in 3" needed the combat rule to know about the
   town, since a blow has one handler. **Revisit if** the two motors for the pumps take too long.
+
+## 2026-12-23: the first trailer (Claude, placeholders until the user picks)
+- **The tower's recorded voice tells it** ("Residents at home", `world/trailer.md`). It has made 14,602 announcements: forty years of nights.
+- **Floor sixty-one is where someone still runs a bath**, from the pump hall's log. Nothing in the game says who. **Revisit** when that floor is designed.
+- **A heavy blow always lands on who stays on the mark** (the user's yes, 2026-12-23), for at least half its most.

@@ -46,6 +46,7 @@ headings and read only that section. Finished plans are deleted; git history is 
 | `design/art-wishlist.md` | Items and things still drawn with a stand-in | picking what to model next |
 | **world/** (lore; tone and names are the user's call) | | |
 | `world/world.md` | Tone, look, the short version | any text, quest or area |
+| `world/trailer.md` | The first trailer: its story, its shots, how to make it again | changing or re-making the trailer |
 | `world/tower/pitch.md` / `content.md` | **The Dead Tower, what is being built now**: hook, core loop, first 30 minutes; its draft content | work on the tower, Footing or their quests |
 | `world/brakemans-cross.md` | The first town: plan, people, tone | work in or on the Cross |
 | `design/neon-kit.md` | How a kit model is made, its materials, light and budget | any new model |

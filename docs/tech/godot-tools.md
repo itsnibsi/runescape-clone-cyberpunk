@@ -100,6 +100,11 @@ For a run of its own, prefer the cropped kind (cheaper to look at): `studio godo
 run well on the user's machine; frame times then say nothing. The video needs `ffmpeg`. Not run by CI: it shows, it does not check.
 It says whether a thing works, how long it takes and how it looks; not whether it is fun or how it sounds.
 
+## The film crew
+`--film=<file> --film-out=<folder>` films shots of the real game for a trailer, frame by frame, from `client/films/<name>.txt`; the shot
+language heads `client/scripts/film_crew.gd`, and `docs/world/trailer.md` has the commands and the first trailer's story. One run at a time.
+An interior shot that is the first in a run comes out black: film another interior shot before it.
+
 ## The arena
 `::tele arena` (or `--at=arena`): an empty flat square at x 0..63, y 512..575 (square 0, 8), kept in
 `content/maps/0_8.toml`. Nothing is in it until you spawn it. It is a "studio"
