@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.3, 0.3, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.12, 0.12, 0.12, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="box0"]
+material = SubResource("dark")
+size = Vector3(2, 3.4, 0.3)
+
+[sub_resource type="BoxMesh" id="box1"]
+material = SubResource("grey")
+size = Vector3(0.12, 3.4, 0.4)
+
+[sub_resource type="BoxMesh" id="box2"]
+material = SubResource("grey")
+size = Vector3(0.12, 3.4, 0.4)
+
+[sub_resource type="BoxMesh" id="box3"]
+material = SubResource("grey")
+size = Vector3(0.12, 3.4, 0.4)
+
+[sub_resource type="BoxMesh" id="box4"]
+material = SubResource("grey")
+size = Vector3(0.12, 3.4, 0.4)
+
+[node name="barred_door" type="Node3D"]
+
+[node name="Box0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.7, 0)
+mesh = SubResource("box0")
+
+[node name="Box1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.7, 0)
+mesh = SubResource("box1")
+
+[node name="Box2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.7, 0)
+mesh = SubResource("box2")
+
+[node name="Box3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.7, 0)
+mesh = SubResource("box3")
+
+[node name="Box4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.7, 0)
+mesh = SubResource("box4")

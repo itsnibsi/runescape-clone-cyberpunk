@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.3, 0.3, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.12, 0.12, 0.12, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+albedo_color = Color(0.8, 0.85, 0.9, 1)
+emission_enabled = true
+emission = Color(0.7, 0.82, 1, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="BoxMesh" id="box0"]
+material = SubResource("glow")
+size = Vector3(0.8, 0.15, 0.3)
+
+[sub_resource type="BoxMesh" id="box1"]
+material = SubResource("dark")
+size = Vector3(0.08, 4.6, 0.08)
+
+[node name="hall_light" type="Node3D"]
+
+[node name="Box0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("box0")
+
+[node name="Box1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+mesh = SubResource("box1")
+
+[node name="Light0" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+light_color = Color(0.70, 0.82, 1.000, 1)
+light_energy = 5.0
+omni_range = 17.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
