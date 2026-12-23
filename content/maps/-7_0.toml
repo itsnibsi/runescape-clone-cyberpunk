@@ -1727,12 +1727,6 @@ y = 57
 rot = 0
 
 [[npc]]
-key = "npc.grainhold_farmhand"
-x = -408
-y = 7
-wander = 6
-
-[[npc]]
 key = "npc.grainhold_seedkeeper"
 x = -392
 y = 10

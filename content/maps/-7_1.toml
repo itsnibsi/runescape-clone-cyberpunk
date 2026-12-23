@@ -2258,3 +2258,13 @@ route = [[-415, 68], [-415, 100]]
 key = "npc.grainhold_beekeeper"
 x = -442
 y = 70
+
+[[npc]]
+key = "npc.grainhold_farmhand"
+x = -446
+y = 64
+
+[[npc]]
+key = "npc.grainhold_farmhand"
+x = -442
+y = 64
