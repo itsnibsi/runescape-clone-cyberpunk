@@ -70,6 +70,9 @@ func tick(delta: float, moving: bool) -> void:
 		_drop()
 		_haul()
 		return
+	# Out of the picture and already settled: nothing it could do would be seen.
+	if _character.pace == 0 and _character.posed():
+		return
 	_still += delta
 	_away = maxf(0.0, _away - delta)
 	if _still < SETTLE or _away > 0.0:
