@@ -1,0 +1,77 @@
+# Footing and floor 1 as modelled: in over the causeway, the three people's places, down to the hall and a tower rat,
+# then the same errands with every stage built. It fails if a route that was open is not.
+title Footing: in from the Cross, the errands, and floor 1
+ask Is anything in the way, in the yards or in the hall?
+ask At the end, does the town with everything built look lived in?
+
+arrive 22,45
+look 0,34,20
+caption In over the causeway from the Cross
+speed 2
+walk 22,74
+speed 1
+goal In the town | near 22,74 | 20
+caption Sutter, by the fire
+talk Sutter
+caption Reeve
+speed 2
+talk Reeve 1,3,4
+speed 1
+goal Reeve gives the first job | has 1 Pry bar | 10
+caption The bank crate, under the works
+speed 3
+do Bank Bank crate
+speed 1
+goal The bank opens | shows Bank | 40
+shot bank
+close bank
+caption Down into the tower
+speed 4
+walk 22,112
+do Climb-down Stairs
+speed 1
+goal In the gate hall | near 23,116 | 30
+cmd ::setlevel attack 20
+cmd ::setlevel strength 20
+cmd ::setlevel defence 20
+cmd ::setlevel constitution 30
+bag Equip Pry bar
+caption Across the atrium to the arcade
+look 0,42,20
+speed 3
+walk 22,134
+shot atrium
+walk 34,141
+walk 40,141
+speed 1
+do Attack Tower rat
+goal A rat among the dressing, beaten | felled 1 Tower rat | 60
+shot rat
+wait 2
+caption Every stage built
+cmd ::var footing_lamp 1
+cmd ::var footing_street 1
+cmd ::var footing_kitchen 1
+cmd ::var footing_band 1
+cmd ::var footing_tank 1
+cmd ::var footing_pumps 1
+arrive 22,60,0
+look 0,36,24
+wait 2
+shot town_full
+caption The same errands, past everything that was added
+speed 3
+walk 22,80
+talk Sutter
+talk Reeve
+do Bank Bank crate
+goal The bank opens again | shows Bank | 40
+close bank
+do Read Build board
+walk 6,80
+walk 2,66
+walk 39,66
+walk 45,90
+walk 22,95
+goal The yards can be walked | near 22,95 | 20
+shot full_end
