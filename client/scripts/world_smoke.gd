@@ -1961,6 +1961,9 @@ func _life(world: Node3D, conn: Node) -> Variant:
 	var view: Node3D = world.views[id]
 	if not await _until(func() -> bool: return view.posed() == "sit_eat"):
 		return "the diner did not sit (pose '%s')" % view.posed()
+	# The labels turn with the body, so they are only over the stool once it has turned to the counter.
+	if not await _until(func() -> bool: return absf(angle_difference(view.rotation.y, view.facing())) < 0.02):
+		return "the diner never finished turning to the counter"
 	var stool := TileSpaceOf.to_world(Vector2(32.55, 26.18))
 	var seated: AABB = view.bounds()
 	var over := func(point: Vector3) -> bool: return Vector2(point.x - stool.x, point.z - stool.z).length() < 0.1
