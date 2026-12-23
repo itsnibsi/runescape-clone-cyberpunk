@@ -15,6 +15,8 @@ uniform vec3 hero;
 uniform bool cut = true;
 /// How far round the walker the ground is kept in sight, in metres.
 const float OPENING = 4.5;
+/// How high the inside of a lowered wall is still drawn, in metres.
+const float SECTION = 0.6;
 /// Nothing of this object is drawn above this height; far above the roof when it is out of the way.
 instance uniform float cut_height = 1000.0;
 /// The object's own top, so the edge is only drawn where something was really taken off.
@@ -30,7 +32,9 @@ void vertex() {
 
 void fragment() {
 	bool lowered = cut && !IN_SHADOW_PASS && cut_height < 999.0;
-	if (lowered && world.y > cut_height) {
+	// A lowered building is cut again on its inside: seen from within, a wall kept to street height would stand as a
+	// flat slab across the street behind it, so only a kerb of the section is drawn.
+	if (lowered && (world.y > cut_height || (!FRONT_FACING && world.y > SECTION))) {
 		discard;
 	}
 	// The inside of a wall is only ever seen through a cut: without one it is not there.
