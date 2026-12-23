@@ -100,6 +100,13 @@ window is still lit (`city_file_hatch`): collections, and nobody collects. **The
 within 15 tiles of it. **Suggested people, none placed:** an archivist feeding a drum from the wrong shelf, a claimant
 reading spines, nobody at the hatch.
 
+## South: where the water comes in
+At x 1100..1156, between the south road and the wall: banded cisterns (`city_cistern`) and the pump house
+(`city_pump_house`) against the wall, the old main on trestles (`city_water_main`) with four homes under it
+(`city_pipe_home`), lanterns and washing, then a strip of earth with drip gardens (`city_drip_garden`) and valve wheels.
+The one warm side of the ring. **Suggested people, none placed:** a pump keeper on a round of the wheels, two tenants
+weeding, a child counting drips, somebody's grandparent on the bench by the fire.
+
 ## The outer ring, north-west: the impound yard
 Built at x 912..972, y 256..319. The Ministry has taken everyone's
 things and lost the forms; the checkpoint and the numbered doors belong to it.

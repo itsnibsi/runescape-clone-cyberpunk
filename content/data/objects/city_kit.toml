@@ -558,3 +558,54 @@ examine = "Collect your file here. The slot for your number has rusted shut."
 width = 3
 length = 2
 blocks_projectiles = true
+
+[object.city_cistern]
+model = "neon/city/city_cistern.glb"
+category = "city"
+name = "Cistern"
+examine = "It weeps at the third band. Somebody has put a bucket under it for years."
+width = 6
+length = 5
+blocks_projectiles = true
+
+[object.city_water_main]
+model = "neon/city/city_water_main.glb"
+category = "city"
+width = 8
+length = 2
+blocks_walk = false
+
+[object.city_pipe_home]
+model = "neon/city/city_pipe_home.glb"
+category = "city"
+name = "Home under the main"
+examine = "The window is lit and the kettle is on. Knock first."
+width = 6
+length = 4
+blocks_projectiles = true
+
+[object.city_pump_house]
+model = "neon/city/city_pump_house.tscn"
+category = "city"
+name = "Pump house"
+examine = "Everything the City drinks comes through here. The door is never locked."
+width = 8
+length = 6
+blocks_projectiles = true
+
+[object.city_valve]
+model = "neon/city/city_valve.glb"
+category = "city"
+name = "Valve wheel"
+examine = "A card is wired to it: a quarter turn, no more."
+width = 2
+blocks_projectiles = true
+
+[object.city_drip_garden]
+model = "neon/city/city_drip_garden.glb"
+category = "city"
+name = "Drip garden"
+examine = "Beans, greens, and a rule about whose turn it is."
+width = 5
+length = 3
+blocks_projectiles = true

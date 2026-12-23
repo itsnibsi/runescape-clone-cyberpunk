@@ -1014,6 +1014,123 @@ def city_file_hatch(m):
     m.pool((0, -1.6, 0.09), 4.5, "warm", 0.3)
 
 
+# -- where the water comes in -----------------------------------------------------------------------------------------
+
+@prop(6, 5)
+def city_cistern(m):
+    """A banded tank on a concrete ring, with its ladder and the stain where it weeps."""
+    m.rod((0, 0, 0.0), (0, 0, 0.55), 2.45, "concrete_dark", 16)
+    m.rod((0, 0, 0.55), (0, 0, 4.2), 2.2, "rust", 16)
+    for z in (0.9, 2.0, 3.1, 4.1):
+        m.rod((0, 0, z), (0, 0, z + 0.14), 2.28, "gunmetal", 16)
+    m.rod((0, 0, 4.2), (0, 0, 4.55), 1.7, "galv", 16)
+    m.rod((0, 0, 4.55), (0, 0, 4.8), 0.5, "gunmetal", 10)
+    for x in (-0.28, 0.28):
+        m.rod((x, -2.36, 0.4), (x, -2.36, 4.5), 0.035, "galv", 5)
+    for k in range(13):
+        m.rod((-0.28, -2.36, 0.6 + k * 0.3), (0.28, -2.36, 0.6 + k * 0.3), 0.025, "galv", 4)
+    m.rod((1.2, -2.0, 0.9), (1.2, -2.6, 0.9), 0.16, "gunmetal", 8)
+    m.rod((1.2, -2.6, 0.9), (1.2, -2.6, 0.1), 0.16, "gunmetal", 8)
+    m.box((-1.1, -1.97, 1.6), (0.9, 0.04, 0.6), "paint_teal", 0)
+
+
+@prop(8, 2)
+def city_water_main(m):
+    """The old main on its trestles, high enough to live under."""
+    m.rod((-4.0, 0, 3.35), (4.0, 0, 3.35), 0.55, "rust", 12)
+    for x in (-3.9, -1.3, 1.3, 3.9):
+        m.rod((x - 0.09, 0, 3.35), (x + 0.09, 0, 3.35), 0.63, "gunmetal", 12)
+    m.rod((-4.0, 0.6, 3.9), (4.0, 0.6, 3.9), 0.14, "paint_teal", 7)
+    for x in (-3.85, 3.85):
+        for y in (-0.75, 0.75):
+            m.rod((x, y, 0), (x, y * 0.7, 2.85), 0.09, "gunmetal", 6)
+        m.box((x, 0, 2.82), (0.22, 1.5, 0.16), "gunmetal", 0.02)
+    m.rod((1.3, -0.3, 2.9), (1.3, -0.3, 2.45), 0.05, "galv", 5)
+
+
+@prop(6, 4)
+def city_pipe_home(m):
+    """A home put together under the main: tin, one lit window, a curtain for a door and somewhere to sit."""
+    m.box((-0.5, 0.55, 1.2), (4.2, 2.3, 2.4), "corrugated", 0.04)
+    m.box((-0.5, 0.45, 2.52), (4.9, 3.0, 0.1), "rust", 0.02, turn=(-7, 0, 0))
+    m.box((-1.6, -0.63, 1.45), (1.1, 0.06, 0.8), "gunmetal", 0.01)
+    m.box((-1.6, -0.66, 1.45), (0.95, 0.03, 0.66), "glow:warm*1.8", 0)
+    m.box((-1.6, -0.69, 1.45), (0.05, 0.03, 0.66), "black", 0)
+    m.box((0.5, -0.64, 0.95), (1.0, 0.05, 1.9), "cloth_red", 0.02)
+    m.box((0.5, -0.69, 1.93), (1.2, 0.06, 0.07), "wood", 0)
+    m.box((1.9, -0.9, 0.25), (1.3, 0.5, 0.12), "wood", 0.02)
+    for x in (1.35, 2.45):
+        m.box((x, -0.9, 0.1), (0.1, 0.4, 0.2), "wood", 0)
+    for k, x in enumerate((-2.55, -2.2, 2.75)):
+        m.rod((x, -0.9, 0), (x, -0.9, 0.55), 0.17, ("paint_blue", "paint_teal", "paint_blue")[k], 8)
+    m.rod((1.0, -0.75, 2.2), (2.8, -0.75, 2.05), 0.012, "black", 3)
+    for k, c in enumerate(("cloth_cream", "paint_blue", "cloth_red")):
+        m.box((1.35 + k * 0.5, -0.75, 1.85 - k * 0.03), (0.34, 0.03, 0.55), c, 0)
+    m.box((-1.4, 1.73, 1.45), (0.8, 0.04, 0.55), "glow:warm*1.4", 0)
+    m.box((-1.4, 1.76, 1.45), (0.05, 0.03, 0.55), "black", 0)
+    m.halo((0.5, -0.8, 2.25), 0.5, "warm", 0.5)
+    m.pool((-0.6, -1.8, 0.09), 4.6, "warm", 0.35)
+
+
+@prop(8, 6)
+def city_pump_house(m):
+    """Where the City's water comes in: brick, a flywheel, gauges, and somebody keeping it going."""
+    m.box((0, 0.6, 2.0), (7.4, 4.4, 4.0), "brick", 0.06)
+    m.box((0, 0.6, 4.1), (7.9, 4.9, 0.22), "concrete_dark", 0.04)
+    for x in (-2.6, 2.6):
+        m.box((x, -1.62, 2.3), (1.3, 0.06, 1.2), "gunmetal", 0.02)
+        m.box((x, -1.66, 2.3), (1.1, 0.03, 1.0), "glow:warm*2", 0)
+        for dx in (-0.2, 0.2):
+            m.box((x + dx, -1.69, 2.3), (0.05, 0.03, 1.0), "black", 0)
+    m.box((0, -1.62, 1.15), (1.5, 0.1, 2.3), "paint_teal", 0.03)
+    m.box((0, -1.75, 2.5), (2.0, 0.4, 0.12), "gunmetal", 0.02)
+    cx, cz = 1.5, 0.95
+    for k in range(16):
+        a, b = k * math.pi / 8, (k + 1) * math.pi / 8
+        m.rod((cx + 0.85 * math.cos(a), -2.05, cz + 0.85 * math.sin(a)), (cx + 0.85 * math.cos(b), -2.05, cz + 0.85 * math.sin(b)), 0.1, "rust", 6)
+    for k in range(3):
+        a = k * math.pi / 3
+        m.rod((cx - 0.85 * math.cos(a), -2.05, cz - 0.85 * math.sin(a)), (cx + 0.85 * math.cos(a), -2.05, cz + 0.85 * math.sin(a)), 0.05, "galv", 5)
+    for x in (-1.6, -1.15):
+        m.rod((x, -1.6, 1.7), (x, -1.72, 1.7), 0.19, "galv", 10)
+    m.rod((-3.7, -1.9, 0.45), (-0.9, -1.9, 0.45), 0.24, "rust", 8)
+    m.rod((-2.2, -1.9, 0.45), (-2.2, -1.9, 1.15), 0.09, "gunmetal", 6)
+    m.light((0, -2.6, 2.8), "warm", 2.6, 9.0)
+    m.pool((0, -3.0, 0.09), 7.0, "warm", 0.3)
+
+
+@prop(2, 1)
+def city_valve(m):
+    """A standpipe with its wheel painted red, because people got it wrong."""
+    m.rod((-0.9, 0, 0.3), (0.9, 0, 0.3), 0.2, "rust", 8)
+    m.rod((0, 0, 0.3), (0, 0, 1.15), 0.1, "gunmetal", 8)
+    for k in range(12):
+        a, b = k * math.pi / 6, (k + 1) * math.pi / 6
+        m.rod((0.4 * math.cos(a), 0.4 * math.sin(a), 1.2), (0.4 * math.cos(b), 0.4 * math.sin(b), 1.2), 0.045, "paint_red", 5)
+    for a in (0, math.pi / 2):
+        m.rod((-0.4 * math.cos(a), -0.4 * math.sin(a), 1.2), (0.4 * math.cos(a), 0.4 * math.sin(a), 1.2), 0.03, "paint_red", 4)
+
+
+@prop(5, 3)
+def city_drip_garden(m):
+    """Beds under a leaking line: beans on sticks, greens, a tin to catch what misses."""
+    for y in (-0.75, 0.75):
+        m.box((0, y, 0.22), (4.4, 0.95, 0.44), "wood", 0.04)
+        m.box((0, y, 0.46), (4.2, 0.78, 0.05), "black", 0)
+        for k in range(11):
+            x = -1.9 + k * 0.38
+            r = 0.13 + ((k * 5 + int(y > 0) * 3) % 4) * 0.035
+            m.ball((x, y + ((k % 3) - 1) * 0.16, 0.48 + r * 0.7), r, "leaf" if k % 4 else "leaf_dry")
+    for x in (-2.0, -0.7, 0.6, 1.9):
+        m.rod((x, 0.95, 0.4), (x, 0.95, 1.5), 0.025, "wood", 4)
+        for z in (0.8, 1.1, 1.35):
+            m.ball((x + 0.05, 0.95, z), 0.13, "leaf")
+    m.rod((-2.3, 0, 1.55), (2.3, 0, 1.55), 0.05, "paint_teal", 6)
+    for x in (-2.25, 2.25):
+        m.rod((x, 0, 0), (x, 0, 1.6), 0.04, "galv", 5)
+    m.rod((1.0, -0.02, 0), (1.0, -0.02, 0.28), 0.18, "galv", 8)
+
+
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------
 # The footprint is 2 deep: the street face is at y -1, the back against the building at y +1.
 def carcass(m, w, wall="concrete_dark", trim="concrete", roof=5.0):

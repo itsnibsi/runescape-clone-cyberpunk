@@ -334,7 +334,6 @@ def wreck_car():
     for x in (-0.3, 0.3):  # soot and patches
         m.box((x, -0.865, 0.6), (0.4, 0.02, 0.4), "paint_black", 0)
     m.box((-1.0, -0.87, 0.62), (0.5, 0.02, 0.3), "rust", 0, turn=(0, 8, 0))
-    m.sign("graffiti_1", (-0.15, -0.885, 0.6), width=1.1, housing=None, power=0)
     m.box((-2.0, 0.1, 1.02), (0.55, 1.2, 0.05), "rust", 0.01, turn=(0, -22, 0))
     m.pop()
     for s in (-1, 1):  # blocks under the front
