@@ -1,15 +1,18 @@
-extends VBoxContainer
-## The Messages window: the lines above, the box to type in below. While the box has focus ("chat is active") the
-## keyboard is its own; `Enter` sends and stays, or leaves when the line is empty; `Esc` leaves and keeps what was typed. A click outside the window also
-## leaves (`world_view.gd`), so game keys are not typed by accident.
-
-const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const PROMPT := "Press Enter to chat…"
+extends "res://scripts/ui/built_window.gd"
+## The Messages window (`content/ui/messages.toml`): the lines above, the box to type in below. While the box has focus
+## ("chat is active") the keyboard is its own; `Enter` sends, or leaves when the line is empty; `Esc` leaves and keeps what
+## was typed. A click outside the window also leaves (`world_view.gd`), so game keys are not typed by accident.
 
 ## The screen the lines sit in: the part of the window that can let clicks through.
-var well := PanelContainer.new()
-var input := LineEdit.new()
-var send_button := Button.new()
+var well: Control:
+	get:
+		return parts.well
+var input: TextField:
+	get:
+		return parts.input
+var send_button: Button:
+	get:
+		return parts.send
 ## Sends a message and returns whether it left. The box is only cleared when it did.
 var send := Callable()
 ## The `::` commands `Tab` completes (developer builds fill it).
@@ -19,37 +22,37 @@ var max_chars := 300:
 		max_chars = value
 		input.max_length = value
 
+var _messages: Control  # the lines, which outlive the parts round them
+
 func _init(messages: Control) -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override(&"separation", UiTheme.TIGHT)
-	# The lines sit in a screen set into the window; the text keeps its own padding inside it.
-	well.theme_type_variation = &"Inset"
-	well.mouse_filter = Control.MOUSE_FILTER_PASS
-	well.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	messages.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	well.add_child(messages)
-	add_child(well)
+	super("messages", null)
+	needs = {"well": "panel", "lines": "list", "input": "field", "send": "button"}
+	_messages = messages
+	_messages.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	acted.connect(func(action: String) -> void:
+		if action == "send":
+			submit())
+	rebuilt.connect(_listen)
+	_listen()
 
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(row)
+func reload(files: RefCounted) -> String:
+	var held := _messages.get_parent()
+	held.remove_child(_messages)
+	var said := super(files)
+	if _messages.get_parent() == null:  # the old window stays
+		held.add_child(_messages)
+	return said
 
-	input.theme_type_variation = &"ChatInput"
-	input.placeholder_text = PROMPT
+func _listen() -> void:
+	fill_list("messages.lines", [_messages])
+	var prompt := input.placeholder_text
+	input.stays = true
 	input.focus_entered.connect(func() -> void: input.placeholder_text = "")
-	input.focus_exited.connect(func() -> void: input.placeholder_text = PROMPT)
+	input.focus_exited.connect(func() -> void: input.placeholder_text = prompt)
 	input.context_menu_enabled = false
 	input.max_length = max_chars
-	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input.gui_input.connect(_on_input)
 	input.text_changed.connect(_on_text_changed)
-	row.add_child(input)
-
-	send_button.theme_type_variation = &"ChatSend"
-	send_button.text = "Send"
-	send_button.focus_mode = Control.FOCUS_NONE
-	send_button.pressed.connect(submit)
-	row.add_child(send_button)
 
 func active() -> bool:
 	return input.has_focus()

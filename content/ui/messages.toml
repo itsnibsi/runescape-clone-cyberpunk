@@ -1,0 +1,17 @@
+# The messages (docs/design/ui-format.md), as the game shows them. `client/scripts/chat_box.gd` knows its nodes by name.
+
+[window.messages]
+title = "Messages"
+place = "dock"
+icon = "messages"
+min = [240, 96]
+home = [8, 740, 620, 252]
+root = "all"
+
+[window.messages.node]
+all = { type = "column", gap = "tight", children = ["well", "entry"] }
+well = { type = "panel", style = "inset", height = "fill", children = ["lines"] }
+lines = { type = "list", bind = "messages.lines", height = "fill" }
+entry = { type = "row", gap = "tight", children = ["input", "send"] }
+input = { type = "field", style = "chat_input", text = "Press Enter to chat…", width = "fill" }
+send = { type = "button", style = "chat_send", text = "Send", do = "send" }

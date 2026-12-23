@@ -52,7 +52,6 @@ const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 ## Room for a message of two lines above the box to type in.
-const MESSAGES_SMALLEST := Vector2(240, 96)
 const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
 const Banner := preload("res://scripts/ui/banner.gd")
@@ -142,7 +141,7 @@ var menu: PanelContainer
 var haul_timer: Label  # how long is left to fetch what was dropped on being knocked out
 var minimap: Control
 var messages: ScrollContainer
-var chat: VBoxContainer
+var chat: ChatBox
 var dev_view: DevView  # the F1 overlay
 var banner: Banner  # quests begun
 var quest_card: Control  # a quest finished
@@ -2302,7 +2301,8 @@ func _build_windows(layer: CanvasLayer) -> void:
 		settings.close() if settings.visible else settings.open())
 	bag_window = BuiltWindow.new("inventory", _library)
 	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1652, 8, 260, 260), Vector2(480, 480))
-	windows.add_window("messages", "Messages", chat, MESSAGES_SMALLEST, Rect2(8, 740, 620, 252))
+	_add_built(chat)
+	chat.rebuilt.connect(func() -> void: windows.set_through_part("messages", chat.well))
 	windows.set_through_part("messages", chat.well)  # click-through frees the lines only, not the title bar or the box to type in
 	bag_window.asking.connect(func(intent: String) -> void:
 		stop_using()

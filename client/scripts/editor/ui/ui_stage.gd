@@ -152,6 +152,7 @@ func _fill() -> void:
 	built.fill_list("journal.quests", [["new", "Not begun yet"], ["active", "Under way"], ["done", "Finished"]].map(func(quest: Array) -> Control:
 		return JournalPanel.quest_button_for(quest[1], quest[0])))
 	built.fill_list("abilities.book", ["A style of fighting", "Its abilities", "Another style", "Its abilities"].map(_card))
+	built.fill_list("messages.lines", ["What the game says", "What a player says"].map(_card))
 	built.fill("bank.slots", some.call(60))
 	built.fill("shop.slots", some.call(30))
 	for price: Array in [["shop.each", 14, 14], ["shop.total", 42, 42], ["shop.money", 500, 458]]:

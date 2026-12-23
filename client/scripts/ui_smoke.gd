@@ -581,7 +581,7 @@ func _smallest_chat() -> Variant:
 	window.theme = load("res://scripts/ui/ui_theme.gd").theme()
 	add_child(window)
 	window.body.add_child(chat)
-	var smallest: Vector2 = load("res://scripts/world_view.gd").MESSAGES_SMALLEST
+	var smallest: Vector2 = chat.window.min
 	window.show_frame(Rect2(Vector2.ZERO, smallest), ["messages"], ["Messages"], "messages", false, false)
 	chat.size = window.body.size
 	messages.add_line("An earlier line.")
@@ -2428,10 +2428,12 @@ func _theme() -> Variant:
 		if box.texture_margin_left <= 0.0 or box.axis_stretch_horizontal != StyleBoxTexture.AXIS_STRETCH_MODE_TILE:
 			return "%s %s would stretch its corners" % [item[1], item[0]]
 	# Text fields and lists of text are screens set into the frame: near black, not textured.
-	for item: Array in [["normal", "LineEdit"], ["normal", "ChatInput"], ["panel", "Inset"]]:
+	for item: Array in [["normal", "LineEdit"], ["panel", "Inset"]]:
 		var well := theme.get_stylebox(item[0], item[1]) as StyleBoxFlat
 		if well == null or well.bg_color != UiTheme.SCREEN:
 			return "%s %s is not a screen inset" % [item[1], item[0]]
+	if (UiTheme.style_box("chat_input") as StyleBoxFlat).bg_color != UiTheme.SCREEN:
+		return "the box to type in is not a screen inset"
 	for variation: String in ["MenuPanel", "ScreenPanel"]:
 		if theme.get_type_variation_base(variation) != &"PanelContainer":
 			return "%s is not a panel" % variation

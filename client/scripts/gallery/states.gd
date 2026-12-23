@@ -35,7 +35,6 @@ const ContentFolder := preload("res://scripts/content_folder.gd")
 const SIDE := Vector2(212, 368)
 const SIDE_SMALLEST := Vector2(160, 100)
 const CHAT := Vector2(460, 170)
-const CHAT_SMALLEST := preload("res://scripts/world_view.gd").MESSAGES_SMALLEST
 ## The tracker's own window in the default layout (`world_view.gd`).
 const TRACKER := Vector2(260, 330)
 ## The part of the screen worth seeing on the sheet for a layer that covers the screen (`place` "screen").
@@ -139,7 +138,7 @@ func list() -> Array:
 	out.append(_state("Dialogue: long line", "bottom", _dialogue_line))
 	out.append(_state("Dialogue: five long choices", "bottom", _dialogue_choices))
 
-	for size: Array in [["", CHAT], [", smallest window", CHAT_SMALLEST]]:
+	for size: Array in [["", CHAT], [", smallest window", UiTheme.files.window("messages").min]]:
 		out.append({"name": "Messages: full log" + size[0], "place": "chat", "size": size[1], "make": _messages.bind(false)})
 		out.append({"name": "Messages: long lines" + size[0], "place": "chat", "size": size[1], "make": _messages.bind(true)})
 	return out

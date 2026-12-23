@@ -2,8 +2,8 @@
 
 Status: steps 1 to 6 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
-`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the character, the journal and the abilities are made so. Decision: ADR 0033.
-It holds what the **bank, inventory, shop, equipment, skills, character, journal and abilities windows** and the **whole of today's look** need. A widget, key, data name or
+`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the character, the journal, the abilities and the messages are made so. Decision: ADR 0033.
+It holds what the **bank, inventory, shop, equipment, skills, character, journal, abilities and messages windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, meter, theme inheritance, ...).
 
 ## Files
@@ -62,7 +62,7 @@ Sizes first, then positions, top down. `width`, `height`: a number, `"fit"` (def
 | `separator` | | | a line across |
 | `price` | `bind` | `text` before, `unit` after, `hides` | the mark for Scrip and a number, short and coloured by its size, "→" what it is about to become, the exact figure on hover |
 | `quantity` | `text` (on the button for the most), `choices` | | one fewer, a number to type over, one more, the most; dead while there is nothing to choose |
-| `button` | one of `text` / `icon`; one of `intent` / `do` (`close`, `trade`, `back`) | `worn_when_shown` | click only, never focused |
+| `button` | one of `text` / `icon`; one of `intent` / `do` (`close`, `trade`, `back`, `send`) | `worn_when_shown` | click only, never focused |
 | `field` | | `text` (placeholder), `clear` | a line of text; a search when `slots` name it |
 | `amount` | `text` (its label), `choices` | | toggles "1", "5", "10", "All"; the chosen one is kept |
 | `slots` | `bind`, `cell`, one of `across` / `places` | `rows`, `flush`, `drag`, `menu`, `search`, `tooltip_extras` | |
@@ -104,7 +104,7 @@ window also "+ N more options"). The words are the verb, then the item's name; w
 Data: `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `implants.slots` (`Implants`), `bank.slots` (`BankOpened`, `Bank`), `shop.slots` (`ShopOpened`, `Shop`).
 Words, for a `label`: `implants.load`, `implants.charge`, `skills.health`, `skills.total`, `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`. Scrip, for a `price`: `shop.each`, `shop.total`, `shop.money`.
 For a `label` or a `line` also `character.level`, `.health`, `.max_hit`, `.accuracy`, `.armour`, `.playtime`, `.gathered`, `.made`, `.felled`,
-`.knocked_out`. For a `choice`, `dropdown` or `cycle`: `character.style` (4), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `abilities.book`.
+`.knocked_out`. For a `choice`, `dropdown` or `cycle`: `character.style` (4), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `abilities.book`, `messages.lines`.
 A file only names an intent; its arguments (`slot`, the `item` seen there, the picked `amount`, a drag's `from` and
 `to`, `worn`) come from where it is used and are taken **when the menu is built**, because the bank closes up.
 | Intent | Sends | Allowed as |
@@ -120,7 +120,7 @@ A file only names an intent; its arguments (`slot`, the `item` seen there, the p
 | `buy`, `sell` | `Buy`, `Sell` | menu of `shop.slots`, `inventory.slots`; the button that does `trade` |
 
 Client actions (`do`): `use` (select a carried item; only on `inventory.slots`), `examine`, `cancel`, `close`,
-`trade` (a button of the shop: buy or sell what is picked), `back` (a button of the skills: from one skill's ladder to all).
+`trade` (a button of the shop: buy or sell what is picked), `back` (a button of the skills: from one skill's ladder to all), `send` (a button of the messages: say what is typed).
 
 ## Themes
 A theme replaces the colours and `_build` of `ui_theme.gd`; hand-written panels read its colours by name. The game uses
@@ -326,6 +326,7 @@ amounts, `when`) and `Intent::message`, the message each intent becomes.
   gives the rest their words with `tell(data, words)` and `tell_price(data, count, after, known)`.
 - **`equipment_panel.gd`** adds up the load of the implants, and keeps a left click on one from doing anything.
 - **`skills_panel.gd`** makes the tiles and the ladder (`fill_list(data, rows)`, anew on `rebuilt`) and shows the overview or the ladder.
+- **`chat_box.gd`** puts the lines (`message_box.gd`, kept when the window is made again) in the list and minds the keyboard.
 - **`ability_book.gd`** makes the headings and the abilities under them.
 - **`journal_panel.gd`** filters, sorts and searches the quests and makes their rows.
 - **`character_panel.gd`** gives the lines their words.

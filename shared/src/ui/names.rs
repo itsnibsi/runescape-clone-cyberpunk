@@ -32,7 +32,7 @@ macro_rules! name {
 name!(Placement { Dock = "dock", Center = "center" });
 name!(
     /// A small drawing; each client has its own.
-    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character", Journal = "journal", Abilities = "abilities" }
+    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character", Journal = "journal", Abilities = "abilities", Messages = "messages" }
 );
 name!(
     /// What a `picture` shows; each client has its own drawing.
@@ -44,7 +44,7 @@ name!(
 );
 name!(
     /// What the client does by itself. `Trade` buys or sells what is picked in a shop, `Back` leaves a
-    /// skill's ladder.
+    /// skill's ladder, `Send` says what is typed.
     Action {
         Use = "use",
         Examine = "examine",
@@ -52,6 +52,7 @@ name!(
         Close = "close",
         Trade = "trade",
         Back = "back",
+        Send = "send",
     }
 );
 name!(
@@ -121,6 +122,7 @@ name!(
         JournalOrder = "journal.order",
         JournalQuests = "journal.quests",
         AbilitiesBook = "abilities.book",
+        MessagesLines = "messages.lines",
         BankSlots = "bank.slots",
         ShopSlots = "shop.slots",
         ShopName = "shop.name",
@@ -210,9 +212,11 @@ impl Data {
             | Data::ShopExamine
             | Data::ShopRefusal => Sort::Words,
             Data::CharacterStyle | Data::JournalFilter | Data::JournalOrder => Sort::Choice,
-            Data::SkillsTiles | Data::SkillsLadder | Data::JournalQuests | Data::AbilitiesBook => {
-                Sort::List
-            }
+            Data::SkillsTiles
+            | Data::SkillsLadder
+            | Data::JournalQuests
+            | Data::AbilitiesBook
+            | Data::MessagesLines => Sort::List,
             Data::ShopEach | Data::ShopTotal | Data::ShopMoney => Sort::Price,
         }
     }

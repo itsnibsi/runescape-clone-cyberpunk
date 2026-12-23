@@ -9,6 +9,8 @@ const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const AbilityBook := preload("res://scripts/ui/ability_book.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
+const ChatBox := preload("res://scripts/chat_box.gd")
+const MessageBox := preload("res://scripts/message_box.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -25,14 +27,14 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _journal, _abilities, _reload, _second_look, _watch]:
+	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _journal, _abilities, _messages, _reload, _second_look, _watch]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["abilities", "bank", "character", "equipment", "inventory", "journal", "shop", "skills"]):
+	if UiTheme.files.windows() != PackedStringArray(["abilities", "bank", "character", "equipment", "inventory", "journal", "messages", "shop", "skills"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
@@ -440,6 +442,26 @@ func _abilities() -> Variant:
 	if not said.is_empty() or before != [book.tabs(), book.keys_shown()] or rows != book.tabs().size() * 3 or heard != [first]:
 		return "the abilities were %s, and made again %s in %d rows; heard %s %s" % [before, book.tabs(), rows, heard, said]
 	book.queue_free()
+	return ""
+
+## The messages made again keep their lines and what is typed, and Send still sends it.
+func _messages() -> Variant:
+	var log_box := MessageBox.new()
+	var chat := ChatBox.new(log_box)
+	_host.add_child(chat)
+	log_box.add_line("Hello.", "Al")
+	chat.max_chars = 40
+	chat.input.text = "On my way"
+	var sent := []
+	chat.send = func(text: String) -> bool:
+		sent.append(text)
+		return true
+	var said: String = chat.reload(UiTheme.files)
+	var kept := [log_box.lines(), chat.well.is_ancestor_of(log_box), chat.input.text, chat.input.max_length]
+	chat.send_button.pressed.emit()
+	if not said.is_empty() or kept != [PackedStringArray(["Al: Hello."]), true, "On my way", 40] or sent != ["On my way"] or not chat.input.text.is_empty():
+		return "the messages made again hold %s, sent %s %s" % [kept, sent, said]
+	chat.queue_free()
 	return ""
 
 ## The bank with `change` made to its file, `[from, to]`.

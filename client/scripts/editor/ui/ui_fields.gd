@@ -5,7 +5,7 @@
 const Schema := preload("res://scripts/editor/data/data_schema.gd")
 const TITLE_OF := "title of "
 ## What a button can do, and a menu cannot.
-const BUTTONS_DO := ["close", "trade", "back"]
+const BUTTONS_DO := ["close", "trade", "back", "send"]
 ## What the tree and the preview edit.
 const NOT_HERE := ["children", "pages", "titles"]
 ## The types whose `titles` are a list in the form; those of the tabs are written on the pages.

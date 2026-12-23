@@ -290,6 +290,8 @@ static func dress(control: Control, style: String) -> void:
 		_set_button(made, "Button", style)
 	elif control is LineEdit:
 		_set_field(made, "LineEdit", style)
+		if _data.get("style", {}).has(style + "_caret"):
+			made.set_color("caret_color", "LineEdit", ink(style + "_caret"))
 	elif control is PanelContainer:
 		made.set_stylebox("panel", "PanelContainer", style_box(style))
 	elif control is HSeparator and style != "separator":  # which it has already
@@ -438,13 +440,8 @@ static func _build() -> Theme:
 	_set_rule(made, "separator")
 
 	_set_button(made, "Button", "button")
-	made.set_type_variation("ChatSend", "Button")
-	_set_button(made, "ChatSend", "chat_send")
 
 	_set_field(made, "LineEdit", "field")
-	made.set_type_variation("ChatInput", "LineEdit")
-	_set_field(made, "ChatInput", "chat_input")
-	made.set_color("caret_color", "ChatInput", ink("chat_input_caret"))
 
 	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
 		made.set_stylebox(state, "VScrollBar", style_box("scroll_bar_grabber"))

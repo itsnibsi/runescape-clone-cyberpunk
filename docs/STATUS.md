@@ -18,9 +18,9 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   "appears when" works in the game (`design/maps.md`). Next there: step 4, the skyline.
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
-- **The interface as data** (`plans/2026-12-22-ui-from-data.md`): steps 1 to 6 done: the look, the bank and the inventory
-  are made from `content/ui` and follow it while the game runs. Step 7, **the interface editor** (`F7`, `design/ui-editor.md`), is built and
-  waits for your tour. Next is step 8, the other windows. Parked: client performance.
+- **The interface as data** (`plans/2026-12-22-ui-from-data.md`): steps 1 to 7 built, and of step 8 the seven windows it was started for. The look, the bank, the inventory, the shop, the
+  equipment, the skills, the character, the journal, the abilities and the messages are made from `content/ui` and follow it while the
+  game runs. **The interface editor** (`F7`, `design/ui-editor.md`) changes them all and waits for your tour. Parked: client performance.
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, newest on `feat/android-demo`; Claude played the tour (`playtest.md`, first section), your own is still welcome.
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
@@ -33,9 +33,10 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - `art/tower-grey` (grey tower and town kit), `art/cutting-torch`, `art/server-stack`.
 
 ## Last session
-2026-12-22: developer tools (`plans/2026-12-22-dev-tools.md`, branch `feat/dev-tools` on top of `feat/neon-rework`): map editor release 2,
-"appears when", a data editor with scripts (`F6`), `F5` from an edit to playing it, live reload of data, maps and scripts, errors with
-line and suggestion, checks that run side by side. Then loose ends: a race in the gear restart test (it failed CI on Ubuntu), plan statuses, bank and shops in the playtest pack. The game is called Last Neon everywhere. Pick up at `plans/2026-12-22-ui-from-data.md`, step 3.
+2026-12-23: step 8 of `plans/2026-12-22-ui-from-data.md`: seven more windows are made from files, a commit each, on `feat/android-demo`, not
+pushed. First the world check was split into groups that run side by side. Mended on the way: a message right after a floating notice
+ended failed; the strewing check failed by chance. Still made in code: the tracker, minimap, ability bar, make window, quest book, dialogue,
+settings and other boards.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 86 items, 230 NPCs, 788 objects, 43 recipes, 3 quests, 11 abilities, 8 shops, 156 map squares, 12 Luau scripts.

@@ -149,7 +149,8 @@
         "skills",
         "character",
         "journal",
-        "abilities"
+        "abilities",
+        "messages"
       ]
     },
     "Event": {
@@ -559,7 +560,7 @@
       ]
     },
     "Action": {
-      "description": "What the client does by itself. `Trade` buys or sells what is picked in a shop, `Back` leaves a\nskill's ladder.",
+      "description": "What the client does by itself. `Trade` buys or sells what is picked in a shop, `Back` leaves a\nskill's ladder, `Send` says what is typed.",
       "type": "string",
       "enum": [
         "use",
@@ -567,7 +568,8 @@
         "cancel",
         "close",
         "trade",
-        "back"
+        "back",
+        "send"
       ]
     },
     "RawChoice": {
@@ -616,6 +618,7 @@
         "journal.order",
         "journal.quests",
         "abilities.book",
+        "messages.lines",
         "bank.slots",
         "shop.slots",
         "shop.name",

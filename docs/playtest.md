@@ -39,7 +39,8 @@ On `feat/android-demo`. Commit first, or run it on a copy: these write to `conte
    "Data reloaded." Now break the line: it should say which one, and the game goes on.
 7. **Change the bank (4 min).** Point at your inventory and press `F7`, then Bank. Click "Deposit all", then `button` at the bottom left: a new
    button stands under it. Give it a text, the intent `deposit_all`, and `gear` for "worn when shown". Drag the search box to under
-   the slots. "The look", amber, a little redder. `F5`, and open a bank.
+   the slots. "The look", amber, a little redder. `F5`, and open a bank. The shop, equipment, skills, character, journal, abilities and
+   messages can be changed the same way; until you do, they should look and work as before.
 
 Did you have to open a file? Where did you wait or guess? Are `F4` for maps, `F6` for data and `F7` for windows easy to remember?
 
