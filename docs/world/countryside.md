@@ -4,6 +4,8 @@ The City has its own rules (`art-direction.md`); out here the rule is **warm lig
 nobody does**. No bollards, ad boards or lit umbrellas on farms or wild road. Cluster things into scenes that say who was
 there; leave the space between them empty. Models made for this: `tools/blender/neon/country.py`.
 
+**Status (2026-12-23):** Grainhold's look is approved. The other places below are built and wait for the user's look.
+
 ## Grainhold (x -480..-352): a co-op that works
 - **Purpose:** the food. People here grow, mend and argue about shares.
 - **Focal point:** the grain elevator over the square; on the lane, the long wall of Greenhouse Seven.
@@ -25,6 +27,7 @@ there; leave the space between them empty. Models made for this: `tools/blender/
 - **Main path:** the road.
 - **Edges:** pine and birch groves, the dead arrays.
 - **Removes:** bollards, litter spread evenly, grey blocks.
+- **The stop** (x -40): one board, two benches, a lantern; behind it the allotment whoever is waiting looks after.
 
 ## The dead highway (x 318..385)
 - **Purpose:** the biggest thing they built, on its knees.
@@ -35,7 +38,8 @@ there; leave the space between them empty. Models made for this: `tools/blender/
 
 ## Pleasant Acres (x 440..520): still trying to be tidy
 - **Purpose:** a model suburb keeping up appearances; the joke is order.
-- **Focal point:** the green with the noticeboard; one lawn gone wild.
-- **Main path:** a straight paved walk between identical fronts.
-- **Edges:** clipped hedges, one line of them, no gaps but the gates.
-- **Removes:** neon, amber barrels, anything that is not issued; lamps become forty of one white model.
+- **Focal point:** the store and clinic on the green; beside them, the one lawn gone wild and the notice nailed up about it.
+- **Main path:** a straight paved walk, a white lamp every eight paces.
+- **Edges:** clipped hedges round the estate; night workers eat their noodles outside them.
+- **Removed:** billboards, bollards, the hologram head, the neon arch, glowing machines, litter. One house (Model 4) stands
+  where seven different wrecks did, with the same fence, mailbox, gnome and tulips. The unbuilt lots have mailboxes.

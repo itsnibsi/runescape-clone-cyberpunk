@@ -217,12 +217,6 @@ y = 6
 rot = 0
 
 [[object]]
-key = "object.mushrooms"
-x = 447
-y = 9
-rot = 2
-
-[[object]]
 key = "object.broadleaf_b"
 x = 395
 y = 10
@@ -1181,12 +1175,6 @@ key = "object.sign_road"
 x = 385
 y = 35
 rot = 0
-
-[[object]]
-key = "object.neon_arch"
-x = 446
-y = 28
-rot = 1
 
 [[object]]
 key = "object.tree_wired"

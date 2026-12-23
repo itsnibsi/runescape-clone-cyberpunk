@@ -30,6 +30,11 @@ nk.SURFACES.update({
     "pear": (nk.PLASTIC, ["#B8973A", "#A6913A"]),
     "cabbage": (nk.CLOTH, ["#7C9A5A", "#88A862"]),
     "stone": (nk.MATTE, ["#63625C", "#585750", "#6C6A62"]),
+    # the Acres paints nothing that can chip or rust
+    "issue_white": (nk.MATTE, ["#B4B6AC"]),
+    "issue_cream": (nk.WOOD, ["#A8A38C"]),
+    "issue_roof": (nk.TILES, ["#3E5668"]),
+    "issue_red": (nk.PLASTIC, ["#B0342C"]),
 })
 
 
@@ -396,13 +401,86 @@ def post_lantern():
 def acres_lamp():
     """One of forty identical lamps, every one of them working, which is the eerie part."""
     m = new("acres_lamp", 431)
+    m.grime = 0.1
     m.push((0.5, 0.5, 0))
-    m.cyl((0, 0, 0.06), 0.18, 0.12, "paint_white", sides=10)
-    m.cyl((0, 0, 1.15), 0.055, 2.2, "paint_white", sides=8)
+    m.cyl((0, 0, 0.06), 0.18, 0.12, "issue_white", sides=10)
+    m.cyl((0, 0, 1.15), 0.055, 2.2, "issue_white", sides=8)
     m.cyl((0, 0, 2.36), 0.17, 0.24, "glow:white*3", sides=12)
-    m.cyl((0, 0, 2.52), 0.28, 0.1, "paint_white", sides=12, top=0.05)
+    m.cyl((0, 0, 2.52), 0.28, 0.1, "issue_white", sides=12, top=0.05)
     m.halo((0, -0.12, 2.36), 1.0, "white", 0.2)
     m.pool((0, 0, 0), 3.6, "white", 0.14)
+    m.pop()
+    return done(m)
+
+
+def acres_home():
+    """Model 4, the home. Every one is this one: the siding, the lamp, the two windows lit to the regulation warmth."""
+    m = new("acres_home", 461)
+    m.grime = 0.15
+    b = (0.6, 1.9, 5.2, 5.8)
+    g = (5.2, 2.5, 7.2, 5.6)
+    plinth(m, b, 0.25, "concrete")
+    plinth(m, g, 0.2, "concrete")
+    town.block(m, b, 0.25, 3.0, "issue_cream", 0.02)
+    gable(m, b, 3.0, 1.5, "issue_roof", "issue_cream", 0.3, "issue_white")
+    town.block(m, g, 0.2, 2.5, "issue_cream", 0.02)
+    m.box(((g[0] + g[2]) / 2, (g[1] + g[3]) / 2, 2.55), (2.15, 3.25, 0.1), "issue_roof", 0.02)
+    with town.side(m, b, "s"):
+        door(m, 2.3, "paint_blue", 1.0, 2.15, 0.2, lamp="amber")
+        for u in (0.9, 3.7):
+            m.window((u, -0.02, 1.7), 1.0, 1.1, cells=(2, 2), lit=1.0, light="warm", frame="issue_white")
+            m.box((u, -0.1, 1.08), (1.2, 0.18, 0.08), "issue_white", 0)
+            for side_ in (-1, 1):
+                m.box((u + side_ * 0.68, -0.05, 1.7), (0.24, 0.05, 1.15), "paint_blue", 0)
+        m.box((2.3, -0.4, 2.55), (1.6, 0.8, 0.09), "issue_white", 0.02)
+        m.cyl((2.3, -0.45, 2.45), 0.16, 0.06, "glow:white*3", sides=10)
+        m.halo((2.3, -0.6, 2.3), 0.9, "white", 0.2)
+        m.light((2.3, -0.9, 2.2), "warm", 0.8, 5.0)
+    with town.side(m, g, "s"):
+        m.box((1.0, -0.04, 1.2), (1.6, 0.06, 1.95), "issue_white", 0.01)
+        for k in range(4):
+            m.box((1.0, -0.08, 0.55 + k * 0.45), (1.56, 0.02, 0.03), "steel", 0)
+        m.box((1.82, -0.1, 1.7), (0.12, 0.08, 0.2), "black", 0)
+    for face_, u in (("w", 1.9), ("n", 1.3), ("n", 3.3)):
+        with town.side(m, b, face_):
+            m.window((u, -0.02, 1.7), 0.9, 1.0, cells=(2, 2), lit=0.6, light="warm", frame="issue_white")
+    town.chimney(m, 1.3, 4.6, 3.8, 0.7, 0.14, "issue_white")
+    # the walk, and two identical shrubs cut to identical height
+    for k in range(4):
+        m.box((2.9, 0.15 + k * 0.42, 0.03), (1.0, 0.34, 0.05), "tiles_white", 0)
+    for x in (1.0, 4.7):
+        m.cyl((x, 1.45, 0.12), 0.24, 0.24, "issue_white", sides=10)
+        m.ball((x, 1.45, 0.55), 0.34, "cabbage", 9, 6)
+    m.pool((2.9, 0.4, 0), 3.2, "white", 0.1, 1.8)
+    return done(m)
+
+
+def acres_fence():
+    """Regulation height, regulation white, no picket missing."""
+    m = new("acres_fence", 471)
+    m.grime = 0.1
+    m.push((0, 0.5, 0))
+    for i in range(15):
+        x = 0.1 + 2.8 * i / 14
+        m.box((x, 0, 0.38), (0.09, 0.035, 0.66), "issue_white", 0)
+        m.box((x, 0, 0.73), (0.064, 0.035, 0.064), "issue_white", 0, turn=(0, 45, 0))
+    for z in (0.24, 0.56):
+        m.box((1.5, 0.045, z), (2.9, 0.035, 0.07), "issue_white", 0)
+    m.pop()
+    return done(m)
+
+
+def acres_tulips():
+    """Eight tulips, evenly spaced. A ninth was reported."""
+    m = new("acres_tulips", 481)
+    m.grime = 0.1
+    m.push((0.5, 0.5, 0))
+    m.box((0, 0, 0.09), (0.94, 0.6, 0.18), "issue_white", 0.02)
+    m.box((0, 0, 0.19), (0.82, 0.48, 0.03), "soil", 0)
+    for x in (-0.3, -0.1, 0.1, 0.3):
+        for y in (-0.13, 0.13):
+            m.rod((x, y, 0.19), (x, y, 0.45), 0.014, "leaf", 4)
+            m.cyl((x, y, 0.49), 0.045, 0.1, "issue_red", sides=6, top=0.065)
     m.pop()
     return done(m)
 
@@ -461,7 +539,7 @@ def highway_span():
 
 
 BUILDERS = [home_cream, home_sage, home_tall, home_long, shed_small, picket_fence, field_gate, veg_patch, apple_tree,
-            pear_tree, haystack, woodpile, hand_cart, post_lantern, acres_lamp, highway_pier, highway_span]
+            pear_tree, haystack, woodpile, hand_cart, post_lantern, acres_lamp, acres_home, acres_fence, acres_tulips, highway_pier, highway_span]
 
 if __name__ == "__main__":
     nk.run("country", {f.__name__: f for f in BUILDERS})

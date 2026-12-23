@@ -125,3 +125,26 @@ model = "neon/country/post_lantern.glb"
 category = "scenery"
 name = "Lane lantern"
 examine = "Whoever is home last fills it. It is usually full."
+
+[object.acres_home]
+model = "neon/country/acres_home.tscn"
+category = "buildings"
+name = "House"
+examine = "Model 4. So is the next one. The residents can tell them apart by worrying."
+width = 8
+length = 7
+blocks_projectiles = true
+
+[object.acres_fence]
+model = "neon/country/acres_fence.glb"
+category = "scenery"
+name = "Approved fence"
+examine = "Knee high. It keeps out nothing and records that it tried."
+width = 3
+
+[object.acres_tulips]
+model = "neon/country/acres_tulips.glb"
+category = "plants"
+name = "Approved tulips"
+examine = "Eight. A ninth was reported."
+blocks_walk = false
