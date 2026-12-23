@@ -1518,6 +1518,97 @@ def tower_planter():
     return done(m)
 
 
+# -- what the south yards are seen by, and what the last stage brings -----------------------------------------------
+def footing_moonlight():
+    """Cloud-light falling in a yard: pale stones that catch it, and a weak cold fill high over them."""
+    m = new("moonlight", 90)
+    r = m.rng
+    for _ in range(9):
+        m.box((r.uniform(0.1, 0.9), r.uniform(0.1, 0.9), 0.025), (r.uniform(0.08, 0.2), r.uniform(0.08, 0.16), 0.05),
+              "chalk", 0.02, turn=r.uniform(0, 180))
+    m.light((0.5, 0.5, 6.0), "white", 0.85, 13.0)
+    return done(m)
+
+
+def footing_stones():
+    """A footpath of cladding offcuts, pale enough to find in the dark."""
+    m = new("stones", 91)
+    r = m.rng
+    for k in range(6):
+        m.box((0.5 + r.uniform(-0.1, 0.1), 0.3 + k * 0.67, 0.03), (r.uniform(0.6, 0.78), r.uniform(0.46, 0.56), 0.05),
+              "chalk" if k % 3 == 1 else "clad_pale", 0.02, turn=r.uniform(-9, 9))
+    return done(m)
+
+
+def footing_embers():
+    """A drum cut down low, last night's fire still in it."""
+    m = new("embers", 92)
+    r = m.rng
+    m.cyl((0.5, 0.5, 0.2), 0.36, 0.4, "rust", sides=12, cap=False)
+    m.cyl((0.5, 0.5, 0.33), 0.33, 0.04, "black", sides=12)
+    for _ in range(12):
+        m.box((0.5 + r.uniform(-0.2, 0.2), 0.5 + r.uniform(-0.2, 0.2), 0.37), (0.09, 0.07, 0.05),
+              "glow:red*%.1f" % r.uniform(1.5, 3.5), 0, turn=r.uniform(0, 180))
+    m.halo((0.5, 0.3, 0.55), 0.9, "sodium", 0.18)
+    m.pool((0.5, 0.5, 0.0), 2.6, "sodium", 0.13)
+    m.light((0.5, 0.5, 0.9), "sodium", 1.1, 5.5)
+    return done(m)
+
+
+def footing_hand_lamp():
+    """One lantern on a stick, on its last cell."""
+    m = new("hand_lamp", 93)
+    tyre(m, 0.5, 0.5, 0.0, 0.3, 0.18)
+    m.rod((0.5, 0.5, 0.1), (0.5, 0.5, 1.75), 0.04, "rust", 6)
+    m.rod((0.5, 0.5, 1.72), (0.5, 0.24, 1.72), 0.025, "rust", 4)
+    m.cyl((0.5, 0.22, 1.52), 0.09, 0.2, "glow:amber*2.5", sides=8)
+    for z in (1.4, 1.65):
+        m.cyl((0.5, 0.22, z), 0.11, 0.04, "gunmetal", sides=8)
+    m.halo((0.5, 0.1, 1.52), 0.8, "amber", 0.2)
+    m.pool((0.5, 0.3, 0.0), 2.8, "sodium", 0.1)
+    m.light((0.5, 0.2, 1.6), "amber", 0.9, 6.0, True)
+    return done(m)
+
+
+def footing_festoon():
+    """Ten metres of jar lanterns and Concord bunting over a road: power to spare, at last."""
+    m = new("festoon", 94)
+    for x in (0.5, 9.5):
+        m.box((x, 0.5, 2.25), (0.12, 0.12, 4.5), "rust", 0.02)
+        tyre(m, x, 0.5, 0, 0.3, 0.18)
+    town.string_lights(m, (0.5, 0.5, 4.45), (9.5, 0.5, 4.45), 11, 0.5, ["amber", "warm", "amber"])
+    town.washing(m, (0.5, 0.56, 4.15), (9.5, 0.56, 4.15), sag=0.45, h=0.38)
+    for x in (3.0, 7.0):
+        m.pool((x, 0.5, 0.0), 4.2, "sodium", 0.11)
+    m.light((5.0, 0.5, 3.6), "warm", 1.4, 9.0)
+    return done(m)
+
+
+def footing_stall():
+    """Somebody has enough to sell: greens off the beds and water by the can, under a new stripe."""
+    m = new("stall", 95)
+    r = m.rng
+    m.box((1.5, 1.05, 0.5), (2.6, 0.8, 0.9), "wood", 0.04)
+    m.box((1.5, 1.0, 0.98), (2.8, 0.95, 0.07), "clad_pale", 0.02)
+    for x in (0.15, 2.85):
+        m.box((x, 1.55, 1.3), (0.1, 0.1, 2.6), "rust", 0.015)
+    m.push((0, 1.55, 0))
+    town.awning(m, 1.5, 2.6, 2.9, 1.3, ("cloth_cream", "tarp_green"), 0.35, False)
+    m.pop()
+    for k in range(14):
+        m.ball((0.45 + (k % 7) * 0.2 + r.uniform(-0.04, 0.04), 0.78 + (k // 7) * 0.24, 1.08), r.uniform(0.07, 0.1),
+               ["leaf", "leaf", "paint_red", "paint_yellow"][k % 4], 6, 3, 0.8)
+    for k, kind in enumerate(("plastic_blue", "plastic_yellow", "plastic_blue")):
+        jug(m, 2.05 + k * 0.28, 1.05, 1.02, kind)
+    m.box((1.5, 0.63, 0.55), (1.2, 0.03, 0.34), "paper", 0, turn=(0, 3, 0))
+    for k, w in enumerate((0.9, 0.7)):
+        m.box((1.5, 0.61, 0.62 - k * 0.12), (w, 0.008, 0.045), "black", 0)
+    m.box((0.3, 0.9, 1.15), (0.13, 0.13, 0.24), "glow:amber*4", 0)
+    m.halo((0.3, 0.72, 1.18), 0.8, "amber", 0.3)
+    m.pool((1.5, 0.4, 0.0), 3.6, "sodium", 0.14)
+    return done(m)
+
+
 BUILDERS = (
     footing_fence, footing_fence_b, footing_post, footing_gate_pier, footing_reeve_house, footing_reeve_house_dark,
     footing_shack, footing_shack_dark, footing_works, footing_board, footing_bank, footing_fire, footing_kitchen,
@@ -1527,7 +1618,7 @@ BUILDERS = (
     tower_wall_8, tower_wall_8x6, tower_wall_4x6, tower_inner_wall, tower_column, tower_core_door, tower_core_head,
     tower_fountain, tower_hall_light, tower_hall_light_tired, cell_room_bar, pump_hall_door,
     footing_tarp, footing_cladding_stack, footing_water_butt, footing_stool, footing_veg_bed, footing_tyre_steps,
-    footing_cable_run, footing_chalk, footing_scrap, footing_table, footing_lantern_line, footing_tap, footing_sign,
+    footing_cable_run, footing_chalk, footing_moonlight, footing_stones, footing_embers, footing_hand_lamp, footing_festoon, footing_stall, footing_scrap, footing_table, footing_lantern_line, footing_tap, footing_sign,
     tower_floor_inlay, tower_floor_band, tower_moss, tower_debris, tower_bench, tower_planter)
 
 if __name__ == "__main__":

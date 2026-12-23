@@ -2157,6 +2157,142 @@ rot = 0
 var = "var.footing_lamp"
 from = 1
 
+[[object]]
+key = "object.footing_moonlight"
+x = 13
+y = 71
+rot = 0
+
+[[object]]
+key = "object.footing_moonlight"
+x = 31
+y = 71
+rot = 0
+
+[[object]]
+key = "object.footing_embers"
+x = 2
+y = 66
+rot = 0
+
+[[object]]
+key = "object.footing_embers"
+x = 39
+y = 70
+rot = 0
+
+[[object]]
+key = "object.footing_hand_lamp"
+x = 15
+y = 65
+rot = 0
+var = "var.footing_street"
+until = 1
+
+[[object]]
+key = "object.footing_stones"
+x = 7
+y = 70
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 7
+y = 66
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 36
+y = 70
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 36
+y = 66
+rot = 0
+
+[[object]]
+key = "object.footing_festoon"
+x = 17
+y = 72
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_festoon"
+x = 17
+y = 82
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_festoon"
+x = 17
+y = 91
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_festoon"
+x = 10
+y = 72
+rot = 1
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_festoon"
+x = 33
+y = 72
+rot = 1
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_stall"
+x = 14
+y = 71
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_stall"
+x = 27
+y = 71
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 10
+y = 82
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 41
+y = 81
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 43
+y = 71
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
 [[npc]]
 key = "npc.cross_monk"
 x = 21

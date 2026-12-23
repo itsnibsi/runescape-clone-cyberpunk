@@ -3328,6 +3328,50 @@ x = 26
 y = 54
 rot = 0
 
+[[object]]
+key = "object.footing_moonlight"
+x = 0
+y = 63
+rot = 0
+
+[[object]]
+key = "object.footing_moonlight"
+x = 45
+y = 62
+rot = 0
+
+[[object]]
+key = "object.footing_hand_lamp"
+x = 28
+y = 62
+rot = 0
+var = "var.footing_street"
+until = 1
+
+[[object]]
+key = "object.footing_stones"
+x = 7
+y = 62
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 36
+y = 62
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 17
+y = 62
+rot = 1
+
+[[object]]
+key = "object.footing_stones"
+x = 29
+y = 62
+rot = 1
+
 [[npc]]
 key = "npc.dockhand_mara"
 x = 22

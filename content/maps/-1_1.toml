@@ -4838,6 +4838,14 @@ x = -6
 y = 69
 rot = 0
 
+[[object]]
+key = "object.footing_veg_bed"
+x = -4
+y = 71
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
 [[npc]]
 key = "npc.feral_dog"
 x = -27

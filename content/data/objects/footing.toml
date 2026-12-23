@@ -457,3 +457,40 @@ name = "Dead planter"
 examine = "A tree that was watered by schedule until the schedule ended."
 width = 2
 length = 2
+
+[object.footing_moonlight]
+model = "neon/footing/moonlight.tscn"
+category = "tower"
+blocks_walk = false
+
+[object.footing_stones]
+model = "neon/footing/stones.glb"
+category = "tower"
+length = 4
+blocks_walk = false
+
+[object.footing_embers]
+model = "neon/footing/embers.tscn"
+category = "tower"
+name = "Banked embers"
+examine = "Somebody will be glad of these in an hour."
+
+[object.footing_hand_lamp]
+model = "neon/footing/hand_lamp.tscn"
+category = "tower"
+name = "Tired lantern"
+examine = "One cell, mostly spent. It is trying."
+
+[object.footing_festoon]
+model = "neon/footing/festoon.tscn"
+category = "tower"
+width = 10
+blocks_walk = false
+
+[object.footing_stall]
+model = "neon/footing/stall.glb"
+category = "tower"
+width = 3
+length = 2
+name = "Green stall"
+examine = "Two cabbages and a queue forming out of principle."
