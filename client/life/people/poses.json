@@ -14,6 +14,8 @@
   "-274,30": {"who": "npc.road_farmer", "pose": "reap", "at": [-274.0, 30.55], "face": 3},
   "-278,30": {"who": "npc.road_farmer", "pose": "reap", "at": [-278.0, 30.55], "face": 3},
   "-312,32": {"who": "npc.road_beekeeper", "pose": "work", "at": [-312.2, 32.0], "face": 3},
+  "-388,3": {"who": "npc.grainhold_hauler", "pose": "work", "at": [-388.3, 3.0], "face": 3},
+  "-391,3": {"who": "npc.grainhold_hauler", "pose": "work", "face": 1},
   "-401,66": {"who": "npc.grainhold_grower", "pose": "crouch", "at": [-401.4, 66.4], "face": 3, "prop": "tool"},
   "-401,69": {"who": "npc.grainhold_grower", "pose": "reap", "at": [-401.2, 69.4], "face": 3},
   "-425,50": {"who": "npc.grainhold_drover", "pose": "carry", "prop": "sack", "face": 0},

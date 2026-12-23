@@ -1879,3 +1879,13 @@ wander = 3
 key = "npc.grainhold_drover"
 x = -425
 y = 50
+
+[[npc]]
+key = "npc.grainhold_hauler"
+x = -391
+y = 3
+
+[[npc]]
+key = "npc.grainhold_hauler"
+x = -388
+y = 3
