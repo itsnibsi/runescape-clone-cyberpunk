@@ -12,7 +12,7 @@ const BODY_Y := 0.834  # where Idle carries the `Body` bone
 const ANKLE := Vector3(0.0, 0.08, 0.004)  # above a `Foot` bone, which lies on the floor under it
 ## Poses whose hands and head are free for a short break: a look round, a scratch.
 const BREAKS := ["look_l", "look_r", "scratch"]
-const NO_SCRATCH := ["eat", "read", "watch", "peer", "carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch"]
+const NO_SCRATCH := ["eat", "read", "watch", "peer", "carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch", "fish", "reap", "push"]
 
 static var _libraries := {}  # build + pose + seat -> AnimationLibrary
 
@@ -199,6 +199,25 @@ static func _shape(pose: String, seat: float, t: float, gap: String) -> Dictiona
 			_hands(s, Vector3(0.0, 1.1, 0.24), Vector3(-0.22, 1.09, 0.19).lerp(Vector3(-0.045, 1.5, 0.21), draw))
 			s["elbow_r"] = Vector3(-0.5, -1.0, 0.2)
 			s.head = Vector2(-0.14 * clampf(-slow * 2.0, 0.0, 1.0), 0.18 * slow)
+		"fish":  # both hands on a rod, waiting
+			s.body = Vector3(0.012 * slow, BODY_Y - 0.01, -0.02)
+			_feet(s, Vector3(0.15, 0.1, 0.1), Vector3(-0.15, 0.1, -0.08))
+			_hands(s, Vector3(0.03, 1.02 + 0.015 * slow, 0.3), Vector3(-0.14, 1.1 + 0.02 * slow, 0.36))
+			s.head = Vector2(0.14, 0.1 * slow)
+		"reap":  # bent to the crop: the left hand gathers, the right cuts across
+			var cut := sin(t * turn * 3.0)
+			s.pitch = 0.62
+			s.twist = 0.22 * cut
+			s.body = Vector3(0.04 * cut, BODY_Y - 0.14, -0.14)
+			_feet(s, Vector3(0.2, 0.1, 0.14), Vector3(-0.19, 0.1, -0.1))
+			_hands(s, Vector3(0.14, 0.66, 0.52), Vector3(-0.14 + 0.24 * cut, 0.6, 0.46 + 0.05 * cut))
+			s.head = Vector2(0.14, 0.1 * cut)
+		"push":  # leaning into the handle of something on wheels
+			s.pitch = 0.26
+			s.body = Vector3(0.012 * slow, BODY_Y - 0.04, -0.14)
+			_feet(s, Vector3(0.15, 0.1, -0.02), Vector3(-0.15, 0.1, -0.3))
+			_hands(s, Vector3(0.21, 0.98, 0.22), Vector3(-0.21, 0.98, 0.22))
+			s.head = Vector2(-0.02, 0.15 * slow)
 		"crouch":  # down on the haunches over a job on the ground
 			s.pitch = 0.42
 			s.body = Vector3(0.0, 0.43, -0.13)
