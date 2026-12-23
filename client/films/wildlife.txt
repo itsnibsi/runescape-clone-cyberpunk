@@ -1,0 +1,20 @@
+# The small lives, filmed from where a player's camera sits: `docs/design/maps.md` > Wildlife.
+shot burst 9
+arrive 89,31
+key 0 @1,-7,10 > @2,0,0.3
+at 1.5 walk 105,31
+
+shot wild 9
+arrive 470,40
+key 0 @2,-9,9 > @3,0,0
+at 2 walk 484,40
+
+shot water 10
+arrive 158,12
+key 0 @-3,-13,11 > @-3,-2,0
+at 2 walk 146,12
+
+shot dusk 9
+arrive -100,30
+key 0 @1,-9,8 > @1,1,0.8
+at 3 walk -90,30
