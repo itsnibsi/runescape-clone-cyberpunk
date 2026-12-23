@@ -418,6 +418,19 @@ def city_queue_rail(m):
     m.box((0, 0.5, 1.08), (1.0, 0.13, 0.13), "paint_yellow", 0.02)
 
 
+@prop(1, 1)
+def city_queue_lamp(m):
+    """A rail post with a cold strip lamp bent over the lane to the south, so whoever is counting can read faces."""
+    city_queue_rail(m)
+    m.rod((0, 0.5, 1.1), (0, 0.5, 2.55), 0.05, "gunmetal", 6)
+    m.rod((0, 0.5, 2.55), (0, 0.0, 2.75), 0.045, "gunmetal", 6)
+    m.box((0, -0.1, 2.75), (0.8, 0.2, 0.1), "panels_dark", 0.02)
+    m.box((0, -0.1, 2.69), (0.72, 0.14, 0.03), "glow:white*3", 0)
+    m.halo((0, -0.22, 2.66), 0.8, "white", 0.2)
+    m.pool((0, -0.5, 0), 4.6, "white", 0.22)
+    m.light((0, -0.5, 2.55), "white", 4.5, 7.5)
+
+
 PAINT_Z = 0.095  # road paint sits above the map's puddles (town/puddle.tscn is at 0.085)
 
 

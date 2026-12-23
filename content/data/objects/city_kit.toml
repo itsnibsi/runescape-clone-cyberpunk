@@ -193,6 +193,13 @@ name = "Queue rail"
 examine = "Polished at hip height by people who were told it would not be long."
 shape = "wall"
 
+[object.city_queue_lamp]
+model = "neon/city/city_queue_lamp.tscn"
+category = "city"
+name = "Queue rail"
+examine = "A lamp bent over the line, at the height of a face. Nobody in the queue needs it."
+shape = "wall"
+
 [object.city_lane_arrow]
 model = "neon/city/city_lane_arrow.glb"
 category = "city"

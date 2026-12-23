@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 90
 npc = 240
-object = 1009
+object = 1010
 var = 29
 shop = 10
 recipe = 47
@@ -551,6 +551,7 @@ city_monorail = 896
 city_parts_stall_1x1 = 512
 city_planter = 897
 city_planter_1x1 = 680
+city_queue_lamp = 1009
 city_queue_rail = 996
 city_ration_gate = 898
 city_s1_16x16 = 513
