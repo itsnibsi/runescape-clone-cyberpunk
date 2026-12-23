@@ -36,13 +36,13 @@ void vertex() {
 }
 
 // Slabs `across` metres wide: colour multiplier, seam (0 to 1) and a number a slab.
-vec3 slabs(vec2 at, vec2 across, float shift, float gap) {
+// `soft` is how much ground a pixel covers.
+vec3 slabs(vec2 at, vec2 across, float shift, float gap, float soft) {
 	vec2 p = at / across;
 	p.x += mod(floor(p.y), 2.0) * shift;
 	vec2 inside = fract(p);
 	vec2 rim = min(inside, 1.0 - inside) * across;
 	float own = nk_hash(floor(p) + 3.7);
-	float soft = max(fwidth(at.x) + fwidth(at.y), 0.004);
 	float seam = 1.0 - smoothstep(gap, gap + soft, min(rim.x, rim.y));
 	return vec3(own, seam * clamp(gap * 6.0 / soft, 0.25, 1.0), nk_hash(floor(p) * 1.3 + 9.1));
 }
@@ -76,12 +76,24 @@ void fragment() {
 	earth = total > 0.0001 ? earth / total : vec3(1.0, 0.0, 0.0);
 
 	vec2 uv = at / repeat_metres;
-	vec3 albedo = texture(dirt_color, uv).rgb * dirt_tint * earth.x
-		+ texture(gravel_color, uv).rgb * gravel_tint * earth.y
-		+ texture(grass_color, uv).rgb * mix(grass_tint, vec3(0.60, 0.53, 0.32),
+	// Each earth is read only where it lies. The gradients are taken out here, where every pixel has them.
+	vec2 uv_x = dFdx(uv);
+	vec2 uv_y = dFdy(uv);
+	vec3 albedo = vec3(0.0);
+	vec3 lie = vec3(0.0);
+	if (earth.x > 0.0) {
+		albedo += textureGrad(dirt_color, uv, uv_x, uv_y).rgb * dirt_tint * earth.x;
+		lie += textureGrad(dirt_normal, uv, uv_x, uv_y).rgb * earth.x;
+	}
+	if (earth.y > 0.0) {
+		albedo += textureGrad(gravel_color, uv, uv_x, uv_y).rgb * gravel_tint * earth.y;
+		lie += textureGrad(gravel_normal, uv, uv_x, uv_y).rgb * earth.y;
+	}
+	if (earth.z > 0.0) {
+		albedo += textureGrad(grass_color, uv, uv_x, uv_y).rgb * mix(grass_tint, vec3(0.60, 0.53, 0.32),
 			smoothstep(wheat_from + 12.0, wheat_from - 12.0, world.x)) * earth.z;
-	vec3 lie = texture(dirt_normal, uv).rgb * earth.x + texture(gravel_normal, uv).rgb * earth.y
-		+ texture(grass_normal, uv).rgb * earth.z;
+		lie += textureGrad(grass_normal, uv, uv_x, uv_y).rgb * earth.z;
+	}
 	albedo *= mix(0.72, 1.12, texture(noise, at * 0.023).r);
 	float rough = 0.95;
 	// How well rain stands here.
@@ -93,31 +105,42 @@ void fragment() {
 	vec2 street = texture(streets, cut).rg;
 	float laid = concrete + street.r + street.g;
 	float on = smoothstep(0.46, 0.54, laid);
+	float soft = max(fwidth(at.x) + fwidth(at.y), 0.004);
 	if (on > 0.0) {
 		vec3 cover = vec3(0.0);
 		float cracks = smoothstep(0.035, 0.0, abs(texture(noise, at * 0.19 + jitter * 0.05).r - 0.5)) * smoothstep(0.45, 0.7, broad.r);
-		// Concrete: big poured slabs, stained along the seams, some replaced.
-		vec3 slab = slabs(at, vec2(3.0, 3.0), 0.0, 0.018);
-		vec3 poured = mix(vec3(0.075, 0.082, 0.086), vec3(0.125, 0.126, 0.122), slab.x);
-		poured *= mix(1.0, 0.72, smoothstep(0.35, 0.75, broad.r)) * (0.86 + 0.28 * grit.b);
-		poured *= 1.0 - 0.6 * slab.y;
-		// Asphalt: dark and fine, with squared-off patches of newer and older, and tar along the joints.
-		vec3 patch_a = slabs(at + 1.3, vec2(4.6, 3.1), 0.41, 0.03);
-		float patched = step(0.72, patch_a.x);
-		vec3 tar = vec3(0.036, 0.038, 0.043) * (0.72 + 0.6 * grit.b) * mix(1.0, 1.0 + 0.7 * (patch_a.z - 0.35), patched);
-		tar *= mix(1.0, 0.6, patch_a.y * patched);
-		tar = mix(tar, vec3(0.075, 0.074, 0.070), smoothstep(0.55, 0.85, broad.g) * 0.35);
-		// Paving: metre slabs in running bond, each its own shade, a few missing and a few swapped for steel plate.
-		vec3 tile = slabs(at, vec2(1.0, 0.5), 0.5, 0.012);
-		vec3 paved = mix(vec3(0.075, 0.080, 0.088), vec3(0.135, 0.135, 0.135), tile.x);
-		paved *= (0.82 + 0.34 * grit.b) * mix(1.0, 0.75, smoothstep(0.4, 0.8, broad.r));
-		float gone = step(0.965, tile.z);
-		paved = mix(paved, albedo * 0.7, gone);
-		vec3 plate = slabs(at, vec2(2.0, 2.0), 0.0, 0.02);
-		float steel = step(0.955, plate.z);
-		float tread = step(0.72, abs(sin((at.x + at.y) * 21.0)) * step(0.5, fract((at.x - at.y) * 3.3)));
-		paved = mix(paved * (1.0 - 0.7 * tile.y), vec3(0.085, 0.08, 0.078) * (1.0 + 0.5 * tread) * (1.0 - 0.7 * plate.y), steel);
-
+		// Each covering is drawn only where some of it lies.
+		vec3 poured = vec3(0.0);
+		vec3 tar = vec3(0.0);
+		vec3 paved = vec3(0.0);
+		float steel = 0.0;
+		if (concrete > 0.0) {
+			// Concrete: big poured slabs, stained along the seams, some replaced.
+			vec3 slab = slabs(at, vec2(3.0, 3.0), 0.0, 0.018, soft);
+			poured = mix(vec3(0.075, 0.082, 0.086), vec3(0.125, 0.126, 0.122), slab.x);
+			poured *= mix(1.0, 0.72, smoothstep(0.35, 0.75, broad.r)) * (0.86 + 0.28 * grit.b);
+			poured *= 1.0 - 0.6 * slab.y;
+		}
+		if (street.r > 0.0) {
+			// Asphalt: dark and fine, with squared-off patches of newer and older, and tar along the joints.
+			vec3 patch_a = slabs(at + 1.3, vec2(4.6, 3.1), 0.41, 0.03, soft);
+			float patched = step(0.72, patch_a.x);
+			tar = vec3(0.036, 0.038, 0.043) * (0.72 + 0.6 * grit.b) * mix(1.0, 1.0 + 0.7 * (patch_a.z - 0.35), patched);
+			tar *= mix(1.0, 0.6, patch_a.y * patched);
+			tar = mix(tar, vec3(0.075, 0.074, 0.070), smoothstep(0.55, 0.85, broad.g) * 0.35);
+		}
+		if (street.g > 0.0) {
+			// Paving: metre slabs in running bond, each its own shade, a few missing and a few swapped for steel plate.
+			vec3 tile = slabs(at, vec2(1.0, 0.5), 0.5, 0.012, soft);
+			paved = mix(vec3(0.075, 0.080, 0.088), vec3(0.135, 0.135, 0.135), tile.x);
+			paved *= (0.82 + 0.34 * grit.b) * mix(1.0, 0.75, smoothstep(0.4, 0.8, broad.r));
+			float gone = step(0.965, tile.z);
+			paved = mix(paved, albedo * 0.7, gone);
+			vec3 plate = slabs(at, vec2(2.0, 2.0), 0.0, 0.02, soft);
+			steel = step(0.955, plate.z);
+			float tread = step(0.72, abs(sin((at.x + at.y) * 21.0)) * step(0.5, fract((at.x - at.y) * 3.3)));
+			paved = mix(paved * (1.0 - 0.7 * tile.y), vec3(0.085, 0.08, 0.078) * (1.0 + 0.5 * tread) * (1.0 - 0.7 * plate.y), steel);
+		}
 		float sum = max(laid, 0.001);
 		cover = (poured * concrete + tar * street.r + paved * street.g) / sum;
 		cover *= 1.0 - 0.65 * cracks * (1.0 - steel);
@@ -125,7 +148,7 @@ void fragment() {
 		float edge = smoothstep(0.40, 0.46, laid) * (1.0 - smoothstep(0.54, 0.62, laid));
 		float road = street.r / sum;
 		float kerb = smoothstep(0.36, 0.42, road) * (1.0 - smoothstep(0.52, 0.58, road)) * step(0.7, laid);
-		float stones = slabs(at, vec2(1.2, 1.2), 0.0, 0.02).y;
+		float stones = slabs(at, vec2(1.2, 1.2), 0.0, 0.02, soft).y;
 		cover = mix(cover, vec3(0.20, 0.195, 0.18) * (0.75 + 0.4 * grit.b) * (1.0 - 0.6 * stones), max(kerb, edge * 0.5));
 		// Dirt drifts in from the sides.
 		cover = mix(cover, albedo, 0.55 * smoothstep(0.62, 0.9, broad.r + grain * 0.4) * (1.0 - road * 0.6));

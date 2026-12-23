@@ -56,6 +56,15 @@ resume deferred.
 - **Scripts** have a 4 ms budget a tick; resumes over it wait for the next.
 - Unmeasured at scale: database, sockets, trading, banking, making. Persistence is off the tick thread (ADR 0006).
 
+## The client (2026-12-23)
+GTX 1070, 1080p, the user's settings, settled scene: Brakeman's Cross 13 ms, the market 12, Pleasant Acres 9. **The cost is a
+pixel's, not geometry**: hiding everything past 60 m, thinning small props or shortening shadows gained little, so billboards and
+far models are not worth making yet. Halving the pixels gains 3 to 6 ms.
+- The ground shader reads only the coverings that lie at a pixel: 0.3 to 0.9 ms, same picture.
+- Reflections in puddles take 64 steps, not 128: 0.3 to 0.6 ms, same picture.
+- Tried and dropped: fading the finest grain of `nk_main` with distance (no gain that repeats); levels of detail on merged meshes.
+- The first seconds in a place run slower (15 to 23 ms at the Cross) while it is still being built.
+
 ## Start-up (2026-12-21, ADR 0031)
 Spawn to `LISTENING`: release 160 ms, debug 1.4 s, almost all content parsing. `studio play --fast` uses the release
 server. The debug figure predates the current dev profile (dependencies at opt-level 3, ours at 1), which was added for

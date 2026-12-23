@@ -46,7 +46,7 @@ const ENV := {
 	"bloom": [{"glow_enabled": false}, {}, {"glow_intensity": 1.0, "glow_bloom": 0.06, "glow_hdr_threshold": 0.9}],
 	"film": [{}, {"tonemap_mode": Environment.TONE_MAPPER_AGX, "tonemap_exposure": 1.15, "adjustment_enabled": true,
 		"adjustment_contrast": 1.14}],
-	"puddles": [{}, {"ssr_enabled": true, "ssr_max_steps": 128}],
+	"puddles": [{}, {"ssr_enabled": true, "ssr_max_steps": 64}],
 }
 const SUN := {
 	"sun_shadows": [{"shadow_enabled": false}, {}, {"directional_shadow_mode": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
