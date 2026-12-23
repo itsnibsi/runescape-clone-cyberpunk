@@ -7,10 +7,11 @@ const TIMEOUT_MS := 10000
 const UiThemeOf := preload("res://scripts/ui/ui_theme.gd")
 const GroundItemsOf := preload("res://scripts/ground_items.gd")
 const TileSpaceOf := preload("res://scripts/tile_space.gd")
+const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
-	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline"],
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife"],
 	["carrying", "dressing", "banking", "shopping", "second_player"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
 ]
@@ -2038,6 +2039,55 @@ func _skyline(world: Node3D, conn: Node) -> Variant:
 		conn.say("::var footing_band %d" % lit)
 		if not await _until(func() -> bool: return _tower_lights(world) == [lit, lit, 6]):
 			return "at %d the near and far towers show %s (lit near, lit far, of)" % [lit, _tower_lights(world)]
+	return ""
+
+## The animals: there in the open, gone when switched off, in the studio and below ground, still under reduced motion,
+## and never through a wall on the wing.
+func _wildlife(world: Node3D, conn: Node) -> Variant:
+	await _stand_at(world, conn, Vector2i(92, 31))
+	if not await _until(func() -> bool: return world.map.settled()):
+		return "the map never settled"
+	var life: Node3D = world.get_node("Wildlife")
+	var was: int = world.quality.values.get("life", 2)
+	var animals := [0, 0, 0]
+	for level: int in [0, 1, 2]:
+		world.quality.values.life = level
+		life._process(0.016)
+		animals[level] = life.population() if life.visible else 0
+	if animals[0] != 0 or animals[1] == 0 or animals[1] > animals[2]:
+		return "Off, Some and All show %s animals" % [animals]
+	world._studio = true
+	life._process(0.016)
+	var in_studio := life.visible
+	world._studio = false
+	var plane: int = world.plane
+	world.plane = -1
+	life._process(0.016)
+	var below := life.visible
+	world.plane = plane
+	if in_studio or below:
+		return "shown in the studio (%s) or below ground (%s)" % [in_studio, below]
+	Accessibility.reduced_motion = true
+	life._until_glints = 0.0
+	life._process(0.016)
+	var lights: int = life.lights()
+	Accessibility.reduced_motion = false
+	if lights != 0:
+		return "%d moths and fireflies under reduced motion" % lights
+	# Walk up to the flock and let them go up, round and down again.
+	await _stand_at(world, conn, Vector2i(94, 31))
+	life._stats = true
+	life._clips = 0
+	var flew := false
+	for i in 400:
+		life._process(0.05)
+		flew = flew or life.flying() > 0
+	life._stats = false
+	world.quality.values.life = was
+	if not flew:
+		return "no bird took off when walked at"
+	if life._clips > 0:
+		return "birds were inside walls for %d frames" % life._clips
 	return ""
 
 func _tower_lights(world: Node3D) -> Array:

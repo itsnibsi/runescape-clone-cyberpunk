@@ -20,7 +20,7 @@ const EFFECTS: Array[Dictionary] = [
 	{"id": "film", "group": "Atmosphere", "title": "Film colours", "levels": ["Off", "On"], "cost": "light",
 		"about": "More contrast and gentler highlights, like a photograph."},
 	{"id": "life", "group": "Atmosphere", "title": "Wildlife", "levels": ["Off", "Some", "All"], "cost": "light",
-		"about": "Birds, small animals, moths and fireflies. They are only for looking at."},
+		"about": "Birds, beasts, fish, moths and fireflies. They are only for looking at."},
 	{"id": "puddles", "group": "Image", "title": "Reflective puddles", "levels": ["Off", "On"], "cost": "light",
 		"about": "Standing water reflects what is around it."},
 	{"id": "aa", "group": "Image", "title": "Anti-aliasing", "levels": ["Off", "2x", "4x"], "cost": "light",

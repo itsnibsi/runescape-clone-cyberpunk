@@ -1,6 +1,6 @@
 extends Node3D
 ## The small lives of the world: birds that burst up when walked at, beasts that bolt or stand and watch, rats along
-## walls, a heron, fish, moths, fireflies, bats and falling leaves. Looks only: nothing here can be clicked, blocks a
+## walls, a heron, fish, moths, fireflies and bats. Looks only: nothing here can be clicked, blocks a
 ## tile or is known to the server. Which animal lives where is `client/wildlife/wildlife.json`, read against the map
 ## (ground, what stands there, water, collision) and seeded by place, so a place keeps its own. The models are
 ## `tools/blender/neon/fauna.py`. See `docs/design/maps.md` > Wildlife.
@@ -30,6 +30,8 @@ const IS_COVER := 2
 const IS_TREE := 4
 const IS_LAMP := 8
 const IS_PERCH := 16
+const IS_FOOD := 32
+const IS_STRUNG := 64
 
 enum { IDLE, STARTLE, AIR, LAND, LOOK, MOVE, FLEE }
 
@@ -40,6 +42,14 @@ const LAMPS := ["street_lamp", "lamp_low", "lamp_double", "yard_lamp", "city_lam
 const PERCHES := ["shed_wall", "house_wall", "rock_wall", "hedge", "chain_fence", "footing_fence", "wire_fence",
 	"footing_post", "power_pole", "container_", "cargo_stack", "grey_cargo", "crate", "rusty_drum", "street_lamp",
 	"lamp_low", "bench", "hay_bales", "line_barrier", "road_barrier", "stump", "fallen_log", "battery_wall", "scrap_wall"]
+## Where there are crumbs: pigeons settle by these.
+const FOOD := ["bench", "city_bench", "table_", "stall_", "noodle", "city_food_stall", "market_", "food_crates",
+	"city_bin", "dumpster", "trash_bags", "acres_bin"]
+## Anything that stands this far above its foot is something to fly over or round; past `TOO_HIGH`, round.
+## Strung overhead: the box is mostly air, so it is no roof.
+const STRUNG := ["lanterns", "cables", "dead_cable", "laundry_line", "footing_lantern_line"]
+const ROOF_FROM := 1.3
+const TOO_HIGH := 7.0
 
 ## How each model is jointed (metres): wing root out and up, hips (and whether the legs tuck in flight), neck.
 const BODIES := {
@@ -79,6 +89,10 @@ class Animal:
 	var gone := 0.0  # metres run, for the step
 	var owed := 0.0  # seconds not yet lived
 	var turn := 0  # which frame of four it is thought about on, when calm
+	var many: MultiMesh  # what it is drawn with
+	var size := 1.0
+	var bird := false
+	var drawn_as := Transform3D.IDENTITY  # as last thought about
 
 class Group:
 	var cell: Vector2i
@@ -94,6 +108,7 @@ class Cell:
 	var reeds: Array[Vector2i] = []
 	var group_list: Array[Group] = []
 	var glow: Array[Vector3] = []  # where fireflies hang
+	var food: Array[Vector2i] = []
 	var peopled := false
 
 var world: Node3D
@@ -105,6 +120,9 @@ var _map: Node3D
 var _library: RefCounted
 var _cells := {}  # Vector2i -> Cell
 var _rows := {}  # map square -> its ground rows, [] where there is none
+var _roofs := {}  # map square -> the height of what stands on each of its tiles
+## Frames a bird on the wing spent inside something (`--wildlife-stats` prints it; it should stay 0).
+var _clips := 0
 var _indexing: Variant = null  # {square, objects, next}
 var _classes := {}  # map object key -> its class bits
 var _tops := {}  # object key -> the model's box, or null
@@ -114,7 +132,6 @@ var _drawn := {}  # species -> instances this frame
 var _materials: Array[ShaderMaterial] = []
 var _moths: MultiMesh
 var _flies: MultiMesh
-var _leaves: MultiMesh
 var _bats: MultiMesh
 var _rings: MultiMesh
 var _fish: MultiMesh
@@ -124,6 +141,8 @@ var _until_fish := 1.0
 var _until_glints := 0.0
 var _clock := 0.0
 var _last := Vector3(1e9, 0, 0)
+var _peopled_at := Vector2(1e9, 0)
+var _wanting := true  # cells near by still wait for their animals
 var _frame := 0
 var _parts := [0, 0, 0, 0]  # microseconds: peopling, living, water, lights
 var _worst := 0
@@ -145,22 +164,20 @@ func _ready() -> void:
 	for kind: String in _data.get("species", {}):
 		var spec: Dictionary = _data.species[kind]
 		_swarm[kind] = _many(_mesh(spec.model), _creature(spec.model, 0), 64)
-	_moths = _many(_quad(), _glint(0, Color(1.0, 0.86, 0.6, 0.95), 1.5, 0.085, Vector2(18, 24)), 64)
-	_flies = _many(_quad(), _glint(1, Color(0.82, 1.0, 0.42, 1.0), 2.4, 0.13, Vector2(24, 31)), 200)
+	_moths = _many(_quad(), _glint(0, Color(1.0, 0.86, 0.6, 0.95), 1.5, 0.07, Vector2(18, 24)), 64)
+	_flies = _many(_quad(), _glint(1, Color(0.8, 0.94, 0.46, 0.85), 1.5, 0.12, Vector2(24, 31)), 200)
 	_rings = _many(_quad(), _glint(2, Color(0.6, 0.74, 0.86, 0.6), 0.8, 1.0, Vector2(30, 38)), 12)
-	_fish = _many(_mesh("fish"), _creature("fish", 0), 4)
-	var leaf := _creature("fish", 2)
-	leaf.set_shader_parameter("fade", Vector2(18, 23))
-	leaf.set_shader_parameter("lift", 0.18)
-	_leaves = _many(_leaf(), leaf, 72)
-	var bat := _creature("bat", 1)
-	bat.set_shader_parameter("fade", Vector2(55, 70))
-	bat.set_shader_parameter("lift", 0.0)
 	var roosts: Array = _data.get("bats", [])
 	var count := 0
 	for roost: Dictionary in roosts:
 		count += int(roost.count)
-	_bats = _many(_mesh("bat"), bat, maxi(count, 1))
+	if _data.get("fish", false):
+		_fish = _many(_mesh("fish"), _creature("fish", 0), 4)
+	if count > 0:
+		var bat := _creature("bat", 1)
+		bat.set_shader_parameter("fade", Vector2(55, 70))
+		bat.set_shader_parameter("lift", 0.0)
+		_bats = _many(_mesh("bat"), bat, count)
 	_rng.seed = 11
 
 # ---- what is drawn with ----
@@ -216,24 +233,6 @@ func _quad() -> Mesh:
 	quad.size = Vector2(2, 2)
 	return quad
 
-## A leaf: a pointed blade, two triangles, its colour stored as a square root like the kit's.
-func _leaf() -> Mesh:
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(0, 0, 0.09), Vector3(0.05, 0.01, 0), Vector3(0, 0, -0.07), Vector3(-0.05, 0.01, 0)])
-	var normals := PackedVector3Array()
-	var colours := PackedColorArray()
-	for i in 4:
-		normals.append(Vector3.UP)
-		colours.append(Color(0.62, 0.5, 0.24))
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colours
-	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
-
 # ---- each frame ----
 
 func _process(delta: float) -> void:
@@ -260,7 +259,8 @@ func _process(delta: float) -> void:
 	var t1 := Time.get_ticks_usec()
 	_live(delta, player)
 	var t2 := Time.get_ticks_usec()
-	_water(delta, player)
+	if _fish != null:
+		_water(delta, player)
 	var t3 := Time.get_ticks_usec()
 	_until_glints -= delta
 	if _until_glints <= 0.0 or jumped:
@@ -285,9 +285,14 @@ func _process(delta: float) -> void:
 			var animals := 0
 			for kind: String in _swarm:
 				animals += _swarm[kind].visible_instance_count
-			print("WILDLIFE %.0f us a frame (people %d, live %d, water %d, lights %d; worst %d), %d animals, %d moths, %d fireflies, %d leaves" % [
+			print("WILDLIFE %.0f us a frame (people %d, live %d, water %d, lights %d; worst %d), %d animals, %d moths, %d fireflies, %d fly-throughs" % [
 					_stat_usec / 300.0, _parts[0] / 300, _parts[1] / 300, _parts[2] / 300, _parts[3] / 300, _worst,
-					animals, _moths.visible_instance_count, _flies.visible_instance_count, _leaves.visible_instance_count])
+					animals, _moths.visible_instance_count, _flies.visible_instance_count, _clips])
+			for kind: String in _swarm:
+				for cell: Cell in _cells.values():
+					for group in cell.group_list:
+						if group.animals[0].kind == kind and group.animals[0].pos.distance_to(player) < 30.0:
+							print("WILDLIFE at %s %.0f,%.0f (%d)" % [kind, group.animals[0].pos.x, -group.animals[0].pos.z, group.animals.size()])
 			_parts = [0, 0, 0, 0]
 			_worst = 0
 			_stat_frames = 0
@@ -299,12 +304,30 @@ func _materials_of(many: MultiMesh) -> ShaderMaterial:
 			return node.material_override
 	return null
 
+## How many animals are about, how many are on the wing, and how many moths and fireflies (the world smoke asks).
+func population(state := -1) -> int:
+	var count := 0
+	for cell: Cell in _cells.values():
+		for group in cell.group_list:
+			for a in group.animals:
+				if state < 0 or a.state == state:
+					count += 1
+	return count
+
+func flying() -> int:
+	return population(AIR)
+
+func lights() -> int:
+	return _moths.visible_instance_count + _flies.visible_instance_count
+
 func _forget() -> void:
 	_cells.clear()
 	_rows.clear()
+	_roofs.clear()
 	_indexing = null
 	_jumps.clear()
 	_last = Vector3(1e9, 0, 0)
+	_wanting = true
 
 # ---- reading the map ----
 
@@ -362,20 +385,26 @@ func _index(square: Vector2i, budget: int) -> bool:
 		var what: int = _classes.get(placed.key, -1)
 		if what < 0:
 			what = _class_of(placed.key)
-		if what == 0:
-			continue
 		var tile := Vector2i(placed.x, placed.y)
-		var cell := _cell(Vector2i(floori(tile.x / float(CELL)), floori(tile.y / float(CELL))))
+		var key := Vector2i(floori(tile.x / float(CELL)), floori(tile.y / float(CELL)))
 		if what & IS_REEDS:
-			cell.reeds.append(tile)
+			_cell(key).reeds.append(tile)
 		elif what & IS_COVER:
-			cell.cover.append(tile)
-		if not what & (IS_TREE | IS_LAMP | IS_PERCH):
+			_cell(key).cover.append(tile)
+		if what & IS_FOOD:
+			_cell(key).food.append(tile)
+		if what & (IS_REEDS | IS_COVER):
 			continue
 		var box: Variant = _box(placed.key)
 		if box == null:
 			continue
 		var stands: Transform3D = _map.standing(placed, TileSpace.ground(Vector2(tile) + Vector2(0.5, 0.5)))
+		var around: AABB = stands * (box as AABB)
+		if around.end.y - stands.origin.y > ROOF_FROM and not what & IS_STRUNG:
+			_raise(around)
+		if not what & (IS_TREE | IS_LAMP | IS_PERCH):
+			continue
+		var cell := _cell(key)
 		var top: Vector3 = stands * Vector3(box.get_center().x, box.end.y, box.get_center().z)
 		if what & IS_TREE:
 			cell.trees.append(Vector3(top.x, top.y * 0.82, top.z))
@@ -390,6 +419,30 @@ func _index(square: Vector2i, budget: int) -> bool:
 	_indexing = null
 	return true
 
+## Mark the tiles under `around` as standing that high.
+func _raise(around: AABB) -> void:
+	var x0 := floori(around.position.x + 0.3)
+	var y0 := floori(-around.end.z + 0.3)
+	var x1 := maxi(x0, floori(around.end.x - 0.3))
+	var y1 := maxi(y0, floori(-around.position.z - 0.3))
+	for x in range(x0, mini(x1, x0 + 40) + 1):
+		for y in range(y0, mini(y1, y0 + 40) + 1):
+			var square := Vector2i(floori(x / float(SQUARE)), floori(y / float(SQUARE)))
+			if not _roofs.has(square):
+				var flat := []
+				flat.resize(SQUARE * SQUARE)
+				flat.fill(-100.0)
+				_roofs[square] = flat
+			var at := posmod(y, SQUARE) * SQUARE + posmod(x, SQUARE)
+			_roofs[square][at] = maxf(_roofs[square][at], around.end.y)
+
+## The height of what stands at a point of the world, far below ground where nothing does.
+func _roof(at: Vector3) -> float:
+	var x := floori(at.x)
+	var y := floori(-at.z)
+	var grid: Variant = _roofs.get(Vector2i(floori(x / float(SQUARE)), floori(y / float(SQUARE))))
+	return -100.0 if grid == null else grid[posmod(y, SQUARE) * SQUARE + posmod(x, SQUARE)]
+
 func _class_of(object: String) -> int:
 	var key := object.trim_prefix("object.")
 	var what := 0
@@ -403,6 +456,10 @@ func _class_of(object: String) -> int:
 		what |= IS_LAMP
 	if _is_a(key, PERCHES):
 		what |= IS_PERCH
+	if _is_a(key, STRUNG):
+		what |= IS_STRUNG
+	if _is_a(key, FOOD):
+		what |= IS_FOOD
 	_classes[object] = what
 	return what
 
@@ -423,6 +480,10 @@ func _box(key: String) -> Variant:
 
 func _populate(player: Vector3, jumped: bool) -> void:
 	var here := Vector2(player.x, -player.z)
+	if not jumped and not _wanting and here.distance_to(_peopled_at) < 1.5:
+		return
+	_peopled_at = here
+	_wanting = true
 	var centre := Vector2i((here / CELL).floor())
 	var reach := ceili(NEAR / CELL)
 	var want: Array[Vector2i] = []
@@ -435,6 +496,7 @@ func _populate(player: Vector3, jumped: bool) -> void:
 		for key: Vector2i in _cells.keys():
 			_drop_if_far(key, here)
 	if want.is_empty():
+		_wanting = false
 		return
 	want.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return (Vector2(a) * CELL).distance_squared_to(here - Vector2.ONE * CELL * 0.5) \
@@ -488,11 +550,12 @@ func _people(key: Vector2i, player: Vector3) -> void:
 		for flock: Dictionary in _data.get("flocks", []):
 			if flock.species == kind and Vector2i(floori(flock.at[0] / float(CELL)), floori(flock.at[1] / float(CELL))) == key:
 				_gather(cell, key, kind, spec, Vector2i(flock.at[0], flock.at[1]), int(flock.count), own_rng)
-		var chance: float = spec.chance * (0.55 if _level == 1 else 1.0)
+		var crumbs: bool = spec.get("food", false) and not cell.food.is_empty()
+		var chance: float = (spec.chance * (2.0 if crumbs else 1.0)) * (0.55 if _level == 1 else 1.0)
 		if own_rng.randf() > chance:
 			continue
 		var where: String = spec.where
-		if where == "town" and not town or where == "wild" and town:
+		if where == "town" and not town or where == "wild" and town or not _lives_at(spec, corner.x + CELL / 2):
 			continue
 		if spec.has("water") and water.size() < int(spec.water):
 			continue
@@ -510,15 +573,32 @@ func _people(key: Vector2i, player: Vector3) -> void:
 		var count := own_rng.randi_range(int(spec.group[0]), int(spec.group[1]))
 		if _level == 1:
 			count = ceili(count / 2.0)
-		_gather(cell, key, kind, spec, places[own_rng.randi_range(0, places.size() - 1)], count, own_rng)
+		var anchor: Vector2i = places[own_rng.randi_range(0, places.size() - 1)]
+		if crumbs:
+			# By the stall or the bench, on the first side of it that is open.
+			var by := cell.food[own_rng.randi_range(0, cell.food.size() - 1)]
+			for step: Vector2i in [Vector2i(0, -2), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(1, -1), Vector2i(-1, -1)]:
+				if _free(by + step):
+					anchor = by + step
+					break
+		_gather(cell, key, kind, spec, anchor, count, own_rng)
 	# Fireflies keep to reeds, and to grass under trees, away from any town.
-	if not town:
+	if not town and _lives_at(_data.get("fireflies", {"areas": []}), corner.x + CELL / 2):
 		var spots := cell.reeds.duplicate()
-		if cell.trees.size() >= 5:
+		if cell.trees.size() >= 2 or cell.cover.size() >= 8:
 			spots.append_array(cell.cover)
-		var most := mini(spots.size(), 5 if not cell.reeds.is_empty() else 3)
+		var most := mini(spots.size(), 3 if not cell.reeds.is_empty() else 2)
 		for i in most:
 			cell.glow.append(_at(spots[rng.randi_range(0, spots.size() - 1)]))
+
+## Whether a species' `areas` (stretches of x, where given) take in `x`.
+func _lives_at(spec: Dictionary, x: int) -> bool:
+	if not spec.has("areas"):
+		return true
+	for stretch: Array in spec.areas:
+		if x >= stretch[0] and x <= stretch[1]:
+			return true
+	return false
 
 ## A water tile with land beside it, where something long-legged can stand.
 func _shallow(tile: Vector2i) -> bool:
@@ -553,6 +633,10 @@ func _gather(cell: Cell, key: Vector2i, kind: String, spec: Dictionary, anchor: 
 		animal.face = animal.yaw
 		animal.seed = rng.randf()
 		animal.turn = i
+		animal.many = _swarm[kind]
+		animal.size = spec.get("scale", 1.0)
+		animal.bird = spec.kind == "bird"
+		animal.drawn_as = _xf(animal)
 		animal.until = rng.randf_range(0.2, 2.5)
 		animal.phase = rng.randf() * TAU
 		group.animals.append(animal)
@@ -561,17 +645,19 @@ func _gather(cell: Cell, key: Vector2i, kind: String, spec: Dictionary, anchor: 
 ## Somewhere for one of a group to be: on something low to perch on, or on the ground near `anchor`.
 func _place(cell: Cell, spec: Dictionary, anchor: Vector2i, rng: RandomNumberGenerator) -> Variant:
 	if spec.kind == "bird" and rng.randf() < float(spec.perch):
-		var near := cell.perches.filter(func(p: Vector3) -> bool: return Vector2(p.x - anchor.x, -p.z - anchor.y).length() < 9.0)
+		var near := cell.perches.filter(func(p: Vector3) -> bool: return Vector2(p.x - anchor.x, -p.z - anchor.y).length() < 9.0 and _roof(p) <= p.y + 0.15)
 		if not near.is_empty():
 			return near[rng.randi_range(0, near.size() - 1)]
 	var spread := 3 if spec.kind == "bird" else 4
 	for i in 12:
 		var tile := anchor + Vector2i(rng.randi_range(-spread, spread), rng.randi_range(-spread, spread))
 		if spec.get("shallows", false):
-			if _shallow(tile):
+			if _shallow(tile) and _roof(_at(tile)) <= _at(tile).y + 0.2:
 				return _at(tile) - Vector3(0, 0.22, 0)
 		elif _free(tile) and (not spec.get("walls", false) or _by_wall(tile)):
 			var at := _at(tile, Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35)))
+			if spec.kind == "bird" and _roof(at) > at.y + 0.2:
+				continue  # under something: it could not get up from there
 			return at + _wall_side(tile) if spec.get("walls", false) else at
 	return null
 
@@ -594,26 +680,35 @@ func _live(delta: float, player: Vector3) -> void:
 				var away := Vector2(a.pos.x - player.x, a.pos.z - player.z).length()
 				if away > AWAKE and a.state != AIR and a.state != LAND:
 					continue
-				# What is standing about, out of the way, is thought about every fourth frame.
+				# What is standing about, out of the way, is not thought about every frame.
 				a.owed += delta
-				var calm: bool = (a.state == IDLE or a.state == LOOK) and (away > 12.0 or a.act == 0 and away > 8.0)
-				if not calm or (_frame + a.turn) % 4 == 0:
+				var every := 1
+				if a.state == IDLE or a.state == LOOK:
+					if away > 9.0:
+						every = 4 if a.act < 2 else 2
+				elif away > 16.0 and a.state != STARTLE:
+					every = 2
+				if every == 1 or (_frame + a.turn) % every == 0:
 					a.t += a.owed
-					if a.spec.kind == "bird":
+					if a.bird:
 						_bird(a, a.owed, player)
 					else:
 						_beast(a, a.owed, player)
 					a.owed = 0.0
-				var many: MultiMesh = _swarm[a.kind]
+					a.drawn_as = _xf(a)
+				var many := a.many
 				var i: int = _drawn[a.kind]
 				if i >= many.instance_count:
 					continue
-				var basis := Basis.from_euler(Vector3(a.pitch, a.yaw, a.roll), EULER_ORDER_YXZ)
-				many.set_instance_transform(i, Transform3D(basis.scaled_local(Vector3.ONE * float(a.spec.get("scale", 1.0))), a.pos))
+				many.set_instance_transform(i, a.drawn_as)
 				many.set_instance_custom_data(i, Color(a.phase, a.amp, a.fold, a.dip))
 				_drawn[a.kind] = i + 1
 	for kind: String in _swarm:
 		_swarm[kind].visible_instance_count = _drawn[kind]
+
+func _xf(a: Animal) -> Transform3D:
+	var basis := Basis.from_euler(Vector3(a.pitch, a.yaw, a.roll), EULER_ORDER_YXZ)
+	return Transform3D(basis.scaled_local(Vector3.ONE * a.size), a.pos)
 
 func _to(a: Animal, state: int, until := 1.0) -> void:
 	a.state = state
@@ -644,11 +739,16 @@ func _startle(a: Animal, player: Vector3) -> void:
 	for other in a.group.animals:
 		if other != a and other.state == IDLE and other.pos.distance_to(a.pos) < 9.0:
 			_to(other, STARTLE, _rng.randf_range(0.06, 0.45))
-	# Where they mean to make for: the far side of where they were from you.
+	# Where they mean to make for: the far side of where they were from you, and open sky if there is any that way.
 	var from := a.pos - player
 	from.y = 0.0
-	var off := from.normalized().rotated(Vector3.UP, _rng.randf_range(-0.7, 0.7)) * _rng.randf_range(8.0, 13.0)
-	a.group.roost = Vector3(a.pos.x + off.x, a.pos.y, a.pos.z + off.z)
+	var far := _rng.randf_range(8.0, 13.0)
+	var swing := _rng.randf_range(-0.7, 0.7)
+	for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]:
+		var off := from.normalized().rotated(Vector3.UP, swing + turn) * far
+		a.group.roost = Vector3(a.pos.x + off.x, a.pos.y, a.pos.z + off.z)
+		if _roof(a.group.roost) < a.pos.y + 0.5:
+			break
 
 func _take_off(a: Animal, player: Vector3) -> void:
 	var from := a.pos - player
@@ -674,15 +774,22 @@ func _idle_bird(a: Animal, delta: float) -> void:
 	var perched := a.pos.y - TileSpace.surface(a.pos.x, a.pos.z) > 0.2
 	a.pos.y = a.spot.y
 	match a.act:
-		1:  # peck, twice or thrice
-			var beat := absf(sin(a.t * 9.0))
-			a.dip = beat * (0.7 if wading else 1.5)
-			a.pitch = beat * (0.1 if wading else 0.35)
+		1:  # peck: down, hold, up, the whole bird tipping over its feet
+			var k := fposmod(a.t * 2.2, 1.0)
+			var down := minf(sin(minf(k / 0.6, 1.0) * PI) * 1.6, 1.0)
+			a.dip = down * (0.7 if wading else 1.6)
+			a.pitch = down * (0.1 if wading else 0.7)
 		2:  # a hop
 			var k := minf(a.t / 0.26, 1.0)
 			a.pos = a.home.lerp(a.spot, k)
 			a.pos.y = a.spot.y + sin(k * PI) * 0.14
 			a.dip = 0.0
+		3:  # a walk, head going
+			a.pos = a.pos.move_toward(a.spot, delta * 0.55)
+			a.pos.y = TileSpace.surface(a.pos.x, a.pos.z)
+			a.dip = maxf(sin(a.t * 11.0), 0.0) * 0.6 - 0.15
+			a.amp = 1.0
+			a.phase = fposmod(a.phase + delta * 13.0, TAU)
 		_:
 			a.dip = lerpf(a.dip, -0.1, delta * 6.0)
 	if a.t < a.until or Accessibility.reduced_motion:
@@ -691,17 +798,19 @@ func _idle_bird(a: Animal, delta: float) -> void:
 	a.t = 0.0
 	if roll < 0.38 and not perched:
 		a.act = 1
-		a.until = _rng.randf_range(0.7, 1.6)
-	elif roll < 0.62 and not perched and not wading:
-		var step := Vector3(sin(a.face), 0, cos(a.face)).rotated(Vector3.UP, _rng.randf_range(-1.0, 1.0)) * _rng.randf_range(0.2, 0.45)
+		a.until = _rng.randf_range(0.9, 2.3)
+	elif roll < 0.74 and not perched and not wading:
+		var walk := roll < 0.64
+		var step := Vector3(sin(a.face), 0, cos(a.face)).rotated(Vector3.UP, _rng.randf_range(-1.2, 1.2))
+		step *= _rng.randf_range(0.5, 1.3) if walk else _rng.randf_range(0.2, 0.45)
 		var to := a.spot + step
-		if _free(TileSpace.to_tile(to)):
+		if _free(TileSpace.to_tile(to)) and _roof(to) <= TileSpace.surface(to.x, to.z) + 0.2:
 			to.y = TileSpace.surface(to.x, to.z)
 			a.face = atan2(step.x, step.z)
 			a.home = a.spot
 			a.spot = to
-			a.act = 2
-			a.until = 0.3 + _rng.randf() * 0.5
+			a.act = 3 if walk else 2
+			a.until = step.length() / 0.55 if walk else 0.3 + _rng.randf() * 0.5
 	else:
 		a.act = 0
 		a.face += _rng.randf_range(-1.6, 1.6)
@@ -734,7 +843,7 @@ func _settle(a: Animal, player: Vector3) -> bool:
 	var anchor := TileSpace.to_tile(roost)
 	for i in 8:
 		var spot: Variant = _place(cell, a.spec, anchor, _rng) if cell != null else null
-		if spot != null and Vector2(spot.x - player.x, spot.z - player.z).length() > clear:
+		if spot != null and Vector2(spot.x - player.x, spot.z - player.z).length() > clear and _roof(spot) <= spot.y + 0.2:
 			a.spot = spot
 			a.home = spot
 			_to(a, LAND)
@@ -764,16 +873,45 @@ func _land(a: Animal, delta: float, player: Vector3) -> void:
 	if flat < 1.0:
 		a.pitch = lerp_angle(a.pitch, -0.75, minf(1.0, delta * 8.0))
 		a.amp = lerpf(a.amp, float(a.spec.amp) * 1.1, delta * 8.0)
-	if to.length() < 0.12 or a.t > 11.0:
+	if to.length() >= 0.6 and a.t > 9.0:
+		_to(a, AIR, _rng.randf_range(1.0, 2.0))  # that spot cannot be got at: another
+		return
+	if to.length() < 0.12 or a.t > 9.0:
 		a.pos = a.spot
 		a.vel = Vector3.ZERO
 		a.face = a.yaw
 		a.act = 0
 		_to(a, IDLE, _rng.randf_range(0.4, 2.0))
 
+## Over what is low enough to go over, round what is not, and never into either.
+func _clear_way(a: Animal, delta: float) -> void:
+	var level := Vector3(a.vel.x, 0.0, a.vel.z)
+	var near := a.pos + level * 0.2
+	var ahead := a.pos + level * 0.5
+	var top := maxf(_roof(near), _roof(ahead))
+	if top > a.pos.y - 0.25:
+		if top - TileSpace.surface(ahead.x, ahead.z) > TOO_HIGH:
+			for turn: float in [0.8, -0.8, 1.6, -1.6, 2.4, -2.4, PI]:
+				var way := level.rotated(Vector3.UP, turn * a.group.turn)
+				if _roof(a.pos + way * 0.5) < a.pos.y and _roof(a.pos + way * 0.2) < a.pos.y:
+					a.vel.x = way.x
+					a.vel.z = way.z
+					a.group.roost = a.pos + way.normalized() * 6.0
+					break
+		else:
+			a.vel.y = maxf(a.vel.y, clampf((top + 0.5 - a.pos.y) * 5.0, 0.0, 4.5))
+	var step := a.vel * delta
+	if _roof(a.pos + step) > (a.pos + step).y + 0.15:
+		# Not through it: straight up until it is under the belly.
+		a.pos.y += maxf(step.y, 4.0 * delta)
+	else:
+		a.pos += step
+
 func _move_on_wing(a: Animal, delta: float) -> void:
-	a.pos += a.vel * delta
+	_clear_way(a, delta)
 	a.pos.y = maxf(a.pos.y, TileSpace.surface(a.pos.x, a.pos.z) - 0.25)
+	if _stats and _roof(a.pos) > a.pos.y + 0.2:
+		_clips += 1
 	var flat := Vector2(a.vel.x, a.vel.z).length()
 	var was := a.yaw
 	if flat > 0.3:
@@ -952,12 +1090,12 @@ func _ring(at: Vector3, size: float) -> void:
 
 func _glints(player: Vector3) -> void:
 	if Accessibility.reduced_motion:
-		for many: MultiMesh in [_moths, _flies, _leaves, _bats]:
-			many.visible_instance_count = 0
+		for many: MultiMesh in [_moths, _flies, _bats]:
+			if many != null:
+				many.visible_instance_count = 0
 		return
 	var lamps: Array[Vector3] = []
 	var glow: Array[Vector3] = []
-	var trees: Array[Vector3] = []
 	var centre := Vector2i((Vector2(player.x, -player.z) / CELL).floor())
 	for dx in range(-2, 3):
 		for dy in range(-2, 3):
@@ -966,10 +1104,11 @@ func _glints(player: Vector3) -> void:
 				continue
 			lamps.append_array(cell.lamps)
 			glow.append_array(cell.glow)
-			trees.append_array(cell.trees)
-	_hang(_moths, lamps, player, 26.0, 4 if _level == 2 else 2)
-	_hang(_flies, glow, player, 33.0, 5 if _level == 2 else 3)
-	_hang(_leaves, trees if _level == 2 else ([] as Array[Vector3]), player, 24.0, 3)
+	if _data.get("moths", false):
+		_hang(_moths, lamps, player, 26.0, 3 if _level == 2 else 2)
+	_hang(_flies, glow, player, 33.0, 4 if _level == 2 else 2)
+	if _bats == null:
+		return
 	var i := 0
 	for roost: Dictionary in _data.get("bats", []):
 		if Vector2(roost.at[0] - player.x, -roost.at[1] - player.z).length() > 80.0 or _level < 2:

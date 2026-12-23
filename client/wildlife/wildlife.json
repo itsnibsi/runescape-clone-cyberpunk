@@ -1,42 +1,18 @@
 {
  "towns": [[-8, 8, 75, 44], [-8, 57, 51, 96], [116, 0, 195, 63], [270, 20, 320, 70], [448, 0, 510, 63], [-448, 0, -384, 110], [900, -10, 1070, 160]],
+ "moths": false,
+ "fish": false,
  "species": {
-  "pigeon": {"kind": "bird", "model": "pigeon", "scale": 1.15, "where": "town", "ground": "pcadg", "chance": 0.3, "group": [3, 6], "perch": 0.3,
-    "flee": 5.0, "speed": 5.5, "height": 4.5, "flap": 9.0, "amp": 1.1, "air": [3.0, 6.0]},
-  "crow": {"kind": "bird", "model": "crow", "scale": 1.25, "where": "wild", "ground": "dgmpa", "chance": 0.22, "group": [2, 5], "perch": 0.5,
-    "flee": 6.0, "speed": 6.0, "height": 6.5, "flap": 5.0, "amp": 1.0, "air": [4.0, 8.0]},
-  "gull": {"kind": "bird", "model": "gull", "scale": 1.15, "where": "any", "ground": "dgmpac", "water": 14, "chance": 0.55, "group": [2, 4], "perch": 0.3,
-    "flee": 5.5, "speed": 6.0, "height": 6.0, "flap": 3.6, "amp": 0.9, "air": [5.0, 9.0]},
-  "heron": {"kind": "bird", "model": "heron", "where": "any", "shallows": true, "water": 14, "chance": 0.4, "group": [1, 1], "perch": 0.0,
-    "flee": 9.0, "speed": 4.2, "height": 5.0, "flap": 1.9, "amp": 0.85, "air": [5.0, 8.0]},
-  "rabbit": {"kind": "beast", "model": "rabbit", "scale": 1.2, "where": "wild", "ground": "md", "need": {"cover": 6}, "chance": 0.3, "group": [1, 3],
-    "flee": 7.0, "watch": 11.0, "speed": 6.5, "amble": 1.6, "hop": 0.24, "stride": 1.1},
-  "fox": {"kind": "beast", "model": "fox", "where": "wild", "ground": "mdg", "need": {"trees": 8}, "chance": 0.09, "group": [1, 1],
-    "flee": 9.0, "watch": 19.0, "speed": 5.0, "amble": 1.1, "hop": 0.06, "stride": 0.9},
-  "deer": {"kind": "beast", "model": "deer", "where": "wild", "ground": "md", "need": {"trees": 12}, "chance": 0.1, "group": [1, 3],
-    "flee": 11.0, "watch": 21.0, "speed": 6.0, "amble": 0.8, "hop": 0.22, "stride": 1.7},
-  "rat": {"kind": "beast", "model": "rat", "scale": 1.15, "where": "town", "ground": "pcadg", "walls": true, "chance": 0.25, "group": [1, 2],
-    "flee": 4.0, "watch": 0.0, "speed": 4.5, "amble": 2.2, "hop": 0.025, "stride": 0.35}
+  "pigeon": {"kind": "bird", "model": "pigeon", "scale": 1.15, "where": "town", "ground": "pcadg", "food": true, "chance": 0.13, "group": [3, 5], "perch": 0.3,
+    "flee": 5.0, "speed": 5.5, "height": 4.5, "flap": 9.0, "amp": 1.1, "air": [3.0, 6.0]}
  },
  "flocks": [
-  {"species": "pigeon", "at": [36, 33], "count": 10},
-  {"species": "pigeon", "at": [23, 14], "count": 6},
-  {"species": "pigeon", "at": [22, 84], "count": 5},
-  {"species": "pigeon", "at": [152, 22], "count": 6},
-  {"species": "crow", "at": [30, 68], "count": 4},
-  {"species": "crow", "at": [97, 31], "count": 6},
   {"species": "pigeon", "at": [96, 32], "count": 7},
-  {"species": "gull", "at": [148, 24], "count": 4},
-  {"species": "heron", "at": [146, 12], "count": 1},
+  {"species": "pigeon", "at": [36, 33], "count": 7},
+  {"species": "pigeon", "at": [23, 14], "count": 5},
+  {"species": "pigeon", "at": [152, 22], "count": 5},
   {"species": "pigeon", "at": [473, 24], "count": 5},
-  {"species": "rabbit", "at": [481, 41], "count": 4},
-  {"species": "crow", "at": [460, 36], "count": 4},
-  {"species": "rat", "at": [50, 23], "count": 2},
-  {"species": "pigeon", "at": [1004, 46], "count": 6}
+  {"species": "pigeon", "at": [1004, 46], "count": 5}
  ],
- "bats": [
-  {"at": [22, 104], "up": 9.0, "count": 14},
-  {"at": [34, 96], "up": 7.0, "count": 8},
-  {"at": [10, 90], "up": 6.5, "count": 6}
- ]
+ "bats": []
 }

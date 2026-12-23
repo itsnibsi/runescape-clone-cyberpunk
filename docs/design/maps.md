@@ -104,20 +104,21 @@ neighbours). Each tile is two triangles split north-west to south-east.
 - Someone behind a building shows through it as an amber outline if they are the player (`seen_through.gdshader`).
 
 ## Wildlife
-Animals and small movement are looks only, drawn by `client/scripts/wildlife.gd`: never clickable, never blocking,
-unknown to the server, off below ground and in the studio, and set by Graphics > Wildlife (Off, Some, All).
+Animals are looks only, drawn by `client/scripts/wildlife.gd`: never clickable, never blocking, unknown to the server,
+off below ground and in the studio, and set by Graphics > Wildlife (Off, Some, All).
 
-- `client/wildlife/wildlife.json` says who lives where: `towns` (rectangles of tiles), one entry a species (`where`
-  town, wild or any; ground letters; what a 16-tile cell must hold, such as trees, cover or water; chance, group size
-  and how close you may come), `flocks` (a group that is always at one tile) and `bats`. The rest is read from the map:
-  ground, collision, water, and what stands there (walls, crates and posts to perch on, lamps for moths, trees for
-  leaves, reeds for fireflies). Everything is seeded by cell, so a place keeps its own animals.
+- `client/wildlife/wildlife.json`: one entry a species. `where` (town, wild, any) and `areas` (stretches of x) keep each
+  in its own country (`docs/world/countryside.md`); `ground`, `need`, `water`, `shallows` and `walls` are read against the
+  map; `food` draws pigeons to benches, stalls and bins; `flocks` are groups that are always at one tile.
 - Cells are peopled at 52 m and not drawn past 40 m, so nothing appears or vanishes in view.
+- Birds on the wing go over what is up to 7 m high and round what is higher; the heights come from the map objects'
+  boxes (strung lanterns and cables excepted). `-- --wildlife-stats` prints the cost and any fly-through, which the
+  world smoke requires to be none.
 - The models are `tools/blender/neon/fauna.py`; each corner's UV says whether it is body, wing, head or leg, and
-  `client/wildlife/creature.gdshader` moves it. Moths, fireflies, rings, bats and leaves move in shaders alone.
-- Reduced motion hides moths, fireflies, leaves, bats and jumping fish, and birds fly straight to the next place;
-  reduced flicker makes fireflies burn steadily.
-- `-- --wildlife-stats` prints what it costs. `client/films/wildlife.txt` films it (run as in `world/trailer.md`).
+  `client/wildlife/creature.gdshader` moves it. Moths, fireflies and rings on water are `glint.gdshader`.
+- Reduced motion: no pecking, walking or hopping about, a startled bird flies straight to its next place, and no moths,
+  fireflies, bats or fish. Reduced flicker: fireflies glow without blinking.
+- Cost: 0.2 to 0.3 ms a frame on the development machine. `client/films/wildlife.txt` films three places.
 
 ## District data
 A district is a dense piece of the world drawn from one JSON file, `client/models/<name>/district.json` (only the City
