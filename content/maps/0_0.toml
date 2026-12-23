@@ -3099,7 +3099,7 @@ y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 40
 y = 57
 rot = 0
@@ -3111,13 +3111,13 @@ y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 37
 y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 7
 y = 57
 rot = 0
@@ -3129,7 +3129,7 @@ y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 10
 y = 57
 rot = 0
@@ -3177,13 +3177,13 @@ y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 51
 y = 58
 rot = 1
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 51
 y = 61
 rot = 1
@@ -3236,6 +3236,78 @@ rot = 0
 key = "object.fire_barrel"
 x = 60
 y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_stool"
+x = 14
+y = 63
+rot = 0
+
+[[object]]
+key = "object.footing_tarp"
+x = 2
+y = 58
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_scrap"
+x = 0
+y = 61
+rot = 0
+
+[[object]]
+key = "object.footing_tarp"
+x = 48
+y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_tap"
+x = 37
+y = 63
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 47
+y = 63
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_sign"
+x = 13
+y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_scrap"
+x = 27
+y = 58
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 16
+y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 29
+y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_chalk"
+x = 26
+y = 62
 rot = 0
 
 [[npc]]

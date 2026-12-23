@@ -44,7 +44,7 @@ length = 6
 blocks_projectiles = true
 
 [object.footing_shack]
-model = "grey/tower/shack_small.glb"
+model = "neon/footing/shack.glb"
 category = "tower"
 name = "Shack"
 examine = "Somebody lives here, and has left a light on to prove it."
@@ -53,7 +53,7 @@ length = 5
 blocks_projectiles = true
 
 [object.footing_shack_dark]
-model = "grey/tower/shack_small_dark.glb"
+model = "neon/footing/shack_dark.glb"
 category = "tower"
 name = "Shack"
 examine = "Four walls and most of a roof."
@@ -84,7 +84,7 @@ examine = "A vault door bolted to a crate. The crate is the weak point."
 options = ["Bank"]
 
 [object.footing_fire]
-model = "grey/tower/fire.tscn"
+model = "neon/footing/fire.tscn"
 category = "tower"
 name = "Barrel fire"
 examine = "The whole town has stood here at some point."
@@ -122,7 +122,7 @@ name = "Lamp"
 examine = "You did that. It buzzes."
 
 [object.footing_tank_stand]
-model = "grey/tower/water_tank_stand.glb"
+model = "neon/footing/tank_stand.glb"
 category = "tower"
 name = "Tank stand"
 examine = "Legs, and no tank. It is waiting for something heavy."
@@ -130,7 +130,7 @@ width = 5
 length = 5
 
 [object.footing_tank]
-model = "grey/tower/water_tank.glb"
+model = "neon/footing/tank.glb"
 category = "tower"
 name = "Water tank"
 examine = "Full. It knocks at night."
@@ -139,7 +139,7 @@ length = 5
 blocks_projectiles = true
 
 [object.footing_washing]
-model = "grey/tower/washing_line.tscn"
+model = "neon/footing/washing.glb"
 category = "tower"
 name = "Washing line"
 examine = "Three sheets, drying. Nobody has had the water to be this vain."
@@ -394,3 +394,17 @@ model = "neon/footing/water_butt.glb"
 category = "tower"
 name = "Water butt"
 examine = "Rain, mostly. Do not ask about the rest."
+
+[object.footing_tap]
+model = "neon/footing/tap.glb"
+category = "tower"
+name = "Standpipe"
+examine = "One can each. Reeve counts."
+width = 2
+
+[object.footing_sign]
+model = "neon/footing/sign.glb"
+category = "tower"
+name = "Welcome board"
+examine = "EVERYTHING YOU NEED IS UPSTAIRS. Somebody has turned it over."
+width = 3
