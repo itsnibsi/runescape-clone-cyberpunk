@@ -2235,15 +2235,13 @@ scale = 76
 
 [[npc]]
 key = "npc.grainhold_grower"
-x = -415
+x = -401
 y = 66
-route = [[-415, 92], [-420, 92], [-415, 92], [-415, 66]]
 
 [[npc]]
 key = "npc.grainhold_grower"
-x = -402
-y = 77
-wander = 4
+x = -401
+y = 69
 
 [[npc]]
 key = "npc.grainhold_beekeeper"

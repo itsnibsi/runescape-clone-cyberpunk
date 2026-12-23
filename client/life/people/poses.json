@@ -13,6 +13,8 @@
   "-274,30": {"who": "npc.road_farmer", "pose": "reap", "at": [-274.0, 30.55], "face": 3},
   "-278,30": {"who": "npc.road_farmer", "pose": "reap", "at": [-278.0, 30.55], "face": 3},
   "-312,32": {"who": "npc.road_beekeeper", "pose": "work", "at": [-312.2, 32.0], "face": 3},
+  "-401,66": {"who": "npc.grainhold_grower", "pose": "crouch", "at": [-401.4, 66.4], "face": 3, "prop": "tool"},
+  "-401,69": {"who": "npc.grainhold_grower", "pose": "reap", "at": [-401.2, 69.4], "face": 3},
   "-87,29": {"who": "npc.road_angler", "pose": "fish", "face": 1},
   "1012,106": {"who": "npc.city_commuter", "pose": "talk", "face": 1},
   "1013,106": {"who": "npc.city_vendor", "pose": "talk", "face": 3},
