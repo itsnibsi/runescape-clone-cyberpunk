@@ -1,7 +1,8 @@
 extends RefCounted
 ## The look of the air: every colour and distance of sky, haze, moon and ambient light, for each kind of place, and the
 ## shader globals the neon kit reads (`nk_wet`, `nk_rain`, `nk_flicker`). One place, so the game, the workbench and the
-## horizon agree. It is always night after rain here: cold light from the sky, warm and coloured light from people.
+## horizon agree. It is always night here: cold light from the sky, warm and coloured light from people.
+## What changes from one stretch of country to the next is `region_air.gd`.
 
 const SKY_SHADER := preload("res://scripts/sky.gdshader")
 const Accessibility := preload("res://scripts/ui/accessibility.gd")
@@ -29,6 +30,12 @@ const BELOW := {
 	"fog": UNDERGROUND, "fog_from": 0.0, "fog_to": 0.0, "fog_density": 0.055,
 	"background": UNDERGROUND,
 }
+
+## Where the fog begins and ends in this place's own air, for what closes it in for a while (a departure) to go back to.
+const CLEAR := &"clear_air"
+## How high mist reaches, in metres, and how thick it gets under that.
+const MIST_TOP := 1.6
+const MIST_DENSITY := 0.13
 
 ## The game's environment and moon, new each time, as `[Environment, DirectionalLight3D]`.
 static func build() -> Array:
@@ -75,11 +82,26 @@ static func apply(env: Environment, moon: DirectionalLight3D, look: Dictionary) 
 	env.fog_depth_begin = look.fog_from
 	env.fog_depth_end = look.fog_to
 	env.fog_density = look.fog_density
+	env.set_meta(CLEAR, Vector2(look.fog_from, look.fog_to))
+	# Mist lies on the ground, whatever the distance.
+	env.fog_height = MIST_TOP
+	env.fog_height_density = look.get("mist", 0.0) * MIST_DENSITY
 	moon.visible = look.moon_energy > 0.0
 	moon.light_color = look.moon
 	moon.light_energy = look.moon_energy
 	moon.rotation_degrees = look.moon_from
 	moon.directional_shadow_max_distance = look.shadows_to
+
+## The sky over a place: `look` is a `region_air.gd` one. Drawing the sky afresh for the reflections costs something, so only on a
+## real change.
+static func show_sky(env: Environment, look: Dictionary) -> void:
+	var sky := env.sky.sky_material as ShaderMaterial
+	sky.set_shader_parameter("horizon_color", look.fog)
+	sky.set_shader_parameter("mid_color", look.mid)
+	sky.set_shader_parameter("top_color", look.top)
+	sky.set_shader_parameter("city_glow", look.city)
+	sky.set_shader_parameter("dusk_glow", look.dusk)
+	sky.set_shader_parameter("cloudy", look.cloud)
 
 ## How wet everything is and how hard it is raining, 0 to 1 each, for every shader that shows it.
 static func show_weather(wet: float, rain: float) -> void:

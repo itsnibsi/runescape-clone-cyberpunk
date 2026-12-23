@@ -1,0 +1,127 @@
+# The countryside: Grainhold's lane, the Acres' tidiness and the dead highway. Models: tools/blender/neon/country.py.
+
+[object.home_cream]
+model = "neon/country/home_cream.tscn"
+category = "buildings"
+name = "Cottage"
+examine = "Red roof, wet boots on the porch, a light left on for somebody."
+width = 7
+length = 5
+
+[object.home_sage]
+model = "neon/country/home_sage.tscn"
+category = "buildings"
+name = "Cottage"
+examine = "The panels are newer than the walls. So is the argument about who paid."
+width = 7
+length = 5
+
+[object.home_tall]
+model = "neon/country/home_tall.tscn"
+category = "buildings"
+name = "Tall cottage"
+examine = "They built up when the family grew. The family kept growing."
+width = 5
+length = 5
+
+[object.home_long]
+model = "neon/country/home_long.tscn"
+category = "buildings"
+name = "Long house"
+examine = "Stone to the knee, ox-red above, a bench nobody is allowed to move."
+width = 7
+length = 5
+
+[object.shed_small]
+model = "neon/country/shed_small.glb"
+category = "buildings"
+name = "Garden shed"
+examine = "Every tool in there belongs to a neighbour."
+width = 2
+length = 2
+
+[object.picket_fence]
+model = "neon/country/picket_fence.glb"
+category = "scenery"
+width = 3
+
+[object.field_gate]
+model = "neon/country/field_gate.glb"
+category = "scenery"
+name = "Field gate"
+examine = "Left open. There will be a meeting about it."
+blocks_walk = false
+width = 3
+
+[object.veg_patch]
+model = "neon/country/veg_patch.glb"
+category = "plants"
+name = "Vegetable patch"
+examine = "Beans, carrots, and squash that has its own ideas."
+blocks_walk = false
+width = 3
+length = 2
+
+[object.apple_tree]
+model = "neon/country/apple_tree.glb"
+category = "plants"
+name = "Apple tree"
+examine = "Planted by someone who expected to be here in five years. They were."
+blocks_projectiles = true
+
+[object.pear_tree]
+model = "neon/country/pear_tree.glb"
+category = "plants"
+name = "Pear tree"
+examine = "Gives hard pears and no apologies."
+blocks_projectiles = true
+
+[object.haystack]
+model = "neon/country/haystack.glb"
+category = "scenery"
+name = "Haystack"
+examine = "The co-op's savings account."
+width = 2
+length = 2
+
+[object.woodpile]
+model = "neon/country/woodpile.glb"
+category = "scenery"
+name = "Woodpile"
+examine = "Stacked by somebody patient, raided by somebody cold."
+width = 3
+
+[object.hand_cart]
+model = "neon/country/hand_cart.glb"
+category = "scenery"
+name = "Hand cart"
+examine = "Half a harvest, waiting for the other half of the walk."
+width = 2
+
+[object.acres_lamp]
+model = "neon/country/acres_lamp.glb"
+category = "scenery"
+name = "Approved lamp"
+examine = "Model 4. All forty are Model 4. Deviations are reported."
+
+[object.highway_pier]
+model = "neon/country/highway_pier.glb"
+category = "scenery"
+name = "Broken pier"
+examine = "It still holds its end up. Nothing else came to the meeting."
+width = 2
+length = 2
+
+[object.highway_span]
+model = "neon/country/highway_span.glb"
+category = "scenery"
+name = "Fallen span"
+examine = "Six lanes of somewhere to be, all of it here now."
+width = 9
+length = 4
+
+[object.post_lantern]
+model = "neon/country/post_lantern.glb"
+category = "scenery"
+name = "Lane lantern"
+examine = "Whoever is home last fills it. It is usually full."

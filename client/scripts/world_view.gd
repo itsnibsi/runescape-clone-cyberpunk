@@ -679,8 +679,8 @@ func _apply_preferences() -> void:
 	for name: String in DisplayPrefs.DEFAULTS:
 		var usual: Variant = DisplayPrefs.DEFAULTS[name]
 		graphics[name] = DisplayPrefs.clean(name, preferences.read("graphics", name, usual))
-		# Only what was changed is applied: the window is otherwise left as it was opened.
-		if graphics[name] != usual:
+		# Of the display only what was changed is applied: the window is otherwise left as it was opened.
+		if graphics[name] != usual or name.ends_with("volume"):
 			DisplayPrefs.apply(name, graphics[name], rig)
 	see_through = graphics.see_through
 	options.show_graphics(graphics)
@@ -1249,7 +1249,7 @@ func _process(delta: float) -> void:
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 		var at: Vector3 = views[own].position
-		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _night, _sun, _env, delta)
+		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _night, plane < 0, _sun, _env, _horizon, delta)
 		var people := [at]
 		for id: int in views:
 			if id != own:

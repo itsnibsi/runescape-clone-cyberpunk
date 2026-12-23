@@ -41,6 +41,8 @@ const LARGEST := 2.6
 ## In front of the hills.
 const MOUNTAIN_RING := RING - 5.0
 const GULLS := 7
+## Embers in the air of the open country; a place's air may hold up to twice as many (`embers` in `region_air.gd`).
+const EMBERS := 36
 const BATS := 6
 ## Courier drones low overhead and the City's air traffic far off: how many, and how long their straight lanes are.
 const DRONES := 3
@@ -57,6 +59,7 @@ var _gulls: Array = []  # [node, radius, height, speed, phase]
 var _crossing: Array = []  # [node, start along x, z, height, speed, lane length, beacon or null]
 var _clock := 0.0
 var _embers: GPUParticles3D
+var _land := _material()  # what every far hill is drawn with
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -75,6 +78,14 @@ static func placement(landmark: Vector2, from: Vector2) -> Dictionary:
 	var to := landmark - from
 	var size := SEEN_FROM.distance_to(landmark) / maxf(to.length(), 1.0)
 	return {"bearing": to.angle(), "scale": clampf(size, SMALLEST, LARGEST)}
+
+## Colour the far land for the air it is seen through (`region_air.gd`): the hills keep their shade against the horizon.
+func breathe(look: Dictionary) -> void:
+	var now: Color = (look.fog as Color).srgb_to_linear()
+	var made := HORIZON.srgb_to_linear()
+	_land.albedo_color = Color(now.r / made.r, now.g / made.g, now.b / made.b).linear_to_srgb()
+	_embers.amount_ratio = clampf(look.embers / 2.0, 0.0, 1.0)
+	_embers.visible = look.embers > 0.02
 
 ## Follow the camera's target: the far things stay far, and only the landmarks turn and grow with where it is.
 func follow(target: Vector3, delta: float) -> void:
@@ -176,7 +187,7 @@ func _hills(rng: RandomNumberGenerator, radius: float, low: float, high: float, 
 	for i in steps:
 		var k := i * 2
 		indices.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
-	_mesh(verts, colors, indices, _material())
+	_mesh(verts, colors, indices, _land)
 
 # ---- the far towers ----
 
@@ -249,7 +260,7 @@ func _western_range() -> void:
 	var indices := PackedInt32Array()
 	var steps := 72
 	var body := HORIZON * Color(0.30, 0.28, 0.42)
-	var snow := Color(0.50, 0.38, 0.45)
+	var snow := HORIZON * Color(1.75, 1.6, 1.7)  # lit by the same air as the rest
 	for i in steps + 1:
 		var t := i * 2.0 / steps - 1.0
 		var jag := absf(sin(t * 8.3 + 0.6)) * 22.0 + absf(sin(t * 19.1)) * 11.0 + rng.randf() * 7.0
@@ -264,7 +275,7 @@ func _western_range() -> void:
 	for i in steps:
 		var k := i * 3
 		indices.append_array([k, k + 1, k + 3, k + 1, k + 4, k + 3, k + 1, k + 2, k + 4, k + 2, k + 5, k + 4])
-	_hang(_mesh(verts, colors, indices, _material()), node, RANGE_RING)
+	_hang(_mesh(verts, colors, indices, _land), node, RANGE_RING)
 
 ## A dark hill with gulls turning over it.
 func _mountain(rng: RandomNumberGenerator) -> void:
@@ -284,7 +295,7 @@ func _mountain(rng: RandomNumberGenerator) -> void:
 	for i in steps:
 		var k := i * 2
 		indices.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
-	_hang(_mesh(verts, colors, indices, _material()), mountain, MOUNTAIN_RING)
+	_hang(_mesh(verts, colors, indices, _land), mountain, MOUNTAIN_RING)
 	var pale := _light(Color(0.62, 0.58, 0.62), 0.0)
 	for i in GULLS:
 		var gull := _winged(pale, 3.2)
@@ -392,7 +403,8 @@ func _make_embers() -> void:
 	material.emission_energy_multiplier = 2.5
 	quad.material = material
 	_embers.draw_pass_1 = quad
-	_embers.amount = 36
+	_embers.amount = EMBERS * 2
+	_embers.amount_ratio = 0.5
 	_embers.lifetime = 9.0
 	_embers.preprocess = 9.0
 	_embers.visibility_aabb = AABB(Vector3(-40, -2, -40), Vector3(80, 30, 80))

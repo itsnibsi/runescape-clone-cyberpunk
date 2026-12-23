@@ -280,3 +280,9 @@ locked by level. The buffer covers about four such drops.
 4. Concord's voice could read as the usual cheerful dead megacorp; the pump log has to carry the drama.
 5. Two motors by an even chance each: an unlucky player fells many sweepers for the pumps.
 6. The stall being open from the start departs from the pitch. (An empty bank is fine: the clinic bill takes nothing.)
+
+## Look: the sample corner
+
+Reeve's yard and Sutter's kitchen (north-west, x -8 to 15, y 81 to 96) is modelled as the one sample to approve before
+the rest of the town (`docs/design/content.md`, Review before building). Kit: `tools/blender/neon/footing.py`. The grey
+models stay. Lamps and fences share one definition each, so those change town-wide.
