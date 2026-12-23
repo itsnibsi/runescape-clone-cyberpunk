@@ -129,17 +129,17 @@ func lower(delta: float, eye: Vector3, chest: Vector3, cut: bool) -> void:
 	var across := Vector2(eye.x - chest.x, eye.z - chest.z).orthogonal().normalized() * BODY
 	var side := Vector3(across.x, 0.0, across.y)
 	var aims := [chest, chest + side, chest - side, chest + Vector3.UP * 0.6, chest + Vector3.DOWN * 0.8]
-	# Looking along the street (camera near the ground) the buildings are the view and stay.
-	var wanted := cut and eye.y > 7.0
+	# Zoomed in, the camera comes down to the street to look along it: the buildings beside it are the view and stay.
+	var beside := BESIDE if eye.y > 7.0 else 0.0
 	for object: Dictionary in _objects:
 		var body: AABB = object.body
 		var blocks := false
-		if wanted:
+		if cut:
 			for aim: Vector3 in aims:
 				if body.intersects_segment(aim, eye) != null:
 					blocks = true
 					break
-			blocks = blocks or body.grow(BESIDE).has_point(eye)
+			blocks = blocks or body.grow(beside).has_point(eye)
 			if blocks and object.wide:
 				blocks = aims.any(func(aim: Vector3) -> bool: return _wall_between(object, aim, eye))
 		var down: float = move_toward(object.down, 1.0 if blocks else 0.0, delta / CUT_TIME)

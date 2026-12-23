@@ -2142,6 +2142,10 @@ func _cutaway(world: Node3D, _conn: Node) -> Variant:
 		cut.lower(1.0, Vector3(0.0, 15.0, -40.0), Vector3(0.0, 1.2, -55.0), true)
 		if not cut.lowered_at(inside):
 			wrong = "a wide tower hides the walker and stands"
+		cut.lower(1.0, Vector3(80.0, 15.0, 0.0), Vector3(95.0, 1.2, 0.0), true)
+		cut.lower(1.0, Vector3(0.0, 5.0, -48.0), Vector3(0.0, 1.2, -60.0), true)
+		if not cut.lowered_at(inside):
+			wrong = "a low camera inside the tower leaves it standing"
 		cut.lower(1.0, Vector3(45.0, 15.0, -33.0), Vector3(45.0, 1.2, -48.0), true)
 		if cut.lowered_at(inside):
 			wrong = "the empty corner of a tower's box lowers it"
