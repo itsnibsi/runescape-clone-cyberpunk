@@ -414,13 +414,19 @@ rot = 0
 
 [[object]]
 key = "object.city_generator_1x1"
+x = 968
+y = 176
+rot = 0
+
+[[object]]
+key = "object.city_fill_2x1"
 x = 966
 y = 176
 rot = 0
 
 [[object]]
-key = "object.city_fill_6x1"
-x = 967
+key = "object.city_fill_4x1"
+x = 969
 y = 176
 rot = 0
 
