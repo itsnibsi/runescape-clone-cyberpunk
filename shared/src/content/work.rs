@@ -31,6 +31,35 @@ pub struct GatherDef {
     /// How it runs out; without it, it never does.
     #[serde(default)]
     pub runs_dry: Option<RunsDryDef>,
+    /// Ways to work it, by menu option, each with what it does differently. Without any, the skill's own option works it.
+    #[serde(default)]
+    pub ways: BTreeMap<String, WayDef>,
+}
+
+/// One way to work a thing. What it leaves out is as the thing says.
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WayDef {
+    /// How many a success brings, 1 if left out. XP is for each.
+    #[serde(default)]
+    pub count: Option<u32>,
+    /// Percent chance a turn brings any, at `level` and 20 levels above it.
+    #[serde(default)]
+    pub chance: Option<[u8; 2]>,
+    /// Beats a turn takes, instead of the skill's.
+    #[serde(default)]
+    pub turn_beats: Option<u32>,
+}
+
+impl GatherDef {
+    /// The menu options that set to work on it; `usual` is the skill's own.
+    pub fn options(&self, usual: &str) -> Vec<String> {
+        if self.ways.is_empty() {
+            return vec![usual.to_string()];
+        }
+        self.ways.keys().cloned().collect()
+    }
 }
 
 /// After each item there is one chance in `one_in` that the thing is picked clean, for everyone, for `beats`.

@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: in-progress
 milestone: m3
 depends: [2026-12-22-tower-engine.md]
 updated: 2026-12-23
@@ -7,7 +7,7 @@ updated: 2026-12-23
 
 # The Dead Tower's three missing mechanics
 
-Status: proposed; waits for the user's approval. Design: `docs/world/tower/pitch.md` ("Smallest playable slice", 4, 5 and 7).
+Status: approved 2026-12-23, being built. Design: `docs/world/tower/pitch.md` ("Smallest playable slice", 4, 5 and 7).
 
 ## Goal
 Salvaging becomes a choice, the choice has a price, and the sweeper can be answered by moving. Until these stand the slice

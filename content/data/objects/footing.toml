@@ -183,11 +183,11 @@ examine = "A shop shutter with a motor still wired behind it."
 width = 3
 length = 4
 blocks_projectiles = true
-options = ["Salvage"]
+options = ["Pry", "Rip"]
 data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.copper_wire", tool = "item.pry_bar", chance = [
     65,
     92,
-], runs_dry = { one_in = 4, beats = 100 } }
+], runs_dry = { one_in = 4, beats = 100 }, ways = { Pry = {}, Rip = { count = 2 } } }
 
 [object.cell_rack]
 model = "grey/tower/cell_rack.glb"

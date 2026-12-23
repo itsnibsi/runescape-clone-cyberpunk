@@ -71,6 +71,15 @@ Give an object, or an NPC that stands in the water (`in_water`), the skill's opt
 data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
 ```
 
+**Several ways to work it.** `ways` names menu options and what each does differently; the thing's `options` lists them, the left
+click's first. Each may set `count` (how many a success brings; XP is for each), `chance` and `turn_beats`; what it leaves out is as
+the thing says. The wire shutter is the first: *Pry*, and *Rip* for two at a time.
+
+```toml
+options = ["Pry", "Rip"]
+data.gather = { ..., ways = { Pry = {}, Rip = { count = 2 } } }
+```
+
 Place it on a map (`docs/design/maps.md`). Fishing spots are NPCs, not objects, so that they can move.
 
 ## Moving spots

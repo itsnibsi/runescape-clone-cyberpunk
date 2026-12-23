@@ -495,6 +495,13 @@
             }
           ],
           "description": "How it runs out; without it, it never does."
+        },
+        "ways": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/WayDef"
+          },
+          "description": "Ways to work it, by menu option, each with what it does differently. Without any, the skill's own option works it."
         }
       },
       "required": [
@@ -526,6 +533,49 @@
         "beats"
       ],
       "description": "After each item there is one chance in `one_in` that the thing is picked clean, for everyone, for `beats`."
+    },
+    "WayDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "description": "How many a success brings, 1 if left out. XP is for each.",
+          "default": null
+        },
+        "chance": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "uint8",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Percent chance a turn brings any, at `level` and 20 levels above it.",
+          "default": null
+        },
+        "turn_beats": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "description": "Beats a turn takes, instead of the skill's.",
+          "default": null
+        }
+      },
+      "description": "One way to work a thing. What it leaves out is as the thing says."
     },
     "Facing": {
       "type": "string",

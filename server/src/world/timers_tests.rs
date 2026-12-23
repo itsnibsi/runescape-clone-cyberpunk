@@ -57,7 +57,7 @@ fn spot(home: TileCoord, places: &[TileCoord]) -> SceneNpc {
         life: NpcLife {
             movement: Movement::Places(places.to_vec()),
             work: Some(WorkSpot {
-                option: "Fish".into(),
+                options: vec!["Fish".into()],
                 moved: Some(MOVED.into()),
             }),
             ..NpcLife::default()

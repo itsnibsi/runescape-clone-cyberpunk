@@ -18,7 +18,7 @@ cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target
 1. **The camp (2 min).** Walk north up the causeway to the fire. Turn once right round: the tower ahead, the Cross behind. Talk to
    Reeve by the board (you get a pry bar), then Sutter at the fire (line, food).
 2. **In and out on foot (3 min).** North through the piers, over the basin, down the steps in the tower's gateway. Through the
-   gate hall, once round the fountain, into the east arcade. Salvage one shutter; a rat will come. Walk back to the workbench.
+   gate hall, once round the fountain, into the east arcade. Pry one shutter, then Rip the next; a rat will come. Walk back to the workbench.
 3. **Stage 1, Lights (2 min).** To skip the gathering, stand by the board and type this, then click the board (Hand in):
    `::item scrap_steel 8; ::item cable_coil 6`. Look north. Then `::item cell_pack 2; ::item cooked_canal_fish 5; ::item charge_cell 1`,
    and hand in again. Walk Lamp Street, talk to the two at the kitchen, look up at the tower.
@@ -37,7 +37,7 @@ By hand, without the `::item` lines, both stages should take about half an hour 
 5. Steps down into the tower instead of a door on the level: fine, or wrong for a gate this big?
 6. Inside, is it a dead palace or just a dark box? Can you always see where you are?
 
-**What it cannot tell you yet:** shutters have one way to be worked, not quiet or greedy; noise draws nothing; sweepers strike without a
+**What it cannot tell you yet:** noise draws nothing, so *Rip* is simply better than *Pry*; sweepers strike without a
 wind-up you can see. So do not judge the salvaging or the fights from this.
 
 ## Played by Claude, 2026-12-22

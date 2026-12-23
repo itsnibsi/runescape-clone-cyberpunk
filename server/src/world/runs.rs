@@ -7,7 +7,7 @@
 //! all it will this tick, and a chain of runs answering each other stops after `MAX_CHAIN` links.
 
 use super::dialogue::MAX_REQUESTS;
-use super::interaction::Target;
+use super::interaction::{Action, Target};
 use super::player::PlayerId;
 use super::scene::ObjectKey;
 use super::{Outbound, World, save_of};
@@ -35,6 +35,8 @@ pub(super) struct Run {
     at: Option<Target>,
     /// A work run that makes things at a station, rather than gathering.
     making: bool,
+    /// Which of the target's options set a gathering run going.
+    option: Option<u8>,
 }
 
 /// What a work run has exchanged since it last waited: saved in one piece with the XP and vars it gave.
@@ -301,11 +303,13 @@ impl World {
         self.runs.get(&(id.0, EventKind::Work))?.at
     }
 
-    /// What the player is gathering from by script, if they are. Making is not counted: asking for the station again
-    /// is how to choose something else.
-    pub(super) fn gathering_at(&self, id: PlayerId) -> Option<Target> {
-        let run = self.runs.get(&(id.0, EventKind::Work))?;
-        run.at.filter(|_| !run.making)
+    /// Whether the player is gathering from what `action` is at by script already, and in the same way. Making is not
+    /// counted: asking for the station again is how to choose something else.
+    pub(super) fn gathering_so(&self, id: PlayerId, action: Action) -> bool {
+        let run = self.runs.get(&(id.0, EventKind::Work));
+        run.is_some_and(|run| {
+            !run.making && run.at == Some(action.target) && run.option == Some(action.option)
+        })
     }
 
     /// Stop whatever the player is working at; its `interrupt` handler is told why at the start of the next tick.
@@ -455,6 +459,10 @@ impl World {
                 _ => None,
             },
             making: matches!(raised, Raised::Make { .. }),
+            option: match &raised {
+                Raised::Work { at, option, .. } => self.option_at(PlayerId(owner), *at, option),
+                _ => None,
+            },
         };
         self.resume_run((owner, kind), run);
         // The killing blow saved before its XP was given, so save again now that it has been.

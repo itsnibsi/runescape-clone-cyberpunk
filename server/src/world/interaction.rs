@@ -80,8 +80,8 @@ struct Found<'a> {
     options: &'a [String],
     /// The NPC's entity id and name.
     speaker: Option<(u32, &'a str)>,
-    /// The option that sets to work on it.
-    work: Option<&'a str>,
+    /// The options that set to work on it.
+    work: &'a [String],
     /// It can be fought.
     fights: bool,
 }
@@ -104,7 +104,7 @@ impl World {
                 on_top: false,
                 options: &npc.scene.options,
                 speaker: Some((npc_id, &npc.scene.name)),
-                work: npc.scene.life.work.as_ref().map(|w| w.option.as_str()),
+                work: npc.scene.life.work.as_ref().map_or(&[], |w| &w.options),
                 fights: npc.scene.life.fight.is_some(),
             }),
             Target::Object(key) => self.object_for(id, key).map(|object| Found {
@@ -113,7 +113,7 @@ impl World {
                 on_top: false,
                 options: &object.options,
                 speaker: None,
-                work: object.work.as_ref().map(|w| w.option.as_str()),
+                work: object.work.as_ref().map_or(&[], |w| &w.options),
                 fights: false,
             }),
             Target::Ground(id) => self.ground.get(&id).map(|lying| Found {
@@ -128,7 +128,7 @@ impl World {
                 on_top: true,
                 options: &[],
                 speaker: None,
-                work: None,
+                work: &[],
                 fights: false,
             }),
             Target::Cache(owner) => {
@@ -145,7 +145,7 @@ impl World {
                     on_top: false,
                     options: &[],
                     speaker: None,
-                    work: None,
+                    work: &[],
                     fights: false,
                 })
             }
@@ -292,6 +292,12 @@ impl World {
         valid.then_some(Order::Act { action, run })
     }
 
+    /// Which of the target's options this is.
+    pub(super) fn option_at(&self, id: PlayerId, target: Target, option: &str) -> Option<u8> {
+        let options = self.find(id, target)?.options;
+        u8::try_from(options.iter().position(|o| o == option)?).ok()
+    }
+
     /// Replace whatever the player was doing with `order`. Exactly one pathfind.
     pub(super) fn obey(&mut self, id: PlayerId, order: Order) {
         let Some(player) = self.players.get(&id) else {
@@ -302,7 +308,7 @@ impl World {
         if let Order::Act { action, .. } = order
             && action.using.is_none()
             // At a station, asking again is how to choose something else.
-            && self.gathering_at(id) == Some(action.target)
+            && self.gathering_so(id, action)
         {
             return;
         }
@@ -520,7 +526,7 @@ impl World {
                 return Some(Outcome::Recover);
             }
             let option = found.options.get(usize::from(action.option))?;
-            if found.work == Some(option.as_str()) {
+            if found.work.contains(option) {
                 return Some(Outcome::Work(action.target, option.clone()));
             }
             if option == "Attack"

@@ -32,8 +32,8 @@ All are objects with `options = ["Salvage"]`, `tool = "item.pry_bar"`, chance 65
 | `object.pharmacy_cabinet` | Pharmacy cabinet | `item.med_case` | 5, 25 | 1-2 / 100 | TAKE ONLY AS DIRECTED. The director has left. |
 
 - The moat spot is `npc.fishing_spot` with one placed position, so it never drifts.
-- **Pry / Rip** `[waits: step 4]`: today the shutter only has `Salvage` (pry). Later: options `Pry` and `Rip`; rip
-  gives 2 wire a success at 15 XP each and calls creatures within 8 tiles (noise, step 5).
+- **Pry / Rip**: *Pry* the shutter for 1 wire a success; *Rip* gives 2 at 15 XP each. Rip should also call creatures
+  within 8 tiles `[waits: noise]`.
 
 ## Enemies
 

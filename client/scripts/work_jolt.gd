@@ -3,7 +3,7 @@ extends RefCounted
 ## Which object someone works is read from the server's "working" event, so other players' heaps jolt too.
 
 const TileSpace := preload("res://scripts/tile_space.gd")
-const OPTION := "Salvage"
+const OPTIONS := ["Salvage", "Pry", "Rip"]
 const EVERY := 1.2
 const LASTS := 0.25
 const DEPTH := 0.09
@@ -25,7 +25,7 @@ func set_working(id: int, at: Variant, targets: Array) -> void:
 		return
 	var point := TileSpace.to_world(at)
 	for target: Dictionary in targets:
-		if target.kind != "object" or not (OPTION in target.options) or not is_instance_valid(target.node):
+		if target.kind != "object" or not OPTIONS.any(func(o: String) -> bool: return o in target.options) or not is_instance_valid(target.node):
 			continue
 		var box: AABB = (target.bounds as AABB).grow(REACH)
 		if point.x < box.position.x or point.x > box.end.x or point.z < box.position.z or point.z > box.end.z:

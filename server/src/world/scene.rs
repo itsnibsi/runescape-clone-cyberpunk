@@ -43,8 +43,8 @@ pub enum Movement {
 /// That a thing can be worked at, as far as the engine cares; what comes of it is its script's.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorkSpot {
-    /// The menu entry that sets to work.
-    pub option: String,
+    /// The menu entries that set to work.
+    pub options: Vec<String>,
     /// What a worker is told when it moves to another of its places.
     pub moved: Option<String>,
 }
@@ -655,7 +655,7 @@ fn fight(content: &Content, def: &FightDef, level: u32) -> Fight {
 fn work_spot(content: &Content, stats: &StatTable, data: &Data) -> Option<WorkSpot> {
     let gather = gather_of(data)?.ok()?;
     Some(WorkSpot {
-        option: stats.gather_option(stats.id(&gather.stat)?)?.to_string(),
+        options: gather.options(stats.gather_option(stats.id(&gather.stat)?)?),
         moved: content
             .defs
             .stat_text(&gather.stat, "moved")

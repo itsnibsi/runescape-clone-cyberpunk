@@ -10,7 +10,7 @@ const VERBS := {
 	"Attack": "fight",
 	"Talk to": "talk", "Trade": "talk", "Buy": "talk",
 	"Pick up": "take", "Take": "take",
-	"Search": "work", "Use": "work", "Bank": "work",
+	"Pry": "work", "Rip": "work", "Search": "work", "Use": "work", "Bank": "work",
 }
 ## The pictures: polygons and their colours, drawn low and to the right of the arrow.
 const BADGES := {
