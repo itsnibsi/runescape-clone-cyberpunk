@@ -223,3 +223,5 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
   Pleasant Acres. **Revisit if** you want a real day; take a place out of `PLACES` to have the old air back.
 - **Footing gets its models before your walk.** The plan said grey until walked; you asked for the whole world finished meanwhile. The layout,
   sizes and rules stay as in the grey, and the grey models are kept, so your notes on the walk still apply. **Revisit** after the walk.
+- **Places have a quiet sound of their own** (rain, wind, crickets, the works, the tower's pipes), synthesised. Claude cannot hear them: judged from
+  spectrograms and levels only. The whole game now starts at 80% loudness. **Revisit** by ear; Settings > Sound turns them down or off.

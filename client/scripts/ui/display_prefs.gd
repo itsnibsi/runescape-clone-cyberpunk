@@ -1,7 +1,10 @@
 extends RefCounted
-## The settings on the Graphics page: what each starts as, and what applying it does.
+## The settings kept as `graphics`: the display, the camera and the sound. What each starts as, and what applying it does.
 
-const DEFAULTS := {"fullscreen": false, "vsync": true, "frame_cap": 0, "camera_speed": 100, "see_through": true}
+const AirSound := preload("res://scripts/air_sound.gd")
+
+const DEFAULTS := {"fullscreen": false, "vsync": true, "frame_cap": 0, "camera_speed": 100, "see_through": true,
+	"volume": 80, "air_volume": 80}
 
 ## `value` as something `name` can be set to, whatever the settings file said.
 static func clean(name: String, value: Variant) -> Variant:
@@ -10,6 +13,8 @@ static func clean(name: String, value: Variant) -> Variant:
 			return clampi(int(value), 0, 360)
 		"camera_speed":
 			return clampi(int(value), 25, 300)
+		"volume", "air_volume":
+			return clampi(int(value), 0, 100)
 	return bool(value)
 
 static func apply(name: String, value: Variant, rig: Node3D) -> void:
@@ -22,3 +27,7 @@ static func apply(name: String, value: Variant, rig: Node3D) -> void:
 			Engine.max_fps = value
 		"camera_speed":
 			rig.speed = value / 100.0
+		"volume":
+			AirSound.set_loudness(&"Master", value)
+		"air_volume":
+			AirSound.set_loudness(AirSound.BUS, value)

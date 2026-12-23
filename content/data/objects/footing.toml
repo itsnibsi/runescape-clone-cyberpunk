@@ -4,14 +4,14 @@
 # ---- The town
 
 [object.footing_fence]
-model = "grey/tower/town_fence.glb"
+model = "neon/footing/fence.glb"
 category = "tower"
 name = "Town wall"
 examine = "Sheet, wire and stubbornness. Nothing has followed anyone home yet."
 width = 3
 
 [object.footing_post]
-model = "grey/tower/post.tscn"
+model = "neon/footing/post.glb"
 category = "tower"
 name = "Town wall"
 examine = "The last bit of the wall. It ran out of sheet, not of stubbornness."
@@ -26,7 +26,7 @@ length = 2
 blocks_projectiles = true
 
 [object.footing_reeve_house]
-model = "grey/tower/shack_large.glb"
+model = "neon/footing/reeve_house.glb"
 category = "tower"
 name = "Reeve's house"
 examine = "The lamp is on. The ledger is open."
@@ -35,7 +35,7 @@ length = 6
 blocks_projectiles = true
 
 [object.footing_reeve_house_dark]
-model = "grey/tower/shack_large_dark.glb"
+model = "neon/footing/reeve_house_dark.glb"
 category = "tower"
 name = "Reeve's house"
 examine = "Shutters mended with a filing cabinet. No light inside."
@@ -69,7 +69,7 @@ length = 4
 blocks_walk = false
 
 [object.footing_board]
-model = "grey/tower/build_board.glb"
+model = "neon/footing/board.glb"
 category = "tower"
 name = "Build board"
 examine = "Chalk, nails and one person's handwriting."
@@ -90,7 +90,7 @@ name = "Barrel fire"
 examine = "The whole town has stood here at some point."
 
 [object.footing_kitchen]
-model = "grey/tower/kitchen.tscn"
+model = "neon/footing/kitchen.tscn"
 category = "tower"
 name = "Sutter's kitchen"
 examine = "One pot, one stool, and an opinion about both."
@@ -98,13 +98,13 @@ width = 4
 length = 3
 
 [object.footing_lamp_dark]
-model = "grey/tower/lamp_dark.glb"
+model = "neon/footing/lamp_dark.glb"
 category = "tower"
 name = "Dead lamp"
 examine = "A lamp with nothing in it. It faces the road out of habit."
 
 [object.footing_lamp_lit]
-model = "grey/tower/lamp_on.tscn"
+model = "neon/footing/lamp_lit.tscn"
 category = "tower"
 name = "Lamp"
 examine = "You did that. It buzzes."
@@ -294,3 +294,91 @@ name = "Pump hall door"
 examine = "No power, no door. It is waiting for the lights."
 width = 2
 blocks_projectiles = true
+
+# ---- Sample corner: dressing
+
+[object.footing_cable_run]
+model = "neon/footing/cable_run.glb"
+category = "tower"
+width = 4
+blocks_walk = false
+
+[object.footing_chalk]
+model = "neon/footing/chalk.glb"
+category = "tower"
+name = "Chalk marks"
+examine = "A count of days, and a tower drawn by someone small."
+width = 2
+length = 2
+blocks_walk = false
+
+[object.footing_cladding_stack]
+model = "neon/footing/cladding_stack.glb"
+category = "tower"
+name = "Stacked cladding"
+examine = "Panels off the tower. Somebody has chalked a claim on the top one."
+width = 2
+
+[object.footing_fence_b]
+model = "neon/footing/fence_b.glb"
+category = "tower"
+name = "Town wall"
+examine = "A Concord board, hung upside down on purpose. Twice, they say."
+width = 3
+
+[object.footing_lantern_line]
+model = "neon/footing/lantern_line.glb"
+category = "tower"
+name = "Jar lanterns"
+examine = "Jars, wire and one spare hour."
+width = 5
+blocks_walk = false
+
+[object.footing_scrap]
+model = "neon/footing/scrap.glb"
+category = "tower"
+name = "Sorted scrap"
+examine = "Sorted, in the sense that it is all over here now."
+width = 2
+length = 2
+
+[object.footing_stool]
+model = "neon/footing/stool.glb"
+category = "tower"
+name = "Stool"
+examine = "Three legs, two of them matching."
+blocks_walk = false
+
+[object.footing_table]
+model = "neon/footing/table.glb"
+category = "tower"
+name = "Drum table"
+examine = "Four cups and an argument about whose is whose."
+width = 2
+
+[object.footing_tarp]
+model = "neon/footing/tarp.glb"
+category = "tower"
+name = "Tarp"
+examine = "Crates under it. The tarp has better things to do than keep them dry."
+width = 3
+length = 2
+
+[object.footing_tyre_steps]
+model = "neon/footing/tyre_steps.glb"
+category = "tower"
+name = "Tyres"
+examine = "Waiting to be a step, a roof weight or a planter. They have time."
+
+[object.footing_veg_bed]
+model = "neon/footing/veg_bed.glb"
+category = "tower"
+name = "Vegetable bed"
+examine = "Something green in a tyre. Everyone pretends not to check it hourly."
+width = 2
+
+[object.footing_water_butt]
+model = "neon/footing/water_butt.glb"
+category = "tower"
+name = "Water butt"
+examine = "Rain, mostly. Do not ask about the rest."
