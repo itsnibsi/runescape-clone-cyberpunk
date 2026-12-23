@@ -1,0 +1,10 @@
+{
+ "towns": [],
+ "species": {
+  "pigeon": {"model": "pigeon", "scale": 1.05, "where": "town", "ground": "pcadg", "chance": 0.0, "group": [3, 6], "perch": 0.2,
+    "flee": 5.0, "speed": 5.5, "height": 4.0, "flap": 7.0, "amp": 1.1, "air": [3.0, 6.0]}
+ },
+ "flocks": [
+  {"species": "pigeon", "at": [96, 32], "count": 7}
+ ]
+}
