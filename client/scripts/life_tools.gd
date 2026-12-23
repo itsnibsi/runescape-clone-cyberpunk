@@ -31,7 +31,7 @@ static func make(thing: Node3D, name: String, part: Callable) -> void:
 					part.call(thing, _box(0.07, 0.16, 0.16), Vector3(x, 0.08, z), Color(0.08, 0.08, 0.08))
 				part.call(thing, _box(0.025, 0.95, 0.025), Vector3(x * 0.8, 0.6, 0.47), steel)
 			for bar: Node3D in [thing.get_child(thing.get_child_count() - 1), thing.get_child(thing.get_child_count() - 4)]:
-				bar.rotation.x = 0.62
+				bar.rotation.x = -0.62
 			part.call(thing, _box(0.5, 0.035, 0.035), Vector3(0.0, 0.98, 0.2), Color(0.1, 0.1, 0.1))
 
 ## Put `thing` where it belongs this frame. `hand` and `other` are the right and left hands, in the skeleton's space;
