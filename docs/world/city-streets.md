@@ -80,6 +80,13 @@ way east (`city_shut_door`): welded, braced, crossed out, seal and name unlit, o
 stop, one length of queue rail, a shuttered `city_guard_post`, one counting lamp still burning and one dead. No people
 are placed; it could take a watchman who is still paid to guard it, or one applicant who has not been told.
 
+## The outer ring: sample stretch (north-west)
+Built at x 912..972, y 256..319, waiting to be looked at before the other sides follow.
+- **The road** the cars really use (x 963..972, lanes at x 965.7 and 970.3) is asphalt with three lane lines and a kerb.
+- **The wall** has service doors `07` `08` `09` (`city_wall_door_*`, stencilled, a small hood light, no real light),
+  turned 45 degrees to the diagonal face and nudged to stand just clear of it, with two street lamps between.
+- **One checkpoint** by the road: guard post, boom, two rails, a scanner, a counting lamp, a loading bay and crates.
+
 ## Models
 - **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`, `city_shut_door`, `city_guard_post`, `city_road_line`, `city_trough`,
   `city_wash_cart`, `city_wash_stack` (the last three do not block: they stand where the road already does).

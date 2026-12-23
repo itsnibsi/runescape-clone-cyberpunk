@@ -345,3 +345,237 @@ key = "object.city_w_12x1"
 x = 923
 y = 319
 rot = 0
+
+[[object]]
+key = "object.city_wall_door_07"
+x = 918
+y = 301
+rot = 0
+nudge = [-39, 39]
+yaw = 45
+
+[[object]]
+key = "object.city_wall_door_08"
+x = 925
+y = 308
+rot = 0
+nudge = [-39, 39]
+yaw = 45
+
+[[object]]
+key = "object.city_wall_door_09"
+x = 932
+y = 315
+rot = 0
+nudge = [-39, 39]
+yaw = 45
+
+[[object]]
+key = "object.street_lamp"
+x = 925
+y = 303
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 932
+y = 310
+rot = 0
+
+[[object]]
+key = "object.city_guard_post"
+x = 958
+y = 300
+rot = 0
+
+[[object]]
+key = "object.line_barrier"
+x = 957
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 949
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 949
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 950
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 950
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 951
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 951
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 952
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 952
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 953
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 953
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 954
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 954
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 955
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 955
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_scanner_post"
+x = 956
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 957
+y = 303
+rot = 0
+
+[[object]]
+key = "object.city_speaker"
+x = 948
+y = 298
+rot = 0
+
+[[object]]
+key = "object.city_bay"
+x = 950
+y = 300
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 951
+y = 304
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = 954
+y = 304
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 956
+y = 305
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 958
+y = 305
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 955
+y = 306
+rot = 0
+
+[[object]]
+key = "object.paper_litter"
+x = 950
+y = 294
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 946
+y = 299
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 938
+y = 306
+rot = 0
+
+[[object]]
+key = "object.manhole_steam"
+x = 943
+y = 300
+rot = 0
+
+[[object]]
+key = "object.drain"
+x = 936
+y = 312
+rot = 0
+
+[[object]]
+key = "object.cardboard"
+x = 927
+y = 306
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 920
+y = 300
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 935
+y = 315
+rot = 0
