@@ -52,7 +52,8 @@ Seen by Claude in pictures and short clips only; nobody has walked them, and nob
 4. **Animals (2 min).** Walk at the pigeons at `::tele 90 32`. Then `::tele -147 34` and wait for deer. Settings has a Wildlife choice.
 5. **Pleasant Acres (3 min).** Neat and slightly wrong, or just dull? Read the notice by the overgrown garden.
 6. **The City (5 min).** `::tele 938 46` (the queues: scroll all the way in), `::tele 1012 102` (noodles, back doors), `::tele 1014 -7`
-   (washing, the clerk's hatch), `::tele 950 296` (the impound yard), then the welded door where the line ends, by x 1274, y 46: talk
+   (washing, the clerk's hatch), `::tele 950 296` (the impound yard), `::tele 938 101` (the holding pens), `::tele 1232 98` (the dead files), the homes
+   under the water main on the south side (x 1100 to 1156), then the welded door where the line ends, by x 1274, y 46: talk
    to both people there. Does it feel big and cold, or only empty? Does anything still hide you? Known: a shop front right beside you.
 7. **People at work (3 min).** Walk the road from the City to Grainhold: clinic, crane truck, shrine, pier. Then `::tele -414 80` for the fields
    and `::tele 473 22` for the mowers. Can you tell what each one is doing without reading their name?

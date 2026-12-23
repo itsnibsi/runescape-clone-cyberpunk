@@ -229,5 +229,5 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **Places have a quiet sound of their own** (rain, wind, crickets, the works, the tower's pipes), synthesised. Claude cannot hear them: judged from
   spectrograms and levels only. The whole game now starts at 80% loudness. **Revisit** by ear; Settings > Sound turns them down or off.
 - **The City's edges each get one use** (2026-12-24): the line ends at a welded Ministry door with a watchman still paid to guard it; the
-  north ring is the Ministry's impound yard; proposed next are arrivals holding (west), dead files (east) and the old water intake, where
-  people live (south). The queues at the gate stand still. **Revisit if** a side feels like a joke or a set instead of a place.
+  north ring is the Ministry's impound yard; arrivals are held in numbered pens (west), the dead files stand in the rain (east), and
+  people live under the old water main (south), the one warm side. The queues at the gate stand still. **Revisit if** a side feels like a joke or a set instead of a place.
