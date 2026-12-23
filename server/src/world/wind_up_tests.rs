@@ -9,14 +9,19 @@ use super::*;
 use crate::harness::TestWorld;
 use shared::constants::TICKS_PER_BEAT_U32;
 use shared::protocol::{HitKind, ServerMessage};
+use shared::stats::StatId;
 
 const WARNING: u32 = 3 * TICKS_PER_BEAT_U32;
 
 /// A sweeper that always hits, and someone beside it who will not fall.
 fn arena(seed: u64) -> (TestWorld, ConnId, PlayerId) {
+    arena_with(seed, 99)
+}
+
+fn arena_with(seed: u64, accuracy: u8) -> (TestWorld, ConnId, PlayerId) {
     let fight = Fight {
         health: 100_000,
-        attack: 99,
+        attack: accuracy,
         strength: 20,
         speed: 8,
         leash: 8,
@@ -94,6 +99,21 @@ fn every_third_swing_is_shown_and_lands_on_who_stays() {
     }
     // The largest plain blow at Strength 20 is 28.
     assert!(most > 28, "{most}: a heavy one is twice as hard");
+}
+
+/// What a mark says will come does come: however well armoured, whoever stays is hit, and hard.
+#[test]
+fn a_heavy_blow_never_misses_who_stays() {
+    for seed in 1..=12 {
+        let (mut w, _, id) = arena_with(seed, 1);
+        w.world.players.get_mut(&id).unwrap().skills[StatId::DEFENCE.index()] = 13_034_431;
+        until_marked(&mut w);
+        let landed = blows(&w.step(WARNING));
+        assert!(
+            matches!(landed[..], [(28..=56, HitKind::Hit)]),
+            "seed {seed}: {landed:?}"
+        );
+    }
 }
 
 #[test]

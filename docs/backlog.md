@@ -82,10 +82,6 @@ repeated here.
 - The make window needs a rework once there are more recipes (the user's call to wait).
 
 ## Interface
-- 2026-12-23 (Claude, from the filmed trial): two notices at the top of the screen can be drawn over each other ("Something heard that." under "There is nothing left worth taking.").
-- 2026-12-23 (Claude, from the play bot): the shop has two buttons that say "Buy", the tab and the one that buys; pressing the tab drops what was picked.
-- 2026-12-23 (Claude, from the play bot): the dogs' wood is so dark that a fight there is hard to follow, and from (53, 52) the CHROME billboard fills the screen.
-- 2026-12-23 (Claude, from the play bot): a sweeper's heavy blow can miss someone who stood still on the mark (four in a row in one run), which hides what the mark is for. Let it always land?
 - XP floaters and the XP ring in the UI gallery: drawn over the 3D view by `world_view.gd`, so they need a camera
   stand-in (decision log 2026-12-15). Checked in play and the dev screenshot meanwhile.
 - Rethink the window system, including hiding and bringing back windows; named layout presets; the default layout.

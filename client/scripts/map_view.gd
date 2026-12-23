@@ -811,9 +811,11 @@ func _follow_stage(holder: Node3D) -> bool:
 		_aside.erase(holder)
 	return true
 
-## Things this tall (metres) can fill the screen when they stand between the camera and the player; thinner ones never do.
+## Things this tall (metres) can fill the screen when they stand between the camera and the player; thin ones never do,
+## unless they are boards at least `BOARD` across.
 const TALL := 5.0
 const TALL_WIDE := 1.5
+const BOARD := 4.0
 ## Seconds for one to fade out of the way, and how far from the player one is looked at.
 const ASIDE_TIME := 0.35
 const ASIDE_WITHIN := 45.0
@@ -864,7 +866,7 @@ func _tall_near(chest: Vector3) -> Array[Node3D]:
 			if not holder.has_meta("tall"):
 				holder.set_meta("tall", _extent(holder, Transform3D.IDENTITY))
 			var box: AABB = holder.get_meta("tall")
-			if box.end.y > TALL and minf(box.size.x, box.size.z) > TALL_WIDE:
+			if box.end.y > TALL and (minf(box.size.x, box.size.z) > TALL_WIDE or maxf(box.size.x, box.size.z) > BOARD):
 				found.append(holder)
 	return found
 

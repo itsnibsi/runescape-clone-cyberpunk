@@ -400,12 +400,16 @@ examine = "Sold out of everything but the light."
 [object.billboard_big]
 model = "neon/street/billboard_big.glb"
 category = "tech"
+name = "Billboard"
+examine = "Selling something to a road nobody drives."
 width = 8
 blocks_walk = false
 
 [object.billboard_chrome]
 model = "neon/street/billboard_chrome.glb"
 category = "tech"
+name = "Billboard"
+examine = "CHROME. It has never said what of."
 width = 8
 blocks_walk = false
 

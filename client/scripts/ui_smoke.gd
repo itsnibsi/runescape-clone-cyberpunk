@@ -1486,6 +1486,12 @@ func _notices() -> Variant:
 	await get_tree().create_timer(notices.seconds_for(long) + notices.FADE + 0.3).timeout
 	if not notices.texts().is_empty():
 		return "notices stayed: %s" % [notices.texts()]
+	# No notice is drawn over another: up out of the way, or down when the top of the screen is.
+	var there: Array[Rect2] = [Rect2(100, 60, 200, 30), Rect2(100, 26, 200, 30)]
+	for at: Rect2 in [Rect2(120, 70, 100, 30), Rect2(120, 200, 100, 30)]:
+		var put: Rect2 = notices.clear_of(at, there)
+		if put.position.y < 0.0 or there.any(func(r: Rect2) -> bool: return r.intersects(put)):
+			return "a notice at %s is put at %s, over another" % [at, put]
 	notices.queue_free()
 	return await _floating_notices()
 

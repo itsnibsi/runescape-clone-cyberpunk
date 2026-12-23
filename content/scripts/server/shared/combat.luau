@@ -49,6 +49,12 @@ function Combat.blow(attacker: any, target: any, power: number, bonus: number): 
     return true
 end
 
+-- A blow that was shown first and not stepped away from: it always lands, for at least half of what it can do.
+function Combat.heavy(attacker: any, target: any, power: number)
+    local most = Combat.max_hit(combat_stat(attacker, "strength"), combat_stat(attacker, "damage")) * power // 100
+    hp.strike(target, random((most + 1) // 2, most), "hit")
+end
+
 -- An ability, named by an attack's `option`: each of its blows in turn (a gun spends a shot on each), then, if one landed
 -- and left the target standing, its bleed and its stun.
 function Combat.ability(attacker: any, target: any, option: string)

@@ -101,8 +101,11 @@ func _drop_ended() -> void:
 ## Put each notice over its thing, the older ones of one thing above the newer, and keep them on the screen.
 func _place() -> void:
 	_drop_ended()
-	var taken := {}  # point -> height already used above it
+	var taken: Array[Rect2] = []  # where words already are: no notice is drawn over another
 	var screen := get_viewport().get_visible_rect().size
+	for shown: Control in _stack.get_children():
+		if not shown.is_queued_for_deletion():
+			taken.append(shown.get_global_rect())
 	# Newest first: it sits nearest its thing, and older words about the same one are read above it.
 	for i in range(_over.size() - 1, -1, -1):
 		var held: Dictionary = _over[i]
@@ -116,10 +119,23 @@ func _place() -> void:
 		var from: Vector2 = world if pinned else camera.unproject_position(world)
 		var size := panel.get_combined_minimum_size()
 		panel.size = size
-		var used: float = taken.get(world, 0.0)
-		taken[world] = used + size.y + OVER_GAP
-		var at := Vector2(from.x - size.x / 2.0, from.y - (PINNED_GAP if pinned else OVER) - size.y - used)
-		panel.position = Vector2(clampf(at.x, 4.0, maxf(screen.x - size.x - 4.0, 4.0)), clampf(at.y, 4.0, maxf(screen.y - size.y - 4.0, 4.0)))
+		var at := Vector2(from.x - size.x / 2.0, from.y - (PINNED_GAP if pinned else OVER) - size.y)
+		at = at.clamp(Vector2(4.0, 4.0), (screen - size - Vector2(4.0, 4.0)).max(Vector2(4.0, 4.0)))
+		panel.position = clear_of(Rect2(at, size), taken).position
+		taken.append(Rect2(panel.position, size))
+
+## `rect` moved up until it covers none of `taken`, or down from where it was if the top of the screen is in the way.
+static func clear_of(rect: Rect2, taken: Array[Rect2]) -> Rect2:
+	for up: bool in [true, false]:
+		var tried := rect
+		for i in taken.size() + 1:
+			var hit := taken.filter(func(other: Rect2) -> bool: return other.intersects(tried))
+			if hit.is_empty():
+				return tried
+			tried.position.y = hit[0].position.y - tried.size.y - OVER_GAP if up else hit[0].end.y + OVER_GAP
+			if tried.position.y < 0.0:
+				break
+	return rect
 
 ## How long a notice with this text stays.
 static func seconds_for(text: String) -> float:

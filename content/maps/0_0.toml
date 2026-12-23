@@ -3220,6 +3220,24 @@ rot = 0
 var = "var.footing_pumps"
 from = 1
 
+[[object]]
+key = "object.fire_barrel"
+x = 55
+y = 54
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 58
+y = 55
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 60
+y = 59
+rot = 0
+
 [[npc]]
 key = "npc.dockhand_mara"
 x = 22

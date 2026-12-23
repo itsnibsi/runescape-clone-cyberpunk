@@ -198,7 +198,7 @@ func choose_lamps(root: Node, eye: Vector3) -> void:
 	if most > 0:
 		near = _lights_under(root).filter(func(l: OmniLight3D) -> bool:
 			# One that was built with a shadow keeps it and is none of ours.
-			return (not l.shadow_enabled or l in _lamps) and l.is_visible_in_tree() and l.global_position.distance_to(eye) < LAMP_REACH)
+			return (not l.shadow_enabled or l in _lamps) and l.is_inside_tree() and l.is_visible_in_tree() and l.global_position.distance_to(eye) < LAMP_REACH)
 		near.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool:
 			return a.global_position.distance_squared_to(eye) < b.global_position.distance_squared_to(eye))
 		near = near.slice(0, most)
