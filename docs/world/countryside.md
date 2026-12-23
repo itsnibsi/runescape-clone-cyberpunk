@@ -1,0 +1,41 @@
+# The countryside: what each place is for
+
+The City has its own rules (`art-direction.md`); out here the rule is **warm light where somebody lives, dark where
+nobody does**. No bollards, ad boards or lit umbrellas on farms or wild road. Cluster things into scenes that say who was
+there; leave the space between them empty. Models made for this: `tools/blender/neon/country.py`.
+
+## Grainhold (x -480..-352): a co-op that works
+- **Purpose:** the food. People here grow, mend and argue about shares.
+- **Focal point:** the grain elevator over the square; on the lane, the long wall of Greenhouse Seven.
+- **Main path:** the road and the square, then the lane north (x -415) past five homes to the farmyard.
+- **Edges:** poplars and apple rows to the west, the orchard and hay meadow to the east, barns to the north.
+- **Removed:** fourteen of the sixteen greenhouses, the paired planters, the cyan bollards on the lane.
+  Violet grow light is in two glasshouses by the bees, and in Seven.
+
+## The wild road east of the junction (x 192..255, 350..439): quiet, quiet, something
+- **Purpose:** distance. It should feel like leaving.
+- **Focal point:** one thing at a time: the fallen flyer, a camp at its fire, a shrine, the tower behind you.
+- **Main path:** the road, unlit between scenes.
+- **Edges:** groves of one kind of tree each, thinning into scrub.
+- **Removes:** bollards, ad boards, parasols, homes scattered for filler.
+
+## The wild road west (x -350..-20): the dead fields
+- **Purpose:** what the sun and the rail used to do, gone to grass.
+- **Focal point:** a wreck or a camp every sixty tiles or so, the rail bridge, the solar field.
+- **Main path:** the road.
+- **Edges:** pine and birch groves, the dead arrays.
+- **Removes:** bollards, litter spread evenly, grey blocks.
+
+## The dead highway (x 318..385)
+- **Purpose:** the biggest thing they built, on its knees.
+- **Focal point:** one fallen span across the grass, broken piers marching off.
+- **Main path:** the road passes under and between.
+- **Edges:** piers into the dark, cars taken by grass.
+- **Removes:** the grey blocks and the ruled grey deck.
+
+## Pleasant Acres (x 440..520): still trying to be tidy
+- **Purpose:** a model suburb keeping up appearances; the joke is order.
+- **Focal point:** the green with the noticeboard; one lawn gone wild.
+- **Main path:** a straight paved walk between identical fronts.
+- **Edges:** clipped hedges, one line of them, no gaps but the gates.
+- **Removes:** neon, amber barrels, anything that is not issued; lamps become forty of one white model.
