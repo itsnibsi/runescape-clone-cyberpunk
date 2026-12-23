@@ -1304,6 +1304,11 @@ func _build_late() -> void:
 	if Engine.get_process_frames() != _npc_frame:
 		_npc_frame = Engine.get_process_frames()
 		_npc_usec = 0
+		# The nearest first: they are the ones being looked at.
+		if _late.size() > 1 and views.has(conn.own_id()):
+			var here: Vector2 = conn.entity_position(conn.own_id())
+			_late.sort_custom(func(a: Array, b: Array) -> bool:
+				return here.distance_squared_to(conn.entity_position(a[0])) < here.distance_squared_to(conn.entity_position(b[0])))
 	while not _late.is_empty() and _npc_usec < NPC_BUDGET_USEC:
 		var next: Array = _late.pop_front()
 		_build_npc(next[0], next[1])
