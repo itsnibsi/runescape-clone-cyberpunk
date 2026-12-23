@@ -96,12 +96,16 @@ pub mod scene;
 mod shelf;
 #[cfg(test)]
 mod shop_tests;
+#[cfg(test)]
+mod shutters_tests;
 mod skills;
 #[cfg(test)]
 mod skills_tests;
 mod station;
 #[cfg(test)]
 mod trade_golden_tests;
+#[cfg(test)]
+mod wind_up_tests;
 #[cfg(test)]
 mod work_event_tests;
 #[cfg(test)]

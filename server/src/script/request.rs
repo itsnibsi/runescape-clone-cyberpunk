@@ -263,6 +263,11 @@ impl Keys {
                 percent: amount(values.next(), 1)?.min(100),
                 beats: amount(values.next(), 1)?,
             },
+            "mark" => Request::Mark {
+                target: entity(values.next())?,
+                beats: amount(values.next(), 1)?,
+            },
+            "on_mark" => Request::OnMark(entity(values.next())?),
             "noise" => Request::Noise(amount(values.next(), 1)?),
             "sure" => Request::Sure(amount(values.next(), 1)?),
             "afflict" => {

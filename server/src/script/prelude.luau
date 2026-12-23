@@ -201,6 +201,17 @@ function relocate()
     return yield("relocate")
 end
 
+-- The run's owner winds up at the tile `target` is on: everyone who sees it is shown, and it stands still for `beats`.
+-- Follow it with `wait_ticks(beats * 6)`, then ask `on_mark`.
+function mark(target, beats)
+    yield("mark", entity(target), beats)
+end
+
+-- The wind-up is over: whether `target` is still on the marked tile.
+function on_mark(target)
+    return yield("on_mark", entity(target))
+end
+
 -- Creatures that start fights, within `tiles` of the run's owner, come for them. Returns how many did.
 function noise(tiles)
     return yield("noise", tiles)

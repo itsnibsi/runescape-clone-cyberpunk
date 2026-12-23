@@ -85,7 +85,7 @@ recipe option.
 and `on_object`.
 
 - The exact key beats `*`. One key takes one handler; a second is a load error.
-- `swing`: `option` is `""` for an ordinary swing, or the ability's number as text. The engine keeps the timer, reach and
+- `swing`: `nth` counts the attacker's swings from 1. `option` is `""` for an ordinary swing, or the ability's number as text. The engine keeps the timer, reach and
   adrenaline, and **for an ordinary swing has already spent the shot**; for an ability the script calls `take_shot` per
   blow. A creature with no `swing` handler does not fight.
 - `make`: `recipe` is a key for `def`. `amount` is `nil` for "all". `direct` means an ingredient was used on the station
@@ -264,6 +264,7 @@ run next waits or ends, so a turn is written together.
 | `take_shot(target)` | Fires one shot if the owner has a gun; `false` if it is empty, `true` for everyone else |
 | `guard(percent, beats)` | The owner turns aside that share of what hits it |
 | `sure(beats)` | The owner's next hit within that time cannot miss |
+| `mark(target, beats)`, `on_mark(target)` | A wind-up: shows a mark on the target's tile and roots the owner; after `wait_ticks(beats * 6)`, whether the target is still on it |
 | `noise(tiles)` | Creatures that start fights, that near the owner, come for them (`combat.md`); returns how many |
 | `take_sure()` | Whether a cannot-miss hit was waiting; asking uses it up |
 

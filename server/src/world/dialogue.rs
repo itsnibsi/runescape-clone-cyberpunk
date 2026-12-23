@@ -512,6 +512,8 @@ impl World {
             | Request::TakeSure
             | Request::Guard { .. }
             | Request::Noise(_)
+            | Request::Mark { .. }
+            | Request::OnMark(_)
             | Request::Sure(_)
             | Request::TakeShot { .. }
             | Request::AbilityStat { .. }

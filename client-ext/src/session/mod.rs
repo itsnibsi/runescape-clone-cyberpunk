@@ -200,6 +200,12 @@ pub enum ClientEvent {
         entity: u32,
         at: TileCoord,
     },
+    /// A creature in view winds up a heavy blow at a tile; 0 ticks calls it off.
+    WindUp {
+        entity: u32,
+        at: TileCoord,
+        ticks: u32,
+    },
     /// Placed objects, `(content id, tile)`, picked clean for now, and those full again.
     Exhausted {
         added: Vec<(u32, TileCoord)>,
@@ -681,6 +687,9 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::DialogueClosed => vec![ClientEvent::DialogueClosed],
         ServerMessage::GroundItems { added, removed } => {
             vec![ClientEvent::Ground { added, removed }]
+        }
+        ServerMessage::WindUp { entity, at, ticks } => {
+            vec![ClientEvent::WindUp { entity, at, ticks }]
         }
         ServerMessage::Exhausted { added, removed } => {
             vec![ClientEvent::Exhausted { added, removed }]

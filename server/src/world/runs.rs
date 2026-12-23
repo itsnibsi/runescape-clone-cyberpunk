@@ -66,6 +66,8 @@ pub(super) enum Raised {
         attacker: ScriptEntity,
         target: ScriptEntity,
         option: String,
+        /// Which of the attacker's swings this is, from 1.
+        nth: u32,
     },
     Hit {
         target: ScriptEntity,
@@ -174,9 +176,14 @@ impl World {
         else {
             return;
         };
+        let nth = self.creature_mut(attacker.id).map_or(0, |c| {
+            c.swings = c.swings.wrapping_add(1);
+            c.swings
+        });
         self.raise(Raised::Swing {
             attacker,
             target,
+            nth,
             option: option.to_string(),
         });
     }
@@ -390,10 +397,12 @@ impl World {
                 attacker,
                 target,
                 option,
+                nth,
             } => EngineEvent::Swing {
                 attacker,
                 target,
                 option,
+                nth: *nth,
             },
             Raised::Hit {
                 target,
@@ -590,6 +599,11 @@ impl World {
                 self.guard(owner, percent, beats);
                 Answer::Go
             }
+            Request::Mark { target, beats } => {
+                self.mark(owner, target, beats);
+                Answer::Go
+            }
+            Request::OnMark(target) => Answer::Yes(self.on_mark(owner, target)),
             Request::Noise(tiles) => Answer::Number(count(self.noise(owner, tiles))),
             Request::Sure(beats) => {
                 let until = self.tick + u64::from(beats) * shared::constants::TICKS_PER_BEAT;
@@ -725,8 +739,10 @@ impl World {
             {
                 self.run_interrupt_for(key.0, run.script.key(), reason, &mut out);
             }
-            if key.1 == EventKind::Work {
-                self.work_over(key.0);
+            match key.1 {
+                EventKind::Work => self.work_over(key.0),
+                EventKind::Swing => self.call_off(key.0),
+                _ => {}
             }
         }
         self.pending_out.extend(out);

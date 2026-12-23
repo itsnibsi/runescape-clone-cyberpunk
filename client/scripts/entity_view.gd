@@ -31,6 +31,7 @@ const NAIL_HEIGHT := 1.0
 ## Metres a second: quick, but slow enough to be seen.
 const NAIL_SPEED := 28.0
 const NAIL_COLOR := Color(0.9, 0.88, 0.8)
+const REAR_BACK := 0.35  # radians, winding up
 const LUNGE := 0.3
 const BAR_SECONDS := 8.0
 ## While the bar shows, the name and what is said lift this many pixels, so they never sit on it at any zoom.
@@ -279,6 +280,60 @@ func effects_text() -> String:
 func _write_effects() -> void:
 	_effect_label.text = "  ".join(_effects.keys())
 	_effect_label.visible = not _effects.is_empty()
+
+## Winding up a heavy blow at a tile: it rears back, and a mark on that tile fills until the blow lands. Zero seconds
+## calls it off.
+var _marked_tile: Node3D
+var _winding: Tween
+var wind_ups_shown := 0  # for tests
+
+func wind_up(tile: Vector2, seconds: float) -> void:
+	_end_wind_up()
+	if seconds <= 0.0:
+		return
+	wind_ups_shown += 1
+	var at := TileSpace.to_world(tile)
+	face(at)
+	_marked_tile = Node3D.new()
+	_marked_tile.top_level = true
+	add_child(_marked_tile)
+	_marked_tile.global_position = at
+	_mark_square(0.35, 0.05)
+	var filling := _mark_square(0.7, 0.06)
+	filling.scale = Vector3(0.05, 1.0, 0.05)
+	_winding = create_tween().set_parallel()
+	_winding.tween_property(filling, "scale", Vector3.ONE, seconds)
+	_winding.tween_property(_character, "rotation:x", -REAR_BACK, seconds * 0.4).set_ease(Tween.EASE_OUT)
+	_winding.chain().tween_callback(_end_wind_up)
+
+## Whether a blow is being wound up, for tests.
+func winding_up() -> bool:
+	return _marked_tile != null
+
+func _end_wind_up() -> void:
+	if _winding != null:
+		_winding.kill()
+		_winding = null
+	if _marked_tile != null:
+		_marked_tile.queue_free()
+		_marked_tile = null
+		create_tween().tween_property(_character, "rotation:x", 0.0, 0.12)
+
+func _mark_square(alpha: float, height: float) -> MeshInstance3D:
+	var square := MeshInstance3D.new()
+	var shape := PlaneMesh.new()
+	shape.size = Vector2(0.94, 0.94)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.albedo_color = Color(1.0, 0.42, 0.08, alpha)
+	paint.no_depth_test = true  # the one winding up is often big enough to stand on it
+	shape.material = paint
+	square.mesh = shape
+	square.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	square.position.y = height
+	_marked_tile.add_child(square)
+	return square
 
 ## How full the bar is (0 to 1), or -1 while it is not showing.
 func health_bar() -> float:

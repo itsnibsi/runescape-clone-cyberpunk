@@ -40,13 +40,15 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Last session
 2026-12-23: the audit's fixes on `fix/crowd-and-shaders`: walkers no longer list every NPC (one-player tick 2.7 to 1.4 ms, same
 results), a cheaper ground shader and puddles (`tech/performance.md`), `world_view.gd` split in three (`server_news.gd`, `world_ui.gd`),
-stale docs corrected, and cut 7. Next: the user's notes from the grey walk; then `plans/2026-12-23-tower-mechanics.md` once approved.
+stale docs corrected, and cut 7. Then `plans/2026-12-23-tower-mechanics.md`,
+approved the same day: Pry or Rip, noise that draws rats, the sweeper's wind-up (`combat/sweeper.luau`, protocol 39), and ten simulated
+minutes of each way. Next: the user's notes from the grey walk; then cut 8.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 88 items, 238 NPCs, 828 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
 
 ## Waiting for you
-**Approve `plans/2026-12-23-tower-mechanics.md`** (pry or rip, noise, the sweeper's wind-up). **Walk the grey town and floor 1** (`docs/playtest.md`, first section, 10 minutes). **Tour the developer tools** (third section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
+**Walk the grey town and floor 1** (`docs/playtest.md`, first section, 10 minutes), now with Pry or Rip and a sweeper you can dodge. **Tour the developer tools** (third section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.
 **Review** the Dead Tower draft (`world/tower/content.md`).
 Open questions: region names (placeholders, now also Concord and the Constant Clerk); whether to merge the rework

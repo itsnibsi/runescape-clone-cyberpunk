@@ -253,6 +253,10 @@ func _on_effect(event: Dictionary) -> void:
 	if world.views.has(event.id):
 		world.views[event.id].show_effect(event.word, event.seconds)
 
+func _on_wind_up(event: Dictionary) -> void:
+	if world.views.has(event.id):
+		world.views[event.id].wind_up(Vector2(event.x, event.y), event.seconds)
+
 func _on_xp_gained(event: Dictionary) -> void:
 	world.xp_drops.add(event.name, event.amount)
 

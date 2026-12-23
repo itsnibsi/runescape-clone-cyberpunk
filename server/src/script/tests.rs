@@ -993,6 +993,7 @@ on_event("swing:npc.mara", function(e) message("exact") end)
     let host = ScriptHost::load(&[source("s.luau", code)], &content()).unwrap();
     let ada = ada();
     let event = EngineEvent::Swing {
+        nth: 1,
         attacker: &mara(),
         target: &ada,
         option: "",
@@ -1000,6 +1001,7 @@ on_event("swing:npc.mara", function(e) message("exact") end)
     let script = host.start_event(&event).unwrap();
     assert_eq!(say_all(&host, script), ["exact"]);
     let event = EngineEvent::Swing {
+        nth: 1,
         attacker: &ada,
         target: &mara(),
         option: "",
@@ -1042,6 +1044,7 @@ end)
 "#;
     let host = ScriptHost::load(&[source("s.luau", code)], &content()).unwrap();
     let event = EngineEvent::Swing {
+        nth: 1,
         attacker: &mara(),
         target: &ada(),
         option: "slash",

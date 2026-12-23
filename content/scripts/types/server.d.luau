@@ -16,7 +16,7 @@ export type Option = { text: string, locked: string? }
 export type Handle = { id: number, kind: string, def: string, name: string }
 export type Placed = { id: number, kind: string, def: string, name: string, x: number, y: number, level: number, rot: number, width: number, length: number }
 export type Event = { actor: Actor, target: Handle, option: string, key: string }
-export type SwingEvent = { actor: Handle, target: Handle, option: string, key: string }
+export type SwingEvent = { actor: Handle, target: Handle, option: string, nth: number, key: string }
 export type HitEvent = { target: Handle, source: Handle, amount: number, key: string }
 export type DealEvent = { actor: Actor, target: Handle, amount: number, tick: number, key: string }
 export type EatEvent = { actor: Actor, food: string, heal: number, key: string }
@@ -47,6 +47,8 @@ declare hp: {
 declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range"): number
 declare function take_sure(): boolean
 declare function guard(percent: number, beats: number): ()
+declare function mark(target: Handle | number, beats: number): ()
+declare function on_mark(target: Handle | number): boolean
 declare function noise(tiles: number): number
 declare function sure(beats: number): ()
 declare function take_shot(target: Handle | number): boolean

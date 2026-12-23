@@ -237,6 +237,16 @@ pub const VERBS: &[Verb] = &[
         group: "entity",
     },
     Verb {
+        name: "mark",
+        lua: "mark",
+        group: "entity",
+    },
+    Verb {
+        name: "on_mark",
+        lua: "on_mark",
+        group: "entity",
+    },
+    Verb {
         name: "move_to",
         lua: "move_to",
         group: "entity",
@@ -415,6 +425,13 @@ pub enum Request {
     },
     /// Whether the run's owner had a sure hit waiting; it is used up by asking.
     TakeSure,
+    /// The owner winds up at the tile the target is on, and stands still for so many beats.
+    Mark {
+        target: u32,
+        beats: u32,
+    },
+    /// Whether the target is still on the tile the owner wound up at.
+    OnMark(u32),
     /// Creatures that start fights, within this many tiles, come for the run's owner. Answered with how many.
     Noise(u32),
     /// The owner turns aside a share of what hits them for some beats.
@@ -618,6 +635,8 @@ pub enum EngineEvent<'a> {
         target: &'a ScriptEntity,
         /// The style or ability that is swinging; empty for an ordinary swing.
         option: &'a str,
+        /// Which of the attacker's swings this is, from 1.
+        nth: u32,
     },
     Hit {
         target: &'a ScriptEntity,
@@ -1277,7 +1296,9 @@ impl ScriptHost {
                     attacker,
                     target,
                     option,
+                    nth,
                 } => {
+                    table.set("nth", nth)?;
                     table.set("actor", self.entity(lua, attacker, true)?)?;
                     table.set("target", self.entity(lua, target, false)?)?;
                     table.set("option", option)?;

@@ -12,7 +12,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 const GROUPS := [
 	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline"],
 	["carrying", "dressing", "banking", "shopping", "second_player"],
-	["gathering", "click_through", "abilities", "dying", "guarded", "shooting", "jumping", "logging_out"],
+	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
 ]
 
 func run(args: PackedStringArray) -> void:
@@ -2145,6 +2145,27 @@ func _guarded(world: Node3D, conn: Node) -> Variant:
 	return "dog bit %s, guard struck %s, dog still there %s" % [bitten, guarded, world.views.has(dog)]
 
 ## A gun and nails, a dog at range: a nail is drawn flying, the pile goes down, and the bar knows what is held.
+func _dodging(world: Node3D, conn: Node) -> Variant:
+	await _stand_at(world, conn, Vector2i(48, 50))
+	conn.say("::spawn floor_sweeper")
+	var made := func() -> Array:
+		return world.npcs.keys().filter(func(id: int) -> bool: return world.npcs[id].name == "Floor sweeper" and world.views.has(id))
+	if not await _until(func() -> bool: return not made.call().is_empty()):
+		return "no sweeper was made"
+	var sweeper: int = made.call()[0]
+	await _pause()
+	conn.interact_npc(sweeper, 0, false)
+	var deadline := Time.get_ticks_msec() + 4 * TIMEOUT_MS
+	while Time.get_ticks_msec() < deadline:
+		if not world.views.has(sweeper):
+			return "the sweeper went before its third swing"
+		if world.views[sweeper].winding_up():
+			if not await _until(func() -> bool: return not world.views.has(sweeper) or not world.views[sweeper].winding_up()):
+				return "the mark stayed"
+			return ""
+		await get_tree().process_frame
+	return "no wind-up was seen"
+
 func _shooting(world: Node3D, conn: Node) -> Variant:
 	var bag: Control = world.slot_panels.inventory
 	var gear: Control = world.slot_panels.equipment

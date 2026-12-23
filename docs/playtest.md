@@ -37,6 +37,8 @@ By hand, without the `::item` lines, both stages should take about half an hour 
 5. Steps down into the tower instead of a door on the level: fine, or wrong for a gate this big?
 6. Inside, is it a dead palace or just a dark box? Can you always see where you are?
 
+**Sweepers** now rear back and mark your tile every third swing: step off it before it fills. Is there time enough?
+
 **What it cannot tell you yet:** how loud and how rich *Rip* should be is a first guess; sweepers strike without a
 wind-up you can see. So do not judge the salvaging or the fights from this.
 

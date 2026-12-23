@@ -18,7 +18,7 @@ use shared::combat::{
     ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS, GLOBAL_COOLDOWN_BEATS,
     Levels, UNARMED_SPEED_BEATS, max_health,
 };
-use shared::constants::{TICKS_PER_BEAT, step_ticks};
+use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32, step_ticks};
 use shared::coords::TileCoord;
 use shared::inventory::ItemStack;
 use shared::numeric::{sat_u8, sat_u32_from_u64};
@@ -52,6 +52,10 @@ pub struct Creature {
     pub from_guards: u32,
     /// Entity id of the last player to hurt it.
     pub last_player: Option<u32>,
+    /// How many swings it has begun, for a script that does something every few.
+    pub swings: u32,
+    /// The tile it is winding up at, and until when: it stands still for it.
+    pub mark: Option<(TileCoord, u64)>,
 }
 
 /// Something that happened in a fight, told to those who can see it once the tick is over.
@@ -75,6 +79,11 @@ pub(super) enum Event {
     Effect {
         entity: u32,
         effect: Effect,
+        ticks: u32,
+    },
+    WindUp {
+        entity: u32,
+        at: TileCoord,
         ticks: u32,
     },
 }
@@ -172,6 +181,40 @@ impl World {
             self.players.get_mut(&PlayerId(id)).map(|p| &mut p.creature)
         } else {
             self.npcs.get_mut(&id).map(|n| &mut n.creature)
+        }
+    }
+
+    /// `id` winds up at the tile `target` is on: those who see it are told, and it stands still meanwhile.
+    pub(super) fn mark(&mut self, id: u32, target: u32, beats: u32) {
+        let ticks = beats.saturating_mul(TICKS_PER_BEAT_U32);
+        let until = self.tick + u64::from(ticks);
+        let Some(at) = self.creature_pos(target) else {
+            return;
+        };
+        if let Some(c) = self.creature_mut(id) {
+            c.mark = Some((at, until));
+            self.combat_events.push(Event::WindUp {
+                entity: id,
+                at,
+                ticks,
+            });
+        }
+    }
+
+    /// The wind-up is over: whether `target` is still on the tile it was at.
+    pub(super) fn on_mark(&mut self, id: u32, target: u32) -> bool {
+        let mark = self.creature_mut(id).and_then(|c| c.mark.take());
+        mark.is_some_and(|(at, _)| self.creature_pos(target) == Some(at))
+    }
+
+    /// The blow being wound up will not come.
+    pub(super) fn call_off(&mut self, id: u32) {
+        if let Some((at, _)) = self.creature_mut(id).and_then(|c| c.mark.take()) {
+            self.combat_events.push(Event::WindUp {
+                entity: id,
+                at,
+                ticks: 0,
+            });
         }
     }
 
@@ -964,7 +1007,8 @@ impl World {
             npc.path = way.into();
             return Some(None);
         }
-        if in_reach(self.map_between(id, target), here, &there, false) {
+        let rooted = npc.creature.mark.is_some_and(|m| self.tick < m.1);
+        if rooted || in_reach(self.map_between(id, target), here, &there, false) {
             self.npcs.get_mut(&id)?.path.clear();
             return Some(None);
         }
@@ -1083,6 +1127,9 @@ impl World {
                         effect,
                         ticks,
                     },
+                    Event::WindUp { entity, at, ticks } if sees(entity) => {
+                        ServerMessage::WindUp { entity, at, ticks }
+                    }
                     _ => continue,
                 };
                 out.push(Outbound {
@@ -1122,6 +1169,10 @@ impl World {
                 u64::from(c.last_player.unwrap_or(0)),
                 c.bleed.map_or(0, |b| u64::from(b.left) << 32 | b.next),
             ]);
+            // Nothing for who has never fought, so that recordings of peaceful work keep their digests.
+            if c.swings > 0 {
+                words.push(u64::from(c.swings) << 32 | c.mark.map_or(0, |m| m.1));
+            }
         }
         for r in &self.respawning {
             words.extend([r.at, u64::from(r.id)]);
