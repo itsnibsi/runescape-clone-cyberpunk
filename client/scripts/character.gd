@@ -2,6 +2,7 @@ extends Node3D
 ## An animated person: one of the models in `client/models/`, repainted, playing `Idle`, `Walk` or `Run`.
 ## The art is Quaternius' modular characters, which all share one skeleton and clip names.
 
+const Shapes := preload("res://scripts/life_shapes.gd")
 const HEIGHT := 1.86
 const CLIPS := ["Idle", "Walk", "Run"]  # in the order of `GameConnection.entity_motion`
 const BLEND_SECONDS := 0.15
@@ -47,6 +48,11 @@ var _own := PackedStringArray()  # what this person wears whatever is put on the
 var _drop := PackedStringArray()  # materials of the head left out, such as a hat the build is modelled with
 var _shaven := false
 var _hold: Hold
+var _build := ""
+var _pose := ""  # the clip library of the pose held while standing (`life.gd`), "" for none
+var _pose_speed := 1.0
+var _pose_tall := 0.0
+var _ease: Tween
 
 ## `coat` repaints the jacket (the traveller's two greens on the body, not the backpack); null leaves it alone.
 func setup(model: String, coat: Variant = null) -> bool:
@@ -64,7 +70,8 @@ func setup(model: String, coat: Variant = null) -> bool:
 		return true
 	# A painted variant says which build it is, and which of the pack's materials to recolour. It may also set `skin`,
 	# `shine` (materials that glow), `sleeves`, `drop`, `shave` (no beard), `scale` and `wears` (worn models).
-	_stride = STRIDE.get(body.get_meta("build", model), {})
+	_build = body.get_meta("build", model)
+	_stride = STRIDE.get(_build, {})
 	body.scale = Vector3.ONE * float(body.get_meta("scale", 1.0))
 	_repaint(body, coat, body.get_meta("paint", {}))
 	if body.has_meta("sleeves"):
@@ -116,6 +123,10 @@ func play(motion: int) -> void:
 		_creature.set_motion(motion)
 		_clip = CLIPS[motion]
 		return
+	if motion != 0:
+		unpose()
+	elif posed():
+		return
 	var wanted: String = CLIPS[motion]
 	if working and motion == 0 and _player != null and _player.has_animation(WORK_CLIP):
 		wanted = WORK_CLIP
@@ -128,12 +139,72 @@ func play(motion: int) -> void:
 func clip() -> String:
 	return _clip
 
+## Hold a pose of `life_shapes.gd` while standing, the body moved by `shift` (in this node's space) to sit where the
+## seat is, `tall` metres to the crown. `from` (0 to 1) and `speed` keep two people from moving in step.
+func pose(named: String, seat: float, shift: Vector3, tall: float, speed: float, from: float) -> bool:
+	var skeletons := _body.find_children("*", "Skeleton3D", true, false) if _body != null else []
+	if _player == null or _creature != null or skeletons.is_empty():
+		return false
+	_pose = Shapes.ensure(_player, skeletons[0], _build, named, seat)
+	_pose_speed = speed
+	_pose_tall = tall
+	_player.play(_pose + "/loop", BLEND_SECONDS * 3.0, speed)
+	_player.seek(from * Shapes.LENGTH, false)
+	_clip = CLIPS[0]
+	_move_body(shift)
+	return true
+
+func unpose() -> void:
+	if _pose.is_empty():
+		return
+	_pose = ""
+	_clip = ""
+	_move_body(Vector3.ZERO)
+	play(0)
+
+func posed() -> bool:
+	return not _pose.is_empty()
+
+func lying() -> bool:
+	return _pose.begins_with("life_sleep")
+
+func has_break(gap: String) -> bool:
+	return posed() and _player.has_animation(_pose + "/" + gap)
+
+func take_break(gap: String) -> void:
+	_player.play(_pose + "/" + gap, 0.3, _pose_speed)
+
+func resume() -> void:
+	if posed():
+		_player.play(_pose + "/loop", 0.4, _pose_speed)
+
+func _move_body(to: Vector3) -> void:
+	if _ease != null:
+		_ease.kill()
+		_ease = null
+	if _body.position.is_equal_approx(to):
+		return
+	_ease = create_tween()
+	_ease.tween_property(_body, "position", to, BLEND_SECONDS * 2.0)
+
+func build() -> String:
+	return _build
+
+func size_factor() -> float:
+	return _body.scale.y if _body != null else 1.0
+
+func skeleton() -> Skeleton3D:
+	var found := _body.find_children("*", "Skeleton3D", true, false) if _body != null else []
+	return found[0] if not found.is_empty() else null
+
 ## How tall it stands, in metres: a person, unless its model says otherwise.
 func height() -> float:
 	if still:
 		return 0.35
 	if _body == null:
 		return HEIGHT
+	if posed():
+		return _pose_tall
 	return _body.get_meta("height", HEIGHT) * _body.scale.y + (HOLD_HEADROOM if _hold != null else 0.0)
 
 ## Dress in these worn models (paths under `client/models/`), and nothing else but the person's own `wears`. A model's metadata says which `bone`

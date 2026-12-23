@@ -8,6 +8,7 @@ const OverheadLabel := preload("res://scripts/overhead_label.gd")
 const HitBadge := preload("res://scripts/hit_badge.gd")
 const Markup := preload("res://scripts/markup.gd")
 const Models := preload("res://scripts/models.gd")
+const Life := preload("res://scripts/life.gd")
 const PLAYER_MODEL := "characters/traveller.tscn"
 const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
@@ -73,6 +74,9 @@ var _mark: Label3D
 var _targeted := false
 var _mine := false
 var _near := true
+var _life: Life  # what an NPC is doing while it stands
+var _shift := Vector3.ZERO  # how far a pose draws the body off its tile
+var _laid := false  # lying down, along the way it faces
 
 ## `model` is an NPC's model under `client/models/`; empty for a player.
 func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
@@ -107,6 +111,31 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	_speech.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_speech.visible = false
 	add_child(_speech)
+
+## Which kind of NPC this is, for what it does with itself while it stands (`life.gd`).
+func set_life(key: String) -> void:
+	if not _character.still:
+		_life = Life.new()
+		_life.setup(self, _character, key)
+
+func facing() -> float:
+	return _facing
+
+## A pose has begun (turn to `turned`, the body drawn `shift` off the tile) or ended (null): the name and bar follow.
+func settle(turned: Variant, shift: Vector3) -> void:
+	_shift = shift
+	_laid = _character.lying()
+	if turned != null:
+		_look = null
+		_facing = turned
+	_tag_height = _character.height() + 0.3
+	var over := shift.rotated(Vector3.UP, -_facing)  # the labels turn with the entity
+	_tag.position = Vector3(over.x, _tag_height, over.z)
+	for label: Label3D in [_role, _mark, _speech, _effect_label]:
+		if label != null:
+			label.position = _tag.position
+	if _bar != null:
+		_bar.position = Vector3(over.x, _character.height() + 0.12, over.z)
 
 ## Who they are, in a word or two, small under the name.
 func set_role(text: String) -> void:
@@ -370,6 +399,8 @@ func shoot(point: Vector3) -> void:
 
 ## Take a hit: knocked back a little.
 func flinch() -> void:
+	if _life != null:
+		_life.attend()
 	_jolt(Vector3(0.0, 0.0, -LUNGE * 0.6), 0.06, 0.18)
 
 ## How far the body is thrown out of place by a lunge or a flinch.
@@ -432,7 +463,7 @@ func _make_bar() -> void:
 	_bar = MeshInstance3D.new()
 	_bar.mesh = quad
 	_bar.material_override = material
-	_bar.position.y = _character.height() + 0.12 if not _character.still else 0.55
+	_bar.position = _shift.rotated(Vector3.UP, -_facing) + Vector3.UP * (_character.height() + 0.12 if not _character.still else 0.55)
 	_bar.visible = false
 	add_child(_bar)
 
@@ -440,7 +471,11 @@ func _make_bar() -> void:
 func bounds() -> AABB:
 	if _character.still:
 		return AABB(position - Vector3(0.45, 0.0, 0.45), Vector3(0.9, LOW, 0.9))
-	return AABB(position - Vector3(0.35, 0.0, 0.35), Vector3(0.7, _character.height(), 0.7))
+	var at := position + _shift
+	if _laid:
+		var long := Vector3(sin(_facing), 0.0, cos(_facing)).abs() * 0.95 + Vector3(0.35, 0.0, 0.35)
+		return AABB(at - Vector3(long.x, 0.0, long.z), Vector3(long.x * 2.0, maxf(_character.height(), LOW), long.z * 2.0))
+	return AABB(at - Vector3(0.35, 0.0, 0.35), Vector3(0.7, _character.height(), 0.7))
 
 ## Work at the thing on this tile (tile indices), or stop with null.
 func set_working(at: Variant) -> void:
@@ -463,6 +498,8 @@ func working() -> bool:
 
 ## Turn (over the next frames) towards a world position.
 func face(point: Vector3) -> void:
+	if _life != null:
+		_life.attend()
 	_look = point
 	_stood = false
 	_turn_to(point)
@@ -484,7 +521,10 @@ func snap(tile: Vector2) -> void:
 ## Move to `tile` and turn smoothly towards the direction of travel.
 func place(tile: Vector2, delta: float) -> void:
 	var target := TileSpace.to_world(tile)
-	if Vector2(target.x - position.x, target.z - position.z).length() > 0.001:
+	var moving := Vector2(target.x - position.x, target.z - position.z).length() > 0.001
+	if _life != null:
+		_life.tick(delta, moving)
+	if moving:
 		if _stood:
 			_look = null  # setting off again
 		_turn_to(target)
