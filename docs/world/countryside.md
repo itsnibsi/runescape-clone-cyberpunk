@@ -4,8 +4,8 @@ The City has its own rules (`art-direction.md`); out here the rule is **warm lig
 nobody does**. No bollards, ad boards or lit umbrellas on farms or wild road. Cluster things into scenes that say who was
 there; leave the space between them empty. Models made for this: `tools/blender/neon/country.py`.
 
-**Status (2026-12-23):** Grainhold's lane is built and is the sample waiting for the user's verdict. The east road and
-dead highway are built; the west road is a first pass (`wip`). Pleasant Acres is only the plan below: not started.
+**Status (2026-12-23):** Grainhold's look is approved. The east road, dead highway and west road are built.
+Pleasant Acres is next.
 
 ## Grainhold (x -480..-352): a co-op that works
 - **Purpose:** the food. People here grow, mend and argue about shares.
@@ -28,6 +28,7 @@ dead highway are built; the west road is a first pass (`wip`). Pleasant Acres is
 - **Main path:** the road.
 - **Edges:** pine and birch groves, the dead arrays.
 - **Removes:** bollards, litter spread evenly, grey blocks.
+- **The stop** (x -40): one board, two benches, a lantern; behind it the allotment whoever is waiting looks after.
 
 ## The dead highway (x 318..385)
 - **Purpose:** the biggest thing they built, on its knees.

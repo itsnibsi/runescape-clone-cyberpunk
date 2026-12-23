@@ -24,16 +24,16 @@ rows = [
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
   "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-  "ggmmmmmmmggmmmmmmmmmmmmmmmmmmmmmmmmggmmmmmgggmmmmmddmggmmggmmgmm",
-  "mmmmmmmmmdddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddmmmmmmmmmmm",
-  "mmmmmmmmdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddmmmmmmmmmm",
-  "mmddmmddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddmmmmmmmmmm",
-  "ddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddmmmmmmmmm",
-  "ddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddmmmmmmmmm",
-  "ddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddddmmmmmmmmm",
-  "dddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddddmmmmmmmmmm",
-  "dddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddmmmmmmmmmmm",
+  "ggggggggggggggggdddddddmmdddddddgggggggggggggggggggggggggggggggg",
+  "ggmmmmmmmggmmmmmdddddddmmdddddddmmmggmmmmmgggmmmmmddmggmmggmmgmm",
+  "mmmmmmmmmdddmmmmdddddddmmdddddddmmmmmmmmmmmmmddddddddmmmmmmmmmmm",
+  "mmmmmmmmdddddmmmdddddddmmdddddddmmmmmmmmmmmmmdddddddddmmmmmmmmmm",
+  "mmddmmddddddddmmdddddddmmdddddddmmmmmmmmmmmmmdddddddddmmmmmmmmmm",
+  "ddddddddddddddmmdddddddmmdddddddmmmmmmmmmmmmdddddddddddmmmmmmmmm",
+  "ddddddddddddddmmdddddddmmdddddddmmmmmmmmmmmmdddddddddddmmmmmmmmm",
+  "ddddddddddddddmmdddddddmmdddddddmmmmmmmmmmmmdddddddddddmmmmmmmmm",
+  "dddddddddddddmmmmmmmmmmmdmmmmmmmmmmmmmmmmmmmmdddddddddmmmmmmmmmm",
+  "dddddddddddddmmmmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmdddddddmmmmmmmmmmm",
   "ddddmmdmdmdddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddmmmmmmmmmmmm",
   "mmmmmmmmmmdddddmmmmmmmmcccccmcmcmmmmmmmmmmmmmmmddddddmmmmmmmmmmm",
   "mmmmmmmmmdddddddmmmcccccccccccccmmmmmmmmdmmmmdmmmcmmcmcccmccmmmm",
@@ -1075,12 +1075,6 @@ y = 33
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = -50
-y = 35
-rot = 0
-
-[[object]]
 key = "object.ad_screen"
 x = -12
 y = 35
@@ -1167,12 +1161,6 @@ rot = 0
 [[object]]
 key = "object.shed_wall"
 x = -52
-y = 39
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = -50
 y = 39
 rot = 3
 
@@ -2893,12 +2881,6 @@ y = 31
 rot = 0
 
 [[object]]
-key = "object.vending_nk"
-x = -44
-y = 31
-rot = 0
-
-[[object]]
 key = "object.lamp_dead"
 x = -34
 y = 29
@@ -3025,12 +3007,6 @@ rot = 0
 key = "object.fire_barrel"
 x = -39
 y = 16
-rot = 0
-
-[[object]]
-key = "object.notice_board_nk"
-x = -46
-y = 22
 rot = 0
 
 [[object]]
@@ -3830,6 +3806,156 @@ y = 23
 rot = 0
 yaw = -37
 scale = 102
+
+[[object]]
+key = "object.woodpile"
+x = -46
+y = 32
+rot = 0
+
+[[object]]
+key = "object.post_lantern"
+x = -43
+y = 31
+rot = 0
+
+[[object]]
+key = "object.veg_patch"
+x = -47
+y = 37
+rot = 0
+
+[[object]]
+key = "object.veg_patch"
+x = -47
+y = 40
+rot = 0
+
+[[object]]
+key = "object.veg_patch"
+x = -44
+y = 37
+rot = 0
+
+[[object]]
+key = "object.veg_patch"
+x = -44
+y = 40
+rot = 0
+
+[[object]]
+key = "object.veg_patch"
+x = -38
+y = 37
+rot = 0
+
+[[object]]
+key = "object.shed_small"
+x = -36
+y = 40
+rot = 0
+
+[[object]]
+key = "object.scarecrow_a"
+x = -39
+y = 42
+rot = 0
+
+[[object]]
+key = "object.apple_tree"
+x = -34
+y = 43
+rot = 0
+yaw = 30
+
+[[object]]
+key = "object.hand_cart"
+x = -38
+y = 33
+rot = 0
+
+[[object]]
+key = "object.post_lantern"
+x = -42
+y = 36
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = -37
+y = 40
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = -37
+y = 41
+rot = 0
+
+[[object]]
+key = "object.picket_fence"
+x = -48
+y = 35
+rot = 0
+
+[[object]]
+key = "object.picket_fence"
+x = -45
+y = 35
+rot = 0
+
+[[object]]
+key = "object.picket_fence"
+x = -39
+y = 35
+rot = 0
+
+[[object]]
+key = "object.picket_fence"
+x = -36
+y = 35
+rot = 0
+
+[[object]]
+key = "object.bramble"
+x = -49
+y = 38
+rot = 0
+
+[[object]]
+key = "object.grass_tall"
+x = -49
+y = 42
+rot = 0
+yaw = 14
+
+[[object]]
+key = "object.grass_tall"
+x = -31
+y = 37
+rot = 0
+yaw = 38
+
+[[object]]
+key = "object.grass_tall"
+x = -31
+y = 41
+rot = 0
+yaw = -25
+
+[[object]]
+key = "object.grass_tall"
+x = -46
+y = 44
+rot = 0
+yaw = 2
+
+[[object]]
+key = "object.bramble"
+x = -33
+y = 35
+rot = 0
+yaw = -14
 
 [[npc]]
 key = "npc.road_courier"
