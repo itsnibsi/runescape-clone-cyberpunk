@@ -4258,10 +4258,14 @@ y = 33
 key = "npc.road_salvager"
 x = -137
 y = 30
-wander = 2
 
 [[npc]]
 key = "npc.road_drifter"
 x = -132
 y = 26
 route = [[-158, 26], [-184, 26], [-158, 26]]
+
+[[npc]]
+key = "npc.road_salvager"
+x = -140
+y = 28
