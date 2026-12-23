@@ -51,6 +51,8 @@ var _hold: Hold
 var _build := ""
 var _pose := ""  # the clip library of the pose held while standing (`life.gd`), "" for none
 var _pose_speed := 1.0
+var _pose_name := ""
+var _pose_seat := 0.0
 var _pose_tall := 0.0
 var _ease: Tween
 
@@ -148,6 +150,8 @@ func pose(named: String, seat: float, shift: Vector3, tall: float, speed: float,
 	_pose = Shapes.ensure(_player, skeletons[0], _build, named, seat)
 	_pose_speed = speed
 	_pose_tall = tall
+	_pose_name = named
+	_pose_seat = seat
 	_player.play(_pose + "/loop", BLEND_SECONDS * 3.0, speed)
 	_player.seek(from * Shapes.LENGTH, false)
 	_clip = CLIPS[0]
@@ -162,6 +166,9 @@ func unpose() -> void:
 	_move_body(Vector3.ZERO)
 	play(0)
 
+func pose_name() -> String:
+	return _pose_name if posed() else ""
+
 func posed() -> bool:
 	return not _pose.is_empty()
 
@@ -169,9 +176,10 @@ func lying() -> bool:
 	return _pose.begins_with("life_sleep")
 
 func has_break(gap: String) -> bool:
-	return posed() and _player.has_animation(_pose + "/" + gap)
+	return posed() and Shapes.breaks(_pose_name, gap)
 
 func take_break(gap: String) -> void:
+	Shapes.ensure_break(_player, skeleton(), _pose_name, _pose_seat, gap)
 	_player.play(_pose + "/" + gap, 0.3, _pose_speed)
 
 func resume() -> void:

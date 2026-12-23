@@ -1,0 +1,17 @@
+# The noodle stall (client/life/people/poses.json): a sitter clicked stands up to talk and sits again; Pell trades from the pot.
+title The noodle stall: talking to a sitter, trading with the cook
+ask Does the diner stand, turn to you, and sit down again as if nothing happened?
+
+arrive 32,23
+look 0,42,9
+wait 2
+shot sitting
+do Talk to Regular
+wait 3
+shot talking
+wait 7
+shot sat_again
+do Trade Pell
+goal Pell trades from behind the counter | shows You have | 15
+shot trading
+wait 1

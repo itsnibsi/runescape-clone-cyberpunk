@@ -10,7 +10,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
-	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline"],
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "life"],
 	["carrying", "dressing", "banking", "shopping", "second_player"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
 ]
@@ -1938,6 +1938,73 @@ Currently unavailable":
 	return ""
 
 ## Where on screen a click only walks: the street is full of people and things, and someone may stand on the first choice.
+## The noodle stall (`client/life/people/poses.json`): a sitter's click box, name and bar sit over the stool, talking
+## to one stands them up to face us and they sit again, a step or a blow ends a pose, and the cook still trades.
+func _life(world: Node3D, conn: Node) -> Variant:
+	await _stand_at(world, conn, Vector2i(34, 23))
+	var find := func(key: String, tile: Vector2i) -> int:
+		for id: int in world.npcs:
+			if world.npcs[id].key == key and world.views.has(id) and _tile(conn.entity_position(id)) == tile:
+				return id
+		return -1
+	if not await _until(func() -> bool: return find.call("npc.cross_diner", Vector2i(32, 26)) >= 0):
+		return "nobody at the noodle stall"
+	var id: int = find.call("npc.cross_diner", Vector2i(32, 26))
+	var view: Node3D = world.views[id]
+	if not await _until(func() -> bool: return view.posed() == "sit_eat"):
+		return "the diner did not sit (pose '%s')" % view.posed()
+	var stool := TileSpaceOf.to_world(Vector2(32.55, 26.18))
+	var seated: AABB = view.bounds()
+	var over := func(point: Vector3) -> bool: return Vector2(point.x - stool.x, point.z - stool.z).length() < 0.1
+	if not over.call(seated.get_center()) or seated.size.y > 1.75:
+		return "a sitter's click box is %s, the stool at %s" % [seated, stool]
+	if not over.call(view.tag_point()) or view.tag_point().y - view.position.y > 2.0:
+		return "a sitter's name hangs at %s, the stool at %s" % [view.tag_point(), stool]
+	view.set_health(5, 10)
+	var bar: Vector3 = view.position + view._bar.position.rotated(Vector3.UP, view.rotation.y)
+	if view.health_bar() < 0.0 or not over.call(bar):
+		return "a sitter's health bar is at %s, the stool at %s" % [bar, stool]
+	view.set_health(10, 10)
+	world.rig.distance = 9.0
+	world.rig.set_angles(0.0, deg_to_rad(45.0))
+	world.rig.snap_to(world.views[conn.own_id()].position)
+	for i in 3:
+		await get_tree().process_frame
+	var at: Vector2 = world.rig.camera.unproject_position(seated.position + seated.size * Vector3(0.5, 0.6, 0.5))
+	var first: Dictionary = world._entries_at(at)[0]
+	if first.kind != "option" or first.target.get("id", -1) != id or first.target.options[first.option] != "Talk to":
+		return "a click on the sitter means %s" % [first]
+	await _press(world, at, MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return view.posed() == ""):
+		return "talked to, the diner stayed sitting"
+	var us: Vector3 = world.views[conn.own_id()].position
+	var towards := atan2(us.x - view.position.x, us.z - view.position.z)
+	if not await _until(func() -> bool: return absf(angle_difference(view.rotation.y, towards)) < 0.2):
+		return "talked to, the diner looks %f, we are at %f" % [view.rotation.y, towards]
+	if not await _until(func() -> bool: return view.posed() == "sit_eat"):
+		return "the diner never sat down again"
+	view.flinch()
+	if view.posed() != "":
+		return "a blow left the diner sitting"
+	if not await _until(func() -> bool: return view.posed() == "sit_eat"):
+		return "the diner did not sit again after the blow"
+	world.set_process(false)  # or the next frame puts the diner back
+	view.place(conn.entity_position(id) + Vector2(0.0, -1.0), 0.1)
+	var walking: String = view.posed()
+	world.set_process(true)
+	if walking != "":
+		return "a step left the pose '%s'" % walking
+
+	var cook: int = find.call("npc.cross_noodle_cook", Vector2i(36, 27))
+	if cook < 0:
+		return "Pell is not at the pot"
+	await _pause()
+	conn.interact_npc(cook, world.npcs[cook].options.find("Trade"), false)
+	if not await _until(func() -> bool: return world.shop.visible):
+		return "Pell did not open the shop from where the pot is"
+	await _stand_at(world, conn, Vector2i(32, 23))
+	return ""
+
 func _bare_ground(world: Node3D, own: int) -> Vector2:
 	var at := Vector2.ZERO
 	for away: float in [3.0, 2.0, 4.0]:

@@ -16,8 +16,8 @@ const NO_SCRATCH := ["hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards",
 
 static var _libraries := {}  # build + pose + seat -> AnimationLibrary
 
-## The clip to play for `pose` on this body, baked if it was not yet: `life_<pose>_<cm>/loop` and, for poses that
-## break off now and then, `.../look_l` and so on. `seat` is the seat's height in the build's metres (0 none).
+## The clips for `pose` on this body, the loop baked if it was not yet: `life_<pose>_<cm>/loop`. `seat` is the seat's
+## height in the build's metres (0 none). A break is baked when first taken (`ensure_break`), so arriving costs less.
 static func ensure(player: AnimationPlayer, skeleton: Skeleton3D, build: String, pose: String, seat: float) -> String:
 	var name := "life_%s_%d" % [pose, roundi(seat * 100.0)]
 	if player.has_animation_library(name):
@@ -27,13 +27,19 @@ static func ensure(player: AnimationPlayer, skeleton: Skeleton3D, build: String,
 		var library := AnimationLibrary.new()
 		var idle := player.get_animation(BASE)
 		library.add_animation("loop", _bake(skeleton, idle, pose, seat, ""))
-		if pose != "sleep":
-			for gap: String in BREAKS:
-				if gap != "scratch" or not pose in NO_SCRATCH:
-					library.add_animation(gap, _bake(skeleton, idle, pose, seat, gap))
 		_libraries[key] = library
 	player.add_animation_library(name, _libraries[key])
 	return name
+
+## Whether `pose` breaks off that way.
+static func breaks(pose: String, gap: String) -> bool:
+	return pose != "sleep" and (gap != "scratch" or not pose in NO_SCRATCH)
+
+## Bake the break `gap` of an ensured pose, if it was not yet.
+static func ensure_break(player: AnimationPlayer, skeleton: Skeleton3D, pose: String, seat: float, gap: String) -> void:
+	var library := player.get_animation_library("life_%s_%d" % [pose, roundi(seat * 100.0)])
+	if not library.has_animation(gap):
+		library.add_animation(gap, _bake(skeleton, player.get_animation(BASE), pose, seat, gap))
 
 ## Whether `ensure` would have to bake: that is a few ms, so only one body a frame does it.
 static func baked(build: String, pose: String, seat: float) -> bool:
