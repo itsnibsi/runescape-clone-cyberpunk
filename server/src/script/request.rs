@@ -263,6 +263,7 @@ impl Keys {
                 percent: amount(values.next(), 1)?.min(100),
                 beats: amount(values.next(), 1)?,
             },
+            "noise" => Request::Noise(amount(values.next(), 1)?),
             "sure" => Request::Sure(amount(values.next(), 1)?),
             "afflict" => {
                 let target = entity(values.next())?;

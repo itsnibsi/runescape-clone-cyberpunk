@@ -72,12 +72,13 @@ data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper
 ```
 
 **Several ways to work it.** `ways` names menu options and what each does differently; the thing's `options` lists them, the left
-click's first. Each may set `count` (how many a success brings; XP is for each), `chance` and `turn_beats`; what it leaves out is as
-the thing says. The wire shutter is the first: *Pry*, and *Rip* for two at a time.
+click's first. Each may set `count` (how many a success brings; XP is for each), `chance`, `turn_beats` and
+`noise` (tiles off that a success is heard, `combat.md`); what it leaves out is as
+the thing says. The wire shutter is the first: *Pry*, and *Rip* for two at a time, which draws rats.
 
 ```toml
 options = ["Pry", "Rip"]
-data.gather = { ..., ways = { Pry = {}, Rip = { count = 2 } } }
+data.gather = { ..., ways = { Pry = {}, Rip = { count = 2, noise = 8 } } }
 ```
 
 Place it on a map (`docs/design/maps.md`). Fishing spots are NPCs, not objects, so that they can move.

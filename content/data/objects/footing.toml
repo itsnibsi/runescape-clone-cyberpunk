@@ -187,7 +187,7 @@ options = ["Pry", "Rip"]
 data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.copper_wire", tool = "item.pry_bar", chance = [
     65,
     92,
-], runs_dry = { one_in = 4, beats = 100 }, ways = { Pry = {}, Rip = { count = 2 } } }
+], runs_dry = { one_in = 4, beats = 100 }, ways = { Pry = {}, Rip = { count = 2, noise = 8 } } }
 
 [object.cell_rack]
 model = "grey/tower/cell_rack.glb"

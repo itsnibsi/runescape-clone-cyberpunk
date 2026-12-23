@@ -612,10 +612,11 @@ impl Loader {
                 let fair = |[low, high]: [u8; 2]| low > 0 && low <= high && high <= 100;
                 if way.count.is_some_and(|n| !(1..=100).contains(&n))
                     || way.turn_beats.is_some_and(|n| !(1..=100).contains(&n))
+                    || way.noise.is_some_and(|n| !(1..=100).contains(&n))
                     || way.chance.is_some_and(|c| !fair(c))
                 {
                     let message = format!(
-                        "the way {name:?}: count and turn_beats are 1 to 100, chance two percentages, 1 to 100, not falling"
+                        "the way {name:?}: count, turn_beats and noise are 1 to 100, chance two percentages, 1 to 100, not falling"
                     );
                     problems.push((key.clone(), message));
                 }

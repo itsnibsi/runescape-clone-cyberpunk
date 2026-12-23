@@ -264,6 +264,7 @@ run next waits or ends, so a turn is written together.
 | `take_shot(target)` | Fires one shot if the owner has a gun; `false` if it is empty, `true` for everyone else |
 | `guard(percent, beats)` | The owner turns aside that share of what hits it |
 | `sure(beats)` | The owner's next hit within that time cannot miss |
+| `noise(tiles)` | Creatures that start fights, that near the owner, come for them (`combat.md`); returns how many |
 | `take_sure()` | Whether a cannot-miss hit was waiting; asking uses it up |
 
 ### Dice, data and the rest

@@ -50,6 +50,9 @@ pub struct WayDef {
     /// Beats a turn takes, instead of the skill's.
     #[serde(default)]
     pub turn_beats: Option<u32>,
+    /// How many tiles off a success is heard by creatures that start fights.
+    #[serde(default)]
+    pub noise: Option<u32>,
 }
 
 impl GatherDef {

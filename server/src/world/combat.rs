@@ -22,7 +22,7 @@ use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
 use shared::inventory::ItemStack;
 use shared::numeric::{sat_u8, sat_u32_from_u64};
-use shared::pathfinding::{find_path, find_path_avoiding};
+use shared::pathfinding::{find_path, find_path_avoiding, find_path_to};
 use shared::protocol::{Effect, EntityMove, HitKind, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
 use shared::stats::StatId;
@@ -458,13 +458,57 @@ impl World {
             .into_iter()
             .filter(|&(other, there)| sees(other, there));
         let nearest = seen.min_by_key(|&(other, there)| (chebyshev(here, there), other));
-        if let Some((target, _)) = nearest
-            && let Some(npc) = self.npcs.get_mut(&id)
-        {
+        if let Some((target, _)) = nearest {
+            self.go_for(id, target);
+        }
+    }
+
+    /// An NPC drops what it was doing and goes after `target`.
+    fn go_for(&mut self, id: u32, target: u32) {
+        if let Some(npc) = self.npcs.get_mut(&id) {
             npc.creature.target = Some(target);
             npc.path.clear();
             npc.linger = 0;
         }
+    }
+
+    /// `maker` is heard `tiles` off: every creature that starts fights and has nothing to fight comes for them, walls and
+    /// levels or not, if it can walk to them within its leash. Never from or onto safe ground. Returns how many come.
+    pub(super) fn noise(&mut self, maker: u32, tiles: u32) -> u32 {
+        let Some(at) = self.players.get(&PlayerId(maker)).map(|p| p.pos) else {
+            return 0;
+        };
+        if self.in_safe_zone(maker) {
+            return 0;
+        }
+        let there = footprint_of(at);
+        let hears = |&(&id, npc): &(&u32, &Npc)| {
+            let Some(fight) = npc.scene.life.fight.as_ref() else {
+                return false;
+            };
+            let leash = i64::from(fight.leash);
+            let shown = self.players.get(&PlayerId(maker));
+            fight.sight > 0
+                && !fight.guard
+                && npc.creature.target.is_none()
+                && npc.pos.plane == at.plane
+                && chebyshev(npc.pos, at) <= i64::from(tiles)
+                && chebyshev(npc.scene.pos, npc.pos) <= leash
+                && chebyshev(npc.scene.pos, at) <= leash
+                && shown.is_some_and(|p| p.stage.shows(npc.scene.when))
+                && !self.in_safe_zone(id)
+                && {
+                    let between = self.map_between(id, maker);
+                    let reach = |t| in_reach(between, t, &there, false);
+                    let way = find_path_to(self.map_for(id), npc.pos, at, reach);
+                    reach(way.steps.last().copied().unwrap_or(npc.pos))
+                }
+        };
+        let coming: Vec<u32> = self.npcs.iter().filter(hears).map(|(&id, _)| id).collect();
+        for &id in &coming {
+            self.go_for(id, maker);
+        }
+        u32::try_from(coming.len()).unwrap_or(u32::MAX)
     }
 
     pub(super) fn in_safe_zone(&self, id: u32) -> bool {

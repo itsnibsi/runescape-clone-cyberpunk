@@ -511,6 +511,7 @@ impl World {
             | Request::CombatStat { .. }
             | Request::TakeSure
             | Request::Guard { .. }
+            | Request::Noise(_)
             | Request::Sure(_)
             | Request::TakeShot { .. }
             | Request::AbilityStat { .. }

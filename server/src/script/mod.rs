@@ -232,6 +232,11 @@ pub const VERBS: &[Verb] = &[
         group: "stat",
     },
     Verb {
+        name: "noise",
+        lua: "noise",
+        group: "entity",
+    },
+    Verb {
         name: "move_to",
         lua: "move_to",
         group: "entity",
@@ -410,6 +415,8 @@ pub enum Request {
     },
     /// Whether the run's owner had a sure hit waiting; it is used up by asking.
     TakeSure,
+    /// Creatures that start fights, within this many tiles, come for the run's owner. Answered with how many.
+    Noise(u32),
     /// The owner turns aside a share of what hits them for some beats.
     Guard {
         percent: u32,

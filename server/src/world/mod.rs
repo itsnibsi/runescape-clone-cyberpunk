@@ -73,6 +73,8 @@ mod jump_tests;
 mod make_script_tests;
 #[cfg(test)]
 mod make_tests;
+#[cfg(test)]
+mod noise_tests;
 pub mod npc;
 #[cfg(test)]
 mod npc_tests;

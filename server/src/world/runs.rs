@@ -590,6 +590,7 @@ impl World {
                 self.guard(owner, percent, beats);
                 Answer::Go
             }
+            Request::Noise(tiles) => Answer::Number(count(self.noise(owner, tiles))),
             Request::Sure(beats) => {
                 let until = self.tick + u64::from(beats) * shared::constants::TICKS_PER_BEAT;
                 if let Some(c) = self.creature_mut(owner) {

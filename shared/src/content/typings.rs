@@ -165,7 +165,7 @@ export type HitEvent = {{ target: Handle, source: Handle, amount: number, key: s
 export type DealEvent = {{ actor: Actor, target: Handle, amount: number, tick: number, key: string }}
 export type EatEvent = {{ actor: Actor, food: string, heal: number, key: string }}
 export type Gather = {{ stat: {stats}, level: number, xp: number, item: {items}, tool: {items}?, chance: {{ number }}, runs_dry: {{ one_in: number, beats: number }}?, ways: {{ [string]: Way }}? }}
-export type Way = {{ count: number?, chance: {{ number }}?, turn_beats: number? }}
+export type Way = {{ count: number?, chance: {{ number }}?, turn_beats: number?, noise: number? }}
 export type WorkEvent = {{ actor: Actor, target: Handle | Placed, option: string, key: string }}
 export type Recipe = {{ stat: {stats}, level: number, xp: number, station: string, inputs: {{ [ItemKey]: number }}, output: ItemKey, count: number?, burns: {{ item: ItemKey, chance: number, stops: number }}? }}
 export type MakeEvent = {{ actor: Actor, target: Placed, recipe: string, amount: number?, direct: boolean, key: string }}
@@ -191,6 +191,7 @@ declare hp: {{
 declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range"): number
 declare function take_sure(): boolean
 declare function guard(percent: number, beats: number): ()
+declare function noise(tiles: number): number
 declare function sure(beats: number): ()
 declare function take_shot(target: Handle | number): boolean
 declare function ability(option: string, name: "accuracy" | "hits" | "hit" | "bleed_percent" | "bleed_beats" | "stun" | "guard_percent" | "guard_beats" | "heal" | "sure", index: number?): number

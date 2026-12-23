@@ -573,6 +573,16 @@
           "minimum": 0,
           "description": "Beats a turn takes, instead of the skill's.",
           "default": null
+        },
+        "noise": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0,
+          "description": "How many tiles off a success is heard by creatures that start fights.",
+          "default": null
         }
       },
       "description": "One way to work a thing. What it leaves out is as the thing says."

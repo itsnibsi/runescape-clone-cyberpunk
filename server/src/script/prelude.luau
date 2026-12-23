@@ -201,6 +201,11 @@ function relocate()
     return yield("relocate")
 end
 
+-- Creatures that start fights, within `tiles` of the run's owner, come for them. Returns how many did.
+function noise(tiles)
+    return yield("noise", tiles)
+end
+
 function move_to(x, y, level)
     return yield("move_to", x, y, level)
 end

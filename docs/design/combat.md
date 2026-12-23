@@ -42,6 +42,9 @@ Any two creatures can fight; all creatures are melee.
 ## Aggression and guards
 - A creature with `sight` goes for the nearest player it can see (a clear line, as for a shot), unless their combat level
   is more than twice its own. Only players within its `leash` of home, and never on or from safe ground.
+- **Noise** (the script verb `noise(tiles)`) sets every such creature within that many tiles on whoever made it, if it has
+  nothing to fight and can walk to them within its leash. It carries through walls and to people it would leave alone for their
+  level; safe ground stops it. *Rip* on a wire shutter makes it.
 - The **Yard Guard** (`guard = true`) watches for creatures that have a sight. Players cannot attack it, and it never goes
   for them.
 - **Kills with help:** XP is only for your own damage. A creature that took more damage from guards than from players drops

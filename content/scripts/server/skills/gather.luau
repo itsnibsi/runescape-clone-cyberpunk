@@ -6,7 +6,7 @@
 -- With `runs_dry = { one_in, beats }` each item has one chance in `one_in` of being the last: the thing is then picked
 -- clean, for everyone, for `beats`.
 -- With `ways` the thing is worked by any of those options, and each says what it does differently: `count` a success,
--- `chance`, `turn_beats`.
+-- `chance`, `turn_beats`, and `noise`: how many tiles off a success is heard by what starts fights.
 
 local Chances = require("../shared/chances")
 local Words = require("../shared/words")
@@ -69,6 +69,9 @@ on_event("work:*", function(e: WorkEvent)
             end
             add_xp(gather.stat, gather.xp * count)
             set_var("var.record_gathered", var("var.record_gathered") + count)
+            if way.noise ~= nil and noise(way.noise) > 0 then
+                message("Something heard that.")
+            end
             local dry = gather.runs_dry
             if dry ~= nil and random(1, dry.one_in) == 1 and exhaust(dry.beats * TICKS_PER_BEAT) then
                 message(EMPTY)
