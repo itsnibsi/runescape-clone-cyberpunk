@@ -195,14 +195,22 @@ func run(args: PackedStringArray) -> void:
 			return _fail(str(problem))
 
 	world.conn.shutdown()
-	world.queue_free()
-	await get_tree().process_frame
+	await _put_away(world)
 	if parts.has("logging_out"):
 		var forgotten: Variant = await _timed("logging_out", _logging_out)
 		if not (forgotten is String and forgotten.is_empty()):
 			return _fail(str(forgotten))
 	print("WORLD_OK")
 	get_tree().quit(0)
+
+## Free a world. The headless renderer sometimes looks up materials that have just gone, and `studio` lets that one error
+## pass between these two lines (`Teardown` in `tools/studio/src/godot.rs`). They go the way errors go, to stay in order.
+func _put_away(world: Node3D) -> void:
+	printerr("PUTTING_AWAY")
+	world.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	printerr("PUT_AWAY")
 
 func _timed(part: String, check: Callable) -> Variant:
 	var began := Time.get_ticks_msec()
@@ -254,8 +262,7 @@ func _logging_out() -> Variant:
 			_press(world, world.settings.button_rect("Log out").get_center(), MOUSE_BUTTON_LEFT)
 			if not gone[0] or conn.is_connected_to_server():
 				return "Log out did not log out"
-		world.queue_free()
-		await get_tree().process_frame
+		await _put_away(world)
 	DirAccess.remove_absolute(path)
 	return ""
 
@@ -376,6 +383,21 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "the town's rain reaches %s in the square and %s far out" % [weather.reach(Vector2(150, 25)), weather.reach(Vector2(-60, 30))]
 	if weather.spell(100.0) != 1.0 or weather.spell(400.0) != 0.0:
 		return "the spell of rain is %s at 100 s and %s at 400 s" % [weather.spell(100.0), weather.spell(400.0)]
+	var air: GDScript = load("res://scripts/region_air.gd")
+	var wheat: Dictionary = air.at(Vector2(-414, 20))
+	var plaza: Dictionary = air.at(Vector2(37, 30))
+	if wheat.rain != 0.0 or plaza.rain != 1.0 or wheat.fog == plaza.fog:
+		return "the Grainlands' air (rain %s, haze %s) is not their own beside the Cross's (%s, %s)" % [wheat.rain, wheat.fog, plaza.rain, plaza.fog]
+	for place: Dictionary in air.PLACES:
+		for key: String in place.look:
+			if not plaza.has(key):
+				return "a place's air says %s, which nothing reads" % key
+	var hear: GDScript = load("res://scripts/air_sound.gd")
+	if hear.wanted(wheat, 0.0, 0.0, false).field != 1.0 or hear.wanted(plaza, 1.0, 1.0, false).rain != 1.0 or hear.wanted({}, 0.0, 0.0, true) != {"below": 1.0}:
+		return "the beds of sound are %s in the wheat" % [hear.wanted(wheat, 0.0, 0.0, false)]
+	for bed: String in hear.BEDS:
+		if not ResourceLoader.exists("res://sounds/air/%s.wav" % bed):
+			return "there is no sound for %s" % bed
 	var jolt: RefCounted = load("res://scripts/work_jolt.gd").new()
 	var heap: Node3D = heaps[0].node
 	var rest := heap.scale
