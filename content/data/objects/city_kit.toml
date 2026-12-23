@@ -472,14 +472,6 @@ width = 8
 length = 2
 blocks_walk = false
 
-[object.city_luggage_heap]
-model = "neon/city/city_luggage_heap.glb"
-category = "city"
-name = "Unclaimed luggage"
-examine = "Every bag has a tag. Every tag says it will be called."
-width = 3
-length = 3
-
 [object.city_pen_gate_notice]
 model = "neon/street/notice_board.glb"
 category = "city"
@@ -487,12 +479,38 @@ name = "Holding notice"
 examine = "Wait here until your number is read. Numbers are not read aloud."
 width = 2
 
-[object.city_pen_lamp]
-model = "neon/city/city_pen_lamp.glb"
+[object.city_pen_shell_01]
+model = "neon/city/city_pen_shell_01.tscn"
 category = "city"
-
-[object.city_pen_line]
-model = "neon/city/city_pen_line.glb"
-category = "city"
-width = 8
+name = "Holding pen"
+examine = "Pen one. Full is a matter of opinion."
+width = 12
+length = 8
 blocks_walk = false
+
+[object.city_pen_shell_02]
+model = "neon/city/city_pen_shell_02.tscn"
+category = "city"
+name = "Holding pen"
+examine = "Pen two. The benches face the number, not each other."
+width = 12
+length = 8
+blocks_walk = false
+
+[object.city_pen_shell_03]
+model = "neon/city/city_pen_shell_03.tscn"
+category = "city"
+name = "Holding pen"
+examine = "Pen three. Somebody has scratched a calendar into the post."
+width = 12
+length = 8
+blocks_walk = false
+
+[object.city_luggage_mountain]
+model = "neon/city/city_luggage_mountain.glb"
+category = "city"
+name = "Unclaimed luggage"
+examine = "Every bag has a tag. Every tag says it will be called."
+width = 6
+length = 5
+blocks_projectiles = true

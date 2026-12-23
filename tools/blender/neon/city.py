@@ -813,31 +813,59 @@ def city_cart_heap(m):
 
 @prop(4, 1)
 def city_pen_fence(m):
-    """Four metres of holding pen: taller than a person, open enough to see the faces through."""
-    for x in (-1.95, -0.65, 0.65, 1.95):
-        m.box((x, 0, 1.2), (0.13, 0.13, 2.4), "galv", 0.02)
-    for z in (0.3, 1.25, 2.3):
-        m.box((0, 0, z), (4.0, 0.08, 0.1), "galv", 0)
-    for k in range(13):
-        m.box((-1.8 + k * 0.3, 0, 1.3), (0.04, 0.04, 2.0), "galv", 0)
-    m.box((0, 0, 2.4), (4.0, 0.1, 0.1), "paint_yellow", 0)
-
-
-@prop(1, 1)
-def city_pen_lamp(m):
-    """A lamp on a stick over a pen: all glare, no warmth, no real light."""
-    m.rod((0, 0, 0), (0, 0, 3.4), 0.06, "galv", 7)
-    m.box((0, -0.3, 3.4), (0.9, 0.7, 0.14), "gunmetal", 0.03)
-    m.box((0, -0.3, 3.32), (0.7, 0.45, 0.04), "glow:white*3", 0)
-    m.halo((0, -0.4, 3.3), 1.3, "white", 0.3)
-    m.pool((0, -1.9, 0), 6.5, "white", 0.55)
-
-
-@prop(8, 1)
-def city_pen_line(m):
-    """The yellow line a pen's front stands on."""
+    """Four metres of holding pen: a tall mesh panel on concrete feet."""
+    for x in (-1.6, 0.0, 1.6):
+        m.box((x, 0, 0.17), (0.75, 0.6, 0.34), "concrete", 0.06)
+    for x in (-1.94, 0.0, 1.94):
+        m.box((x, 0, 1.75), (0.12, 0.12, 2.9), "galv", 0.02)
+    for z in (0.45, 1.8, 3.15):
+        m.box((0, 0, z), (4.0, 0.09, 0.12), "galv", 0)
+    for k in range(15):
+        m.box((-1.75 + k * 0.25, 0, 1.8), (0.035, 0.035, 2.75), "galv", 0)
     for k in range(6):
-        m.box((-3.4 + k * 1.36, 0, PAINT_Z), (1.0, 0.16, 0.012), "paint_yellow", 0)
+        m.box((0, 0, 0.7 + k * 0.42), (3.9, 0.025, 0.025), "galv", 0)
+    m.box((0, 0, 3.24), (4.0, 0.12, 0.09), "paint_yellow", 0)
+
+
+@prop(12, 8)
+def city_pen_shell_01(m):
+    pen_shell(m, "01")
+
+
+@prop(12, 8)
+def city_pen_shell_02(m):
+    pen_shell(m, "02")
+
+
+@prop(12, 8)
+def city_pen_shell_03(m):
+    pen_shell(m, "03")
+
+
+def pen_shell(m, number):
+    """What a pen is apart from its fences: a pale slab, a roof over the back, its number over the gate, cold light."""
+    m.box((0, 0, 0.045), (11.9, 7.7, 0.05), "concrete", 0)
+    for x in (-3.0, 3.0):
+        for y in (-2.0, 1.8):
+            m.pool((x, y, 0.08), 7.0, "white", 0.55)
+    for x in (-5.6, 0.0, 5.6):
+        for y in (0.6, 3.7):
+            m.box((x, y, 1.9), (0.16, 0.16, 3.8), "gunmetal", 0.02)
+    m.box((0, 2.1, 3.88), (12.0, 3.6, 0.14), "gunmetal", 0.02)
+    for k in range(16):
+        m.box((-5.65 + k * 0.753, 2.1, 3.97), (0.32, 3.6, 0.06), "galv", 0)
+    m.box((0, 0.34, 3.78), (11.0, 0.12, 0.1), "glow:white*3", 0)
+    for x in (-3.0, 3.0):
+        m.box((x, 2.2, 3.78), (3.4, 0.16, 0.05), "glow:white*3", 0)
+        m.halo((x, 0.2, 3.75), 1.5, "white", 0.25)
+    for x in (-2.15, 2.15):
+        m.box((x, -3.55, 1.6), (0.18, 0.18, 3.2), "galv", 0.02)
+    m.box((0, -3.55, 3.98), (4.4, 0.14, 1.8), "gunmetal", 0.04)
+    m.box((0, -3.64, 4.82), (4.4, 0.05, 0.12), "paint_yellow", 0)
+    for i, digit in enumerate(number):
+        stencil(m, digit, lambda u, v, x=-0.8 + i * 1.6: (x + u, -3.64, 3.95 + v), 0.82,
+                ("glow:white*0.55", "glow:white*0.55", "glow:white*0.4"))
+    m.light((0, -0.6, 3.4), "white", 5.0, 9.0)
 
 
 @prop(8, 2)
@@ -866,28 +894,31 @@ def city_decon_arch(m):
     m.pool((0, 0, 0), 4.5, "white", 0.14)
 
 
+@prop(6, 5)
+def city_luggage_mountain(m):
+    """Every bag nobody has been let come back for, in one heap taller than the people who left them."""
+    cols = ("rust", "paint_blue", "paint_grey", "cloth_cream", "cloth_red", "paint_teal", "cloth_black", "paint_yellow")
+    k = 0
+    for layer, (rx, ry, n, z) in enumerate(((2.45, 1.9, 17, 0.0), (1.9, 1.45, 12, 0.5), (1.45, 1.1, 9, 1.0),
+                                             (1.0, 0.75, 6, 1.5), (0.55, 0.4, 4, 2.0), (0.15, 0.1, 2, 2.5))):
+        m.box((0, 0, z + 0.25), (rx * 1.5, ry * 1.5, 0.5), "cloth_black", 0.2, turn=layer * 17)
+        for i in range(n):
+            a = i * 2 * math.pi / n + layer * 0.7
+            _case(m, rx * math.cos(a), ry * math.sin(a), z, 0.95 - (k % 4) * 0.08, 0.6, 0.42 + (k % 3) * 0.09,
+                  math.degrees(a) + 90 + (k * 37 % 50) - 25, cols[(k * 3 + layer) % len(cols)])
+            k += 1
+    m.rod((-0.2, 0.1, 3.0), (0.55, 0.35, 3.3), 0.2, "cloth_cream", 8)
+    m.pool((0, -0.8, 0.05), 8.0, "white", 0.3)
+    for x, y in ((-0.25, -0.25), (0.15, -0.25), (-0.25, 0.15), (0.15, 0.15)):
+        m.rod((x, y, 3.1), (x, y, 3.5), 0.03, "paint_yellow", 4)
+    m.box((-0.05, -0.05, 3.52), (0.55, 0.55, 0.07), "paint_yellow", 0)
+    m.box((-0.05, 0.22, 3.85), (0.55, 0.06, 0.55), "paint_yellow", 0)
+
+
 def _case(m, x, y, z, w, d, h, turn, surface, strap="black"):
     m.box((x, y, z + h / 2), (w, d, h), surface, 0.05, turn=turn)
     m.box((x, y, z + h / 2), (w * 0.12, d + 0.02, h + 0.02), strap, 0, turn=turn)
     m.box((x, y, z + h + 0.04), (w * 0.3, 0.05, 0.07), "black", 0, turn=turn)
-
-
-@prop(3, 3)
-def city_luggage_heap(m):
-    """Bags nobody has been let come back for: cases, sacks, a rolled mattress, a child's chair."""
-    cols = ("rust", "paint_blue", "paint_grey", "cloth_cream", "cloth_red", "paint_teal", "cloth_black")
-    for k, (x, y, z, w, d, h, turn) in enumerate((
-            (-0.8, -0.6, 0, 1.0, 0.65, 0.42, 14), (0.35, -0.75, 0, 0.8, 0.6, 0.55, -22), (0.95, 0.15, 0, 0.9, 0.7, 0.4, 70),
-            (-0.55, 0.55, 0, 1.15, 0.7, 0.5, -8), (0.45, 0.7, 0, 0.75, 0.55, 0.62, 31), (-0.25, -0.05, 0.42, 1.0, 0.6, 0.38, 47),
-            (0.5, -0.05, 0.45, 0.75, 0.55, 0.45, -38), (0.05, 0.4, 0.8, 0.8, 0.5, 0.3, 9), (-0.6, -0.1, 0.8, 0.55, 0.45, 0.4, -55),
-            (1.05, -0.95, 0, 0.45, 0.35, 0.6, 5), (-1.15, 0.05, 0, 0.5, 0.4, 0.35, 80))):
-        _case(m, x, y, z, w, d, h, turn, cols[(k * 3) % len(cols)])
-    m.rod((-1.1, 0.95, 0.2), (0.2, 1.15, 0.2), 0.22, "cloth_cream", 9)
-    m.rod((-0.15, -0.3, 1.18), (0.6, 0.1, 1.3), 0.17, "tarp_blue", 8)
-    for x, y in ((0.95, 0.8), (1.25, 0.8), (0.95, 1.1), (1.25, 1.1)):
-        m.rod((x, y, 0), (x, y, 0.32), 0.025, "paint_yellow", 4)
-    m.box((1.1, 0.95, 0.34), (0.38, 0.38, 0.05), "paint_yellow", 0)
-    m.box((1.1, 1.13, 0.55), (0.38, 0.04, 0.3), "paint_yellow", 0)
 
 
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------

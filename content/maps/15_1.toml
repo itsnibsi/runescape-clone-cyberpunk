@@ -891,22 +891,22 @@ y = 122
 rot = 1
 
 [[object]]
+key = "object.city_generator_1x1"
+x = 961
+y = 112
+rot = 0
+
+[[object]]
 key = "object.city_pen_fence"
 x = 961
-y = 105
+y = 102
 rot = 1
 
 [[object]]
 key = "object.city_pen_fence"
 x = 961
-y = 109
+y = 106
 rot = 1
-
-[[object]]
-key = "object.city_luggage_heap"
-x = 960
-y = 88
-rot = 2
 
 [[object]]
 key = "object.trash_bags"

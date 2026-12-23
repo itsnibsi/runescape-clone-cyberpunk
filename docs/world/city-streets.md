@@ -85,11 +85,13 @@ The outer ring is asphalt with three lane lines wherever cars drive on it (`life
 stretches join. It stops at the service streets (y 92 and -4), which take over.
 
 ## West, by the gate: arrivals holding
-Built at x 914..961, y 63..114, north of the gate square; it feeds the queues. People come off the tram, wait in one of
-three numbered pens (`city_pen_fence`, benches), then walk under the wash frame (`city_decon_arch`) in the passage and
-follow the arrows south to the queue's mouth. Bags stay behind in heaps (`city_luggage_heap`). Intake is a guard post and
-two scanners at the west end. **Suggested people, none placed:** an attendant who reads the numbers silently, a family in
-pen 03 guarding one bag, a porter who sells tags.
+Built at x 914..961, y 63..115, north of the gate square; it feeds the queues. People come off the tram, wait in one of
+three numbered pens, then walk under the wash frame (`city_decon_arch`) in the passage and follow the arrows south to
+the queue's mouth. A pen is tall mesh panels on concrete feet (`city_pen_fence`), tight rows of benches, and a shell
+(`city_pen_shell_*`: pale slab, roof over the back, the number over the gate, one real light). The pens stand clear of
+the two shop doors behind them, with a three tile walk (y 112..114) along the fronts. Every bag stays behind in one heap
+(`city_luggage_mountain`) by the intake post. **Suggested people, none placed:** an attendant who reads the numbers
+silently, a family in pen 03 guarding one bag, a porter who sells tags.
 
 ## The outer ring, north-west: the impound yard
 Built at x 912..972, y 256..319. The Ministry has taken everyone's
