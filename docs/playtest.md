@@ -1,14 +1,14 @@
 # Playtest
 
-Seven things wait on you: **the Dead Tower's town in grey** (first, 10 minutes), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
+Eight things wait on you: **the Dead Tower's town** (first, 10 minutes), the **quality passes** (sound above all), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
 **combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
 the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
-Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/android-demo` (`feat/dev-tools` lacks the last fixes). Dev commands go in
+Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/quality-passes`. Dev commands go in
 the chat box.
 
-## The Dead Tower's town in grey, 10 minutes
-Judge size, mood and the walk, not looks: everything of Footing is grey blocks on purpose. This starts a separate character in a
+## The Dead Tower's town, 10 minutes
+It has its models since 2026-12-23. Judge size, mood and the walk first: the layout can still change. This starts a separate character in a
 separate database, so your own save is not touched. Plan: `world/tower/plan_grey.png`.
 
 ```powershell
@@ -41,6 +41,16 @@ By hand, without the `::item` lines, both stages should take about half an hour 
 
 **What it cannot tell you yet:** how loud and how rich *Rip* should be is a first guess; sweepers strike without a
 wind-up you can see. So do not judge the salvaging or the fights from this.
+
+## The quality passes, 15 minutes
+Seen by Claude in pictures and short clips only; nobody has walked them, and nobody has heard the sound.
+1. **Sound, with headphones (4 min).** Stand still for half a minute in Brakeman's Cross, `::tele -414 80` (Grainhold), `::tele 281 50`
+   (the Cokeworks) and `::tele 22 82` (Footing). Can you tell them apart with your eyes shut? Any hiss, hum or loop that annoys?
+   Settings > Sound has the levels.
+2. **Light (3 min).** The same four, and `::tele 473 22` (Pleasant Acres). Is each an hour of its own? Is Grainhold too orange?
+3. **People (3 min).** The noodle stall, `::tele 34 23`. Talk to someone sitting: they should stand, turn, and sit again. Trade with Pell.
+4. **Animals (2 min).** Walk at the pigeons at `::tele 90 32`. Then `::tele -147 34` and wait for deer. Settings has a Wildlife choice.
+5. **Pleasant Acres (3 min).** Neat and slightly wrong, or just dull? Read the notice by the overgrown garden.
 
 ## Played by Claude, 2026-12-22
 The user could not play and asked Claude to. Done with real clicks and keys on a copy (`studio godot drive`), judged from pictures. That

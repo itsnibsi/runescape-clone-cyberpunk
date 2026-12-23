@@ -222,6 +222,9 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
   meaningful. It rains on the Cross, the market, the causeway and a little in the woods; not in the Grainlands, the Cokeworks or
   Pleasant Acres. **Revisit if** you want a real day; take a place out of `PLACES` to have the old air back.
 - **Footing gets its models before your walk.** The plan said grey until walked; you asked for the whole world finished meanwhile. The layout,
-  sizes and rules stay as in the grey, and the grey models are kept, so your notes on the walk still apply. **Revisit** after the walk.
+  sizes and rules stay as in the grey, and the grey models are kept, so your notes on the walk still apply. You approved the look from a finished
+  corner on 2026-12-23. **Revisit** after the walk.
+- **Pleasant Acres is one house copied seven times** ("Model 4"), with the same gnome and tulips, instead of seven wrecks: its horror is order.
+  Three "Watch" screens on the east road went with the other city props. **Revisit if** Acres feels dull instead of wrong.
 - **Places have a quiet sound of their own** (rain, wind, crickets, the works, the tower's pipes), synthesised. Claude cannot hear them: judged from
   spectrograms and levels only. The whole game now starts at 80% loudness. **Revisit** by ear; Settings > Sound turns them down or off.

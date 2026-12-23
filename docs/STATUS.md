@@ -17,8 +17,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   container messages, panels as data) is left.
 - **Map editor, release 1, is built and merged** (`plans/2026-12-22-map-editor.md`, `design/map-editor.md`): `F4` in a
   developer build. It waits for your playtest. **`plans/2026-12-22-tower-engine.md`** steps 1 to 4 are done:
-  things "appear when", and the tower's windows light with `var.footing_band` (`design/maps.md`). **Step 5, the grey town and floor 1, is built**
-  and waits for your walk; nothing is modelled before it.
+  things "appear when", and the tower's windows light with `var.footing_band` (`design/maps.md`). **Step 5, the town and floor 1, is built and
+  modelled** (look approved 2026-12-23) and waits for your walk; the layout can still change.
 - New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
   engine work in `plans/2026-12-22-tower-engine.md`.
 - **The interface as data** (`plans/2026-12-22-ui-from-data.md`): steps 1 to 7 built, and of step 8 the seven windows it was started for. The look, the bank, the inventory, the shop, the
@@ -28,9 +28,12 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
+- **Quality passes, running since 2026-12-23** (`feat/quality-passes`, the newest work, not pushed): each region's own light and weather, sound,
+  the countryside, Footing and floor 1, people with things to do, wildlife. In work: the City's gate square, more people, frame time.
 
 
 ## Open branches
+- **`feat/quality-passes`** (on top of `fix/crowd-and-shaders`, not pushed); `quality/*` are its helpers' branches.
 - **`fix/crowd-and-shaders`** (on top of `feat/android-demo`, not pushed): the audit's fixes and cut 7.
 - **`feat/android-demo`**: pushed, draft pull request 5 into `main`.
 - **`feat/dev-tools`** (on top of `feat/neon-rework`) waits for your tour.
@@ -38,19 +41,19 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - `art/tower-grey` (grey tower and town kit), `art/cutting-torch`, `art/server-stack`.
 
 ## Last session
-2026-12-23: the audit's fixes on `fix/crowd-and-shaders`: walkers no longer list every NPC (one-player tick 2.7 to 1.4 ms, same
-results), a cheaper ground shader and puddles (`tech/performance.md`), `world_view.gd` split in three (`server_news.gd`, `world_ui.gd`),
-stale docs corrected, and cut 7. Then `plans/2026-12-23-tower-mechanics.md`,
-approved the same day: Pry or Rip, noise that draws rats, the sweeper's wind-up (`combat/sweeper.luau`, protocol 39), and ten simulated
-minutes of each way. Next: the user's notes from the grey walk; then cut 8.
+2026-12-23: quality passes (decisions in `decision-log.md`, places in `world/countryside.md`). The user approved the look of Grainhold and
+Footing and asked for the rest to go on without waiting; Claude judges the samples meanwhile. Next: the City's gate square
+(`world/city-streets.md`), then its service streets; the City's people; savings in the market. Before that, the same day: the audit's
+fixes, cut 7 and `plans/2026-12-23-tower-mechanics.md` on `fix/crowd-and-shaders`. Then cut 8.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
-88 items, 238 NPCs, 828 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
+88 items, 238 NPCs, 872 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
 
 ## Waiting for you
 **Watch the trailer** (`world/trailer.md`): is this the story, and is floor sixty-one's resident a keeper?
 **Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.
-**Walk the grey town and floor 1** (`docs/playtest.md`, first section, 10 minutes), now with Pry or Rip and a sweeper you can dodge. **Tour the developer tools** (third section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
+**Walk the town and floor 1** (`docs/playtest.md`, first section, 10 minutes), now modelled, with Pry or Rip and a sweeper you can dodge.
+**Listen to the world** and tour the quality passes (second section). **Tour the developer tools** (third section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.
 **Review** the Dead Tower draft (`world/tower/content.md`).
 Open questions: region names (placeholders, now also Concord and the Constant Clerk); whether to merge the rework
