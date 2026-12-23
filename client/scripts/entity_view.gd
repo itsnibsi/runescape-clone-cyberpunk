@@ -538,8 +538,13 @@ func place(tile: Vector2, delta: float) -> void:
 	elif _look != null:
 		_stood = true
 		_turn_to(_look)
-	rotation.y = lerp_angle(rotation.y, _facing, minf(1.0, TURN_SPEED * delta))
-	position = target
+	# Only when it differs: setting a transform, even to what it was, moves every mesh of the person in the renderer,
+	# and most people are standing still.
+	var turned := lerp_angle(rotation.y, _facing, minf(1.0, TURN_SPEED * delta))
+	if not is_equal_approx(turned, rotation.y):
+		rotation.y = turned
+	if position != target:
+		position = target
 
 ## Dress in these worn models and nothing else (see `character.gd`).
 func wear(models: Array) -> void:

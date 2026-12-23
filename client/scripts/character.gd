@@ -3,6 +3,7 @@ extends Node3D
 ## The art is Quaternius' modular characters, which all share one skeleton and clip names.
 
 const Shapes := preload("res://scripts/life_shapes.gd")
+const Merge := preload("res://scripts/character_merge.gd")
 const HEIGHT := 1.86
 const CLIPS := ["Idle", "Walk", "Run"]  # in the order of `GameConnection.entity_motion`
 const BLEND_SECONDS := 0.15
@@ -267,6 +268,8 @@ func wear(models: Array) -> void:
 			"trim": brim = minf(brim, piece.get_meta("brim"))
 			"hide": brim = -INF
 	_trim_hair(brim)
+	for skeleton: Skeleton3D in skeletons:
+		Merge.dress(skeleton, _build)
 	if seen_through != null:
 		for part: GeometryInstance3D in _body.find_children("*", "GeometryInstance3D", true, false):
 			part.material_overlay = seen_through
