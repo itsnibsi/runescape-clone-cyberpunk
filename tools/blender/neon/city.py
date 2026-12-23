@@ -302,6 +302,23 @@ def city_lamp(m):
 
 
 @prop(1, 1)
+def city_lamp_cold(m):
+    """The same lamp with a white head: the state's light over the people it is counting."""
+    m.cyl((0, 0, 0.25), 0.36, 0.5, "concrete_dark", sides=8)
+    m.rod((0, 0, 0.4), (0, 0, 8.0), 0.17, "gunmetal", 8, top=0.09)
+    for z in (1.6, 6.4):
+        m.cyl((0, 0, z), 0.2, 0.18, "brass", sides=8)
+    for s in (-1, 1):
+        m.pipe([(0, 0, 7.2), (s * 0.55, 0, 8.0), (s * 1.25, 0, 8.05)], 0.06, "gunmetal", 6)
+        m.box((s * 1.45, 0, 7.98), (0.75, 0.4, 0.2), "panels_dark", 0.05)
+        m.box((s * 1.45, 0, 7.86), (0.6, 0.3, 0.05), "glow:white*4", 0)
+        m.halo((s * 1.45, -0.25, 7.8), 1.8, "white", 0.3)
+        sodium_pool(m, s * 1.45, 0, 5.0, 0.13, "white")
+    m.rod((0, 0, 8.0), (0, 0, 8.9), 0.05, "brass", 5, top=0.0)
+    m.light((0, -0.4, 7.4), "white", 1.7, 11.0)
+
+
+@prop(1, 1)
 def city_bollard(m):
     m.cyl((0, 0, 0.45), 0.2, 0.9, "concrete_dark", sides=8, top=0.17)
     m.cyl((0, 0, 0.74), 0.19, 0.08, "glow:sodium*4", sides=8)
@@ -389,6 +406,57 @@ def city_tram_shed(m):
     m.sign("way_line", (2.5, -3.72, 4.5), width=3.4, power=1.3, back=True)
     for x in (-3.4, 3.4):
         m.light((x, 0, 4.4), "sodium", 2.0, 9.0)
+
+
+# -- the queue: what the gate square is for -----------------------------------------------------------------------------
+@prop(1, 1)
+def city_queue_rail(m):
+    """One tile of queue rail on the tile's north edge: a post, a pale bar at the knee and a yellow one at the hip."""
+    m.box((0, 0.5, 0.03), (0.3, 0.3, 0.06), "gunmetal", 0.01)
+    m.box((0, 0.5, 0.56), (0.15, 0.15, 1.08), "galv", 0.02)
+    m.box((0, 0.5, 0.55), (1.0, 0.08, 0.09), "galv", 0.01)
+    m.box((0, 0.5, 1.08), (1.0, 0.13, 0.13), "paint_yellow", 0.02)
+
+
+def lane_arrow(m, x, surface="glow:white*0.55"):
+    """A painted arrow on the ground, pointing east, its tail at `x`."""
+    m.box((x + 0.3, 0, 0.012), (0.6, 0.26, 0.012), surface, 0)
+    m.quad((x + 0.6, -0.42, 0.018), (x + 1.1, 0, 0.018), (x + 0.6, 0.42, 0.018), (x + 0.6, 0, 0.018), surface)
+
+
+def lane_digit(m, bars):
+    """A stencilled number, to be read walking east: (u, v, across, up) bars in the reader's own frame."""
+    for u, v, w, h in bars:
+        m.box((v * 1.6, -u * 1.6, 0.02), (h * 1.5, w * 1.5, 0.012), "glow:sodium*0.9", 0)
+
+
+@prop(1, 1)
+def city_lane_arrow(m):
+    lane_arrow(m, -0.55)
+    m.pool((0, 0, 0), 3.2, "white", 0.07)
+
+
+@prop(1, 1)
+def city_lane_mark_1(m):
+    lane_digit(m, ((0.0, 0.0, 0.1, 0.56), (-0.09, 0.22, 0.1, 0.1), (0.0, -0.26, 0.32, 0.08)))
+
+
+@prop(1, 1)
+def city_lane_mark_2(m):
+    lane_digit(m, ((0.0, 0.24, 0.36, 0.09), (0.0, 0.0, 0.36, 0.09), (0.0, -0.24, 0.36, 0.09),
+                   (0.135, 0.12, 0.09, 0.24), (-0.135, -0.12, 0.09, 0.24)))
+
+
+@prop(1, 1)
+def city_speaker(m):
+    """A post that reads numbers out: three horns and a red eye."""
+    m.cyl((0, 0, 0.18), 0.26, 0.36, "concrete_dark", sides=8)
+    m.rod((0, 0, 0.3), (0, 0, 4.3), 0.07, "gunmetal", 8)
+    for z, (dx, dy) in ((4.0, (1, 0)), (3.75, (-1, 0)), (3.5, (0, -1))):
+        m.rod((0, 0, z), (dx * 0.3, dy * 0.3, z), 0.07, "galv", 8)
+        m.rod((dx * 0.28, dy * 0.28, z), (dx * 0.55, dy * 0.55, z), 0.08, "paint_grey", 10, top=0.2)
+    m.box((0, 0, 4.4), (0.16, 0.16, 0.12), "glow:red*3", 0.02)
+    m.box((0, -0.1, 1.5), (0.26, 0.08, 0.36), "panels_dark", 0.02)
 
 
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------

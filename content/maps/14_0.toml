@@ -425,30 +425,6 @@ y = 58
 rot = 2
 
 [[object]]
-key = "object.city_lamp"
-x = 925
-y = 37
-rot = 0
-
-[[object]]
-key = "object.city_lamp"
-x = 925
-y = 55
-rot = 2
-
-[[object]]
-key = "object.city_lamp"
-x = 947
-y = 37
-rot = 0
-
-[[object]]
-key = "object.city_lamp"
-x = 947
-y = 55
-rot = 2
-
-[[object]]
 key = "object.bench_nk"
 x = 930
 y = 37
@@ -491,18 +467,6 @@ y = 56
 rot = 0
 
 [[object]]
-key = "object.table_umbrella"
-x = 944
-y = 57
-rot = 0
-
-[[object]]
-key = "object.table_umbrella"
-x = 944
-y = 54
-rot = 0
-
-[[object]]
 key = "object.notice_board_nk"
 x = 926
 y = 56
@@ -540,31 +504,7 @@ rot = 0
 
 [[object]]
 key = "object.crates_b"
-x = 923
-y = 33
-rot = 0
-
-[[object]]
-key = "object.food_crates"
-x = 924
-y = 33
-rot = 0
-
-[[object]]
-key = "object.cardboard"
-x = 923
-y = 34
-rot = 0
-
-[[object]]
-key = "object.crates_b"
 x = 950
-y = 61
-rot = 0
-
-[[object]]
-key = "object.food_crates"
-x = 951
 y = 61
 rot = 0
 
@@ -572,24 +512,6 @@ rot = 0
 key = "object.cardboard"
 x = 950
 y = 62
-rot = 0
-
-[[object]]
-key = "object.crates_b"
-x = 923
-y = 58
-rot = 0
-
-[[object]]
-key = "object.food_crates"
-x = 924
-y = 58
-rot = 0
-
-[[object]]
-key = "object.cardboard"
-x = 923
-y = 59
 rot = 0
 
 [[object]]
@@ -608,42 +530,6 @@ rot = 0
 key = "object.cardboard"
 x = 950
 y = 32
-rot = 0
-
-[[object]]
-key = "object.crates_b"
-x = 944
-y = 40
-rot = 0
-
-[[object]]
-key = "object.food_crates"
-x = 945
-y = 40
-rot = 0
-
-[[object]]
-key = "object.cardboard"
-x = 944
-y = 41
-rot = 0
-
-[[object]]
-key = "object.crates_b"
-x = 925
-y = 51
-rot = 0
-
-[[object]]
-key = "object.food_crates"
-x = 926
-y = 51
-rot = 0
-
-[[object]]
-key = "object.cardboard"
-x = 925
-y = 52
 rot = 0
 
 [[object]]
@@ -729,21 +615,7 @@ yaw = 30
 [[object]]
 key = "object.paper_litter"
 x = 942
-y = 44
-rot = 0
-yaw = 30
-
-[[object]]
-key = "object.paper_litter"
-x = 942
 y = 33
-rot = 0
-yaw = 15
-
-[[object]]
-key = "object.paper_litter"
-x = 936
-y = 47
 rot = 0
 yaw = 15
 
@@ -797,29 +669,10 @@ rot = 0
 
 [[object]]
 key = "object.paper_litter"
-x = 948
-y = 48
-rot = 0
-
-[[object]]
-key = "object.paper_litter"
 x = 929
 y = 40
 rot = 0
 yaw = 30
-
-[[object]]
-key = "object.paper_litter"
-x = 948
-y = 44
-rot = 0
-yaw = 15
-
-[[object]]
-key = "object.container_red"
-x = 898
-y = 49
-rot = 1
 
 [[object]]
 key = "object.container_teal"
@@ -831,12 +684,6 @@ rot = 1
 key = "object.container_teal"
 x = 898
 y = 37
-rot = 1
-
-[[object]]
-key = "object.container_red"
-x = 898
-y = 31
 rot = 1
 
 [[object]]
@@ -1005,12 +852,6 @@ rot = 0
 key = "object.table_umbrella"
 x = 914
 y = 36
-rot = 0
-
-[[object]]
-key = "object.crates_a"
-x = 901
-y = 33
 rot = 0
 
 [[object]]
@@ -1191,6 +1032,516 @@ rot = 0
 key = "object.manhole_steam"
 x = 917
 y = 38
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 920
+y = 31
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = 921
+y = 31
+rot = 0
+
+[[object]]
+key = "object.cardboard"
+x = 920
+y = 32
+rot = 0
+
+[[object]]
+key = "object.crates_b"
+x = 952
+y = 33
+rot = 0
+
+[[object]]
+key = "object.food_crates"
+x = 953
+y = 33
+rot = 0
+
+[[object]]
+key = "object.cardboard"
+x = 952
+y = 34
+rot = 0
+
+[[object]]
+key = "object.tarp_6"
+x = 899
+y = 30
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 904
+y = 32
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 927
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 927
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 928
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 928
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 928
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 928
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 929
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 929
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 929
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 929
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 930
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 930
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 930
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 930
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 931
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 931
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 931
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 931
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 935
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 935
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 935
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 935
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 936
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 936
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 936
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 936
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 937
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 937
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 938
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 938
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 938
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 938
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 939
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 939
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 939
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 939
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 943
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 943
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 943
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 943
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 944
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 944
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 944
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 944
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 945
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 945
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 945
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 945
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 946
+y = 42
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 946
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 946
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 946
+y = 49
+rot = 0
+
+[[object]]
+key = "object.city_lane_mark_1"
+x = 928
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_lane_mark_2"
+x = 928
+y = 48
+rot = 0
+
+[[object]]
+key = "object.city_lane_mark_1"
+x = 938
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_lane_mark_2"
+x = 938
+y = 48
+rot = 0
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 928
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 933
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 938
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 943
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_lane_arrow"
+x = 949
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_scanner_post"
+x = 947
+y = 43
+rot = 1
+
+[[object]]
+key = "object.city_scanner_post"
+x = 947
+y = 45
+rot = 1
+
+[[object]]
+key = "object.city_scanner_post"
+x = 947
+y = 47
+rot = 3
+
+[[object]]
+key = "object.city_scanner_post"
+x = 947
+y = 49
+rot = 3
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 931
+y = 40
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 947
+y = 40
+rot = 0
+
+[[object]]
+key = "object.city_speaker"
+x = 923
+y = 40
+rot = 0
+
+[[object]]
+key = "object.city_speaker"
+x = 939
+y = 40
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 931
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 947
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_speaker"
+x = 923
+y = 52
+rot = 0
+
+[[object]]
+key = "object.city_speaker"
+x = 939
+y = 52
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 929
+y = 38
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 929
+y = 54
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 937
+y = 38
+rot = 0
+
+[[object]]
+key = "object.bench_nk"
+x = 937
+y = 54
 rot = 0
 
 [[npc]]

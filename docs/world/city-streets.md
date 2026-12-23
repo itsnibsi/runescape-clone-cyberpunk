@@ -1,6 +1,6 @@
 # The City's streets: the plan
 
-Status (2026-12-23): **on paper, not built.** No City map has been edited. Tone and look: `art-direction.md`, `world.md`.
+Status (2026-12-23): **the gate square is built and waits for the user's look**; the rest is on paper. Tone and look: `art-direction.md`, `world.md`.
 Kit: `content/data/objects/city_kit.toml`, `city.toml`. Map tiles; +y is north; the axis of the City is **y 46**.
 
 ## The rule
@@ -33,9 +33,10 @@ Sight line: step off the tram at x 918 and look east: queue rails run to the Min
  y34  mast .  . kiosk . . . . . . . . . . . . . . . . . . mast . . terminal
  y27  [containers]      one pocket of life: stalls, tarp, fire barrel, laundry
 ```
-- **Queue** x 927..946: two rails a side (y 43, 44 and 48, 49), one scanner at each mouth (x 947), benches behind.
+- **Queue** x 927..946: two rails a side (north edge of y 42, 44, 47, 49), one scanner at each mouth (x 947), benches behind.
   Leave a three-tile gap every eight tiles so nobody is fenced off; the centre lane stays open.
-- **Masts:** a procession lamp every eight tiles on y 40 and 52; a loudspeaker post between each pair.
+- **Masts:** a white "counting lamp" every sixteen tiles on y 40 and 52, a loudspeaker post between. Sodium stays
+  in the west, by the food.
 - **Edges:** move the loose crates, cardboard and food crates out of the middle into the two southern corners. The north
   noodle row stays as the warm side; give the south one tarp and fire barrel at x 905, not a mirror of it.
 - **Light:** cold white from the arch and scanners down the centre, amber only in the two food pockets, one red lamp at
@@ -63,11 +64,14 @@ of spread evenly, and a bench row facing the Clerk at x 1056.
 - **Existing:** `city_lamp`, `city_bollard`, `city_scanner_1x1`, `city_kiosk`, `city_terminal`, `city_screen_tower`,
   `city_bench_1x1`, `city_bin_1x1`, `city_generator_1x1`, `city_standpipe_1x1`, `city_vending`, `city_stair_vent`,
   `city_front_shutter`, `city_front_noodle`, `city_billboard`, `tarp_6`, `laundry_line`, `fire_barrel`, `cables_8`.
-- **New, three:** a waist-high steel **queue rail** (`shape = "wall"`), a painted **lane marking** (flat, does not
-  block: arrow and number), a **loudspeaker post**. Nothing else until these are seen in place.
+- **New, built for the gate square:** `city_queue_rail` (a wall), `city_lane_arrow`, `city_lane_mark_1` and `_2`
+  (flat), `city_speaker`, `city_lamp_cold`. `city_scanner_1x1` draws nothing (it is a spot for the district), so the
+  visible reader is `city_scanner_post`, the district's own model.
+- **Queue for people:** tiles x 930..946 on y 44 (south) and y 48 (north), one behind the other, facing east. The front
+  is x 946.
 
 ## Build order and checks
 1. Gate square: rails, scanners and markings on the axis; then masts; then tidy the edges. Picture it; wait for the yes.
 2. North service street, one stop, then the other four. 3. South, mirrored. 4. Procession queues.
-- Agree the people first: routes and stands belong to the NPC work in these squares; no rail crosses a route.
+- Routes and stands of people already there stay walkable; the queues themselves are placed after the merge.
 - `studio godot world`, `cargo test -p server --test placement`, and frame time before and after (16.6 ms budget).

@@ -66,6 +66,13 @@ name = "Procession lamp"
 examine = "Twice as tall as it needs to be, so you know who paid."
 blocks_projectiles = true
 
+[object.city_lamp_cold]
+model = "neon/city/city_lamp_cold.tscn"
+category = "city"
+name = "Counting lamp"
+examine = "White, so there is no doubt about your face."
+blocks_projectiles = true
+
 [object.city_bollard]
 model = "neon/city/city_bollard.glb"
 category = "city"
@@ -177,3 +184,38 @@ examine = "Forty stools and one opinion about the weather."
 width = 16
 length = 2
 blocks_projectiles = true
+
+# The queue (gate square): rails on a tile's north edge, painted marks, a voice on a post, a reader at each mouth.
+[object.city_queue_rail]
+model = "neon/city/city_queue_rail.glb"
+category = "city"
+name = "Queue rail"
+examine = "Polished at hip height by people who were told it would not be long."
+shape = "wall"
+
+[object.city_lane_arrow]
+model = "neon/city/city_lane_arrow.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_lane_mark_1]
+model = "neon/city/city_lane_mark_1.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_lane_mark_2]
+model = "neon/city/city_lane_mark_2.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_speaker]
+model = "neon/city/city_speaker.glb"
+category = "city"
+name = "Loudspeaker"
+examine = "Your number has been called. It was not read out."
+
+[object.city_scanner_post]
+model = "city/scanner_post.glb"
+category = "city"
+name = "Authority scanner"
+examine = "It reads you, your pass and your mood. Only the pass is required."
