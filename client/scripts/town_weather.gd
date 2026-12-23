@@ -4,6 +4,7 @@ extends Node3D
 ## little darker and live by their own lamps. Presentation only.
 
 const Atmosphere := preload("res://scripts/atmosphere.gd")
+const AirSound := preload("res://scripts/air_sound.gd")
 const RegionAir := preload("res://scripts/region_air.gd")
 
 ## The towns, in tiles (x east, y north), and how far outside them their air reaches.
@@ -34,6 +35,7 @@ var _dimmed := -1.0
 var _shares := PackedFloat32Array()  # what the air shown was made from
 var _air := {}
 var _motes: GPUParticles3D
+var _sound := AirSound.new()
 var _soaked := 1.0
 
 ## How much of the town's weather reaches a spot (tile coordinates): 1 in town, 0 well away from it.
@@ -79,10 +81,11 @@ func _ready() -> void:
 	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_rain)
 	_make_motes()
+	add_child(_sound)
 
-## `at` is the player in the world, `tile` the same in tiles; `outside` is false below ground and where a place has a sky of
+## `at` is the player in the world, `tile` the same in tiles; `outside` is false `below` ground and where a place has a sky of
 ## its own.
-func update(at: Vector3, tile: Vector2, outside: bool, sun: DirectionalLight3D, env: Environment, horizon: Node3D, delta: float) -> void:
+func update(at: Vector3, tile: Vector2, outside: bool, below: bool, sun: DirectionalLight3D, env: Environment, horizon: Node3D, delta: float) -> void:
 	_clock += delta
 	if outside:
 		_breathe(tile, sun, env, horizon)
@@ -94,6 +97,7 @@ func update(at: Vector3, tile: Vector2, outside: bool, sun: DirectionalLight3D, 
 	_rain.emitting = strength > 0.01
 	_rain.amount_ratio = strength
 	_rain.position = at + Vector3(0, 19, 0)
+	_sound.mix(_air if outside else {}, built_up, strength, below, delta)
 	_motes.emitting = outside and _air.motes > 0.02
 	_motes.position = at + Vector3(0, 5, 0)
 	var dim := DIMS * strength + TOWN_DIMS * built_up

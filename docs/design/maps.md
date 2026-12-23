@@ -149,6 +149,10 @@ blend into each other as you walk: dusk over the Grainlands in the west, mist in
 at the Cokeworks, a clear night over Pleasant Acres, weather on the causeway. A place says only what differs from the open country.
 The City (`Atmosphere.CITY`) and what lies below ground have a look of their own. `town_weather.gd` applies it with the rain.
 
+**Sound of a place.** `client/scripts/air_sound.gd` mixes quiet loops (rain, wind, crickets, woods, works, town, tower, below ground) by the
+`hear_` keys of the same table, the weather and how built up the place is. The loops are synthesised by `tools/audio/air_beds.py`.
+Settings > Sound has a slider for everything and one for these.
+
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after
 adding third-party art). After sundown: dim blue dusk, sodium yard lamps as the main light and the rare cyan of something

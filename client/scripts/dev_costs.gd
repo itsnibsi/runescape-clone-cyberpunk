@@ -109,7 +109,7 @@ static func parts(world: Node3D) -> void:
 		"  in the world": func() -> void: world.pointer_in_world(Vector2(800, 450)),
 		"destination": func() -> void: world._update_destination(own),
 		"items named": func() -> void: world.ground.name_within(at, 17.0),
-		"weather": func() -> void: world._weather.update(at, Vector2(at.x, -at.z), true, world._sun, world._env, world._horizon, 0.0),
+		"weather": func() -> void: world._weather.update(at, Vector2(at.x, -at.z), true, false, world._sun, world._env, world._horizon, 0.0),
 		"news polled": func() -> void: world.conn.poll_events(),
 		"camera": func() -> void: world.rig.follow(at, 0.0),
 		"minimap": func() -> void: world._update_minimap(own),

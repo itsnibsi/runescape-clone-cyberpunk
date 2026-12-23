@@ -385,6 +385,12 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		for key: String in place.look:
 			if not plaza.has(key):
 				return "a place's air says %s, which nothing reads" % key
+	var hear: GDScript = load("res://scripts/air_sound.gd")
+	if hear.wanted(wheat, 0.0, 0.0, false).field != 1.0 or hear.wanted(plaza, 1.0, 1.0, false).rain != 1.0 or hear.wanted({}, 0.0, 0.0, true) != {"below": 1.0}:
+		return "the beds of sound are %s in the wheat" % [hear.wanted(wheat, 0.0, 0.0, false)]
+	for bed: String in hear.BEDS:
+		if not ResourceLoader.exists("res://sounds/air/%s.wav" % bed):
+			return "there is no sound for %s" % bed
 	var jolt: RefCounted = load("res://scripts/work_jolt.gd").new()
 	var heap: Node3D = heaps[0].node
 	var rest := heap.scale
