@@ -608,16 +608,53 @@ def city_guard_post(m):
     m.ball((0.7, 0.5, 3.45), 0.1, "pulse:red*3", 6, 4)
 
 
-STENCIL = {"0": "abcdef", "7": "abc", "8": "abcdefg", "9": "abcdfg"}  # seven segments, cut apart like a stencil
+def _mirror(line):
+    return [(-u, v) for u, v in line]
 
 
-def stencil(m, digit, x, z, y, surface="glow:white*0.14"):
-    """A painted digit on a wall facing -y, 1.5 wide and 2.8 high, its middle at (x, z)."""
-    bars = {"a": (0, 1.25, 1.1, 0.3), "g": (0, 0, 1.1, 0.3), "d": (0, -1.25, 1.1, 0.3), "f": (-0.6, 0.66, 0.3, 1.04),
-            "b": (0.6, 0.66, 0.3, 1.04), "e": (-0.6, -0.66, 0.3, 1.04), "c": (0.6, -0.66, 0.3, 1.04)}
-    for name in STENCIL[digit]:
-        u, v, w, h = bars[name]
-        m.box((x + u, y, z + v), (w, 0.02, h), surface, 0)
+# Stencil digits as strokes in a box 0.9 wide and 1.8 high; the breaks in them are the stencil's bridges.
+_OVAL = [(-0.1, 0.9), (-0.32, 0.82), (-0.45, 0.55), (-0.45, -0.55), (-0.32, -0.82), (-0.1, -0.9)]
+_EIGHT_TOP = [(-0.09, 0.9), (-0.3, 0.82), (-0.4, 0.62), (-0.4, 0.32), (-0.3, 0.14), (-0.09, 0.05)]
+_EIGHT_LOW = [(-0.09, -0.08), (-0.33, -0.17), (-0.45, -0.38), (-0.45, -0.62), (-0.32, -0.82), (-0.09, -0.9)]
+_NINE = [[(-0.09, 0.9), (-0.3, 0.82), (-0.45, 0.55), (-0.45, 0.28), (-0.3, 0.04), (-0.05, -0.05), (0.22, 0.0)],
+         [(0.09, 0.9), (0.32, 0.82), (0.45, 0.55), (0.45, -0.2), (0.32, -0.65), (0.05, -0.88), (-0.3, -0.84)]]
+GLYPHS = {
+    "0": [_OVAL, _mirror(_OVAL)],
+    "1": [[(-0.3, 0.52), (-0.08, 0.76)], [(0.08, 0.9), (0.08, -0.52)], [(-0.3, -0.78), (0.42, -0.78)]],
+    "2": [[(-0.45, 0.52), (-0.32, 0.8), (-0.04, 0.9), (0.26, 0.83), (0.43, 0.6), (0.43, 0.36), (0.28, 0.14)],
+          [(0.14, 0.0), (-0.38, -0.56)], [(-0.45, -0.78), (0.45, -0.78)]],
+    "3": [[(-0.42, 0.72), (-0.12, 0.88), (0.22, 0.84), (0.42, 0.62), (0.42, 0.32), (0.18, 0.06), (-0.18, 0.04)],
+          [(0.2, -0.1), (0.45, -0.34), (0.45, -0.6), (0.24, -0.83), (-0.1, -0.9), (-0.42, -0.74)]],
+    "4": [[(0.02, 0.9), (-0.43, -0.2)], [(-0.45, -0.38), (0.45, -0.38)], [(0.2, 0.52), (0.2, -0.18)], [(0.2, -0.58), (0.2, -0.9)]],
+    "5": [[(0.42, 0.78), (-0.4, 0.78)], [(-0.36, 0.56), (-0.4, 0.12)],
+          [(-0.22, 0.16), (0.18, 0.16), (0.43, -0.08), (0.43, -0.54), (0.2, -0.82), (-0.14, -0.9), (-0.42, -0.72)]],
+    "6": [[(-u, -v) for u, v in line] for line in _NINE],
+    "7": [[(-0.45, 0.78), (0.3, 0.78)], [(0.38, 0.6), (-0.1, -0.9)]],
+    "8": [_EIGHT_TOP, _mirror(_EIGHT_TOP), _EIGHT_LOW, _mirror(_EIGHT_LOW)],
+    "9": _NINE,
+}
+
+
+def stencil(m, digit, at, scale, surfaces, thick=0.25):
+    """Paint a stencil digit. `at(u, v)` maps the digit's own plane (u right, v up) to the model. The paint is worn:
+    each stretch takes one of `surfaces` by turns."""
+    half = thick / 2
+    count = int(digit)
+    for line in GLYPHS[digit]:
+        pts = [Vector(p) for p in line]
+        ways = [(b - a).normalized() for a, b in zip(pts, pts[1:])]
+        left, right = [], []
+        for k, p in enumerate(pts):
+            a, b = ways[max(k - 1, 0)], ways[min(k, len(ways) - 1)]
+            na, nb = Vector((-a.y, a.x)), Vector((-b.y, b.x))
+            mitre = (na + nb).normalized()
+            off = mitre * min(half / max(mitre.dot(na), 0.35), thick)
+            left.append(p + off)
+            right.append(p - off)
+        for k in range(len(pts) - 1):
+            count += 1
+            corners = (right[k], right[k + 1], left[k + 1], left[k])
+            m.quad(*[at(q.x * scale, q.y * scale) for q in corners], surfaces[count % len(surfaces)])
 
 
 def wall_door(m, number):
@@ -633,7 +670,8 @@ def wall_door(m, number):
     m.halo((0, -0.02, 3.3), 0.9, "white", 0.2)
     m.pool((0, -0.9, 0), 3.4, "white", 0.16)
     for i, digit in enumerate(number):
-        stencil(m, digit, -0.95 + i * 1.9, 5.3, 0.66)
+        stencil(m, digit, lambda u, v, x=-0.95 + i * 1.9: (x + u, 0.66, 5.3 + v), 1.55,
+                ("glow:white*0.13", "glow:white*0.13", "glow:white*0.09", "glow:white*0.13", "glow:white*0.11"))
     m.box((0, 0.66, 3.75), (3.4, 0.02, 0.16), "paint_yellow", 0)
 
 
@@ -650,6 +688,159 @@ def city_wall_door_08(m):
 @prop(3, 1)
 def city_wall_door_09(m):
     wall_door(m, "09")
+
+
+# -- the impound yard -----------------------------------------------------------------------------------------------
+
+WORN_PAINT = ("#A98628", "#A98628", "#8C7230", "#B8942C", "#6F5E33")
+
+
+@prop(7, 4)
+def city_yard_bay(m):
+    """One numbered bay: a painted frame, most of it still there."""
+    bits = []
+    for y in (-1.88, 1.88):
+        bits += [(-3.4 + k * 1.36 + 0.68, y, 1.36, 0.13) for k in range(5)]
+    for x in (-3.4, 3.4):
+        bits += [(x, -1.88 + k * 0.94 + 0.47, 0.13, 0.94) for k in range(4)]
+    for k, (x, y, w, d) in enumerate(bits):
+        if k % 7 == 3:
+            continue
+        shrink = 0.62 if k % 5 == 1 else 1.0
+        m.box((x, y, PAINT_Z), (w * (shrink if w > d else 1), d * (shrink if d > w else 1), 0.012),
+              WORN_PAINT[k % len(WORN_PAINT)], 0)
+
+
+def _yard_digit(digit):
+    def build(m):
+        stencil(m, digit, lambda u, v: (u, v, PAINT_Z + 0.004), 0.82, WORN_PAINT)
+    build.__name__ = f"city_yard_digit_{digit}"
+    return prop(1, 1)(build)
+
+
+for _digit in "0123456789":
+    globals()[f"city_yard_digit_{_digit}"] = _yard_digit(_digit)
+
+
+@prop(9, 2)
+def city_yard_tram(m):
+    """A tram car as the yard keeps it: on blocks, no wheels, no glass, both doorways open."""
+    for x in (-3.2, -1.0, 1.2, 3.2):
+        for y in (-0.6, 0.6):
+            m.box((x, y, 0.22), (0.55, 0.45, 0.44), "concrete_dark", 0.03, turn=x * 4)
+    m.box((0, 0, 0.56), (8.6, 1.9, 0.24), "gunmetal", 0.03)
+    doors = ((-2.5, 1.1), (1.9, 1.1))
+    for y in (-0.93, 0.93):
+        for x0, x1, surface in ((-4.3, -3.05, "rust"), (-1.95, 1.35, "paint_grey"), (2.45, 4.3, "rust")):
+            mid, w = (x0 + x1) / 2, x1 - x0
+            m.box((mid, y, 1.15), (w, 0.08, 0.95), surface, 0.02)
+            m.box((mid, y * 1.04, 1.45), (w, 0.02, 0.12), "paint_yellow", 0)
+        for x in (-4.26, -3.6, -3.05, -1.95, -1.1, -0.25, 0.6, 1.35, 2.45, 3.3, 4.26):
+            m.box((x, y, 2.15), (0.1, 0.08, 1.05), "paint_grey", 0.01)
+        m.box((0, y, 2.75), (8.6, 0.1, 0.2), "paint_grey", 0.02)
+    for x in (-4.28, 4.28):
+        m.box((x, 0, 1.15), (0.1, 1.9, 0.95), "rust", 0.02)
+        m.box((x, 0, 2.75), (0.1, 1.9, 0.2), "paint_grey", 0.02)
+        m.box((x, 0, 2.15), (0.06, 0.1, 1.05), "paint_grey", 0)
+    m.box((0, 0, 0.72), (8.4, 1.75, 0.06), "black", 0)
+    m.box((-0.5, 0, 2.95), (7.4, 1.8, 0.2), "paint_grey", 0.08)
+    m.box((3.85, 0, 2.9), (0.9, 1.8, 0.1), "rust", 0.04, turn=(0, 9, 0))
+    for x, turn in ((-3.3, 0), (-0.4, 7), (2.9, -5)):
+        m.box((x, 0.3, 1.0), (0.5, 0.9, 0.12), "cloth_red", 0.02, turn=turn)
+    m.box((-0.3, -0.98, 1.1), (0.55, 0.02, 0.4), "cloth_cream", 0)
+    m.box((-0.3, -0.995, 1.1), (0.34, 0.01, 0.07), "cloth_red", 0)
+
+
+@prop(5, 3)
+def city_tarp_load(m):
+    """Somebody's stock under a lashed tarpaulin, with the crates showing at one end."""
+    xs = [-2.35, -2.15, -1.3, -0.35, -0.2, 0.6, 1.05, 1.2]
+    tall = [0.45, 1.75, 1.95, 1.7, 1.25, 1.4, 1.2, 0.7]
+    ys = [-1.3, -1.02, -0.35, 0.4, 1.02, 1.3]
+    side = [0.18, 0.92, 1.0, 0.95, 0.9, 0.2]
+
+    def at(i, j):
+        sag = 0.07 * ((i * 7 + j * 3) % 4)
+        return (xs[i], ys[j] * (1 + 0.04 * (i % 2)), max(0.12, tall[i] * side[j] - sag))
+
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            cloth = "tarp_green" if (i, j) not in ((2, 1), (4, 3)) else "tarp_blue"
+            m.quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), cloth, True)
+    for i in (1, 3, 5):
+        for j in range(len(ys) - 1):
+            a, b = at(i, j), at(i, j + 1)
+            m.rod((a[0], a[1], a[2] + 0.04), (b[0], b[1], b[2] + 0.04), 0.025, "black", 4)
+    for k, (x, y, z, size) in enumerate(((1.75, -0.6, 0.45, 0.9), (1.8, 0.55, 0.4, 0.8), (1.7, -0.5, 1.2, 0.6),
+                                         (2.15, 0.0, 0.25, 0.5))):
+        m.box((x, y, z), (size, size, size), "rust" if k % 2 else "paint_grey", 0.04, turn=k * 13 - 12)
+    m.box((-1.3, -1.33, 1.0), (0.5, 0.03, 0.34), "cloth_cream", 0)
+    m.box((-1.3, -1.35, 1.0), (0.3, 0.02, 0.07), "cloth_red", 0)
+
+
+def _dead_cart(m, x, y, z, turn, tip, surface):
+    """A market cart as it was thrown down: tray, two wheels, handles."""
+    rot = nk._turn((tip, 0, turn))
+
+    def p(a, b, c):
+        v = rot @ Vector((a, b, c))
+        return (x + v.x, y + v.y, z + v.z)
+
+    m.box(p(0, 0, 0), (1.5, 0.95, 0.12), surface, 0.02, turn=(tip, 0, turn))
+    for b in (-0.46, 0.46):
+        m.box(p(0, b, 0.22), (1.5, 0.06, 0.34), surface, 0.01, turn=(tip, 0, turn))
+        m.rod(p(-0.35, b * 1.15, -0.2), p(-0.35, b * 1.32, -0.2), 0.3, "black", 9)
+        m.rod(p(0.7, b * 0.8, 0.05), p(1.45, b * 0.8, 0.3), 0.035, "galv", 5)
+
+
+@prop(5, 3)
+def city_cart_heap(m):
+    """Every market cart and shop sign the Ministry has taken, thrown in one bay."""
+    for k, (x, y, z, turn, tip) in enumerate(((-1.5, -0.45, 0.45, 12, 0), (0.2, 0.4, 0.45, -28, 0), (1.55, -0.3, 0.5, 80, 8),
+                                              (-0.7, 0.35, 0.95, 55, -18), (0.75, -0.35, 1.05, -60, 24),
+                                              (-0.1, 0.05, 1.6, 20, -40), (-1.65, 0.6, 0.35, -75, 0))):
+        _dead_cart(m, x, y, z, turn, tip, ("rust", "paint_blue", "paint_grey", "paint_teal", "rust", "paint_yellow", "paint_grey")[k])
+    for k, (x, y, lean, height) in enumerate(((-2.0, -0.6, -28, 2.0), (-0.4, -1.05, 16, 1.7), (1.2, 0.8, -10, 2.4),
+                                              (2.1, 0.3, 34, 1.8), (0.4, 0.9, 22, 2.1))):
+        top = (x + height * math.sin(math.radians(lean)), y, height * math.cos(math.radians(lean)))
+        m.rod((x, y, 0.1), top, 0.04, "galv", 5)
+        m.box(top, (0.95, 0.05, 0.55), ("cloth_cream", "paint_blue", "paint_yellow", "cloth_red", "paint_teal")[k], 0.01,
+              turn=(0, lean, k * 9 - 14))
+        m.box((top[0], top[1] - 0.035, top[2]), (0.62, 0.01, 0.09), "black", 0, turn=(0, lean, k * 9 - 14))
+
+
+def _road_end(m, width):
+    """Where a road surface gives up: a ragged lip against the last whole tile (at +y), then slabs of it, fewer and
+    smaller the further out."""
+    colour, uv, lit = m.surface("asphalt")
+
+    def flat(points):
+        m.face([Vector((x, y, 0.078)) for x, y in points], colour, uv, lit)
+
+    half, top = width / 2, 4.3
+    bites = [2.9, 1.4, 2.2, 0.3, 1.1, -0.6, 0.7, 2.0, 1.2, 2.7, 1.9]
+    step = width / (len(bites) - 1)
+    for k in range(len(bites) - 1):
+        x0, x1 = -half + k * step, -half + (k + 1) * step
+        flat([(x0, bites[k]), (x1, bites[k + 1]), (x1, top), (x0, top)])
+    for k, (u, y, w, d, turn) in enumerate(((-0.78, 1.0, 1.7, 1.1, 8), (-0.22, -0.6, 2.1, 1.4, -6), (0.5, 0.2, 1.5, 1.2, 14),
+                                            (0.82, 1.1, 1.1, 0.8, -18), (-0.62, -1.3, 1.2, 0.9, 21), (0.18, -2.1, 1.4, 0.8, 4),
+                                            (0.68, -1.7, 0.8, 0.7, -25), (-0.3, -3.0, 0.8, 0.6, 33), (0.42, -3.4, 0.5, 0.45, -12),
+                                            (-0.82, -2.8, 0.45, 0.4, 17))):
+        c, sn = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        x = u * half
+        corners = ((-0.5, -0.28), (-0.22, -0.5), (0.5, -0.42), (0.5, 0.2), (0.26, 0.5), (-0.5, 0.4))
+        flat([(x + a * w * c - b * d * sn, y + a * w * sn + b * d * c) for a, b in corners])
+
+
+@prop(10, 8, grime=0.0, ao=False)
+def city_road_end(m):
+    _road_end(m, 10.0)
+
+
+@prop(8, 8, grime=0.0, ao=False)
+def city_road_end_narrow(m):
+    _road_end(m, 8.0)
 
 
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------
