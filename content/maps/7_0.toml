@@ -3298,8 +3298,8 @@ wander = 2
 
 [[npc]]
 key = "npc.acres_mower"
-x = 494
-y = 10
+x = 468
+y = 17
 wander = 2
 
 [[npc]]

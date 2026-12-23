@@ -1,6 +1,7 @@
 {
 "keys": {
-  "npc.grainhold_drover": {"haul": "sack"}
+  "npc.grainhold_drover": {"haul": "sack"},
+  "npc.acres_mower": {"pose": "push", "haul": "mower"}
 },
 "tiles": {
   "-101,32": {"who": "npc.road_scrapper", "pose": "sit_eat", "at": [-101.0, 31.06], "seat": 0.5, "face": 0},
