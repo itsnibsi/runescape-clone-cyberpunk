@@ -38,7 +38,7 @@ pub const FORMULAS: &[Formula] = &[
     Formula {
         name: "hit_chance",
         args: 4,
-        about: "attack level, accuracy, defence level, armour: the chance in thousandths that a swing lands",
+        about: "attack level, accuracy, defence level, armour: the chance in thousandths that an attack lands",
     },
     Formula {
         name: "buy_price",
@@ -160,7 +160,7 @@ export type Option = {{ text: string, locked: string? }}
 export type Handle = {{ id: number, kind: string, def: string, name: string }}
 export type Placed = {{ id: number, kind: string, def: string, name: string, x: number, y: number, level: number, rot: number, width: number, length: number }}
 export type Event = {{ actor: Actor, target: Handle, option: string, key: string }}
-export type SwingEvent = {{ actor: Handle, target: Handle, option: string, nth: number, key: string }}
+export type AttackEvent = {{ actor: Handle, target: Handle, option: string, nth: number, key: string }}
 export type HitEvent = {{ target: Handle, source: Handle, amount: number, key: string }}
 export type DealEvent = {{ actor: Actor, target: Handle, amount: number, tick: number, key: string }}
 export type EatEvent = {{ actor: Actor, food: string, heal: number, key: string }}

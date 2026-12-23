@@ -9,7 +9,7 @@ use super::interest::chebyshev;
 use super::items::{PRIVATE_TICKS, PUBLIC_TICKS, tell};
 use super::npc::Npc;
 use super::player::{Player, PlayerId};
-use super::runs::SwingState;
+use super::runs::AttackState;
 use super::scene::Fight;
 use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
@@ -695,19 +695,19 @@ impl World {
         }
     }
 
-    /// An ordinary attack: the engine keeps the timer, the reach and the ammunition, and a `swing` handler decides the
+    /// An ordinary attack: the engine keeps the timer, the reach and the ammunition, and an `attack` handler decides the
     /// blow (`hp.strike`).
     fn swing(&mut self, attacker: u32, target: u32) {
         let Some(speed) = self.stats_of(attacker).map(|s| s.speed) else {
             return;
         };
-        match self.swing_state(attacker) {
-            SwingState::Ready => {}
+        match self.attack_state(attacker) {
+            AttackState::Ready => {}
             // The last one is still winding up, or this tick's time for scripts is spent: try again next tick.
-            SwingState::Busy => return,
-            SwingState::Deferred => return self.note_deferred(1),
+            AttackState::Busy => return,
+            AttackState::Deferred => return self.note_deferred(1),
             // No rule says how this one fights, so it does not.
-            SwingState::Unbound => return,
+            AttackState::Unbound => return,
         }
         self.commit(attacker, speed);
         if let Some(player) = self.players.get_mut(&PlayerId(attacker)) {
@@ -716,7 +716,7 @@ impl World {
         if !self.take_shot(attacker, target) {
             return;
         }
-        self.raise_swing(attacker, target, "");
+        self.raise_attack(attacker, target, "");
     }
 
     /// `id` has just acted: the next swing and the next ability wait from now.

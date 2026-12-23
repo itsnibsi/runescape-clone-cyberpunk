@@ -42,7 +42,7 @@ Any two creatures can fight; all creatures are melee.
 ## Aggression and guards
 - A creature with `sight` goes for the nearest player it can see (a clear line, as for a shot), unless their combat level
   is more than twice its own. Only players within its `leash` of home, and never on or from safe ground.
-- **Heavy blows:** a creature with its own `swing` script may wind up (`mark`, `on_mark`): it stands still, the tile you were on
+- **Heavy blows:** a creature with its own `attack` script may wind up (`mark`, `on_mark`): it stands still, the tile you were on
   is marked, and the blow lands there. Off the tile is a miss; stunning it, or getting away for good, calls it off. The floor
   sweeper does so every third swing, 3 beats, twice the damage (`combat/sweeper.luau`).
 - **Noise** (the script verb `noise(tiles)`) sets every such creature within that many tiles on whoever made it, if it has
@@ -93,7 +93,7 @@ Any two creatures can fight; all creatures are melee.
 `fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard, drops = {
 always, main = [{ item, count, weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a worn
 item (`speed` only on a main-hand weapon, and required there); `heal` and `actions = ["Eat"]` on food. A creature with its
-own way of fighting binds `swing:<npc key>` in a script.
+own way of fighting binds `attack:<npc key>` in a script.
 
 ## Health and safe zones
 - A player quiet for 6 beats heals 1% of maximum health (at least 1) each beat; in a safe zone 10%.

@@ -18,7 +18,7 @@ The folders under `server/` are only for people: the loader runs every `.luau` o
 
 | File | What it does |
 |---|---|
-| `combat/swing.luau` | `swing:*`: every ordinary blow and ability, through `shared/combat` |
+| `combat/attack.luau` | `attack:*`: every ordinary blow and ability, through `shared/combat` |
 | `combat/xp.luau` | `deal:player`: XP by combat style (Ranged for guns) plus Constitution |
 | `combat/eat.luau` | `eat:player`: heals and says so |
 | `combat/formulas.luau` | Binds `combat_level`, `hit_chance`, `max_hit` |
@@ -46,7 +46,7 @@ The folders under `server/` are only for people: the loader runs every `.luau` o
 
 ```
 engine ── picked option ──> quests/  npcs/  objects/
-       ── swing ──────────> combat/swing ──> shared/combat ── hp.strike
+       ── attack ──────────> combat/attack ──> shared/combat ── hp.strike
        <── hp.strike raises deal and hit
        ── deal ───────────> combat/xp ──> shared/combat
        ── eat ────────────> combat/eat
@@ -134,7 +134,7 @@ end
 
 ### A creature that fights its own way
 
-Bind `on_event("swing:npc.<key>", function(e: SwingEvent) ... end)`; it wins over `swing:*`. Use `wait_ticks` for a
+Bind `on_event("attack:npc.<key>", function(e: AttackEvent) ... end)`; it wins over `attack:*`. Use `wait_ticks` for a
 wind-up and `Combat.blow(e.actor, e.target, power, bonus)` to strike.
 
 ### A timer

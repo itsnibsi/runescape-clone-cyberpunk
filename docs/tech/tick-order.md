@@ -30,7 +30,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
    6 ticks walking, 3 running (`step_ticks`); one at rest starts on the tick its intent arrived. Run energy drains or
    returns. Tram riders move and are let off; walking near a departures board finds that stop.
 4. **Combat** (`stage_combat`, `combat.rs`). Due bleeds, then every creature with a target, in entity-id order: a waiting
-   ability replaces the ordinary swing; otherwise, when the swing timer is up, the engine raises `swing` and the script
+   ability replaces the ordinary swing; otherwise, when the swing timer is up, the engine raises `attack` and the script
    decides the blow. A player follows a target that moved away; fights end in safe zones. Once a beat, quiet players
    lose adrenaline and heal.
 5. **NPC AI** (`stage_npcs`, `npc.rs`), in entity-id order: an NPC with sight picks a target; one with a target closes in or

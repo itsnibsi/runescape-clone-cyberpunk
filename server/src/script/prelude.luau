@@ -156,8 +156,8 @@ function hp.strike(target, amount, kind)
     return yield("hp_strike", entity(target), amount, kind or "hit")
 end
 
--- One of the numbers a swing is made of for a creature: "attack", "strength", "defence", "accuracy", "damage",
--- "armour", "speed" (beats between swings), "boost" (percent on the chance to hit) or "range" (0 fights hand to hand).
+-- One of the numbers an attack is made of for a creature: "attack", "strength", "defence", "accuracy", "damage",
+-- "armour", "speed" (beats between attacks), "boost" (percent on the chance to hit) or "range" (0 fights hand to hand).
 function combat_stat(target, stat)
     return yield("combat_stat", entity(target), stat)
 end
@@ -173,7 +173,7 @@ function take_shot(target)
     return yield("take_shot", entity(target))
 end
 
--- One number of an ability, named by the swing's `option`: "accuracy", "hits", "hit" (with an index from 1: percent of
+-- One number of an ability, named by the attack's `option`: "accuracy", "hits", "hit" (with an index from 1: percent of
 -- the largest hit), "bleed_percent", "bleed_beats", "stun", "guard_percent", "guard_beats", "heal" or "sure". 0 when there is none.
 function ability(option, name, index)
     return yield("ability", option, name, index)
@@ -253,9 +253,9 @@ function on_event(key, run)
     elseif kind == "object" then
         return on_object(def, option, run)
     end
-    -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`, `work:<object or npc>`, `make:<object>`...
+    -- What the engine raises: `attack:<npc>`, `attack:player`, `hit:*`, `work:<object or npc>`, `make:<object>`...
     local event, who = string.match(key, "^(%a+):(.+)$")
-    if event == "swing" or event == "hit" or event == "deal" or event == "eat" or event == "work" or event == "make" or event == "buy" or event == "sell" or event == "death" or event == "ability" then
+    if event == "attack" or event == "hit" or event == "deal" or event == "eat" or event == "work" or event == "make" or event == "buy" or event == "sell" or event == "death" or event == "ability" then
         return on_engine_event(event, who, run)
     end
     error("unknown event key " .. key)

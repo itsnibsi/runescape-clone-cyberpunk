@@ -418,7 +418,7 @@ pub enum Request {
         amount: u32,
         kind: StrikeKind,
     },
-    /// One of the numbers a swing is made of, for a creature: levels, what its gear or kind adds, swing speed.
+    /// One of the numbers an attack is made of, for a creature: levels, what its gear or kind adds, attack speed.
     CombatStat {
         target: u32,
         stat: CombatStat,
@@ -474,7 +474,7 @@ pub enum Request {
     },
 }
 
-/// A number a swing is made of (`combat_stat(target, "attack")`).
+/// A number an attack is made of (`combat_stat(target, "attack")`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CombatStat {
     Attack,
@@ -483,7 +483,7 @@ pub enum CombatStat {
     Accuracy,
     Damage,
     Armour,
-    /// Beats between swings.
+    /// Beats between attacks.
     Speed,
     /// Percent added to the chance to hit.
     Boost,
@@ -511,11 +511,11 @@ impl CombatStat {
 /// A number of an ability, for `ability(option, name, index)`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AbilityField {
-    /// Added to the accuracy of its swings.
+    /// Added to the accuracy of its attacks.
     Accuracy,
-    /// How many swings it makes.
+    /// How many attacks it makes.
     Hits,
-    /// Percent of the largest ordinary hit of swing `n`, counting from 1.
+    /// Percent of the largest ordinary hit of attack `n`, counting from 1.
     Hit(u32),
     /// Percent of the largest hit that bleeds, and for how many beats; 0 if it does not bleed.
     BleedPercent,
@@ -527,7 +527,7 @@ pub enum AbilityField {
     Heal,
     /// Beats in which one hit cannot miss.
     Sure,
-    /// Beats the target cannot swing for.
+    /// Beats the target cannot attack for.
     Stun,
 }
 
@@ -588,8 +588,8 @@ pub struct ScriptEntity {
 /// The events the engine raises on its own, as opposed to the options a player picks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum EventKind {
-    /// An attacker's swing timer is up.
-    Swing,
+    /// An attacker's attack timer is up.
+    Attack,
     /// Damage landed and the one hit is still standing.
     Hit,
     /// A player's blow took hit points off, whether or not it felled the target.
@@ -613,7 +613,7 @@ pub enum EventKind {
 impl EventKind {
     pub const fn word(self) -> &'static str {
         match self {
-            EventKind::Swing => "swing",
+            EventKind::Attack => "attack",
             EventKind::Hit => "hit",
             EventKind::Deal => "deal",
             EventKind::Eat => "eat",
@@ -630,12 +630,12 @@ impl EventKind {
 /// One engine event with who is in it. The first entity owns the run: it is the one whose script it is.
 #[derive(Clone, Copy, Debug)]
 pub enum EngineEvent<'a> {
-    Swing {
+    Attack {
         attacker: &'a ScriptEntity,
         target: &'a ScriptEntity,
-        /// The style or ability that is swinging; empty for an ordinary swing.
+        /// The style or ability that is attacking; empty for an ordinary attack.
         option: &'a str,
-        /// Which of the attacker's swings this is, from 1.
+        /// Which of the attacker's attacks this is, from 1.
         nth: u32,
     },
     Hit {
@@ -695,7 +695,7 @@ pub enum EngineEvent<'a> {
     },
     Ability {
         actor: &'a ScriptEntity,
-        /// The ability's number, as a swing's `option` is.
+        /// The ability's number, as an attack's `option` is.
         option: &'a str,
     },
 }
@@ -710,7 +710,7 @@ pub enum WorkTarget {
 impl EngineEvent<'_> {
     pub fn kind(&self) -> EventKind {
         match self {
-            EngineEvent::Swing { .. } => EventKind::Swing,
+            EngineEvent::Attack { .. } => EventKind::Attack,
             EngineEvent::Hit { .. } => EventKind::Hit,
             EngineEvent::Deal { .. } => EventKind::Deal,
             EngineEvent::Eat { .. } => EventKind::Eat,
@@ -726,7 +726,7 @@ impl EngineEvent<'_> {
     /// Whose script it is.
     pub fn owner(&self) -> &ScriptEntity {
         match self {
-            EngineEvent::Swing { attacker, .. } => attacker,
+            EngineEvent::Attack { attacker, .. } => attacker,
             EngineEvent::Hit { target, .. } => target,
             EngineEvent::Deal { actor, .. }
             | EngineEvent::Eat { actor, .. }
@@ -923,7 +923,7 @@ struct Registry {
     interrupt: Option<Function>,
     /// By name, from `FORMULAS`.
     formulas: BTreeMap<&'static str, Function>,
-    /// By `swing:npc.dog`, `swing:player`, `hit:*`...: what the engine raises on its own.
+    /// By `attack:npc.dog`, `attack:player`, `hit:*`...: what the engine raises on its own.
     events: BTreeMap<String, Function>,
 }
 
@@ -1292,7 +1292,7 @@ impl ScriptHost {
             let table = lua.create_table()?;
             table.set("key", key.as_str())?;
             match *event {
-                EngineEvent::Swing {
+                EngineEvent::Attack {
                     attacker,
                     target,
                     option,

@@ -62,7 +62,7 @@ impl Run {
 /// the blow that raised it may have felled one of them by the time it starts.
 #[derive(Clone, Debug)]
 pub(super) enum Raised {
-    Swing {
+    Attack {
         attacker: ScriptEntity,
         target: ScriptEntity,
         option: String,
@@ -103,7 +103,7 @@ pub(super) enum Raised {
 
 /// What a swing by this attacker does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum SwingState {
+pub(super) enum AttackState {
     /// No handler: the engine's own swing.
     Unbound,
     /// A handler, and its last run is still winding up.
@@ -146,18 +146,18 @@ impl World {
         }
     }
 
-    pub(super) fn swing_state(&self, attacker: u32) -> SwingState {
+    pub(super) fn attack_state(&self, attacker: u32) -> AttackState {
         let Some(scripts) = self.scripts.as_ref() else {
-            return SwingState::Unbound;
+            return AttackState::Unbound;
         };
-        if !scripts.has_event(EventKind::Swing, self.def_of(attacker)) {
-            SwingState::Unbound
-        } else if self.runs.contains_key(&(attacker, EventKind::Swing)) {
-            SwingState::Busy
+        if !scripts.has_event(EventKind::Attack, self.def_of(attacker)) {
+            AttackState::Unbound
+        } else if self.runs.contains_key(&(attacker, EventKind::Attack)) {
+            AttackState::Busy
         } else if self.script_over_budget() {
-            SwingState::Deferred
+            AttackState::Deferred
         } else {
-            SwingState::Ready
+            AttackState::Ready
         }
     }
 
@@ -169,8 +169,8 @@ impl World {
         }
     }
 
-    /// Raise a swing. Only called with `swing_state` `Ready`.
-    pub(super) fn raise_swing(&mut self, attacker: u32, target: u32, option: &str) {
+    /// Raise an attack. Only called with `attack_state` `Ready`.
+    pub(super) fn raise_attack(&mut self, attacker: u32, target: u32, option: &str) {
         let (Some(attacker), Some(target)) =
             (self.script_entity(attacker), self.script_entity(target))
         else {
@@ -180,7 +180,7 @@ impl World {
             c.swings = c.swings.wrapping_add(1);
             c.swings
         });
-        self.raise(Raised::Swing {
+        self.raise(Raised::Attack {
             attacker,
             target,
             nth,
@@ -373,9 +373,9 @@ impl World {
     /// Build the script for an event and run it until it waits or ends.
     fn begin(&mut self, raised: Raised, depth: u8) {
         let (kind, owner, other) = match &raised {
-            Raised::Swing {
+            Raised::Attack {
                 attacker, target, ..
-            } => (EventKind::Swing, attacker.id, target.id),
+            } => (EventKind::Attack, attacker.id, target.id),
             Raised::Hit { target, source, .. } => (EventKind::Hit, target.id, source.id),
             Raised::Deal {
                 attacker, target, ..
@@ -393,12 +393,12 @@ impl World {
             return;
         };
         let event = match &raised {
-            Raised::Swing {
+            Raised::Attack {
                 attacker,
                 target,
                 option,
                 nth,
-            } => EngineEvent::Swing {
+            } => EngineEvent::Attack {
                 attacker,
                 target,
                 option,
@@ -462,7 +462,7 @@ impl World {
             script,
             wake: 0,
             depth,
-            target: if kind == EventKind::Swing { other } else { 0 },
+            target: if kind == EventKind::Attack { other } else { 0 },
             at: match &raised {
                 Raised::Work { at, .. } | Raised::Make { at, .. } => Some(*at),
                 _ => None,
@@ -712,7 +712,7 @@ impl World {
                 None
             };
         }
-        if kind != EventKind::Swing {
+        if kind != EventKind::Attack {
             return None;
         }
         if self.tick < creature.stunned_until {
@@ -741,7 +741,7 @@ impl World {
             }
             match key.1 {
                 EventKind::Work => self.work_over(key.0),
-                EventKind::Swing => self.call_off(key.0),
+                EventKind::Attack => self.call_off(key.0),
                 _ => {}
             }
         }

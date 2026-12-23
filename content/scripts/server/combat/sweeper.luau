@@ -1,5 +1,5 @@
 --!strict
--- The floor sweeper: every third swing is a heavy one. It stops, marks the tile you stand on, and hits it twice as hard
+-- The floor sweeper: every third attack is a heavy one. It stops, marks the tile you stand on, and hits it twice as hard
 -- three beats later. Step off and it hits the floor.
 local Combat = require("../shared/combat")
 
@@ -7,7 +7,7 @@ local EVERY = 3
 local BEATS = 3
 local POWER = 200
 
-on_event("swing:npc.floor_sweeper", function(e: SwingEvent)
+on_event("attack:npc.floor_sweeper", function(e: AttackEvent)
     if e.nth % EVERY ~= 0 then
         Combat.blow(e.actor, e.target, 100, 0)
         return

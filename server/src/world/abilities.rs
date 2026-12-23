@@ -3,7 +3,7 @@
 use super::combat::Event;
 use super::interaction::{Action, Target};
 use super::player::PlayerId;
-use super::runs::SwingState;
+use super::runs::AttackState;
 use super::{Outbound, World};
 use crate::script::{AbilityField, Affliction, EngineEvent};
 use shared::combat::{AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS};
@@ -206,10 +206,10 @@ impl World {
     pub(super) fn use_queued_ability(&mut self, id: u32, target: u32) {
         // The script that rolls its blows must be free to; if it is not (or its time this tick is spent) the ability
         // waits, whole, for the next tick instead of being spent on nothing.
-        match self.swing_state(id) {
-            SwingState::Ready => {}
-            SwingState::Deferred => return self.note_deferred(1),
-            SwingState::Busy | SwingState::Unbound => return,
+        match self.attack_state(id) {
+            AttackState::Ready => {}
+            AttackState::Deferred => return self.note_deferred(1),
+            AttackState::Busy | AttackState::Unbound => return,
         }
         if let Some((ability, def)) = self.usable(PlayerId(id)) {
             self.use_ability(PlayerId(id), ability, &def, Some(target));
@@ -286,7 +286,7 @@ impl World {
             return;
         };
         // One script owns every blow, the bleed and the stun.
-        self.raise_swing(id.0, target, &ability.to_string());
+        self.raise_attack(id.0, target, &ability.to_string());
     }
 
     /// Let the script do what an ability does for whoever used it, to the end and at once.

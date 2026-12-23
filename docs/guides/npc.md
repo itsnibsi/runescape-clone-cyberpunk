@@ -32,7 +32,7 @@ fight = { health = 25, attack = 2, strength = 2, defence = 1, speed = 4, leash =
 ```
 `always = [...]` drops every time; then one pick from `main` by weight (`nothing` is the weight of no drop).
 `respawn` and `speed` are in beats. `sight = N` makes it attack first (needs `combat_level`).
-How it swings is shared (`scripts/server/combat/swing.luau`); a creature of its own can bind `swing:npc.<key>`.
+How it attacks is shared (`scripts/server/combat/attack.luau`); a creature of its own can bind `attack:npc.<key>`.
 
 ## Dialogue with choices (from `scripts/server/quests/mara_errand.luau`)
 ```lua

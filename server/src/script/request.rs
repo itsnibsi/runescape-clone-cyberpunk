@@ -237,7 +237,7 @@ impl Keys {
             },
             "ability" => {
                 let id = text(values.next())?.parse::<u32>().map_err(|_| {
-                    "an ability is named by its number, as a swing's option".to_string()
+                    "an ability is named by its number, as an attack's option".to_string()
                 })?;
                 let word = text(values.next())?;
                 let field = match word.as_str() {

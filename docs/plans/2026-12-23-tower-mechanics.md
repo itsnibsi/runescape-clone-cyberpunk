@@ -22,7 +22,7 @@ cannot be judged: today it is click-and-wait beside creatures that ignore you.
    free, can walk there and are inside their leash. A safe zone stops it. Rip calls it on every success, 8 tiles. Tests:
    distance, walls, leash, safe zone, busy creatures, determinism. Docs: `design/scripting.md`, `design/combat.md`.
 3. **A wind-up you can see.** A creature may have a heavy blow: every few swings it stops, shows a warning for some beats,
-   then strikes the tile you stood on. If you have left its reach the blow misses. Written in the sweeper's own `swing` script with
+   then strikes the tile you stood on. If you have left its reach the blow misses. Written in the sweeper's own `attack` script with
    `wait_ticks`; the engine adds the warning (**protocol**: tests first, a review of the diff) and a reach check. Client: a
    raised pose and a mark on the ground. Tests: stay and be hit, step off and be missed, stun ends it.
    Docs: `design/combat.md`, `design/protocol.md`.
