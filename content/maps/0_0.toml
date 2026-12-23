@@ -3310,6 +3310,24 @@ x = 26
 y = 62
 rot = 0
 
+[[object]]
+key = "object.footing_tyre_steps"
+x = 16
+y = 54
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 27
+y = 55
+rot = 0
+
+[[object]]
+key = "object.footing_chalk"
+x = 26
+y = 54
+rot = 0
+
 [[npc]]
 key = "npc.dockhand_mara"
 x = 22

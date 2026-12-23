@@ -17,7 +17,7 @@ name = "Town wall"
 examine = "The last bit of the wall. It ran out of sheet, not of stubbornness."
 
 [object.footing_gate_pier]
-model = "grey/tower/tower_gate_pier.glb"
+model = "neon/footing/gate_pier.glb"
 category = "tower"
 name = "Gate pier"
 examine = "Older than the town. It was holding up something bigger."
@@ -149,7 +149,7 @@ blocks_walk = false
 # ---- Where the town's goods come from
 
 [object.causeway_wreck]
-model = "grey/tower/delivery_cart.glb"
+model = "neon/footing/hauler.glb"
 category = "tower"
 name = "Wrecked hauler"
 examine = "Stopped a short walk from the gate. Everyone does the maths."

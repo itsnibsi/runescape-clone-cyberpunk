@@ -1216,13 +1216,13 @@ var = "var.footing_band"
 from = 6
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 49
 y = 96
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 46
 y = 96
 rot = 0
@@ -1264,7 +1264,7 @@ y = 96
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 34
 y = 96
 rot = 0
@@ -1276,7 +1276,7 @@ y = 96
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 31
 y = 96
 rot = 0
@@ -2063,6 +2063,38 @@ x = 27
 y = 70
 rot = 0
 var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 18
+y = 100
+rot = 0
+
+[[object]]
+key = "object.footing_scrap"
+x = 24
+y = 101
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 25
+y = 112
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 24
+y = 98
+rot = 0
+
+[[object]]
+key = "object.footing_cable_run"
+x = 18
+y = 99
+rot = 1
+var = "var.footing_lamp"
 from = 1
 
 [[object]]
