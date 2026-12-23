@@ -514,3 +514,47 @@ examine = "Every bag has a tag. Every tag says it will be called."
 width = 6
 length = 5
 blocks_projectiles = true
+
+[object.city_file_rack]
+model = "neon/city/city_file_rack.glb"
+category = "city"
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_file_rack_fallen]
+model = "neon/city/city_file_rack_fallen.glb"
+category = "city"
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_file_rack_marked]
+model = "neon/city/city_file_rack.glb"
+category = "city"
+name = "Dead files"
+examine = "Case files, closed for want of an applicant. The newest is older than the racks."
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_file_spill]
+model = "neon/city/city_file_spill.glb"
+category = "city"
+width = 3
+length = 3
+blocks_walk = false
+
+[object.city_burn_drum]
+model = "neon/city/city_burn_drum.glb"
+category = "city"
+blocks_projectiles = true
+
+[object.city_file_hatch]
+model = "neon/city/city_file_hatch.tscn"
+category = "city"
+name = "Collections hatch"
+examine = "Collect your file here. The slot for your number has rusted shut."
+width = 3
+length = 2
+blocks_projectiles = true

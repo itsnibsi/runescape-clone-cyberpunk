@@ -93,6 +93,13 @@ the two shop doors behind them, with a three tile walk (y 112..114) along the fr
 (`city_luggage_mountain`) by the intake post. **Suggested people, none placed:** an attendant who reads the numbers
 silently, a family in pen 03 guarding one bag, a porter who sells tags.
 
+## East, around the welded door: the dead files
+Built at x 1217..1250, y 101..135 (rows of archive racks, `city_file_rack*`, aisles four tiles, two cross aisles, burn
+drums, split boxes) and as single racks against the wall north and south of the door. At the far end of the rows one
+window is still lit (`city_file_hatch`): collections, and nobody collects. **The door is kept alone**: nothing tall stands
+within 15 tiles of it. **Suggested people, none placed:** an archivist feeding a drum from the wrong shelf, a claimant
+reading spines, nobody at the hatch.
+
 ## The outer ring, north-west: the impound yard
 Built at x 912..972, y 256..319. The Ministry has taken everyone's
 things and lost the forms; the checkpoint and the numbered doors belong to it.

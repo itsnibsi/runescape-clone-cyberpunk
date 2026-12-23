@@ -921,6 +921,99 @@ def _case(m, x, y, z, w, d, h, turn, surface, strap="black"):
     m.box((x, y, z + h + 0.04), (w * 0.3, 0.05, 0.07), "black", 0, turn=turn)
 
 
+# -- the dead files ---------------------------------------------------------------------------------------------------
+
+_BOXES = ("cloth_cream", "rust", "paint_grey", "cloth_cream", "rust")
+
+
+def _file_box(m, x, y, z, k, turn=0):
+    m.box((x, y, z + 0.27), (0.66, 0.72, 0.5), _BOXES[k % len(_BOXES)], 0.02, turn=turn)
+    m.box((x, y, z + 0.55), (0.7, 0.76, 0.07), "paint_grey" if k % 3 else "rust", 0, turn=turn)
+    if k % 4 != 1:
+        m.box((x, y - 0.37, z + 0.3), (0.3, 0.02, 0.16), "cloth_cream" if k % 5 else "paint_yellow", 0, turn=turn)
+
+
+def _rack(m, left, right, levels, seed):
+    """Steel shelving from `left` to `right`, its boxes facing -y."""
+    count = int((right - left) / 2.0) + 1
+    step = (right - left) / (count - 1)
+    for i in range(count):
+        for y in (-0.55, 0.55):
+            m.box((left + i * step, y, levels * 0.5 * 0.82), (0.1, 0.1, levels * 0.82), "gunmetal", 0.01)
+    for level in range(levels):
+        z = 0.12 + level * 0.82
+        m.box(((left + right) / 2, 0, z), (right - left, 1.15, 0.07), "galv", 0)
+        x, k = left + 0.45, seed + level * 7
+        while x < right - 0.35:
+            if (k * 13 + level) % 11 != 0:
+                _file_box(m, x, -0.1 + (k % 3) * 0.05, z + 0.04, k, (k % 5 - 2) * 3)
+            x += 0.78
+            k += 1
+
+
+@prop(8, 2)
+def city_file_rack(m):
+    """Eight metres of the Ministry's memory, boxed, labelled once and left in the rain."""
+    _rack(m, -3.9, 3.9, 4, 1)
+    for x, w in ((-2.2, 2.6), (2.5, 1.8)):
+        m.box((x, 0.05, 3.42), (w, 1.35, 0.06), "tarp_blue", 0, turn=(3, 2, 0))
+
+
+@prop(8, 2)
+def city_file_rack_fallen(m):
+    """A rack that has given up: one end stands, the rest has slid into the aisle."""
+    _rack(m, -3.9, -0.6, 4, 9)
+    _rack(m, 0.2, 3.9, 2, 4)
+    for k, (x, y, z, turn) in enumerate(((-0.2, -0.3, 0, 20), (0.5, -0.75, 0, -35), (1.1, -0.2, 1.7, 14), (1.8, -0.7, 0, 62),
+                                         (2.6, 0.1, 1.7, -18), (-0.4, 0.4, 0, -8), (0.3, -0.35, 0.55, 41), (3.3, -0.85, 0, 9))):
+        _file_box(m, x, y, z, k + 2, turn)
+    m.box((0.1, -0.1, 1.2), (0.1, 0.1, 2.7), "gunmetal", 0.01, turn=(0, 57, 0))
+
+
+@prop(3, 3)
+def city_file_spill(m):
+    """Boxes split open and the paper that was in them."""
+    for k, (x, y, z, turn) in enumerate(((-0.7, 0.4, 0, 25), (0.2, 0.7, 0, -15), (-0.2, 0.1, 0.55, 48), (0.8, -0.1, 0, 70),
+                                         (-0.9, -0.5, 0, -40))):
+        _file_box(m, x, y, z, k + 1, turn)
+    for k in range(26):
+        a, r = k * 2.4, 0.3 + (k % 9) * 0.14
+        m.box((r * math.cos(a), r * math.sin(a) - 0.3, 0.085 + (k % 4) * 0.004), (0.28, 0.2, 0.006),
+              "cloth_cream", 0, turn=k * 47)
+
+
+@prop(1, 1)
+def city_burn_drum(m):
+    """Where the files that cannot be kept are kept warm."""
+    m.rod((0, 0, 0.02), (0, 0, 0.95), 0.36, "rust", 10)
+    for z in (0.3, 0.68, 0.94):
+        m.rod((0, 0, z), (0, 0, z + 0.06), 0.39, "gunmetal", 10)
+    for k in range(5):
+        a = k * 1.26
+        m.box((0.17 * math.cos(a), 0.17 * math.sin(a), 1.02), (0.2, 0.14, 0.1), "flicker:sodium*3", 0, turn=k * 40)
+    m.halo((0, 0, 1.2), 0.9, "sodium", 0.35)
+    m.pool((0, 0, 0.09), 3.4, "sodium", 0.3)
+
+
+@prop(3, 2)
+def city_file_hatch(m):
+    """The one window still lit: collections. Nobody is inside and nobody comes."""
+    m.box((0, 0.35, 1.6), (2.9, 1.2, 3.2), "panels_olive", 0.06)
+    m.box((0, -0.27, 1.65), (1.7, 0.06, 1.15), "gunmetal", 0.02)
+    m.box((0, -0.31, 1.65), (1.5, 0.03, 0.95), "glow:warm*2.4", 0)
+    for x in (-0.5, 0.0, 0.5):
+        m.box((x, -0.35, 1.65), (0.05, 0.03, 0.95), "black", 0)
+    m.box((0, -0.55, 1.02), (1.9, 0.5, 0.1), "galv", 0.02)
+    m.box((0, -0.3, 2.55), (2.2, 0.05, 0.34), "paint_yellow", 0)
+    for k in range(6):
+        m.box((-0.75 + k * 0.3, -0.34, 2.55), (0.16, 0.02, 0.2), "black", 0)
+    m.box((0, 0.3, 3.3), (3.2, 1.7, 0.14), "gunmetal", 0.03)
+    for k, x in enumerate((-1.15, 1.2)):
+        _file_box(m, x, -0.7, 0, k + 3, 12 - k * 30)
+    m.light((0, -1.0, 2.2), "warm", 2.2, 7.0)
+    m.pool((0, -1.6, 0.09), 4.5, "warm", 0.3)
+
+
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------
 # The footprint is 2 deep: the street face is at y -1, the back against the building at y +1.
 def carcass(m, w, wall="concrete_dark", trim="concrete", roof=5.0):
