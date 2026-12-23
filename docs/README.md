@@ -51,5 +51,7 @@ headings and read only that section. Finished plans are deleted; git history is 
 | `world/brakemans-cross.md` | The first town: plan, people, tone | work in or on the Cross |
 | `design/neon-kit.md` | How a kit model is made, its materials, light and budget | any new model |
 | `world/art-direction.md` | How the world should look: premise, three tech layers, palette, lighting, factions, regions | any art, model, area or UI look decision |
+| `world/countryside.md` | What each place outside the City is for: focal point, path, edges | work on a map square in the country |
+| `world/city-streets.md` | The plan for the City's streets (on paper, not built) | dressing or building in the City |
 | **plans/** | | |
 | `plans/YYYY-MM-DD-*.md` | One feature: status in frontmatter (`studio plans` lists them) | working on that feature |

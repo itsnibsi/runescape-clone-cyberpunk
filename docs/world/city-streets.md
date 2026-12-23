@@ -1,0 +1,73 @@
+# The City's streets: the plan
+
+Status (2026-12-23): **on paper, not built.** No City map has been edited. Tone and look: `art-direction.md`, `world.md`.
+Kit: `content/data/objects/city_kit.toml`, `city.toml`. Map tiles; +y is north; the axis of the City is **y 46**.
+
+## The rule
+The City is symmetrical, big, and built to process you. Three things follow:
+- **Mirror the hardware** about y 46 (lamps, rails, kiosks, masts): a thing at y has a twin at `92 - y`.
+- **Let life break the mirror.** Stalls, tarps, laundry, bikes and bins go on one side only, in pockets against a wall.
+- **Big is empty on purpose, not empty by accident.** An open stretch needs a painted line, a repeated post or a queue
+  that says why it is open. Keep the middle clear; put the rhythm at the edges.
+
+## What is wrong now
+| Street | Wrong |
+|---|---|
+| Gate square (x 900..956, y 27..66) | The line ends at the buffer (x 924) and then 30 tiles of bare paving to the arch (x 954): the best sight line in the City says nothing. The north side is crowded with stalls, the south is loose. The container pairs do not mirror (y 31, 37 against 49, 55). |
+| Procession (x 956..1074) | Mostly works: arch, gates, monoliths, the Clerk. Loose litter and puddles are spread evenly, and the ration gates stand beside no queue. |
+| North service street (y about 90..97) | No objects but two billboards, nobody. A road and a paved pavement, two lamps. |
+| South service street (y about -6..2) | The same: one clerk and four commuters on blank paving under a good facade. |
+| Courts (north of y 100, south of -12) | Have people and stalls; leave them until the streets are done. |
+
+## Gate square (the sample: build this first)
+Who: everyone off the Line. Officers, the warden, applicants waiting, porters, a few vendors working the queue.
+Sight line: step off the tram at x 918 and look east: queue rails run to the Ministry arch, the Clerk far behind it.
+```
+ y66  [ministry front][shutter]        [shutter]          noodle row (keep)
+ y58  mast .  . kiosk . . . . . . . . . . . . . . . . . . mast . . terminal
+ y52  lamp     lamp      lamp    lamp                                    | arch leg
+ y49  ====== queue rail, four lanes ====================[scanner]  -->   |
+ y46  TRAM |buffer|  clear centre lane: painted arrow and lane numbers -> ARCH
+ y43  ====== queue rail, four lanes ====================[scanner]  -->   |
+ y40  lamp     lamp      lamp    lamp                                    | arch leg
+ y34  mast .  . kiosk . . . . . . . . . . . . . . . . . . mast . . terminal
+ y27  [containers]      one pocket of life: stalls, tarp, fire barrel, laundry
+```
+- **Queue** x 927..946: two rails a side (y 43, 44 and 48, 49), one scanner at each mouth (x 947), benches behind.
+  Leave a three-tile gap every eight tiles so nobody is fenced off; the centre lane stays open.
+- **Masts:** a procession lamp every eight tiles on y 40 and 52; a loudspeaker post between each pair.
+- **Edges:** move the loose crates, cardboard and food crates out of the middle into the two southern corners. The north
+  noodle row stays as the warm side; give the south one tarp and fire barrel at x 905, not a mirror of it.
+- **Light:** cold white from the arch and scanners down the centre, amber only in the two food pockets, one red lamp at
+  the buffer. The eye goes down the middle and the people are lit from the sides.
+
+## North and south service streets
+Who: porters, sweeper units, night workers on break, a sleeper: the people the Procession hides.
+```
+ wall   [shutter]   door  . bins . . [shutter]   standpipe   . . [noodle counter]
+ walk   ...lamp..........bench.............lamp...........bench.............lamp...
+ road   ====================== one cable bundle overhead every 24 tiles ==========
+ walk   ...lamp....................generator......lamp..................bollards..
+ wall   crates . laundry . . . . . stair head . . . . . . . vending . . . . . . . .
+```
+- One **stop** every 30 tiles (x 945, 975, 1005, 1035, 1065): a lit thing with a person at it, dark between.
+- The two streets are mirror images in lamps and stops, and differ in what the stop is: north has the back doors of the
+  eating places (steam, bins, a cook), south has the wash (standpipes, laundry, a clerk's hatch with three waiting).
+- Sight line: end each street on the sealed door or a billboard, so it never runs into black.
+
+## The Procession
+Small work only: queues (the same rail) at the four ration gates, litter gathered at the gates, bins and vents instead
+of spread evenly, and a bench row facing the Clerk at x 1056.
+
+## Models
+- **Existing:** `city_lamp`, `city_bollard`, `city_scanner_1x1`, `city_kiosk`, `city_terminal`, `city_screen_tower`,
+  `city_bench_1x1`, `city_bin_1x1`, `city_generator_1x1`, `city_standpipe_1x1`, `city_vending`, `city_stair_vent`,
+  `city_front_shutter`, `city_front_noodle`, `city_billboard`, `tarp_6`, `laundry_line`, `fire_barrel`, `cables_8`.
+- **New, three:** a waist-high steel **queue rail** (`shape = "wall"`), a painted **lane marking** (flat, does not
+  block: arrow and number), a **loudspeaker post**. Nothing else until these are seen in place.
+
+## Build order and checks
+1. Gate square: rails, scanners and markings on the axis; then masts; then tidy the edges. Picture it; wait for the yes.
+2. North service street, one stop, then the other four. 3. South, mirrored. 4. Procession queues.
+- Agree the people first: routes and stands belong to the NPC work in these squares; no rail crosses a route.
+- `studio godot world`, `cargo test -p server --test placement`, and frame time before and after (16.6 ms budget).
