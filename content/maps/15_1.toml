@@ -846,3 +846,33 @@ key = "npc.city_cat"
 x = 999
 y = 119
 wander = 2
+
+[[npc]]
+key = "npc.city_vendor"
+x = 988
+y = 108
+
+[[npc]]
+key = "npc.city_resident"
+x = 991
+y = 105
+
+[[npc]]
+key = "npc.city_porter"
+x = 985
+y = 105
+
+[[npc]]
+key = "npc.city_vendor"
+x = 1013
+y = 106
+
+[[npc]]
+key = "npc.city_commuter"
+x = 1012
+y = 106
+
+[[npc]]
+key = "npc.city_tenant"
+x = 1019
+y = 104

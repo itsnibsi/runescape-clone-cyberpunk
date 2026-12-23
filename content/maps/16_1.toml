@@ -825,3 +825,23 @@ key = "npc.city_commuter"
 x = 1053
 y = 110
 route = [[1053, 135]]
+
+[[npc]]
+key = "npc.city_night_worker"
+x = 1038
+y = 107
+
+[[npc]]
+key = "npc.city_commuter"
+x = 1041
+y = 106
+
+[[npc]]
+key = "npc.city_sleeper"
+x = 1068
+y = 107
+
+[[npc]]
+key = "npc.city_volunteer"
+x = 1065
+y = 106

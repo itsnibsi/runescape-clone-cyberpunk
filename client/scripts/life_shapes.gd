@@ -12,7 +12,7 @@ const BODY_Y := 0.834  # where Idle carries the `Body` bone
 const ANKLE := Vector3(0.0, 0.08, 0.004)  # above a `Foot` bone, which lies on the floor under it
 ## Poses whose hands and head are free for a short break: a look round, a scratch.
 const BREAKS := ["look_l", "look_r", "scratch"]
-const NO_SCRATCH := ["read", "watch", "peer", "carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch"]
+const NO_SCRATCH := ["eat", "read", "watch", "peer", "carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch"]
 
 static var _libraries := {}  # build + pose + seat -> AnimationLibrary
 
@@ -144,6 +144,12 @@ static func _shape(pose: String, seat: float, t: float, gap: String) -> Dictiona
 			s.body.x = 0.02 * slow
 			_hands(s, Vector3(0.17, 1.02 + 0.006 * quick, 0.3), Vector3(-0.17, 1.02 + 0.006 * quick, 0.3))
 			s.head = Vector2(0.02, 0.2 * slow)
+		"eat":  # standing over a bowl
+			var bite := smoothstep(0.0, 0.7, sin(t * turn * 2.0))
+			s.spine = 0.08 + 0.04 * bite
+			s["hand_l"] = Vector3(0.09, 1.11, 0.27)
+			s["hand_r"] = Vector3(-0.08, 1.13, 0.28).lerp(Vector3(-0.04, 1.38, 0.21), bite)
+			s.head = Vector2(0.26 - 0.12 * bite, 0.06 * slow)
 		"read":  # a paper held up in both hands, gone through again
 			s.body.x = 0.015 * slow
 			_hands(s, Vector3(0.09, 1.17 + 0.01 * quick, 0.31), Vector3(-0.09, 1.17 + 0.01 * quick, 0.31))
