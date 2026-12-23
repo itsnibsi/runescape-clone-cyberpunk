@@ -4247,14 +4247,12 @@ y = 29
 [[npc]]
 key = "npc.road_data_monk"
 x = -163
-y = 31
-wander = 2
+y = 33
 
 [[npc]]
 key = "npc.road_data_monk"
-x = -159
-y = 30
-wander = 2
+x = -158
+y = 33
 
 [[npc]]
 key = "npc.road_salvager"

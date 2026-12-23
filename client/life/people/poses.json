@@ -4,6 +4,8 @@
 "tiles": {
   "-101,32": {"who": "npc.road_scrapper", "pose": "sit_eat", "at": [-101.0, 31.06], "seat": 0.5, "face": 0},
   "-105,32": {"who": "npc.road_scrapper_b", "pose": "hammer", "at": [-105.35, 32.0], "face": 3},
+  "-158,33": {"who": "npc.road_data_monk", "pose": "work", "face": 3},
+  "-163,33": {"who": "npc.road_data_monk", "pose": "sit_ground", "face": 3},
   "-183,30": {"who": "npc.road_surgeon", "pose": "work", "at": [-183.4, 29.95], "face": 3, "prop": "tool"},
   "-184,29": {"who": "npc.road_patient", "pose": "sit", "at": [-184.0, 29.94], "seat": 0.5, "face": 0},
   "-87,29": {"who": "npc.road_angler", "pose": "fish", "face": 1},
