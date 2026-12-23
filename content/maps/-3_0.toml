@@ -4237,8 +4237,7 @@ scale = 121
 [[npc]]
 key = "npc.road_surgeon"
 x = -183
-y = 31
-wander = 2
+y = 30
 
 [[npc]]
 key = "npc.road_patient"
