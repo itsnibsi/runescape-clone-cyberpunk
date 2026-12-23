@@ -1810,12 +1810,6 @@ y = 28
 route = [[-443, 28], [-434, 28]]
 
 [[npc]]
-key = "npc.grainhold_beekeeper"
-x = -434
-y = 8
-wander = 3
-
-[[npc]]
 key = "npc.grainhold_kid"
 x = -420
 y = 15

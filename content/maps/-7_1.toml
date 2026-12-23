@@ -2246,11 +2246,15 @@ y = 69
 [[npc]]
 key = "npc.grainhold_beekeeper"
 x = -442
-y = 73
-route = [[-442, 91], [-442, 73]]
+y = 72
 
 [[npc]]
 key = "npc.grainhold_porter"
 x = -415
 y = 100
 route = [[-415, 68], [-415, 100]]
+
+[[npc]]
+key = "npc.grainhold_beekeeper"
+x = -442
+y = 70
