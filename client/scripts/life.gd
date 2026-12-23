@@ -17,7 +17,7 @@ const HEIGHTS := {"sit": 1.03, "sit_talk": 1.03, "sit_eat": 1.0, "sit_cards": 1.
 	"sleep": 0.38, "crouch": 1.4}
 ## What a pose has in the hand unless its entry names something else (or "").
 const PROPS := {"hammer": "hammer", "sweep": "broom", "stir": "ladle", "smoke": "cigarette", "sit_eat": "bowl",
-	"sit_cards": "cards", "carry": "crate"}
+	"sit_cards": "cards", "carry": "crate", "read": "paper"}
 
 static var _table := {}
 static var _read := false
@@ -181,6 +181,14 @@ func _hold() -> void:
 			_prop.position = other + Vector3(0.0, 0.03, 0.03)
 		"crate":
 			_prop.position = (hand + other) * 0.5 + Vector3(0.0, -0.04, 0.07)
+		"paper":
+			along = Vector3(0.0, 0.75, -0.65)
+			_prop.position = (hand + other) * 0.5 + Vector3(0.0, 0.03, 0.02)
+		"bag":  # under whoever sits on it: from the ground to just below the hips
+			var hips := (skeleton.get_bone_global_pose(skeleton.find_bone("UpperLeg.L")).origin
+					+ skeleton.get_bone_global_pose(skeleton.find_bone("UpperLeg.R")).origin) * 0.5
+			_prop.position = Vector3(hips.x, 0.0, hips.z - 0.05)
+			_prop.scale.y = maxf(hips.y - 0.07, 0.1)
 		_:
 			along = Vector3(0.0, 1.0, 0.0)
 			_prop.position = hand + Vector3(0.0, 0.01, 0.05)
@@ -246,6 +254,11 @@ static func _make(name: String) -> Node3D:
 			_part(thing, _rod(0.033, 0.09, 0.042), Vector3(0.0, 0.01, 0.0), Color(0.55, 0.5, 0.44))
 		"cards":
 			_part(thing, _box(0.13, 0.085, 0.006), Vector3(0.0, 0.05, 0.0), Color(0.82, 0.8, 0.72))
+		"paper":
+			_part(thing, _box(0.2, 0.26, 0.006), Vector3(0.0, 0.05, 0.0), Color(0.86, 0.84, 0.76))
+		"bag":  # one metre of holdall, squashed to the height it is sat at
+			_part(thing, _box(0.46, 1.0, 0.32), Vector3(0.0, 0.5, 0.0), Color(0.2, 0.23, 0.2))
+			_part(thing, _box(0.48, 0.14, 0.34), Vector3(0.0, 0.62, 0.0), Color(0.36, 0.3, 0.2))
 		"crate":
 			_part(thing, _box(0.36, 0.22, 0.26), Vector3.ZERO, wood)
 			_part(thing, _box(0.38, 0.03, 0.28), Vector3(0.0, 0.09, 0.0), Color(0.48, 0.36, 0.22))

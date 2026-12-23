@@ -12,7 +12,7 @@ const BODY_Y := 0.834  # where Idle carries the `Body` bone
 const ANKLE := Vector3(0.0, 0.08, 0.004)  # above a `Foot` bone, which lies on the floor under it
 ## Poses whose hands and head are free for a short break: a look round, a scratch.
 const BREAKS := ["look_l", "look_r", "scratch"]
-const NO_SCRATCH := ["carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch"]
+const NO_SCRATCH := ["read", "watch", "peer", "carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch"]
 
 static var _libraries := {}  # build + pose + seat -> AnimationLibrary
 
@@ -144,6 +144,19 @@ static func _shape(pose: String, seat: float, t: float, gap: String) -> Dictiona
 			s.body.x = 0.02 * slow
 			_hands(s, Vector3(0.17, 1.02 + 0.006 * quick, 0.3), Vector3(-0.17, 1.02 + 0.006 * quick, 0.3))
 			s.head = Vector2(0.02, 0.2 * slow)
+		"read":  # a paper held up in both hands, gone through again
+			s.body.x = 0.015 * slow
+			_hands(s, Vector3(0.09, 1.17 + 0.01 * quick, 0.31), Vector3(-0.09, 1.17 + 0.01 * quick, 0.31))
+			s.head = Vector2(0.36, 0.07 * slow)
+		"watch":  # the wrist brought up to see the time
+			s.body.x = 0.02 * slow
+			s["hand_l"] = Vector3(-0.02, 1.22 + 0.008 * quick, 0.27)
+			s.head = Vector2(0.42, 0.16)
+		"peer":  # leaning out to the left to see how far off the front is
+			s.body.x = 0.11 + 0.02 * slow
+			s.roll = -0.3 - 0.04 * slow
+			s.head = Vector2(-0.06, -0.12 + 0.08 * slow)
+			_feet(s, Vector3(0.14, 0.08, 0.0), Vector3(-0.1, 0.08, 0.0))
 		"work":  # hands busy on something at waist height
 			s.pitch = 0.17
 			s.twist = 0.06 * slow
@@ -269,7 +282,8 @@ static func _apply(skeleton: Skeleton3D, s: Dictionary) -> void:
 	skeleton.set_bone_pose_position(body, parent.affine_inverse() * (s.body as Vector3))
 	_turn(skeleton, "Body", lean)
 	for name: String in ["Abdomen", "Torso", "Chest"]:
-		_turn(skeleton, name, Basis(Vector3.UP, s.twist / 3.0) * Basis(Vector3.RIGHT, s.spine / 3.0))
+		var roll := Basis(Vector3.BACK, s.get("roll", 0.0) / 3.0)
+		_turn(skeleton, name, roll * Basis(Vector3.UP, s.twist / 3.0) * Basis(Vector3.RIGHT, s.spine / 3.0))
 	var head: Vector2 = s.head
 	for name: String in ["Neck", "Head"]:
 		_turn(skeleton, name, Basis(Vector3.UP, head.y / 2.0) * Basis(Vector3.RIGHT, head.x / 2.0))
