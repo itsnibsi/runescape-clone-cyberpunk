@@ -1249,7 +1249,7 @@ func _process(delta: float) -> void:
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 		var at: Vector3 = views[own].position
-		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _night, _sun, _env, delta)
+		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _night, _sun, _env, _horizon, delta)
 		var people := [at]
 		for id: int in views:
 			if id != own:

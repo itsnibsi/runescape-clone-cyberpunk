@@ -13,6 +13,10 @@ uniform vec3 city_color : source_color = vec3(0.86, 0.46, 0.30);
 uniform vec3 city_dir = vec3(1.0, 0.0, 0.0);
 uniform vec3 dusk_color : source_color = vec3(0.60, 0.42, 0.24);
 uniform vec3 dusk_dir = vec3(-0.94, 0.0, 0.34);
+// How strongly the two glows show, and how much of the sky is cloud: 1 is the open country's.
+uniform float city_glow = 1.0;
+uniform float dusk_glow = 1.0;
+uniform float cloudy = 1.0;
 uniform vec3 moon_dir = vec3(0.45, 0.52, -0.72);
 
 float noise(vec2 p) {
@@ -42,13 +46,13 @@ void sky() {
 	float to_city = max(dot(flat_dir, normalize(city_dir)), 0.0);
 	float to_dusk = max(dot(flat_dir, normalize(dusk_dir)), 0.0);
 	float low = smoothstep(0.0, 0.035, e) * exp(-e * 6.5);
-	col += city_color * pow(to_city, 5.0) * low * 0.42;
-	col += dusk_color * pow(to_dusk, 4.0) * smoothstep(0.0, 0.03, e) * exp(-e * 15.0) * 0.38;
+	col += city_color * pow(to_city, 5.0) * low * 0.42 * city_glow;
+	col += dusk_color * pow(to_dusk, 4.0) * smoothstep(0.0, 0.03, e) * exp(-e * mix(15.0, 7.0, clamp(dusk_glow - 1.0, 0.0, 1.0))) * 0.38 * dusk_glow;
 	if (dir.y > 0.0) {
 		vec2 cp = dir.xz / (dir.y + 0.14) * 0.62 + vec2(TIME * 0.007, TIME * 0.003);
 		float thick = fbm(cp);
 		float deep = fbm(cp * 1.9 + 4.0);
-		float cover = smoothstep(0.36, 0.66, thick);
+		float cover = smoothstep(0.36, 0.66, thick - (1.0 - cloudy) * 0.22);
 		// Stars, only in the gaps.
 		vec2 sp = dir.xz / (dir.y + 0.25) * 60.0;
 		vec2 cell = floor(sp);
@@ -61,8 +65,8 @@ void sky() {
 		// The cloud itself: dark on top, its belly lit from the ground, torn at the edges.
 		float belly = exp(-e * 2.6);
 		vec3 cloud = cloud_color * (0.55 + 0.75 * deep);
-		cloud += city_color * pow(to_city, 2.5) * belly * deep * 0.55;
-		cloud += dusk_color * pow(to_dusk, 3.0) * belly * deep * 0.28;
+		cloud += city_color * pow(to_city, 2.5) * belly * deep * 0.55 * city_glow;
+		cloud += dusk_color * pow(to_dusk, 3.0) * belly * deep * 0.28 * dusk_glow;
 		cloud += vec3(0.16, 0.22, 0.32) * pow(m, 40.0) * (1.0 - thick) * 1.2;
 		// Lightning a long way off: a slow bloom inside the cloud, never a strobe, and none with flicker switched off.
 		float slot = floor(TIME / 11.0);

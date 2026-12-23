@@ -215,3 +215,11 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **The tower's recorded voice tells it** ("Residents at home", `world/trailer.md`). It has made 14,602 announcements: forty years of nights.
 - **Floor sixty-one is where someone still runs a bath**, from the pump hall's log. Nothing in the game says who. **Revisit** when that floor is designed.
 - **A heavy blow always lands on who stays on the mark** (the user's yes, 2026-12-23), for at least half its most.
+
+## 2026-12-23: quality passes on the world (Claude, while the user is away)
+- **Each stretch of country has its own air** (`client/scripts/region_air.gd`). A: one wet night everywhere, as before. B: a day and night cycle.
+  C: one night, but dusk still lies in the west and murk in the east. **Chose C**: it gives every place an hour of its own and keeps lamps
+  meaningful. It rains on the Cross, the market, the causeway and a little in the woods; not in the Grainlands, the Cokeworks or
+  Pleasant Acres. **Revisit if** you want a real day; take a place out of `PLACES` to have the old air back.
+- **Footing gets its models before your walk.** The plan said grey until walked; you asked for the whole world finished meanwhile. The layout,
+  sizes and rules stay as in the grey, and the grey models are kept, so your notes on the walk still apply. **Revisit** after the walk.

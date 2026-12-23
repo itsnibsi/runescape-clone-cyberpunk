@@ -144,6 +144,11 @@ joins have no seam. It is looks only; the tile grid decides where you can walk. 
 The far Dead Tower wears whatever the map puts on the near one's own tile (22, 116) with an "appears when": its lit windows
 (`object.tower_band_1` to `_5`) and crown light (`object.tower_beacon`), from 1 to 6 of `var.footing_band`. Try `::var footing_band 1`.
 
+**Air.** `client/scripts/region_air.gd` gives each stretch of country its own light, haze, sky, rain and drift, in tile rectangles that
+blend into each other as you walk: dusk over the Grainlands in the west, mist in the woods, a dark hollow under the Dead Tower, soot
+at the Cokeworks, a clear night over Pleasant Acres, weather on the causeway. A place says only what differs from the open country.
+The City (`Atmosphere.CITY`) and what lies below ground have a look of their own. `town_weather.gd` applies it with the rain.
+
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after
 adding third-party art). After sundown: dim blue dusk, sodium yard lamps as the main light and the rare cyan of something
