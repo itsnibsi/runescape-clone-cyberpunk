@@ -4,6 +4,9 @@ The City has its own rules (`art-direction.md`); out here the rule is **warm lig
 nobody does**. No bollards, ad boards or lit umbrellas on farms or wild road. Cluster things into scenes that say who was
 there; leave the space between them empty. Models made for this: `tools/blender/neon/country.py`.
 
+**Status (2026-12-23):** Grainhold's lane is built and is the sample waiting for the user's verdict. The east road and
+dead highway are built; the west road is a first pass (`wip`). Pleasant Acres is only the plan below: not started.
+
 ## Grainhold (x -480..-352): a co-op that works
 - **Purpose:** the food. People here grow, mend and argue about shares.
 - **Focal point:** the grain elevator over the square; on the lane, the long wall of Greenhouse Seven.
