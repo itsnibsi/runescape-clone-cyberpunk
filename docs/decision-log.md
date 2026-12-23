@@ -195,3 +195,18 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
   not for giving up. **Revisit if** edits left behind surprise the user.
 - **The look is judged on a window of each kind, without the screens that fill everything** (dialogue, level gained): they pushed the others out of
   sight. The gallery still shows them. **Revisit if** a colour change goes wrong there unseen.
+
+## 2026-12-23: The Dead Tower's town in grey (step 5 of the tower engine plan)
+- **Footing is a town of its own on the causeway** (the user's choice), between the Cross's gatehouse and the basin. B: use Brakeman's Cross as the
+  town, where one more lamp would go unnoticed. C: strip the Cross back to a camp. Trees, four shacks, a sunken bus and two strolling salvagers
+  made way; the two Residents statues stayed.
+- **60 x 40 tiles, not the pitch's 60 x 56**: there is no more room before the water.
+- **Steps lead down into the tower**, and floor 1 is level -1. B: a door on the level, with a new rule for it in Rust. C: floor 1 on the ground, where the
+  tower's 230 m would hang between the camera and the player. **Revisit if** a gate that size feels wrong with steps.
+- **Stage 2 is always Water.** The pitch lets the player pick Water or Clinic; the clinic is an empty plot. **Revisit** when the clinic is built.
+- **Pipe lengths are made from level 3**, not 12, as the draft proposed; the cokeworks job keeps its own level 12.
+- **Handing in is the board's left click** and takes everything open lines ask for, cooked fish too. **Revisit if** it eats someone's lunch.
+- **The Dead Tower's examine line** now says its gate is open; it said shut.
+- **Placeholders:** Footing (at the tower's foot), Reeve (an old village steward), Sutter (sutlers fed armies), "Diner" and "Resident" for those who move in.
+- **A sweeper drops a motor or scrap, evenly**, from its drop table. The draft's "the first always, then 1 in 3" needed the combat rule to know about the
+  town, since a blow has one handler. **Revisit if** the two motors for the pumps take too long.

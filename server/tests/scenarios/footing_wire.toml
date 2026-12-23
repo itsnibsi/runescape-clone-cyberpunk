@@ -1,0 +1,37 @@
+name = "footing_wire"
+description = "Wire off an arcade shutter with Reeve's bar, coiled at the town's bench."
+seed = 1
+
+[start]
+at = [44, 140, -1]
+items = { "item.pry_bar" = 1, "item.copper_wire" = 2 }
+
+[[step]]
+do = "interact"
+object = "object.wire_shutter"
+at = [46, 143]
+wait = 120
+
+[[expect]]
+after = 1
+item = "item.copper_wire"
+at_least = 3
+
+[[step]]
+do = "teleport"
+to = [32, 83, 0]
+
+[[step]]
+do = "interact"
+object = "object.workbench"
+at = [32, 86]
+wait = 30
+
+[[step]]
+do = "make"
+recipe = "recipe.cable_coil"
+wait = 60
+
+[[expect]]
+item = "item.cable_coil"
+count = 1

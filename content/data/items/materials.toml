@@ -85,3 +85,19 @@ examine = "Two metres of steel with the right bore. The cokeworks never has enou
 value = 12
 weight_g = 1800
 tradeable = true
+
+[item.cable_coil]
+model = "neon/items/copper_wire.glb"
+name = "Cable coil"
+examine = "Wound neat. Somebody will want to know it was you."
+value = 8
+weight_g = 600
+tradeable = true
+
+[item.cell_pack]
+model = "neon/items/charge_cell.glb"
+name = "Cell pack"
+examine = "Three tired cells, agreeing for once."
+value = 6
+weight_g = 500
+tradeable = true

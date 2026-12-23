@@ -5,3 +5,9 @@
 kind = "safe"
 min = [0, 8]
 max = [63, 44]
+
+# Footing, at the foot of the Dead Tower: everything inside the town wall. The causeway and the tower are not safe.
+[[zone]]
+kind = "safe"
+min = [-8, 57]
+max = [51, 96]

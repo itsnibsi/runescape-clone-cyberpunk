@@ -1,0 +1,533 @@
+# World map square. This file is the source: edit it by hand, then run content-check (docs/design/maps.md).
+version = 2
+square = { x = 0, y = 1, level = -1 }
+
+[ground]
+rows = [
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccc............cccccc........",
+  "cccccccccccccccccccccccccccccccccccccc............cccccc........",
+  "cccccccccccccccccccccccccccccccccccccc............cccccc........",
+  "cccccccccccccccccccccccccccccccccccccc............cccccc........",
+  "cccccccccccccccccccccccccccccccccccccc............cccccc........",
+  "..................cccccccc......................................",
+  "..................cccccccc......................................",
+  "..................cccccccc......................................",
+  "..................cccccccc......................................",
+  "..................cccccccc......................................",
+  "..................cccccccc......................................",
+  "....................cccc........................................",
+  "....................cccc........................................",
+  "....................cccc........................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+  "................................................................",
+]
+
+[[object]]
+key = "object.stairs_up"
+x = 21
+y = 115
+rot = 2
+
+[[object]]
+key = "object.stairs_up"
+x = 23
+y = 115
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 18
+y = 116
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 25
+y = 116
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 18
+y = 117
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 25
+y = 117
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 18
+y = 118
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 25
+y = 118
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 18
+y = 119
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 25
+y = 119
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 18
+y = 120
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 25
+y = 120
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 18
+y = 121
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 25
+y = 121
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 18
+y = 116
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 19
+y = 116
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 24
+y = 116
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 25
+y = 116
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 0
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 1
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 2
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 3
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 4
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 5
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 6
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 7
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 8
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 9
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 10
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 11
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 12
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 13
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 14
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 15
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 16
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 17
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 26
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 27
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 28
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 29
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 30
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 31
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 32
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 33
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 34
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 35
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 36
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 37
+y = 122
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 10
+y = 122
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 33
+y = 122
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 10
+y = 123
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 33
+y = 123
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 10
+y = 124
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 33
+y = 124
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 10
+y = 127
+rot = 1
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 33
+y = 127
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 38
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 39
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 40
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 41
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 42
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 43
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 44
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 45
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 46
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 47
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 48
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 49
+y = 127
+rot = 2
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 37
+y = 122
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 37
+y = 123
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 37
+y = 124
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 37
+y = 125
+rot = 3
+
+[[object]]
+key = "object.tower_inner_wall"
+x = 37
+y = 126
+rot = 3
+
+[[object]]
+key = "object.gate_wreck"
+x = 11
+y = 123
+rot = 0
+
+[[object]]
+key = "object.tower_hall_light"
+x = 14
+y = 127
+rot = 0
+
+[[object]]
+key = "object.tower_hall_light"
+x = 29
+y = 127
+rot = 0
+
+[[object]]
+key = "object.tower_hall_light"
+x = 2
+y = 126
+rot = 0

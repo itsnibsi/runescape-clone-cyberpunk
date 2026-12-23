@@ -1,0 +1,74 @@
+name = "footing_doors"
+description = "The cell room opens with the gate lamp and the pump hall when Lights are done, and not before."
+seed = 1
+
+[start]
+at = [34, 150, -1]
+items = { "item.pry_bar" = 1 }
+skills = { salvaging = 5000, defence = 200000, constitution = 200000 }
+
+[[step]]
+do = "interact"
+object = "object.cell_rack"
+at = [37, 157]
+wait = 200
+
+[[expect]]
+after = 1
+item = "item.spent_cell"
+count = 0
+
+[[step]]
+do = "set_var"
+var = "var.footing_lamp"
+value = 1
+
+[[step]]
+do = "teleport"
+to = [34, 150, -1]
+
+[[step]]
+do = "interact"
+object = "object.cell_rack"
+at = [37, 157]
+wait = 200
+
+[[expect]]
+after = 4
+item = "item.spent_cell"
+at_least = 1
+
+[[step]]
+do = "teleport"
+to = [8, 150, -1]
+
+[[step]]
+do = "interact"
+object = "object.pump_scrap"
+at = [3, 161]
+wait = 200
+
+[[expect]]
+after = 6
+item = "item.scrap_steel"
+count = 0
+
+[[step]]
+do = "set_var"
+var = "var.footing_stage"
+value = 3
+
+[[step]]
+do = "teleport"
+to = [8, 150, -1]
+
+[[step]]
+do = "interact"
+object = "object.pump_scrap"
+at = [3, 161]
+wait = 200
+
+[[expect]]
+after = 9
+item = "item.scrap_steel"
+at_least = 1

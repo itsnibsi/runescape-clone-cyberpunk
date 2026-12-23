@@ -5,13 +5,13 @@ spawn = { x = 32, y = 23 }
 
 [ground]
 rows = [
-  "mmmmmmmmmmmmccccccppppppppccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmccccccppppppppccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmccccccppppppppccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmccccccppppppppccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmccccccppppppppccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmccccccppppppppccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmccccccppppppppccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "ddddddddddddddddddppppppppddddddddddddddddddddddddddmmmmmmmmmmmm",
+  "ddddddddddddddddddppppppppddddddddddddddddddddddddddmmmmmmmmmmmm",
+  "ddddddddddddddddddppppppppddddddddddddddddddddddddddmmmmmmmmmmmm",
+  "ddddddddddddddddddppppppppddddddddddddddddddddddddddmmmmmmmmmmmm",
+  "ddddddddddddddddddppppppppddddddddddddddddddddddddddmmmmmmmmmmmm",
+  "ddddddddddddddddddppppppppddddddddddddddddddddddddddmmmmmmmmmmmm",
+  "ddddddddddddddddddppppppppddddddddddddddddddddddddddmmmmmmmmmmmm",
   "mmmmmmmmmmmmccccccppppppppccccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmccccaaaaaaaaccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmccccaaaaaaaaccccmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
@@ -2805,78 +2805,6 @@ y = 18
 rot = 0
 
 [[object]]
-key = "object.causeway_8"
-x = 18
-y = 56
-rot = 0
-
-[[object]]
-key = "object.causeway_lamp"
-x = 15
-y = 60
-rot = 0
-
-[[object]]
-key = "object.causeway_lamp"
-x = 27
-y = 60
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 16
-y = 58
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 27
-y = 58
-rot = 0
-
-[[object]]
-key = "object.stall_tea"
-x = 27
-y = 55
-rot = 0
-
-[[object]]
-key = "object.stall_scrap"
-x = 11
-y = 58
-rot = 0
-
-[[object]]
-key = "object.barrier"
-x = 14
-y = 57
-rot = 0
-
-[[object]]
-key = "object.crates_a"
-x = 14
-y = 62
-rot = 0
-
-[[object]]
-key = "object.drums"
-x = 30
-y = 61
-rot = 0
-
-[[object]]
-key = "object.generator"
-x = 30
-y = 58
-rot = 0
-
-[[object]]
-key = "object.container_open"
-x = 8
-y = 60
-rot = 0
-
-[[object]]
 key = "object.pine_small"
 x = 53
 y = 49
@@ -3081,48 +3009,6 @@ y = 56
 rot = 2
 
 [[object]]
-key = "object.pine_small"
-x = 1
-y = 57
-rot = 0
-
-[[object]]
-key = "object.pine"
-x = 8
-y = 57
-rot = 2
-
-[[object]]
-key = "object.dead_tree"
-x = 39
-y = 57
-rot = 1
-
-[[object]]
-key = "object.grass_tuft"
-x = 43
-y = 57
-rot = 0
-
-[[object]]
-key = "object.broadleaf"
-x = 45
-y = 57
-rot = 0
-
-[[object]]
-key = "object.dead_tree"
-x = 50
-y = 57
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 51
-y = 57
-rot = 3
-
-[[object]]
 key = "object.pine"
 x = 56
 y = 57
@@ -3141,42 +3027,6 @@ y = 58
 rot = 3
 
 [[object]]
-key = "object.pine"
-x = 5
-y = 59
-rot = 0
-
-[[object]]
-key = "object.pine_small"
-x = 37
-y = 59
-rot = 2
-
-[[object]]
-key = "object.dead_tree"
-x = 39
-y = 59
-rot = 1
-
-[[object]]
-key = "object.pine"
-x = 41
-y = 59
-rot = 3
-
-[[object]]
-key = "object.pine"
-x = 48
-y = 59
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = 51
-y = 59
-rot = 1
-
-[[object]]
 key = "object.broadleaf"
 x = 54
 y = 59
@@ -3184,51 +3034,9 @@ rot = 3
 
 [[object]]
 key = "object.pine_small"
-x = 1
-y = 60
-rot = 1
-
-[[object]]
-key = "object.pine"
-x = 44
-y = 60
-rot = 3
-
-[[object]]
-key = "object.pine_small"
-x = 51
-y = 60
-rot = 3
-
-[[object]]
-key = "object.pine_small"
 x = 58
 y = 60
 rot = 0
-
-[[object]]
-key = "object.broadleaf"
-x = 5
-y = 61
-rot = 0
-
-[[object]]
-key = "object.pine"
-x = 37
-y = 61
-rot = 2
-
-[[object]]
-key = "object.broadleaf"
-x = 39
-y = 61
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = 47
-y = 61
-rot = 1
 
 [[object]]
 key = "object.broadleaf"
@@ -3240,30 +3048,6 @@ rot = 1
 key = "object.broadleaf"
 x = 63
 y = 61
-rot = 1
-
-[[object]]
-key = "object.pine_small"
-x = 49
-y = 62
-rot = 2
-
-[[object]]
-key = "object.dead_tree"
-x = 6
-y = 63
-rot = 2
-
-[[object]]
-key = "object.dead_tree"
-x = 40
-y = 63
-rot = 2
-
-[[object]]
-key = "object.pine_small"
-x = 43
-y = 63
 rot = 1
 
 [[object]]
@@ -3291,86 +3075,150 @@ y = 63
 rot = 2
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.footing_fence"
+x = 49
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 46
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 43
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 1
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 40
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 4
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 37
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 7
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 34
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
 x = 10
-y = 58
-rot = 0
-scale = 87
-
-[[object]]
-key = "object.grass_tuft"
-x = 14
-y = 61
+y = 57
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.footing_fence"
+x = 31
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 13
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 28
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_post"
+x = 16
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_post"
 x = 17
-y = 59
-rot = 2
-scale = 108
+y = 57
+rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 15
-y = 58
-rot = 2
-
-[[object]]
-key = "object.grass_tuft"
-x = 32
-y = 60
-rot = 3
-scale = 99
-
-[[object]]
-key = "object.grass_tuft"
-x = 29
-y = 63
-rot = 2
-scale = 91
-
-[[object]]
-key = "object.grass_tuft"
-x = 33
-y = 62
-rot = 2
-scale = 94
-
-[[object]]
-key = "object.grass_tuft"
+key = "object.footing_post"
 x = 26
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_post"
+x = 27
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = 51
 y = 58
 rot = 1
-scale = 91
 
 [[object]]
-key = "object.grass_tuft"
+key = "object.footing_fence"
+x = 51
+y = 61
+rot = 1
+
+[[object]]
+key = "object.footing_tank_stand"
+x = 41
+y = 63
+rot = 0
+var = "var.footing_tank"
+until = 1
+
+[[object]]
+key = "object.footing_tank"
+x = 41
+y = 63
+rot = 0
+var = "var.footing_tank"
+from = 1
+
+[[object]]
+key = "object.footing_washing"
+x = 9
+y = 60
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_washing"
 x = 31
 y = 60
-rot = 1
-scale = 85
-
-[[object]]
-key = "object.grass_tuft"
-x = 33
-y = 60
-rot = 1
-scale = 92
-
-[[object]]
-key = "object.grass_tuft"
-x = 30
-y = 59
-rot = 2
-scale = 94
-
-[[object]]
-key = "object.grass_tuft"
-x = 33
-y = 61
-rot = 2
-scale = 114
+rot = 0
+var = "var.footing_pumps"
+from = 1
 
 [[npc]]
 key = "npc.dockhand_mara"
@@ -3409,7 +3257,7 @@ route = [[31, 16], [31, 30], [37, 31], [37, 40]]
 key = "npc.hauler"
 x = 24
 y = 20
-route = [[24, 20], [23, 43], [24, 58]]
+route = [[24, 20], [23, 43], [24, 55]]
 
 [[npc]]
 key = "npc.market_porter"
@@ -3492,13 +3340,13 @@ route = [[2, 32], [62, 32], [46, 32], [46, 14], [46, 32]]
 key = "npc.cross_courier"
 x = 21
 y = 30
-route = [[21, 30], [21, 58], [21, 20], [31, 22]]
+route = [[21, 30], [21, 55], [21, 20], [31, 22]]
 
 [[npc]]
 key = "npc.cross_salvager_a"
 x = 20
 y = 16
-route = [[20, 16], [21, 57], [21, 96], [21, 56]]
+route = [[20, 16], [21, 50], [21, 55], [21, 49]]
 
 [[npc]]
 key = "npc.cross_salvager_b"
@@ -3691,14 +3539,14 @@ wander = 2
 [[npc]]
 key = "npc.cross_drifter"
 x = 18
-y = 60
-wander = 2
+y = 55
+wander = 1
 
 [[npc]]
 key = "npc.cross_drifter"
 x = 25
-y = 60
-wander = 2
+y = 55
+wander = 1
 
 [[npc]]
 key = "npc.cross_preacher"
@@ -3764,6 +3612,14 @@ key = "npc.cross_umbrella_b"
 x = 34
 y = 43
 wander = 2
+
+[[npc]]
+key = "npc.footing_tap_b"
+x = 33
+y = 62
+wander = 1
+var = "var.footing_pumps"
+from = 1
 
 [[item]]
 key = "item.spent_cell"

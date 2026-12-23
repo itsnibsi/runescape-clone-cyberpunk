@@ -1,0 +1,149 @@
+name = "footing_stages"
+description = "The Dead Tower's town goes through stage 1 (Lights) and stage 2 (Water) by handing in at the board, bit by bit."
+seed = 1
+
+[start]
+at = [16, 82, 0]
+
+# Nothing is taken before Reeve has asked for it.
+[[step]]
+do = "say"
+text = "::item scrap_steel 5"
+
+[[step]]
+do = "interact"
+object = "object.footing_board"
+wait = 30
+
+[[expect]]
+after = 2
+item = "item.scrap_steel"
+count = 5
+
+[[step]]
+do = "teleport"
+to = [17, 87, 0]
+
+[[step]]
+do = "talk"
+npc = "Reeve"
+picks = [0, 3]
+
+[[expect]]
+after = 4
+var = "var.footing_stage"
+eq = 1
+
+[[expect]]
+after = 4
+item = "item.pry_bar"
+count = 1
+
+[[step]]
+do = "interact"
+object = "object.footing_board"
+wait = 30
+
+[[expect]]
+after = 5
+var = "var.footing_lamp_steel"
+eq = 5
+
+[[expect]]
+after = 5
+var = "var.footing_lamp"
+eq = 0
+
+[[step]]
+do = "say"
+text = "::item scrap_steel 4"
+
+[[step]]
+do = "say"
+text = "::item cable_coil 6"
+
+[[step]]
+do = "interact"
+object = "object.footing_board"
+wait = 30
+
+# One steel too many comes back home.
+[[expect]]
+after = 8
+item = "item.scrap_steel"
+count = 1
+
+[[expect]]
+after = 8
+var = "var.footing_stage"
+eq = 2
+
+[[expect]]
+after = 8
+skill = "fabrication"
+at_least = 90
+
+[[step]]
+do = "say"
+text = "::item cell_pack 2"
+
+[[step]]
+do = "say"
+text = "::item cooked_canal_fish 5"
+
+[[step]]
+do = "say"
+text = "::item charge_cell 1"
+
+[[step]]
+do = "interact"
+object = "object.footing_board"
+wait = 30
+
+[[expect]]
+after = 12
+var = "var.footing_stage"
+eq = 3
+
+[[expect]]
+after = 12
+var = "var.footing_band"
+eq = 1
+
+[[step]]
+do = "say"
+text = "::reset items"
+
+[[step]]
+do = "say"
+text = "::item pipe_length 6"
+
+[[step]]
+do = "say"
+text = "::item servo_motor 2"
+
+[[step]]
+do = "interact"
+object = "object.footing_board"
+wait = 30
+
+[[expect]]
+var = "var.footing_stage"
+eq = 4
+
+# Everyone who moved in is there to talk to.
+[[step]]
+do = "teleport"
+to = [-2, 82, 0]
+
+[[step]]
+do = "talk"
+npc = "Diner"
+
+[[step]]
+do = "teleport"
+to = [38, 64, 0]
+
+[[step]]
+do = "talk"
+npc = "Resident"

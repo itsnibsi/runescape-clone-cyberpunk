@@ -1,6 +1,121 @@
-# The Dead Tower's town (`docs/world/tower/content.md`). The quest itself is still a draft; only what the engine shows is here.
+# The Dead Tower's town (`docs/world/tower/content.md`): stage 1 is Lights, stage 2 is Water. Every line on the board has its own
+# var, and the map's lamps, buildings and people "appear when" it is set. The rules are in `scripts/server/quests/footing.luau`.
+
+[quest.footing]
+name = "The Dead Tower"
+var = "var.footing_stage"
+start = "Reeve, by the board in Footing, has a use for spare hands."
+giver = "Reeve, Footing"
+npc = "npc.footing_reeve"
+region = "Footing"
+difficulty = "Novice"
+length = "Medium"
+
+[quest.footing.stages]
+not_started = 0
+asked = 1
+lamp = 2
+lights = 3
+water = 4
+
+[[quest.footing.log]]
+at = [1, 2, 3, 4]
+text = "Reeve keeps a board of what the town needs. The gate lamp needs 8 scrap steel and 6 cable coils."
+
+[[quest.footing.log]]
+at = [2, 3, 4]
+text = "The gate lamp is lit. The street, the kitchen and the tower itself are next."
+
+[[quest.footing.log]]
+at = [3, 4]
+text = "The lights are done, and the pump hall has power. Water next: a tank and two pumps."
+
+[[quest.footing.log]]
+at = [4]
+text = "There is water in the pipes and a queue at the tap. People have moved in."
+
+[[quest.footing.steps]]
+at = [1]
+text = "Hand in 8 scrap steel and 6 cable coils"
+places = [[15, 84, 0]]
+
+[[quest.footing.steps]]
+at = [2]
+text = "Hand in 2 cell packs, 5 canal fish and a charge cell"
+places = [[15, 84, 0]]
+
+[[quest.footing.steps]]
+at = [3]
+text = "Hand in 6 pipe lengths and 2 servo motors"
+places = [[15, 84, 0]]
+
+[[quest.footing.done]]
+at = [4]
+rewards = ["Lights and water in Footing", "Salvaging, Fabrication and Cooking XP"]
+
+[var.footing_stage]
+type = "int"
+sync = true
 
 # How much of the tower is lit again: 0 dark, 1 to 5 its bands of windows, 6 the light on its crown as well.
 [var.footing_band]
 type = "int"
 sync = true
+
+# The gate lamp is lit (0 or 1). What is on the board toward it is in the two counts below.
+[var.footing_lamp]
+type = "int"
+sync = true
+
+[var.footing_lamp_steel]
+type = "int"
+sync = true
+
+[var.footing_lamp_coil]
+type = "int"
+sync = true
+
+# Lamp Street is lit.
+[var.footing_street]
+type = "int"
+sync = true
+
+[var.footing_street_count]
+type = "int"
+sync = true
+
+# Sutter's kitchen stands.
+[var.footing_kitchen]
+type = "int"
+sync = true
+
+[var.footing_kitchen_count]
+type = "int"
+sync = true
+
+# Charge cells handed in for the tower (`footing_band` is the line itself).
+[var.footing_band_count]
+type = "int"
+sync = true
+
+# The water tank stands.
+[var.footing_tank]
+type = "int"
+sync = true
+
+[var.footing_tank_count]
+type = "int"
+sync = true
+
+# The water runs, and residents have moved in.
+[var.footing_pumps]
+type = "int"
+sync = true
+
+[var.footing_pumps_count]
+type = "int"
+sync = true
+
+# Sutter has given you a line and something to eat.
+[var.footing_sutter]
+type = "int"

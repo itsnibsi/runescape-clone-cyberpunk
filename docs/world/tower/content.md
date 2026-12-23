@@ -1,7 +1,8 @@
 # Dead Tower slice: content and text
 
-Companion to `pitch.md`. All names, keys and numbers are proposals; nothing here is in `content/` yet, and none of it
-is played. `[waits]` marks what needs `docs/plans/2026-12-22-tower-engine.md` or more; the rest should work today.
+Companion to `pitch.md`. **Built in grey 2026-12-23** (`plan_grey.png`, `content/data/quests/footing.toml`): Lights, then Water, with their items,
+sources, enemies, recipes, stall and board. Not built: Clinic, the choice between projects, Ibby, announcements, notices and hints. Where the two
+differ, `content/` is right. All names and numbers are proposals. `[waits]` marks what needs `docs/plans/2026-12-22-tower-engine.md` or more; the rest should work today.
 
 ## Items
 Reused unchanged (they keep their examine lines): `item.pry_bar`, `item.hand_line`, `item.ration_bar`,
@@ -43,8 +44,7 @@ All are objects with `options = ["Salvage"]`, `tool = "item.pry_bar"`, chance 65
 
 - A new rat, so `npc.slag_rat` keeps its blind level 2 everywhere else (the pitch said change the rats).
 - Rat drops, main table: `item.rag` 6, `item.copper_wire` 1-2 at 2, nothing 4 (rag is 1 in 2).
-- Sweeper drops: `item.scrap_steel` 1-2 at 1, nothing 1. Motor by script: first ever kill always, then 1 in 3. It goes
-  in the pack. This must live in `combat/xp.luau`: `deal:player` takes one handler (a kill is `hp.get(target) == 0`).
+- Sweeper drops: `item.servo_motor` at 1, `item.scrap_steel` 1-2 at 1 (as built: one or the other, from the drop table).
 - Models: `creatures/slag_rat.tscn` for both until the sweeper has one. Wind-up and dodge `[waits: step 7]`.
 
 ## Recipes
@@ -277,5 +277,5 @@ locked by level. The buffer covers about four such drops.
 2. A separate tower rat at level 6 with sight may be too much for a level 3 newcomer with 100 health.
 3. Before steps 1-3, the town does not visibly change: the slice's main promise cannot be judged.
 4. Concord's voice could read as the usual cheerful dead megacorp; the pump log has to carry the drama.
-5. The motor in the pack with a full inventory: the script must only mark the first kill once the give succeeds.
+5. Two motors by an even chance each: an unlucky player fells many sweepers for the pumps.
 6. The stall being open from the start departs from the pitch. (An empty bank is fine: the clinic bill takes nothing.)

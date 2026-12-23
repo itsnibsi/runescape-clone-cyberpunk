@@ -50,7 +50,7 @@ count = 4
 
 [recipe.pipe_length.data]
 stat = "stat.fabrication"
-level = 12
+level = 3
 xp = 60
 station = "object.workbench"
 inputs = { "item.scrap_steel" = 2 }
@@ -207,3 +207,19 @@ xp = 120
 station = "object.workbench"
 inputs = { "item.logic_module" = 1, "item.field_coil" = 1, "item.sealed_core" = 1 }
 output = "item.fabricators_apron"
+
+[recipe.cable_coil.data]
+stat = "stat.fabrication"
+level = 1
+xp = 15
+station = "object.workbench"
+inputs = { "item.copper_wire" = 3 }
+output = "item.cable_coil"
+
+[recipe.cell_pack.data]
+stat = "stat.fabrication"
+level = 1
+xp = 20
+station = "object.workbench"
+inputs = { "item.spent_cell" = 3 }
+output = "item.cell_pack"

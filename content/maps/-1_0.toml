@@ -4,13 +4,13 @@ square = { x = -1, y = 0 }
 
 [ground]
 rows = [
-  "mmdddddddddddddddddmddddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmdddddddddddddddmmddddddddddddddddddddddddmmmmmmmmmmmmmmmmmmmm",
-  "mmmddddddddddddddmddddddddddddddddddddddddddmmmdmmdmmmmmmmmmmmmm",
-  "mmmdddddddddddddddddddddddddddddddddddddddddmmmdddmmmmmmmmmmmmmm",
-  "mmmdddddddmmddddddddddddddddddddddddddddddddmmddddmmmmmmmmmmmmmm",
-  "mmmdddddddmmmmdddddddddddddddddddddddddddddmmmddddmmdmmmmmmmmmmm",
-  "mmmddddddddmmmddddddddddddddddddddddddddddddmmddddmmmmmmmmmmmmmm",
+  "mmdddddddddddddddddmddddddddddddddddddmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmdddddddddddddddmmddddddddddddddddddddddddmmmmmmmmmmmmdddddddd",
+  "mmmddddddddddddddmddddddddddddddddddddddddddmmmdmmdmmmmmdddddddd",
+  "mmmdddddddddddddddddddddddddddddddddddddddddmmmdddmmmmmmdddddddd",
+  "mmmdddddddmmddddddddddddddddddddddddddddddddmmddddmmmmmmdddddddd",
+  "mmmdddddddmmmmdddddddddddddddddddddddddddddmmmddddmmdmmmdddddddd",
+  "mmmddddddddmmmddddddddddddddddddddddddddddddmmddddmmmmmmdddddddd",
   "mmmdddddmmmmmmddddddddddddddddddddddddddddddmmdddmmmmmmmmmmmmmmm",
   "mmmmmddmmmmmmmmmmmddddddddddddddddddddddddddmdddmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmddddddddddddddddddddddmddddddmmmmmmmmmmmmmmmm",
@@ -2523,12 +2523,6 @@ y = 57
 rot = 0
 
 [[object]]
-key = "object.flowers"
-x = -2
-y = 57
-rot = 2
-
-[[object]]
 key = "object.chain_fence"
 x = -48
 y = 58
@@ -2559,12 +2553,6 @@ y = 58
 rot = 3
 
 [[object]]
-key = "object.fern"
-x = -8
-y = 58
-rot = 1
-
-[[object]]
 key = "object.pine"
 x = -61
 y = 59
@@ -2587,18 +2575,6 @@ key = "object.chain_fence"
 x = -23
 y = 59
 rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = -2
-y = 59
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = -1
-y = 59
-rot = 0
 
 [[object]]
 key = "object.pine_small"
@@ -2629,12 +2605,6 @@ key = "object.fern"
 x = -15
 y = 60
 rot = 2
-
-[[object]]
-key = "object.grass_b"
-x = -7
-y = 60
-rot = 0
 
 [[object]]
 key = "object.birch"
@@ -3288,6 +3258,36 @@ key = "object.pallets"
 x = -43
 y = 22
 rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = -5
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = -2
+y = 57
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 58
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 61
+rot = 1
 
 [[npc]]
 key = "npc.road_courier"

@@ -65,3 +65,11 @@ stock = [
     { item = "item.work_gloves", count = 5 },
     { item = "item.hand_line", count = 3 },
 ]
+
+[shop.footing_stall]
+name = "Sutter's stall"
+stock = [
+    { item = "item.ration_bar", count = 20 },
+    { item = "item.hand_line", count = 3 },
+    { item = "item.pry_bar", count = 3 },
+]

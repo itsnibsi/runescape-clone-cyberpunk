@@ -5,6 +5,7 @@ cross_yard     21,24    0,28,22
 cross_alley    55,24    0,28,16
 cross_station  36,42    60,30,20
 tower          33,76    -20,26,26
+footing        22,82    0,14,26
 causeway       27,62    0,28,22
 market         156,21   0,42,20
 market_canal   149,18   -30,32,22

@@ -98,7 +98,7 @@ apron** (logic module, field coil, sealed core) is the capstone.
 | 3 | nail gun; charge cell | 2 scrap + 1 wire (was 3 + 2); spent cell + 2 wire | 45; 25 |
 | 5 | eel trap | 1 scrap + 2 wire (was 1 + 3) | 75 |
 | 10 | fish tin (4) | 1 scrap | 30 |
-| 12 | pipe length | 2 scrap | 60 (was 40) |
+| 3 (was 12) | pipe length | 2 scrap | 60 (was 40) |
 | 15 | welding mask | 1 spring + 1 wire (was 2 + 2) | 100 (was 110) |
 | 20 | fish net / power pack | pipe + 3 wire / solar cell + wire | 80 / 105 |
 | 25 | riveted vest (armour 10) | spring + wire | 110 |
@@ -113,7 +113,7 @@ apron** (logic module, field coil, sealed core) is the capstone.
 | 99 | Fabricator's apron | logic module, field coil, sealed core | 120 |
 
 Dead methods, handled: **nails and charge cells** are never the best XP, and are meant to be: they are ammunition and implant
-charge. **Pipe length** is now an input of every tool, so it is wanted at 12 and again at 20, 30, 50 and 70. **Eel trap** stays the best
+charge. **Pipe length** is now an input of every tool, so it is wanted from 3 (the Dead Tower's town) and again at 20, 30, 50 and 70. **Eel trap** stays the best
 XP until 14 and is also a tool. **Coke slag** is the surest scrap rather than the best XP.
 
 ## Placement

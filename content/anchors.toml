@@ -13,20 +13,35 @@ note = "Where a new character starts, in the rail-junction square."
 key = "anchor.junction.causeway"
 alias = "causeway"
 x = 21
-y = 72
-note = "The causeway to the Dead Tower, past the gate."
+y = 101
+note = "The causeway to the Dead Tower, past Footing's north gate."
 
 [[anchor]]
 key = "anchor.junction.tower"
 alias = "tower"
 x = 21
-y = 106
-note = "The causeway over the basin, at the Dead Tower's door."
+y = 110
+note = "The causeway over the basin, at the Dead Tower's gate."
+
+[[anchor]]
+key = "anchor.footing.start"
+alias = "footing"
+x = 22
+y = 60
+note = "Footing, the town at the Dead Tower's foot, just inside its south gate."
+
+[[anchor]]
+key = "anchor.footing.floor1"
+alias = "floor1"
+x = 22
+y = 119
+level = -1
+note = "Inside the Dead Tower's gate, on floor 1."
 
 [[anchor]]
 key = "anchor.junction.hill"
 alias = "hill"
-x = 44
+x = 56
 y = 78
 note = "The hill east of the causeway, north of the junction."
 

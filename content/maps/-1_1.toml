@@ -35,39 +35,39 @@ rows = [
   "mmmmmmmmmmmmmmmmmddddddddddddddddddmdmmmmmmmmmmmmmmmmmmmmmmmmmmm",
   "mmmmmmmmmmmmmmmmmmmddddddddddddwwddddddmmmmmmmmmmmmmmmmmmmmmmmmd",
   "mmmmmmmmmmmmmmmmmmddddddddwwwwwwwwddddmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmddddddwwwwwwwwwwwwdddddmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmdddddwwwwwwwwwwwwwwwdddmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmddddwwwwwwwwwwwwwwwwdddmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmddwwwwwwwwwwwwwwwwdddmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwddmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmdddddwwwwwwwwwwwwwwwddddmmmmmmmmmmmmmmmmmmmmmmmm",
-  "dmmmmmmmmmmmmmmmmddddwwwwwwwwwwwwwwwdddddmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmdwwwwwwwwwwwwwwwwddddmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmddddwwwwwwwwwwwwdddddmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmdddddwwwwwwwwwddddddmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmdmddddddwwddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmdddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmddmmmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmmmmmmmmddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdd",
-  "mmmmmmmddddddddddddddmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddd",
-  "mmmmmmmmdddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddd",
-  "mmmmmmmddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddmm",
-  "mmmmmmdddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddmm",
-  "mmmdddddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmm",
-  "mmddddddddddddddddddmmmmmmmmmmmddmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-  "mmdddddddddddddddddmmddddddddmdddddmddmmmmmmmmmmmmmmmmmmmmmmmmmm",
+  "mmmmmmmmmmmmmmmmddddddwwwwwwwwwwwwdddddmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmdddddwwwwwwwwwwwwwwwdddmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmddddwwwwwwwwwwwwwwwwdddmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmddwwwwwwwwwwwwwwwwdddmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmdddwwwwwwwwwwwwwwwddmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmdddddwwwwwwwwwwwwwwwddddmmmmmmmmmmmmmmmmdddddddd",
+  "dmmmmmmmmmmmmmmmmddddwwwwwwwwwwwwwwwdddddmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmmdwwwwwwwwwwwwwwwwddddmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmmddddwwwwwwwwwwwwdddddmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmdddddwwwwwwwwwddddddmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmmmdmddddddwwddddmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmmmmmdddddddddddddmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmddmmmmmddddmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmddddmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmdmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmddddddddd",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpppppppp",
+  "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpppppppp",
+  "mmmmmmmmmmmddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmmddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmddddddddddddddmmdmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmmdddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmmddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmmmmdddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmmdddddddddddddddddddmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmddddddddddddddddddmmmmmmmmmmmddmmmdmmmmmmmmmmmmmmmmmmmdddddddd",
+  "mmdddddddddddddddddmmddddddddmdddddmddmmmmmmmmmmmmmmmmmmdddddddd",
 ]
 
 [heights]
@@ -102,24 +102,24 @@ rows = [
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,-2],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-2,-2],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-2,-2],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-2,-2],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,-2],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,2,1,1,0,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,3,4,3,3,2,2,1,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,5,5,4,3,2,1,0,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,6,6,5,4,3,2,1,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,6,6,6,6,6,5,3,2,1,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,5,6,6,6,6,6,5,4,2,1,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,6,6,6,6,6,5,3,2,1,0,0,0,0],
-  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,6,6,5,4,3,2,1,0,0,0,0],
-  [0,0,0,0,0,0,0,0,4,6,7,6,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,5,5,4,3,2,1,0,0,0,0,0],
-  [0,0,0,0,0,0,0,5,10,13,14,13,10,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,3,4,3,3,2,2,1,0,0,0,0,0],
-  [0,0,0,0,0,0,4,10,14,14,14,14,14,10,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,2,1,1,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,2,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,3,4,3,3,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,5,5,4,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,6,6,5,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,6,6,6,6,6,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,4,5,6,6,6,6,6,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,5,6,6,6,6,6,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,6,6,5,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,4,6,7,6,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4,5,5,5,4,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,5,10,13,14,13,10,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,3,4,3,3,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,4,10,14,14,14,14,14,10,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,2,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,6,13,14,14,14,14,14,13,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,7,14,14,14,14,14,14,14,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   [0,0,0,0,0,0,6,13,14,14,14,14,14,13,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -223,12 +223,6 @@ y = 65
 rot = 1
 
 [[object]]
-key = "object.fern"
-x = -6
-y = 65
-rot = 3
-
-[[object]]
 key = "object.pine_small"
 x = -63
 y = 66
@@ -263,12 +257,6 @@ key = "object.grass_tuft"
 x = -19
 y = 66
 rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = -5
-y = 66
-rot = 2
 
 [[object]]
 key = "object.pine_small"
@@ -315,18 +303,6 @@ rot = 1
 [[object]]
 key = "object.grass_b"
 x = -19
-y = 67
-rot = 0
-
-[[object]]
-key = "object.bush"
-x = -4
-y = 67
-rot = 2
-
-[[object]]
-key = "object.grass_tall"
-x = -1
 y = 67
 rot = 0
 
@@ -461,12 +437,6 @@ key = "object.grass_tall"
 x = -13
 y = 70
 rot = 1
-
-[[object]]
-key = "object.pylon"
-x = -8
-y = 70
-rot = 0
 
 [[object]]
 key = "object.grass_tuft"
@@ -625,18 +595,6 @@ y = 73
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = -6
-y = 73
-rot = 3
-
-[[object]]
-key = "object.grass_tuft"
-x = -4
-y = 73
-rot = 2
-
-[[object]]
 key = "object.pine_small"
 x = -63
 y = 74
@@ -763,12 +721,6 @@ y = 75
 rot = 0
 
 [[object]]
-key = "object.grass_tall"
-x = -6
-y = 75
-rot = 3
-
-[[object]]
 key = "object.bush"
 x = -63
 y = 76
@@ -839,12 +791,6 @@ key = "object.grass_b"
 x = -9
 y = 76
 rot = 3
-
-[[object]]
-key = "object.grass_tall"
-x = -8
-y = 76
-rot = 0
 
 [[object]]
 key = "object.pine_small"
@@ -1015,12 +961,6 @@ y = 78
 rot = 1
 
 [[object]]
-key = "object.bush"
-x = -7
-y = 78
-rot = 1
-
-[[object]]
 key = "object.ivy_mound"
 x = -62
 y = 79
@@ -1087,12 +1027,6 @@ y = 79
 rot = 1
 
 [[object]]
-key = "object.grass_b"
-x = -6
-y = 79
-rot = 3
-
-[[object]]
 key = "object.pine_small"
 x = -61
 y = 80
@@ -1151,18 +1085,6 @@ key = "object.grass_tuft"
 x = -18
 y = 80
 rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = -8
-y = 80
-rot = 0
-
-[[object]]
-key = "object.grass_b"
-x = -5
-y = 80
-rot = 2
 
 [[object]]
 key = "object.bush_b"
@@ -1273,12 +1195,6 @@ y = 81
 rot = 0
 
 [[object]]
-key = "object.bush_b"
-x = -2
-y = 81
-rot = 0
-
-[[object]]
 key = "object.pine_small"
 x = -64
 y = 82
@@ -1375,12 +1291,6 @@ y = 82
 rot = 2
 
 [[object]]
-key = "object.bush"
-x = -6
-y = 82
-rot = 3
-
-[[object]]
 key = "object.dead_tree"
 x = -63
 y = 83
@@ -1473,12 +1383,6 @@ rot = 2
 [[object]]
 key = "object.pine"
 x = -9
-y = 83
-rot = 0
-
-[[object]]
-key = "object.grass_tuft"
-x = -1
 y = 83
 rot = 0
 
@@ -1687,12 +1591,6 @@ y = 85
 rot = 3
 
 [[object]]
-key = "object.grass_tuft"
-x = -2
-y = 85
-rot = 0
-
-[[object]]
 key = "object.dead_b"
 x = -64
 y = 86
@@ -1745,18 +1643,6 @@ key = "object.pine"
 x = -15
 y = 86
 rot = 2
-
-[[object]]
-key = "object.pine_b"
-x = -8
-y = 86
-rot = 3
-
-[[object]]
-key = "object.pine_small"
-x = -2
-y = 86
-rot = 0
 
 [[object]]
 key = "object.pine"
@@ -1839,18 +1725,6 @@ rot = 0
 [[object]]
 key = "object.pine_b"
 x = -9
-y = 87
-rot = 3
-
-[[object]]
-key = "object.pine"
-x = -7
-y = 87
-rot = 3
-
-[[object]]
-key = "object.pine_small"
-x = -4
 y = 87
 rot = 3
 
@@ -1957,12 +1831,6 @@ y = 89
 rot = 3
 
 [[object]]
-key = "object.broadleaf"
-x = -6
-y = 89
-rot = 1
-
-[[object]]
 key = "object.pine_small"
 x = -61
 y = 90
@@ -2029,12 +1897,6 @@ y = 90
 rot = 0
 
 [[object]]
-key = "object.grass_tall"
-x = -2
-y = 90
-rot = 0
-
-[[object]]
 key = "object.dead_tree"
 x = -63
 y = 91
@@ -2093,24 +1955,6 @@ key = "object.bush_dead"
 x = -10
 y = 91
 rot = 3
-
-[[object]]
-key = "object.broadleaf_b"
-x = -8
-y = 91
-rot = 3
-
-[[object]]
-key = "object.pine"
-x = -7
-y = 91
-rot = 2
-
-[[object]]
-key = "object.pine_small"
-x = -5
-y = 91
-rot = 0
 
 [[object]]
 key = "object.pine_b"
@@ -2203,18 +2047,6 @@ y = 92
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = -6
-y = 92
-rot = 2
-
-[[object]]
-key = "object.fern"
-x = -5
-y = 92
-rot = 2
-
-[[object]]
 key = "object.pine_small"
 x = -59
 y = 93
@@ -2291,24 +2123,6 @@ key = "object.pine"
 x = -10
 y = 93
 rot = 2
-
-[[object]]
-key = "object.fallen_log"
-x = -7
-y = 93
-rot = 2
-
-[[object]]
-key = "object.bush_dead"
-x = -6
-y = 93
-rot = 0
-
-[[object]]
-key = "object.grass_b"
-x = -4
-y = 93
-rot = 1
 
 [[object]]
 key = "object.bush_b"
@@ -2431,18 +2245,6 @@ y = 95
 rot = 3
 
 [[object]]
-key = "object.pine"
-x = -8
-y = 95
-rot = 3
-
-[[object]]
-key = "object.broadleaf_b"
-x = -6
-y = 95
-rot = 2
-
-[[object]]
 key = "object.broadleaf_b"
 x = -56
 y = 96
@@ -2483,18 +2285,6 @@ key = "object.grass_tuft"
 x = -17
 y = 96
 rot = 1
-
-[[object]]
-key = "object.dead_b"
-x = -5
-y = 96
-rot = 0
-
-[[object]]
-key = "object.bush_dead"
-x = -2
-y = 96
-rot = 2
 
 [[object]]
 key = "object.bush_b"
@@ -4842,6 +4632,136 @@ x = -16
 y = 116
 rot = 0
 
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 96
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = -5
+y = 96
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = -2
+y = 96
+rot = 0
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 64
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 67
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 70
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 73
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 76
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 79
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 82
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 85
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 88
+rot = 1
+
+[[object]]
+key = "object.footing_fence"
+x = -8
+y = 91
+rot = 1
+
+[[object]]
+key = "object.footing_post"
+x = -8
+y = 94
+rot = 0
+
+[[object]]
+key = "object.footing_post"
+x = -8
+y = 95
+rot = 0
+
+[[object]]
+key = "object.footing_kitchen"
+x = -2
+y = 85
+rot = 0
+var = "var.footing_kitchen"
+from = 1
+
+[[object]]
+key = "object.footing_lamp_dark"
+x = -5
+y = 73
+rot = 2
+var = "var.footing_street"
+until = 1
+
+[[object]]
+key = "object.footing_lamp_lit"
+x = -5
+y = 73
+rot = 2
+var = "var.footing_street"
+from = 1
+
+[[object]]
+key = "object.footing_lamp_dark"
+x = -5
+y = 80
+rot = 0
+var = "var.footing_street"
+until = 1
+
+[[object]]
+key = "object.footing_lamp_lit"
+x = -5
+y = 80
+rot = 0
+var = "var.footing_street"
+from = 1
+
 [[npc]]
 key = "npc.feral_dog"
 x = -27
@@ -4853,3 +4773,10 @@ key = "npc.feral_dog"
 x = -30
 y = 100
 wander = 5
+
+[[npc]]
+key = "npc.footing_diner_a"
+x = -2
+y = 83
+var = "var.footing_kitchen"
+from = 1

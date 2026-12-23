@@ -22,6 +22,9 @@ Tests and scenarios find people and objects by content key (`server/src/find.rs`
 - One landscape above ground: the hand-built junction town (x 0..95, y 0..63), a canal with footbridges, the rail line,
   the market town's first street east of the junction (`::tele market`), wasteland, cokeworks, the dead highway and
   Pleasant Acres, and the City at the east end of the Line.
+- **Footing**, the Dead Tower's town in grey, on the causeway north of the junction (x -8..51, y 57..96; `::tele footing`). Floor 1 of the
+  tower is on level -1 behind it (x -6..49, y 116..165; `::tele floor1`), down the steps in the tower's gateway. Plan:
+  `../world/tower/plan_grey.png`. Grey pieces: `client/models/grey/tower/`, from `tools/blender/tower_kit.py`.
 - A bridge deck is ordinary concrete ground painted over water, with `object.bridge_rail` walls along its sides.
 - Off the ground level: the rail yard (level -1, down a manhole in the wasteland; slag rats and the Shunter) and the
   Pleasant Acres clubhouse, whose archive is on level 1. The crossing quest (`quests/crossing.luau`) runs through both.
@@ -170,7 +173,8 @@ A placed object or NPC may carry `var`, `from` and `until`: it is there, **for e
 - NPCs belong to everyone, so one without a condition keeps clear of whatever can be there at any stage. One with a condition
   ignores what is never there together with it.
 - Two things may share a tile if their ranges of the same var never meet: rubble until 2, a shop from 2.
-- Try it: `::var crossing 1`.
+- `content-check` counts a room behind a conditional door as reachable: it asks what can be walked to with nothing conditional in the way.
+- Try it: `::var crossing 1`, or the Dead Tower's town: `::tele footing`, then `::var footing_street 1`.
 
 ## Client and server agreement
 At login the server sends a fingerprint of its maps and object and NPC definitions; a client with another one refuses to

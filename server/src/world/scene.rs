@@ -849,10 +849,8 @@ mod tests {
         }
         assert_eq!(scene.recipes.len(), content.defs.recipes.len());
         // The ladders (docs/design/progression-ladders.md) have no gaps: something opens at each of these levels.
-        let fabrication = [
-            1, 3, 5, 10, 12, 15, 20, 25, 30, 40, 50, 55, 60, 70, 80, 90, 99,
-        ]
-        .map(|level| (StatId::FABRICATION, level));
+        let fabrication = [1, 3, 5, 10, 15, 20, 25, 30, 40, 50, 55, 60, 70, 80, 90, 99]
+            .map(|level| (StatId::FABRICATION, level));
         let cooking = [
             1, 5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 65, 70, 80, 85, 90, 99,
         ]

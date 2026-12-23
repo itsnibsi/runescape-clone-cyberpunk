@@ -1,0 +1,77 @@
+# The people of Footing and what walks floor 1 of the Dead Tower (`docs/world/tower/content.md`). Placeholders.
+
+[npc.footing_reeve]
+name = "Reeve"
+examine = "Writes everything down. Has started on you."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+role = "Board"
+clinic = true
+
+[npc.footing_sutter]
+name = "Sutter"
+examine = "Stirring something and listening to everything."
+options = ["Talk to", "Trade"]
+model = "characters/noodle_cook.tscn"
+role = "Cook"
+shop = "shop.footing_stall"
+
+[npc.footing_diner_a]
+name = "Diner"
+examine = "Eating as if somebody might change their mind."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = ["Saw the light from the road. Thought it was a fire.", "It's hot. That's the review."]
+
+[npc.footing_diner_b]
+name = "Diner"
+examine = "Has brought their own spoon."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = ["Sutter says there's no seconds. Sutter always says that.", "I was only passing. That was yesterday."]
+
+[npc.footing_tap_a]
+name = "Resident"
+examine = "Holding a full bucket, and in no hurry to put it down."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = ["Cold water. Out of a pipe. Like a king.", "Don't tell me the next one broke."]
+
+[npc.footing_tap_b]
+name = "Resident"
+examine = "Sleeves up, hands clean."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+says = ["I've washed this twice for the joy of it.", "The tank knocks at night. Friendly, I've decided."]
+
+[npc.tower_rat]
+name = "Tower rat"
+examine = "Fat on forty years of pantries. It has seen you."
+options = ["Attack"]
+combat_level = 6
+model = "neon/machines/slag_rat.tscn"
+fight = { health = 25, attack = 2, strength = 2, defence = 1, speed = 4, leash = 6, respawn = 25, sight = 4, drops = { main = [
+    { item = "item.rag", weight = 6 },
+    { item = "item.copper_wire", count = [
+        1,
+        2,
+    ], weight = 2 },
+], nothing = 4 } }
+
+# Its servo motor is given by `scripts/server/shared/footing.luau`: the first one felled always has it.
+[npc.floor_sweeper]
+name = "Floor sweeper"
+examine = "Concord housekeeping. You are the mess."
+options = ["Attack"]
+combat_level = 10
+model = "neon/machines/sweeper.tscn"
+fight = { health = 45, attack = 5, strength = 8, defence = 3, speed = 8, leash = 8, respawn = 60, sight = 4, drops = { main = [
+    { item = "item.servo_motor", count = [
+        1,
+        1,
+    ], weight = 1 },
+    { item = "item.scrap_steel", count = [
+        1,
+        2,
+    ], weight = 1 },
+] } }

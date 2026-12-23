@@ -1,0 +1,296 @@
+# The Dead Tower's town, Footing, and floor 1: a grey blockout to walk before anything is modelled
+# (`docs/world/tower/plan_grey.png`). Most models come from `tools/blender/tower_kit.py`. Names are placeholders.
+
+# ---- The town
+
+[object.footing_fence]
+model = "grey/tower/town_fence.glb"
+category = "tower"
+name = "Town wall"
+examine = "Sheet, wire and stubbornness. Nothing has followed anyone home yet."
+width = 3
+
+[object.footing_post]
+model = "grey/tower/post.tscn"
+category = "tower"
+name = "Town wall"
+examine = "The last bit of the wall. It ran out of sheet, not of stubbornness."
+
+[object.footing_gate_pier]
+model = "grey/tower/tower_gate_pier.glb"
+category = "tower"
+name = "Gate pier"
+examine = "Older than the town. It was holding up something bigger."
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.footing_reeve_house]
+model = "grey/tower/shack_large.glb"
+category = "tower"
+name = "Reeve's house"
+examine = "The lamp is on. The ledger is open."
+width = 8
+length = 6
+blocks_projectiles = true
+
+[object.footing_reeve_house_dark]
+model = "grey/tower/shack_large_dark.glb"
+category = "tower"
+name = "Reeve's house"
+examine = "Shutters mended with a filing cabinet. No light inside."
+width = 8
+length = 6
+blocks_projectiles = true
+
+[object.footing_shack]
+model = "grey/tower/shack_small.glb"
+category = "tower"
+name = "Shack"
+examine = "Somebody lives here, and has left a light on to prove it."
+width = 6
+length = 5
+blocks_projectiles = true
+
+[object.footing_shack_dark]
+model = "grey/tower/shack_small_dark.glb"
+category = "tower"
+name = "Shack"
+examine = "Four walls and most of a roof."
+width = 6
+length = 5
+blocks_projectiles = true
+
+[object.footing_works]
+model = "grey/tower/town_shelter.glb"
+category = "tower"
+width = 6
+length = 4
+blocks_walk = false
+
+[object.footing_board]
+model = "grey/tower/build_board.glb"
+category = "tower"
+name = "Build board"
+examine = "Chalk, nails and one person's handwriting."
+width = 3
+options = ["Hand in", "Read"]
+
+[object.footing_bank]
+model = "grey/tower/bank_crate.tscn"
+category = "tower"
+name = "Bank crate"
+examine = "A vault door bolted to a crate. The crate is the weak point."
+options = ["Bank"]
+
+[object.footing_fire]
+model = "grey/tower/fire.tscn"
+category = "tower"
+name = "Barrel fire"
+examine = "The whole town has stood here at some point."
+
+[object.footing_kitchen]
+model = "grey/tower/kitchen.tscn"
+category = "tower"
+name = "Sutter's kitchen"
+examine = "One pot, one stool, and an opinion about both."
+width = 4
+length = 3
+
+[object.footing_lamp_dark]
+model = "grey/tower/lamp_dark.glb"
+category = "tower"
+name = "Dead lamp"
+examine = "A lamp with nothing in it. It faces the road out of habit."
+
+[object.footing_lamp_lit]
+model = "grey/tower/lamp_on.tscn"
+category = "tower"
+name = "Lamp"
+examine = "You did that. It buzzes."
+
+[object.footing_tank_stand]
+model = "grey/tower/water_tank_stand.glb"
+category = "tower"
+name = "Tank stand"
+examine = "Legs, and no tank. It is waiting for something heavy."
+width = 5
+length = 5
+
+[object.footing_tank]
+model = "grey/tower/water_tank.glb"
+category = "tower"
+name = "Water tank"
+examine = "Full. It knocks at night."
+width = 5
+length = 5
+blocks_projectiles = true
+
+[object.footing_washing]
+model = "grey/tower/washing_line.tscn"
+category = "tower"
+name = "Washing line"
+examine = "Three sheets, drying. Nobody has had the water to be this vain."
+width = 4
+blocks_walk = false
+
+# ---- Where the town's goods come from
+
+[object.causeway_wreck]
+model = "grey/tower/delivery_cart.glb"
+category = "tower"
+name = "Wrecked hauler"
+examine = "Stopped a short walk from the gate. Everyone does the maths."
+width = 3
+length = 2
+options = ["Salvage"]
+data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    65,
+    92,
+], runs_dry = { one_in = 3, beats = 100 } }
+
+[object.gate_wreck]
+model = "grey/tower/delivery_cart.glb"
+category = "tower"
+name = "Security cart"
+examine = "Parked across the hall. It was holding someone back."
+width = 3
+length = 2
+options = ["Salvage"]
+data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    65,
+    92,
+], runs_dry = { one_in = 3, beats = 100 } }
+
+[object.tower_delivery_cart]
+model = "grey/tower/delivery_cart.glb"
+category = "tower"
+name = "Delivery cart"
+examine = "Still carrying forty-storey lunches. Do not open the lunches."
+width = 3
+length = 2
+options = ["Salvage"]
+data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    65,
+    92,
+], runs_dry = { one_in = 6, beats = 100 } }
+
+[object.wire_shutter]
+model = "grey/tower/wire_shutter.glb"
+category = "tower"
+name = "Wire shutter"
+examine = "A shop shutter with a motor still wired behind it."
+width = 3
+length = 4
+blocks_projectiles = true
+options = ["Salvage"]
+data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.copper_wire", tool = "item.pry_bar", chance = [
+    65,
+    92,
+], runs_dry = { one_in = 4, beats = 100 } }
+
+[object.cell_rack]
+model = "grey/tower/cell_rack.glb"
+category = "tower"
+name = "Cell rack"
+examine = "Rows of amber lamps. Most of them are lying."
+width = 3
+options = ["Salvage"]
+data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.spent_cell", tool = "item.pry_bar", chance = [
+    65,
+    92,
+], runs_dry = { one_in = 4, beats = 100 } }
+
+[object.pump_scrap]
+model = "grey/tower/pump_unit.glb"
+category = "tower"
+name = "Stripped pump"
+examine = "Someone took the good parts and left a note. No note now."
+width = 4
+length = 3
+blocks_projectiles = true
+options = ["Salvage"]
+data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_steel", tool = "item.pry_bar", chance = [
+    65,
+    92,
+], runs_dry = { one_in = 6, beats = 100 } }
+
+# ---- Floor 1
+
+[object.tower_wall_8]
+model = "grey/tower/tower_wall_8.glb"
+category = "tower"
+width = 8
+length = 4
+blocks_projectiles = true
+
+[object.tower_wall_8x6]
+model = "grey/tower/tower_wall_8x6.glb"
+category = "tower"
+width = 8
+length = 6
+blocks_projectiles = true
+
+[object.tower_wall_4x6]
+model = "grey/tower/tower_wall_4x6.glb"
+category = "tower"
+width = 4
+length = 6
+blocks_projectiles = true
+
+[object.tower_inner_wall]
+model = "grey/tower/inner_wall.tscn"
+category = "tower"
+shape = "wall"
+blocks_projectiles = true
+
+[object.tower_column]
+model = "grey/tower/tower_gate_pier.glb"
+category = "tower"
+width = 2
+length = 2
+blocks_projectiles = true
+
+[object.tower_core_door]
+model = "grey/tower/tower_core_door.glb"
+category = "tower"
+name = "Core door"
+examine = "Very shut."
+width = 8
+blocks_projectiles = true
+
+[object.tower_core_head]
+model = "grey/tower/tower_gate_lintel.glb"
+category = "tower"
+width = 8
+length = 4
+blocks_walk = false
+
+[object.tower_fountain]
+model = "grey/tower/atrium_fountain.glb"
+category = "tower"
+name = "Dry fountain"
+examine = "Coins in the bottom. Nobody has been that desperate yet."
+width = 8
+length = 8
+
+[object.tower_hall_light]
+model = "grey/tower/hall_light.tscn"
+category = "tower"
+blocks_walk = false
+
+[object.cell_room_bar]
+model = "grey/tower/barred_door.tscn"
+category = "tower"
+name = "Barred door"
+examine = "Barred from this side. Reeve wants a lamp at the gate before anyone goes further."
+width = 2
+blocks_projectiles = true
+
+[object.pump_hall_door]
+model = "grey/tower/barred_door.tscn"
+category = "tower"
+name = "Pump hall door"
+examine = "No power, no door. It is waiting for the lights."
+width = 2
+blocks_projectiles = true

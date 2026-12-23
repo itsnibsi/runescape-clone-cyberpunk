@@ -1,0 +1,36 @@
+name = "footing_gate_and_back"
+description = "From the causeway down into the Dead Tower's gate, a sweeper felled, and back out."
+seed = 1
+
+[start]
+at = [22, 111, 0]
+skills = { attack = 60000, strength = 60000, defence = 60000 }
+
+[[step]]
+do = "interact"
+object = "object.stairs_down"
+at = [21, 115]
+wait = 30
+
+[[expect]]
+after = 1
+pos = [21, 116]
+
+[[step]]
+do = "use_npc"
+npc = "Floor sweeper"
+wait = 400
+
+[[expect]]
+after = 2
+var = "var.record_felled"
+eq = 1
+
+[[step]]
+do = "interact"
+object = "object.stairs_up"
+at = [21, 115]
+wait = 200
+
+[[expect]]
+pos = [21, 112]
