@@ -74,8 +74,21 @@ Who: porters, sweeper units, night workers on break, a sleeper: the people the P
 Small work only: queues (the same rail) at the four ration gates, litter gathered at the gates, bins and vents instead
 of spread evenly, and a bench row facing the Clerk at x 1056.
 
+## The east end: where the line stops
+The answer to "why does it end here" is shut, not finished. At x 1275 on the axis the rails run into the Ministry's own
+way east (`city_shut_door`): welded, braced, crossed out, seal and name unlit, old notices at reading height. A buffer
+stop, one length of queue rail, a shuttered `city_guard_post`, one counting lamp still burning and one dead. No people
+are placed; it could take a watchman who is still paid to guard it, or one applicant who has not been told.
+
+## The outer ring: sample stretch (north-west)
+Built at x 912..972, y 256..319, waiting to be looked at before the other sides follow.
+- **The road** the cars really use (x 963..972, lanes at x 965.7 and 970.3) is asphalt with three lane lines and a kerb.
+- **The wall** has service doors `07` `08` `09` (`city_wall_door_*`, stencilled, a small hood light, no real light),
+  turned 45 degrees to the diagonal face and nudged to stand just clear of it, with two street lamps between.
+- **One checkpoint** by the road: guard post, boom, two rails, a scanner, a counting lamp, a loading bay and crates.
+
 ## Models
-- **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`, `city_road_line`, `city_trough`,
+- **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`, `city_shut_door`, `city_guard_post`, `city_road_line`, `city_trough`,
   `city_wash_cart`, `city_wash_stack` (the last three do not block: they stand where the road already does).
 - **Existing:** `city_lamp`, `city_bollard`, `city_scanner_1x1`, `city_kiosk`, `city_terminal`, `city_screen_tower`,
   `city_bench_1x1`, `city_bin_1x1`, `city_generator_1x1`, `city_standpipe_1x1`, `city_vending`, `city_stair_vent`,

@@ -288,3 +288,44 @@ category = "city"
 name = "Washing cart"
 examine = "Left on the walk with the brake of a half brick. Someone will be back for the shirts."
 width = 2
+
+[object.city_shut_door]
+model = "neon/city/city_shut_door.glb"
+category = "city"
+name = "Shut door"
+examine = "Welded from this side. The notices still give a number to take and a time to come back."
+width = 15
+length = 2
+blocks_projectiles = true
+
+[object.city_guard_post]
+model = "neon/city/city_guard_post.glb"
+category = "city"
+name = "Guard post"
+examine = "The shutter is down. The stool has been rained on for a long time."
+width = 2
+length = 2
+
+[object.city_wall_door_07]
+model = "neon/city/city_wall_door_07.glb"
+category = "city"
+name = "Service door"
+examine = "Seven. The handle is polished and the hinges are not."
+width = 3
+blocks_walk = false
+
+[object.city_wall_door_08]
+model = "neon/city/city_wall_door_08.glb"
+category = "city"
+name = "Service door"
+examine = "Eight. Somebody has knocked here often enough to take the paint off."
+width = 3
+blocks_walk = false
+
+[object.city_wall_door_09]
+model = "neon/city/city_wall_door_09.glb"
+category = "city"
+name = "Service door"
+examine = "Nine. There is no ten."
+width = 3
+blocks_walk = false

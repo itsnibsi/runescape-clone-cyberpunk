@@ -562,6 +562,96 @@ def city_wash_stack(m):
         m.box((x, 0, 0.19 + high * 0.36 - 0.11), (0.46, 0.38, 0.14), "panels_white", 0.05, turn=turn)
 
 
+@prop(15, 2)
+def city_shut_door(m):
+    """The Ministry's way east, welded shut: two leaves, a seam, two braces and a cross nobody needs to read."""
+    for s in (-1, 1):
+        m.box((s * 6.6, -0.15, 4.4), (1.6, 0.9, 8.8), "concrete", 0.08)
+        m.box((s * 6.6, -0.15, 8.95), (1.9, 1.05, 0.3), "concrete_dark", 0.05)
+        # A leaf: ribbed plate, a hazard kick rail, notices pasted over notices.
+        m.box((s * 2.9, 0.1, 3.8), (5.75, 0.3, 7.6), "paint_grey", 0.02)
+        for z in (0.95, 2.6, 4.3, 6.0, 7.45):
+            m.box((s * 2.9, -0.09, z), (5.75, 0.1, 0.18), "gunmetal", 0.01)
+        for k in range(8):
+            m.box((s * (0.45 + k * 0.72), -0.16, 0.45), (0.36, 0.05, 0.62), "paint_yellow", 0, turn=(0, 35, 0))
+        for k, (x, z, w, h) in enumerate(((1.4, 1.7, 0.55, 0.75), (2.05, 1.55, 0.5, 0.65), (2.6, 1.8, 0.6, 0.8), (3.7, 1.6, 0.5, 0.7))):
+            m.box((s * x, -0.07 - k * 0.004, z), (w, 0.03, h), "panels_white" if k % 3 else "paint_white", 0, turn=(0, (k * 7 - 9) * s, 0))
+        # The braces that cross the whole leaf, bolted at both ends.
+        for t in (-1, 1):
+            m.box((s * 2.9, -0.2, 3.9), (8.6, 0.08, 0.3), "rust", 0.01, turn=(0, t * 50, 0))
+    for i in range(40):
+        m.ball((m.rng.uniform(-0.04, 0.04), -0.1, 0.15 + i * 0.19), m.rng.uniform(0.07, 0.11), "rust", 6, 4)
+    m.box((0, -0.1, 8.15), (14.8, 0.8, 0.9), "concrete_dark", 0.06)
+    # The seal and the name, both left to go dark.
+    m.sign("ministry_seal", (0, -0.55, 8.2), height=1.2, housing="gunmetal", power=0.16)
+    for s in (-1, 1):
+        m.sign("sign_ministry", (s * 3.6, -0.52, 8.15), width=3.4, housing="gunmetal", power=0.1)
+    # The cross, in the paint they use for lanes.
+    for t in (-1, 1):
+        m.box((0, -0.27, 4.1), (7.4, 0.02, 0.42), "paint_white", 0, turn=(0, t * 38, 0))
+
+
+@prop(2, 2)
+def city_guard_post(m):
+    """A guard's booth with the shutter down and the stool still outside."""
+    m.box((0, 0, 0.08), (1.9, 1.9, 0.16), "concrete_dark", 0.02)
+    m.box((0, 0.15, 1.35), (1.6, 1.4, 2.4), "panels_olive", 0.04)
+    m.box((0, -0.05, 2.65), (1.95, 1.9, 0.2), "gunmetal", 0.03)
+    for k in range(7):
+        m.box((0, -0.57, 1.25 + k * 0.14), (1.2, 0.05, 0.12), "corrugated", 0.01)
+    m.box((0, -0.66, 1.13), (1.35, 0.2, 0.06), "steel", 0.01)
+    m.box((0.35, -0.62, 1.6), (0.32, 0.02, 0.42), "panels_white", 0, turn=(0, -6, 0))
+    m.cyl((-0.62, -0.78, 0.6), 0.2, 0.08, "wood", sides=8)
+    for dx in (-0.12, 0.12):
+        m.rod((-0.62 + dx, -0.78, 0.16), (-0.62, -0.78, 0.58), 0.025, "gunmetal", 4)
+    m.rod((0.7, 0.5, 2.7), (0.7, 0.5, 3.4), 0.04, "gunmetal", 6)
+    m.ball((0.7, 0.5, 3.45), 0.1, "pulse:red*3", 6, 4)
+
+
+STENCIL = {"0": "abcdef", "7": "abc", "8": "abcdefg", "9": "abcdfg"}  # seven segments, cut apart like a stencil
+
+
+def stencil(m, digit, x, z, y, surface="glow:white*0.14"):
+    """A painted digit on a wall facing -y, 1.5 wide and 2.8 high, its middle at (x, z)."""
+    bars = {"a": (0, 1.25, 1.1, 0.3), "g": (0, 0, 1.1, 0.3), "d": (0, -1.25, 1.1, 0.3), "f": (-0.6, 0.66, 0.3, 1.04),
+            "b": (0.6, 0.66, 0.3, 1.04), "e": (-0.6, -0.66, 0.3, 1.04), "c": (0.6, -0.66, 0.3, 1.04)}
+    for name in STENCIL[digit]:
+        u, v, w, h = bars[name]
+        m.box((x + u, y, z + v), (w, 0.02, h), surface, 0)
+
+
+def wall_door(m, number):
+    """A service door set against the outer wall (the wall is 0.68 behind the middle), its number over it."""
+    m.box((0, 0.56, 1.7), (2.7, 0.24, 3.4), "concrete", 0.05)
+    m.box((0, 0.42, 1.45), (1.7, 0.08, 2.8), "paint_grey", 0.02)
+    m.box((0, 0.37, 0.3), (1.6, 0.03, 0.5), "gunmetal", 0)
+    for k in range(5):
+        m.box((0, 0.37, 2.1 + k * 0.12), (0.9, 0.03, 0.06), "black", 0)
+    m.box((0.55, 0.35, 1.3), (0.08, 0.06, 0.34), "galv", 0.01)
+    m.box((0, 0.25, 3.45), (2.3, 0.6, 0.14), "gunmetal", 0.03)
+    m.box((0, 0.12, 3.36), (0.8, 0.18, 0.04), "glow:white*3", 0)
+    m.halo((0, -0.02, 3.3), 0.9, "white", 0.2)
+    m.pool((0, -0.9, 0), 3.4, "white", 0.16)
+    for i, digit in enumerate(number):
+        stencil(m, digit, -0.95 + i * 1.9, 5.3, 0.66)
+    m.box((0, 0.66, 3.75), (3.4, 0.02, 0.16), "paint_yellow", 0)
+
+
+@prop(3, 1)
+def city_wall_door_07(m):
+    wall_door(m, "07")
+
+
+@prop(3, 1)
+def city_wall_door_08(m):
+    wall_door(m, "08")
+
+
+@prop(3, 1)
+def city_wall_door_09(m):
+    wall_door(m, "09")
+
+
 # -- the fronts: a ground floor to stand against the old buildings -----------------------------------------------------
 # The footprint is 2 deep: the street face is at y -1, the back against the building at y +1.
 def carcass(m, w, wall="concrete_dark", trim="concrete", roof=5.0):
