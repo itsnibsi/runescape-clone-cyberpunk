@@ -1,5 +1,6 @@
 //! World Doctor, first slice: everything a player can be sent to must be reachable on foot from where they start, or
-//! from a Line station (the Line is how the far regions are reached).
+//! from a Line station (the Line is how the far regions are reached). What is only there at some stage of a character's
+//! progress ("appears when") is left out of the way: a door that goes away later closes nothing off for good.
 
 use crate::diag::{Category, Diagnostic};
 use shared::collision::CollisionMap;
@@ -37,7 +38,8 @@ fn flood(collision: &CollisionMap, seeds: &[TileCoord]) -> HashSet<TileCoord> {
 }
 
 fn standable(map: &WorldMap, at: TileCoord) -> bool {
-    !map.collision
+    !map.stages
+        .base()
         .get(at)
         .contains(shared::collision::CollisionFlags::BLOCKED)
 }
@@ -47,7 +49,7 @@ fn approachable(map: &WorldMap, reached: &HashSet<TileCoord>, target: &Footprint
     (-1..=target.width).any(|dx| {
         (-1..=target.length).any(|dy| {
             let at = TileCoord::new(target.x + dx, target.y + dy, target.plane);
-            reached.contains(&at) && in_reach(&map.collision, at, target, true)
+            reached.contains(&at) && in_reach(map.stages.base(), at, target, true)
         })
     })
 }
@@ -92,7 +94,7 @@ pub fn reachable(map: &WorldMap, defs: &Defs) -> HashSet<TileCoord> {
     }
     seeds.retain(|t| standable(map, *t));
     let mut reached = HashSet::new();
-    flood_into(&map.collision, &mut reached, &seeds);
+    flood_into(map.stages.base(), &mut reached, &seeds);
     let all: Vec<_> = climbs(map, defs).collect();
     let mut taken = vec![false; all.len()];
     loop {
@@ -110,7 +112,7 @@ pub fn reachable(map: &WorldMap, defs: &Defs) -> HashSet<TileCoord> {
         if arrivals.is_empty() {
             return reached;
         }
-        flood_into(&map.collision, &mut reached, &arrivals);
+        flood_into(map.stages.base(), &mut reached, &arrivals);
     }
 }
 
@@ -382,7 +384,27 @@ mod tests {
         // With one side open it is fine.
         map.collision
             .remove(TileCoord::new(10, 9, 0), CollisionFlags::WALL_N);
+        map.stages = shared::stages::Stages::new(map.collision.clone());
         assert!(unreachable(&map, &defs()).is_empty());
+    }
+
+    #[test]
+    fn a_door_that_goes_away_later_closes_nothing_off_but_a_wall_does() {
+        // A thing walled in, but for one tile that is only blocked at some stage of a character's progress.
+        let (mut collision, door) = (open_square(), TileCoord::new(10, 8, 0));
+        for (x, y) in (8..=12).flat_map(|x| (8..=12).map(move |y| (x, y))) {
+            let at = TileCoord::new(x, y, 0);
+            if (x == 8 || x == 12 || y == 8 || y == 12) && at != door {
+                collision.add(at, CollisionFlags::BLOCKED);
+            }
+        }
+        let mut map = fixture(collision.clone());
+        map.collision.add(door, CollisionFlags::BLOCKED);
+        map.objects.push(placed("object.window", 10, 10, 0));
+        assert!(unreachable(&map, &defs()).is_empty());
+        collision.add(door, CollisionFlags::BLOCKED);
+        map.stages = shared::stages::Stages::new(collision);
+        assert_eq!(keys(&unreachable(&map, &defs())), ["object.window"]);
     }
 
     #[test]
