@@ -507,10 +507,15 @@ pub fn run(
                         .iter()
                         .map(|l| l.as_str())
                         .collect();
-                    // A tour says one line a place (`dev_tour.gd`).
+                    // A tour says one line a place (`dev_tour.gd`), `--costs` one a part (`dev_costs.gd`).
                     let mut output: Vec<String> = seen
                         .iter()
-                        .filter_map(|l| l.strip_prefix("STOP:").or(l.strip_prefix("SHEET:")))
+                        .filter_map(|l| {
+                            l.strip_prefix("STOP:")
+                                .or(l.strip_prefix("SHEET:"))
+                                .or(l.strip_prefix("COSTS:"))
+                                .or(l.strip_prefix("PARTS:"))
+                        })
                         .map(|l| format!("  {l}"))
                         .collect();
                     output.push(format!("ok    shot ({} s) {}", secs(), tail.join(" ")));
