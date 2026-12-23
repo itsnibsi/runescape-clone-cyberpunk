@@ -48,6 +48,7 @@
   "20,13": {"who": "npc.cross_courier", "pose": "warm", "at": [19.88, 13.0], "face": 3},
   "21,54": {"who": "npc.cross_preacher", "pose": "talk", "face": 0},
   "22,18": {"who": "npc.dockhand_mara", "pose": "arms"},
+  "237,23": {"who": "npc.road_scrapper", "pose": "crouch", "at": [236.8, 23.0], "face": 3, "prop": "tool"},
   "271,39": {"who": "npc.coke_salvager", "pose": "hammer", "face": 3},
   "273,40": {"who": "npc.coke_commuter", "pose": "carry", "face": 0},
   "275,41": {"who": "npc.coke_foreman", "pose": "arms"},
