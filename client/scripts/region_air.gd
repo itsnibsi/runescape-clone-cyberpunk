@@ -1,7 +1,7 @@
 extends RefCounted
 ## The air of each stretch of country: how light, how clear and how wet it is, and what drifts in it. It is one night, and
 ## where you stand in it matters: the last of the dusk is in the west, over the Grainlands, and the City's murk is in the
-## east. Between them the woods hold mist, the Cokeworks breathes soot and Pleasant Acres has the clear sky it was sold with.
+## east. Between them the woods hold mist, the Cokeworks breathes soot through a thin rain and Pleasant Acres has the clear sky it was sold with.
 ## A place says only what is unlike the open country round it (`PLAIN`); `at` blends them, so a border is a walk, not a line.
 
 const Atmosphere := preload("res://scripts/atmosphere.gd")
@@ -46,13 +46,13 @@ const PLACES: Array[Dictionary] = [
 	{"area": Rect2(196, -64, 50, 192), "fade": 26.0, "look": {
 		"moon": Color(0.70, 0.80, 1.0), "moon_energy": 0.80, "ambient": Color(0.35, 0.44, 0.62),
 		"fog": Color(0.15, 0.19, 0.25), "fog_from": 40.0, "cloud": 0.35, "rain": 0.25, "damp": 0.25, "embers": 0.0}},
-	# The Cokeworks: brown air lit from below, and soot instead of rain.
+	# The Cokeworks: brown air lit from below, soot, and a thin cold rain for the heat to show against.
 	{"area": Rect2(262, -64, 64, 192), "fade": 18.0, "look": {
 		"moon": Color(0.80, 0.70, 0.62), "moon_energy": 0.42,
 		"ambient": Color(0.50, 0.41, 0.37), "ambient_energy": 0.86,
 		"fog": Color(0.27, 0.185, 0.135), "fog_from": 14.0, "fog_to": 260.0, "fog_density": 0.88,
 		"mid": Color(0.17, 0.115, 0.09), "top": Color(0.05, 0.04, 0.045), "city": 1.7, "dusk": 1.2, "cloud": 1.25,
-		"rain": 0.0, "damp": 0.34, "embers": 2.0,
+		"rain": 0.4, "damp": 0.40, "embers": 2.0,
 		"motes": 1.0, "mote": Color(0.30, 0.27, 0.26), "drift": Vector3(0.25, -0.55, 0.1),
 		"hear_wind": 0.0, "hear_works": 1.0}},
 	# The dead highway: pale, flat and empty, with nothing to stop the wind.

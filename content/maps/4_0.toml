@@ -895,15 +895,6 @@ y = 50
 rot = 0
 
 [[object]]
-key = "object.works_lumps"
-x = 290
-y = 50
-rot = 0
-nudge = [-5, -25]
-yaw = -2
-scale = 115
-
-[[object]]
 key = "object.works_soot"
 x = 308
 y = 50
@@ -1390,12 +1381,6 @@ y = 49
 rot = 0
 
 [[object]]
-key = "object.drums"
-x = 295
-y = 50
-rot = 0
-
-[[object]]
 key = "object.pipes_rack"
 x = 258
 y = 62
@@ -1627,12 +1612,6 @@ rot = 0
 key = "object.lamp_work"
 x = 294
 y = 58
-rot = 0
-
-[[object]]
-key = "object.cable_reel"
-x = 296
-y = 52
 rot = 0
 
 [[object]]
@@ -2848,15 +2827,6 @@ rot = 0
 [[object]]
 key = "object.works_coal"
 x = 289
-y = 49
-rot = 0
-nudge = [10, 8]
-yaw = -17
-scale = 120
-
-[[object]]
-key = "object.works_coal"
-x = 289
 y = 51
 rot = 0
 nudge = [-6, -1]
@@ -3158,6 +3128,133 @@ rot = 0
 nudge = [-3, -4]
 yaw = -15
 scale = 105
+
+[[object]]
+key = "object.coke_hot_car"
+x = 278
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track"
+x = 278
+y = 49
+rot = 0
+
+[[object]]
+key = "object.coke_track"
+x = 278
+y = 51
+rot = 0
+
+[[object]]
+key = "object.coke_track"
+x = 278
+y = 53
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 280
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 282
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 284
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 286
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 288
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 290
+y = 47
+rot = 0
+
+[[object]]
+key = "object.quench_tower"
+x = 291
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_wharf"
+x = 294
+y = 50
+rot = 0
+
+[[object]]
+key = "object.coke_belt"
+x = 296
+y = 52
+rot = 0
+
+[[object]]
+key = "object.coke_barrow"
+x = 282
+y = 49
+rot = 0
+
+[[object]]
+key = "object.coke_barrow"
+x = 284
+y = 48
+rot = 0
+yaw = 25
+
+[[object]]
+key = "object.works_shift_board"
+x = 284
+y = 45
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 277
+y = 47
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 281
+y = 47
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 285
+y = 48
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 289
+y = 47
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 280
+y = 54
+rot = 0
 
 [[npc]]
 key = "npc.outfall"

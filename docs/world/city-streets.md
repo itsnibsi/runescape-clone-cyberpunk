@@ -99,7 +99,7 @@ split and the paint laid together.
 Built at x 914..961, y 63..115, north of the gate square; it feeds the queues. People come off the tram, wait in one of
 three numbered pens, then walk under the wash frame (`city_decon_arch`) in the passage and follow the arrows south to
 the queue's mouth. A pen is tall mesh panels on concrete feet (`city_pen_fence`), tight rows of benches, and a shell
-(`city_pen_shell_*`: pale slab, roof over the back, the number over the gate, one real light). The pens stand clear of
+(`city_pen_shell_*`: pale slab, an open lamp frame over the back, the number painted inside the gate so nothing hides the people, one real light). The pens stand clear of
 the two shop doors behind them, with a three tile walk (y 112..114) along the fronts. Every bag stays behind in one heap
 (`city_luggage_mountain`) by the intake post. **People** are placed: see "The ring's people" below.
 

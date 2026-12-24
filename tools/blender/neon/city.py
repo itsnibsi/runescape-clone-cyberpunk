@@ -899,7 +899,8 @@ def city_pen_shell_03(m):
 
 
 def pen_shell(m, number):
-    """What a pen is apart from its fences: a pale slab, a roof over the back, its number over the gate, cold light."""
+    """What a pen is apart from its fences: a pale slab, a caged lamp frame over the back, cold light, and its number
+    painted inside the gate. Nothing solid stands or hangs where it could hide somebody from either side."""
     m.box((0, 0, 0.045), (11.9, 7.7, 0.05), "concrete", 0)
     for x in (-3.0, 3.0):
         for y in (-2.0, 1.8):
@@ -907,20 +908,24 @@ def pen_shell(m, number):
     for x in (-5.6, 0.0, 5.6):
         for y in (0.6, 3.7):
             m.box((x, y, 1.9), (0.16, 0.16, 3.8), "gunmetal", 0.02)
-    m.box((0, 2.1, 3.88), (12.0, 3.6, 0.14), "gunmetal", 0.02)
-    for k in range(16):
-        m.box((-5.65 + k * 0.753, 2.1, 3.97), (0.32, 3.6, 0.06), "galv", 0)
-    m.box((0, 0.34, 3.78), (11.0, 0.12, 0.1), "glow:white*3", 0)
+    for y in (0.34, 3.84):
+        m.box((0, y, 3.86), (12.0, 0.14, 0.14), "gunmetal", 0.02)
+    for k in range(9):
+        m.box((-5.93 + k * 1.4825, 2.09, 3.9), (0.09, 3.6, 0.06), "galv", 0)
+    m.box((0, 0.34, 3.76), (11.0, 0.12, 0.08), "glow:white*3", 0)
     for x in (-3.0, 3.0):
-        m.box((x, 2.2, 3.78), (3.4, 0.16, 0.05), "glow:white*3", 0)
+        m.box((x, 2.2, 3.84), (3.4, 0.14, 0.05), "glow:white*3", 0)
         m.halo((x, 0.2, 3.75), 1.5, "white", 0.25)
     for x in (-2.15, 2.15):
         m.box((x, -3.55, 1.6), (0.18, 0.18, 3.2), "galv", 0.02)
-    m.box((0, -3.55, 3.98), (4.4, 0.14, 1.8), "gunmetal", 0.04)
-    m.box((0, -3.64, 4.82), (4.4, 0.05, 0.12), "paint_yellow", 0)
+        m.box((x, -3.55, 3.24), (0.3, 0.3, 0.1), "paint_yellow", 0.02)
+    # a black field over the lamps' pools, with the number large on it
+    m.box((0, -2.45, 0.088), (4.7, 2.35, 0.012), "black", 0)
+    for y in (-3.62, -1.28):
+        m.box((0, y, 0.092), (4.7, 0.09, 0.012), "paint_yellow", 0)
     for i, digit in enumerate(number):
-        stencil(m, digit, lambda u, v, x=-0.8 + i * 1.6: (x + u, -3.64, 3.95 + v), 0.82,
-                ("glow:white*0.55", "glow:white*0.55", "glow:white*0.4"))
+        stencil(m, digit, lambda u, v, x=-1.05 + i * 2.1: (x + u, -2.45 + v, 0.1), 1.25,
+                ("glow:white*0.55", "glow:white*0.55", "glow:white*0.4"), 0.32)
     m.light((0, -0.6, 3.4), "white", 5.0, 9.0)
 
 

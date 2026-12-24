@@ -235,3 +235,7 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
   so they fit the queues' namelessness and cost nothing to rename. The claimant's bay is 24, the number the paint skips.
   **Revisit if** one of them earns a quest and needs a name.
 - **The ring's people have placeholder names** (2026-12-24): jobs, not names (Number attendant, Claimant, Pump keeper, Grandparent), keys `npc.ring_*`. **Revisit** when one gets a story.
+- **The Cokeworks' area names are descriptive placeholders** (2026-12-24): the Battery, the Pour, the Yard, the Coal End, the
+  Canteen, Back Row, shifts A, B and C: what the people there would call them, cheap to rename (`docs/world/cokeworks.md`).
+- **It rains a little on the Cokeworks now** (2026-12-24, was: soot instead of rain): heat and soot read against cold rain.
+  **Revisit if** the brown air was better dry: `rain` in `client/scripts/region_air.gd`.
