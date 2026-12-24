@@ -1,0 +1,13 @@
+# Places each group has a copy of its own of (`docs/design/maps.md`, "Instances"). `min` to `max` are its tiles, both included,
+# on one `level`; `entry` is where whoever goes in stands, and `door` (x, y, level) where whoever goes out does. Creatures placed
+# inside stand only in the copies. `most` is how many people one copy takes. A script opens it: `enter_instance(key)`.
+
+# The lift shaft behind the core door on floor 1 of the Dead Tower.
+[[instance]]
+key = "instance.lift_shaft"
+min = [10, 153]
+max = [33, 165]
+level = -1
+entry = [22, 154]
+door = [22, 150, -1]
+most = 5

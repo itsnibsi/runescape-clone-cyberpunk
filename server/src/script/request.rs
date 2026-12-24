@@ -272,6 +272,22 @@ impl Keys {
                 reach: amount(values.next(), 0)?.min(MOST_REACH),
             },
             "on_mark" => Request::OnMark(entity(values.next())?),
+            "near" => Request::Near {
+                tiles: amount(values.next(), 1)?,
+                nth: amount(values.next(), 1)?,
+            },
+            "marked" => Request::Marked(amount(values.next(), 1)?),
+            "go_for" => Request::GoFor(entity(values.next())?),
+            "call_in" => {
+                let key = text(values.next())?;
+                let npc = key.strip_prefix("npc.").ok_or("call_in takes an npc key")?;
+                Request::CallIn {
+                    npc: npc.to_string(),
+                    amount: amount(values.next(), 1)?,
+                }
+            }
+            "enter_instance" => Request::EnterInstance(text(values.next())?),
+            "leave_instance" => Request::LeaveInstance,
             "noise" => Request::Noise(amount(values.next(), 1)?),
             "sure" => Request::Sure(amount(values.next(), 1)?),
             "afflict" => {

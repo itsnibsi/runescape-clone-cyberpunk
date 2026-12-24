@@ -20,6 +20,8 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Servers others can join: passwords and limits `server/src/access.rs`, certificates `server/src/tls.rs`, the client's side `client-ext/src/session/wire.rs`. ADR 0036, `docs/guides/host.md`.
 - Dropped lines and taking a character over: `world::away`, the claims and the line at a full server `server/src/online.rs`, the tick runner's
   `hand_over`; tests `away_tests.rs`, `server/tests/realm.rs`. `protocol.md`.
+- Copies of a place for one group: `content/instances.toml`, `shared/src/instances.rs`, `world::copies`; tests `copies_tests.rs`. ADR 0039.
+- Whose kill and whose loot: `world::credit`; the rule is `kill_credit` in Luau. `combat.md`.
 - Whispers, world channel, parties, `/who`, `/ignore`: commands `shared/src/social.rs`, rules `world::social`.
 - Trading between players: `world::trade` (request, offers, the swap; tests `trade_tests.rs`), the paired save in
   `persist/actor.rs`, the window `content/ui/trade.toml` with `ui/trade_panel.gd`. `design/economy.md`.

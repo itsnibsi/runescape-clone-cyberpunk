@@ -165,6 +165,9 @@ pub struct FightDef {
     /// Everyone credited with it gets a roll of its drops of their own, instead of one that goes round.
     #[serde(default)]
     pub each: bool,
+    /// Health it gets back every beat, even in the middle of a fight.
+    #[serde(default)]
+    pub mends: u32,
     #[serde(default)]
     pub drops: DropsDef,
 }

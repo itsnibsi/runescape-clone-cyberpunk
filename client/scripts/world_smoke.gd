@@ -14,7 +14,7 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const GROUPS := [
 	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering"],
 	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange"],
-	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
+	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "instance", "logging_out"],
 ]
 
 func run(args: PackedStringArray) -> void:
@@ -2477,6 +2477,37 @@ func _jumping(world: Node3D, conn: Node) -> Variant:
 		return "walking did not call the departure off"
 	if world.map.prepared_left() != 0:
 		return "a jump called off left %d squares to build" % world.map.prepared_left()
+	return ""
+
+## The core door in the Dead Tower lets you into a shaft of your own, where the boss stands, and out again. It is not there from outside.
+func _instance(world: Node3D, conn: Node) -> Variant:
+	await _pause()
+	conn.say("::god")
+	await _pause()
+	conn.say("::tele 22 150 -1")
+	var own: int = conn.own_id()
+	if not await _until(func() -> bool: return conn.entity_position(own) == Vector2(22, 150)):
+		return "never stood at the core door"
+	var door: int = world._library.id_of("object.tower_core_door")
+	var boss := func() -> bool:
+		return world.npcs.values().any(func(n: Dictionary) -> bool: return n.name == "Superintendent")
+	await _pause()
+	if boss.call():
+		return "the Superintendent is seen from outside"
+	conn.interact_object(door, 18, 152, 0, true)
+	if not await _until(func() -> bool: return conn.entity_position(own).y >= 153.0):
+		return "the door did not open; %s" % [world.messages.lines().slice(-2)]
+	if not await _until(boss):
+		return "nobody is in the shaft"
+	await _pause()
+	conn.interact_object(door, 18, 152, 0, true)
+	if not await _until(func() -> bool: return conn.entity_position(own).y < 152.0 and not boss.call()):
+		return "the door did not let us out; %s" % [world.messages.lines().slice(-2)]
+	await _pause()
+	conn.say("::god")
+	await _pause()
+	conn.say("::tele 32 32 0")
+	await _until(func() -> bool: return conn.entity_position(own) == Vector2(32, 32))
 	return ""
 
 ## The Dead Tower's windows light with a var, on the tower itself and on the one the horizon draws from afar.

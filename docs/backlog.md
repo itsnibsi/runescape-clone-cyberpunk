@@ -190,8 +190,12 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 - **A use for carried weight** (2026-12-24): it only made running cost more, and running is free now. Perhaps drones, carts or pack upgrades.
 
 ## Active combat, after the first pass (2026-12-24)
-- A wide blow hits only whom it is meant for, not others standing on its mark. Wanted for fights in a party.
-- Creatures that shoot, combos, aimed weapons, the combat triangle, fights between players, a boss for five (online stage 4).
+- A wide blow of an ordinary creature hits only whom it is meant for; only the Superintendent's strike everybody on the mark (`all` in a tell).
+- Creatures that shoot, combos, aimed weapons, the combat triangle, fights between players.
+
+## Group play, after the first boss (2026-12-25)
+- Finding a group for you, roles and healing, harder versions, lockouts, rolling for loot, raids, more bosses.
+- Instances whose objects are their own in each copy (doors that open, things used up; ADR 0039).
 
 ## The Exchange, after the first version (2026-12-24)
 - Price graphs, clerks in other places, collecting into the bank, traders run by the server, Postgres.

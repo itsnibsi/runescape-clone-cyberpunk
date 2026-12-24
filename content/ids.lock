@@ -2,8 +2,8 @@
 version = 1
 
 [next]
-item = 114
-npc = 259
+item = 115
+npc = 260
 object = 1092
 var = 42
 shop = 10
@@ -63,6 +63,7 @@ hard_hat = 13
 heavy_cell = 60
 hunters_mask = 111
 hydraulic_spreader = 61
+inspection_gloves = 114
 jammed_ticket_printer = 99
 jerky = 112
 logic_board = 62
@@ -381,6 +382,7 @@ silt_shoal = 79
 slag_rat = 19
 stationmaster_ostrik = 7
 sunken_trench = 80
+superintendent = 259
 tide_gate = 81
 tower_rat = 239
 yard_guard = 21

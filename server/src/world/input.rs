@@ -222,17 +222,19 @@ impl World {
         // A saved tile that is now blocked or off the loaded map must not strand the character.
         let vars: BTreeMap<u32, i32> = profile.vars.iter().copied().collect();
         let stage = self.stage_for(&vars);
+        // Nobody begins in a place that is one group's.
+        let saved = self.outside(profile.position);
         let pos = if stage
             .map
             .as_deref()
             .unwrap_or(&self.collision)
-            .get(profile.position)
+            .get(saved)
             .contains(CollisionFlags::BLOCKED)
         {
             tracing::warn!(character = profile.character_id, saved = ?profile.position, "saved position unusable; using spawn");
             self.cfg.spawn
         } else {
-            profile.position
+            saved
         };
         let arrival = profile.arrive.then(|| self.arrival()).flatten();
         let pos = arrival.as_ref().and_then(|a| a.start()).unwrap_or(pos);

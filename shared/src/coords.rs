@@ -1,7 +1,7 @@
 //! Tile coordinates and directions. +x is east, +y is north.
 
 use crate::constants::{CHUNK_SIZE, MAP_SQUARE_SIZE};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, Serializer};
 
 /// Compass direction of a single step.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -44,17 +44,54 @@ impl Direction {
 }
 
 /// A tile in the world: global x/y plus its level (`plane`): 0 is the ground, upper floors count up, below ground counts
-/// down. Levels are not capped.
+/// down.
+///
+/// The server also keeps copies of a place for one group each: copy `n` is the same tiles `n * COPY_PLANES` planes up, so
+/// that whatever tells planes apart tells copies apart. Collision is read from the real plane, and only that is ever
+/// written or sent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct TileCoord {
     pub x: i32,
     pub y: i32,
+    #[serde(serialize_with = "real_only")]
     pub plane: i16,
+}
+
+/// Planes between a place and its next copy: real levels run from -32 to 31.
+pub const COPY_PLANES: i16 = 64;
+
+/// The level a plane is on, whichever copy it belongs to.
+pub const fn real_plane(plane: i16) -> i16 {
+    let half = COPY_PLANES / 2;
+    plane.wrapping_add(half).rem_euclid(COPY_PLANES) - half
+}
+
+#[expect(clippy::trivially_copy_pass_by_ref, reason = "serde's signature")]
+fn real_only<S: Serializer>(plane: &i16, to: S) -> Result<S::Ok, S::Error> {
+    to.serialize_i16(real_plane(*plane))
 }
 
 impl TileCoord {
     pub const fn new(x: i32, y: i32, plane: i16) -> Self {
         Self { x, y, plane }
+    }
+
+    /// The same tile in the world everybody shares.
+    pub const fn real(self) -> Self {
+        Self::new(self.x, self.y, real_plane(self.plane))
+    }
+
+    /// Which copy of the place this is; 0 for the world everybody shares.
+    pub const fn copy(self) -> i16 {
+        self.plane
+            .wrapping_add(COPY_PLANES / 2)
+            .div_euclid(COPY_PLANES)
+    }
+
+    /// The same tile in copy `number`, which is at most 500.
+    pub const fn in_copy(self, number: i16) -> Self {
+        let plane = real_plane(self.plane).wrapping_add(number.wrapping_mul(COPY_PLANES));
+        Self::new(self.x, self.y, plane)
     }
 
     /// The neighbouring tile one step in `dir`, same plane.
@@ -113,6 +150,22 @@ mod tests {
             assert_eq!(d.delta(), delta, "{d:?}");
         }
         assert_eq!(Direction::ALL.len(), 8);
+    }
+
+    #[test]
+    fn a_copy_is_a_plane_of_its_own_and_is_never_written_down() {
+        for plane in [-32, -1, 0, 8, 31] {
+            let here = TileCoord::new(3, 4, plane);
+            assert_eq!((here.copy(), here.real()), (0, here));
+            for number in [1, 2, 500] {
+                let there = here.in_copy(number);
+                assert_ne!(there.plane, plane);
+                assert_eq!((there.copy(), there.real()), (number, here));
+                assert_eq!(there.in_copy(0), here);
+                let sent = postcard::to_allocvec(&there).unwrap();
+                assert_eq!(postcard::from_bytes::<TileCoord>(&sent).unwrap(), here);
+            }
+        }
     }
 
     #[test]

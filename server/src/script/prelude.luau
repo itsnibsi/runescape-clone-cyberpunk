@@ -224,6 +224,52 @@ function noise(tiles)
     return yield("noise", tiles)
 end
 
+-- Ask for the first, the second and so on until there is no more.
+local function everyone(ask)
+    local ids = {}
+    while true do
+        local id = ask(#ids + 1)
+        if id == 0 then
+            return ids
+        end
+        table.insert(ids, id)
+    end
+end
+
+-- The ids of the players within `tiles` of the run's owner, nearest first.
+function players_near(tiles)
+    return everyone(function(nth)
+        return yield("near", tiles, nth)
+    end)
+end
+
+-- The ids of the players under the blow the owner is winding up. Ask before `on_mark`, which ends it.
+function players_marked()
+    return everyone(function(nth)
+        return yield("marked", nth)
+    end)
+end
+
+-- The creature whose run it is turns on another player. False if they are gone.
+function go_for(target)
+    return yield("go_for", entity(target))
+end
+
+-- `count` of a creature appear beside the one whose run it is; only in a copy of an instance. Returns how many.
+function call_in(npc, count)
+    return yield("call_in", npc, count)
+end
+
+-- Take the player into their group's own copy of an instance (`content/zones.toml`): "ok", "full" or "shut".
+function enter_instance(key)
+    return yield("enter_instance", key)
+end
+
+-- Take the player out by its door. False if they are in none.
+function leave_instance()
+    return yield("leave_instance")
+end
+
 function move_to(x, y, level)
     return yield("move_to", x, y, level)
 end

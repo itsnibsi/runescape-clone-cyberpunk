@@ -267,7 +267,8 @@ blocks_projectiles = true
 model = "neon/footing/core_door.glb"
 category = "tower"
 name = "Core door"
-examine = "Very shut."
+examine = "Very shut. Beside it a button is lit, and asks you to hold."
+options = ["Open"]
 width = 8
 blocks_projectiles = true
 

@@ -470,6 +470,8 @@ impl World {
                 Answer::Go
             }
             Request::OpenExchange => Answer::Yes(self.open_exchange(id, out)),
+            Request::EnterInstance(key) => Answer::Word(self.enter_instance(id, &key, out)),
+            Request::LeaveInstance => Answer::Yes(self.leave_instance(id, out)),
             Request::OpenShop(shop) => {
                 Answer::Yes(shop.is_some_and(|shop| self.open_shop(id, shop)))
             }
@@ -496,7 +498,7 @@ impl World {
                 Answer::Number(self.players.get(&id).map_or(0, |p| i32::from(p.charge)))
             }
             Request::MoveTo { x, y, level } => {
-                Answer::Yes(self.move_player(id, TileCoord::new(x, y, level), out))
+                Answer::Yes(self.move_by_script(id, TileCoord::new(x, y, level), out))
             }
             Request::Say(_)
             | Request::Options(_)
@@ -515,6 +517,10 @@ impl World {
             | Request::Noise(_)
             | Request::Mark { .. }
             | Request::OnMark(_)
+            | Request::Near { .. }
+            | Request::Marked(_)
+            | Request::GoFor(_)
+            | Request::CallIn { .. }
             | Request::Sure(_)
             | Request::TakeShot { .. }
             | Request::AbilityStat { .. }
@@ -656,7 +662,7 @@ fn script_player(id: PlayerId, player: &Player) -> ScriptEntity {
         name: player.name.clone(),
         x: player.pos.x,
         y: player.pos.y,
-        level: player.pos.plane,
+        level: player.pos.real().plane,
     }
 }
 

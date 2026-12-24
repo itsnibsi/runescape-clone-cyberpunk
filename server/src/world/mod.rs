@@ -44,6 +44,9 @@ mod combat_tests;
 mod command_tests;
 #[cfg(test)]
 mod conservation_tests;
+mod copies;
+#[cfg(test)]
+mod copies_tests;
 mod credit;
 #[cfg(test)]
 mod credit_tests;
@@ -119,6 +122,8 @@ mod skills;
 #[cfg(test)]
 mod skills_tests;
 mod station;
+#[cfg(test)]
+mod superintendent_tests;
 mod trade;
 #[cfg(test)]
 mod trade_golden_tests;
@@ -203,6 +208,8 @@ pub struct WorldConfig {
     pub clinics: Vec<TileCoord>,
     /// Tile rectangles with a rule (`shared::zones`).
     pub zones: Vec<shared::zones::Zone>,
+    /// Places each group has a copy of (`copies.rs`).
+    pub instances: Vec<shared::instances::Instance>,
     /// The Exchange's numbers (`shared::exchange`); without them it is shut.
     pub exchange: Option<shared::exchange::Rules>,
     pub max_intents_per_player_per_tick: usize,
@@ -243,6 +250,7 @@ impl Default for WorldConfig {
             spawn: TileCoord::new(32, 32, 0),
             clinics: Vec::new(),
             zones: Vec::new(),
+            instances: Vec::new(),
             exchange: None,
             max_intents_per_player_per_tick: DEFAULT_MAX_INTENTS_PER_TICK,
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
@@ -396,6 +404,7 @@ pub struct World {
     bestiary: BTreeMap<String, SceneNpc>,
     /// Entity ids of the NPCs it made.
     spawned: BTreeSet<u32>,
+    copies: copies::Copies,
     /// `::mark` bookmarks, by name.
     marks: BTreeMap<String, TileCoord>,
     /// `::save` savestates when there is no folder to keep them in, by name.
@@ -407,8 +416,10 @@ impl World {
         World::with_scene(cfg, collision, Scene::default())
     }
 
-    pub fn with_scene(cfg: WorldConfig, collision: CollisionMap, scene: Scene) -> World {
+    pub fn with_scene(cfg: WorldConfig, collision: CollisionMap, mut scene: Scene) -> World {
         let mut rng = Rng(cfg.seed);
+        let mut copies = copies::Copies::default();
+        copies.keep(&mut scene.npcs, &cfg.instances);
         let marks = match &cfg.marks_file {
             Some(path) if cfg.dev => devtools::read_marks(path),
             _ => BTreeMap::new(),
@@ -505,6 +516,7 @@ impl World {
             abilities: scene.abilities,
             bestiary: scene.bestiary,
             spawned: BTreeSet::new(),
+            copies,
             marks,
             dev_states: BTreeMap::new(),
         };
@@ -558,6 +570,7 @@ impl World {
         self.stage_away(&mut out);
         self.stage_caches();
         self.stage_respawns();
+        self.stage_copies();
         self.stage_shops();
         self.stage_exchange(&mut out);
         self.stage_playtime();

@@ -30,16 +30,16 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccc..............",
   "cccccccccccccccccccccccccccccccccccccccccccccccccc..............",
   "cccccccccccccccccccccccccccccccccccccccccccccccccc..............",
-  "cccccccccc........................cccccccccccccccccccccc........",
-  "cccccccccc........................cccccccccccccccccccccc........",
-  "cccccccccc........................cccccccccccccccccccccc........",
-  "cccccccccc........................cccccccccccccccccccccc........",
-  "cccccccccc........................cccccccccccccccccccccc........",
-  "cccccccccc........................cccccccccccccccccccccc........",
-  "cccccccccc........................cccccccccccccccccccccc........",
-  "cccccccccc........................cccccccccccccccccccccc........",
-  "cccccccccc........................cccccccccccccccccccccc........",
-  "cccccccccc........................cccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
+  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc........",
@@ -1370,6 +1370,102 @@ x = 16
 y = 144
 rot = 0
 
+[[object]]
+key = "object.tower_column"
+x = 13
+y = 159
+rot = 0
+
+[[object]]
+key = "object.tower_column"
+x = 29
+y = 159
+rot = 0
+
+[[object]]
+key = "object.tower_hall_light"
+x = 21
+y = 154
+rot = 0
+
+[[object]]
+key = "object.tower_hall_light"
+x = 17
+y = 162
+rot = 0
+
+[[object]]
+key = "object.tower_hall_light"
+x = 26
+y = 162
+rot = 0
+
+[[object]]
+key = "object.tower_hall_light_tired"
+x = 12
+y = 164
+rot = 0
+
+[[object]]
+key = "object.tower_hall_light_tired"
+x = 31
+y = 157
+rot = 0
+
+[[object]]
+key = "object.tower_debris"
+x = 11
+y = 157
+rot = 0
+
+[[object]]
+key = "object.tower_debris"
+x = 32
+y = 164
+rot = 0
+
+[[object]]
+key = "object.tower_debris"
+x = 23
+y = 165
+rot = 0
+
+[[object]]
+key = "object.footing_cable_run"
+x = 12
+y = 165
+rot = 0
+
+[[object]]
+key = "object.footing_cable_run"
+x = 17
+y = 165
+rot = 0
+
+[[object]]
+key = "object.footing_cable_run"
+x = 22
+y = 165
+rot = 0
+
+[[object]]
+key = "object.footing_cable_run"
+x = 27
+y = 165
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 10
+y = 162
+rot = 1
+
+[[object]]
+key = "object.tower_floor_inlay"
+x = 20
+y = 158
+rot = 0
+
 [[npc]]
 key = "npc.tower_rat"
 x = 41
@@ -1429,3 +1525,8 @@ key = "npc.floor_sweeper"
 x = 0
 y = 159
 route = [[6, 159], [-3, 159]]
+
+[[npc]]
+key = "npc.superintendent"
+x = 21
+y = 161

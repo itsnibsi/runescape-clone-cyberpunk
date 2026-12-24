@@ -70,6 +70,15 @@ Any two creatures can fight; all creatures are melee.
 - **Loot** is rolled once and goes to them in turn. With `each = true` in its `fight` everyone the kill counts for gets a roll of their own.
 - Tests: `credit_tests.rs`.
 
+## The Superintendent
+One boss for five, in the lift shaft (`maps.md`, "Instances"). Everything about it is data and Luau: `npc.superintendent`, `combat/superintendent.luau`.
+- **It mends itself** 10 health a beat (`mends`), more than one person of level 15 takes off. That, not a lock, is why it takes a group.
+- Every third attack is shown: a wide slam that strikes **everybody** under it (`all` in a tell), or an aimed ram. Then it turns on
+  somebody at random. Whoever it is on can parry the ram, and it reels for the whole group.
+- At 60% it slams a tile wider, and every twelfth attack calls two floor sweepers.
+- Everyone credited gets a roll of their own: scrip always, then parts, or 1 in 16 the inspection gloves.
+- Proof, by bots through the real door: `superintendent_tests.rs`.
+
 ## The recovery cache
 - It stands on the tile where you fell; only you are told of it. Left click or **Recover** walks over and takes what fits;
   the rest stays and the clock keeps running.
@@ -112,7 +121,7 @@ Any two creatures can fight; all creatures are melee.
 - Dev: `::adrenaline 100`, `::die`, `::setlevel <skill> <level>`.
 
 ## Content
-`fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard, each, drops = {
+`fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard, each, mends, drops = {
 always, main = [{ item, count, weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a worn
 item (`speed` only on a main-hand weapon, and required there); `heal` and `actions = ["Eat"]` on food. A creature with its
 own way of fighting binds `attack:<npc key>` in a script.

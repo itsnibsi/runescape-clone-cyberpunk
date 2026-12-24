@@ -5,7 +5,7 @@
 //! blocked.
 
 use crate::constants::{MAP_SQUARE_SIZE, MAP_SQUARE_TILES};
-use crate::coords::{Direction, TileCoord};
+use crate::coords::{Direction, TileCoord, real_plane};
 use std::collections::HashMap;
 use std::ops::BitOr;
 use std::sync::Arc;
@@ -60,7 +60,7 @@ impl CollisionMap {
     fn square(&mut self, sx: i32, sy: i32, plane: i16) -> &mut [CollisionFlags] {
         Arc::make_mut(
             self.squares
-                .entry((sx, sy, plane))
+                .entry((sx, sy, real_plane(plane)))
                 .or_insert_with(|| vec![CollisionFlags::EMPTY; SQUARE_AREA].into()),
         )
     }
@@ -68,7 +68,7 @@ impl CollisionMap {
     /// Flags at `t`; [`CollisionFlags::BLOCKED`] if the square is not loaded.
     pub fn get(&self, t: TileCoord) -> CollisionFlags {
         let (sx, sy) = t.map_square();
-        match self.squares.get(&(sx, sy, t.plane)) {
+        match self.squares.get(&(sx, sy, real_plane(t.plane))) {
             Some(grid) => grid[index(t)],
             None => CollisionFlags::BLOCKED,
         }
@@ -145,7 +145,7 @@ impl CollisionMap {
                 let span = usize::try_from(span_tiles).unwrap_or(1);
                 let tile = TileCoord::new(tx, ty, origin.plane);
                 let (sx, sy) = tile.map_square();
-                if let Some(grid) = self.squares.get(&(sx, sy, origin.plane)) {
+                if let Some(grid) = self.squares.get(&(sx, sy, real_plane(origin.plane))) {
                     let src = index(tile);
                     let dst = usize::try_from((y + 1) * stride + x + 1).unwrap_or(0);
                     flags[dst..dst + span].copy_from_slice(&grid[src..src + span]);

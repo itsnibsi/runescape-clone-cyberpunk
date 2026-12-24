@@ -35,6 +35,9 @@ impl World {
         for word in self.combat_digest() {
             h.u64(word);
         }
+        for word in self.copies.digest() {
+            h.u64(word);
+        }
         for n in self.npcs.values() {
             h.tile(n.pos);
             for v in [n.busy, n.pause, n.stop as u64, n.linger, n.line as u64] {

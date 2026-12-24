@@ -353,6 +353,7 @@ fn dog() -> SceneNpc {
                 level: 1,
                 guard: false,
                 each: false,
+                mends: 0,
                 always: vec![Drop {
                     item: BAR,
                     count: [1, 1],

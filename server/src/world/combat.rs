@@ -254,10 +254,44 @@ impl World {
             c.landing = Some((tick, mark.reach == 0));
             return true;
         }
+        if mark.reach > 0 {
+            // It comes down all the same, on whoever else is there.
+            c.landing = Some((tick, false));
+        }
         if mark.slipped && mark.target == target {
             self.open(id, target);
         }
         false
+    }
+
+    /// The players under the blow `id` is winding up, by id.
+    pub(super) fn marked(&self, id: u32) -> Vec<u32> {
+        let Some(mark) = self.creature(id).and_then(|c| c.mark) else {
+            return Vec::new();
+        };
+        let under = self.players.values().filter(|p| mark.covers(p.pos));
+        under.map(|p| p.id.0).collect()
+    }
+
+    /// Once a beat, a creature that mends itself does so in the middle of a fight too.
+    fn stage_mending(&mut self) {
+        if !self.tick.is_multiple_of(TICKS_PER_BEAT) {
+            return;
+        }
+        let mut mended = Vec::new();
+        for (&id, npc) in &mut self.npcs {
+            let Some(fight) = npc.scene.life.fight.as_ref().filter(|f| f.mends > 0) else {
+                continue;
+            };
+            let c = &mut npc.creature;
+            if c.target.is_some() && c.health < fight.health {
+                c.health = c.health.saturating_add(fight.mends).min(fight.health);
+                mended.push(id);
+            }
+        }
+        for id in mended {
+            self.tell_health(id);
+        }
     }
 
     /// `id` has been answered well by `by`: it reels, and they are the better for it.
@@ -763,6 +797,7 @@ impl World {
         ids.extend(self.npcs.keys());
         ids.sort_unstable();
         self.stage_bleeds(&ids);
+        self.stage_mending();
         for &id in &ids {
             self.drop_stale_abilities(id);
             if self.use_self_ability(id) {
@@ -1029,7 +1064,8 @@ impl World {
                 self.share_out(&fight, &whose, npc.pos);
                 credited = Some((whose, npc.scene.clone()));
             }
-            let spawned = self.spawned.remove(&victim);
+            // Nor does anything come back in a copy, while it stands.
+            let spawned = self.spawned.remove(&victim) || fell_at.copy() != 0;
             let wait = u64::from(fight.respawn) * TICKS_PER_BEAT;
             npc.creature = Creature {
                 health: fight.health,
@@ -1039,7 +1075,9 @@ impl World {
             npc.pos = npc.scene.pos;
             npc.busy = 0;
             // One made to order is gone for good.
-            if !spawned {
+            if spawned {
+                self.timers.retain(|(id, _), _| *id != victim);
+            } else {
                 self.respawning.push(Respawn {
                     at: self.tick + wait,
                     id: victim,
@@ -1115,7 +1153,7 @@ impl World {
         let (lines, mut told) = self.raise_death(id);
         self.tally(id, self.record.knocked_out);
         let fell = self.players.get(&id).map_or(self.cfg.spawn, |p| p.pos);
-        let clinic = wake_at(&self.clinics_for(id), self.cfg.spawn, fell);
+        let clinic = wake_at(&self.clinics_for(id), self.cfg.spawn, self.outside(fell));
         self.teleport(id, clinic);
         self.jumped.insert(id.0);
         self.end_work(id, "moved");

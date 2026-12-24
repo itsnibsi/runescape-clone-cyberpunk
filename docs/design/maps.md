@@ -206,6 +206,15 @@ A placed object or NPC may carry `var`, `from` and `until`: it is there, **for e
 - `content-check` counts a room behind a conditional door as reachable: it asks what can be walked to with nothing conditional in the way.
 - Try it: `::var crossing 1`, or the Dead Tower's town: `::tele footing`, then `::var footing_street 1`.
 
+## Instances
+A place each group has to itself (ADR 0039). `content/instances.toml` gives its rectangle on one level, where you stand going in, the door you
+come out at, and how many it takes. Place its creatures on the map as usual: they stand only in the copies, and do not come back in
+one once felled. A script opens it: `enter_instance(key)`, `leave_instance()` (`scripts/server/objects/instances.luau`).
+- You join the copy somebody of your party is in, else one you have been in yourself, else a new one. Leaving the party does not put you out.
+- A copy ends when nobody is in it and nothing lies in it. Knocked out, your recovery cache waits at the door; logged out, so do you.
+- The rectangle must be closed by walls, and hold nothing that runs dry: objects are shared by all copies.
+- The one there is: the lift shaft behind the core door on floor 1 of the Dead Tower.
+
 ## Client and server agreement
 At login the server sends a fingerprint of its maps and object and NPC definitions; a client with another one refuses to
 join.

@@ -87,13 +87,16 @@ impl World {
     /// Put new maps under a running world. `settings` gives the spawn, clinics and zones; the rest of it is ignored.
     ///
     /// Two placed creatures are the same one if they are of the same kind and have the same home.
-    pub fn apply_maps(&mut self, collision: CollisionMap, scene: Scene, settings: WorldConfig) {
+    pub fn apply_maps(&mut self, collision: CollisionMap, mut scene: Scene, settings: WorldConfig) {
+        self.end_copies();
+        self.copies.keep(&mut scene.npcs, &settings.instances);
         self.collision = collision;
         self.stages = scene.stages;
         self.restage();
         self.cfg.spawn = settings.spawn;
         self.cfg.clinics = settings.clinics;
         self.cfg.zones = settings.zones;
+        self.cfg.instances = settings.instances;
         self.cfg.exchange = settings.exchange;
         self.counters = scene.counters;
         self.arrival_shots = scene.arrival_shots;
@@ -184,7 +187,7 @@ impl World {
     }
 
     /// Set the script timers of a creature that has just been added.
-    fn arm_new(&mut self, id: u32, kind: u32) {
+    pub(super) fn arm_new(&mut self, id: u32, kind: u32) {
         let Some(scripts) = self.scripts.as_ref() else {
             return;
         };

@@ -93,6 +93,8 @@ pub struct Fight {
     pub guard: bool,
     /// What it leaves is rolled for everyone credited with it, not once.
     pub each: bool,
+    /// Health it gets back every beat of a fight.
+    pub mends: u32,
     pub always: Vec<Drop>,
     pub main: Vec<Drop>,
     /// Weight of the main table's "nothing".
@@ -656,6 +658,7 @@ fn fight(content: &Content, def: &FightDef, level: u32) -> Fight {
         level,
         guard: def.guard,
         each: def.each,
+        mends: def.mends,
         always: lines(&def.drops.always),
         main: lines(&def.drops.main),
         nothing: def.drops.nothing,

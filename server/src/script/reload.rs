@@ -59,7 +59,7 @@ fn stamp(content_dir: &Path, scripts: bool) -> Stamp {
             ),
         );
     };
-    for name in [LOCK_FILE, "zones.toml", "exchange.toml"] {
+    for name in [LOCK_FILE, "zones.toml", "instances.toml", "exchange.toml"] {
         let path = content_dir.join(name);
         if let Ok(meta) = path.metadata() {
             note(path, &meta);
