@@ -11,6 +11,7 @@ wait 2
 walk 938,101
 shot pens
 caption A family and one bag
+wait 1.5  # the camera is still gliding after the walk, and a click would miss
 do Talk to Waiting parent
 goal The parent answers | heard bag | 15
 wait 3
