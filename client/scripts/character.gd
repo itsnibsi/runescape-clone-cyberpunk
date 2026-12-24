@@ -32,6 +32,11 @@ const GROUND_SPEED := {"Walk": 1.0 / 0.6, "Run": 2.0 / 0.6}
 
 ## Standing still means working until this is cleared.
 var working := false
+## Nothing worn in the working hand is shown: it holds a tool just now (`work_tools.gd`).
+var empty_handed := false:
+	set(value):
+		empty_handed = value
+		_show_in_hand()
 ## The model is a thing rather than a person (a spot on the water): no clips, and it sits low.
 var still := false
 
@@ -245,7 +250,9 @@ func wear(models: Array) -> void:
 		_set_part(part, false)
 	var skeletons := _body.find_children("*", "Skeleton3D", true, false)
 	var brim := INF
-	for model: String in Array(_own) + models:
+	var waiting: Array = Array(_own) + models
+	var again := {}  # model -> the bone its second one hangs on
+	for model: String in waiting:
 		var scene := _scene(model)
 		if scene == null or skeletons.is_empty():
 			continue
@@ -255,7 +262,12 @@ func wear(models: Array) -> void:
 			piece.free()
 			continue
 		var skeleton: Skeleton3D = skeletons[0]
-		var bone := skeleton.find_bone(piece.get_meta("bone", ""))
+		# A pair names a second bone in `also` (`work gloves`): the same model is hung there on its own turn.
+		var on: String = again.get(model, piece.get_meta("bone", ""))
+		if piece.has_meta("also") and not again.has(model):
+			again[model] = piece.get_meta("also")
+			waiting.append(model)
+		var bone := skeleton.find_bone(on)
 		if bone < 0:
 			push_warning("%s names no bone of this skeleton" % model)
 			piece.free()
@@ -282,11 +294,17 @@ func wear(models: Array) -> void:
 			"trim": brim = minf(brim, piece.get_meta("brim"))
 			"hide": brim = -INF
 	_trim_hair(brim)
+	_show_in_hand()
 	for skeleton: Skeleton3D in skeletons:
 		Merge.dress(skeleton, _build)
 	if seen_through != null:
 		for part: GeometryInstance3D in _body.find_children("*", "GeometryInstance3D", true, false):
 			part.material_overlay = seen_through
+
+func _show_in_hand() -> void:
+	for holder: BoneAttachment3D in _pieces:
+		if holder.bone_name == "Wrist.R" and not holder.get_child(0).has_meta("glove"):
+			holder.visible = not empty_handed
 
 ## Drawn over the body and all it wears where something hides it (`seen_through.gdshader`); null for none.
 var seen_through: Material

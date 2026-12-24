@@ -36,7 +36,7 @@ value = 6
 weight_g = 200
 tradeable = true
 actions = ["Wear"]
-wear = { slot = "hands" }
+wear = { slot = "hands", model = "neon/items/worn_work_gloves.tscn" }
 
 [item.shiv]
 model = "neon/items/shiv.glb"

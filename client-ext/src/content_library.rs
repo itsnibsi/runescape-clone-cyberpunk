@@ -8,7 +8,9 @@ use shared::combat::{AbilityKind, Levels, combat_level, max_hit};
 use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS, TICK_MS, TICKS_PER_BEAT};
 use shared::containers::Layout;
 use shared::content::Facing;
-use shared::content::{ContentError, Defs, IdLock, LOCK_FILE, ObjectShape, VarValue, load_defs};
+use shared::content::{
+    ContentError, DataValue, Defs, IdLock, LOCK_FILE, ObjectShape, VarValue, load_defs,
+};
 use shared::coords::TileCoord;
 use shared::implant::capacity;
 use shared::map::HEIGHT_STEP_METRES;
@@ -46,6 +48,26 @@ fn skill_looks(defs: &Defs) -> Vec<SkillLook<'_>> {
             }
         })
         .collect()
+}
+
+/// The text at `path` (field names joined by dots) in the free `data` of an object or NPC; "" where there is none.
+fn text_at<'a>(defs: &'a Defs, key: &str, path: &str) -> &'a str {
+    let objects = defs.objects.get(key).map(|o| &o.data);
+    let Some(data) = objects.or_else(|| defs.npcs.get(key).map(|n| &n.data)) else {
+        return "";
+    };
+    let mut fields = path.split('.');
+    let mut found = fields.next().and_then(|field| data.get(field));
+    for field in fields {
+        found = match found {
+            Some(DataValue::Table(table)) => table.get(field),
+            _ => None,
+        };
+    }
+    match found {
+        Some(DataValue::Text(text)) => text,
+        _ => "",
+    }
 }
 
 #[derive(GodotClass)]
@@ -263,6 +285,13 @@ impl ContentLibrary {
     /// A stat's name as the player reads it; empty for a key that is not one.
     fn stat_name(&self, key: &str) -> &str {
         self.defs.stats.get(key).map_or("", |s| s.name.as_str())
+    }
+
+    /// The text at a dotted `path` in the free `data` of an object or NPC, for scripts that know what it means; "" for
+    /// an unknown key or path, or a value that is not text.
+    #[func]
+    fn data_text(&self, key: GString, path: GString) -> GString {
+        text_at(&self.defs, &key.to_string(), &path.to_string()).into()
     }
 
     /// Every stat as `{name, about, icon, gather, make}`, each "" where its declaration says nothing.
@@ -750,10 +779,32 @@ mod tests {
         reason = "test code: a panic is the failure report"
     )]
     use super::*;
-    use shared::content::{DataValue, StatDef};
+    use shared::content::StatDef;
 
     fn shipped() -> Defs {
         load_defs(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../content")).unwrap()
+    }
+
+    #[test]
+    fn the_text_at_a_path_in_data_is_found() {
+        let defs = shipped();
+        let found = text_at(&defs, "npc.fishing_spot", "gather.tool");
+        assert_eq!(found, "item.hand_line");
+        let found = text_at(&defs, "object.armoured_hulk", "gather.tool");
+        assert_eq!(found, "item.cutting_torch");
+    }
+
+    #[test]
+    fn there_is_no_text_at_an_unknown_key_or_path_or_in_a_value_of_another_kind() {
+        let defs = shipped();
+        assert_eq!(text_at(&defs, "npc.nobody", "gather.tool"), "");
+        assert_eq!(text_at(&defs, "npc.fishing_spot", "gather.nothing"), "");
+        assert_eq!(
+            text_at(&defs, "npc.fishing_spot", "gather.tool.further"),
+            ""
+        );
+        assert_eq!(text_at(&defs, "npc.fishing_spot", "gather.level"), "");
+        assert_eq!(text_at(&defs, "npc.fishing_spot", "gather"), "");
     }
 
     #[test]

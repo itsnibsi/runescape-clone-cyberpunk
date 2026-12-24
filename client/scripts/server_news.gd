@@ -3,6 +3,7 @@ extends Node
 ## hands over, named `_on_<type>`. Add one here when the protocol gains a message; anything it needs from the scene is
 ## reached through `world`.
 
+const WorkTools := preload("res://scripts/work_tools.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Goals := preload("res://scripts/ui/goals.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -13,6 +14,8 @@ const TICK_SECONDS := 0.1
 var _firing := 0  # the ability last queued, to be named over the player when the server starts it
 ## Entity ids whose next hit has been shown as a shot.
 var _shooters := {}
+var _fitted: Array = []  # models of implants that show
+const BRACE := "neon/items/worn_grip_brace.tscn"
 ## The camera as it was before the ride in on the cart turned it: pitch and distance, to give back at the end.
 var _before_cart := {}
 ## The camera on the way in: it holds on where the cart came from, then swings round to face the town, craning up over the cargo on the way.
@@ -182,9 +185,12 @@ func _on_equipment(event: Dictionary) -> void:
 	world._worn_ids = event.items.map(func(i: Dictionary) -> int: return i.item)
 	world.abilities.set_gun(world._library != null and world._worn_ids.any(func(id: int) -> bool: return world._library.item(id).get("gun", false)))
 	world._show_figures()
+	_dress_own()
+
+## What is worn, and what is fitted that shows. Implants are only told of one's own, so only one's own brace shows.
+func _dress_own() -> void:
 	if world.views.has(world.conn.own_id()):
-		var ids: Array = event.items.map(func(i: Dictionary) -> int: return i.item)
-		world.views[world.conn.own_id()].wear(world._worn_models(ids))
+		world.views[world.conn.own_id()].wear(world._worn_models(world._worn_ids) + _fitted)
 
 func _on_appearance(event: Dictionary) -> void:
 	if world.views.has(event.id):
@@ -226,6 +232,9 @@ func _on_skills(event: Dictionary) -> void:
 	world.slot_panels.equipment.show_constitution(levels.get("Constitution", 10))
 
 func _on_implants(event: Dictionary) -> void:
+	var brace: int = world._library.id_of("item.grip_brace")
+	_fitted = [BRACE] if event.items.any(func(i: Dictionary) -> bool: return i.item == brace) else []
+	_dress_own()
 	world.slot_panels.equipment.show_implants(event.items)
 	world.abilities.set_given(event.items.map(func(i: Dictionary) -> int: return world._library.item(i.item).get("gives", 0)))
 	world._show_charge()
@@ -263,6 +272,9 @@ func _on_wind_up(event: Dictionary) -> void:
 
 func _on_xp_gained(event: Dictionary) -> void:
 	world.xp_drops.add(event.name, event.amount)
+	# The only word of a catch the client gets: experience, while a line is out.
+	if world.views.has(world.conn.own_id()):
+		world.views[world.conn.own_id()].bite()
 
 func _on_health(event: Dictionary) -> void:
 	if world.views.has(event.id):
@@ -343,7 +355,7 @@ func _on_working(event: Dictionary) -> void:
 	var worked: Variant = Vector2(event.x, event.y) if event.active else null
 	world._jolt.set_working(event.id, worked, world.map.targets() if event.active else [])
 	if world.views.has(event.id):
-		world.views[event.id].set_working(worked)
+		world.views[event.id].set_working(worked, WorkTools.tool_at(world, worked) if event.active else "")
 
 func _on_departing(event: Dictionary) -> void:
 	# The server will move us in `ticks` ticks: build the place meanwhile, and dissolve; zero calls it off.
