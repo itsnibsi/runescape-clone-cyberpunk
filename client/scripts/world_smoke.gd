@@ -4,6 +4,7 @@ extends Node
 ## and entity views for a second player joining and leaving. Prints `WORLD_OK` or `WORLD_FAIL:<reason>`.
 
 const TIMEOUT_MS := 10000
+const FELLED := "the sweeper went before "
 const UiThemeOf := preload("res://scripts/ui/ui_theme.gd")
 const GroundItemsOf := preload("res://scripts/ground_items.gd")
 const TileSpaceOf := preload("res://scripts/tile_space.gd")
@@ -2754,6 +2755,15 @@ func _guarded(world: Node3D, conn: Node) -> Variant:
 
 ## A gun and nails, a dog at range: a nail is drawn flying, the pile goes down, and the bar knows what is held.
 func _dodging(world: Node3D, conn: Node) -> Variant:
+	var problem: Variant = ""
+	# Our own blows can fell it before it has shown all it does; then another is sent for.
+	for go in 3:
+		problem = await _swept(world, conn)
+		if not (problem is String and problem.begins_with(FELLED)):
+			return problem
+	return problem
+
+func _swept(world: Node3D, conn: Node) -> Variant:
 	await _stand_at(world, conn, Vector2i(48, 50))
 	conn.say("::spawn floor_sweeper")
 	var made := func() -> Array:
@@ -2766,7 +2776,7 @@ func _dodging(world: Node3D, conn: Node) -> Variant:
 	var deadline := Time.get_ticks_msec() + 4 * TIMEOUT_MS
 	while Time.get_ticks_msec() < deadline:
 		if not world.views.has(sweeper):
-			return "the sweeper went before its third swing"
+			return FELLED + "its third swing"
 		if world.views[sweeper].winding_up():
 			if not await _until(func() -> bool: return not world.views.has(sweeper) or not world.views[sweeper].winding_up()):
 				return "the mark stayed"
@@ -2776,12 +2786,14 @@ func _dodging(world: Node3D, conn: Node) -> Variant:
 
 ## C in the last of an aimed blow's tell turns it, and the one who swung reels.
 func _parrying(world: Node3D, _conn: Node, foe: int) -> Variant:
+	var tried: Array[String] = []  # each press: how long before the blow, and how long the frame was
 	var deadline := Time.get_ticks_msec() + 4 * TIMEOUT_MS
 	while Time.get_ticks_msec() < deadline:
 		if not world.views.has(foe):
-			return "the sweeper went before a parry"
+			return FELLED + "a parry"
 		var left: float = world.views[foe].lands_in()
 		if left > 0.0 and left < 0.3 and world.parry_left == 0.0:
+			tried.append("%.2f s ahead in a %.0f ms frame" % [left, 1000.0 * get_process_delta_time()])
 			_key(world, KEY_C)
 			if world.parry_left <= 0.0:
 				return "C did not parry"
@@ -2790,7 +2802,8 @@ func _parrying(world: Node3D, _conn: Node, foe: int) -> Variant:
 					return "a parry made no sound: %s" % world.fight_sound.played
 				return ""
 		await get_tree().process_frame
-	return "no parry turned a blow"
+	return "no parry turned a blow: tried %s, foe at %s, we at %s with %s, log %s" % [tried, world.views[foe].position,
+		world.views[_conn.own_id()].position, world.views[_conn.own_id()].effects(), world.messages.lines().slice(-4)]
 
 func _shooting(world: Node3D, conn: Node) -> Variant:
 	var bag: Control = world.slot_panels.inventory

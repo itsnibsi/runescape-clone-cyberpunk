@@ -10,8 +10,8 @@ use server::persist::SqliteStore;
 use server::world::demo::demo_map;
 use shared::coords::TileCoord;
 use shared::protocol::{
-    ClientMessage, EntityKind, FrameBuffer, Hello, LoginRejection, LoginReply, PROTOCOL_VERSION,
-    ServerMessage, decode, encode_frame,
+    ClientMessage, EntityKind, ExchangeOffer, FrameBuffer, Hello, LoginRejection, LoginReply,
+    PROTOCOL_VERSION, ServerMessage, decode, encode_frame,
 };
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -512,6 +512,11 @@ async fn unwritable_database_path_fails_startup_clearly() {
 
 /// With `arrivals`, a new character rides in on the cart; without, it stands at the spawn.
 fn spawn_with(db: &Path, arrivals: bool) -> (std::process::Child, SocketAddr) {
+    spawn_server(db, arrivals, false)
+}
+
+/// The same, with `dev` for `::` commands.
+fn spawn_server(db: &Path, arrivals: bool, dev: bool) -> (std::process::Child, SocketAddr) {
     use std::io::{BufRead, BufReader};
     use std::process::{Command, Stdio};
     let mut command = Command::new(env!("CARGO_BIN_EXE_server"));
@@ -525,6 +530,7 @@ fn spawn_with(db: &Path, arrivals: bool) -> (std::process::Child, SocketAddr) {
         // If an assertion fails, the pipe closes with the test and the server goes too, instead of living on and
         // holding the test run's output open.
         .arg("--exit-on-stdin-close")
+        .args(dev.then_some("--dev"))
         .stdin(Stdio::piped())
         .args([
             "--content",
@@ -609,4 +615,139 @@ fn autosave_bounds_loss_when_the_process_is_killed() {
             .unwrap();
         assert_eq!(n, 1);
     });
+}
+
+/// The ids of the shipped content (`content/ids.lock`).
+const COPPER_WIRE: u32 = 4;
+const EXCHANGE_CLERK: u32 = 258;
+
+impl Client {
+    async fn say(&mut self, text: &str) {
+        self.send(&ClientMessage::Say { text: text.into() }).await;
+    }
+
+    /// Read on until `wanted` makes something of a message.
+    async fn until<T>(&mut self, wanted: impl Fn(&ServerMessage) -> Option<T>) -> T {
+        loop {
+            let msg = self.recv().await.expect("the server is still there");
+            if let Some(found) = wanted(&msg) {
+                return found;
+            }
+        }
+    }
+
+    /// Come in with `things`, go to the Exchange's clerk and open the window: the offers in it.
+    async fn at_the_exchange(&mut self, name: &str, things: &str) -> Vec<ExchangeOffer> {
+        self.enter(name).await;
+        if !things.is_empty() {
+            self.say(things).await;
+        }
+        self.say("::tele 53 34").await;
+        let clerk = self
+            .until(|m| match m {
+                ServerMessage::Visibility { entered, .. } => entered
+                    .iter()
+                    .find(|e| {
+                        e.kind
+                            == EntityKind::Npc {
+                                npc: EXCHANGE_CLERK,
+                            }
+                    })
+                    .map(|e| e.id),
+                _ => None,
+            })
+            .await;
+        self.send(&ClientMessage::InteractNpc {
+            entity: clerk,
+            option: 0,
+            run: false,
+        })
+        .await;
+        self.until(|m| match m {
+            ServerMessage::ExchangeOpened { offers, .. } => Some(offers.clone()),
+            _ => None,
+        })
+        .await
+    }
+
+    async fn offers_once(
+        &mut self,
+        ready: impl Fn(&[ExchangeOffer]) -> bool,
+    ) -> Vec<ExchangeOffer> {
+        self.until(|m| match m {
+            ServerMessage::Exchange { offers } if ready(offers) => Some(offers.clone()),
+            _ => None,
+        })
+        .await
+    }
+
+    async fn place(&mut self, buying: bool, price: u32) {
+        self.send(&ClientMessage::ExchangePlace {
+            slot: 0,
+            buying,
+            item: COPPER_WIRE,
+            amount: 1,
+            price,
+        })
+        .await;
+    }
+}
+
+/// An offer outlives the process, sells to somebody else after it, and what it earned outlives the next one.
+#[test]
+fn an_offer_at_the_exchange_outlives_two_killed_servers() {
+    // Long enough for a queued save to be written; the process gets no chance to do it on the way out.
+    const WRITTEN: Duration = Duration::from_millis(1500);
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+    let kill = |mut child: std::process::Child| {
+        child.kill().expect("kill -9 equivalent");
+        child.wait().unwrap();
+    };
+
+    let (child, addr) = spawn_server(&db, false, true);
+    rt.block_on(async {
+        let mut seller = Client::connect(addr).await;
+        let offers = seller
+            .at_the_exchange("Ann Seller", "::item copper_wire")
+            .await;
+        assert!(offers.is_empty());
+        seller.place(false, 100).await;
+        assert_eq!(seller.offers_once(|o| !o.is_empty()).await[0].traded, 0);
+        tokio::time::sleep(WRITTEN).await;
+    });
+    kill(child);
+
+    let (child, addr) = spawn_server(&db, false, true);
+    rt.block_on(async {
+        let mut buyer = Client::connect(addr).await;
+        let offers = buyer.at_the_exchange("Bob Buyer", "::item scrip 120").await;
+        assert!(offers.is_empty(), "the seller's are the seller's");
+        buyer.place(true, 120).await;
+        let got = buyer.offers_once(|o| o.iter().any(|o| o.traded == 1)).await[0];
+        assert_eq!((got.items, got.scrip), (1, 20), "the wire, and the change");
+        tokio::time::sleep(WRITTEN).await;
+    });
+    kill(child);
+
+    let (child, addr) = spawn_server(&db, false, true);
+    rt.block_on(async {
+        let mut seller = Client::connect(addr).await;
+        let offers = seller.at_the_exchange("Ann Seller", "").await;
+        let sold = offers[0];
+        assert_eq!(
+            (sold.traded, sold.items, sold.scrip),
+            (1, 0, 99),
+            "less the tax"
+        );
+        seller
+            .send(&ClientMessage::ExchangeCollect { slot: 0 })
+            .await;
+        assert!(seller.offers_once(|_| true).await.is_empty());
+        let mut buyer = Client::connect(addr).await;
+        let offers = buyer.at_the_exchange("Bob Buyer", "").await;
+        assert_eq!((offers[0].items, offers[0].scrip), (1, 20));
+    });
+    kill(child);
 }
