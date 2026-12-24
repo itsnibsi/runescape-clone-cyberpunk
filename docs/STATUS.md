@@ -30,7 +30,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, running since 2026-12-23** (`feat/quality-passes`, the newest work, not pushed): each region's own light and weather, sound,
   the countryside, Footing and floor 1, people with things to do, wildlife. The City's gate
-  square, service streets, welded east door and impound yard are in. The countryside's people work, and the login and arrival stutter is mended. All four sides of the ring stand. In work: their people.
+  square, service streets, welded east door and impound yard are in. The countryside's people work, and the login and arrival stutter is mended. All four sides of the ring stand, peopled, with crossings. In work: tools in the hand, fishing spots.
 
 ## Open branches
 - **`feat/quality-passes`** (on top of `fix/crowd-and-shaders`, not pushed); `quality/*` are its helpers' branches.
@@ -47,7 +47,7 @@ is one mesh. The user approved the look of Grainhold and Footing and asked for t
 the ring, the car routes, then a walk through it all. After that, cut 8.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
-88 items, 243 NPCs, 940 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
+88 items, 253 NPCs, 947 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
 
 ## Waiting for you
 **Watch the trailer** (`world/trailer.md`): is this the story, and is floor sixty-one's resident a keeper?
