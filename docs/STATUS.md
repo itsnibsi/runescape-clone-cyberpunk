@@ -17,7 +17,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   game runs. **The interface editor** (`F7`, `design/ui-editor.md`) changes them all and waits for your tour. Parked: client performance.
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built; Claude played the tour (`playtest.md`, "Played by Claude"), your own is still welcome.
 - **You steer yourself now** (your ask and choices, 2026-12-24; `plans/2026-12-24-free-movement.md`, ADR 0037): classic keys, a camera behind you, F to use,
-  Tab to target, dodge on V, no run energy. Built; waits for your play. Creatures run you down, and no longer dance round someone at a tile's edge. Left: a walk of the world for snags.
+  Tab to target, dodge on V, no run energy. Built; waits for your play. Creatures run you down, and no longer dance round someone at a tile's edge. A walk of every reachable tile found nothing to catch on.
 - **Active combat** (your ask, 2026-12-24; `plans/2026-12-24-active-combat.md`): all five steps built. Creatures show heavy blows (orange: turn it with `C`; red
   stripes: get out), a good answer opens them, Shove and Sweep are new, blows and footsteps are heard. Waits for your play.
 - **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036): stage 1 of 6 is built. Others can join over TLS

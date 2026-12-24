@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-24-online.md]
 updated: 2026-12-24
@@ -64,3 +64,5 @@ Tests per step, full `studio check`, Godot smokes, load test after step 2, and t
 - 2026-12-24: step 5, closing in: someone who swayed a hand's width over the edge of a tile made a creature take 49 steps in 10 seconds. Corners count for creatures too now, once their target steers; it takes two at most (`steering_tests.rs`).
 - 2026-12-24: an order given while turning on the spot was dropped without a word if the turn reached the server after the walk began
   (likelier on a slow line). A `Steer` from where someone was walked off is now heard as only a turn.
+- 2026-12-24: step 5, the walk of the world: `server/tests/walk.rs` pushes a body from every distinct spot people can reach (331 000 tiles, all levels),
+  five ways off each open direction, and nothing catches. It reads collision only: a model that looks solid and is not, or the other way, needs eyes.
