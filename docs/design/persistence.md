@@ -32,7 +32,7 @@ empty. The machinery stays:
 | Fitting or removing an implant, using a charge cell: at once | `World` (`implants.rs`) |
 | Equipping, unequipping, depositing, withdrawing, buying or selling: at once | `World` (`equipment.rs`, `stored.rs`, `shelf.rs`) |
 
-Economically important events (trades, Exchange) will save immediately when they exist.
+A trade between two people saves both at once in one transaction (`SaveRequest::with`), as does picking up what somebody else dropped.
 After a `kill -9` a character is at most one autosave interval (60 s) behind.
 
 ## Item audit log

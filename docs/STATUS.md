@@ -24,7 +24,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   with a password, whisper, talk to the world and party. Stage 2: trade between two people is built and waits for your play; next the Exchange. Friends only: nobody can be removed yet.
 - **Two new skills** (`plans/2026-12-24-excavation-bounty.md`): Excavation with its collectors, and Bounty Hunting (contracts from Halka in Brakeman's Cross),
   both to level 15. Built; wait for your play.
-- Active plan: online stage 2 (the Exchange is next). Everything else waits for you or for that.
+- Active plan: the Exchange (`plans/2026-12-24-exchange.md`), being built. Everything else waits for you or for that.
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,
