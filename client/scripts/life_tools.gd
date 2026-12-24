@@ -87,10 +87,12 @@ static func make(thing: Node3D, name: String, part: Callable) -> void:
 		return
 	if name == "spreader" or name == "lance":  # along +y from the grip, as `hold` turns things
 		var pivot := Node3D.new()
-		pivot.basis = Basis(Vector3.BACK, PI / 2.0)
+		# The spreader is rolled so its jaws open up and down, not forward into what it is opening.
+		var roll := Basis(Vector3.UP, PI / 2.0) if name == "spreader" else Basis.IDENTITY
+		pivot.basis = roll * Basis(Vector3.BACK, PI / 2.0)
 		thing.add_child(pivot)
 		var model := _item("hydraulic_spreader" if name == "spreader" else "thermal_lance", name)
-		model.position.x += -0.45 if name == "spreader" else -0.15
+		model.position.x += -0.15 if name == "spreader" else -0.15
 		pivot.add_child(model)
 		if name == "lance":  # its tip, burning
 			_fire(thing, part, 0.6, Color(1.0, 0.7, 0.3), 1.8)
@@ -177,7 +179,7 @@ static func hold(thing: Node3D, name: String, hand: Vector3, other: Vector3) -> 
 			_flicker(torch)
 			return
 		"spreader":
-			along = Vector3(0.45, -0.15, 0.88)
+			along = Vector3(-0.72, -0.68, 0.12)
 			thing.position = (hand + other) * 0.5
 		"lance":
 			along = Vector3(-0.8, -0.35, 0.48)
