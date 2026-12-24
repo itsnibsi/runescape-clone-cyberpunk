@@ -216,7 +216,13 @@ pub struct Entry {
 }
 
 /// What a button can do, and a menu cannot.
-const BUTTONS_DO: &[Action] = &[Action::Close, Action::Trade, Action::Back, Action::Send];
+const BUTTONS_DO: &[Action] = &[
+    Action::Close,
+    Action::Trade,
+    Action::Back,
+    Action::Send,
+    Action::Accept,
+];
 
 const COMMON: &[&str] = &["type", "width", "height", "style", "tip"];
 pub(super) const DOCK: &[&str] = &["title", "icon", "min", "max", "home"];

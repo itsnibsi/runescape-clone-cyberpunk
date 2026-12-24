@@ -73,6 +73,7 @@ well = { kind = "fill", color = "screen", edge = "#38332d" }
 well_fading = { kind = "fill", color = "screen", edge = "#38332d", fades = true }
 amber_edge = { kind = "fill", edge = "amber" }
 amber_ring = { kind = "fill", edge = "amber", width = 2 }
+flag_ring = { kind = "fill", edge = "worse", width = 2 }
 check_box = { kind = "fill", color = "#08090b", edge = "#898580" }
 scroll_track = { kind = "fill", color = "#00000059" }
 scroll_grabber = { kind = "fill", color = "#605a53", radius = 2 }
@@ -189,6 +190,7 @@ implant_slot_count = { type = "gear_count" }
 implant_slot_name = { type = "minute", color = "#b3a998bf" }
 implant_slot_filled = { frame = "sunk_charge" }
 slot_selected = { frame = "amber_ring" }
+slot_flagged = { frame = "flag_ring" }
 drag_source = { frame = "drag_source" }
 drag_target = { frame = "drag_target" }
 unavailable = { color = "#120f0de6" }

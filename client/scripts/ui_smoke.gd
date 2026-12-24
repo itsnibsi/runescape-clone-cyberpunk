@@ -110,6 +110,9 @@ func run(_args: PackedStringArray) -> void:
 	var silent: Variant = await _refusals()
 	if not (silent is String and silent.is_empty()):
 		return _fail(str(silent))
+	var unfair: Variant = await _trading()
+	if not (unfair is String and unfair.is_empty()):
+		return _fail(str(unfair))
 	var spammed: Variant = _repeated_messages()
 	if not (spammed is String and spammed.is_empty()):
 		return _fail(str(spammed))
@@ -555,6 +558,51 @@ func _refusals() -> Variant:
 		await get_tree().process_frame
 	if panel.size.x <= panel.size.y or panel.carried.columns() != across or panel.size.x != width:
 		return "the shop is %s, with %d slots across to buy and %d to sell" % [panel.size, across, panel.carried.columns()]
+	panel.queue_free()
+	return ""
+
+## The trade window says what each side is worth, marks what was taken back and asks twice.
+func _trading() -> Variant:
+	var library: RefCounted = ClassDB.instantiate("ContentLibrary")
+	if not library.load(ProjectSettings.globalize_path("res://").path_join("../content")):
+		return "content: %s" % library.last_error()
+	var ids := {}
+	for id: int in library.item_ids():
+		ids[library.item(id).key] = id
+	var panel: Control = load("res://scripts/ui/trade_panel.gd").new(library)
+	add_child(panel)
+	var mine := [{"slot": 0, "item": ids["item.scrip"], "count": 40}]
+	panel.show_carried([{"slot": 0, "item": ids["item.scrip"], "count": 100}])
+	var view := {"with": "Bo", "revision": 1, "confirm": false, "mine": mine,
+		"theirs": [{"slot": 2, "item": ids["item.hard_hat"], "count": 1}], "marked": [], "accepted": false,
+		"they_accepted": false}
+	panel.show_trade(view)
+	for i in 3:
+		await get_tree().process_frame
+	var size: Vector2 = panel.size
+	if not panel.visible or panel.title() != "Trading with Bo" or panel.accept_button.text != "Accept":
+		return "the trade opens as '%s' with '%s'" % [panel.title(), panel.accept_button.text]
+	if not panel.warning_text().is_empty() or panel.accept_button.disabled:
+		return "a new trade already warns, or cannot be accepted"
+	view.merge({"theirs": [], "marked": [2], "revision": 2}, true)
+	panel.show_trade(view)
+	for i in 3:
+		await get_tree().process_frame
+	if not panel.theirs.flagged.has(2) or not panel.warning_text().contains("changed"):
+		return "what was taken back is not marked: '%s'" % panel.warning_text()
+	if panel.size != size:
+		return "the warning grows the trade from %s to %s" % [size, panel.size]
+	view.merge({"confirm": true, "marked": [], "accepted": true, "revision": 3}, true)
+	panel.show_trade(view)
+	for i in 3:
+		await get_tree().process_frame
+	if panel.accept_button.text != "Confirm" or not panel.accept_button.disabled or not panel.carried.locked:
+		return "the last look reads '%s', or still takes offers" % panel.accept_button.text
+	if not panel.status_text().contains("Waiting"):
+		return "having confirmed, it reads '%s'" % panel.status_text()
+	var screen: Vector2 = panel.get_viewport_rect().size
+	if panel.size.x > screen.x or panel.size.y > screen.y:
+		return "the trade is %s on a screen of %s" % [panel.size, screen]
 	panel.queue_free()
 	return ""
 

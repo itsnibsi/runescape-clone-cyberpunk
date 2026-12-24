@@ -40,6 +40,11 @@ var locked := false:
 var fixed := false
 ## Every count is written, 1 and 0 too, and what there is none of is faded.
 var counts_all := false
+## Slots ringed as a warning, filled or not: what was taken out of another player's offer.
+var flagged := {}:
+	set(value):
+		flagged = value
+		_grid.queue_redraw()
 ## Says which slots to fade as out of play here, e.g. what a shop will not buy.
 var dim := Callable()
 ## `func(slot) -> bool`: slots drawn faint without being ruled out, such as what a search does not match.
@@ -185,6 +190,8 @@ func _show_moved(from: int, to: int) -> void:
 
 func _paint() -> void:
 	super()
+	for slot: int in flagged:
+		_grid.draw_style_box(UiTheme.style_box("slot_flagged"), _local_rect(slot).grow(-GAP))
 	for slot: int in items:
 		var rect := _local_rect(slot)
 		if slot == selected:

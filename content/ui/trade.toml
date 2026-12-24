@@ -1,0 +1,66 @@
+# Trading with another player (docs/design/ui-format.md), as the game shows it. `client/scripts/ui/trade_panel.gd` knows its
+# nodes by name, and says here what the file cannot: whose turn it is, what the offers are worth and what was taken back.
+# What is offered shows in the cells it has in its owner's inventory, so that a gap stays where something was taken out.
+
+[window.trade]
+place = "center"
+root = "frame"
+opens = "trade"
+on_close = "trade_decline"
+suspends = ["inventory", "equipment"]
+
+[window.trade.node]
+frame = { type = "panel", style = "board", gap = "gap", children = ["head", "body", "warning_room", "foot"] }
+head = { type = "row", gap = "tight", children = ["heading", "shut"] }
+heading = { type = "label", style = "title", text = "Trade", bind = "trade.title", width = "fill" }
+shut = { type = "button", icon = "close", do = "close" }
+body = { type = "row", gap = "pad", children = ["offered", "other", "bag_side"] }
+offered = { type = "column", gap = "tight", children = ["mine_title", "mine", "my_value"] }
+mine_title = { type = "label", text = "You offer" }
+my_value = { type = "price", text = "Worth", bind = "trade.my_value" }
+other = { type = "column", gap = "tight", children = ["their_title", "theirs", "their_value"] }
+their_title = { type = "label", text = "They offer", bind = "trade.their_name" }
+their_value = { type = "price", text = "Worth", bind = "trade.their_value" }
+bag_side = { type = "column", gap = "tight", children = ["bag_title", "carried", "picks"] }
+bag_title = { type = "label", text = "Inventory" }
+picks = { type = "amount", text = "Amount", choices = [1, 5, 10, "all"], height = 34 }
+warning_room = { type = "column", children = ["warning"], height = 18 }
+foot = { type = "row", gap = "tight", children = ["status", "decline", "accept"], height = 32 }
+status = { type = "label", style = "note", text = "Offer, then accept.", bind = "trade.status", width = "fill" }
+decline = { type = "button", text = "Decline", do = "close", width = 96 }
+accept = { type = "button", text = "Accept", do = "accept", width = 96 }
+
+[window.trade.node.warning]
+type = "label"
+style = "warning"
+text = "What changed"
+bind = "trade.warning"
+hides = true
+
+[window.trade.node.mine]
+type = "slots"
+bind = "trade.mine"
+cell = 40
+across = 4
+rows = 7
+flush = true
+menu = [{ verb = "Remove", intent = "trade_withdraw", amounts = "picks" }, { do = "examine" }, { do = "cancel" }]
+
+[window.trade.node.theirs]
+type = "slots"
+bind = "trade.theirs"
+cell = 40
+across = 4
+rows = 7
+flush = true
+menu = [{ do = "examine" }, { do = "cancel" }]
+
+[window.trade.node.carried]
+type = "slots"
+bind = "inventory.slots"
+cell = 40
+across = 4
+rows = 7
+flush = true
+drag = "move_item"
+menu = [{ verb = "Offer", intent = "trade_offer", amounts = "picks" }, { do = "examine" }, { do = "cancel" }]

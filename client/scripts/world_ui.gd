@@ -19,6 +19,7 @@ const IntroCinema := preload("res://scripts/intro_cinema.gd")
 const DepartureEffect := preload("res://scripts/departure_effect.gd")
 const TramFleet := preload("res://scripts/tram_fleet.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
+const TradePanel := preload("res://scripts/ui/trade_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 const Veil := preload("res://scripts/ui/veil.gd")
@@ -58,7 +59,8 @@ func build() -> void:
 	world.bank = BankPanel.new(world._library)
 	world.shop = ShopPanel.new(world._library)
 	world.making = MakePanel.new(world._library)
-	for panel: Control in [world.bank, world.shop, world.making]:
+	world.trade = TradePanel.new(world._library)
+	for panel: Control in [world.bank, world.shop, world.making, world.trade]:
 		panel.set_anchors_preset(Control.PRESET_CENTER)
 		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		panel.grow_vertical = Control.GROW_DIRECTION_BOTH

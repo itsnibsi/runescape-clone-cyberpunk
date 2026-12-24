@@ -206,6 +206,17 @@ impl Intent {
                 amount: args.amount?,
             },
             Intent::ShopClose => ClientMessage::ShopClose,
+            Intent::TradeOffer => ClientMessage::TradeOffer {
+                slot: args.slot?,
+                item: args.item?,
+                amount: args.amount?,
+            },
+            Intent::TradeWithdraw => ClientMessage::TradeWithdraw {
+                slot: args.slot?,
+                item: args.item?,
+                amount: args.amount?,
+            },
+            Intent::TradeDecline => ClientMessage::TradeDecline,
         })
     }
 }

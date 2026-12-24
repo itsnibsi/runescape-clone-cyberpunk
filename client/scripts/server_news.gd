@@ -72,6 +72,7 @@ func _on_entered(event: Dictionary) -> void:
 		else:
 			world._late.append([event.id, event.npc])
 	else:
+		world.others[event.id] = event.name
 		world._add_view(event.id, false, event.name)
 
 func _on_left(event: Dictionary) -> void:
@@ -126,6 +127,12 @@ func _on_shop(event: Dictionary) -> void:
 
 func _on_shop_closed(_event: Dictionary) -> void:
 	world._close_panel(world.shop)
+
+func _on_trade(event: Dictionary) -> void:
+	world._open_trade(event)
+
+func _on_trade_closed(_event: Dictionary) -> void:
+	world._close_panel(world.trade)
 
 func _on_make_opened(event: Dictionary) -> void:
 	world._open_make(event.station)
@@ -183,6 +190,7 @@ func _on_inventory(event: Dictionary) -> void:
 	world._show_journal()
 	world.bank.fill("inventory.slots", event.items)
 	world.shop.show_carried(event.items)
+	world.trade.show_carried(event.items)
 	world.making.show_carried(event.items)
 	world.bag_window.fill("inventory.slots", event.items)
 	# What was being used may have gone or moved.

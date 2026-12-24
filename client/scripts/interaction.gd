@@ -1,5 +1,5 @@
 ## What can be done with what is under the cursor. A *target* is
-## `{kind: "npc"|"object"|"item"|"cache", name, examine, options, level, id, x, y, node, bounds}`: `id` is the entity id of an NPC or
+## `{kind: "npc"|"object"|"item"|"cache"|"player", name, examine, options, level, id, x, y, node, bounds}`: `id` is the entity id of an NPC or
 ## the content id of an object, `x`/`y` the object's anchor tile. An *entry* is `{kind, target, option}` with kind
 ## "option", "walk", "examine" or "cancel"; a carried item also has "use", what a window asks of the server is "panel" (with its `verb`, what to `run` and maybe a `note` for the tooltip), and while a carried one is being used the world offers "useon" entries, which carry the `slot`
 ## and the item's name as `using`.
@@ -21,11 +21,18 @@ static func along(targets: Array, origin: Vector3, direction: Vector3, reach: fl
 ## left click does.
 static func entries(targets: Array, can_walk: bool) -> Array:
 	var list := []
+	# What is offered on another player comes after Walk here, so that a left click on somebody still walks.
+	var later := []
 	for target: Dictionary in targets:
 		for i in target.options.size():
-			list.append({"kind": "option", "target": target, "option": i})
+			var entry := {"kind": "option", "target": target, "option": i}
+			if target.kind == "player":
+				later.append(entry)
+			else:
+				list.append(entry)
 	if can_walk:
 		list.append({"kind": "walk"})
+	list.append_array(later)
 	for target: Dictionary in targets:
 		list.append({"kind": "examine", "target": target})
 	list.append({"kind": "cancel"})
@@ -35,7 +42,7 @@ static func entries(targets: Array, can_walk: bool) -> Array:
 static func use_entries(targets: Array, can_walk: bool, slot: int, using: String) -> Array:
 	var list := []
 	for target: Dictionary in targets:
-		if not target.options.is_empty():
+		if not target.options.is_empty() and target.kind != "player":
 			list.append({"kind": "useon", "target": target, "slot": slot, "using": using})
 	if can_walk:
 		list.append({"kind": "walk"})
@@ -57,7 +64,7 @@ static func parts(entry: Dictionary) -> Array:
 	var words := using_parts(entry.using) if entry.kind == "useon" else [[verb(entry), UiTheme.TEXT]]
 	if entry.has("target"):
 		var target: Dictionary = entry.target
-		var tint: Color = {"npc": UiTheme.NAME_NPC, "item": UiTheme.NAME_ITEM}.get(target.kind, UiTheme.NAME_OBJECT)
+		var tint: Color = {"npc": UiTheme.NAME_NPC, "item": UiTheme.NAME_ITEM, "player": UiTheme.CHAT_PLAYER}.get(target.kind, UiTheme.NAME_OBJECT)
 		words.append([target.name, tint])
 		if target.level > 0:
 			words.append(["(level-%d)" % target.level, UiTheme.DIM])

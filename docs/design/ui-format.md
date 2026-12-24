@@ -101,8 +101,9 @@ window also "+ N more options"). The words are the verb, then the item's name; w
 | `first_when_shown` | a page of a `tabs` node: while it is shown the entry moves to the top |
 
 ## Data names, intents, client actions (closed)
-Data: `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `implants.slots` (`Implants`), `bank.slots` (`BankOpened`, `Bank`), `shop.slots` (`ShopOpened`, `Shop`).
-Words, for a `label`: `implants.load`, `implants.charge`, `skills.health`, `skills.total`, `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`. Scrip, for a `price`: `shop.each`, `shop.total`, `shop.money`.
+Data: `trade.mine`, `trade.theirs` (`Trade`; items in their owner's inventory slots), `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `implants.slots` (`Implants`), `bank.slots` (`BankOpened`, `Bank`), `shop.slots` (`ShopOpened`, `Shop`).
+Words, for a `label`: `implants.load`, `implants.charge`, `skills.health`, `skills.total`, `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`, `trade.title`, `trade.their_name`, `trade.status`, `trade.warning`. Scrip, for a `price`: `shop.each`,
+`shop.total`, `shop.money`, `trade.my_value`, `trade.their_value`.
 For a `label` or a `line` also `character.level`, `.health`, `.max_hit`, `.accuracy`, `.armour`, `.playtime`, `.gathered`, `.made`, `.felled`,
 `.knocked_out`. For a `choice`, `dropdown` or `cycle`: `character.style` (4), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `abilities.book`, `messages.lines`.
 A file only names an intent; its arguments (`slot`, the `item` seen there, the picked `amount`, a drag's `from` and
@@ -117,10 +118,12 @@ A file only names an intent; its arguments (`slot`, the `item` seen there, the p
 | `deposit`, `deposit_worn` | `Deposit`, `DepositWorn` | menu of `inventory.slots`, `equipment.slots` |
 | `deposit_all` | `DepositAll { worn }`; `worn` is whether the page `worn_when_shown` names is shown | a button |
 | `bank_close`, `shop_close` | `BankClose`, `ShopClose` | `on_close` |
+| `trade_offer`, `trade_withdraw` | `TradeOffer`, `TradeWithdraw` | menu of `inventory.slots`, `trade.mine` |
+| `trade_decline` | `TradeDecline` | `on_close` |
 | `buy`, `sell` | `Buy`, `Sell` | menu of `shop.slots`, `inventory.slots`; the button that does `trade` |
 
 Client actions (`do`): `use` (select a carried item; only on `inventory.slots`), `examine`, `cancel`, `close`,
-`trade` (a button of the shop: buy or sell what is picked), `back` (a button of the skills: from one skill's ladder to all), `send` (a button of the messages: say what is typed).
+`trade` (a button of the shop: buy or sell what is picked), `accept` (a button of the trade window: accept the screen shown), `back` (a button of the skills: from one skill's ladder to all), `send` (a button of the messages: say what is typed).
 
 ## Themes
 A theme replaces the colours and `_build` of `ui_theme.gd`; hand-written panels read its colours by name. The game uses

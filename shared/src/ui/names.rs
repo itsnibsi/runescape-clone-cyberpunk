@@ -40,11 +40,11 @@ name!(
 );
 name!(
     /// Something the server sends that opens and closes a window.
-    Event { Bank = "bank", Shop = "shop" }
+    Event { Bank = "bank", Shop = "shop", Trade = "trade" }
 );
 name!(
     /// What the client does by itself. `Trade` buys or sells what is picked in a shop, `Back` leaves a
-    /// skill's ladder, `Send` says what is typed.
+    /// skill's ladder, `Send` says what is typed, `Accept` accepts a trade with another player.
     Action {
         Use = "use",
         Examine = "examine",
@@ -53,6 +53,7 @@ name!(
         Trade = "trade",
         Back = "back",
         Send = "send",
+        Accept = "accept",
     }
 );
 name!(
@@ -93,6 +94,9 @@ name!(
         Buy = "buy",
         Sell = "sell",
         ShopClose = "shop_close",
+        TradeOffer = "trade_offer",
+        TradeWithdraw = "trade_withdraw",
+        TradeDecline = "trade_decline",
     }
 );
 name!(
@@ -132,6 +136,14 @@ name!(
         ShopEach = "shop.each",
         ShopTotal = "shop.total",
         ShopMoney = "shop.money",
+        TradeMine = "trade.mine",
+        TradeTheirs = "trade.theirs",
+        TradeTitle = "trade.title",
+        TradeTheirName = "trade.their_name",
+        TradeStatus = "trade.status",
+        TradeWarning = "trade.warning",
+        TradeMyValue = "trade.my_value",
+        TradeTheirValue = "trade.their_value",
     }
 );
 
@@ -161,21 +173,29 @@ impl Intent {
         match self {
             Intent::MoveItem => Role::Drag(Data::InventorySlots),
             Intent::BankMove => Role::Drag(Data::BankSlots),
-            Intent::ItemAction | Intent::Drop | Intent::Deposit | Intent::Sell => {
-                Role::Menu(Data::InventorySlots)
-            }
+            Intent::ItemAction
+            | Intent::Drop
+            | Intent::Deposit
+            | Intent::Sell
+            | Intent::TradeOffer => Role::Menu(Data::InventorySlots),
+            Intent::TradeWithdraw => Role::Menu(Data::TradeMine),
             Intent::Withdraw | Intent::BankEquip => Role::Menu(Data::BankSlots),
             Intent::DepositWorn | Intent::Unequip => Role::Menu(Data::EquipmentSlots),
             Intent::DepositAll => Role::Button,
             Intent::Buy => Role::Menu(Data::ShopSlots),
-            Intent::BankClose | Intent::ShopClose => Role::OnClose,
+            Intent::BankClose | Intent::ShopClose | Intent::TradeDecline => Role::OnClose,
         }
     }
 
     pub fn takes_amount(self) -> bool {
         matches!(
             self,
-            Intent::Withdraw | Intent::Deposit | Intent::Buy | Intent::Sell
+            Intent::Withdraw
+                | Intent::Deposit
+                | Intent::Buy
+                | Intent::Sell
+                | Intent::TradeOffer
+                | Intent::TradeWithdraw
         )
     }
 
@@ -192,7 +212,9 @@ impl Data {
             | Data::EquipmentSlots
             | Data::ImplantsSlots
             | Data::BankSlots
-            | Data::ShopSlots => Sort::Items,
+            | Data::ShopSlots
+            | Data::TradeMine
+            | Data::TradeTheirs => Sort::Items,
             Data::ImplantsLoad
             | Data::ImplantsCharge
             | Data::SkillsHealth
@@ -210,14 +232,22 @@ impl Data {
             | Data::ShopName
             | Data::ShopPicked
             | Data::ShopExamine
-            | Data::ShopRefusal => Sort::Words,
+            | Data::ShopRefusal
+            | Data::TradeTitle
+            | Data::TradeTheirName
+            | Data::TradeStatus
+            | Data::TradeWarning => Sort::Words,
             Data::CharacterStyle | Data::JournalFilter | Data::JournalOrder => Sort::Choice,
             Data::SkillsTiles
             | Data::SkillsLadder
             | Data::JournalQuests
             | Data::AbilitiesBook
             | Data::MessagesLines => Sort::List,
-            Data::ShopEach | Data::ShopTotal | Data::ShopMoney => Sort::Price,
+            Data::ShopEach
+            | Data::ShopTotal
+            | Data::ShopMoney
+            | Data::TradeMyValue
+            | Data::TradeTheirValue => Sort::Price,
         }
     }
 
@@ -233,7 +263,8 @@ impl Data {
     /// The character's container whose slots these are, if they are one's.
     pub fn container(self) -> Option<&'static str> {
         match self {
-            Data::InventorySlots => Some(INVENTORY),
+            // What is offered in a trade shows where it sits in its owner's inventory.
+            Data::InventorySlots | Data::TradeMine | Data::TradeTheirs => Some(INVENTORY),
             Data::EquipmentSlots => Some(EQUIPMENT),
             Data::ImplantsSlots => Some(IMPLANTS),
             Data::BankSlots => Some(BANK),

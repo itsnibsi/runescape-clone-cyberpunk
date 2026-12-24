@@ -53,6 +53,7 @@ const IntroCinema := preload("res://scripts/intro_cinema.gd")
 const DepartureEffect := preload("res://scripts/departure_effect.gd")
 const TramFleet := preload("res://scripts/tram_fleet.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
+const TradePanel := preload("res://scripts/ui/trade_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 ## Room for a message of two lines above the box to type in.
@@ -129,6 +130,7 @@ var plane := 0
 var destination := Vector2i.ZERO
 var has_destination := false
 var npcs: Dictionary = {}  # entity id -> NPC definition
+var others := {}  # entity id -> the name of each other player in view
 var menu: PanelContainer
 var haul_timer: Label  # how long is left to fetch what was dropped on being knocked out
 var minimap: Control
@@ -213,6 +215,7 @@ const LOOK_ROUND_NORTH := -20.0
 const LOOK_ROUND_YAW := PI
 const LOOK_ROUND_LEAST := PI * 1.1
 var shop: ShopPanel
+var trade: TradePanel
 var making: MakePanel
 var dialogue: DialoguePanel
 ## The dialogue sits this far from the screen's foot: over the ability bar's default place (82 high, 8 up) and a gap.
@@ -220,7 +223,7 @@ const DIALOGUE_FOOT := 98
 var xp_drops: XpDrops
 var notices: Notice
 var guide: Node3D
-var veils := {}  # window id -> the shade over it while the bank or a shop is open
+var veils := {}  # window id -> the shade over it while the bank, a shop or a trade is open
 var ground: Node3D  # the items lying about
 var cache: Node3D  # what we dropped when knocked out
 var using := {}  # {slot, name, item} while a carried item is selected for use
@@ -347,6 +350,7 @@ func _ready() -> void:
 	bag_window.conn = conn
 	slot_panels.equipment.conn = conn
 	shop.conn = conn
+	trade.conn = conn
 	making.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
 	var link := get_node_or_null("/root/JigLink")
@@ -647,7 +651,7 @@ func _toggle_map() -> void:
 		world_map.library = _library
 		world_map.toggle_at(Vector2(conn.entity_position(me)))
 
-## One step back out: the bank, shop, make window or conversation closes or editing ends, else the screen closes or opens.
+## One step back out: the bank, shop, trade, make window or conversation closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
 	stop_using()
 	if plan_view != null and plan_view.visible:
@@ -657,6 +661,7 @@ func _escape() -> void:
 		bank.search.release_focus()
 		shop.stop_typing()
 		making.picks.stop_typing()
+		trade.picks.stop_typing()
 	elif help.visible and not settings.visible:
 		help.close()
 	elif options.visible and not settings.visible:
@@ -1016,7 +1021,15 @@ func targets_at(pos: Vector2) -> Array:
 		var bounds: AABB = views[id].bounds()
 		if bounds.intersects_ray(from, along) != null:
 			all.append(_npc_target(id, bounds))
+	for id: int in others:
+		if views.has(id) and views[id].bounds().intersects_ray(from, along) != null:
+			all.append(_player_target(id, views[id].bounds()))
 	return Interaction.along(all, from, along, MAX_CLICK_DISTANCE)
+
+## Another player. A left click still walks: asking to trade is in the menu.
+func _player_target(id: int, bounds: AABB) -> Dictionary:
+	return {"kind": "player", "name": others[id], "examine": "Somebody else trying to get by.", "options": ["Trade with"],
+		"level": 0, "id": id, "node": views[id], "bounds": bounds}
 
 func _npc_target(id: int, bounds: AABB) -> Dictionary:
 	var def: Dictionary = npcs[id]
@@ -1179,6 +1192,9 @@ func perform(entry: Dictionary) -> bool:
 			if not _can_send():
 				return false
 			var target: Dictionary = entry.target
+			if target.kind == "player":
+				conn.trade_request(target.id)
+				return true
 			match target.kind:
 				"npc": conn.interact_npc(target.id, entry.option, run_enabled)
 				"item": conn.pick_up(target.id, run_enabled)
@@ -1206,16 +1222,18 @@ func _panel() -> Control:
 		return bank
 	if shop.visible:
 		return shop
+	if trade.visible:
+		return trade
 	return making if making.visible else null
 
 func typing_amount() -> bool:
-	return bank.picks.typing() or bank.search.has_focus() or shop.typing() or making.picks.typing()
+	return bank.picks.typing() or bank.search.has_focus() or shop.typing() or making.picks.typing() or trade.picks.typing()
 
-## While the bank or a shop is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
+## While the bank, a shop or a trade is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
 ## close just after the other has opened.
 func _shade_windows() -> void:
 	for id: String in veils:
-		var shut := [bank, shop].any(func(panel: Control) -> bool: return panel.visible and panel.window.suspends.has(id))
+		var shut := [bank, shop, trade].any(func(panel: Control) -> bool: return panel.visible and panel.window.suspends.has(id))
 		veils[id].set_shut(shut)
 		slot_panels[id].locked = shut
 
@@ -1229,6 +1247,14 @@ func _open_shop(id: int, items: Array) -> void:
 	stop_using()
 	menu.close()
 	shop.open(id, items)
+	_shade_windows()
+
+func _open_trade(event: Dictionary) -> void:
+	if not trade.visible:
+		stop_using()
+		menu.close()
+		dialogue.close()
+	trade.show_trade(event)
 	_shade_windows()
 
 ## Making uses what is carried, so the windows stay in use.
@@ -1604,6 +1630,7 @@ func _remove_view(id: int) -> void:
 		views[id].queue_free()
 		views.erase(id)
 		npcs.erase(id)
+		others.erase(id)
 		step_sound.forget(id)
 
 func _update_hover() -> void:
@@ -1660,8 +1687,8 @@ func hover_at(pos: Variant) -> void:
 				words = tip.get("words", [])
 				note = tip.get("note", "")
 				scrip = tip.get("scrip", false)
-			elif _panel() == bank:
-				var offered: Array = [] if menu.visible else bank.entries_at(pos)
+			elif _panel() == bank or _panel() == trade:
+				var offered: Array = [] if menu.visible else _panel().entries_at(pos)
 				words = [] if offered.is_empty() else Interaction.parts(offered[0])
 		elif _panel() in [null, making] and not _over_dialogue(pos):
 			words = _inventory_words(pos) + _equipment_words(pos)

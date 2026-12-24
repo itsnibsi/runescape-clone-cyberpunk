@@ -7,6 +7,16 @@ the numbers to the ones the game had; what only you can judge is whether they st
 Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/new-skills`. Dev commands go in
 the chat box.
 
+## Trading, 5 minutes
+Two clients on one server ("Joining a server" below), both characters carrying something.
+1. Right-click the other person > "Trade with". They get a line in Messages: they right-click you, or type `/accept`.
+2. Right-click things in the trade window's Inventory (or click for the first choice) to offer them. "Remove" takes back.
+3. Accept on both. Then take something out on one side: both acceptances drop and the other sees the cell ringed.
+4. Accept, then Confirm on both. Check both packs.
+5. Start another and walk away, or open a bank: it closes and nothing moves.
+
+Judge: is it plain what you give and what you get? Is the ring round a removed item loud enough? Is 5 tiles right?
+
 ## Fighting back, 10 minutes
 Creatures now show their heavy blows, and you can answer them. A filmed example: `studio godot play-bot answers`.
 1. Find a feral dog on the Line. An orange tile under you is an aimed blow: press `C` as it flashes pale. Does the parry feel like your doing?

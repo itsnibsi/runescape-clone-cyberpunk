@@ -34,7 +34,7 @@ func check(host: Node) -> Variant:
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["abilities", "bank", "character", "equipment", "inventory", "journal", "messages", "shop", "skills"]):
+	if UiTheme.files.windows() != PackedStringArray(["abilities", "bank", "character", "equipment", "inventory", "journal", "messages", "shop", "skills", "trade"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
