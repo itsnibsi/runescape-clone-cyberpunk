@@ -3824,6 +3824,11 @@ key = "npc.cross_salvager_b"
 x = 19
 y = 19
 
+[[npc]]
+key = "npc.fixer_halka"
+x = 38
+y = 35
+
 [[item]]
 key = "item.spent_cell"
 x = 19

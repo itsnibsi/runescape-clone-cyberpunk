@@ -64,3 +64,10 @@ name = "Excavation"
 order = 9
 group = "gathering"
 data = { turn_beats = 4, gather = "Dig", make = "Restore", verb = "recover", counted = true, start = "You get to work, carefully.", got = "You recover {a_item}.", icon = "brush", about = "Dig up what the old world dropped, and make it work again." }
+
+# Contracts from a fixer (`scripts/server/skills/bounty.luau`): no tool and no turns, only the kills that count.
+[stat.bounty_hunting]
+name = "Bounty Hunting"
+order = 10
+group = "support"
+data = { icon = "tag", about = "Take a fixer's contract and put down what it names. The kills that count teach you." }

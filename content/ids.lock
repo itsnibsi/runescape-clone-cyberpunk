@@ -2,15 +2,15 @@
 version = 1
 
 [next]
-item = 110
-npc = 257
+item = 114
+npc = 258
 object = 1092
-var = 40
+var = 42
 shop = 10
 recipe = 54
 quest = 6
 ability = 12
-stat = 11
+stat = 12
 container = 5
 
 [item]
@@ -58,13 +58,17 @@ glass_lens = 98
 gnawed_bone = 27
 grip_brace = 31
 hand_line = 16
+handler_gauntlets = 110
 hard_hat = 13
 heavy_cell = 60
+hunters_mask = 111
 hydraulic_spreader = 61
 jammed_ticket_printer = 99
+jerky = 112
 logic_board = 62
 logic_module = 63
 longline_rig = 64
+marker = 113
 nail_gun = 32
 nails = 33
 panel_cell = 65
@@ -251,6 +255,7 @@ dockhand_mara = 1
 eel_run = 10
 feral_dog = 12
 fishing_spot = 11
+fixer_halka = 257
 flooded_atrium = 74
 flooded_underpass = 75
 floor_sweeper = 232
@@ -1352,6 +1357,8 @@ wreck_van = 795
 yard_lamp = 11
 
 [var]
+bounty_contract = 40
+bounty_done = 41
 coke_jobs = 8
 combat_style = 4
 crossing = 3
@@ -1476,6 +1483,7 @@ sledge = 8
 
 [stat]
 attack = 1
+bounty_hunting = 11
 constitution = 2
 cooking = 3
 defence = 4

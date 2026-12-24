@@ -24,7 +24,7 @@ data = { turn_beats = 5, make = "Brew", start = "You start brewing.", got = "You
 ```
 | Field | Meaning |
 |---|---|
-| `order` | the skill's number; take the next free one (10 today) |
+| `order` | the skill's number; take the next free one (11 today) |
 | `turn_beats` | beats per attempt |
 | `gather` or `make` | the menu option things and stations must offer |
 | `start`, `got` | chat lines; `{item}` / `{a_item}` become the item's name |

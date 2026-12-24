@@ -38,6 +38,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Abilities: `content/data/abilities.toml`, `world::abilities`; client `ui/ability_bar.gd`, `ability_book.gd`.
 - Stats and skills: declared in `content/data/core/stats.toml` (`shared/src/stats.rs`); XP and levels `world::skills`. `docs/design/skills.md`.
 - Gathering and making: scripts in `content/scripts/server/skills/` read `data.gather` and `[recipe.*.data]`, digging also `data.dig` (`dig.luau`) (engine side `shared/src/content/work.rs`); Make window `world::station`, `ui/make_panel.gd`, `ui/skills_panel.gd`.
+- Contracts (Bounty Hunting): `shared/contracts.luau` (the table), `npcs/fixer.luau` (given, paid, dropped, markers), `skills/bounty.luau` (kills counted on `fell`); tests `server/src/world/bounty_tests.rs`.
 - Containers and items: rows declared in `content/data/core/containers.toml` (`shared/src/containers.rs`, `inventory.rs`); carried and ground items and the audit log `world::items`; `ui/inventory_panel.gd`, `scripts/ground_items.gd`. `docs/design/items.md`, `economy.md`.
 - Equipment: `world::equipment`; `content/ui/equipment.toml` with `ui/equipment_panel.gd`; worn gear drawn by `scripts/character.gd` from `client/models/neon/items/worn_*.tscn`.
 - Implants: `shared/src/implant.rs`, `world::implants`, script `content/scripts/server/npcs/lask.luau`, `ui/equipment_panel.gd`.

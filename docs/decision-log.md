@@ -276,3 +276,11 @@ ones about the game and the road.
 - **Classic controls and free running** (the user's choice, 2026-12-24): A and D turn, Q and E step aside, F interacts, Tab targets, no run energy (ADR 0037).
 - **Dodge is `V`** (Claude, 2026-12-24): the user's answers gave dodge charges but the classic scheme no key for them. Two charges, 4 seconds each. **Revisit** after play.
 - **Carried weight does nothing for now** (Claude, 2026-12-24): it only made running dearer. The numbers stay on the items.
+
+## 2026-12-24: Bounty Hunting
+- **Placeholder names** (Claude): the fixer is **Halka** (short, fits the Cross), her currency **markers** (the plan's word), and
+  what they buy is **Handler's gauntlets**, **Jerky** and a **Hunter's mask**. All keys, cheap to rename.
+- **Gauntlets are armour 3 on the hands** (Claude): the one worn slot Fabrication makes nothing for, so nothing of its is beaten.
+- **A contract's pay waits at the fixer** (Claude): the last kill only says it is done, so a full pack loses nothing and the pay
+  and the cleared contract are one step. A finished contract cannot be dropped.
+- **Markers in the bank count when dropping** (Claude): else banking them would make re-rolling free.

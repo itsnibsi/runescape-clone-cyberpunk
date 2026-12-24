@@ -34,6 +34,12 @@ expression: "serde_json::to_string_pretty(&index).unwrap()"
       "name": "Attack",
       "id": 5
     },
+    "stat.bounty_hunting": {
+      "kind": "stat",
+      "file": "data/sub/stats.toml",
+      "name": "Bounty Hunting",
+      "id": 11
+    },
     "stat.constitution": {
       "kind": "stat",
       "file": "data/sub/stats.toml",
