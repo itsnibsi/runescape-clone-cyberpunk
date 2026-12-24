@@ -1,0 +1,23 @@
+[recipe.working_handset.data]
+stat = "stat.excavation"
+level = 1
+xp = 18
+station = "object.sorting_table"
+inputs = { "item.cracked_handset" = 1, "item.scrap_steel" = 1 }
+output = "item.working_handset"
+
+[recipe.working_badge_reader.data]
+stat = "stat.excavation"
+level = 5
+xp = 28
+station = "object.sorting_table"
+inputs = { "item.dead_badge_reader" = 1, "item.copper_wire" = 1, "item.nails" = 2 }
+output = "item.working_badge_reader"
+
+[recipe.restored_memory_core.data]
+stat = "stat.excavation"
+level = 15
+xp = 60
+station = "object.sorting_table"
+inputs = { "item.scorched_memory_core" = 1, "item.spring_steel" = 1 }
+output = "item.restored_memory_core"

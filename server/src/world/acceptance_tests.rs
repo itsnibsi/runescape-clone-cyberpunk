@@ -157,13 +157,13 @@ fn a_creature_and_a_weapon_that_exist_only_as_data_fight_by_the_rules() {
 const WORK: &str = r#"
 [stat.test_foraging]
 name = "Test foraging"
-order = 9
+order = 200
 group = "gathering"
 data = { turn_beats = 2, gather = "Forage", start = "You start foraging.", got = "You pick {a_item}." }
 
 [stat.test_brewing]
 name = "Test brewing"
-order = 10
+order = 201
 group = "making"
 data = { turn_beats = 5, make = "Brew", start = "You start brewing.", got = "You brew {a_item}." }
 

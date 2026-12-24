@@ -5,7 +5,7 @@ and `data` fields (`data/core/stats.toml`, recipes, things gathered from); the e
 (`server/src/world/skills.rs`, `shared::xp`) and the Make window (`server/src/world/station.rs`); client
 `ui/skills_panel.gd`, `ui/xp_drops.gd`, `ui/make_panel.gd`.
 
-Nine skills so far (`data/core/stats.toml`): Salvaging, Fabrication, Fishing and Cooking, and Attack, Strength, Defence,
+Ten skills so far (`data/core/stats.toml`): Salvaging, Fabrication, Fishing, Cooking and Excavation, and Attack, Strength, Defence,
 Constitution and Ranged (`combat.md`), levels 1 to 99 on the classic curve. Constitution starts at 10.
 
 ## Who supplies whom
@@ -14,6 +14,7 @@ Constitution and Ranged (`combat.md`), levels 1 to 99 on the classic curve. Cons
 | Salvaging | pry bar, then cutting torch, hydraulic spreader, thermal lance | scrap, wire, spring steel, then one part per tier (solar cell to sealed core) | Fabrication |
 | Fishing | hand line, eel trap, fish net, cage pot, longline rig, drift trawl | raw fish, twelve kinds | Cooking |
 | Fabrication | the metals and parts; fish oil | the tools above, parts, armour, a blade, power packs, fish tins | Salvaging and Fishing (tools), Cooking (tins), combat and implants |
+| Excavation | site brush; scrap steel, wire, nails, spring steel | restored finds, to sell | takes from Salvaging and Fabrication |
 | Cooking | raw fish; fish tins | cooked and tinned fish, fish oil | healing in a fight; Fabrication (oil) |
 
 The ladders (every rung to 99, the interlocks and the measurements) are `progression-ladders.md`; the tables below are the
@@ -35,7 +36,22 @@ first rungs only.
 | Eel run | 5 | 22 | 60-90 | eel trap |
 | Deep water (west along the canal) | 15 | 36 | 75-95 | hand line |
 
+| Collapsed kiosk (north of the rails, by the Tower Gate) | 1 | 12 | 65-92 | site brush |
+| Buried office (south of Market Road, west of the Cross) | 5 | 18 | 65-92 | site brush |
+| Sunken server room (by the canal, east of the Cross) | 15 | 32 | 70-92 | site brush |
+
 The pry bar and hand line lie where they are used and Bel sells both. The eel trap cannot be bought, only made.
+
+## Digging and restoring
+Excavation both gathers (`Dig`) and makes (`Restore`, at the sorting table by the first kiosks), so its `start` and `got` lines are
+worded to fit either. A dig site gives out after about four finds and refills in 15 to 18 s; there are three of each, so a digger moves
+between them. Digging alone pays less XP than Salvaging; digging and restoring together pays a little more, and takes materials.
+
+| Restores | Takes | Level | XP |
+|---|---|---|---|
+| Working handset | cracked handset, 1 scrap steel | 1 | 18 |
+| Working badge reader | dead badge reader, 1 copper wire, 2 nails | 5 | 28 |
+| Restored memory core | scorched memory core, 1 spring steel | 15 | 60 |
 
 ## Making
 - Click the workbench (`Fabricate`) or the cookfire (`Cook`), or use an ingredient on it, for the make window: a line per

@@ -101,3 +101,11 @@ examine = "A net with ambitions, and the winch to back them."
 value = 360
 weight_g = 6000
 tradeable = true
+
+[item.site_brush]
+model = "neon/items/shiv.glb"
+name = "Site brush"
+examine = "A paintbrush with a scraper on the other end. One for the dirt, one for the disappointments."
+value = 6
+weight_g = 200
+tradeable = true

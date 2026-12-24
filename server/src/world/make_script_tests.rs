@@ -4,6 +4,7 @@ use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::{ItemInfo, Recipe, Scene, SceneObject, Unlock};
 use super::work_fixture::{fingerprint, id_of, shipped};
+use super::work_golden_tests::RECORDED_SKILLS;
 use super::*;
 use crate::harness::TestWorld;
 use shared::collision::CollisionFlags;
@@ -274,10 +275,12 @@ fn play(case: &Case) -> String {
                 .map(|a| (a.item, a.count, a.reason))
                 .collect();
             if !audit.is_empty() {
+                let mut skills = save.snapshot.skills.clone();
+                skills.truncate(RECORDED_SKILLS);
                 writeln!(
                     seen,
                     "{tick}: saved {audit:?} {:?} {:?}",
-                    save.snapshot.inventory, save.snapshot.skills
+                    save.snapshot.inventory, skills
                 )
                 .unwrap();
             }

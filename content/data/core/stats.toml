@@ -57,3 +57,10 @@ name = "Ranged"
 order = 8
 group = "combat"
 data = { icon = "sight", about = "How often your shots land and how hard. Trained by fighting with a gun." }
+
+# Digging and putting back together share these lines, so they are worded to fit both.
+[stat.excavation]
+name = "Excavation"
+order = 9
+group = "gathering"
+data = { turn_beats = 4, gather = "Dig", make = "Restore", verb = "recover", counted = true, start = "You get to work, carefully.", got = "You recover {a_item}.", icon = "brush", about = "Dig up what the old world dropped, and make it work again." }

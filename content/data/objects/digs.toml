@@ -1,0 +1,51 @@
+# Excavation's dig sites and the table finds are restored at. A site gives out quickly, so a digger moves between them.
+
+[object.dig_kiosk]
+model = "neon/wild/rubble_a.glb"
+category = "digs"
+name = "Collapsed kiosk"
+examine = "The roof came down at closing time. The shutters are still locked."
+width = 2
+length = 2
+blocks_projectiles = true
+options = ["Dig"]
+data.gather = { stat = "stat.excavation", level = 1, xp = 12, item = "item.cracked_handset", tool = "item.site_brush", chance = [
+    65,
+    92,
+], runs_dry = { one_in = 4, beats = 25 } }
+
+[object.dig_office]
+model = "neon/wild/rubble_b.glb"
+category = "digs"
+name = "Buried office"
+examine = "Third floor, going by the carpet. The other two are under it."
+width = 3
+length = 2
+blocks_projectiles = true
+options = ["Dig"]
+data.gather = { stat = "stat.excavation", level = 5, xp = 18, item = "item.dead_badge_reader", tool = "item.site_brush", chance = [
+    65,
+    92,
+], runs_dry = { one_in = 4, beats = 25 } }
+
+[object.dig_server_room]
+model = "neon/works/server_chunk.glb"
+category = "digs"
+name = "Sunken server room"
+examine = "It sank a hand's width a year, and nobody filed the ticket."
+width = 2
+length = 2
+blocks_projectiles = true
+options = ["Dig"]
+data.gather = { stat = "stat.excavation", level = 15, xp = 32, item = "item.scorched_memory_core", tool = "item.site_brush", chance = [
+    70,
+    92,
+], runs_dry = { one_in = 5, beats = 30 } }
+
+[object.sorting_table]
+model = "neon/works/workbench.glb"
+category = "digs"
+name = "Sorting table"
+examine = "Three trays: keep, fix, and apologise to."
+width = 2
+options = ["Restore"]

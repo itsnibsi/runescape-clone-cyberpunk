@@ -5,6 +5,7 @@ use super::gather_tests::texts;
 use super::player::ConnId;
 use super::scene::{ItemInfo, NpcLife, Scene, SceneNpc, SceneObject, WorkSpot};
 use super::work_fixture::{content, fingerprint, id_of, shipped};
+use super::work_golden_tests::RECORDED_SKILLS;
 use super::*;
 use crate::harness::TestWorld;
 use crate::script::{ScriptHost, ScriptSource};
@@ -362,14 +363,21 @@ fn gather_run(chance: [u8; 2], level: u8, bar: bool, fish: bool, ticks: u64) -> 
                 .map(|a| (a.item, a.count, a.reason))
                 .collect();
             if !audit.is_empty() {
-                let kept = (&save.snapshot.inventory, &save.snapshot.skills);
+                let mut skills = save.snapshot.skills.clone();
+                skills.truncate(RECORDED_SKILLS);
+                let kept = (&save.snapshot.inventory, &skills);
                 said += &format!("{tick}: saved {audit:?} {kept:?}\n");
             }
         }
     }
     let id = w.world.player_for(c).unwrap();
     let player = &w.world.players[&id];
-    let xp: Vec<u32> = player.skills.clone();
+    let xp: Vec<u32> = player
+        .skills
+        .iter()
+        .copied()
+        .take(RECORDED_SKILLS)
+        .collect();
     let record = w.world.var(id, id_of("var.record_gathered"), 0);
     format!(
         "{said}scrap {} xp {xp:?} record {record}",

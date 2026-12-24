@@ -72,9 +72,8 @@ fn xp_is_gained_told_and_turned_into_levels() {
         }]
     );
     let told = w.step(1);
-    let mut totals = vec![15, 0, 0, 0, 0, 0, 0];
-    totals.push(StatTable::shipped().start_xp(StatId::CONSTITUTION));
-    totals.push(0); // Ranged
+    let mut totals = StatTable::shipped().start_xp_all();
+    totals[StatId::SALVAGING.index()] = 15;
     assert!(
         told.iter()
             .any(|o| o.msg == ServerMessage::Stats { xp: totals.clone() })
@@ -122,9 +121,8 @@ fn xp_is_saved_and_loaded() {
     let out = w.step(1);
     let id = w.world.player_for(again).unwrap();
     assert_eq!(w.world.level(id, StatId::SALVAGING), 5);
-    let mut totals = vec![400, 0, 0, 0, 0, 0, 0];
-    totals.push(StatTable::shipped().start_xp(StatId::CONSTITUTION));
-    totals.push(0); // Ranged
+    let mut totals = StatTable::shipped().start_xp_all();
+    totals[StatId::SALVAGING.index()] = 400;
     assert!(
         out.iter()
             .any(|o| o.msg == ServerMessage::Stats { xp: totals.clone() })

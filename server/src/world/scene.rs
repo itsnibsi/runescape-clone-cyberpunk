@@ -898,10 +898,15 @@ mod tests {
         let ladder = [StatId::SALVAGING, StatId::FISHING]
             .into_iter()
             .flat_map(|skill| [1, 5, 15].map(|level| (skill, level)));
-        for rung in ladder {
+        let digging = scene.stats.id("stat.excavation").unwrap();
+        let digs = [1, 5, 15].map(|level| (digging, level));
+        for rung in digs {
+            assert!(rungs.contains(&rung), "nothing to restore at {rung:?}");
+        }
+        for rung in ladder.chain([(digging, 1)]) {
             assert!(found.contains(&rung), "nothing to gather at {rung:?}");
         }
-        for key in ["item.pry_bar", "item.hand_line"] {
+        for key in ["item.pry_bar", "item.hand_line", "item.site_brush"] {
             let id = content.ids.id(key).unwrap();
             assert!(scene.spawns.iter().any(|s| s.item == id), "{key}");
         }

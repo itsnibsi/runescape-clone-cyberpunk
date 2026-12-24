@@ -1,0 +1,49 @@
+# What Excavation digs up (broken) and restores. The models are borrowed until the skill has been played.
+
+[item.cracked_handset]
+model = "neon/items/spent_cell.glb"
+name = "Cracked handset"
+examine = "Forty-one missed calls. The screen won't say who from."
+value = 4
+weight_g = 150
+tradeable = true
+
+[item.working_handset]
+model = "neon/items/charge_cell.glb"
+name = "Working handset"
+examine = "It rings out perfectly. Nobody has picked up yet."
+value = 14
+weight_g = 170
+tradeable = true
+
+[item.dead_badge_reader]
+model = "neon/items/violation_notice.glb"
+name = "Dead badge reader"
+examine = "It refused people for a living, and died refusing."
+value = 8
+weight_g = 400
+tradeable = true
+
+[item.working_badge_reader]
+model = "neon/items/service_tag.glb"
+name = "Working badge reader"
+examine = "Hold anything up to it and it says no. Good as new."
+value = 24
+weight_g = 420
+tradeable = true
+
+[item.scorched_memory_core]
+model = "neon/items/capacitor_bank.glb"
+name = "Scorched memory core"
+examine = "A thousand people's holiday pictures, slightly cooked."
+value = 26
+weight_g = 900
+tradeable = true
+
+[item.restored_memory_core]
+model = "neon/items/sealed_core.glb"
+name = "Restored memory core"
+examine = "Everyone on it is smiling. You could stop scrolling at any time."
+value = 60
+weight_g = 950
+tradeable = true

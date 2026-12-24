@@ -3220,6 +3220,30 @@ rot = 0
 var = "var.footing_pumps"
 from = 1
 
+[[object]]
+key = "object.dig_kiosk"
+x = 30
+y = 54
+rot = 0
+
+[[object]]
+key = "object.dig_kiosk"
+x = 11
+y = 54
+rot = 0
+
+[[object]]
+key = "object.dig_kiosk"
+x = 36
+y = 49
+rot = 0
+
+[[object]]
+key = "object.sorting_table"
+x = 32
+y = 49
+rot = 0
+
 [[npc]]
 key = "npc.dockhand_mara"
 x = 22
@@ -3655,3 +3679,8 @@ y = 17
 key = "item.rag"
 x = 15
 y = 19
+
+[[item]]
+key = "item.site_brush"
+x = 31
+y = 51

@@ -52,6 +52,12 @@ expression: "serde_json::to_string_pretty(&index).unwrap()"
       "name": "Defence",
       "id": 7
     },
+    "stat.excavation": {
+      "kind": "stat",
+      "file": "data/sub/stats.toml",
+      "name": "Excavation",
+      "id": 10
+    },
     "stat.fabrication": {
       "kind": "stat",
       "file": "data/sub/stats.toml",

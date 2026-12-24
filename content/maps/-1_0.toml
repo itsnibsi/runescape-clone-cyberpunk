@@ -3289,6 +3289,24 @@ x = -8
 y = 61
 rot = 1
 
+[[object]]
+key = "object.dig_office"
+x = -18
+y = 18
+rot = 0
+
+[[object]]
+key = "object.dig_office"
+x = -13
+y = 16
+rot = 0
+
+[[object]]
+key = "object.dig_office"
+x = -10
+y = 19
+rot = 0
+
 [[npc]]
 key = "npc.road_courier"
 x = -3

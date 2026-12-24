@@ -25,7 +25,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, newest on `feat/android-demo`; Claude played the tour (`playtest.md`, "Played by Claude"), your own is still welcome.
 - **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036, on `feat/online`): stage 1 of 6 is built. Others can join over TLS
   with a password, whisper, talk to the world and party. Next: stage 2, trade between people, then the Exchange. Friends only: nobody can be removed yet.
-- Active plans: online, tower engine; the map editor waits for you (rework and editor suite are their umbrellas).
+- **Two new skills** (`plans/2026-12-24-excavation-bounty.md`, approved 2026-12-24, on `feat/new-skills`): Excavation to 15 is in; Bounty Hunting next.
+- Active plans: two new skills, tower engine; online stage 2 is paused for them; the map editor waits for you (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 
@@ -42,7 +43,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 Before that, 2026-12-23: Footing and floor 1 of the Dead Tower in grey. It still waits for your answers; only then is it modelled.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
-88 items, 238 NPCs, 828 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
+95 items, 238 NPCs, 832 objects, 48 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
 
 ## Waiting for you
 **Join your own server with two clients** and read the choices (`docs/playtest.md`, second section; `decision-log.md`, 2026-12-24).

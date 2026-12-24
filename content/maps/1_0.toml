@@ -1687,6 +1687,24 @@ x = 118
 y = 22
 rot = 0
 
+[[object]]
+key = "object.dig_server_room"
+x = 68
+y = 19
+rot = 0
+
+[[object]]
+key = "object.dig_server_room"
+x = 73
+y = 16
+rot = 0
+
+[[object]]
+key = "object.dig_server_room"
+x = 77
+y = 19
+rot = 0
+
 [[npc]]
 key = "npc.eel_run"
 x = 68

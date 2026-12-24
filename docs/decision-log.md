@@ -237,3 +237,8 @@ ones about the game and the road.
 - **Port 43600, 1000 players** unless told otherwise. The number is what one process was measured to hold.
 - **Placeholder words:** "Join a server", "Make a new account", "You mutter to yourself", "If only.", "They would rather not." Colours: whispers violet, party green, world as
   the Line's orange; all in `content/ui/base.toml`.
+
+## 2026-12-24: Excavation
+- **Placeholder names and lines:** the site brush, the three dig sites, the three finds and the sorting table (`items/finds.toml`, `objects/digs.toml`).
+- **Borrowed pictures and models** for all of them (a shiv for the brush, cells and cores for the finds) until the skill has been played.
+- **Dig sites give out quickly**, so that digging is moving between three places and not standing at one. **Revisit if** it reads as a chore.
