@@ -10,6 +10,7 @@ mod loadtest_tests;
 pub mod net;
 pub mod online;
 pub mod persist;
+pub mod ranks;
 pub mod repro;
 pub mod scenario;
 #[cfg(test)]

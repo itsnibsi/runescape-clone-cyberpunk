@@ -19,7 +19,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 45;
+pub const PROTOCOL_VERSION: u16 = 46;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -756,13 +756,18 @@ pub struct Stop {
 }
 
 /// Outcome of a `Login`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LoginReply {
     /// `fingerprint` is the server's `shared::map::WorldMap::fingerprint`; a client with other maps leaves.
     Accepted {
         fingerprint: u64,
     },
     Rejected(LoginRejection),
+    /// The account is banned. Said only to whoever gave its password. `seconds_left` is `None` for ever.
+    Banned {
+        seconds_left: Option<u64>,
+        why: String,
+    },
 }
 
 /// Why a login was refused. The server closes the connection after a rejection; the client reconnects to retry.

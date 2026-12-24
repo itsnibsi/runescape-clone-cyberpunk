@@ -6,6 +6,8 @@
 
 use crate::access::{Access, Gate, Pace};
 use crate::online::{OnlineSet, Refused};
+use crate::persist::actor::unix_now;
+use crate::persist::moderation::{InForce, Standing};
 use crate::persist::snapshot::CharacterSnapshot;
 use crate::persist::{
     ExchangeRepo, PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore,
@@ -355,22 +357,47 @@ async fn wait_for_login<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
     }
 }
 
-/// Check the password for `name` (already validated), or make the account.
+/// Why somebody is not let in.
+enum Refusal {
+    Rejected(LoginRejection),
+    /// Told only after the password.
+    Banned(InForce),
+}
+
+impl From<LoginRejection> for Refusal {
+    fn from(why: LoginRejection) -> Self {
+        Refusal::Rejected(why)
+    }
+}
+
+impl Refusal {
+    fn reply(self) -> LoginReply {
+        match self {
+            Refusal::Rejected(why) => LoginReply::Rejected(why),
+            Refusal::Banned(ban) => LoginReply::Banned {
+                seconds_left: ban.left(unix_now()),
+                why: ban.why,
+            },
+        }
+    }
+}
+
+/// Check the password for `name` (already validated), or make the account. Returns how the account stands.
 async fn check_secret(
     name: &str,
     (password, create): (Password, bool),
     gate: &Gate,
     login: &LoginContext,
-) -> Result<(), LoginRejection> {
+) -> Result<Standing, Refusal> {
     if create && !password_fits(&password.0) {
-        return Err(LoginRejection::WeakPassword);
+        return Err(LoginRejection::WeakPassword.into());
     }
     if password.0.len() > PASSWORD_MAX_BYTES {
-        return Err(LoginRejection::BadCredentials);
+        return Err(LoginRejection::BadCredentials.into());
     }
     if !gate.may_try(login.peer, create, Instant::now()) {
         tracing::warn!(peer = %login.peer, create, "too many sign-in attempts");
-        return Err(LoginRejection::TooManyAttempts);
+        return Err(LoginRejection::TooManyAttempts.into());
     }
     let busy = |e: PersistError| {
         tracing::error!(%name, error = %e, "sign-in failed");
@@ -383,16 +410,22 @@ async fn check_secret(
         return made
             .map_err(busy)?
             .then_some(())
-            .ok_or(LoginRejection::NameTaken);
+            .ok_or(LoginRejection::NameTaken)
+            .map(|()| Standing::default())
+            .map_err(Refusal::from);
     }
     let stored = login.persist.password_hash(name).await.map_err(busy)?;
     // Names are no secret here (everyone online sees them), so an unknown one may answer sooner.
     let stored = stored.ok_or(LoginRejection::BadCredentials)?;
     if !gate.matches(password.0, stored).await {
-        return Err(LoginRejection::BadCredentials);
+        return Err(LoginRejection::BadCredentials.into());
     }
     gate.forgive(login.peer);
-    Ok(())
+    let standing = login.persist.standing(name).await.map_err(busy)?;
+    match standing.ban {
+        Some(ban) => Err(Refusal::Banned(ban)),
+        None => Ok(standing),
+    }
 }
 
 /// Validate the name, claim it online and load the character. The claim is returned with the character and must
@@ -401,12 +434,12 @@ async fn log_in(
     entrant: Entrant,
     login: &LoginContext,
     cfg: &NetConfig,
-) -> Result<(crate::online::OnlineClaim, crate::persist::LoadedCharacter), LoginRejection> {
+) -> Result<(crate::online::OnlineClaim, crate::persist::LoadedCharacter), Refusal> {
     let name = validate_name(&entrant.name).map_err(|_| LoginRejection::InvalidName)?;
     let most = match (login.access.gate(), entrant.secret) {
         (None, None) => usize::MAX,
-        (None, Some(_)) => return Err(LoginRejection::NoAccounts),
-        (Some(_), None) => return Err(LoginRejection::PasswordNeeded),
+        (None, Some(_)) => return Err(LoginRejection::NoAccounts.into()),
+        (Some(_), None) => return Err(LoginRejection::PasswordNeeded.into()),
         (Some(gate), Some(secret)) => {
             check_secret(&name, secret, gate, login).await?;
             gate.limits().players
@@ -439,15 +472,15 @@ async fn log_in(
         Ok(Ok(loaded)) => Ok((claim, loaded)),
         Ok(Err(PersistError::Unreadable(reason))) => {
             tracing::error!(%name, %reason, "refusing login: saved character is unreadable");
-            Err(LoginRejection::DataUnreadable)
+            Err(LoginRejection::DataUnreadable.into())
         }
         Ok(Err(e)) => {
             tracing::error!(%name, error = %e, "login failed");
-            Err(LoginRejection::ServerBusy)
+            Err(LoginRejection::ServerBusy.into())
         }
         Err(_) => {
             tracing::error!(%name, "login timed out waiting for the database");
-            Err(LoginRejection::ServerBusy)
+            Err(LoginRejection::ServerBusy.into())
         }
     }
 }
@@ -523,8 +556,8 @@ pub async fn handle_connection<S>(
     };
     let (claim, loaded) = match log_in(entrant, &login, &cfg).await {
         Ok(ok) => ok,
-        Err(rejection) => {
-            let reply = ServerMessage::LoginReply(LoginReply::Rejected(rejection));
+        Err(refusal) => {
+            let reply = ServerMessage::LoginReply(refusal.reply());
             let _ = write_message(&mut wr, &reply, cfg.write_timeout).await;
             let _ = wr.shutdown().await;
             return;

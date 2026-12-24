@@ -309,8 +309,40 @@ pub enum SessionError {
     Protocol(String),
     #[error("{}", describe_rejection(.0))]
     LoginRejected(LoginRejection),
+    #[error("{}", describe_ban(*.seconds_left, .why))]
+    Banned {
+        seconds_left: Option<u64>,
+        why: String,
+    },
     #[error("the maps differ between this client and the server; update both to the same version")]
     MapsDiffer,
+}
+
+/// Player-facing text for a ban: how much longer, in the two largest units, and why.
+pub fn describe_ban(seconds_left: Option<u64>, why: &str) -> String {
+    let Some(left) = seconds_left else {
+        return format!("This account is banned for good: {why}");
+    };
+    let minutes = left.div_ceil(60);
+    let (days, hours, minutes) = (minutes / 1440, minutes / 60 % 24, minutes % 60);
+    let part = |n: u64, unit: &str| match n {
+        0 => None,
+        1 => Some(format!("1 {unit}")),
+        _ => Some(format!("{n} {unit}s")),
+    };
+    let parts: Vec<String> = [
+        part(days, "day"),
+        part(hours, "hour"),
+        part(minutes, "minute"),
+    ]
+    .into_iter()
+    .flatten()
+    .take(2)
+    .collect();
+    format!(
+        "This account is banned for another {}: {why}",
+        parts.join(" and ")
+    )
 }
 
 /// Player-facing text for a refused login.
@@ -529,6 +561,9 @@ impl Session {
             }
             ServerMessage::LoginReply(LoginReply::Rejected(reason)) => {
                 return Err(SessionError::LoginRejected(reason));
+            }
+            ServerMessage::LoginReply(LoginReply::Banned { seconds_left, why }) => {
+                return Err(SessionError::Banned { seconds_left, why });
             }
             other => {
                 return Err(SessionError::Protocol(format!(

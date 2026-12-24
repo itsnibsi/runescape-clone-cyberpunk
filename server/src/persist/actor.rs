@@ -8,6 +8,7 @@
 //! * A failing database is retried every `retry_interval`, logged at `error`, and never drops a save. A load that
 //!   would return a character with an unwritten save is refused instead of returning stale data.
 
+use super::moderation::{ModerationRepo, Standing};
 use super::offers::{OffersSnapshot, TradeRecord};
 use super::snapshot::{CharacterSnapshot, SnapshotError};
 use super::{AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
@@ -103,6 +104,10 @@ enum Command {
         password_hash: String,
         reply: oneshot::Sender<Result<bool, PersistError>>,
     },
+    Standing {
+        key: String,
+        reply: oneshot::Sender<Result<Standing, PersistError>>,
+    },
     Shutdown,
 }
 
@@ -196,14 +201,14 @@ impl Persistence {
     /// Spawn the actor on the current tokio runtime.
     pub fn start<S>(store: S) -> (PersistHandle, Persistence)
     where
-        S: AccountRepo + CharacterRepo + Send + Sync + 'static,
+        S: AccountRepo + CharacterRepo + ModerationRepo + Send + Sync + 'static,
     {
         Self::start_with(store, PersistConfig::default())
     }
 
     pub fn start_with<S>(store: S, cfg: PersistConfig) -> (PersistHandle, Persistence)
     where
-        S: AccountRepo + CharacterRepo + Send + Sync + 'static,
+        S: AccountRepo + CharacterRepo + ModerationRepo + Send + Sync + 'static,
     {
         let (tx, rx) = mpsc::channel(cfg.queue.max(1));
         let pending = Arc::new(Pending::default());
@@ -265,6 +270,13 @@ impl PersistHandle {
             reply,
         };
         self.ask(command, rx).await
+    }
+
+    /// The rank of the account for `name` (already validated) and what holds against it now.
+    pub async fn standing(&self, name: &str) -> Result<Standing, PersistError> {
+        let (reply, rx) = oneshot::channel();
+        let key = canonical_key(name);
+        self.ask(Command::Standing { key, reply }, rx).await
     }
 
     async fn ask<T>(
@@ -336,7 +348,7 @@ impl PersistHandle {
     }
 }
 
-fn unix_now() -> i64 {
+pub(crate) fn unix_now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| shared::numeric::sat_i64(d.as_secs()))
@@ -350,7 +362,7 @@ struct Actor<S> {
     backoff_until: Option<Instant>,
 }
 
-impl<S: AccountRepo + CharacterRepo> Actor<S> {
+impl<S: AccountRepo + CharacterRepo + ModerationRepo> Actor<S> {
     /// Write all pending saves. Returns whether everything was written. `force` ignores the retry backoff.
     async fn write_pending(&mut self, force: bool) -> bool {
         if !force && self.backoff_until.is_some_and(|t| Instant::now() < t) {
@@ -432,6 +444,10 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
                     .await;
                 let _ = reply.send(made.map_err(to_persist_error));
             }
+            Command::Standing { key, reply } => {
+                let found = self.store.standing(&key, unix_now()).await;
+                let _ = reply.send(found.map_err(to_persist_error));
+            }
             Command::Shutdown => {}
         }
     }
@@ -478,7 +494,7 @@ async fn run<S>(
     mut rx: mpsc::Receiver<Command>,
     cfg: PersistConfig,
 ) where
-    S: AccountRepo + CharacterRepo + Send + Sync + 'static,
+    S: AccountRepo + CharacterRepo + ModerationRepo + Send + Sync + 'static,
 {
     let mut actor = Actor {
         store,
@@ -568,6 +584,8 @@ mod tests {
             }
         }
     }
+
+    crate::persist::moderation::forward_moderation!(Flaky);
 
     impl AccountRepo for Flaky {
         async fn find_or_create(

@@ -441,6 +441,8 @@ mod crash {
         }
     }
 
+    crate::persist::moderation::forward_moderation!(Dies);
+
     impl AccountRepo for Dies {
         async fn find_or_create(
             &self,

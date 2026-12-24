@@ -290,7 +290,7 @@ async fn two_simultaneous_logins_have_exactly_one_winner() {
             (verdict, c)
         };
         let ((a, _ca), (b, _cb)) = tokio::join!(attempt(name.clone()), attempt(name));
-        let accepted = [a, b]
+        let accepted = [a.clone(), b.clone()]
             .iter()
             .filter(|v| matches!(v, LoginReply::Accepted { .. }))
             .count();

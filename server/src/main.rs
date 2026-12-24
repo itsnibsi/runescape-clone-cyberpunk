@@ -49,6 +49,19 @@ async fn main() {
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .init();
+    if let Some((name, rank)) = &cli.grant {
+        let code = match server::ranks::grant(&cli.db, name, *rank).await {
+            Ok(said) => {
+                tracing::info!("{said}");
+                0
+            }
+            Err(why) => {
+                tracing::error!("{why}");
+                1
+            }
+        };
+        std::process::exit(code);
+    }
     tracing::info!("{DISPLAY_NAME} server starting (tick = {TICK_MS} ms)");
 
     let tls = cli.tls.as_ref().map(|(cert, key)| {

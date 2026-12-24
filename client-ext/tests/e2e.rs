@@ -981,6 +981,8 @@ mod accounts {
     use super::*;
     use client_ext::session::{Account, ConnectOptions};
     use server::access::{Access, Limits};
+    use server::persist::SqliteStore;
+    use server::persist::moderation::{ModerationRepo, Sanction, SanctionKind};
     use shared::protocol::{Channel, LoginRejection, Password};
     use std::path::{Path, PathBuf};
 
@@ -988,6 +990,10 @@ mod accounts {
 
     /// An online server with a certificate of its own making for `localhost`, and that certificate's file.
     fn online(limits: Limits, dir: &Path) -> (TestServer, PathBuf) {
+        online_with(limits, dir, Path::new(":memory:"))
+    }
+
+    fn online_with(limits: Limits, dir: &Path, db: &Path) -> (TestServer, PathBuf) {
         let made = rcgen::generate_simple_self_signed(["localhost".to_string()]).unwrap();
         let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
         std::fs::write(&cert, made.cert.pem()).unwrap();
@@ -996,6 +1002,7 @@ mod accounts {
             tick_interval: Duration::from_millis(5),
             access: Access::accounts(limits),
             tls: Some(server::tls::load(&cert, &key).unwrap()),
+            db_path: db.to_path_buf(),
             ..ServerConfig::default()
         });
         (server, cert)
@@ -1083,6 +1090,61 @@ mod accounts {
                 .count()
                 >= 5
         });
+    }
+
+    /// Sanctions are written to the database as a moderator's would be.
+    fn with_store<T>(db: &Path, work: impl AsyncFnOnce(SqliteStore) -> T) -> T {
+        Runtime::new()
+            .unwrap()
+            .block_on(async { work(SqliteStore::open(db).await.unwrap()).await })
+    }
+
+    #[test]
+    fn a_banned_account_is_told_until_when_and_why_only_after_its_password() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = dir.path().join("realm.db");
+        let (server, cert) = online_with(Limits::default(), dir.path(), &db);
+        drop(enter(&server, &who("Jon", GOOD, true, &cert)).expect("signed up"));
+        let ban = |kind, until: Option<i64>| {
+            with_store(&db, async |store| {
+                let jon = store.person("jon").await.unwrap().unwrap();
+                let now = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs();
+                let now = i64::try_from(now).unwrap();
+                let line = Sanction {
+                    kind,
+                    by_name: "Mara".into(),
+                    at: now,
+                    until: until.map(|seconds| now + seconds),
+                    why: "spam".into(),
+                };
+                store.sanction(&jon, &line).await.unwrap();
+            });
+        };
+        ban(SanctionKind::Ban, Some(3 * 86_400));
+        assert_eq!(
+            refusal(
+                &server,
+                &who("Jon", "not the password at all", false, &cert)
+            ),
+            LoginRejection::BadCredentials,
+            "nothing is given away without the password"
+        );
+        let told = enter(&server, &who("Jon", GOOD, false, &cert))
+            .err()
+            .unwrap();
+        let SessionError::Banned { seconds_left, why } = &told else {
+            panic!("expected a ban, got {told:?}");
+        };
+        assert_eq!(why, "spam");
+        assert!(seconds_left.is_some_and(|left| left > 3 * 86_400 - 60));
+        assert_eq!(
+            told.to_string(),
+            "This account is banned for another 3 days: spam"
+        );
+        ban(SanctionKind::Unban, None);
+        enter(&server, &who("Jon", GOOD, false, &cert))
+            .expect("lifted")
+            .welcomed();
     }
 
     #[test]

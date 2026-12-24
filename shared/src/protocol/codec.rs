@@ -294,6 +294,19 @@ mod tests {
         );
     }
 
+    /// Protocol 46 appends what running a server for strangers needs.
+    #[test]
+    fn golden_bytes_running_a_realm() {
+        let banned = ServerMessage::LoginReply(LoginReply::Banned {
+            seconds_left: Some(5),
+            why: "no".into(),
+        });
+        let bytes = encode(&banned).unwrap();
+        // LoginReply = 6, Banned = 2, Some, 5, the words.
+        assert_eq!(bytes, [6, 2, 1, 5, 2, b'n', b'o']);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), banned);
+    }
+
     /// Protocol 40 appends `SignIn`, `ChannelChat` (after `WindUp`) and the reasons a server with accounts refuses.
     #[test]
     fn golden_bytes_accounts_and_channels() {
