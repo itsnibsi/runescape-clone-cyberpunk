@@ -33,6 +33,8 @@
   surface and one more for each thing that glows; the parts stay in the tree, only out of drawing range.
   Building a person is the dearest thing at login, so what people dressed alike share is worked out once: materials,
   cut hair and sleeves, mesh readbacks and the merged mesh. The nearest people are built first.
+  Per frame, someone standing still is placed only when their tile or the ground changes, someone settled and out of
+  the picture is left alone, and the hover describes only those the pointer's ray goes through.
 - Not yet: attack and wave clips (working plays `Interact`), clothing on the body and legs (backlog).
 
 ## Visual families (direction, not built)

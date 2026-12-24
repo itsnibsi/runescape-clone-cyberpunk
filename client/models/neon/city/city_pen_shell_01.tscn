@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/city/city_pen_shell_01.glb" id="1"]
+
+[node name="CityPenShell01" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Light0" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.500, 3.400, -2.900)
+light_color = Color(0.867, 0.922, 1.000, 1)
+light_energy = 5.0
+omni_range = 9.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0

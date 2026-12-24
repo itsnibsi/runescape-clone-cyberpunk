@@ -73,6 +73,11 @@ var _tag: Label3D
 var _role: Label3D
 var _mark: Label3D
 var _targeted := false
+var _placed := Vector2(INF, INF)  # the tile last placed on, the floor then, and where that is in the world
+var _placed_floor := 0.0
+var _placed_below := false
+var _placed_revision := 0
+var _placed_at := Vector3.ZERO
 var _mine := false
 var _near := true
 var _life: Life  # what an NPC is doing while it stands
@@ -540,7 +545,14 @@ func snap(tile: Vector2) -> void:
 
 ## Move to `tile` and turn smoothly towards the direction of travel.
 func place(tile: Vector2, delta: float) -> void:
-	var target := TileSpace.to_world(tile)
+	# Looking up the ground's height is most of the work here, and most people stand where they stood last frame.
+	if tile != _placed or TileSpace.floor_y != _placed_floor or TileSpace.below != _placed_below or TileSpace.revision != _placed_revision:
+		_placed = tile
+		_placed_floor = TileSpace.floor_y
+		_placed_below = TileSpace.below
+		_placed_revision = TileSpace.revision
+		_placed_at = TileSpace.to_world(tile)
+	var target := _placed_at
 	var moving := Vector2(target.x - position.x, target.z - position.z).length() > 0.001
 	if _life != null:
 		_life.tick(delta, moving)

@@ -956,9 +956,13 @@ func targets_at(pos: Vector2) -> Array:
 	all.append_array(ground.targets())
 	all.append_array(cache.targets())
 	for id: int in npcs:
+		# Asked every frame for the hover: only those the ray goes through are worth describing.
+		var bounds: AABB = views[id].bounds()
+		if bounds.intersects_ray(from, along) == null:
+			continue
 		var def: Dictionary = npcs[id]
 		all.append({"kind": "npc", "name": def.name, "examine": def.examine, "options": def.options,
-			"level": def.level, "id": id, "node": views[id], "bounds": views[id].bounds(),
+			"level": def.level, "id": id, "node": views[id], "bounds": bounds,
 			"key": def.get("key", "")})
 	return Interaction.along(all, from, along, MAX_CLICK_DISTANCE)
 
