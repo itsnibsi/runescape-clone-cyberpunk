@@ -92,7 +92,8 @@ talked to).
 The roads cars run on are solid (`city_fill_*`); people cross only through the gaps at the junctions. Every gap is painted
 with a worn crossing (`city_crossing*`, one tile deep, as deep as the gap) and its kerb is down. One more was opened:
 straight in front of the welded door (x 1257..1266, y 43..49), the most worn of all and unlit, so the door stays the
-picture. A new gap needs the footprint split and the paint laid together.
+picture. One more, as worn, leads over the south road to the water side's homes (x 1124..1129). On the east avenue at the axis (y 44..48) the only solid tile is the signal post at 1206,46. A new gap needs the footprint
+split and the paint laid together.
 
 ## West, by the gate: arrivals holding
 Built at x 914..961, y 63..115, north of the gate square; it feeds the queues. People come off the tram, wait in one of
