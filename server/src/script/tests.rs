@@ -1014,6 +1014,7 @@ fn bad_engine_event_keys_fail_the_file() {
         ("swing:npc.nobody", "there is no npc.nobody"),
         ("swing:item.plank", "swing is for npc.<key>, player or *"),
         ("swing:object.ladder", "swing is for npc.<key>, player or *"),
+        ("fell:player", "fell is for npc.<key> or *"),
         ("hit:", "unknown event key"),
     ] {
         let code = format!("on_event(\"{key}\", function() end)");

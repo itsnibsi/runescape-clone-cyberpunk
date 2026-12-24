@@ -531,6 +531,8 @@ pub enum EventKind {
     Buy,
     /// A player offered a shop something. Handled at once, not as a run.
     Sell,
+    /// A creature went down, for the player its drops are for.
+    Fell,
 }
 
 impl EventKind {
@@ -544,6 +546,7 @@ impl EventKind {
             EventKind::Make => "make",
             EventKind::Buy => "buy",
             EventKind::Sell => "sell",
+            EventKind::Fell => "fell",
         }
     }
 }
@@ -568,6 +571,12 @@ pub enum EngineEvent<'a> {
         amount: u32,
         /// The world tick, for rotating who gets the odd points of a split.
         tick: u64,
+    },
+    Fell {
+        /// The player whose kill it is.
+        actor: &'a ScriptEntity,
+        /// What went down, as it was.
+        target: &'a ScriptEntity,
     },
     Eat {
         actor: &'a ScriptEntity,
@@ -624,6 +633,7 @@ impl EngineEvent<'_> {
             EngineEvent::Swing { .. } => EventKind::Swing,
             EngineEvent::Hit { .. } => EventKind::Hit,
             EngineEvent::Deal { .. } => EventKind::Deal,
+            EngineEvent::Fell { .. } => EventKind::Fell,
             EngineEvent::Eat { .. } => EventKind::Eat,
             EngineEvent::Work { .. } => EventKind::Work,
             EngineEvent::Make { .. } => EventKind::Make,
@@ -638,6 +648,7 @@ impl EngineEvent<'_> {
             EngineEvent::Swing { attacker, .. } => attacker,
             EngineEvent::Hit { target, .. } => target,
             EngineEvent::Deal { actor, .. }
+            | EngineEvent::Fell { actor, .. }
             | EngineEvent::Eat { actor, .. }
             | EngineEvent::Work { actor, .. }
             | EngineEvent::Make { actor, .. }
@@ -1189,6 +1200,11 @@ impl ScriptHost {
                 self.trade_handler(event.kind(), *shop)?,
                 self.keys.shop_keys.get(shop).cloned().unwrap_or_default(),
             ),
+            // Bound to what went down, like work to what is worked at.
+            EngineEvent::Fell { target, .. } => (
+                self.event_handler(event.kind(), target.def)?,
+                self.event_who(target.def),
+            ),
             _ => (
                 self.event_handler(event.kind(), owner.def)?,
                 self.event_who(owner.def),
@@ -1227,6 +1243,10 @@ impl ScriptHost {
                     table.set("target", self.entity(lua, target, false)?)?;
                     table.set("amount", amount)?;
                     table.set("tick", tick)?;
+                }
+                EngineEvent::Fell { actor, target } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                    table.set("target", self.entity(lua, target, false)?)?;
                 }
                 EngineEvent::Eat { actor, food, heal } => {
                     table.set("actor", self.entity(lua, actor, true)?)?;
@@ -1654,6 +1674,8 @@ fn sandbox(
                 if who != "*" && !shops.contains(&who) {
                     return fail(format!("{kind} is for shop.<key> or *, not {who}"));
                 }
+            } else if kind == "fell" && who == "player" {
+                return fail("fell is for npc.<key> or *, not player".into());
             } else if who != "player" && who != "*" {
                 if !who.starts_with("npc.") {
                     return fail(format!("{kind} is for npc.<key>, player or *, not {who}"));

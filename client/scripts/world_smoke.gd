@@ -1468,7 +1468,8 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 ## A heap worked until something comes out, with the animation, XP and a level; and the spots in the canal.
 func _gathering(world: Node3D, conn: Node) -> Variant:
 	var skills: Control = world.slot_panels.skills
-	if skills.level_of("Salvaging") != 1 or skills.total() != 18:
+	# Level 1 in everything, but 10 in Constitution.
+	if skills.level_of("Salvaging") != 1 or skills.total() != skills._skills.size() + 9:
 		return "a new character's skills total %d" % skills.total()
 	await _stand_at(world, conn, Vector2i(22, 12))
 	var own: int = conn.own_id()

@@ -158,6 +158,7 @@ export type Event = {{ actor: Actor, target: Handle, option: string, key: string
 export type SwingEvent = {{ actor: Handle, target: Handle, option: string, key: string }}
 export type HitEvent = {{ target: Handle, source: Handle, amount: number, key: string }}
 export type DealEvent = {{ actor: Actor, target: Handle, amount: number, tick: number, key: string }}
+export type FellEvent = {{ actor: Actor, target: Handle, key: string }}
 export type EatEvent = {{ actor: Actor, food: string, heal: number, key: string }}
 export type Gather = {{ stat: {stats}, level: number, xp: number, item: {items}, tool: {items}?, chance: {{ number }}, runs_dry: {{ one_in: number, beats: number }}? }}
 export type WorkEvent = {{ actor: Actor, target: Handle | Placed, option: string, key: string }}

@@ -9,13 +9,14 @@
 use super::dialogue::MAX_REQUESTS;
 use super::interaction::Target;
 use super::player::PlayerId;
-use super::scene::ObjectKey;
+use super::scene::{ObjectKey, SceneNpc};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
 use crate::script::{
     Answer, EngineEvent, EventKind, Request, Script, ScriptEntity, ScriptObject, Step, StrikeKind,
     WorkTarget,
 };
+use shared::coords::TileCoord;
 use shared::protocol::HitKind;
 
 /// The most links in a chain of runs that start each other (a hit handler that strikes back, and so on).
@@ -75,6 +76,10 @@ pub(super) enum Raised {
         target: ScriptEntity,
         amount: u32,
         tick: u64,
+    },
+    Fell {
+        actor: ScriptEntity,
+        target: ScriptEntity,
     },
     Eat {
         actor: ScriptEntity,
@@ -212,6 +217,23 @@ impl World {
             amount,
             tick,
         });
+    }
+
+    /// Raise the fall of `npc`, already taken out of the world, for the player whose kill it is. Nothing if they are
+    /// not here.
+    pub(super) fn raise_fell(&mut self, player: u32, id: u32, npc: &SceneNpc, at: TileCoord) {
+        let Some(actor) = self.script_entity(player) else {
+            return;
+        };
+        let target = ScriptEntity {
+            id,
+            def: Some(npc.npc),
+            name: npc.name.clone(),
+            x: at.x,
+            y: at.y,
+            level: at.plane,
+        };
+        self.raise(Raised::Fell { actor, target });
     }
 
     /// Raise a meal; the food is already gone from the pack.
@@ -369,6 +391,7 @@ impl World {
             Raised::Deal {
                 attacker, target, ..
             } => (EventKind::Deal, attacker.id, target.id),
+            Raised::Fell { actor, target } => (EventKind::Fell, actor.id, target.id),
             Raised::Eat { actor, .. } => (EventKind::Eat, actor.id, actor.id),
             // Making is work: one run of either at a time, ended by the same things.
             Raised::Work { actor, .. } | Raised::Make { actor, .. } => {
@@ -411,6 +434,7 @@ impl World {
                 amount: *amount,
                 tick: *tick,
             },
+            Raised::Fell { actor, target } => EngineEvent::Fell { actor, target },
             Raised::Eat { actor, food, heal } => EngineEvent::Eat {
                 actor,
                 food,
@@ -457,9 +481,8 @@ impl World {
             making: matches!(raised, Raised::Make { .. }),
         };
         self.resume_run((owner, kind), run);
-        // The killing blow saved before its XP was given, so save again now that it has been.
-        if kind == EventKind::Deal
-            && self.creature(other).is_none()
+        // The killing blow saved before what its scripts gave, so save again now that they have.
+        if (kind == EventKind::Fell || kind == EventKind::Deal && self.creature(other).is_none())
             && let Some(player) = self.players.get(&PlayerId(owner))
         {
             self.saves.push(save_of(player));

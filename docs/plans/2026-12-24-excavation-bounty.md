@@ -66,3 +66,4 @@ Levels 16 to 99, Infiltration, Farming, new creatures, boss contracts, a contrac
 
 ## Log
 - 2026-12-24: step 1 built. The handset takes scrap steel, not wire: wire needs Salvaging 5 and this must work from level 1.
+- 2026-12-24: step 3 built before step 2, which waits for the dialogue to be read. The event is `fell:<npc>`, keyed by what fell.

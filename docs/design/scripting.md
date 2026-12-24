@@ -24,7 +24,7 @@ What a handler may call depends on how it was started. Calling a verb where it i
 | Kind | Bound with | Runs for | May wait |
 |---|---|---|---|
 | Conversation | `on_npc`, `on_object` | a player | `say`, `options`, `wait_ticks` |
-| Engine run | `on_event` (`swing`, `hit`, `deal`, `eat`, `work`, `make`) | a player or a creature (the owner) | `wait_ticks` |
+| Engine run | `on_event` (`swing`, `hit`, `deal`, `fell`, `eat`, `work`, `make`) | a player or a creature (the owner) | `wait_ticks` |
 | NPC timer | `on_npc_timer` | one placed NPC | no |
 | Trade | `on_event` (`buy`, `sell`) | the player asking | no |
 | Interrupt | `on_event("interrupt", ...)` | the owner of what was stopped | no |
@@ -70,6 +70,7 @@ recipe option.
 | `swing:<npc>`, `swing:player`, `swing:*` | the attacker's swing is due and in reach, or a player's ability fires | `SwingEvent`: `actor`, `target`, `option`, `key` |
 | `hit:<npc>`, `hit:player`, `hit:*` | damage landed and the one hit is still standing | `HitEvent`: `target`, `source`, `amount`, `key` |
 | `deal:player`, `deal:*` | a player's blow took hit points off, the felling blow included | `DealEvent`: `actor`, `target`, `amount`, `tick`, `key` |
+| `fell:<npc>`, `fell:*` | a creature went down and its drops are a player's (not when guards did most of the work, nor when that player has left) | `FellEvent`: `actor` (the player), `target` (what fell), `key` |
 | `eat:player`, `eat:*` | a player ate food (already taken, delay already set) | `EatEvent`: `actor`, `food` (its name), `heal`, `key` |
 | `work:<object or npc>`, `work:*` | a player reached something with `data.gather` and picked its gathering option | `WorkEvent`: `actor`, `target`, `option`, `key` |
 | `make:<object>`, `make:*` | a player asked for a recipe at a station | `MakeEvent`: `actor`, `target`, `recipe`, `amount`, `direct`, `key` |
@@ -86,7 +87,8 @@ and `on_object`.
   blow. A creature with no `swing` handler does not fight.
 - `make`: `recipe` is a key for `def`. `amount` is `nil` for "all". `direct` means an ingredient was used on the station
   and the window is opening, so a refusal need not be spoken.
-- `work` and `make` keys name what is worked **at**, not who works.
+- `work`, `make` and `fell` keys name what is worked **at** or fell, not the player.
+- `fell` comes after the `deal` of the same blow, and the player is saved after it. A second kill while it waits raises nothing, so do not wait in it.
 - `key` is `kind:who` with the real name (`work:object.slag_heap`), even when a `*` handler runs.
 - `deal` and `eat` are only ever raised for players, so `deal:npc.x` loads but never fires.
 
@@ -323,7 +325,7 @@ second, or on `::reload data`, which the data editor sends when it saves (`data-
 `luau-lsp` flags a misspelled one passed to most verbs. Files are checked in strict mode (`content/scripts/.luaurc`).
 
 Exported types: `Actor` (`Player`), `Handle`, `Placed`, `Option`, `Event`, `ObjectEvent`, `SwingEvent`, `HitEvent`,
-`DealEvent`, `EatEvent`, `WorkEvent`, `MakeEvent`, `TradeEvent`, `InterruptEvent`, `Gather`, `Recipe`. `on_event` takes any function,
+`DealEvent`, `FellEvent`, `EatEvent`, `WorkEvent`, `MakeEvent`, `TradeEvent`, `InterruptEvent`, `Gather`, `Recipe`. `on_event` takes any function,
 so annotate the event yourself. `def` returns `any` fields.
 
 ## Quest data

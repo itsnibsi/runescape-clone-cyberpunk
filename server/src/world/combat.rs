@@ -771,6 +771,8 @@ impl World {
         let Some(mut npc) = self.npcs.remove(&victim) else {
             return;
         };
+        let fell_at = npc.pos;
+        let mut credited = None;
         if let Some(fight) = npc.scene.life.fight.clone() {
             // The drop is the killer's, or the player's whom a guard helped out.
             let by = if self.players.contains_key(&PlayerId(killer)) {
@@ -783,6 +785,7 @@ impl World {
                 self.tally(PlayerId(by), self.record.felled);
             }
             if npc.creature.from_guards <= npc.creature.from_players {
+                credited = by.map(|by| (by, npc.scene.clone()));
                 for stack in self.roll_drops(&fight) {
                     self.lay_drop(npc.pos, stack, owner);
                 }
@@ -807,6 +810,9 @@ impl World {
         }
         if let Some(player) = self.players.get(&PlayerId(killer)) {
             self.saves.push(save_of(player));
+        }
+        if let Some((by, scene)) = credited {
+            self.raise_fell(by, victim, &scene, fell_at);
         }
     }
 

@@ -213,7 +213,7 @@ function on_event(key, run)
     end
     -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`, `work:<object or npc>`, `make:<object>`...
     local event, who = string.match(key, "^(%a+):(.+)$")
-    if event == "swing" or event == "hit" or event == "deal" or event == "eat" or event == "work" or event == "make" or event == "buy" or event == "sell" then
+    if event == "swing" or event == "hit" or event == "deal" or event == "fell" or event == "eat" or event == "work" or event == "make" or event == "buy" or event == "sell" then
         return on_engine_event(event, who, run)
     end
     error("unknown event key " .. key)

@@ -343,3 +343,96 @@ fn add_xp_gives_the_owner_experience() {
     assert!(gained >= 25 && gained % 25 == 0, "{gained}");
     let _ = t(0, 0);
 }
+
+// -- `fell`: a creature went down, for the player its drops are for.
+
+const SAYS_WHO_FELL: &str = "
+on_event('swing:player', function(e) hp.strike(e.target, 7) end)
+on_event('fell:*', function(e) message('felled ' .. e.target.name .. ' ' .. e.key) end)";
+
+/// A world with the ordinary dog of 20 health and a player beside it, and `code` running.
+fn hunt(code: &str) -> (TestWorld, ConnId, PlayerId) {
+    let mut w = world_with(dog(), 1);
+    let (c, id) = joined(&mut w);
+    w.world.set_scripts(host(code));
+    w.tele(c, HOME.0 - 1, HOME.1);
+    (w, c, id)
+}
+
+/// How many times `c` was told of a kill in `out`.
+fn told_of_kills(out: &[Outbound], c: ConnId) -> usize {
+    let said = game_messages(out, c);
+    said.iter().filter(|m| m.starts_with("felled Dog")).count()
+}
+
+#[test]
+fn a_kill_is_raised_once_for_whoever_made_it() {
+    let (mut w, c, _) = hunt(SAYS_WHO_FELL);
+    let stranger = w.join();
+    w.step(1);
+    attack(&mut w, c);
+    let mut out = Vec::new();
+    while w.world.npcs.contains_key(&DOG) {
+        out.extend(w.step(1));
+        assert!(w.world.tick < 1000, "the dog never fell");
+    }
+    out.extend(w.step(5));
+    assert_eq!(told_of_kills(&out, c), 1, "{:?}", game_messages(&out, c));
+    assert_eq!(told_of_kills(&out, stranger), 0);
+}
+
+#[test]
+fn a_kill_a_guard_finished_is_the_players_only_if_they_did_the_most() {
+    let told = |mine: u32, guards: u32| {
+        let (mut w, c, id) = hunt(SAYS_WHO_FELL);
+        let dog = &mut w.world.npcs.get_mut(&DOG).unwrap().creature;
+        dog.last_player = Some(id.0);
+        dog.from_players = mine;
+        dog.from_guards = guards;
+        // Somebody who is no player lands the last blow.
+        w.world.fell(u32::MAX, DOG);
+        told_of_kills(&w.step(1), c)
+    };
+    assert_eq!(told(15, 5), 1);
+    assert_eq!(told(5, 15), 0);
+}
+
+#[test]
+fn a_kill_nobody_here_made_is_told_to_nobody() {
+    let (mut w, c, id) = hunt(SAYS_WHO_FELL);
+    let stranger = w.join();
+    w.step(1);
+    let dog = &mut w.world.npcs.get_mut(&DOG).unwrap().creature;
+    dog.last_player = Some(id.0);
+    dog.from_players = 20;
+    w.leave(c);
+    w.step(1);
+    assert!(w.world.player_for(c).is_none(), "gone from the world");
+    w.world.fell(u32::MAX, DOG);
+    assert_eq!(told_of_kills(&w.step(1), stranger), 0);
+}
+
+#[test]
+fn being_knocked_out_is_no_kill() {
+    let (mut w, c, id) = hunt(SAYS_WHO_FELL);
+    w.world.fell(DOG, id.0);
+    let said = game_messages(&w.step(1), c);
+    assert!(said.iter().all(|m| !m.starts_with("felled")), "{said:?}");
+}
+
+#[test]
+fn what_a_kill_changes_is_saved_at_once() {
+    let code = "
+on_event('swing:player', function(e) hp.strike(e.target, 99) end)
+on_event('fell:*', function(e) add_xp('stat.salvaging', 40) end)";
+    let (mut w, c, _) = hunt(code);
+    w.world.drain_saves();
+    attack(&mut w, c);
+    while w.world.npcs.contains_key(&DOG) {
+        w.step(1);
+        assert!(w.world.tick < 1000, "the dog never fell");
+    }
+    let saved = w.world.drain_saves().pop().unwrap().snapshot.skills;
+    let salvaging = u8::try_from(StatId::SALVAGING.index()).unwrap();
+    assert!(saved.contains(&(salvaging, 40)), "{saved:?}");
+}
