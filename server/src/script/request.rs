@@ -8,6 +8,9 @@ use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
 use shared::stats::StatId;
 
+/// The widest a blow being wound up may be, in tiles each way of the one it is at.
+const MOST_REACH: u32 = 5;
+
 fn text(value: Option<Value>) -> Result<String, String> {
     match value {
         Some(Value::String(s)) => Ok(s.to_string_lossy()),
@@ -266,6 +269,7 @@ impl Keys {
             "mark" => Request::Mark {
                 target: entity(values.next())?,
                 beats: amount(values.next(), 1)?,
+                reach: amount(values.next(), 0)?.min(MOST_REACH),
             },
             "on_mark" => Request::OnMark(entity(values.next())?),
             "noise" => Request::Noise(amount(values.next(), 1)?),

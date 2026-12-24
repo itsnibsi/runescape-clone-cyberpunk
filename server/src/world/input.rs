@@ -86,9 +86,9 @@ impl World {
                             self.cancel_jump(id, out);
                         }
                     } else if matches!(msg, ClientMessage::Dodge) {
-                        if let Some(player) = self.players.get_mut(&id) {
-                            player.steering.dodge();
-                        }
+                        self.dodge(id);
+                    } else if matches!(msg, ClientMessage::Parry) {
+                        self.parry(id);
                     } else if matches!(msg, ClientMessage::SkipArrival) {
                         self.skip_arrival(id);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {

@@ -44,6 +44,12 @@ Any two creatures can fight; all creatures are melee.
 ## Aggression and guards
 - A creature with `sight` goes for the nearest player it can see (a clear line, as for a shot), unless their combat level
   is more than twice its own. Only players within its `leash` of home, and never on or from safe ground.
+- **Tells and answers** (`combat.rs`: `mark`, `on_mark`, `parry`, `dodge`, `open`; numbers in `shared::combat`): a blow that is wound up can be answered.
+  An aimed one (one tile) can be stepped off, dodged, parried or broken by a stun; a wide one (`reach` tiles each way) cannot be parried.
+  - **Parry** (`C`): turns every blow for 5 ticks, then waits 30. One that turns an aimed blow is given back at once. A plain swing is turned without
+    an opening.
+  - **Opening:** 4 beats in which the creature does not act or move, and every blow on it lands and does half as much again (`Combat.blow`). Won by parrying an
+    aimed blow, by a dodge from under the mark in its last 8 ticks, or by stunning it mid-tell. Each gives 15 adrenaline. Walking off wins nothing.
 - **Heavy blows:** a creature with its own `attack` script may wind up (`mark`, `on_mark`): it stands still, the tile you were on
   is marked, and the blow lands there. Off the tile is a miss; on it, it always lands, for at least half its most (`Combat.heavy`).
   Stunning it, or getting away for good, calls it off. The floor sweeper does so every third attack, 3 beats, twice the damage (`combat/sweeper.luau`).
@@ -73,7 +79,7 @@ Any two creatures can fight; all creatures are melee.
 - **Bar and book:** twelve slots on keys 1 to 0, - and =, and a window listing every ability. The arrangement is saved
   with the interface layout.
 - **A press is the swing:** it replaces the next ordinary attack and restarts the swing timer. Every swing starts the
-  **global cooldown** of 3 beats.
+  **global cooldown** of 2 beats.
 - **Next:** a press during the global cooldown, or while walking up, is kept (the latest only) and used when it can be.
 - **Armed:** in a fight, pressing one that lacks adrenaline, or whose own wait is longer than the global one, arms it. It
   goes first once it can. One at a time; press again to take it back.
@@ -82,7 +88,7 @@ Any two creatures can fight; all creatures are melee.
   automatic ones spend no adrenaline.
 - **Refused, with the reason over the slot:** level too low, nothing to fight, or (out of a fight) not enough adrenaline or
   not ready. Abilities that hit nothing need no target. Gun abilities need the gun; melee blows are refused with it.
-- **Adrenaline** 0 to 100: an ordinary swing builds 2, a basic ability 10, a threshold needs and spends 50, an ultimate
+- **Adrenaline** 0 to 100: an ordinary swing builds 2, a basic ability 10 (5 when it was used automatically), a threshold needs and spends 50, an ultimate
   100. After 6 quiet beats it drains 5 a beat. Gone on a knock-out; not saved.
 - **Effects:** extra swings, bleeds (a part every 2 beats; they pay XP), stuns, a guard and a heal. Bleeds and stuns follow
   only if a swing landed. NPCs have no abilities yet.

@@ -202,12 +202,14 @@ function relocate()
 end
 
 -- The run's owner winds up at the tile `target` is on: everyone who sees it is shown, and it stands still for `beats`.
+-- With `reach` it takes in that many tiles each way too, and cannot be parried.
 -- Follow it with `wait_ticks(beats * 6)`, then ask `on_mark`.
-function mark(target, beats)
-    yield("mark", entity(target), beats)
+function mark(target, beats, reach)
+    yield("mark", entity(target), beats, if reach == nil then 0 else reach)
 end
 
--- The wind-up is over: whether `target` is still on the marked tile.
+-- The wind-up is over: whether `target` is still where it lands. Strike them on the same tick: a parry is the
+-- engine's to see to.
 function on_mark(target)
     return yield("on_mark", entity(target))
 end

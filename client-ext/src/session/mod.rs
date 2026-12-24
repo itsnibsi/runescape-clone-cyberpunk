@@ -219,10 +219,16 @@ pub enum ClientEvent {
         entity: u32,
         at: TileCoord,
     },
-    /// A creature in view winds up a heavy blow at a tile; 0 ticks calls it off.
+    /// A creature in view winds up a heavy blow at a tile; 0 ticks calls it off. With `reach` it takes in that many tiles
+    /// each way too, and cannot be parried.
     WindUp {
         entity: u32,
         at: TileCoord,
+        ticks: u32,
+        reach: u8,
+    },
+    /// Ticks before we can parry again.
+    ParryWait {
         ticks: u32,
     },
     /// Placed objects, `(content id, tile)`, picked clean for now, and those full again.
@@ -539,6 +545,11 @@ impl Session {
         });
     }
 
+    /// Turn the blow that lands in the next moment.
+    pub fn parry(&mut self) {
+        self.send(&ClientMessage::Parry);
+    }
+
     /// Spend a charge on a dodge.
     pub fn dodge(&mut self) {
         self.send(&ClientMessage::Dodge);
@@ -806,8 +817,25 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             vec![ClientEvent::Ground { added, removed }]
         }
         ServerMessage::WindUp { entity, at, ticks } => {
-            vec![ClientEvent::WindUp { entity, at, ticks }]
+            vec![ClientEvent::WindUp {
+                entity,
+                at,
+                ticks,
+                reach: 0,
+            }]
         }
+        ServerMessage::WindUpWide {
+            entity,
+            at,
+            ticks,
+            reach,
+        } => vec![ClientEvent::WindUp {
+            entity,
+            at,
+            ticks,
+            reach,
+        }],
+        ServerMessage::ParryWait { ticks } => vec![ClientEvent::ParryWait { ticks }],
         ServerMessage::Exhausted { added, removed } => {
             vec![ClientEvent::Exhausted { added, removed }]
         }

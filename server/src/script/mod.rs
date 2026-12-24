@@ -425,10 +425,12 @@ pub enum Request {
     },
     /// Whether the run's owner had a sure hit waiting; it is used up by asking.
     TakeSure,
-    /// The owner winds up at the tile the target is on, and stands still for so many beats.
+    /// The owner winds up at the tile the target is on, and stands still for so many beats. `reach` more tiles each way are
+    /// under it.
     Mark {
         target: u32,
         beats: u32,
+        reach: u32,
     },
     /// Whether the target is still on the tile the owner wound up at.
     OnMark(u32),
@@ -489,6 +491,8 @@ pub enum CombatStat {
     Boost,
     /// Tiles it shoots; 0 fights hand to hand.
     Range,
+    /// 1 while it reels, open to blows.
+    Open,
 }
 
 impl CombatStat {
@@ -503,6 +507,7 @@ impl CombatStat {
             "speed" => CombatStat::Speed,
             "boost" => CombatStat::Boost,
             "range" => CombatStat::Range,
+            "open" => CombatStat::Open,
             _ => return None,
         })
     }

@@ -40,7 +40,10 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
   timings are in `shared::constants`. `Ride` to a stop not yet found on foot is refused.
 - **Picked clean:** `Exhausted` lists placed objects by content id and anchor tile. All that are empty go to someone who joins, each
   change goes to everyone, near or far. The state is the world's and is not saved.
-- **Wind-ups:** `WindUp { entity, at, ticks }` says a creature in view will strike that tile in `ticks`; `ticks == 0` calls it off.
+- **Wind-ups:** `WindUp { entity, at, ticks }` says a creature in view will strike that tile in `ticks`; `ticks == 0` calls it off. `WindUpWide` adds
+  `reach`, the tiles each way it takes in; that one cannot be parried, and a `WindUp` of 0 calls it off too.
+- **Parry:** `Parry` is answered by `ParryWait { ticks }`, the wait until the next, renewed or not. A parry that turns an aimed blow is followed by a
+  `ParryWait` of 0. Onlookers get `Effect::Parrying`; a creature that reels gets `Effect::Open`.
 - **Jumps:** `Departing { to, ticks }` announces a move, `Teleported` performs it, `ticks == 0` calls it off.
 - **Layout:** the server stores `SetLayout` unread (at most `MAX_LAYOUT_BYTES`, ADR 0011) and sends it back after `Welcome`.
 

@@ -67,12 +67,14 @@ impl Steering {
         }
     }
 
-    /// Without a charge nothing happens: the steps that count on it are put back.
-    pub(super) fn dodge(&mut self) {
-        if self.dodges > 0 {
-            self.dodges -= 1;
-            self.budget += DODGE_PARTS;
+    /// Without a charge nothing happens: the steps that count on it are put back. Whether there was one.
+    pub(super) fn dodge(&mut self) -> bool {
+        if self.dodges == 0 {
+            return false;
         }
+        self.dodges -= 1;
+        self.budget += DODGE_PARTS;
+        true
     }
 
     /// They have been stood somewhere else, and are being told so: what they steered before hearing of it is void.

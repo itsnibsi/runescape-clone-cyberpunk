@@ -19,7 +19,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 42;
+pub const PROTOCOL_VERSION: u16 = 43;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -209,6 +209,8 @@ pub enum ClientMessage {
     },
     /// Intent: spend a charge on a dodge, going further than running would for a moment. Where to is steered as ever.
     Dodge,
+    /// Intent: turn whatever blow lands in the next moment.
+    Parry,
 }
 
 /// A password on its way to the server. It never shows in a log: `Debug` prints dots.
@@ -244,12 +246,16 @@ pub enum Channel {
     WhisperTo,
 }
 
-/// Something lasting that an ability put on a creature.
+/// Something lasting on a creature. Append-only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Effect {
     Bleeding,
     Stunned,
     Guarding,
+    /// Ready to turn a blow.
+    Parrying,
+    /// Reeling from a good answer: it does not act, and every blow on it lands and does more.
+    Open,
 }
 
 /// What an item is used on.
@@ -576,6 +582,18 @@ pub enum ServerMessage {
         tick: u64,
         strides: Vec<Stride>,
     },
+    /// Like `WindUp`, for a blow that takes in every tile within `reach` of `at` and cannot be parried. A `WindUp` of 0
+    /// ticks calls it off.
+    WindUpWide {
+        entity: u32,
+        at: TileCoord,
+        ticks: u32,
+        reach: u8,
+    },
+    /// Ticks before the recipient can parry again.
+    ParryWait {
+        ticks: u32,
+    },
 }
 
 /// Where someone steering themself is, and which way they face (as in `Steer`).
@@ -599,6 +617,8 @@ pub enum HitKind {
     Sure,
     /// Poison, bleeding and the like: damage that arrives without a swing.
     OverTime,
+    /// Turned aside by a parry (`damage` is 0).
+    Parried,
 }
 
 /// One choice in a conversation. A locked one is shown but cannot be chosen; `locked` says why.

@@ -622,8 +622,12 @@ impl World {
                 self.guard(owner, percent, beats);
                 Answer::Go
             }
-            Request::Mark { target, beats } => {
-                self.mark(owner, target, beats);
+            Request::Mark {
+                target,
+                beats,
+                reach,
+            } => {
+                self.mark(owner, target, beats, reach);
                 Answer::Go
             }
             Request::OnMark(target) => Answer::Yes(self.on_mark(owner, target)),

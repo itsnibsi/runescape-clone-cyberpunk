@@ -260,13 +260,13 @@ run next waits or ends, so a turn is written together.
 | `hp.get(target)`, `hp.max(target)` | Hit points; 0 if it is gone |
 | `hp.heal(target, amount)` | Heals up to the maximum (amount at least 1); returns how much |
 | `hp.strike(target, amount, kind?)` | The owner hits it. `"hit"` (default), `"miss"` or `"sure"`. Provokes, applies guards, pays XP, fells. Returns the damage |
-| `combat_stat(target, name)` | `attack`, `strength`, `defence`, `accuracy`, `damage`, `armour`, `speed` (beats), `boost` (percent), `range` (0 is melee) |
+| `combat_stat(target, name)` | `attack`, `strength`, `defence`, `accuracy`, `damage`, `armour`, `speed` (beats), `boost` (percent), `range` (0 is melee), `open` (1 while it reels) |
 | `ability(option, name, index?)` | A number of the ability an attack's `option` names: `accuracy`, `hits`, `hit` (percent, needs `index`), `bleed_percent`, `bleed_beats`, `stun`, `guard_percent`, `guard_beats`, `heal` (percent), `sure` (beats). 0 if none |
 | `afflict(target, "bleed", amount, beats)`, `afflict(target, "stun", beats)` | Leaves a bleed or stun |
 | `take_shot(target)` | Fires one shot if the owner has a gun; `false` if it is empty, `true` for everyone else |
 | `guard(percent, beats)` | The owner turns aside that share of what hits it |
 | `sure(beats)` | The owner's next hit within that time cannot miss |
-| `mark(target, beats)`, `on_mark(target)` | A wind-up: shows a mark on the target's tile and roots the owner; after `wait_ticks(beats * 6)`, whether the target is still on it |
+| `mark(target, beats, reach?)`, `on_mark(target)` | A wind-up: shows a mark on the target's tile, and `reach` tiles each way of it, and roots the owner; after `wait_ticks(beats * 6)`, whether the target is still on it. Strike on that same tick: the engine turns an aimed blow (`reach` 0) that is parried |
 | `noise(tiles)` | Creatures that start fights, that near the owner, come for them (`combat.md`); returns how many |
 | `take_sure()` | Whether a cannot-miss hit was waiting; asking uses it up |
 

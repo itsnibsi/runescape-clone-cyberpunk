@@ -10,6 +10,8 @@ mod ability_tests;
 mod acceptance_tests;
 #[cfg(test)]
 mod aggression_tests;
+#[cfg(test)]
+mod answer_tests;
 mod arrival;
 #[cfg(test)]
 mod arrival_tests;

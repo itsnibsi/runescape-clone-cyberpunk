@@ -45,10 +45,10 @@ declare hp: {
     max: (target: Handle | number) -> number,
     heal: (target: Handle | number, amount: number) -> number,
     strike: (target: Handle | number, amount: number, kind: ("hit" | "miss" | "sure")?) -> number }
-declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range"): number
+declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range" | "open"): number
 declare function take_sure(): boolean
 declare function guard(percent: number, beats: number): ()
-declare function mark(target: Handle | number, beats: number): ()
+declare function mark(target: Handle | number, beats: number, reach: number?): ()
 declare function on_mark(target: Handle | number): boolean
 declare function noise(tiles: number): number
 declare function sure(beats: number): ()

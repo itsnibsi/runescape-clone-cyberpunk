@@ -330,6 +330,35 @@ mod tests {
         );
     }
 
+    /// Protocol 43 appends `Parry` (after `Dodge`), `WindUpWide` and `ParryWait` (after `Strides`), a kind of hit and two effects.
+    #[test]
+    fn golden_bytes_answers() {
+        use crate::protocol::{Effect, HitKind};
+        let dodge = encode(&ClientMessage::Dodge).unwrap()[0];
+        assert_eq!(encode(&ClientMessage::Parry).unwrap(), [dodge + 1]);
+        let strides = encode(&ServerMessage::Strides {
+            tick: 0,
+            strides: Vec::new(),
+        })
+        .unwrap()[0];
+        let wide = ServerMessage::WindUpWide {
+            entity: 1,
+            at: TileCoord::new(32, 32, 0),
+            ticks: 18,
+            reach: 1,
+        };
+        let bytes = encode(&wide).unwrap();
+        assert_eq!(bytes, [strides + 1, 1, 64, 64, 0, 18, 1]);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), wide);
+        assert_eq!(
+            encode(&ServerMessage::ParryWait { ticks: 30 }).unwrap(),
+            [strides + 2, 30]
+        );
+        assert_eq!(encode(&HitKind::Parried).unwrap(), [5]);
+        assert_eq!(encode(&Effect::Parrying).unwrap(), [3]);
+        assert_eq!(encode(&Effect::Open).unwrap(), [4]);
+    }
+
     /// Protocol 4 appends the interaction intents (4, 5), `GameMessage` (7) and `RunEnergy` (8), and NPC entities.
     #[test]
     fn golden_bytes_interaction() {

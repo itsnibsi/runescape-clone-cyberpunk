@@ -6,7 +6,9 @@ use super::player::PlayerId;
 use super::runs::AttackState;
 use super::{Outbound, World};
 use crate::script::{AbilityField, Affliction, EngineEvent};
-use shared::combat::{AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS};
+use shared::combat::{
+    ADRENALINE_BASIC_AUTO, ADRENALINE_MAX, AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS,
+};
 use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32};
 use shared::content::AbilityDef;
 use shared::numeric::sat_u32_from_u64;
@@ -269,13 +271,19 @@ impl World {
         let Some(player) = self.players.get_mut(&id) else {
             return;
         };
+        let pressed = [player.armed, player.queued].contains(&Some(ability));
         if player.armed == Some(ability) {
             player.armed = None;
         } else if player.queued == Some(ability) {
             player.queued = None;
         }
         player.last_ability = tick;
-        player.adrenaline = def.kind.after(player.adrenaline);
+        // Choosing the moment builds more than leaving it to run by itself.
+        player.adrenaline = if pressed || def.kind != AbilityKind::Basic {
+            def.kind.after(player.adrenaline)
+        } else {
+            (player.adrenaline + ADRENALINE_BASIC_AUTO).min(ADRENALINE_MAX)
+        };
         if def.cooldown > 0 {
             player.cooldowns.insert(ability, tick + ticks(def.cooldown));
         }
@@ -360,6 +368,11 @@ impl World {
                 }
             }
             Affliction::Stun { beats } => {
+                // Struck in the middle of winding up.
+                if self.creature(target).is_some_and(|c| c.mark.is_some()) {
+                    self.call_off(target);
+                    self.open(target, by);
+                }
                 if let Some(c) = self.creature_mut(target) {
                     c.stunned_until = tick + ticks(beats);
                     self.show_effect(target, Effect::Stunned, beats);

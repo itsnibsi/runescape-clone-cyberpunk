@@ -16,17 +16,28 @@ pub const UNARMED_SPEED_BEATS: u8 = 4;
 pub const EAT_DELAY_BEATS: u8 = 2;
 
 /// After any swing or ability, how long before the next ability, in beats.
-pub const GLOBAL_COOLDOWN_BEATS: u8 = 3;
+pub const GLOBAL_COOLDOWN_BEATS: u8 = 2;
 /// Adrenaline is a percentage.
 pub const ADRENALINE_MAX: u8 = 100;
 /// What an ordinary swing builds.
 pub const ADRENALINE_AUTO: u8 = 2;
 /// What a basic ability builds, and what the other kinds need and spend.
 pub const ADRENALINE_BASIC: u8 = 10;
+/// What a basic ability builds when it was not pressed but used by itself.
+pub const ADRENALINE_BASIC_AUTO: u8 = 5;
+/// What a good answer to a blow being wound up gives.
+pub const ADRENALINE_ANSWER: u8 = 15;
 pub const ADRENALINE_THRESHOLD: u8 = 50;
 pub const ADRENALINE_ULTIMATE: u8 = 100;
 /// Adrenaline lost each beat once a fight has gone quiet.
 pub const ADRENALINE_DRAIN: u8 = 5;
+/// How many ticks a parry turns blows for, counted from the one that hears it, and how long before the next.
+pub const PARRY_TICKS: u64 = 5;
+pub const PARRY_WAIT_TICKS: u64 = 30;
+/// A dodge this many ticks or fewer before the blow lands is a late one.
+pub const LATE_DODGE_TICKS: u64 = 8;
+/// How long a creature reels, open to blows, after a good answer.
+pub const OPEN_BEATS: u32 = 4;
 /// A bleed does its damage in parts this many beats apart.
 pub const BLEED_EVERY_BEATS: u8 = 2;
 

@@ -796,6 +796,7 @@ impl GameConnection {
                         HitKind::Guarded => "guarded",
                         HitKind::Sure => "sure",
                         HitKind::OverTime => "over_time",
+                        HitKind::Parried => "parried",
                     };
                     out.push(&vdict! {
                         "type" => "hit",
@@ -842,6 +843,8 @@ impl GameConnection {
                         Effect::Bleeding => "Bleeding",
                         Effect::Stunned => "Hobbled",
                         Effect::Guarding => "Braced",
+                        Effect::Parrying => "Parrying",
+                        Effect::Open => "Open",
                     };
                     out.push(&vdict! {
                         "type" => "effect",
@@ -860,9 +863,21 @@ impl GameConnection {
                         });
                     }
                 }
-                ClientEvent::WindUp { entity, at, ticks } => {
+                ClientEvent::ParryWait { ticks } => {
+                    out.push(&vdict! {
+                        "type" => "parry_wait",
+                        "seconds" => seconds_of(ticks),
+                    });
+                }
+                ClientEvent::WindUp {
+                    entity,
+                    at,
+                    ticks,
+                    reach,
+                } => {
                     out.push(&vdict! {
                         "type" => "wind_up",
+                        "reach" => i64::from(reach),
                         "id" => i64::from(entity),
                         "x" => i64::from(at.x),
                         "y" => i64::from(at.y),
@@ -1056,6 +1071,14 @@ impl GameConnection {
     #[func]
     fn steer_to(&mut self, at: Vector2, heading: f32) {
         self.table.steer_own((at.x, at.y), turn_part(heading));
+    }
+
+    /// Turn the blow that lands in the next moment.
+    #[func]
+    fn parry(&mut self) {
+        if let Some(session) = self.ready() {
+            session.parry();
+        }
     }
 
     /// Spend one of our dodges: the steering that follows may go further for a moment.

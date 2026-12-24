@@ -23,7 +23,7 @@ const WIND: u32 = 8;
 /// Level 99.
 const MASTER: u32 = 13_034_431;
 /// The global cooldown.
-const GCD: u32 = 18;
+const GCD: u32 = 12;
 
 fn ability(name: &str, kind: AbilityKind) -> AbilityDef {
     AbilityDef {
@@ -605,7 +605,7 @@ fn an_ability_set_to_auto_is_used_without_a_press() {
     let (c, id) = fighting(&mut w);
     auto(&mut w, c, &[HAYMAKER]);
     assert_eq!(swing_ticks(&mut w, c, id.0, GCD), [GCD]);
-    assert_eq!(adrenaline(&w, id), 2 + 10);
+    assert_eq!(adrenaline(&w, id), 2 + 5, "half of what a press builds");
 }
 
 #[test]
@@ -627,7 +627,7 @@ fn auto_takes_the_first_in_the_list_that_is_off_its_wait() {
     player.cooldowns.insert(ONE_TWO, far);
     auto(&mut w, c, &[ONE_TWO, HAYMAKER]);
     assert_eq!(swing_ticks(&mut w, c, id.0, GCD), [GCD]);
-    assert_eq!(adrenaline(&w, id), 2 + 10);
+    assert_eq!(adrenaline(&w, id), 2 + 5);
 }
 
 #[test]
@@ -697,21 +697,24 @@ fn a_run_of_abilities_lands_exactly_as_it_always_did() {
         "the run should include a double hit: {blows:?}"
     );
     assert!(effects.contains(&Effect::Bleeding), "{effects:?}");
-    // Recorded 2026-12-21 from the engine's own formulas, which the scripts reproduce blow for blow.
+    // Recorded 2026-12-24, when the global cooldown fell from 3 beats to 2. With 3 the scripts still gave the engine's own
+    // recording of 2026-12-21 blow for blow.
     let gold: Vec<Vec<u32>> = vec![
-        vec![73, 35],
+        vec![30, 57],
         vec![52],
         vec![81],
         vec![22],
-        vec![22, 5],
+        vec![22, 79],
+        vec![115],
         vec![21],
-        vec![75],
+        vec![21],
+        vec![42],
+        vec![36],
         vec![93],
-        vec![20],
-        vec![160],
-        vec![30],
+        vec![85],
+        vec![13],
     ];
     assert_eq!(blows, gold);
-    assert_eq!(dog_health, 98_915);
+    assert_eq!(dog_health, 99_026);
     assert_eq!(effects, [Effect::Bleeding, Effect::Stunned]);
 }

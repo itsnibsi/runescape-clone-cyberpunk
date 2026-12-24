@@ -5,6 +5,9 @@
 
 local Combat = {}
 
+-- What a blow on one that is open does, in percent of the same blow otherwise.
+local OPEN_POWER = 150
+
 local function roll(level: number, bonus: number): number
     return (level + 8) * (bonus + 64)
 end
@@ -28,6 +31,7 @@ end
 
 -- One blow from `attacker` at `target`: `power` percent of the largest ordinary hit, `bonus` added to its accuracy.
 -- Whether it landed. A sure hit lands whatever the dice say and takes at least one off the bottom of the range.
+-- One that is open (reeling after a good answer) is always hit, half as hard again; a sure hit is kept for later.
 -- The chance is always rolled, so that what follows draws the same numbers either way.
 function Combat.blow(attacker: any, target: any, power: number, bonus: number): boolean
     local permille = Combat.hit_chance(
@@ -37,14 +41,18 @@ function Combat.blow(attacker: any, target: any, power: number, bonus: number): 
         combat_stat(target, "armour")
     )
     permille = math.min(1000, permille * (100 + combat_stat(attacker, "boost")) // 100)
-    local sure = take_sure()
-    local landed = chance(permille) or sure
+    local open = combat_stat(target, "open") > 0
+    local sure = not open and take_sure()
+    local landed = chance(permille) or sure or open
     if not landed then
         hp.strike(target, 0, "miss")
         return false
     end
     local most = Combat.max_hit(combat_stat(attacker, "strength"), combat_stat(attacker, "damage")) * power // 100
-    local least = if sure and most > 0 then 1 else 0
+    if open then
+        most = most * OPEN_POWER // 100
+    end
+    local least = if (sure or open) and most > 0 then 1 else 0
     hp.strike(target, random(least, most), if sure then "sure" else "hit")
     return true
 end
