@@ -181,7 +181,8 @@ jobs:
           server=../target/debug/server
           if [ "$RUNNER_OS" = "Windows" ]; then server="$server.exe"; fi
           here=$(pwd -W 2>/dev/null || pwd)/target/editor-smoke
-          mkdir -p target/editor-smoke && cp -r content target/editor-smoke/content
+          # The build cache can bring back the last run's folder, and `cp` would then copy into it instead of over it.
+          rm -rf target/editor-smoke && mkdir -p target/editor-smoke && cp -r content target/editor-smoke/content
           "$GODOT_BIN" --headless --path client -- --quit-after-editor-smoke --server="$server" \
             --content="$here/content" --editor-settings="$here/editor.json" --editor-lists="$here/lists.json" \
             --editor-stamps="$here/stamps" --editor-recovery="$here/recovery" 2>&1 | tee editor-smoke.log
