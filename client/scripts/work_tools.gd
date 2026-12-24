@@ -9,7 +9,8 @@ const PATH := "gather.tool"
 ## Item key -> [pose of `life_shapes.gd`, what is in the hands].
 const HELD := {"item.hand_line": ["fish", "hand_line"], "item.longline_rig": ["fish", "longline_rig"],
 	"item.eel_trap": ["fish", "eel_trap"], "item.cage_pot": ["fish", "cage_pot"], "item.fish_net": ["fish", "fish_net"],
-	"item.drift_trawl": ["fish", "drift_trawl"]}
+	"item.drift_trawl": ["fish", "drift_trawl"], "item.cutting_torch": ["cut", "torch"],
+	"item.hydraulic_spreader": ["cut", "spreader"], "item.thermal_lance": ["cut", "lance"]}
 ## How long a catch drags the float under, in seconds.
 const BITE := 0.7
 ## How far outside an object's box the tile worked at may lie, in metres.

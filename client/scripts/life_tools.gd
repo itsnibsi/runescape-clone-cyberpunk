@@ -10,7 +10,7 @@ const WATER := ["hand_line", "longline_rig", "eel_trap", "cage_pot", "fish_net",
 const STICK := ["hand_line", "longline_rig"]
 ## How large each item model is in the hand, and how far its length is turned from +x.
 const SIZE := {"hand_line": 2.1, "longline_rig": 1.25, "eel_trap": 1.35, "cage_pot": 1.15, "fish_net": 1.2,
-	"drift_trawl": 1.15, "torch": 1.25, "spreader": 1.7, "lance": 1.9}
+	"drift_trawl": 1.15, "torch": 1.25, "spreader": 1.8, "lance": 1.6}
 const TURNED := {"eel_trap": 30.0, "cage_pot": 20.0, "spreader": 28.0, "lance": 40.0}
 const ITEMS := "res://models/neon/items/%s.glb"
 ## What the upper body does while a load goes along on a walk.
@@ -90,10 +90,10 @@ static func make(thing: Node3D, name: String, part: Callable) -> void:
 		pivot.basis = Basis(Vector3.BACK, PI / 2.0)
 		thing.add_child(pivot)
 		var model := _item("hydraulic_spreader" if name == "spreader" else "thermal_lance", name)
-		model.position.x += 0.2 if name == "spreader" else 0.25
+		model.position.x += -0.45 if name == "spreader" else -0.15
 		pivot.add_child(model)
 		if name == "lance":  # its tip, burning
-			_fire(thing, part, 1.25, Color(1.0, 0.7, 0.3), 1.8)
+			_fire(thing, part, 0.6, Color(1.0, 0.7, 0.3), 1.8)
 		return
 	var wood := Color(0.36, 0.25, 0.15)
 	var steel := Color(0.55, 0.57, 0.6)
@@ -171,10 +171,10 @@ static func hold(thing: Node3D, name: String, hand: Vector3, other: Vector3) -> 
 			_flicker(torch)
 			return
 		"spreader":
-			along = Vector3(0.3, -0.3, 0.9)
+			along = Vector3(0.45, -0.15, 0.88)
 			thing.position = (hand + other) * 0.5
 		"lance":
-			along = Vector3(0.3, -0.4, 0.86)
+			along = Vector3(-0.8, -0.35, 0.48)
 			thing.position = hand
 		"hand_line", "longline_rig", "eel_trap", "cage_pot", "fish_net", "drift_trawl":
 			var gear: Node3D = thing.find_child("gear", false, false)
