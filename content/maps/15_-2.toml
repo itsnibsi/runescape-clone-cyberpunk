@@ -49,16 +49,16 @@ rows = [
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -372,12 +372,6 @@ y = -128
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 962
-y = -121
-rot = 3
-
-[[object]]
 key = "object.city_road_line"
 x = 963
 y = -120
@@ -422,12 +416,6 @@ y = -112
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 962
-y = -105
-rot = 3
-
-[[object]]
 key = "object.city_road_line"
 x = 963
 y = -104
@@ -445,12 +433,6 @@ key = "object.city_road_line"
 x = 972
 y = -104
 rot = 1
-
-[[object]]
-key = "object.city_kerb"
-x = 962
-y = -97
-rot = 3
 
 [[object]]
 key = "object.city_road_line"
@@ -550,6 +532,288 @@ rot = 1
 key = "object.city_kerb"
 x = 962
 y = -65
+rot = 3
+
+[[object]]
+key = "object.city_road_line"
+x = 978
+y = -119
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 978
+y = -115
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 978
+y = -110
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 986
+y = -119
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 986
+y = -115
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 986
+y = -110
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 994
+y = -119
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 994
+y = -115
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 994
+y = -110
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1002
+y = -119
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1002
+y = -115
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1002
+y = -110
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1010
+y = -119
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1010
+y = -115
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1010
+y = -110
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1018
+y = -119
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1018
+y = -115
+rot = 0
+nudge = [0, 50]
+
+[[object]]
+key = "object.city_road_line"
+x = 1018
+y = -110
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 963
+y = -125
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 963
+y = -124
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 963
+y = -123
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 963
+y = -122
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 963
+y = -121
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 963
+y = -107
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 963
+y = -106
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 963
+y = -105
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 963
+y = -104
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 963
+y = -103
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 975
+y = -119
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 976
+y = -119
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 977
+y = -119
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 978
+y = -119
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -128
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -127
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -126
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -112
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -111
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -110
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -109
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -108
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -102
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -101
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -100
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -99
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -98
+rot = 3
+
+[[object]]
+key = "object.city_kerb_one"
+x = 962
+y = -97
 rot = 3
 
 [[npc]]

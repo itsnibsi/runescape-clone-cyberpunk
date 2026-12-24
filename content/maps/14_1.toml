@@ -609,3 +609,18 @@ key = "npc.city_commuter"
 x = 957
 y = 112
 route = [[957, 138]]
+
+[[npc]]
+key = "npc.ring_attendant"
+x = 933
+y = 100
+
+[[npc]]
+key = "npc.ring_parent"
+x = 939
+y = 105
+
+[[npc]]
+key = "npc.ring_waiting_child"
+x = 940
+y = 105
