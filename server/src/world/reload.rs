@@ -51,6 +51,7 @@ impl World {
         settings: WorldConfig,
     ) {
         self.item_info = std::mem::take(&mut scene.items);
+        self.item_titles = std::mem::take(&mut scene.titles);
         self.var_info = std::mem::take(&mut scene.vars);
         self.recipes = std::mem::take(&mut scene.recipes);
         self.abilities = std::mem::take(&mut scene.abilities);
@@ -76,6 +77,7 @@ impl World {
         }
         // This names the keepers and closes the shops nobody keeps.
         self.apply_maps(collision, scene, settings);
+        self.retire_offers();
         for npc in self.npcs.values_mut() {
             let most = npc.scene.life.fight.as_ref().map_or(0, |f| f.health);
             npc.creature.health = npc.creature.health.min(most);
@@ -92,6 +94,7 @@ impl World {
         self.cfg.spawn = settings.spawn;
         self.cfg.clinics = settings.clinics;
         self.cfg.zones = settings.zones;
+        self.cfg.exchange = settings.exchange;
         self.counters = scene.counters;
         self.arrival_shots = scene.arrival_shots;
         let line_changed = self.rails != scene.rails
@@ -224,6 +227,7 @@ impl World {
             // The bank does not say what it was opened at.
             if !npcs.is_empty() || !objects.is_empty() {
                 player.bank_open = false;
+                player.exchange_open = false;
             }
             if player.station.is_some_and(|key| objects.contains(&key)) {
                 player.station = None;

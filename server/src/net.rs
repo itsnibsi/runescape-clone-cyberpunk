@@ -7,7 +7,9 @@
 use crate::access::{Access, Gate, Pace};
 use crate::online::{OnlineSet, Refused};
 use crate::persist::snapshot::CharacterSnapshot;
-use crate::persist::{PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore};
+use crate::persist::{
+    ExchangeRepo, PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore,
+};
 use crate::script::{Reloader, ScriptHost};
 use crate::tick::{Entry, NetEvent, Reloading, TickBudget, TickHandle, TickRunner};
 use crate::world::player::{ConnId, PlayerProfile};
@@ -155,6 +157,16 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
     let store = SqliteStore::open(&cfg.db_path)
         .await
         .map_err(io::Error::other)?;
+    // Everyone's offers, before anyone is let in.
+    let exchange = match &cfg.world.exchange {
+        Some(rules) => Some(
+            store
+                .load_exchange(rules.price_trades)
+                .await
+                .map_err(io::Error::other)?,
+        ),
+        None => None,
+    };
     let (persist, persistence) = Persistence::start_with(store, cfg.persist);
     let listener = TcpListener::bind((cfg.bind, cfg.port)).await?;
     let addr = listener.local_addr()?;
@@ -173,6 +185,9 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
     let mut world = World::with_scene(cfg.world, collision, cfg.scene);
     if let Some(scripts) = cfg.scripts {
         world.set_scripts(scripts);
+    }
+    if let Some(stored) = &exchange {
+        world.load_exchange(stored);
     }
     let handle = TickRunner::spawn_reloading(
         world,

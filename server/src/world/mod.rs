@@ -60,6 +60,8 @@ mod equipment;
 #[cfg(test)]
 mod equipment_tests;
 pub mod exchange;
+#[cfg(test)]
+mod exchange_tests;
 mod exhaustion;
 #[cfg(test)]
 mod facing_tests;
@@ -195,6 +197,8 @@ pub struct WorldConfig {
     pub clinics: Vec<TileCoord>,
     /// Tile rectangles with a rule (`shared::zones`).
     pub zones: Vec<shared::zones::Zone>,
+    /// The Exchange's numbers (`shared::exchange`); without them it is shut.
+    pub exchange: Option<shared::exchange::Rules>,
     pub max_intents_per_player_per_tick: usize,
     /// Every player is autosaved once per this many ticks, staggered by connection id. 0 disables autosave.
     pub autosave_ticks: u64,
@@ -230,6 +234,7 @@ impl Default for WorldConfig {
             spawn: TileCoord::new(32, 32, 0),
             clinics: Vec::new(),
             zones: Vec::new(),
+            exchange: None,
             max_intents_per_player_per_tick: DEFAULT_MAX_INTENTS_PER_TICK,
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
             seed: 1,
@@ -286,9 +291,13 @@ pub struct World {
     social: social::Social,
     /// Requests to trade and trades under way.
     trades: trade::Trades,
+    /// Everyone's offers and what things have gone for.
+    exchange: exchange::Market,
     /// Accepted this tick, not yet delivered.
     said: Vec<chat::Said>,
     item_info: BTreeMap<u32, scene::ItemInfo>,
+    /// What each item is called, by content id.
+    item_titles: BTreeMap<u32, String>,
     /// By ground id.
     ground: BTreeMap<u32, items::Lying>,
     next_ground: u32,
@@ -431,8 +440,10 @@ impl World {
             saves: Vec::new(),
             social: social::Social::default(),
             trades: trade::Trades::default(),
+            exchange: exchange::Market::default(),
             said: Vec::new(),
             item_info: scene.items,
+            item_titles: scene.titles,
             ground: BTreeMap::new(),
             next_ground: 1,
             spawns,
@@ -528,6 +539,7 @@ impl World {
         self.stage_caches();
         self.stage_respawns();
         self.stage_shops();
+        self.stage_exchange(&mut out);
         self.stage_playtime();
         self.stage_autosave();
         self.clock.lap(clock::UPKEEP);
@@ -543,6 +555,7 @@ impl World {
         self.stage_bank_views(&mut out);
         self.stage_shop_views(&mut out);
         self.stage_trade_views(&mut out);
+        self.stage_exchange_views(&mut out);
         self.stage_make_views(&mut out);
         self.stage_skill_views(&mut out);
         self.stage_var_views(&mut out);

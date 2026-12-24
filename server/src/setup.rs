@@ -26,6 +26,7 @@ pub fn world_config(
         spawn: map.spawn,
         clinics,
         zones: shared::zones::load(root)?,
+        exchange: shared::exchange::load(root)?,
         dev,
         ..WorldConfig::default()
     })

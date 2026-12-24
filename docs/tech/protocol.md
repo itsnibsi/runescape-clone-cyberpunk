@@ -52,6 +52,11 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
   that changed after an acceptance. `TradeAccept { revision }` accepts the screen with that number and is ignored for any
   other, so nobody accepts what they have not been shown; both accepting moves `stage` from `Offer` to `Confirm`, and both
   accepting again swaps. `TradeOffer`/`TradeWithdraw` count only in `Offer`. `TradeClosed { done }` ends it either way.
+- **The Exchange:** there is no intent to open it: a script does, from a clerk (`open_exchange()`), and `ExchangeOpened
+  { slots, offers }` says so. `ExchangePlace`, `ExchangeCancel` and `ExchangeCollect` name an offer slot and are refused with
+  a `GameMessage`; `Exchange { offers }` follows every change while the window is open, the other person's trade included,
+  and `ExchangeClosed` when the server shuts it (walking off). The client sends `ExchangeClose` when it shuts it itself.
+  `ExchangeAsk { item }` is answered by `ExchangePrices`. An offer's `items` and `scrip` are what waits to be collected.
 - **Channels:** `Chat` carries everything typed, and a line starting with `/` is a command (`shared/src/social.rs`). `ChannelChat` is
   what the world, a party or a whisper says; `WhisperTo` is the echo to the one who sent it. Answers come as `Notice`s.
 - **Parcels:** everything the server has for a connection in one tick is written at once, still as separate frames.

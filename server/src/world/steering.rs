@@ -172,6 +172,7 @@ impl World {
         player.pos = to.tile(plane);
         player.bank_open = false;
         player.shop = None;
+        player.exchange_open = false;
         player.station = None;
         self.cancel_jump(id, out);
         self.end_talk(id, "moved");

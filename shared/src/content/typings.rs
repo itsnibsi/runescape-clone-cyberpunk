@@ -224,6 +224,8 @@ declare function bill(amount: number, currency: ItemKey): number
 declare function open_bank(): ()
 declare function open_departures(): boolean
 declare function open_shop(shop: ShopKey?): boolean
+-- Open the Exchange window. False if there is no Exchange here.
+declare function open_exchange(): boolean
 declare function animate(kind: "work"): ()
 declare function exhaust(ticks: number): boolean
 declare function exhausted(): boolean

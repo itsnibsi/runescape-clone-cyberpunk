@@ -67,6 +67,7 @@ impl World {
             p.jump = None;
             p.bank_open = false;
             p.shop = None;
+            p.exchange_open = false;
             p.station = None;
         }
         // Nobody carries on a conversation from across town.

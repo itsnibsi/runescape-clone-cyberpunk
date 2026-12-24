@@ -1,5 +1,6 @@
 //! Part of `World`: input. Split from `mod.rs` with no change in behaviour.
 
+use super::exchange::book::NewOffer;
 use super::*;
 
 impl World {
@@ -80,6 +81,30 @@ impl World {
                         self.trade_accept(id, revision, out);
                     } else if matches!(msg, ClientMessage::TradeDecline) {
                         self.trade_decline(id, out);
+                    } else if let ClientMessage::ExchangePlace {
+                        slot,
+                        buying,
+                        item,
+                        amount,
+                        price,
+                    } = msg
+                    {
+                        let new = NewOffer {
+                            slot,
+                            buying,
+                            item,
+                            price,
+                            quantity: amount,
+                        };
+                        self.exchange_place(id, new, out);
+                    } else if let ClientMessage::ExchangeCancel { slot } = msg {
+                        self.exchange_cancel(id, slot, out);
+                    } else if let ClientMessage::ExchangeCollect { slot } = msg {
+                        self.exchange_collect(id, slot, out);
+                    } else if let ClientMessage::ExchangeAsk { item } = msg {
+                        self.exchange_ask(id, item, out);
+                    } else if matches!(msg, ClientMessage::ExchangeClose) {
+                        self.exchange_close(id);
                     } else if let ClientMessage::DropItem { slot } = msg {
                         self.drop_item(id, slot);
                     } else if let ClientMessage::Equip { slot } = msg {
@@ -232,6 +257,8 @@ impl World {
                 worn: Container::from_items(self.layout.equipment.slot_count(), &profile.worn),
                 looks_sent: Vec::new(),
                 bank: Container::from_items(self.layout.bank, &profile.bank),
+                exchange_open: false,
+                exchange_told: false,
                 bank_open: false,
                 bank_told_open: false,
                 bank_dirty: false,

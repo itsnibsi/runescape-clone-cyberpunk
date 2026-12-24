@@ -283,6 +283,8 @@ pub struct Scene {
     pub counters: BTreeSet<(i32, i32)>,
     /// By content id.
     pub items: BTreeMap<u32, ItemInfo>,
+    /// What each item is called, by content id.
+    pub titles: BTreeMap<u32, String>,
     pub spawns: Vec<ItemSpawn>,
     /// Each shop's own lines as `(item, count)`, by content id.
     pub shops: BTreeMap<u32, Vec<(u32, u32)>>,
@@ -422,6 +424,10 @@ impl Scene {
                 Some((content.ids.id(key)?, info))
             })
             .collect();
+        let titles = content.defs.items.iter();
+        let titles = titles
+            .filter_map(|(key, def)| Some((content.ids.id(key)?, def.name.clone())))
+            .collect();
         let spawns = map
             .items
             .iter()
@@ -550,6 +556,7 @@ impl Scene {
             objects,
             counters,
             items,
+            titles,
             spawns,
             recipes,
             abilities,

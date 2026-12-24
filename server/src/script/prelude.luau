@@ -107,6 +107,11 @@ function open_shop(shop)
     return yield("open_shop", shop)
 end
 
+-- Open the Exchange, where offers are left. False if this server has none.
+function open_exchange()
+    return yield("open_exchange")
+end
+
 -- Show where the trams go from the board the player stands by. False if there is no board.
 function open_departures()
     return yield("open_departures")

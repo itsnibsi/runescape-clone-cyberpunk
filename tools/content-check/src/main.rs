@@ -241,6 +241,9 @@ fn run(
                 problems.extend(from_errors(errors));
             }
             problems.extend(schemas::problems(root));
+            if let Err(why) = shared::exchange::load(root) {
+                problems.extend(prefixed(why));
+            }
             problems.extend(assets::problems(root));
             problems.extend(assets::missing_models(root, &content.defs));
             problems.extend(semantic::icon_formats(root, &content.defs));

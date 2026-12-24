@@ -25,9 +25,11 @@ impl World {
         std::mem::take(&mut self.saves)
     }
 
-    /// A save for every player in the world, for a clean shutdown.
+    /// A save for every player in the world, for a clean shutdown, and the offers of whoever has a buying limit
+    /// running: only a save keeps how much of its window is left.
     pub fn saves_for_all(&self) -> Vec<SaveRequest> {
-        self.players.values().map(save_of).collect()
+        let players = self.players.values().map(save_of);
+        players.chain(self.saves_of_limits()).collect()
     }
 
     /// Log lines that no save carries, since the last call.

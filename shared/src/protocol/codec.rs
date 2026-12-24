@@ -424,6 +424,80 @@ mod tests {
         );
     }
 
+    /// Protocol 45 appends the Exchange intents (after `TradeDecline`) and messages (after `TradeClosed`).
+    #[test]
+    fn golden_bytes_exchange() {
+        use crate::protocol::ExchangeOffer;
+        let decline = encode(&ClientMessage::TradeDecline).unwrap()[0];
+        let asked = [
+            (
+                ClientMessage::ExchangePlace {
+                    slot: 1,
+                    buying: true,
+                    item: 9,
+                    amount: 5,
+                    price: 3,
+                },
+                vec![decline + 1, 1, 1, 9, 5, 3],
+            ),
+            (
+                ClientMessage::ExchangeCancel { slot: 2 },
+                vec![decline + 2, 2],
+            ),
+            (
+                ClientMessage::ExchangeCollect { slot: 2 },
+                vec![decline + 3, 2],
+            ),
+            (ClientMessage::ExchangeAsk { item: 9 }, vec![decline + 4, 9]),
+            (ClientMessage::ExchangeClose, vec![decline + 5]),
+        ];
+        for (msg, bytes) in asked {
+            assert_eq!(encode(&msg).unwrap(), bytes, "{msg:?}");
+            assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
+        }
+        let closed = encode(&ServerMessage::TradeClosed { done: true }).unwrap()[0];
+        let offer = ExchangeOffer {
+            slot: 1,
+            buying: false,
+            item: 9,
+            price: 3,
+            quantity: 5,
+            traded: 2,
+            items: 0,
+            scrip: 6,
+            off: false,
+        };
+        let told = [
+            (
+                ServerMessage::ExchangeOpened {
+                    slots: 6,
+                    offers: vec![offer],
+                },
+                vec![closed + 1, 6, 1, 1, 0, 9, 3, 5, 2, 0, 6, 0],
+            ),
+            (
+                ServerMessage::Exchange { offers: Vec::new() },
+                vec![closed + 2, 0],
+            ),
+            (ServerMessage::ExchangeClosed, vec![closed + 3]),
+            (
+                ServerMessage::ExchangePrices {
+                    item: 9,
+                    guide: 4,
+                    last: Some(3),
+                    volume: 7,
+                    limit: 10,
+                    bought: 1,
+                },
+                vec![closed + 4, 9, 4, 1, 3, 7, 10, 1],
+            ),
+        ];
+        for (msg, bytes) in told {
+            assert_eq!(encode(&msg).unwrap(), bytes, "{msg:?}");
+            assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), msg);
+        }
+    }
+
     /// Protocol 4 appends the interaction intents (4, 5), `GameMessage` (7) and `RunEnergy` (8), and NPC entities.
     #[test]
     fn golden_bytes_interaction() {

@@ -369,6 +369,7 @@ impl Keys {
                 currency: self.item(values.next())?,
             },
             "open_bank" => Request::OpenBank,
+            "open_exchange" => Request::OpenExchange,
             "open_departures" => Request::OpenDepartures,
             "open_shop" => Request::OpenShop(self.shop(values.next())?),
             "var" => {

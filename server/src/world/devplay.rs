@@ -182,6 +182,7 @@ impl World {
         player.busy = 0;
         player.bank_open = false;
         player.shop = None;
+        player.exchange_open = false;
         player.station = None;
         player.inventory = Container::from_items(self.layout.inventory, &to.inventory);
         player.worn = Container::from_items(self.layout.equipment.slot_count(), &to.worn);
