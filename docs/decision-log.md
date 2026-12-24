@@ -311,3 +311,8 @@ ones about the game and the road.
 - **The limit is a sliding window** (Claude): "any 4 hours" is taken literally, so each purchase counts for 4 hours, rounded up to a
   minute. It is stored as time left, and time the server is off does not count.
 - **Tax on each trade** (Claude), rounded down, so very small trades pay none. **Revisit if** people split offers to avoid it.
+- **The clerk is Sorrel** (Claude, placeholder), on the pavement two tiles east of the bank, so that no other thing had to move.
+- **A script opens the window** (Claude): `open_exchange()`, bound to any "Exchange" option, as banks and shops are.
+- **The window is two pages** (Claude): your offers as six cards, and a form for a new one, which takes the lowest free slot.
+  "Guide" beside the price sets it to the guide price.
+- **What is retired or made untradeable is called off** (Claude) when the server loads or reloads content.

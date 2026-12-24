@@ -7,6 +7,18 @@ the numbers to the ones the game had; what only you can judge is whether they st
 Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/new-skills`. Dev commands go in
 the chat box.
 
+## The Exchange, 5 minutes
+Sorrel stands on the pavement by the bank in Brakeman's Cross. Two characters on one server make it real; alone, nobody
+else trades.
+1. Right-click Sorrel > "Exchange". "New offer" > "Sell": click something in the Inventory, set a price, "Make offer".
+2. Log out. With the other character, "Buy": type a few letters of the same thing, pick it, set the price, "Make offer".
+3. "Your offers": the bar is full and something waits. "Collect".
+4. Log the first back in and collect the Scrip (1 in 100 is gone as tax).
+5. Offer to buy something nobody sells, then "Call off" and collect your Scrip back.
+
+Judge: is it clear what an offer takes from you and what is waiting? Is the guide price any help? Selling is only from
+your pack, so most materials go 28 at a time at most: is that too few?
+
 ## Trading, 5 minutes
 Two clients on one server ("Joining a server" below), both characters carrying something.
 1. Right-click the other person > "Trade with". They get a line in Messages: they right-click you, or type `/accept`.
