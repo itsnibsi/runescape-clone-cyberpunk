@@ -47,6 +47,11 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
 - **Jumps:** `Departing { to, ticks }` announces a move, `Teleported` performs it, `ticks == 0` calls it off.
 - **Layout:** the server stores `SetLayout` unread (at most `MAX_LAYOUT_BYTES`, ADR 0011) and sends it back after `Welcome`.
 
+- **Trading:** `TradeRequest { entity }` asks another player, or answers their request (`/accept` does too). `Trade` is the
+  whole state, sent to both after every change: each offer names its owner's inventory slots, `marked` the slots of theirs
+  that changed after an acceptance. `TradeAccept { revision }` accepts the screen with that number and is ignored for any
+  other, so nobody accepts what they have not been shown; both accepting moves `stage` from `Offer` to `Confirm`, and both
+  accepting again swaps. `TradeOffer`/`TradeWithdraw` count only in `Offer`. `TradeClosed { done }` ends it either way.
 - **Channels:** `Chat` carries everything typed, and a line starting with `/` is a command (`shared/src/social.rs`). `ChannelChat` is
   what the world, a party or a whisper says; `WhisperTo` is the echo to the one who sent it. Answers come as `Notice`s.
 - **Parcels:** everything the server has for a connection in one tick is written at once, still as separate frames.

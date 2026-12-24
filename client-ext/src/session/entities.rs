@@ -377,6 +377,8 @@ impl EntityTable {
             | ClientEvent::Departing { .. }
             | ClientEvent::Shop(_)
             | ClientEvent::ShopClosed
+            | ClientEvent::Trade { .. }
+            | ClientEvent::TradeClosed { .. }
             | ClientEvent::MakeOpened(_)
             | ClientEvent::MakeClosed
             | ClientEvent::DialogueSay { .. }

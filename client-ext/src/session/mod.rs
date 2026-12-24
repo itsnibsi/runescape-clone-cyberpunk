@@ -16,7 +16,7 @@ use shared::protocol::{
     Channel, ClientMessage, DialogueOption, DisconnectReason, Effect, EntityMove, EntityState,
     FrameBuffer, GroundItem, Hello, HelloReply, HitKind, LoginRejection, LoginReply,
     PASSWORD_MIN_CHARS, PROTOCOL_VERSION, Password, RecoveryCache, ServerMessage, Stop, Stride,
-    UseTarget, decode, encode_frame,
+    TradeStage, UseTarget, decode, encode_frame,
 };
 use shared::steer::Spot;
 use std::io::{ErrorKind, Read, Write};
@@ -99,6 +99,21 @@ pub enum ClientEvent {
     Shop(Vec<SlotItem>),
     /// The server closed the shop.
     ShopClosed,
+    /// Our trade with `with`, when it opens and after every change (`ServerMessage::Trade`).
+    Trade {
+        with: String,
+        revision: u32,
+        stage: TradeStage,
+        mine: Vec<SlotItem>,
+        theirs: Vec<SlotItem>,
+        marked: Vec<u8>,
+        accepted: bool,
+        they_accepted: bool,
+    },
+    /// The trade is over; `done` if the things changed hands.
+    TradeClosed {
+        done: bool,
+    },
     /// We reached a station (object content id) and may choose what to make.
     MakeOpened(u32),
     /// The server closed the make window.
@@ -632,6 +647,31 @@ impl Session {
         self.send(&ClientMessage::ShopClose);
     }
 
+    /// Ask the player with this entity id to trade, or accept their request.
+    pub fn trade_request(&mut self, entity: u32) {
+        self.send(&ClientMessage::TradeRequest { entity });
+    }
+
+    /// Offer up to `amount` more of `item` from an inventory slot; `u32::MAX` is all.
+    pub fn trade_offer(&mut self, slot: u8, item: u32, amount: u32) {
+        self.send(&ClientMessage::TradeOffer { slot, item, amount });
+    }
+
+    /// Take back up to `amount` of `item` from the offer.
+    pub fn trade_withdraw(&mut self, slot: u8, item: u32, amount: u32) {
+        self.send(&ClientMessage::TradeWithdraw { slot, item, amount });
+    }
+
+    /// Accept the trade screen shown with this `revision`.
+    pub fn trade_accept(&mut self, revision: u32) {
+        self.send(&ClientMessage::TradeAccept { revision });
+    }
+
+    /// Call off the trade, or turn down a request.
+    pub fn trade_decline(&mut self) {
+        self.send(&ClientMessage::TradeDecline);
+    }
+
     /// Make `amount` of a recipe at the open station; `u32::MAX` is as many as possible.
     pub fn make(&mut self, recipe: u32, amount: u32) {
         self.send(&ClientMessage::Make { recipe, amount });
@@ -787,6 +827,26 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }
         ServerMessage::Shop { items } => vec![ClientEvent::Shop(items)],
         ServerMessage::ShopClosed => vec![ClientEvent::ShopClosed],
+        ServerMessage::Trade {
+            with,
+            revision,
+            stage,
+            mine,
+            theirs,
+            marked,
+            accepted,
+            they_accepted,
+        } => vec![ClientEvent::Trade {
+            with,
+            revision,
+            stage,
+            mine,
+            theirs,
+            marked,
+            accepted,
+            they_accepted,
+        }],
+        ServerMessage::TradeClosed { done } => vec![ClientEvent::TradeClosed { done }],
         ServerMessage::DialogueSay { speaker, seq, text } => {
             vec![ClientEvent::DialogueSay { speaker, seq, text }]
         }

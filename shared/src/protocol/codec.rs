@@ -359,6 +359,71 @@ mod tests {
         assert_eq!(encode(&Effect::Open).unwrap(), [4]);
     }
 
+    /// Protocol 44 appends the trade intents (after `Parry`), and `Trade` and `TradeClosed` (after `ParryWait`).
+    #[test]
+    fn golden_bytes_trade() {
+        use crate::inventory::SlotItem;
+        use crate::protocol::TradeStage;
+        let parry = encode(&ClientMessage::Parry).unwrap()[0];
+        let asked = [
+            (
+                ClientMessage::TradeRequest { entity: 7 },
+                vec![parry + 1, 7],
+            ),
+            (
+                ClientMessage::TradeOffer {
+                    slot: 2,
+                    item: 9,
+                    amount: 5,
+                },
+                vec![parry + 2, 2, 9, 5],
+            ),
+            (
+                ClientMessage::TradeWithdraw {
+                    slot: 2,
+                    item: 9,
+                    amount: 1,
+                },
+                vec![parry + 3, 2, 9, 1],
+            ),
+            (
+                ClientMessage::TradeAccept { revision: 3 },
+                vec![parry + 4, 3],
+            ),
+            (ClientMessage::TradeDecline, vec![parry + 5]),
+        ];
+        for (msg, bytes) in asked {
+            assert_eq!(encode(&msg).unwrap(), bytes, "{msg:?}");
+            assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
+        }
+        let wait = encode(&ServerMessage::ParryWait { ticks: 0 }).unwrap()[0];
+        let offered = SlotItem {
+            slot: 1,
+            item: 9,
+            count: 5,
+        };
+        let trade = ServerMessage::Trade {
+            with: "Al".into(),
+            revision: 2,
+            stage: TradeStage::Confirm,
+            mine: vec![offered],
+            theirs: Vec::new(),
+            marked: vec![4],
+            accepted: true,
+            they_accepted: false,
+        };
+        let bytes = encode(&trade).unwrap();
+        assert_eq!(
+            bytes,
+            [wait + 1, 2, b'A', b'l', 2, 1, 1, 1, 9, 5, 0, 1, 4, 1, 0]
+        );
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), trade);
+        assert_eq!(
+            encode(&ServerMessage::TradeClosed { done: true }).unwrap(),
+            [wait + 2, 1]
+        );
+    }
+
     /// Protocol 4 appends the interaction intents (4, 5), `GameMessage` (7) and `RunEnergy` (8), and NPC entities.
     #[test]
     fn golden_bytes_interaction() {

@@ -20,7 +20,7 @@ use shared::constants::TICK_MS;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
-    Channel, Effect, EntityKind, HitKind, PASSWORD_MIN_CHARS, Pace, Password, UseTarget,
+    Channel, Effect, EntityKind, HitKind, PASSWORD_MIN_CHARS, Pace, Password, TradeStage, UseTarget,
 };
 use shared::stats::StatTable;
 use shared::steer;
@@ -404,6 +404,30 @@ impl GameConnection {
         true
     }
 
+    /// Ask the player with entity id `entity` to trade, or accept their request.
+    #[func]
+    fn trade_request(&mut self, entity: i64) {
+        let Ok(entity) = u32::try_from(entity) else {
+            godot_warn!("GameConnection.trade_request: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.trade_request(entity);
+        }
+    }
+
+    /// Accept the trade screen shown with this `revision`.
+    #[func]
+    fn trade_accept(&mut self, revision: i64) {
+        let Ok(revision) = u32::try_from(revision) else {
+            godot_warn!("GameConnection.trade_accept: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.trade_accept(revision);
+        }
+    }
+
     /// Make `amount` of the recipe with content id `recipe` at the open station.
     #[func]
     fn make(&mut self, recipe: i64, amount: i64) {
@@ -578,6 +602,7 @@ impl GameConnection {
     /// `appearance` (`id`, `items`: the item ids that show on that player),
     /// `bank_opened` and `bank` (`items`, as `inventory`) and `bank_closed`,
     /// `shop_opened` (`shop`, `items`), `shop` (`items`) and `shop_closed`, `make_opened` (`station`) and `make_closed`,
+    /// `trade` (`with`, `revision`, `confirm`, `mine`, `theirs`, `marked`, `accepted`, `they_accepted`) and `trade_closed` (`done`),
     /// `dialogue_say` (`speaker`, `seq`, `text`), `dialogue_options` (`speaker`, `seq`, `options`) and `dialogue_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `skills` (`skills`: `name`, `level`, `xp`, `floor` = the XP its level began at, `next` = the XP the next one
@@ -698,6 +723,35 @@ impl GameConnection {
                 }
                 ClientEvent::ShopClosed => {
                     out.push(&vdict! { "type" => "shop_closed" });
+                }
+                ClientEvent::Trade {
+                    with,
+                    revision,
+                    stage,
+                    mine,
+                    theirs,
+                    marked,
+                    accepted,
+                    they_accepted,
+                } => {
+                    let mut slots = Array::<i64>::new();
+                    for slot in marked {
+                        slots.push(i64::from(slot));
+                    }
+                    out.push(&vdict! {
+                        "type" => "trade",
+                        "with" => with.as_str(),
+                        "revision" => i64::from(revision),
+                        "confirm" => stage == TradeStage::Confirm,
+                        "mine" => &slot_list(mine),
+                        "theirs" => &slot_list(theirs),
+                        "marked" => &slots,
+                        "accepted" => accepted,
+                        "they_accepted" => they_accepted,
+                    });
+                }
+                ClientEvent::TradeClosed { done } => {
+                    out.push(&vdict! { "type" => "trade_closed", "done" => done });
                 }
                 ClientEvent::MakeOpened(station) => {
                     out.push(&vdict! { "type" => "make_opened", "station" => i64::from(station) });

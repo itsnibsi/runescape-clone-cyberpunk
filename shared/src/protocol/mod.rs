@@ -19,7 +19,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 43;
+pub const PROTOCOL_VERSION: u16 = 44;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -211,6 +211,30 @@ pub enum ClientMessage {
     Dodge,
     /// Intent: turn whatever blow lands in the next moment.
     Parry,
+    /// Intent: ask the player with this entity id to trade, or accept their request.
+    TradeRequest {
+        entity: u32,
+    },
+    /// Intent: offer up to `amount` more of `item`, from inventory slot `slot` and then the others that hold it
+    /// (`u32::MAX` is all). `item` is what the client saw there. The things stay where they are until the swap.
+    TradeOffer {
+        slot: u8,
+        item: u32,
+        amount: u32,
+    },
+    /// Intent: take back up to `amount` of `item` from the offer, the same way.
+    TradeWithdraw {
+        slot: u8,
+        item: u32,
+        amount: u32,
+    },
+    /// Intent: accept the screen shown with this `revision`. A stale one is ignored, so nobody accepts what they have
+    /// not seen.
+    TradeAccept {
+        revision: u32,
+    },
+    /// Intent: call off the trade, or turn down a request.
+    TradeDecline,
 }
 
 /// A password on its way to the server. It never shows in a log: `Debug` prints dots.
@@ -594,6 +618,31 @@ pub enum ServerMessage {
     ParryWait {
         ticks: u32,
     },
+    /// The recipient's trade with `with`, when it opens and after every change. Offers name inventory slots of their
+    /// owner. `marked` are slots of the other's offer that were taken back or changed after an acceptance.
+    Trade {
+        with: String,
+        revision: u32,
+        stage: TradeStage,
+        mine: Vec<SlotItem>,
+        theirs: Vec<SlotItem>,
+        marked: Vec<u8>,
+        accepted: bool,
+        they_accepted: bool,
+    },
+    /// The trade is over; `done` if the things changed hands.
+    TradeClosed {
+        done: bool,
+    },
+}
+
+/// Which screen of a trade is shown. Append-only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum TradeStage {
+    /// Things are offered and taken back.
+    Offer,
+    /// The offers stand: a last look before they change hands.
+    Confirm,
 }
 
 /// Where someone steering themself is, and which way they face (as in `Steer`).

@@ -638,6 +638,8 @@ impl ContentLibrary {
                 .as_ref()
                 .and_then(|w| self.layout().gear_slot(&w.slot))
                 .map_or(-1, usize_i64),
+            "value" => i64::from(def.value),
+            "tradeable" => def.tradeable,
             "buy_price" => i64::from(buy_price(def.value)),
             "sell_price" => if def.tradeable && key != CURRENCY_KEY {
                 i64::from(sell_price(def.value))
