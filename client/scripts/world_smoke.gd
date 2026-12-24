@@ -12,7 +12,7 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
 	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering"],
-	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player"],
+	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
 ]
 
@@ -237,6 +237,103 @@ func _second_player(world: Node3D, conn: Node) -> Variant:
 	peer.shutdown()
 	if not await _until(func() -> bool: return world.views.size() - world.npcs.size() == 1):
 		return ("the second player's view was not removed")
+	return ""
+
+## A trade with somebody at another client, asked for from the menu over them: offers, one taken back, two acceptances each.
+func _trading(world: Node3D, conn: Node) -> Variant:
+	world.chat.submit_text("::tele 32 23")
+	world.chat.submit_text("::item scrap_steel 1")
+	world.chat.submit_text("::item scrip 50")
+	var peer: Node = ClassDB.instantiate("GameConnection")
+	add_child(peer)
+	if not peer.connect_to("127.0.0.1", conn.server_port(), "Peer Three"):
+		return "peer could not connect: " + peer.last_error()
+	var theirs := {}  # what the other client was last told, by event type
+	var hear := func() -> void:
+		for event: Dictionary in peer.poll_events():
+			theirs[event.type] = event
+			if event.type == "welcomed":
+				for line: String in ["::tele 33 23", "::item copper_wire 1"]:
+					peer.say(line)
+	var until := func(cond: Callable) -> bool:
+		return await _until(func() -> bool:
+			hear.call()
+			return cond.call())
+	var holds := func(items: Array, item: String) -> int:
+		var sum := 0
+		for held: Dictionary in items:
+			sum += held.count if world._library.item(held.item).name == item else 0
+		return sum
+	var packed := func(item: String) -> int: return holds.call(theirs.get("inventory", {}).get("items", []), item)
+	var mine := func(item: String) -> int: return holds.call(world.slot_panels.inventory.items.values(), item)
+	if not await until.call(func() -> bool: return world.others.size() == 1 and packed.call("Copper wire") == 1 and mine.call("Scrip") >= 50 and mine.call("Scrap steel") >= 1):
+		return "the two are not ready to trade: %s, %s" % [world.others, theirs.get("inventory")]
+	var before := [mine.call("Scrap steel"), mine.call("Copper wire"), mine.call("Scrip"), packed.call("Scrap steel")]
+	var them: int = world.others.keys()[0]
+	await _pause()
+	var at: Vector2 = world.rig.camera.unproject_position(world.views[them].bounds().get_center())
+	var target: Array = world.targets_at(at).filter(func(t: Dictionary) -> bool: return t.kind == "player")
+	if target.is_empty():
+		return "there is nobody to right-click at %s" % at
+	await _press(world, at, MOUSE_BUTTON_RIGHT)
+	var asks: int = world.menu.entry_texts().find("Trade with Peer Three")
+	if asks < 0:
+		return "the menu does not offer to trade: %s" % [world.menu.entry_texts()]
+	world.menu.choose(asks)
+	if not await until.call(func() -> bool: return "\n".join(world.messages.lines()).contains("You ask Peer Three to trade")):
+		return "nobody was asked: %s" % [world.messages.lines().slice(-3)]
+	peer.say("/accept")
+	if not await until.call(func() -> bool: return world.trade.visible and theirs.has("trade")):
+		return "the trade did not open: %s" % [world.messages.lines().slice(-3)]
+	if world.trade.confirm or world._panel() != world.trade:
+		return "the trade opened as '%s'" % world.trade.title()
+	# Ours by the window's own menu words, theirs as their window would send it.
+	var steel := -1
+	for slot: int in world.trade.carried.items:
+		if world.trade.carried.info(slot).name == "Scrap steel":
+			steel = slot
+	conn.send_intent("trade_offer", {"slot": steel, "item": world.trade.carried.items[steel].item, "amount": 1})
+	var wire: Dictionary = theirs.inventory.items.filter(func(held: Dictionary) -> bool: return world._library.item(held.item).name == "Copper wire")[0]
+	peer.send_intent("trade_offer", {"slot": wire.slot, "item": wire.item, "amount": 1})
+	if not await until.call(func() -> bool: return world.trade.mine.items.size() == 1 and world.trade.theirs.items.size() == 1):
+		return "the offers do not show: %s for %s" % [world.trade.mine.items, world.trade.theirs.items]
+	peer.trade_accept(theirs.trade.revision)
+	if not await until.call(func() -> bool: return world.trade.status_text().contains("has accepted")):
+		return "their acceptance does not show: %s" % world.trade.status_text()
+	peer.send_intent("trade_withdraw", {"slot": wire.slot, "item": wire.item, "amount": 1})
+	if not await until.call(func() -> bool: return not world.trade.warning_text().is_empty() and world.trade.theirs.items.is_empty()):
+		return "taking it back does not warn: '%s'" % world.trade.warning_text()
+	if DisplayServer.get_name() != "headless":
+		await _pause()
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://trade_smoke.png")
+	peer.send_intent("trade_offer", {"slot": wire.slot, "item": wire.item, "amount": 1})
+	for confirm: bool in [false, true]:
+		if not await until.call(func() -> bool:
+			return world.trade.confirm == confirm and theirs.trade.confirm == confirm and world.trade.theirs.items.size() == 1):
+			return "the trade never came to its %s screen" % ("last" if confirm else "first")
+		world.trade.accept_button.pressed.emit()
+		peer.trade_accept(theirs.trade.revision)
+	if not await until.call(func() -> bool: return not world.trade.visible and theirs.has("trade_closed")):
+		return "the trade did not finish: %s" % world.trade.status_text()
+	if not await until.call(func() -> bool: return mine.call("Copper wire") == before[1] + 1 and packed.call("Scrap steel") == before[3] + 1):
+		return "the packs did not change hands"
+	if mine.call("Scrap steel") != before[0] - 1 or packed.call("Copper wire") != 0 or mine.call("Scrip") != before[2]:
+		return "the trade made or lost something: %s and %s" % [world.slot_panels.inventory.items, theirs.inventory]
+	# One more, called off with Esc.
+	theirs.erase("trade_closed")
+	conn.trade_request(them)
+	if not await until.call(func() -> bool: return Array(world.messages.lines().slice(-2)).any(func(l: String) -> bool: return l.contains("You ask Peer Three"))):
+		return "nobody was asked again"
+	peer.say("/accept")
+	if not await until.call(func() -> bool: return world.trade.visible):
+		return "a second trade did not open: %s" % [world.messages.lines().slice(-3)]
+	_key(world, KEY_ESCAPE)
+	if not await until.call(func() -> bool: return not world.trade.visible and theirs.has("trade_closed")):
+		return "Esc did not call off the trade"
+	peer.shutdown()
+	if not await _until(func() -> bool: return world.others.is_empty()):
+		return "the other trader's view was not removed"
 	return ""
 
 ## Log out from the Esc screen, then back in: the character is where it was left.

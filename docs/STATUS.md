@@ -21,10 +21,10 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Active combat** (your ask, 2026-12-24; `plans/2026-12-24-active-combat.md`): all five steps built. Creatures show heavy blows (orange: turn it with `C`; red
   stripes: get out), a good answer opens them, Shove and Sweep are new, blows and footsteps are heard. Waits for your play.
 - **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036): stage 1 of 6 is built. Others can join over TLS
-  with a password, whisper, talk to the world and party. Next: stage 2, trade between people, then the Exchange. Friends only: nobody can be removed yet.
+  with a password, whisper, talk to the world and party. Stage 2: trade between two people is built and waits for your play; next the Exchange. Friends only: nobody can be removed yet.
 - **Two new skills** (`plans/2026-12-24-excavation-bounty.md`): Excavation with its collectors, and Bounty Hunting (contracts from Halka in Brakeman's Cross),
   both to level 15. Built; wait for your play.
-- Active plan: online stage 2 (trade between two people, being built). Everything else waits for you or for that.
+- Active plan: online stage 2 (the Exchange is next). Everything else waits for you or for that.
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,
@@ -40,7 +40,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 
 ## Last session
 2026-12-24, evening: active combat, Bounty Hunting, footsteps, the tile-edge fix and the second trailer (`world/trailer.md`, "One night's work", 2:47), all on
-`feat/new-skills`. Protocol 43. Checked with tests, smokes and filmed runs, not over a slow connection.
+`feat/new-skills`. Protocol 44. Checked with tests, smokes and filmed runs, not over a slow connection.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 112 items, 256 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
