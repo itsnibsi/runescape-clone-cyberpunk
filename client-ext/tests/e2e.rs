@@ -1049,7 +1049,24 @@ mod accounts {
             "answer",
             heard(Channel::WhisperFrom, "Mara Voss", "hi yourself"),
         );
-        mara.session.say("/invite Al B");
+        // Typed right after the answer, so the pace of talking may refuse it: then it is typed again, as a person would.
+        let deadline = Instant::now() + WAIT;
+        loop {
+            let before = mara.log.len();
+            mara.session.say("/invite Al B");
+            mara.wait("word of the invitation", |l| {
+                l[before..]
+                    .iter()
+                    .any(|e| matches!(e, ClientEvent::Message { .. }))
+            });
+            let sent = mara.log[before..].iter().any(
+                |e| matches!(e, ClientEvent::Message { text, .. } if text.contains("You invite")),
+            );
+            if sent {
+                break;
+            }
+            assert!(Instant::now() < deadline, "never invited: {:#?}", mara.log);
+        }
         al.wait("invitation", |l| {
             l.iter()
                 .any(|e| matches!(e, ClientEvent::Message { text, .. } if text.contains("/accept")))
