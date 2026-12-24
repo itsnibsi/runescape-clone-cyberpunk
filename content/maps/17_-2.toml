@@ -444,6 +444,30 @@ x = 1146
 y = -110
 rot = 0
 
+[[object]]
+key = "object.city_crossing"
+x = 1092
+y = -119
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1093
+y = -119
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1094
+y = -119
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1095
+y = -119
+rot = 1
+
 [[npc]]
 key = "npc.city_watcher"
 x = 1096

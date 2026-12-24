@@ -417,6 +417,90 @@ x = 1066
 y = 210
 rot = 0
 
+[[object]]
+key = "object.city_crossing_b"
+x = 1080
+y = 195
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1080
+y = 196
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1080
+y = 197
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1080
+y = 198
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1080
+y = 199
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1080
+y = 213
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1080
+y = 214
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1080
+y = 215
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1080
+y = 216
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1080
+y = 217
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1074
+y = 201
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1075
+y = 201
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1076
+y = 201
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1077
+y = 201
+rot = 1
+
 [[npc]]
 key = "npc.city_tenant"
 x = 1028

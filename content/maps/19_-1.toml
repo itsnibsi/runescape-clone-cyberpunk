@@ -576,12 +576,6 @@ y = -16
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 1256
-y = -16
-rot = 1
-
-[[object]]
 key = "object.city_road_line"
 x = 1257
 y = -8
@@ -688,3 +682,87 @@ x = 1249
 y = -3
 rot = 0
 nudge = [0, 50]
+
+[[object]]
+key = "object.city_crossing"
+x = 1257
+y = -13
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = -12
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1257
+y = -11
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = -10
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1257
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1216
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1217
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1251
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1252
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1253
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1254
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = -16
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = -15
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = -14
+rot = 1

@@ -1219,3 +1219,39 @@ key = "object.city_road_line"
 x = 1221
 y = -219
 rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1257
+y = -227
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = -226
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1257
+y = -225
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1216
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1217
+y = -228
+rot = 1

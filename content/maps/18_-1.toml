@@ -472,6 +472,48 @@ x = 1211
 y = -21
 rot = 1
 
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = -13
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = -12
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = -11
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = -10
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = -9
+rot = 0
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1214
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1215
+y = -6
+rot = 1
+
 [[npc]]
 key = "npc.city_suit"
 x = 1168

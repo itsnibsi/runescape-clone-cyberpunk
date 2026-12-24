@@ -855,3 +855,57 @@ key = "object.city_road_line"
 x = 1211
 y = 43
 rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 5
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 6
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 7
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 8
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 9
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 36
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 37
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 38
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 39
+rot = 0

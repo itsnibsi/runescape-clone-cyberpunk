@@ -632,3 +632,38 @@ examine = "The kettle is communal. So is the argument about descaling it."
 width = 6
 length = 3
 blocks_projectiles = true
+
+[object.city_kerb_one]
+model = "neon/city/city_kerb_one.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_crossing]
+model = "neon/city/city_crossing.glb"
+category = "city"
+width = 10
+blocks_walk = false
+
+[object.city_crossing_b]
+model = "neon/city/city_crossing_b.glb"
+category = "city"
+width = 10
+blocks_walk = false
+
+[object.city_crossing_nine]
+model = "neon/city/city_crossing_nine.glb"
+category = "city"
+width = 9
+blocks_walk = false
+
+[object.city_crossing_door]
+model = "neon/city/city_crossing_door.glb"
+category = "city"
+width = 10
+blocks_walk = false
+
+[object.city_crossing_door_b]
+model = "neon/city/city_crossing_door_b.glb"
+category = "city"
+width = 10
+blocks_walk = false

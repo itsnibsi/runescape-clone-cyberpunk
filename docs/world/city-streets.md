@@ -84,6 +84,12 @@ at the queue rail whom nobody has told.
 The outer ring is asphalt with three lane lines wherever cars drive on it (`life.routes` in `district.json`), so the four
 stretches join. It stops at the service streets (y 92 and -4), which take over.
 
+## Crossing the car roads
+The roads cars run on are solid (`city_fill_*`); people cross only through the gaps at the junctions. Every gap is painted
+with a worn crossing (`city_crossing*`, one tile deep, as deep as the gap) and its kerb is down. One more was opened:
+straight in front of the welded door (x 1257..1266, y 43..49), the most worn of all and unlit, so the door stays the
+picture. A new gap needs the footprint split and the paint laid together.
+
 ## West, by the gate: arrivals holding
 Built at x 914..961, y 63..115, north of the gate square; it feeds the queues. People come off the tram, wait in one of
 three numbered pens, then walk under the wash frame (`city_decon_arch`) in the passage and follow the arrows south to

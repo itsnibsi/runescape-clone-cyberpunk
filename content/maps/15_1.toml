@@ -1028,6 +1028,30 @@ x = 1018
 y = 98
 rot = 0
 
+[[object]]
+key = "object.city_crossing_nine"
+x = 976
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 977
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 978
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 979
+y = 90
+rot = 1
+
 [[npc]]
 key = "npc.city_commuter"
 x = 978

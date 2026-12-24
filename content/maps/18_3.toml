@@ -502,6 +502,102 @@ x = 1194
 y = 210
 rot = 0
 
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 195
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 196
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 197
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 198
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 199
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 213
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 214
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 215
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 216
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 217
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1196
+y = 201
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1197
+y = 201
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1198
+y = 201
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1199
+y = 201
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1214
+y = 201
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1215
+y = 201
+rot = 1
+
 [[npc]]
 key = "npc.city_watcher"
 x = 1168

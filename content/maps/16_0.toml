@@ -1152,6 +1152,36 @@ y = 11
 rot = 1
 nudge = [50, 0]
 
+[[object]]
+key = "object.city_crossing"
+x = 1080
+y = 5
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1080
+y = 6
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1080
+y = 7
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1080
+y = 8
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1080
+y = 9
+rot = 0
+
 [[npc]]
 key = "npc.city_cook"
 x = 1036

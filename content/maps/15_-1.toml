@@ -1010,6 +1010,30 @@ x = 962
 y = -9
 rot = 3
 
+[[object]]
+key = "object.city_crossing_nine"
+x = 976
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 977
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 978
+y = -6
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 979
+y = -6
+rot = 1
+
 [[npc]]
 key = "npc.city_porter"
 x = 1004

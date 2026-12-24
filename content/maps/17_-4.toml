@@ -621,3 +621,27 @@ key = "object.city_lit_awning"
 x = 1132
 y = -229
 rot = 2
+
+[[object]]
+key = "object.city_crossing"
+x = 1092
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1093
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1094
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1095
+y = -228
+rot = 1

@@ -423,3 +423,69 @@ key = "object.city_road_line"
 x = 1211
 y = 298
 rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 305
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 306
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 307
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 308
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 309
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1196
+y = 311
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1197
+y = 311
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1198
+y = 311
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1199
+y = 311
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1214
+y = 311
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1215
+y = 311
+rot = 1

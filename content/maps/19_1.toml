@@ -284,12 +284,6 @@ y = 80
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 1256
-y = 80
-rot = 1
-
-[[object]]
 key = "object.city_road_line"
 x = 1257
 y = 88
@@ -343,12 +337,6 @@ nudge = [50, 0]
 [[object]]
 key = "object.city_road_line"
 x = 1266
-y = 104
-rot = 1
-
-[[object]]
-key = "object.city_kerb"
-x = 1256
 y = 104
 rot = 1
 
@@ -701,3 +689,153 @@ key = "object.city_file_spill"
 x = 1228
 y = 101
 rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = 83
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = 84
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1257
+y = 85
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = 86
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1257
+y = 87
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1257
+y = 101
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = 102
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1257
+y = 103
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = 104
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1257
+y = 105
+rot = 0
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1216
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1217
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1251
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1252
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1253
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_crossing_nine"
+x = 1254
+y = 90
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = 80
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = 81
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = 82
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = 106
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = 107
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = 108
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = 109
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = 110
+rot = 1
+
+[[object]]
+key = "object.city_kerb_one"
+x = 1256
+y = 111
+rot = 1

@@ -486,6 +486,62 @@ def city_kerb(m):
         m.box((x, 0.5, high / 2), (0.47, 0.22, high), stone, 0.02)
 
 
+@prop(1, 1)
+def city_kerb_one(m):
+    """One tile of kerb, for what is left beside a crossing."""
+    for x in (-0.25, 0.25):
+        m.box((x, 0.5, 0.07), (0.47, 0.22, 0.14), "concrete", 0.02)
+
+
+def _crossing(m, width, seed, worn=0.0):
+    """One tile's depth of a crossing: bars lying along the traffic, side by side from kerb to dropped kerb.
+    `worn` is how much of the paint has gone and how much dirt has come."""
+    half = width / 2
+    for side in (-1, 1):  # the kerb brought down to the road
+        m.box((side * (half - 0.17), 0, PAINT_Z), (0.34, 1.0, 0.016), "concrete", 0)
+    across = -half + 0.95
+    k = 0
+    while across <= half - 0.9:
+        gone = (k * 7 + seed * 3) % 11
+        if worn and gone < 7:  # two scuffed stubs where a bar was
+            m.box((across - 0.12, -0.27, PAINT_Z + 0.006), (0.26, 0.42, 0.012), "glow:white*0.05", 0)
+            m.box((across + 0.1, 0.25, PAINT_Z + 0.006), (0.3, 0.32, 0.012), "glow:white*0.035", 0)
+        elif gone == 2:
+            m.box((across, -0.18, PAINT_Z + 0.006), (0.6, 0.64, 0.012), "glow:white*0.08", 0)
+        else:
+            m.box((across, 0, PAINT_Z + 0.006), (0.6 if gone != 6 else 0.46, 1.0, 0.012),
+                  "glow:white*0.05" if worn else "glow:white*0.095", 0)
+        if worn and gone % 2 == 0:
+            m.box((across + 0.45, (seed % 3 - 1) * 0.25, PAINT_Z + 0.014), (0.55, 0.4, 0.004), "soil", 0, turn=k * 37)
+        across += 1.15
+        k += 1
+
+
+@prop(10, 1)
+def city_crossing(m):
+    _crossing(m, 10, 1)
+
+
+@prop(10, 1)
+def city_crossing_b(m):
+    _crossing(m, 10, 4)
+
+
+@prop(9, 1)
+def city_crossing_nine(m):
+    _crossing(m, 9, 2)
+
+
+@prop(10, 1)
+def city_crossing_door(m):
+    _crossing(m, 10, 3, 1.0)
+
+
+@prop(10, 1)
+def city_crossing_door_b(m):
+    _crossing(m, 10, 8, 1.0)
+
+
 @prop(6, 3)
 def city_bay(m):
     """A painted loading bay: a yellow frame and the stripes that mean do not stand here."""
