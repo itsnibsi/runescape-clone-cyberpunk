@@ -1135,7 +1135,7 @@ func _graphics_page() -> Variant:
 	var heard := []
 	panel.graphics_changed.connect(func(name: String, value: Variant) -> void: heard.append([name, value]))
 	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "camera_speed": 150, "see_through": true,
-		"volume": 40, "air_volume": 0})
+		"volume": 40, "air_volume": 0, "fight_volume": 60})
 	if panel.graphics_control("volume").value != 40 or panel.graphics_control("air_volume").value != 0 or not heard.is_empty():
 		return "the sound sliders show %s and %s, and said %s" % [panel.graphics_control("volume").value, panel.graphics_control("air_volume").value, heard]
 	var shown := [panel.graphics_control("vsync").button_pressed, panel.graphics_control("frame_cap").selected,
@@ -1435,13 +1435,14 @@ func _fighting() -> Variant:
 	view.show_hit(5, "guarded")
 	view.show_hit(9, "sure")
 	view.show_hit(3, "over_time")
-	if view.hit_count() != 5:
-		return "%d hit numbers, not 5" % view.hit_count()
+	view.show_hit(0, "parried")
+	if view.hit_count() != 6:
+		return "%d hit numbers, not 6" % view.hit_count()
 	var looks := []
-	for kind in ["hit", "miss", "guarded", "sure", "over_time"]:
+	for kind in ["hit", "miss", "guarded", "sure", "over_time", "parried"]:
 		looks.append(view.hit_look(7, kind))
 	var texts := looks.map(func(l: Array) -> String: return l[0])
-	if texts != ["7", "-", "7", "7", "7"]:
+	if texts != ["7", "-", "7", "7", "7", "7"]:
 		return "hit kinds read as %s" % [texts]
 	var colours := looks.map(func(l: Array) -> Color: return l[1])
 	for i in colours.size():

@@ -7,6 +7,7 @@ extends Node3D
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const CameraMove := preload("res://scripts/camera_move.gd")
+const Accessibility := preload("res://scripts/ui/accessibility.gd")
 
 const MIN_DISTANCE := 1.8
 const MAX_DISTANCE := 32.0
@@ -120,6 +121,7 @@ func _clear_distance() -> float:
 	return room
 
 func _process(delta: float) -> void:
+	_shake(delta)
 	_zoom = lerpf(_zoom, distance, 1.0 - exp(-ZOOM_SPEED * delta))
 	if _move != null:
 		_pose(_move.advance(delta))
@@ -170,6 +172,26 @@ func turn_yaw(by: float) -> void:
 	_apply()
 
 ## Come round towards `to` by this share of the way.
+## Whether heavy blows shake it (Settings > Graphics), and how far it is thrown now, in metres.
+var kicks := true
+const KICK_FADES := 14.0
+var _kick := 0.0
+var _kick_way := Vector2.ZERO
+
+## Thrown a little, and back: a heavy blow.
+func kick(metres: float) -> void:
+	if kicks and not Accessibility.reduced_motion:
+		_kick = maxf(_kick, metres)
+		_kick_way = Vector2.from_angle(randf() * TAU)
+
+func _shake(delta: float) -> void:
+	if _kick == 0.0:
+		return
+	_kick = 0.0 if _kick < 0.002 else _kick * exp(-KICK_FADES * delta)
+	_kick_way = -_kick_way.rotated(0.5)
+	camera.h_offset = _kick_way.x * _kick
+	camera.v_offset = _kick_way.y * _kick
+
 func swing_to(to: float, share: float) -> void:
 	if locked or _move != null:
 		return

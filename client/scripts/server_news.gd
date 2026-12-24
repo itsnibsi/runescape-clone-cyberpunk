@@ -274,12 +274,29 @@ func _on_ability_refused(event: Dictionary) -> void:
 	_refuse_ability(event.ability, event.why)
 
 func _on_effect(event: Dictionary) -> void:
-	if world.views.has(event.id):
-		world.views[event.id].show_effect(event.word, event.seconds)
+	if not world.views.has(event.id):
+		return
+	var view: Node3D = world.views[event.id]
+	if event.word == "Parrying":
+		if event.id != world.conn.own_id():  # our own was shown at the key
+			view.brace(event.seconds)
+		return
+	view.show_effect(event.word, event.seconds)
+	if event.word == "Open":
+		view.reel(event.seconds)
+		if event.seconds > 0.0:
+			world.fight_sound.play("open", view.position)
+
+func _on_parry_wait(event: Dictionary) -> void:
+	world.parry_left = event.seconds
+	if event.seconds == 0.0 and world.views.has(world.conn.own_id()):
+		world.views[world.conn.own_id()].brace(0.0)
 
 func _on_wind_up(event: Dictionary) -> void:
 	if world.views.has(event.id):
-		world.views[event.id].wind_up(Vector2(event.x, event.y), event.seconds)
+		world.views[event.id].wind_up(Vector2(event.x, event.y), event.seconds, event.reach)
+		if event.seconds > 0.0:
+			world.fight_sound.play("tell", world.views[event.id].position)
 
 func _on_xp_gained(event: Dictionary) -> void:
 	world.xp_drops.add(event.name, event.amount)
@@ -290,6 +307,8 @@ func _on_xp_gained(event: Dictionary) -> void:
 func _on_health(event: Dictionary) -> void:
 	if world.views.has(event.id):
 		world.views[event.id].set_health(event.current, event.max)
+		if event.current == 0:
+			world.fight_sound.play("fall", world.views[event.id].position)
 	if event.id == world.conn.own_id():
 		world._health = Vector2i(event.current, event.max)
 		world.slot_panels.skills.show_health(event.current, event.max)
@@ -306,11 +325,21 @@ func _on_hit(event: Dictionary) -> void:
 	if world.views.has(event.target):
 		world.views[event.target].show_hit(event.damage, event.kind)
 	if world.views.has(event.attacker) and world.views.has(event.target):
+		var target: Node3D = world.views[event.target]
+		var hard: bool = event.damage > 0 and (world.views[event.attacker].heavy() or target.effects().has("Open"))
 		# A shot is already shown; only a blow lunges.
 		if not _shooters.erase(event.attacker):
-			world.views[event.attacker].attack(world.views[event.target].position)
+			world.views[event.attacker].attack(target.position, hard)
 		if event.damage > 0:
-			world.views[event.target].flinch()
+			target.flinch(hard)
+		if event.kind != "over_time":
+			world.fight_sound.play("parry" if event.kind == "parried" else "miss" if event.damage == 0 else "heavy" if hard else "hit",
+					target.position)
+		var ours: bool = world.conn.own_id() in [event.attacker, event.target]
+		if ours and event.kind == "parried":
+			world.rig.kick(0.05)
+		elif ours and hard:
+			world.rig.kick(0.09 if event.target == world.conn.own_id() else 0.05)
 
 func _on_riding(event: Dictionary) -> void:
 	if event.id == world.conn.own_id():

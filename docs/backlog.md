@@ -188,3 +188,7 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 ## Excavation, after the first sites (2026-12-24)
 - Puzzles that open closed parts of a dig site, research, and lasting powers bought with finds. After collections, if digging is liked.
 - **A use for carried weight** (2026-12-24): it only made running cost more, and running is free now. Perhaps drones, carts or pack upgrades.
+
+## Active combat, after the first pass (2026-12-24)
+- A wide blow hits only whom it is meant for, not others standing on its mark. Wanted for fights in a party.
+- Creatures that shoot, combos, aimed weapons, the combat triangle, fights between players, a boss for five (online stage 4).

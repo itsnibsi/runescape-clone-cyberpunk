@@ -2,9 +2,10 @@ extends RefCounted
 ## The settings kept as `graphics`: the display, the camera and the sound. What each starts as, and what applying it does.
 
 const AirSound := preload("res://scripts/air_sound.gd")
+const FightSound := preload("res://scripts/fight_sound.gd")
 
 const DEFAULTS := {"fullscreen": false, "vsync": true, "frame_cap": 0, "camera_speed": 100, "see_through": true, "click_to_walk": false,
-	"volume": 80, "air_volume": 80}
+	"volume": 80, "air_volume": 80, "fight_volume": 80, "camera_kick": true}
 
 ## `value` as something `name` can be set to, whatever the settings file said.
 static func clean(name: String, value: Variant) -> Variant:
@@ -13,7 +14,7 @@ static func clean(name: String, value: Variant) -> Variant:
 			return clampi(int(value), 0, 360)
 		"camera_speed":
 			return clampi(int(value), 25, 300)
-		"volume", "air_volume":
+		"volume", "air_volume", "fight_volume":
 			return clampi(int(value), 0, 100)
 	return bool(value)
 
@@ -31,3 +32,8 @@ static func apply(name: String, value: Variant, rig: Node3D) -> void:
 			AirSound.set_loudness(&"Master", value)
 		"air_volume":
 			AirSound.set_loudness(AirSound.BUS, value)
+		"fight_volume":
+			FightSound.make_bus()
+			AirSound.set_loudness(FightSound.BUS, value)
+		"camera_kick":
+			rig.kicks = value

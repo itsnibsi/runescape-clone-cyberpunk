@@ -334,24 +334,44 @@ var _marked_tile: Node3D
 var _winding: Tween
 var wind_ups_shown := 0  # for tests
 
-func wind_up(tile: Vector2, seconds: float) -> void:
+## How long before it lands a parry turns an aimed blow (`PARRY_TICKS` in `shared/src/combat.rs`), when its tile flashes.
+const PARRY_SECONDS := 0.5
+const AIMED := Color(1.0, 0.42, 0.08)
+const FLASH := Color(1.0, 0.95, 0.72)
+const WIDE_SHADER := preload("res://scripts/wide_mark.gdshader")
+## A blow told of is a heavy one if it lands within this of its time.
+const LANDS_WITHIN := 0.5
+var _heavy_until := 0
+
+## `reach` is how many tiles round the marked one it strikes: 0 is aimed, and can be parried.
+func wind_up(tile: Vector2, seconds: float, reach := 0) -> void:
 	_end_wind_up()
 	if seconds <= 0.0:
 		return
 	wind_ups_shown += 1
+	_heavy_until = Time.get_ticks_msec() + int((seconds + LANDS_WITHIN) * 1000.0)
 	var at := TileSpace.to_world(tile)
 	face(at)
 	_marked_tile = Node3D.new()
 	_marked_tile.top_level = true
 	add_child(_marked_tile)
 	_marked_tile.global_position = at
-	_mark_square(0.35, 0.05)
-	var filling := _mark_square(0.7, 0.06)
-	filling.scale = Vector3(0.05, 1.0, 0.05)
 	_winding = create_tween().set_parallel()
-	_winding.tween_property(filling, "scale", Vector3.ONE, seconds)
+	if reach > 0:
+		_winding.tween_property(_mark_wide(reach), "shader_parameter/fill", 1.0, seconds)
+	else:
+		_mark_square(0.35, 0.05)
+		var filling := _mark_square(0.7, 0.06)
+		filling.scale = Vector3(0.05, 1.0, 0.05)
+		_winding.tween_property(filling, "scale", Vector3.ONE, seconds)
+		_winding.tween_property(filling.mesh.material, "albedo_color", Color(FLASH, 0.95), 0.06) \
+				.set_delay(maxf(seconds - PARRY_SECONDS, 0.0))
 	_winding.tween_property(_character, "rotation:x", -REAR_BACK, seconds * 0.4).set_ease(Tween.EASE_OUT)
 	_winding.chain().tween_callback(_end_wind_up)
+
+## Seconds until the blow being wound up lands, or -1.
+func lands_in() -> float:
+	return (_heavy_until - Time.get_ticks_msec()) / 1000.0 - LANDS_WITHIN if winding_up() else -1.0
 
 ## Whether a blow is being wound up, for tests.
 func winding_up() -> bool:
@@ -373,7 +393,7 @@ func _mark_square(alpha: float, height: float) -> MeshInstance3D:
 	var paint := StandardMaterial3D.new()
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	paint.albedo_color = Color(1.0, 0.42, 0.08, alpha)
+	paint.albedo_color = Color(AIMED, alpha)
 	paint.no_depth_test = true  # the one winding up is often big enough to stand on it
 	shape.material = paint
 	square.mesh = shape
@@ -382,14 +402,72 @@ func _mark_square(alpha: float, height: float) -> MeshInstance3D:
 	_marked_tile.add_child(square)
 	return square
 
+## The square a wide blow strikes, as its material.
+func _mark_wide(reach: int) -> ShaderMaterial:
+	var side := 2.0 * reach + 1.0
+	var square := MeshInstance3D.new()
+	var shape := PlaneMesh.new()
+	shape.size = Vector2(side, side)
+	var paint := ShaderMaterial.new()
+	paint.shader = WIDE_SHADER
+	paint.set_shader_parameter("side", side)
+	paint.set_shader_parameter("fill", 0.0)
+	shape.material = paint
+	square.mesh = shape
+	square.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	square.position.y = 0.05
+	_marked_tile.add_child(square)
+	return paint
+
+## Whether the blow it lands now is one it was winding up.
+func heavy() -> bool:
+	return Time.get_ticks_msec() < _heavy_until
+
+var _stance: Tween
+
+## Reeling, open to blows: thrown back and swaying until it is over.
+func reel(seconds: float) -> void:
+	_heavy_until = 0
+	_end_wind_up()
+	_take_stance()
+	if seconds <= 0.0:
+		return
+	_stance = create_tween()
+	_stance.tween_property(_character, "rotation", Vector3(-0.4, 0.0, 0.12), 0.1).set_ease(Tween.EASE_OUT)
+	var sways := maxi(int(seconds / 0.5) - 1, 1)
+	for i in sways:
+		_stance.tween_property(_character, "rotation", Vector3(-0.16, 0.0, 0.14 if i % 2 else -0.14),
+				(seconds - 0.3) / sways).set_trans(Tween.TRANS_SINE)
+	_stance.tween_property(_character, "rotation", Vector3.ZERO, 0.2)
+
+## Set against a blow: a short lean into it.
+func brace(seconds: float) -> void:
+	_take_stance()
+	if seconds <= 0.0:
+		return
+	_stance = create_tween()
+	_stance.tween_property(_character, "rotation", Vector3(0.2, 0.45, 0.0), 0.05).set_ease(Tween.EASE_OUT)
+	_stance.tween_interval(maxf(seconds - 0.15, 0.0))
+	_stance.tween_property(_character, "rotation", Vector3.ZERO, 0.1)
+
+func _take_stance() -> void:
+	if _stance != null:
+		_stance.kill()
+	_character.rotation = Vector3.ZERO
+	_stance = null
+
 ## How full the bar is (0 to 1), or -1 while it is not showing.
 func health_bar() -> float:
 	return _fill if _bar != null and _bar.visible else -1.0
 
+## A heavy blow goes further, and hangs there this long before both let go.
+const HEAVY_REACH := 1.8
+const HEAVY_HOLD := 0.08
+
 ## Swing at something over there: turn to it and lunge.
-func attack(point: Vector3) -> void:
+func attack(point: Vector3, hard := false) -> void:
 	face(point)
-	_jolt(Vector3(0.0, 0.0, LUNGE), 0.09, 0.2)
+	_jolt(Vector3(0.0, 0.0, LUNGE * (HEAVY_REACH if hard else 1.0)), 0.09, 0.2, HEAVY_HOLD if hard else 0.0)
 
 ## Fire at `point`: turn to it, kick back, and send a nail there.
 func shoot(point: Vector3) -> void:
@@ -416,23 +494,25 @@ func shoot(point: Vector3) -> void:
 	shots_shown += 1
 
 ## Take a hit: knocked back a little.
-func flinch() -> void:
+func flinch(hard := false) -> void:
 	if _tools != null:
 		_tools.drop()
 	if _life != null:
 		_life.attend()
-	_jolt(Vector3(0.0, 0.0, -LUNGE * 0.6), 0.06, 0.18)
+	_jolt(Vector3(0.0, 0.0, -LUNGE * 0.6 * (HEAVY_REACH if hard else 1.0)), 0.06, 0.18, HEAVY_HOLD if hard else 0.0)
 
 ## How far the body is thrown out of place by a lunge or a flinch.
 func jolt_distance() -> float:
 	return _character.position.length()
 
-func _jolt(offset: Vector3, out_seconds: float, back_seconds: float) -> void:
+func _jolt(offset: Vector3, out_seconds: float, back_seconds: float, hold := 0.0) -> void:
 	if _strike != null:
 		_strike.kill()
 	_character.position = Vector3.ZERO
 	_strike = create_tween()
 	_strike.tween_property(_character, "position", offset, out_seconds).set_ease(Tween.EASE_OUT)
+	if hold > 0.0:
+		_strike.tween_interval(hold)
 	_strike.tween_property(_character, "position", Vector3.ZERO, back_seconds).set_ease(Tween.EASE_IN_OUT)
 
 ## What a hit of this kind reads as: its number and the colour of its badge. A miss is a dash, so it is not mistaken for

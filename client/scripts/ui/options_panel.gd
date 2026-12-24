@@ -8,7 +8,7 @@ const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
 const Quality := preload("res://scripts/quality.gd")
 const COST_WORDS := {"light": "Light on the frame rate.", "medium": "Some cost.", "heavy": "Heavy."}
 ## Which keys go under which heading on the Controls page, by the start of the action's id.
-const KEY_GROUPS := [["Moving", ["forward", "back", "turn_", "strafe_", "jump", "dodge", "autorun", "run"]],
+const KEY_GROUPS := [["Moving", ["forward", "back", "turn_", "strafe_", "jump", "dodge", "parry", "autorun", "run"]],
 	["General", ["interact", "target", "map", "lock"]], ["Camera", ["tilt_"]], ["Abilities", ["slot_"]]]
 const FRAME_CAPS := [0, 30, 60, 120, 144, 240]
 
@@ -103,7 +103,8 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null,
 
 	var sound := _page("Sound")
 	for entry: Array in [["volume", "Everything", "The whole game."],
-			["air_volume", "Weather and places", "Rain, wind, crickets and the hum of a town."]]:
+			["air_volume", "Weather and places", "Rain, wind, crickets and the hum of a town."],
+			["fight_volume", "Fighting", "Blows, parries and the warning before a heavy one."]]:
 		var loud := HSlider.new()
 		var readout := Label.new()
 		sound.add_child(_heading(entry[1]))
@@ -295,6 +296,7 @@ func _build_graphics() -> void:
 	page.add_child(_heading("Screen"))
 	for entry: Array in [["fullscreen", "Full screen"], ["vsync", "Wait for the screen (VSync)"],
 			["see_through", "Fade trees and buildings that hide you"],
+			["camera_kick", "Shake the camera a little on heavy blows"],
 			["click_to_walk", "Walk where the ground is clicked"]]:
 		var box := CheckBox.new()
 		box.text = entry[1]
@@ -341,7 +343,7 @@ func _process(_delta: float) -> void:
 
 ## Show the Graphics page as `values` has it, without saying that anything was picked.
 func show_graphics(values: Dictionary) -> void:
-	for name: String in ["fullscreen", "vsync", "see_through", "click_to_walk"]:
+	for name: String in ["fullscreen", "vsync", "see_through", "camera_kick", "click_to_walk"]:
 		(_graphics[name] as CheckBox).set_pressed_no_signal(values.get(name, false))
 	(_graphics.frame_cap as OptionButton).select(maxi(FRAME_CAPS.find(values.frame_cap), 0))
 	(_graphics.camera_speed as HSlider).set_value_no_signal(values.camera_speed)

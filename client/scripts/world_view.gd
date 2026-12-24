@@ -12,6 +12,7 @@ const WorldUi := preload("res://scripts/world_ui.gd")
 var ui: WorldUi  # made the interface
 var news: ServerNews  # does what the server says
 const EntityView := preload("res://scripts/entity_view.gd")
+const FightSound := preload("res://scripts/fight_sound.gd")
 const DodgePips := preload("res://scripts/ui/dodge_pips.gd")
 const MouseLook := preload("res://scripts/mouse_look.gd")
 const NearAction := preload("res://scripts/near_action.gd")
@@ -146,6 +147,10 @@ var steering: Node  # us, by keys and mouse
 var mouse_look: Node
 var near_action: Node  # the interact key
 var dodge_pips: Control
+var fight_sound: Node3D
+## Seconds until we can parry again. Ours to guess at the key, the server's to correct.
+const PARRY_WAIT := 3.0
+var parry_left := 0.0
 const GHOST := 0.85
 var _quest_states := {}  # quest name -> its journal state, once the server has told us our vars
 var overlays: DevOverlays  # developer builds only draw anything
@@ -307,6 +312,8 @@ func _ready() -> void:
 	add_child(near_action)
 	dodge_pips = DodgePips.new()
 	_ui_layer.add_child(dodge_pips)
+	fight_sound = FightSound.new()
+	add_child(fight_sound)
 	notices.camera = rig.camera
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
@@ -456,6 +463,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		steering.jump()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("dodge", event):
 		steering.dodge()
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("parry", event):
+		parry()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("autorun", event):
 		steering.autorun = not steering.autorun
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("interact", event):
@@ -1087,8 +1096,22 @@ func attack_target() -> bool:
 
 ## Before an ability that needs someone to hit: go for whoever is picked out, if we are not at them already.
 func fight_with(ability: int) -> void:
-	if abilities.by_id(ability).get("targeted", false) and combat_hud.target != _attacking:
+	if not abilities.by_id(ability).get("targeted", false):
+		return
+	if combat_hud.target < 0:
+		var foe: int = near_action.nearest_foe()
+		if foe >= 0:
+			combat_hud.choose(foe)
+	if combat_hud.target != _attacking:
 		attack_target()
+
+## Set against a blow. Shown at once; the server says whether it turned one.
+func parry() -> void:
+	if parry_left > 0.0 or not steering.allowed():
+		return
+	parry_left = PARRY_WAIT
+	views[conn.own_id()].brace(0.5)
+	conn.parry()
 
 var _attacking := -1  # whom we last set about
 
@@ -1390,7 +1413,8 @@ func _process(delta: float) -> void:
 	dialogue.keep_clear(windows.window_rect("messages") if windows.is_shown("messages") else Rect2(), DIALOGUE_FOOT)
 	_update_hover()
 	near_action.update(delta)
-	dodge_pips.show_dodges(steering.dodges, steering.most_dodges, windows.window_rect("bar"))
+	parry_left = maxf(parry_left - delta, 0.0)
+	dodge_pips.show_dodges(steering.dodges, steering.most_dodges, windows.window_rect("bar"), 1.0 - parry_left / PARRY_WAIT)
 	_update_destination(own)
 	_update_selection(delta)
 	_update_minimap(own)

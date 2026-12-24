@@ -18,6 +18,7 @@ const ACTIONS := [
 	{"id": "strafe_right", "title": "Step right", "keys": [KEY_E]},
 	{"id": "jump", "title": "Jump", "keys": [KEY_SPACE]},
 	{"id": "dodge", "title": "Dodge", "keys": [KEY_V]},
+	{"id": "parry", "title": "Parry", "keys": [KEY_C]},
 	{"id": "autorun", "title": "Keep running", "keys": [KEY_NUMLOCK, KEY_HOME]},
 	{"id": "run", "title": "Run or walk", "keys": [KEY_R]},
 	{"id": "interact", "title": "Use what is in front of you", "keys": [KEY_F]},

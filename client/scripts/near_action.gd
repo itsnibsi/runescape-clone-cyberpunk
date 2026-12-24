@@ -22,6 +22,9 @@ const SIGHT := 22.0
 const SIGHT_WIDE := deg_to_rad(75.0)
 
 var world: Node3D
+## How far off someone may be for an attack to take them unasked.
+const CLOSE := 8.0
+
 var best := {}
 var _wait := 0.0
 var _tip := HoverTip.new()
@@ -89,9 +92,27 @@ func _look() -> Dictionary:
 
 ## Pick out the next one that can be fought, the nearest to straight ahead first. Its id, or -1.
 func next_foe() -> int:
+	var foes := _foes(SIGHT)
+	if foes.is_empty():
+		_passed.clear()
+		return -1
+	var fresh := foes.filter(func(f: Array) -> bool: return not _passed.has(f[1]))
+	if fresh.is_empty():
+		_passed.clear()
+		fresh = foes
+	_passed.append(fresh[0][1])
+	return fresh[0][1]
+
+## Whom an attack with nobody picked out is for: the nearest to straight ahead within a short run. An id, or -1.
+func nearest_foe() -> int:
+	var foes := _foes(CLOSE)
+	return -1 if foes.is_empty() else foes[0][1]
+
+## Who can be fought within `reach` and before us, as [how far out of the way, id], the likeliest first.
+func _foes(reach: float) -> Array:
 	var own: int = world.conn.own_id()
 	if not world.views.has(own):
-		return -1
+		return []
 	var here: Vector3 = world.views[own].position
 	var foes := []
 	for id: int in world.npcs:
@@ -100,18 +121,10 @@ func next_foe() -> int:
 		var box: AABB = world.views[id].bounds()
 		var away := _away(here, box)
 		var off := absf(wrapf(_way(here, box) + world.rig.yaw, -PI, PI))
-		if away <= SIGHT and off <= SIGHT_WIDE:
+		if away <= reach and off <= SIGHT_WIDE:
 			foes.append([away * (1.0 + off), id])
-	if foes.is_empty():
-		_passed.clear()
-		return -1
 	foes.sort()
-	var fresh := foes.filter(func(f: Array) -> bool: return not _passed.has(f[1]))
-	if fresh.is_empty():
-		_passed.clear()
-		fresh = foes
-	_passed.append(fresh[0][1])
-	return fresh[0][1]
+	return foes
 
 static func _away(here: Vector3, box: AABB) -> float:
 	var near := here.clamp(box.position, box.end)

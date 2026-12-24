@@ -2449,7 +2449,7 @@ func _abilities(world: Node3D, conn: Node) -> Variant:
 	windows.show_window("abilities")
 	for i in 3:
 		await get_tree().process_frame
-	if world.abilities.list.size() != 11 or bar.slots[0] != "ability.haymaker" or bar.slots[8] != "ability.double_tap" or bar.slots[10] != "":
+	if world.abilities.list.size() != 13 or bar.slots[0] != "ability.haymaker" or bar.slots[10] != "ability.double_tap" or bar.slots[11] != "ability.pin":
 		return "the bar starts with %s" % [bar.slots]
 	if not get_viewport().get_visible_rect().encloses(windows.window_rect("bar")):
 		return "the ability bar is at %s" % windows.window_rect("bar")
@@ -2536,9 +2536,27 @@ func _dodging(world: Node3D, conn: Node) -> Variant:
 		if world.views[sweeper].winding_up():
 			if not await _until(func() -> bool: return not world.views.has(sweeper) or not world.views[sweeper].winding_up()):
 				return "the mark stayed"
-			return ""
+			return await _parrying(world, conn, sweeper)
 		await get_tree().process_frame
 	return "no wind-up was seen"
+
+## C in the last of an aimed blow's tell turns it, and the one who swung reels.
+func _parrying(world: Node3D, _conn: Node, foe: int) -> Variant:
+	var deadline := Time.get_ticks_msec() + 4 * TIMEOUT_MS
+	while Time.get_ticks_msec() < deadline:
+		if not world.views.has(foe):
+			return "the sweeper went before a parry"
+		var left: float = world.views[foe].lands_in()
+		if left > 0.0 and left < 0.3 and world.parry_left == 0.0:
+			_key(world, KEY_C)
+			if world.parry_left <= 0.0:
+				return "C did not parry"
+			if await _until(func() -> bool: return not world.views.has(foe) or world.views[foe].effects().has("Open")):
+				if world.fight_sound.played.get("parry", 0) < 1 or world.fight_sound.played.get("tell", 0) < 1:
+					return "a parry made no sound: %s" % world.fight_sound.played
+				return ""
+		await get_tree().process_frame
+	return "no parry turned a blow"
 
 func _shooting(world: Node3D, conn: Node) -> Variant:
 	var bag: Control = world.slot_panels.inventory

@@ -7,6 +7,16 @@ the numbers to the ones the game had; what only you can judge is whether they st
 Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/new-skills`. Dev commands go in
 the chat box.
 
+## Fighting back, 10 minutes
+Creatures now show their heavy blows, and you can answer them. A filmed example: `studio godot play-bot answers`.
+1. Find a feral dog on the Line. An orange tile under you is an aimed blow: press `C` as it flashes pale. Does the parry feel like your doing?
+2. Do the same with `V` and a direction at the last moment, then with *Shove* (on the bar). Each should leave the dog reeling: hit it then.
+3. East of the Cokeworks, fight a scavenger. The striped red square cannot be parried. Did you see the difference in time?
+4. Down the manhole, the yard shunter. It gets worse at half health. Too hard, too easy, or about right with food?
+5. Three dogs at once, with *Sweep* (Strength 5).
+- Are the sounds, the short hang of a heavy blow and the camera kick enough, or too much? (Settings > Sound, and Graphics)
+- Is walking away still the easy way out?
+
 ## Running about, 10 minutes
 The new controls. A separate character, so your own save is not touched. The question: is it a pleasure just to move?
 

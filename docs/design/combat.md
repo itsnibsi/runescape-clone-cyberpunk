@@ -81,6 +81,9 @@ Any two creatures can fight; all creatures are melee.
   with the interface layout.
 - **A press is the swing:** it replaces the next ordinary attack and restarts the swing timer. Every swing starts the
   **global cooldown** of 2 beats.
+- **What answering is worth** (`answer_balance_tests.rs`: even level, pry bar, automatic Haymaker, a press within half a second of the blow, 200 ms of delay
+  allowed for the parry). Time to win and health lost, standing against parrying: feral dog 11 s and 19, 7 s and 5; scavenger 14 s and 42, 12 s and 13;
+  yard shunter 23 s and 78, 16 s and 13. Dodging does about as well.
 - **Next:** a press during the global cooldown, or while walking up, is kept (the latest only) and used when it can be.
 - **Armed:** in a fight, pressing one that lacks adrenaline, or whose own wait is longer than the global one, arms it. It
   goes first once it can. One at a time; press again to take it back.

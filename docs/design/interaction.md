@@ -71,13 +71,16 @@ Code: `server/src/world/npc.rs`; numbers are constants there.
 
 ## Steering
 Code: `client/scripts/steering.gd`, `mouse_look.gd`, `near_action.gd`, `camera_rig.gd`; `shared/src/steer.rs`; `server/src/world/steering.rs`. Why: ADR 0037.
-- **Keys** (all can be changed): `W` `S` ahead and back, `A` `D` turn (step aside while the right button is held), `Q` `E` step aside, `Space` jump (for show), `V` dodge,
+- **Keys** (all can be changed): `W` `S` ahead and back, `A` `D` turn (step aside while the right button is held), `Q` `E` step aside, `Space` jump (for show), `V` dodge, `C` parry,
   `NumLock` keep running, `R` run or walk, `F` use what is in front of you, `Tab` next enemy.
 - **Mouse:** left-drag looks round, right-drag steers, both run, the wheel zooms. A press let go where it was is a click: left acts on the
   thing under it, right opens the menu. A click on open ground lets go of the target; it walks there only with Settings > "Walk where the ground is clicked", or on a phone.
 - **`F`** does the first option of the best thing within 2.6 m in front, named beside it. In a conversation it reads on.
 - **Fighting:** `Tab` or a click picks the target; the first ability that needs one starts the fight. You strike whenever you are in reach, moving or
   not, and are never dragged along. Two dodges, each back after 4 seconds, shown as bars over the ability bar while one is spent.
+  An ability pressed with nobody picked out takes the nearest enemy before you within 8 m.
+- **Reading a blow:** an aimed one is an orange tile that fills, and flashes pale for the half second in which `C` turns it. A wide one is a striped red
+  square with a border: get out of it. A good answer leaves the creature reeling, with "Open" over it. Heavy blows hang for a moment and kick the camera (Settings > Graphics).
 - **Running is free.** 5 tiles a second, 2.8 backwards. Setting off ends what you were doing.
 - **Camera:** 1.8 to 32 m behind you, comes round as you go, is brought in by ground and by standing walls. Trees and buildings in the way fade, and nothing is drawn right before the lens.
 
