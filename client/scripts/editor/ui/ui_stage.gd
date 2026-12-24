@@ -155,7 +155,13 @@ func _fill() -> void:
 	built.fill_list("messages.lines", ["What the game says", "What a player says"].map(_card))
 	built.fill("bank.slots", some.call(60))
 	built.fill("shop.slots", some.call(30))
-	for price: Array in [["shop.each", 14, 14], ["shop.total", 42, 42], ["shop.money", 500, 458]]:
+	built.fill_list("exchange.offers", ["An offer and how far it is", "Another", "An empty slot"].map(_card))
+	built.fill_list("exchange.found", ["Something found", "Another thing"].map(_card))
+	built.tell("exchange.picked", "What is picked")
+	built.tell("exchange.going", "Last 13, 120 traded lately.")
+	built.tell("exchange.refusal", "Not enough Scrip.")
+	for price: Array in [["shop.each", 14, 14], ["shop.total", 42, 42], ["shop.money", 500, 458], ["exchange.guide", 14, 14],
+			["exchange.total", 42, 42], ["exchange.money", 500, 458]]:
 		built.tell_price(price[0], price[1], price[2])
 
 static func _card(words: String) -> Control:
