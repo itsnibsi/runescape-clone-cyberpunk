@@ -50,6 +50,14 @@ little over), up to about 1.6 times life size, lying as dropped, and told apart 
 raw fish's shape, browned, on something (a skewer, a pan, a bowl). After a change, redraw the icons
 (`client/tools/render_item_icons.gd`) and look at them side by side.
 
+## Water spots
+A spot is a scene in `client/models/spots/` named for the npc: a flat card drawn by `scripts/spot_water.gdshader` (stirred
+water, rings, bubbles, shadows of what lives there, running water, light from below), now and then a fish clear of it
+(`spot_fish.gdshader`) or steam (`spot_steam.gdshader`), and one model of what stands at the edge (`spots.py` to
+`neon/spots/`). Shaders move it all, so there are no scripts and no lights, and the root keeps `metadata/still`, which
+fixes the clickable size whatever the model. What tells two apart: the water's colour, what swims (size, shape, number,
+bend) and the gear.
+
 ## The City
 `city.py` builds the capital's monuments, street pieces and shop fronts (`city_*`, defined in
 `content/data/objects/city_kit.toml`). A front is 2 deep, street face south until turned. `city_leg_1x1` / `city_leg_3x3`

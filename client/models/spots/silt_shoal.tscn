@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scripts/spot_water.gdshader" id="1"]
+[ext_resource type="Shader" path="res://scripts/spot_fish.gdshader" id="2"]
+[ext_resource type="PackedScene" path="res://models/neon/spots/silt.glb" id="3"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+render_priority = 1
+shader = ExtResource("1")
+shader_parameter/silt = Color(0.42, 0.33, 0.2, 0.9)
+shader_parameter/foam = Color(0.7, 0.68, 0.56, 1)
+shader_parameter/fish = Color(0.62, 0.68, 0.68, 1)
+shader_parameter/shadows = 6
+shader_parameter/fish_length = 0.15
+shader_parameter/fish_width = 0.042
+shader_parameter/swim = 0.2
+shader_parameter/churn = 0.45
+shader_parameter/orbit = 0.4
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(2.1, 2.1)
+
+[sub_resource type="ShaderMaterial" id="fish0"]
+render_priority = 1
+shader = ExtResource("2")
+shader_parameter/every = 3.1
+shader_parameter/length_ = 0.3
+shader_parameter/high = 0.36
+
+[sub_resource type="ShaderMaterial" id="fish1"]
+render_priority = 1
+shader = ExtResource("2")
+shader_parameter/every = 4.3
+shader_parameter/start = 1.7
+shader_parameter/length_ = 0.27
+shader_parameter/high = 0.3
+
+[sub_resource type="SphereMesh" id="ball"]
+radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 6
+
+[node name="SiltShoal" type="Node3D"]
+metadata/still = true
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+material_override = SubResource("water")
+mesh = SubResource("plane")
+visibility_range_end = 70.0
+
+[node name="Leap0" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("fish0")
+mesh = SubResource("ball")
+custom_aabb = AABB(-0.7, -0.3, -0.7, 1.4, 1.2, 1.4)
+visibility_range_end = 45.0
+
+[node name="Leap1" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("fish1")
+mesh = SubResource("ball")
+custom_aabb = AABB(-0.7, -0.3, -0.7, 1.4, 1.2, 1.4)
+visibility_range_end = 45.0
+
+[node name="Gear" parent="." instance=ExtResource("3")]

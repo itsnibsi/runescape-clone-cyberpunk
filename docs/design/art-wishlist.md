@@ -11,6 +11,5 @@ The working tools (torch, spreader, lance, the water gear) are held while the wo
 (`client/scripts/work_tools.gd`); work gloves and the grip brace show while worn.
 
 ## World
-The salvage sources got their own models with the neon kit (`client/models/neon/works/`). Still on a stand-in, all of them
-water: silt shoal and cooling pond (fishing spot), lock pool, flooded underpass, settling basin, flooded atrium and sunken
-trench (deep water), outfall and tide gate (eel run).
+The salvage sources got their own models with the neon kit (`client/models/neon/works/`), and every water spot got its own
+(`client/models/spots/`, `neon/spots/`; `neon-kit.md`). Nothing here is on a stand-in.
