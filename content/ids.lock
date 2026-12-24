@@ -3,7 +3,7 @@ version = 1
 
 [next]
 item = 90
-npc = 242
+npc = 245
 object = 1063
 var = 29
 shop = 10
@@ -164,6 +164,9 @@ city_vendor = 230
 city_volunteer = 231
 city_warden = 71
 city_watcher = 72
+city_yard_claimant = 242
+city_yard_clerk = 243
+city_yard_watchman = 244
 clinic_medic = 3
 coke_barrowman = 114
 coke_cat = 115

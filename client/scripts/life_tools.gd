@@ -1,7 +1,63 @@
 extends RefCounted
 ## The working things people hold that are more than `life.gd`'s few: how each is built and where it sits.
 
-const NAMES := ["sack", "rod", "sickle", "shears", "mower"]
+const Shapes := preload("res://scripts/life_shapes.gd")
+const NAMES := ["sack", "rod", "sickle", "shears", "mower", "panel"]
+## What the upper body does while a load goes along on a walk.
+const CARRIES := {"mower": "push", "sack": "carry", "paper": "read"}
+const UPPER := ["Abdomen", "Torso", "Chest", "Neck", "Head", "Shoulder.L", "UpperArm.L", "LowerArm.L", "Wrist.L",
+	"Shoulder.R", "UpperArm.R", "LowerArm.R", "Wrist.R"]
+
+static var _walks := {}  # build + pose -> AnimationLibrary
+
+## Once `player` is walking, have it walk with the arms held as `CARRIES` says: only the legs walk.
+static func walk(player: AnimationPlayer, skeleton: Skeleton3D, build: String, load: String) -> void:
+	if player == null or skeleton == null or not CARRIES.has(load) or player.current_animation != "Walk":
+		return
+	var pose: String = CARRIES[load]
+	var name := "haul_" + pose
+	if not player.has_animation_library(name):
+		var key := build + "|" + pose
+		if not _walks.has(key):
+			var library := AnimationLibrary.new()
+			library.add_animation("walk", _carried(player.get_animation("Walk"), skeleton, pose))
+			_walks[key] = library
+		player.add_animation_library(name, _walks[key])
+	player.play(name + "/walk", 0.15, player.get_playing_speed())
+
+## The walk with everything above the hips held still in `pose`, the arms reaching from where the walk has the hips.
+static func _carried(walking: Animation, skeleton: Skeleton3D, pose: String) -> Animation:
+	var out := walking.duplicate() as Animation
+	var path := ""
+	for track in out.get_track_count():
+		var bone := skeleton.find_bone(out.track_get_path(track).get_concatenated_subnames())
+		if bone < 0:
+			continue
+		path = String(out.track_get_path(track).get_concatenated_names())
+		if out.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+			skeleton.set_bone_pose_rotation(bone, out.rotation_track_interpolate(track, 0.0))
+		elif out.track_get_type(track) == Animation.TYPE_POSITION_3D:
+			skeleton.set_bone_pose_position(bone, out.position_track_interpolate(track, 0.0))
+	var shape: Dictionary = Shapes._shape(pose, 0.0, 0.0, "")
+	Shapes._turn(skeleton, "Abdomen", Basis(Vector3.RIGHT, shape.pitch + shape.spine))
+	for side: String in ["L", "R"]:
+		var low := side.to_lower()
+		var way := 1.0 if side == "L" else -1.0
+		Shapes._reach(skeleton, ["UpperArm." + side, "LowerArm." + side, "Wrist." + side], shape["hand_" + low],
+				shape.get("elbow_" + low, Vector3(way * 0.8, -1.0, -0.6)))
+	for name: String in UPPER:
+		var bone := skeleton.find_bone(name)
+		if bone < 0:
+			continue
+		var at := NodePath(path + ":" + name)
+		var track := out.find_track(at, Animation.TYPE_ROTATION_3D)
+		if track >= 0:
+			out.remove_track(track)
+		track = out.add_track(Animation.TYPE_ROTATION_3D)
+		out.track_set_path(track, at)
+		out.rotation_track_insert_key(track, 0.0, skeleton.get_bone_pose_rotation(bone))
+	out.loop_mode = Animation.LOOP_LINEAR
+	return out
 
 static func make(thing: Node3D, name: String, part: Callable) -> void:
 	var wood := Color(0.36, 0.25, 0.15)
@@ -23,6 +79,10 @@ static func make(thing: Node3D, name: String, part: Callable) -> void:
 			for side: float in [-1.0, 1.0]:
 				part.call(thing, _box(0.03, 0.3, 0.012), Vector3(side * 0.035, 0.2, 0.0), steel)
 				part.call(thing, _stick(0.018, 0.16), Vector3(side * 0.07, 0.0, 0.0), Color(0.6, 0.16, 0.1))
+		"panel":  # a solar panel flat on the ground, its frame pale
+			part.call(thing, _box(1.0, 0.04, 0.62), Vector3(0.0, 0.05, 0.72), Color(0.6, 0.62, 0.64))
+			for x: float in [-0.32, 0.0, 0.32]:
+				part.call(thing, _box(0.28, 0.05, 0.54), Vector3(x, 0.055, 0.72), Color(0.07, 0.11, 0.24))
 		"mower":  # stands on the ground ahead, its handle up to the hands
 			part.call(thing, _box(0.52, 0.2, 0.46), Vector3(0.0, 0.17, 0.78), Color(0.62, 0.18, 0.1))
 			part.call(thing, _box(0.24, 0.14, 0.24), Vector3(0.0, 0.34, 0.8), Color(0.16, 0.17, 0.18))
@@ -34,19 +94,16 @@ static func make(thing: Node3D, name: String, part: Callable) -> void:
 				bar.rotation.x = -0.62
 			part.call(thing, _box(0.5, 0.035, 0.035), Vector3(0.0, 0.98, 0.2), Color(0.1, 0.1, 0.1))
 
-## Put `thing` where it belongs this frame. `hand` and `other` are the right and left hands, in the skeleton's space;
-## `posed` is false for a load carried while walking, which rides the shoulder.
-static func hold(thing: Node3D, name: String, hand: Vector3, other: Vector3, skeleton: Skeleton3D, posed: bool) -> void:
+## Put `thing` where it belongs this frame. `hand` and `other` are the right and left hands, in the skeleton's space.
+static func hold(thing: Node3D, name: String, hand: Vector3, other: Vector3) -> void:
 	var along := Vector3.UP
 	match name:
 		"mower":
 			thing.position = Vector3.ZERO
 		"sack":
-			if posed:
-				thing.position = (hand + other) * 0.5 + Vector3(0.0, -0.02, 0.1)
-			else:
-				var shoulder := skeleton.get_bone_global_pose(skeleton.find_bone("UpperArm.R")).origin
-				thing.position = shoulder + Vector3(0.08, 0.2, -0.04)
+			thing.position = (hand + other) * 0.5 + Vector3(0.0, -0.02, 0.1)
+		"panel":  # pulled out and laid on the ground ahead
+			thing.position = Vector3.ZERO
 		"rod":
 			along = Vector3(0.0, 0.55, 0.85)
 			thing.position = hand

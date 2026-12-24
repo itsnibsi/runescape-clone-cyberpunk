@@ -1449,3 +1449,19 @@ key = "object.tyre_stack"
 x = 920
 y = 279
 rot = 0
+
+[[npc]]
+key = "npc.city_yard_clerk"
+x = 920
+y = 286
+route = [[920, 286], [953, 286]]
+
+[[npc]]
+key = "npc.city_yard_claimant"
+x = 945
+y = 289
+
+[[npc]]
+key = "npc.city_yard_watchman"
+x = 958
+y = 299

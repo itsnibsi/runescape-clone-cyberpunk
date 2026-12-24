@@ -3130,11 +3130,6 @@ yaw = 40
 scale = 91
 
 [[npc]]
-key = "npc.grainhold_panel_picker"
-x = -210
-y = 59
-
-[[npc]]
 key = "npc.road_harpist"
 x = -243
 y = 31
