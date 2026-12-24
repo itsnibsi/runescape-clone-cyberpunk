@@ -12,7 +12,7 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
 	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering"],
-	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading"],
+	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
 ]
 
@@ -335,6 +335,135 @@ func _trading(world: Node3D, conn: Node) -> Variant:
 	peer.shutdown()
 	if not await _until(func() -> bool: return world.others.is_empty()):
 		return "the other trader's view was not removed"
+	return ""
+
+## The Exchange between two real clients that are never there together: one leaves copper wire with the clerk and logs
+## out, the other buys it, and the seller logs back in for the Scrip.
+func _exchange(world: Node3D, conn: Node) -> Variant:
+	var window: Control = world.exchange
+	var wire: int = world._library.id_of("item.copper_wire")
+	var scrip: int = world._library.id_of("item.scrip")
+	var holds := func(items: Array, item: int) -> int:
+		var sum := 0
+		for held: Dictionary in items:
+			sum += held.count if held.item == item else 0
+		return sum
+	var mine := func(item: int) -> int: return holds.call(world.slot_panels.inventory.items.values(), item)
+	await _stand_at(world, conn, Vector2i(53, 34))
+	world.chat.submit_text("::item scrip 500")
+	var clerk := -1
+	for id: int in world.npcs:
+		if world.npcs[id].name == "Sorrel":
+			clerk = id
+	if clerk < 0:
+		return "the Exchange clerk is nowhere to be seen"
+
+	var theirs := {}  # what the seller was last told, by event type
+	var seller: Array[Node] = [null]
+	var hear := func() -> void:
+		for event: Dictionary in seller[0].poll_events():
+			theirs[event.type] = event
+			if event.type == "welcomed":
+				seller[0].say("::tele 52 34")
+	var until := func(cond: Callable) -> bool:
+		return await _until(func() -> bool:
+			if seller[0] != null:
+				hear.call()
+			return cond.call())
+	var packed := func(item: int) -> int: return holds.call(theirs.get("inventory", {}).get("items", []), item)
+	# Log the seller in and bring them to the window.
+	var arrive := func() -> String:
+		theirs.clear()
+		seller[0] = ClassDB.instantiate("GameConnection")
+		add_child(seller[0])
+		if not seller[0].connect_to("127.0.0.1", conn.server_port(), "Peer Seller"):
+			return "the seller could not connect: " + seller[0].last_error()
+		if not await until.call(func() -> bool: return theirs.has("teleported") and world.others.size() == 1):
+			return "the seller did not arrive: %s" % [world.others]
+		await _pause()
+		seller[0].interact_npc(clerk, 0, false)
+		if not await until.call(func() -> bool: return theirs.has("exchange_opened")):
+			return "the clerk did not open for the seller: %s" % [theirs.get("message")]
+		return ""
+	var leave := func() -> bool:
+		seller[0].shutdown()
+		seller[0].queue_free()
+		seller[0] = null
+		return await _until(func() -> bool: return world.others.is_empty())
+
+	var wrong: String = await arrive.call()
+	if not wrong.is_empty():
+		return wrong
+	seller[0].say("::item copper_wire 2")
+	if not await until.call(func() -> bool: return packed.call(wire) >= 2):
+		return "nothing to sell"
+	var had: int = packed.call(wire)
+	var purse: int = packed.call(scrip)
+	seller[0].exchange_place(0, false, wire, 2, 100)
+	if not await until.call(func() -> bool: return packed.call(wire) == had - 2 and theirs.has("exchange")):
+		return "the sell offer was not taken: %s" % [theirs.get("message")]
+	if not await leave.call():
+		return "the seller did not leave"
+
+	var money: int = mine.call(scrip)
+	var carried: int = mine.call(wire)
+	await _pause()
+	conn.interact_npc(clerk, 0, false)
+	if not await until.call(func() -> bool: return window.visible):
+		return "the clerk did not open the Exchange"
+	for i in 3:
+		await get_tree().process_frame
+	if world._panel() != window or window.tab != 0 or not window.card_text(0).begins_with("Empty"):
+		return "the Exchange opens on page %d with '%s'" % [window.tab, window.card_text(0)]
+	if world.veils.inventory.notice().is_empty():
+		return "the inventory window is not shaded at the Exchange"
+	_press(world, window.tab_button(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	window.search.text = "copper w"
+	window.search.text_changed.emit(window.search.text)
+	if window.found().is_empty() or window.found()[0] != "Copper wire":
+		return "the search finds %s" % [window.found()]
+	window.want(wire)
+	if not await until.call(func() -> bool: return window.price == 0 or window.shown_text("exchange.going") != ""):
+		return "nothing is said about copper wire"
+	window.set_amount(2)
+	window.set_price(1000)
+	if not window.place_button.disabled or window.refusal_text() != "Not enough Scrip.":
+		return "an offer beyond the purse shows '%s'" % window.refusal_text()
+	window.set_price(100)
+	for i in 3:
+		await get_tree().process_frame
+	_press(world, window.place_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not await until.call(func() -> bool: return window.offer(0).get("items", 0) == 2):
+		return "the offer did not fill: %s, %s" % [window.offers, world.messages.lines().slice(-3)]
+	if mine.call(scrip) != money - 200 or not window.card_text(0).contains("Buying Copper wire"):
+		return "buying took %d and shows '%s'" % [money - mine.call(scrip), window.card_text(0)]
+	# No tooltip for what the real pointer happens to be over in the picture.
+	world.tooltip.modulate.a = 0.0
+	for i in 3:
+		await get_tree().process_frame
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://exchange_smoke.png")
+	world.tooltip.modulate.a = 1.0
+	_press(world, window.collect_button(0).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not await until.call(func() -> bool: return mine.call(wire) == carried + 2 and window.offer(0).is_empty()):
+		return "the wire was not collected: %s" % [window.offers]
+	_key(world, KEY_ESCAPE)
+	if not await until.call(func() -> bool: return not window.visible):
+		return "Esc did not shut the Exchange"
+
+	wrong = await arrive.call()
+	if not wrong.is_empty():
+		return wrong
+	var waiting: Array = theirs.exchange_opened.offers
+	# Two in the hundred are gone as tax.
+	if waiting.size() != 1 or waiting[0].scrip != 198:
+		return "the seller finds %s" % [waiting]
+	seller[0].exchange_collect(0)
+	if not await until.call(func() -> bool: return packed.call(scrip) == purse + 198):
+		return "the seller was not paid: %s" % [theirs.get("inventory")]
+	if not await leave.call():
+		return "the seller did not leave again"
 	return ""
 
 ## Log out from the Esc screen, then back in: the character is where it was left.

@@ -217,6 +217,7 @@ impl Intent {
                 amount: args.amount?,
             },
             Intent::TradeDecline => ClientMessage::TradeDecline,
+            Intent::ExchangeClose => ClientMessage::ExchangeClose,
         })
     }
 }

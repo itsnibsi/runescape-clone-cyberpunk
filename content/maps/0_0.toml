@@ -3447,6 +3447,11 @@ x = 50
 y = 35
 
 [[npc]]
+key = "npc.exchange_clerk_sorrel"
+x = 53
+y = 35
+
+[[npc]]
 key = "npc.stationmaster_ostrik"
 x = 36
 y = 42

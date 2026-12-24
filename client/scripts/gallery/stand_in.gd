@@ -9,6 +9,18 @@ func send_intent(what: String, args: Dictionary) -> bool:
 func make(recipe: int, count: int) -> void:
 	_say("make", [recipe, count])
 
+func exchange_ask(item: int) -> void:
+	_say("exchange_ask", [item])
+
+func exchange_place(slot: int, buying: bool, item: int, count: int, price: int) -> void:
+	_say("exchange_place", [slot, buying, item, count, price])
+
+func exchange_cancel(slot: int) -> void:
+	_say("exchange_cancel", [slot])
+
+func exchange_collect(slot: int) -> void:
+	_say("exchange_collect", [slot])
+
 func make_close() -> void:
 	_say("make_close", [])
 

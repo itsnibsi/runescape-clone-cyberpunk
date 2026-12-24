@@ -40,10 +40,10 @@ name!(
 );
 name!(
     /// Something the server sends that opens and closes a window.
-    Event { Bank = "bank", Shop = "shop", Trade = "trade" }
+    Event { Bank = "bank", Shop = "shop", Trade = "trade", Exchange = "exchange" }
 );
 name!(
-    /// What the client does by itself. `Trade` buys or sells what is picked in a shop, `Back` leaves a
+    /// What the client does by itself. `Trade` buys or sells what is picked in a shop or makes an Exchange offer, `Back` leaves a
     /// skill's ladder, `Send` says what is typed, `Accept` accepts a trade with another player.
     Action {
         Use = "use",
@@ -97,6 +97,7 @@ name!(
         TradeOffer = "trade_offer",
         TradeWithdraw = "trade_withdraw",
         TradeDecline = "trade_decline",
+        ExchangeClose = "exchange_close",
     }
 );
 name!(
@@ -144,6 +145,15 @@ name!(
         TradeWarning = "trade.warning",
         TradeMyValue = "trade.my_value",
         TradeTheirValue = "trade.their_value",
+        ExchangeOffers = "exchange.offers",
+        ExchangeFound = "exchange.found",
+        ExchangeSide = "exchange.side",
+        ExchangePicked = "exchange.picked",
+        ExchangeGoing = "exchange.going",
+        ExchangeRefusal = "exchange.refusal",
+        ExchangeGuide = "exchange.guide",
+        ExchangeTotal = "exchange.total",
+        ExchangeMoney = "exchange.money",
     }
 );
 
@@ -183,7 +193,10 @@ impl Intent {
             Intent::DepositWorn | Intent::Unequip => Role::Menu(Data::EquipmentSlots),
             Intent::DepositAll => Role::Button,
             Intent::Buy => Role::Menu(Data::ShopSlots),
-            Intent::BankClose | Intent::ShopClose | Intent::TradeDecline => Role::OnClose,
+            Intent::BankClose
+            | Intent::ShopClose
+            | Intent::TradeDecline
+            | Intent::ExchangeClose => Role::OnClose,
         }
     }
 
@@ -236,18 +249,29 @@ impl Data {
             | Data::TradeTitle
             | Data::TradeTheirName
             | Data::TradeStatus
-            | Data::TradeWarning => Sort::Words,
-            Data::CharacterStyle | Data::JournalFilter | Data::JournalOrder => Sort::Choice,
+            | Data::TradeWarning
+            | Data::ExchangePicked
+            | Data::ExchangeGoing
+            | Data::ExchangeRefusal => Sort::Words,
+            Data::CharacterStyle
+            | Data::JournalFilter
+            | Data::JournalOrder
+            | Data::ExchangeSide => Sort::Choice,
             Data::SkillsTiles
             | Data::SkillsLadder
             | Data::JournalQuests
             | Data::AbilitiesBook
-            | Data::MessagesLines => Sort::List,
+            | Data::MessagesLines
+            | Data::ExchangeOffers
+            | Data::ExchangeFound => Sort::List,
             Data::ShopEach
             | Data::ShopTotal
             | Data::ShopMoney
             | Data::TradeMyValue
-            | Data::TradeTheirValue => Sort::Price,
+            | Data::TradeTheirValue
+            | Data::ExchangeGuide
+            | Data::ExchangeTotal
+            | Data::ExchangeMoney => Sort::Price,
         }
     }
 
@@ -255,7 +279,7 @@ impl Data {
     pub fn choices(self) -> usize {
         match self {
             Data::CharacterStyle | Data::JournalFilter => 4,
-            Data::JournalOrder => 2,
+            Data::JournalOrder | Data::ExchangeSide => 2,
             _ => 0,
         }
     }

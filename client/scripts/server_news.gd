@@ -134,6 +134,18 @@ func _on_trade(event: Dictionary) -> void:
 func _on_trade_closed(_event: Dictionary) -> void:
 	world._close_panel(world.trade)
 
+func _on_exchange_opened(event: Dictionary) -> void:
+	world._open_exchange(event.slots, event.offers)
+
+func _on_exchange(event: Dictionary) -> void:
+	world.exchange.show_offers(event.offers)
+
+func _on_exchange_closed(_event: Dictionary) -> void:
+	world._close_panel(world.exchange)
+
+func _on_exchange_prices(event: Dictionary) -> void:
+	world.exchange.show_prices(event)
+
 func _on_make_opened(event: Dictionary) -> void:
 	world._open_make(event.station)
 
@@ -191,6 +203,7 @@ func _on_inventory(event: Dictionary) -> void:
 	world.bank.fill("inventory.slots", event.items)
 	world.shop.show_carried(event.items)
 	world.trade.show_carried(event.items)
+	world.exchange.show_carried(event.items)
 	world.making.show_carried(event.items)
 	world.bag_window.fill("inventory.slots", event.items)
 	# What was being used may have gone or moved.

@@ -159,7 +159,8 @@
       "enum": [
         "bank",
         "shop",
-        "trade"
+        "trade",
+        "exchange"
       ]
     },
     "Intent": {
@@ -182,7 +183,8 @@
         "shop_close",
         "trade_offer",
         "trade_withdraw",
-        "trade_decline"
+        "trade_decline",
+        "exchange_close"
       ]
     },
     "RawNode": {
@@ -564,7 +566,7 @@
       ]
     },
     "Action": {
-      "description": "What the client does by itself. `Trade` buys or sells what is picked in a shop, `Back` leaves a\nskill's ladder, `Send` says what is typed, `Accept` accepts a trade with another player.",
+      "description": "What the client does by itself. `Trade` buys or sells what is picked in a shop or makes an Exchange offer, `Back` leaves a\nskill's ladder, `Send` says what is typed, `Accept` accepts a trade with another player.",
       "type": "string",
       "enum": [
         "use",
@@ -640,7 +642,16 @@
         "trade.status",
         "trade.warning",
         "trade.my_value",
-        "trade.their_value"
+        "trade.their_value",
+        "exchange.offers",
+        "exchange.found",
+        "exchange.side",
+        "exchange.picked",
+        "exchange.going",
+        "exchange.refusal",
+        "exchange.guide",
+        "exchange.total",
+        "exchange.money"
       ]
     },
     "RawAcross": {

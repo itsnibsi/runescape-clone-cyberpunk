@@ -4,6 +4,9 @@ extends HBoxContainer
 ## The player chose this many.
 signal changed(amount: int)
 
+## What the last button chooses; 0 is the most there can be.
+var preset := 0
+
 ## From 1 to `most`.
 var amount := 1
 var most := 0
@@ -25,7 +28,7 @@ func _init(text: String) -> void:
 		add_child(part)
 	fewer.pressed.connect(func() -> void: _choose(amount - 1))
 	more.pressed.connect(func() -> void: _choose(amount + 1))
-	all.pressed.connect(func() -> void: _choose(most))
+	all.pressed.connect(func() -> void: _choose(preset if preset > 0 else most))
 	box.text_changed.connect(_on_typed)
 	box.text_submitted.connect(func(_text: String) -> void: stop_typing())
 	box.focus_exited.connect(func() -> void: box.text = str(amount))
