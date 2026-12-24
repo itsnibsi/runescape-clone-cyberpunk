@@ -147,6 +147,8 @@ impl TestWorld {
             pools: Vec::new(),
             cache: None,
             arrive: false,
+            rank: crate::persist::moderation::Rank::Player,
+            muted_until: None,
         };
         self.queued.push(WorldInput::Join(conn, Box::new(profile)));
         conn
@@ -346,8 +348,20 @@ impl TestWorld {
         let conn = ConnId(self.next_conn);
         self.next_conn += 1;
         let key = shared::names::canonical_key(name);
-        self.queued.push(WorldInput::TakeOver(conn, key));
+        let rank = crate::persist::moderation::Rank::Player;
+        self.queued
+            .push(WorldInput::TakeOver(conn, key, rank, None));
         conn
+    }
+
+    /// Queue what the desk has decided.
+    pub fn order(&mut self, order: crate::world::orders::Order) {
+        self.queued.push(WorldInput::Order(order));
+    }
+
+    /// Queue any input as it is.
+    pub fn queue(&mut self, input: WorldInput) {
+        self.queued.push(input);
     }
 
     /// Run one tick with everything queued so far.
