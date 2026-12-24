@@ -45,6 +45,9 @@ pub struct CharacterSnapshot {
     pub known_stops: Option<Vec<u32>>,
     /// What was never fetched from where the character fell, for sale back to them.
     pub lost: Vec<LostStack>,
+    /// Canonical names not to be heard. Newer than the oldest saves of this schema, which ignore nobody.
+    #[serde(default)]
+    pub ignored: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
@@ -123,6 +126,7 @@ mod tests {
             charge: CHARGE_MAX,
             known_stops: None,
             lost: Vec::new(),
+            ignored: Vec::new(),
         }
     }
 
@@ -133,6 +137,14 @@ mod tests {
             CharacterSnapshot::from_stored(CURRENT_SCHEMA, &s.to_json()).unwrap(),
             s
         );
+    }
+
+    #[test]
+    fn a_save_from_before_ignoring_ignores_nobody() {
+        let mut old = serde_json::to_value(snap(3)).unwrap();
+        old.as_object_mut().unwrap().remove("ignored").unwrap();
+        let read = CharacterSnapshot::from_stored(1, &old.to_string()).unwrap();
+        assert_eq!(read, snap(3));
     }
 
     #[test]

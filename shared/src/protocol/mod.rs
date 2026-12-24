@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 38;
+pub const PROTOCOL_VERSION: u16 = 39;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -190,6 +190,45 @@ pub enum ClientMessage {
     },
     /// Intent: skip the shots a new character's ride in opens with, straight to the ride into town. Nothing otherwise.
     SkipArrival,
+    /// In place of `Login` on a server with accounts: enter with a password, or with `create` claim the name first.
+    SignIn {
+        name: String,
+        password: Password,
+        create: bool,
+    },
+}
+
+/// A password on its way to the server. It never shows in a log: `Debug` prints dots.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Password(pub String);
+
+impl std::fmt::Debug for Password {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Password(...)")
+    }
+}
+
+/// Fewest characters in a new password.
+pub const PASSWORD_MIN_CHARS: usize = 10;
+/// Most bytes in a password, so that nobody can make the server hash a novel.
+pub const PASSWORD_MAX_BYTES: usize = 128;
+
+/// Whether `text` may be a new password.
+pub fn password_fits(text: &str) -> bool {
+    text.chars().count() >= PASSWORD_MIN_CHARS && text.len() <= PASSWORD_MAX_BYTES
+}
+
+/// Where a line that is not spoken aloud was said. Append-only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Channel {
+    /// Everyone online.
+    World,
+    /// The recipient's party.
+    Party,
+    /// To the recipient alone.
+    WhisperFrom,
+    /// The recipient's own whisper; `name` is who it went to.
+    WhisperTo,
 }
 
 /// Something lasting that an ability put on a creature.
@@ -499,6 +538,12 @@ pub enum ServerMessage {
         added: Vec<(u32, TileCoord)>,
         removed: Vec<(u32, TileCoord)>,
     },
+    /// A line on a channel, heard wherever the recipient is.
+    ChannelChat {
+        channel: Channel,
+        name: String,
+        text: String,
+    },
 }
 
 /// What sort of blow a hit was, for how it is drawn. Append-only.
@@ -559,6 +604,20 @@ pub enum LoginRejection {
     DataUnreadable,
     /// The server could not take the login right now; try again.
     ServerBusy,
+    /// This server has accounts: `SignIn` is needed, not `Login`.
+    PasswordNeeded,
+    /// This server has no accounts: `Login` is needed, not `SignIn`.
+    NoAccounts,
+    /// No account of that name, or the wrong password for it.
+    BadCredentials,
+    /// `create`, but the name is somebody's.
+    NameTaken,
+    /// `create`, with a password `password_fits` refuses.
+    WeakPassword,
+    /// Too many tries from this address; wait some minutes.
+    TooManyAttempts,
+    /// As many people are in the world as it takes.
+    ServerFull,
 }
 
 /// An entity as first seen by a client.

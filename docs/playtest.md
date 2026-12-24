@@ -1,6 +1,6 @@
 # Playtest
 
-Seven things wait on you: **the Dead Tower's town in grey** (first, 10 minutes), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
+Eight things wait on you: **the Dead Tower's town in grey** (first, 10 minutes), **joining a server** (second, 5 minutes), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
 **combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
 the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
@@ -28,6 +28,22 @@ cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target
 
 By hand, without the `::item` lines, both stages should take about half an hour (computed, not played); `::setlevel attack 20` and
 `::setlevel defence 20` make the sweepers easy.
+
+## Joining a server, 5 minutes
+On `feat/online`. Everything here is one machine; for friends elsewhere, `docs/guides/host.md`.
+
+```powershell
+cargo run -p server -- --online --port 43600 --db target/realm.db
+```
+
+Then start the game twice (`cargo run -q -p studio -- play`), in two more terminals. In each: another name, tick "Join a server", address `127.0.0.1`,
+a password of 10 characters or more, tick "Make a new account".
+
+1. Find each other in the market. Type `/help`, then `/who`, `/w <name> hello`, `/r`, `/world`.
+2. `/invite <name>`, `/accept` on the other side, `/p` to talk, `/leave`.
+3. Close one and come back without "Make a new account". Try a wrong password once.
+
+**Judge:** are typed commands enough for now, are the colours easy to tell apart, is the login screen clear? Default: yes to all.
 
 **Questions**
 1. From the fire, does the tower feel huge, and the camp small and poor under it? Is the town too wide, too empty, or right?

@@ -23,28 +23,38 @@ Other measures:
 - `studio bench-route`: single player along Junction to Acres.
 
 ## Results
-4 vCPU Linux container (Xeon 2.3 GHz, shared), release, 219 creatures, area 120, activity 10. **Measured before the
-rules moved to Luau** (cuts 4 and 5 of the rework) and not re-run since.
+2026-12-24, the user's Windows machine, release, scripted rules, activity 10, quiet otherwise. Before is `192d2a1`, with the same
+hashes. 644 creatures in 120 x 120 tiles, 100 ticks:
 
-| Players | Mean tick ms | p99 ms | Views ms |
-|---|---|---|---|
-| 1 | 0.22 | 1.2 | 0.01 |
-| 50 | 0.83 | 2.1 | 0.17 |
-| 200 | 3.2 | 5.2 | 1.2 |
-| 500 | 11.0 | 14.1 | 6.4 |
-| 1000 (60 ticks) | 39.2 | 65.3 | 27.8 |
-| 2000 (60 ticks) | 137.3 | 177.2 | 112.5 |
-| 500, every player orders every tick | 42.7 | 52.8 | input 33.4 |
+| Players | Mean tick ms, before | now | p99, before | now | Views now |
+|---|---|---|---|---|---|
+| 1 | 2.8 | 1.1 | 12 | 4.8 | 0.05 |
+| 200 | | 4.3 | | 9.5 | 1.1 |
+| 500 | 19.9 | 11.0 | 33 | 23 | 4.5 |
+| 1000 | 52.3 | 28.6 | 66 | 38 | 16.1 |
 
-At 500 players: about 2 570 messages and 150 kB a tick outbound; encoding takes 0.7 ms.
+With `--online` (sight shrinks in a crowd), 60 ticks:
+
+| Players | Where | Mean ms | p99 ms | Bytes a tick |
+|---|---|---|---|---|
+| 1000 | one 120 x 120 spot | 28.8 | 36 | 299 kB (577 kB without) |
+| 2000 | one 120 x 120 spot | **75.8** | **85** | 603 kB |
+| 1000 | 1200 x 1200, 5544 creatures | 24.2 | 34 | 72 kB |
+| 2000 | 1200 x 1200, 5544 creatures | **54.6** | **67** | 262 kB |
+
+So **one process holds about 1000 players**; 2000 is over the budget however they stand. This measures the tick alone: no
+sockets, TLS or database.
+
+What made the difference: neighbours noted in a bitmap instead of sorted lists, who a player knows as a sorted list instead of a
+tree, creatures looked up by place, and distance checked before the scripted combat level. Tried and taken out: creatures resting
+while nobody is near (ADR 0036).
 
 Fifty fights with scripted combat (2026-12-21, test profile, 318 creatures): mean 8.1 ms, worst 29.4 ms, no script
 resume deferred.
 
 ## Where the limits are
-- **About 1000 players in one 120 x 120 spot is the edge.** Everyone sees everyone, so the cost is output (`Sync`
-  filtering and bytes: 600 kB a tick at 1000, 2.3 MB at 2000). The next steps would be batching `Sync` per cell and a
-  smaller radius or less detail for players.
+- **A crowd costs what is shown of it.** The sight limit halves the bytes at 1000, but finding who is near still goes through everyone. The
+  next steps: views on several threads (they only read the world), then regions in processes of their own.
 - **Interest management** uses a cell grid (ADR 0030); a scan of everyone for everyone was 26 of 32 ms at 500.
 - **Pathfinding** is about 125 us a search and dominates under order spam. A per-player limit on pathfinds (backlog:
   network hardening) is the cheap defence; jump-point search or a smaller window for short targets the real fix

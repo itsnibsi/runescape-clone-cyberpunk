@@ -46,9 +46,13 @@ shows the change; if several saves are merged while the database is slow, every 
 `Load`. The online claim of a leaving player is released only after its final save was recorded. So once a relogin is accepted,
 it loads at least everything the previous session had saved.
 
+## Passwords
+Only a server started with `--online` uses them (ADR 0036). `password_hash` holds an Argon2id string with its own salt and
+settings. An account without one (made by a local game) cannot be opened or claimed on such a server. Making an account is a
+single insert that fails if the name is taken, so two people cannot get the same one. There is no reset yet.
+
 ## Not here yet
-Passwords,
-several characters per account, Postgres.
+Several characters per account, password reset, Postgres.
 
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.

@@ -70,6 +70,7 @@ pub(super) fn save_of(player: &Player) -> SaveRequest {
             charge: player.charge,
             known_stops: Some(player.known_stops.iter().copied().collect()),
             lost: player.lost.clone(),
+            ignored: player.ignored.iter().cloned().collect(),
         },
         audit: Vec::new(),
     }

@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+pub mod access;
 pub mod cli;
 pub mod db;
 pub mod find;
@@ -16,4 +17,5 @@ mod scenario_anchor_tests;
 pub mod script;
 pub mod setup;
 pub mod tick;
+pub mod tls;
 pub mod world;

@@ -860,3 +860,210 @@ fn ping_traffic_and_tick_stats_reach_the_client() {
     assert!(pong && stats, "pong {pong}, stats {stats}");
     assert!(client.session.traffic().1 > 0);
 }
+
+mod accounts {
+    use super::*;
+    use client_ext::session::{Account, ConnectOptions};
+    use server::access::{Access, Limits};
+    use shared::protocol::{Channel, LoginRejection, Password};
+    use std::path::{Path, PathBuf};
+
+    const GOOD: &str = "a long enough password";
+
+    /// An online server with a certificate of its own making for `localhost`, and that certificate's file.
+    fn online(limits: Limits, dir: &Path) -> (TestServer, PathBuf) {
+        let made = rcgen::generate_simple_self_signed(["localhost".to_string()]).unwrap();
+        let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
+        std::fs::write(&cert, made.cert.pem()).unwrap();
+        std::fs::write(&key, made.signing_key.serialize_pem()).unwrap();
+        let server = TestServer::start_with(ServerConfig {
+            tick_interval: Duration::from_millis(5),
+            access: Access::accounts(limits),
+            tls: Some(server::tls::load(&cert, &key).unwrap()),
+            ..ServerConfig::default()
+        });
+        (server, cert)
+    }
+
+    fn who(name: &str, password: &str, create: bool, cert: &Path) -> Account {
+        Account {
+            host: "localhost".into(),
+            name: name.into(),
+            password: Password(password.into()),
+            create,
+            extra_authority: Some(cert.into()),
+        }
+    }
+
+    fn enter(server: &TestServer, account: &Account) -> Result<Client, SessionError> {
+        Session::sign_in(&[server.addr()], account, ConnectOptions::default()).map(|session| {
+            Client {
+                session,
+                log: Vec::new(),
+            }
+        })
+    }
+
+    #[test]
+    fn a_name_with_a_dead_address_first_is_still_reached() {
+        let dir = tempfile::tempdir().unwrap();
+        let (server, cert) = online(Limits::default(), dir.path());
+        let closed = TcpListener::bind("127.0.0.1:0").unwrap();
+        let dead = closed.local_addr().unwrap();
+        drop(closed);
+        let mara = who("Mara", GOOD, true, &cert);
+        let addrs = [dead, server.addr()];
+        assert!(Session::sign_in(&addrs, &mara, ConnectOptions::default()).is_ok());
+    }
+
+    fn refusal(server: &TestServer, account: &Account) -> LoginRejection {
+        match enter(server, account).err() {
+            Some(SessionError::LoginRejected(why)) => why,
+            other => panic!("expected a refusal, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn an_account_is_made_once_and_opened_only_by_its_password() {
+        let dir = tempfile::tempdir().unwrap();
+        let (server, cert) = online(Limits::default(), dir.path());
+        assert_eq!(
+            refusal(&server, &who("Mara", GOOD, false, &cert)),
+            LoginRejection::BadCredentials
+        );
+        assert_eq!(
+            refusal(&server, &who("Mara", "short", true, &cert)),
+            LoginRejection::WeakPassword
+        );
+        let mut mara = enter(&server, &who("Mara", GOOD, true, &cert)).expect("signed up");
+        mara.welcomed();
+        assert_eq!(
+            refusal(&server, &who("MARA", GOOD, true, &cert)),
+            LoginRejection::NameTaken
+        );
+        assert_eq!(
+            refusal(&server, &who("Mara", "another password", false, &cert)),
+            LoginRejection::BadCredentials
+        );
+        assert_eq!(
+            refusal(&server, &who("Mara", GOOD, false, &cert)),
+            LoginRejection::AlreadyLoggedIn
+        );
+        drop(mara);
+        let deadline = Instant::now() + WAIT;
+        let mut again = loop {
+            match enter(&server, &who("mara", GOOD, false, &cert)) {
+                Ok(client) => break client,
+                Err(e) => assert!(Instant::now() < deadline, "{e}"),
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        };
+        again.welcomed();
+        // Something goes each way at once, for a while.
+        again.session.walk_to(t(40, 32), false);
+        again.wait("steps over TLS", |l| {
+            l.iter()
+                .filter(|e| matches!(e, ClientEvent::Moved { .. }))
+                .count()
+                >= 5
+        });
+    }
+
+    #[test]
+    fn a_certificate_nobody_vouches_for_is_refused_before_the_password_is_sent() {
+        let dir = tempfile::tempdir().unwrap();
+        let (server, _) = online(Limits::default(), dir.path());
+        let other = tempfile::tempdir().unwrap();
+        let (_second, wrong) = online(Limits::default(), other.path());
+        let err = enter(&server, &who("Mara", GOOD, true, &wrong)).err();
+        assert!(matches!(err, Some(SessionError::Io(_))), "{err:?}");
+        let mut named = who("Mara", GOOD, true, &wrong);
+        named.host = "example.org".into();
+        assert!(enter(&_second, &named).is_err(), "another server's name");
+    }
+
+    #[test]
+    fn a_name_alone_does_not_open_an_online_server_nor_a_password_a_local_one() {
+        let online = TestServer::start_with(ServerConfig {
+            access: Access::accounts(Limits::default()),
+            ..ServerConfig::default()
+        });
+        let err = Session::connect(online.addr(), "Mara").err();
+        assert!(matches!(
+            err,
+            Some(SessionError::LoginRejected(LoginRejection::PasswordNeeded))
+        ));
+        let local = TestServer::start();
+        let mut account = who("Mara", GOOD, true, Path::new(""));
+        account.extra_authority = None;
+        assert_eq!(refusal(&local, &account), LoginRejection::NoAccounts);
+    }
+
+    #[test]
+    fn guessing_stops_and_a_full_server_says_so() {
+        let dir = tempfile::tempdir().unwrap();
+        let limits = Limits {
+            players: 1,
+            failures: 2,
+            ..Limits::default()
+        };
+        let (server, cert) = online(limits, dir.path());
+        let mut mara = enter(&server, &who("Mara", GOOD, true, &cert)).expect("signed up");
+        mara.welcomed();
+        assert_eq!(
+            refusal(&server, &who("Al B", GOOD, true, &cert)),
+            LoginRejection::ServerFull
+        );
+        for _ in 0..2 {
+            assert_eq!(
+                refusal(&server, &who("Mara", "wrong wrong wrong", false, &cert)),
+                LoginRejection::BadCredentials
+            );
+        }
+        assert_eq!(
+            refusal(&server, &who("Mara", GOOD, false, &cert)),
+            LoginRejection::TooManyAttempts
+        );
+    }
+
+    #[test]
+    fn two_people_meet_whisper_and_party() {
+        let dir = tempfile::tempdir().unwrap();
+        let (server, cert) = online(Limits::default(), dir.path());
+        let mut mara = enter(&server, &who("Mara Voss", GOOD, true, &cert)).expect("Mara");
+        let mut al = enter(&server, &who("Al B", GOOD, true, &cert)).expect("Al");
+        mara.welcomed();
+        al.welcomed();
+        let heard = |channel: Channel, name: &'static str, text: &'static str| {
+            move |l: &[ClientEvent]| {
+                l.contains(&ClientEvent::ChannelChat {
+                    channel,
+                    name: name.into(),
+                    text: text.into(),
+                })
+            }
+        };
+        al.session.say("/w mara voss hello there");
+        mara.wait(
+            "whisper",
+            heard(Channel::WhisperFrom, "Al B", "hello there"),
+        );
+        mara.session.say("/r hi yourself");
+        al.wait(
+            "answer",
+            heard(Channel::WhisperFrom, "Mara Voss", "hi yourself"),
+        );
+        mara.session.say("/invite Al B");
+        al.wait("invitation", |l| {
+            l.iter()
+                .any(|e| matches!(e, ClientEvent::Message { text, .. } if text.contains("/accept")))
+        });
+        al.session.say("/accept");
+        mara.wait("joined", |l| {
+            l.iter()
+                .any(|e| matches!(e, ClientEvent::Message { text, .. } if text.contains("joined")))
+        });
+        mara.session.say("/p this way");
+        al.wait("party line", heard(Channel::Party, "Mara Voss", "this way"));
+    }
+}

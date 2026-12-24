@@ -161,7 +161,7 @@ hover = { color = "amber", frame = "button_hover" }
 **Colours:** `text` ede5d6, `dim` b3a998, `label` c8b89a, `amber` ffbe6a, `better` 86c878, `worse` e0644c, `outline`
 120f0d, `steel` 4a443c, `highlight` 6a6258, `bezel_top` 2e2a25, `bezel_mid` 262320f5, `bezel_bottom` 1d1a17, `face`
 1d1a17f0, `slot` 181411eb, `slot_edge` 2e2a25, `title_bar` 24211d, `screen` 100e0c, `life` c83a2a, `adrenaline` ffb040,
-`run` e8d060, `charge` 5af0d0, `line` c8623a, `chat_player` 9cc4e4, `chat_npc` ffe060, `chat_game` ffbe6a, `name_npc`
+`run` e8d060, `charge` 5af0d0, `line` c8623a, `chat_player` 9cc4e4, `chat_npc` ffe060, `chat_world` e8a878, `chat_party` 8fd6a0, `chat_whisper` d8a0e0, `chat_game` ffbe6a, `name_npc`
 ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe573, `count_100k` edf0f2, `count_10m` 85de85, `count_1b`
 80c4ff, `count_1t` cca1ff, `missing` ff00ff. **Space:** `tight` 4, `gap` 8, `pad` 14. **Faces:** `inter`,
 `barlow_condensed_semibold`, `plex_mono`.

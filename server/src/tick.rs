@@ -13,7 +13,7 @@ use crate::world::{Outbound, World, WorldInput};
 use shared::coords::TileCoord;
 use shared::numeric::sat_u64;
 use shared::protocol::{ClientMessage, ServerMessage};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc as std_mpsc};
 use std::thread::JoinHandle;
@@ -38,6 +38,10 @@ pub struct Reloading {
     pub entry: watch::Sender<Entry>,
 }
 
+/// The way to one connection: everything it is told in a tick goes as one parcel, so that a crowd coming into view
+/// fills one place in the queue and one write to the socket.
+pub type Outbox = mpsc::Sender<Vec<ServerMessage>>;
+
 /// What the network layer tells the tick thread.
 // A character arrives once per login; the many small messages after it are what the size matters for.
 #[allow(clippy::large_enum_variant)]
@@ -46,7 +50,7 @@ pub enum NetEvent {
     /// A handshaken connection; `outbound` is the queue the runner sends its messages into.
     Connected {
         conn: ConnId,
-        outbound: mpsc::Sender<ServerMessage>,
+        outbound: Outbox,
         /// The logged-in character (loaded by the connection task before this event is sent).
         profile: PlayerProfile,
         /// Keeps the character marked online until its last save has been handed to persistence.
@@ -338,7 +342,7 @@ struct LoopState {
     ticks: Arc<AtomicU64>,
     players: Arc<AtomicUsize>,
     /// Lookup only; never iterated for game logic.
-    conns: HashMap<ConnId, mpsc::Sender<ServerMessage>>,
+    conns: HashMap<ConnId, Outbox>,
     /// Connections we dropped (full or closed queue); the world is told on the next tick.
     dropped: Vec<ConnId>,
     persist: Option<PersistHandle>,
@@ -415,9 +419,9 @@ impl LoopState {
             }
         }
         for tx in self.conns.values() {
-            let _ = tx.try_send(ServerMessage::Disconnect {
+            let _ = tx.try_send(vec![ServerMessage::Disconnect {
                 reason: shared::protocol::DisconnectReason::ServerShutdown,
-            });
+            }]);
         }
         // Everyone still in the world is saved where they stand; the persistence actor flushes on its own shutdown.
         self.submit_saves(self.world.saves_for_all());
@@ -477,7 +481,7 @@ impl LoopState {
         );
         if let Some(message) = self.stats.as_mut().and_then(|s| s.record(done - started)) {
             for tx in self.conns.values() {
-                let _ = tx.try_send(message.clone()); // a full queue only misses a reading
+                let _ = tx.try_send(vec![message.clone()]); // a full queue only misses a reading
             }
         }
     }
@@ -581,10 +585,10 @@ impl LoopState {
         }
         if let Some(tx) = self.conns.get(&conn) {
             // A full queue only misses the answer.
-            let _ = tx.try_send(ServerMessage::GameMessage {
+            let _ = tx.try_send(vec![ServerMessage::GameMessage {
                 text,
                 speaker: None,
-            });
+            }]);
         }
     }
 
@@ -604,10 +608,10 @@ impl LoopState {
         }
         for tx in tell.iter().filter_map(|conn| self.conns.get(conn)) {
             // A full queue only misses the answer.
-            let _ = tx.try_send(ServerMessage::GameMessage {
+            let _ = tx.try_send(vec![ServerMessage::GameMessage {
                 text: text.clone(),
                 speaker: None,
-            });
+            }]);
         }
     }
 
@@ -644,10 +648,10 @@ impl LoopState {
         };
         if let Some(tx) = self.conns.get(&conn) {
             // A full queue only misses the answer.
-            let _ = tx.try_send(ServerMessage::GameMessage {
+            let _ = tx.try_send(vec![ServerMessage::GameMessage {
                 text,
                 speaker: None,
-            });
+            }]);
         }
     }
 
@@ -686,10 +690,10 @@ impl LoopState {
         };
         if let Some(tx) = self.conns.get(&conn) {
             // A full queue only misses the answer.
-            let _ = tx.try_send(ServerMessage::GameMessage {
+            let _ = tx.try_send(vec![ServerMessage::GameMessage {
                 text,
                 speaker: None,
-            });
+            }]);
         }
     }
 
@@ -702,10 +706,10 @@ impl LoopState {
                 .unwrap_or_else(|| vec!["No tick has run since the last report.".to_string()]);
             if let Some(tx) = self.conns.get(&conn) {
                 for text in lines {
-                    let _ = tx.try_send(ServerMessage::GameMessage {
+                    let _ = tx.try_send(vec![ServerMessage::GameMessage {
                         text,
                         speaker: None,
-                    });
+                    }]);
                 }
             }
             return;
@@ -736,10 +740,10 @@ impl LoopState {
             _ => "Usage: ::trace capture [name] | stages".to_string(),
         };
         if let Some(tx) = self.conns.get(&conn) {
-            let _ = tx.try_send(ServerMessage::GameMessage {
+            let _ = tx.try_send(vec![ServerMessage::GameMessage {
                 text,
                 speaker: None,
-            });
+            }]);
         }
     }
 
@@ -749,14 +753,19 @@ impl LoopState {
         self.steps = 0;
     }
 
-    /// Send each message with `try_send`. A full or closed queue drops the connection: removing the sender
-    /// closes the writer task's channel, which closes the socket.
+    /// Send each connection its messages, in order, with one `try_send`. A full or closed queue drops the connection:
+    /// removing the sender closes the writer task's channel, which closes the socket.
     fn route(&mut self, outbound: Vec<Outbound>) {
+        // Ordered, so that who is dropped first does not depend on hashing.
+        let mut parcels: BTreeMap<ConnId, Vec<ServerMessage>> = BTreeMap::new();
         for Outbound { conn, msg } in outbound {
+            parcels.entry(conn).or_default().push(msg);
+        }
+        for (conn, parcel) in parcels {
             let Some(tx) = self.conns.get(&conn) else {
                 continue;
             };
-            if let Err(e) = tx.try_send(msg) {
+            if let Err(e) = tx.try_send(parcel) {
                 tracing::warn!(?conn, reason = %e, "dropping connection: outbound queue unusable");
                 self.conns.remove(&conn);
                 self.dropped.push(conn);
@@ -776,6 +785,30 @@ mod tests {
     use tracing_subscriber::fmt::MakeWriter;
 
     const MS: fn(u64) -> Duration = Duration::from_millis;
+
+    /// What a connection was sent, a message at a time.
+    struct Heard {
+        parcels: mpsc::Receiver<Vec<ServerMessage>>,
+        waiting: std::collections::VecDeque<ServerMessage>,
+    }
+
+    impl Heard {
+        fn new(parcels: mpsc::Receiver<Vec<ServerMessage>>) -> Heard {
+            Heard {
+                parcels,
+                waiting: std::collections::VecDeque::new(),
+            }
+        }
+
+        fn try_recv(&mut self) -> Result<ServerMessage, mpsc::error::TryRecvError> {
+            if self.waiting.is_empty() {
+                self.waiting = self.parcels.try_recv()?.into();
+            }
+            self.waiting
+                .pop_front()
+                .ok_or(mpsc::error::TryRecvError::Empty)
+        }
+    }
 
     fn loop_state(world: World, reloading: Option<Reloading>) -> LoopState {
         LoopState {
@@ -830,7 +863,8 @@ mod tests {
         let reloader = Reloader::new(dir.path(), content);
         let mut state = loop_state(world, Some(Reloading { reloader, entry }));
         let conn = ConnId(1);
-        let (tx, mut rx) = mpsc::channel(8);
+        let (tx, rx) = mpsc::channel(8);
+        let mut rx = Heard::new(rx);
         state.conns.insert(conn, tx);
         let mut answer = |state: &mut LoopState| {
             assert_eq!(state.runner_commands(conn, "::reload data"), "");
@@ -888,7 +922,8 @@ mod tests {
         });
         let reloader = Reloader::new(dir.path(), content);
         let mut state = loop_state(world, Some(Reloading { reloader, entry }));
-        let (tx, mut rx) = mpsc::channel(8);
+        let (tx, rx) = mpsc::channel(8);
+        let mut rx = Heard::new(rx);
         state.conns.insert(ConnId(1), tx);
         let mut looks = |state: &mut LoopState, times: u64| {
             for _ in 0..times * RELOAD_EVERY {
@@ -958,7 +993,8 @@ mod tests {
         let reloader = Reloader::new(dir.path(), content);
         let mut state = loop_state(world, Some(Reloading { reloader, entry }));
         let conn = ConnId(1);
-        let (tx, mut rx) = mpsc::channel(8);
+        let (tx, rx) = mpsc::channel(8);
+        let mut rx = Heard::new(rx);
         state.conns.insert(conn, tx);
         let mut answer = |state: &mut LoopState| {
             assert_eq!(state.runner_commands(conn, "::reload maps"), "");
@@ -1161,7 +1197,7 @@ mod tests {
         panic!("timed out waiting for: {what}");
     }
 
-    fn connect(rig: &Rig, id: u64, capacity: usize) -> (ConnId, mpsc::Receiver<ServerMessage>) {
+    fn connect(rig: &Rig, id: u64, capacity: usize) -> (ConnId, Heard) {
         let (tx, rx) = mpsc::channel(capacity);
         let conn = ConnId(id);
         rig.events
@@ -1172,7 +1208,7 @@ mod tests {
                 claim: None,
             })
             .unwrap();
-        (conn, rx)
+        (conn, Heard::new(rx))
     }
 
     #[test]
@@ -1230,20 +1266,19 @@ mod tests {
     #[test]
     fn unusable_outbound_queue_drops_connection_but_ticking_continues() {
         let r = rig();
-        // Room for the Welcome only: a join also sends Health, RunEnergy and Charge, so the runner drops the
-        // connection the tick it joins. That window is too short to poll for, so wait on ticks instead: the join
-        // event was queued before `joined_at`, so the runner has handled it a few ticks later.
-        let (_conn, mut rx) = connect(&r, 1, 1);
+        // Room for what joining says and nothing more: the first step taken does not fit.
+        let (conn, mut rx) = connect(&r, 1, 1);
+        send(&r, conn, walk(40));
         let joined_at = r.handle.ticks_completed();
         eventually("join handled", || {
             r.handle.ticks_completed() > joined_at + 3
         });
-        assert_eq!(
-            r.handle.player_count(),
-            0,
-            "the connection was dropped, which removes the player"
+        eventually(
+            "the connection was dropped, which removes the player",
+            || r.handle.player_count() == 0,
         );
         assert!(matches!(rx.try_recv(), Ok(ServerMessage::Welcome { .. })));
+        while rx.try_recv().is_ok() {}
         assert!(
             matches!(rx.try_recv(), Err(mpsc::error::TryRecvError::Disconnected)),
             "the runner closed the queue"
@@ -1468,7 +1503,7 @@ mod tests {
             send(&r, conn, walk(x));
         }
         settled(&r);
-        let moved = |rx: &mut mpsc::Receiver<ServerMessage>| {
+        let moved = |rx: &mut Heard| {
             std::iter::from_fn(|| rx.try_recv().ok())
                 .filter_map(|m| match m {
                     ServerMessage::Sync { moves, .. } => Some(moves),

@@ -289,6 +289,42 @@ mod tests {
         );
     }
 
+    /// Protocol 39 appends `SignIn`, `ChannelChat` and the reasons a server with accounts refuses.
+    #[test]
+    fn golden_bytes_accounts_and_channels() {
+        use crate::protocol::{Channel, Password};
+        let sign_in = ClientMessage::SignIn {
+            name: "Bob".into(),
+            password: Password("pw".into()),
+            create: true,
+        };
+        let skip = encode(&ClientMessage::SkipArrival).unwrap()[0];
+        assert_eq!(
+            encode(&sign_in).unwrap(),
+            [skip + 1, 3, b'B', b'o', b'b', 2, b'p', b'w', 1]
+        );
+        assert!(!format!("{sign_in:?}").contains("pw"), "never in a log");
+        let exhausted = encode(&ServerMessage::Exhausted {
+            added: Vec::new(),
+            removed: Vec::new(),
+        })
+        .unwrap()[0];
+        assert_eq!(
+            encode(&ServerMessage::ChannelChat {
+                channel: Channel::WhisperFrom,
+                name: "Al".into(),
+                text: "hi".into(),
+            })
+            .unwrap(),
+            [exhausted + 1, 2, 2, b'A', b'l', 2, b'h', b'i']
+        );
+        assert_eq!(
+            encode(&LoginRejection::ServerFull).unwrap(),
+            [10],
+            "append only"
+        );
+    }
+
     /// Protocol 4 appends the interaction intents (4, 5), `GameMessage` (7) and `RunEnergy` (8), and NPC entities.
     #[test]
     fn golden_bytes_interaction() {

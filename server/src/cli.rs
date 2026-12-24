@@ -1,5 +1,7 @@
-//! Command line: `server [--port <n>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]`.
+//! Command line: `server [--port <n>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]`,
+//! and for a server others can join `--online [--bind <ip>] [--tls-cert <pem> --tls-key <pem>] [--max-players <n>]`.
 
+use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
 
 /// Database file used when `--db` is not given (relative to the working directory).
@@ -23,9 +25,16 @@ pub struct Cli {
     pub content: PathBuf,
     /// Test hook (hidden from the usage text): override the autosave interval, in ticks.
     pub autosave_ticks: Option<u64>,
+    /// Accounts with passwords, limits per address, and a sight limit in a dense crowd.
+    pub online: bool,
+    /// The address to listen on.
+    pub bind: IpAddr,
+    /// Certificate chain and private key, PEM.
+    pub tls: Option<(PathBuf, PathBuf)>,
+    pub max_players: Option<usize>,
 }
 
-pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]";
+pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]\n       server --online --port <n> [--bind <ip> --tls-cert <pem> --tls-key <pem>] [--max-players <n>] [--db <path>] [--content <dir>]";
 
 /// Parse arguments (without the program name).
 pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String> {
@@ -36,7 +45,12 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
         db: PathBuf::from(DEFAULT_DB),
         content: PathBuf::from(DEFAULT_CONTENT),
         autosave_ticks: None,
+        online: false,
+        bind: Ipv4Addr::LOCALHOST.into(),
+        tls: None,
+        max_players: None,
     };
+    let (mut cert, mut key) = (None, None);
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -70,7 +84,39 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
             }
             "--exit-on-stdin-close" => cli.exit_on_stdin_close = true,
             "--dev" => cli.dev = true,
+            "--online" => cli.online = true,
+            "--bind" => {
+                let value = args.next().ok_or("--bind needs an address")?;
+                cli.bind = value
+                    .parse()
+                    .map_err(|_| format!("invalid address {value:?}"))?;
+            }
+            "--tls-cert" => cert = Some(args.next().ok_or("--tls-cert needs a file")?),
+            "--tls-key" => key = Some(args.next().ok_or("--tls-key needs a file")?),
+            "--max-players" => {
+                let value = args.next().ok_or("--max-players needs a number")?;
+                let most = value.parse().ok().filter(|n| *n > 0);
+                cli.max_players = Some(most.ok_or(format!("invalid number {value:?}"))?);
+            }
             other => return Err(format!("unknown argument {other:?}")),
+        }
+    }
+    cli.tls = match (cert, key) {
+        (None, None) => None,
+        (Some(cert), Some(key)) => Some((cert.into(), key.into())),
+        _ => return Err("--tls-cert and --tls-key go together".into()),
+    };
+    if cli.online && cli.dev {
+        return Err("--dev gives everyone every command: not with --online".into());
+    }
+    if !cli.bind.is_loopback() {
+        if !cli.online {
+            return Err("--bind to anything but this machine needs --online (passwords)".into());
+        }
+        if cli.tls.is_none() {
+            return Err(
+                "--bind to anything but this machine needs --tls-cert and --tls-key".into(),
+            );
         }
     }
     Ok(cli)
@@ -95,6 +141,10 @@ mod tests {
                 db: PathBuf::from("last_neon.db"),
                 content: PathBuf::from("content"),
                 autosave_ticks: None,
+                online: false,
+                bind: Ipv4Addr::LOCALHOST.into(),
+                tls: None,
+                max_players: None,
             })
         );
     }
@@ -139,6 +189,25 @@ mod tests {
                 .unwrap()
                 .exit_on_stdin_close
         );
+    }
+
+    #[test]
+    fn a_server_open_to_others_needs_passwords_and_a_certificate() {
+        let tls = ["--tls-cert", "c.pem", "--tls-key", "k.pem"];
+        let open = ["--bind", "0.0.0.0"];
+        assert!(parse(&open).is_err());
+        assert!(parse(&[&open[..], &["--online"]].concat()).is_err());
+        assert!(parse(&[&open[..], &tls].concat()).is_err());
+        let cli = parse(&[&open[..], &tls, &["--online", "--max-players", "50"]].concat());
+        let cli = cli.unwrap();
+        assert!(cli.online && cli.bind.is_unspecified());
+        assert_eq!(cli.tls, Some(("c.pem".into(), "k.pem".into())));
+        assert_eq!(cli.max_players, Some(50));
+        // On this machine alone neither is needed, for trying things out.
+        assert!(parse(&["--online"]).is_ok());
+        assert!(parse(&["--online", "--dev"]).is_err());
+        assert!(parse(&["--online", "--tls-cert", "c.pem"]).is_err());
+        assert!(parse(&["--max-players", "0"]).is_err());
     }
 
     #[test]

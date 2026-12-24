@@ -6,7 +6,7 @@
 //! into the simulation, so the same [`Load`] always produces the same world (see [`Run::digest`]).
 
 use crate::harness::TestWorld;
-use crate::setup::build_world;
+use crate::setup::build_world_with;
 use crate::world::clock::GROUPS;
 use crate::world::player::ConnId;
 use shared::coords::TileCoord;
@@ -28,6 +28,8 @@ pub struct Load {
     pub area: i32,
     /// Chance in a hundred, per player per tick, of issuing a new order.
     pub activity: u64,
+    /// Run it as an online server does (`WorldConfig::online`).
+    pub online: bool,
 }
 
 impl Default for Load {
@@ -40,6 +42,7 @@ impl Default for Load {
             seed: 1,
             area: 120,
             activity: 10,
+            online: false,
         }
     }
 }
@@ -137,7 +140,7 @@ fn open_tile(w: &TestWorld, d: &mut Driver, centre: TileCoord, area: i32) -> Opt
 
 /// Build the world, populate it, and drive `load.ticks` measured ticks.
 pub fn run(content: &Path, load: &Load) -> Result<Run, String> {
-    let mut w = TestWorld::from_world(build_world(content, load.seed, true)?);
+    let mut w = TestWorld::from_world(build_world_with(content, load.seed, true, load.online)?);
     let centre = shared::anchors::find("junction")
         .ok_or("no anchor junction")?
         .tile();
@@ -249,7 +252,8 @@ fn issue(w: &mut TestWorld, d: &mut Driver, conn: ConnId, area: i32) {
             run: false,
         }
     } else {
-        let reach = (area / 6).max(4);
+        // Nobody clicks further than they can see.
+        let reach = (area / 6).clamp(4, 20);
         ClientMessage::WalkTo {
             x: at.x + d.offset(reach),
             y: at.y + d.offset(reach),

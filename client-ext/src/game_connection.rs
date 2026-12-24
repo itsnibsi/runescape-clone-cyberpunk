@@ -11,14 +11,17 @@ use crate::numeric::{bytes_f64, id_i32, sat_i64, usize_i64};
 use crate::session::entities::{EntityTable, Motion};
 use crate::session::launcher::{LocalServer, beside_library};
 use crate::session::meter::Meter;
-use crate::session::{ClientEvent, ConnectOptions, DisconnectCause, Session};
+use crate::session::{
+    Account, ClientEvent, ConnectOptions, DisconnectCause, Session, SessionError,
+};
 use crate::ui_files::args_in;
 use godot::prelude::*;
 use shared::constants::{RUN_ENERGY_MAX, TICK_MS};
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
-use shared::protocol::Effect;
-use shared::protocol::{EntityKind, HitKind, UseTarget};
+use shared::protocol::{
+    Channel, Effect, EntityKind, HitKind, PASSWORD_MIN_CHARS, Password, UseTarget,
+};
 use shared::stats::StatTable;
 use shared::ui::Intent;
 use shared::xp::{MAX_LEVEL, level_for_xp, xp_for_level};
@@ -40,7 +43,7 @@ pub struct GameConnection {
     base: Base<Node>,
     server: Option<LocalServer>,
     session: Option<Session>,
-    addr: Option<SocketAddr>,
+    port: Option<u16>,
     table: EntityTable,
     last_error: String,
     welcomed: bool,
@@ -65,7 +68,7 @@ impl INode for GameConnection {
             base,
             server: None,
             session: None,
-            addr: None,
+            port: None,
             table: EntityTable::new(),
             last_error: String::new(),
             welcomed: false,
@@ -215,25 +218,64 @@ impl GameConnection {
             godot_warn!("GameConnection.connect_to: already connected");
             return false;
         }
-        let Ok(port) = u16::try_from(port) else {
-            self.last_error = format!("invalid port {port}");
+        let found = self.look_up(&host.to_string(), port);
+        match found.and_then(|addrs| addrs.first().copied()) {
+            Some(addr) => self.open_session(addr, &name.to_string()),
+            None => false,
+        }
+    }
+
+    /// Fewest characters in a new password, for the login screen.
+    #[func]
+    fn password_min_chars() -> i64 {
+        usize_i64(PASSWORD_MIN_CHARS)
+    }
+
+    /// Join a server with accounts at `host`, with the content folder `content_path` to compare maps with. `create` makes
+    /// the account first. `authority` is a certificate file to trust besides the public ones, or "".
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "GDScript calls it, and a dictionary would lose the types"
+    )]
+    #[func]
+    fn sign_in(
+        &mut self,
+        host: GString,
+        port: i64,
+        name: GString,
+        password: GString,
+        create: bool,
+        content_path: GString,
+        authority: GString,
+    ) -> bool {
+        if self.session.is_some() {
+            godot_warn!("GameConnection.sign_in: already connected");
+            return false;
+        }
+        self.fingerprint = match map_fingerprint(Path::new(&content_path.to_string())) {
+            Ok(fingerprint) => Some(fingerprint),
+            Err(e) => {
+                self.last_error = format!("the content is not usable: {e}");
+                return false;
+            }
+        };
+        let Some(addrs) = self.look_up(&host.to_string(), port) else {
             return false;
         };
-        let host = host.to_string();
-        match (host.as_str(), port)
-            .to_socket_addrs()
-            .map(|mut a| a.next())
-        {
-            Ok(Some(addr)) => self.open_session(addr, &name.to_string()),
-            Ok(None) => {
-                self.last_error = format!("no address for {host}");
-                false
-            }
-            Err(e) => {
-                self.last_error = format!("cannot resolve {host}: {e}");
-                false
-            }
-        }
+        let authority = authority.to_string();
+        let account = Account {
+            host: host.to_string(),
+            name: name.to_string(),
+            password: Password(password.to_string()),
+            create,
+            extra_authority: (!authority.is_empty()).then(|| authority.into()),
+        };
+        let opts = ConnectOptions {
+            fingerprint: self.fingerprint,
+            ..ConnectOptions::default()
+        };
+        let opened = Session::sign_in(&addrs, &account, opts);
+        self.took(u16::try_from(port).ok(), opened)
     }
 
     /// Ask the server to walk (or run) to a tile. Ignored, with a warning, until the server has welcomed us.
@@ -599,6 +641,23 @@ impl GameConnection {
                     out.push(&vdict! {
                         "type" => "chat",
                         "speaker" => i64::from(speaker),
+                        "name" => name.as_str(),
+                        "text" => text.as_str(),
+                    });
+                }
+                ClientEvent::ChannelChat {
+                    channel,
+                    name,
+                    text,
+                } => {
+                    out.push(&vdict! {
+                        "type" => "channel_chat",
+                        "channel" => match channel {
+                            Channel::World => "world",
+                            Channel::Party => "party",
+                            Channel::WhisperFrom => "whisper_from",
+                            Channel::WhisperTo => "whisper_to",
+                        },
                         "name" => name.as_str(),
                         "text" => text.as_str(),
                     });
@@ -1045,7 +1104,7 @@ impl GameConnection {
     /// Port of the server we are connected to (so a second client can join the same server), or -1.
     #[func]
     fn server_port(&self) -> i64 {
-        self.addr.map_or(-1, |a| i64::from(a.port()))
+        self.port.map_or(-1, i64::from)
     }
 
     /// Why the last `start_local` / `connect_to` failed, or an empty string.
@@ -1071,15 +1130,37 @@ impl GameConnection {
         self.session.as_mut()
     }
 
+    /// Where `host` is, or `None` with `last_error` set.
+    fn look_up(&mut self, host: &str, port: i64) -> Option<Vec<SocketAddr>> {
+        let Ok(port) = u16::try_from(port) else {
+            self.last_error = format!("invalid port {port}");
+            return None;
+        };
+        match (host, port).to_socket_addrs().map(Vec::from_iter) {
+            Ok(found) if !found.is_empty() => return Some(found),
+            Ok(_) => self.last_error = format!("no address for {host}"),
+            Err(e) => self.last_error = format!("cannot find {host}: {e}"),
+        }
+        None
+    }
+
     fn open_session(&mut self, addr: SocketAddr, name: &str) -> bool {
         let options = ConnectOptions {
             fingerprint: self.fingerprint,
             ..ConnectOptions::default()
         };
-        match Session::connect_with(addr, name, options) {
+        self.took(
+            Some(addr.port()),
+            Session::connect_with(addr, name, options),
+        )
+    }
+
+    /// Start with a session that opened, or keep why it did not.
+    fn took(&mut self, port: Option<u16>, opened: Result<Session, SessionError>) -> bool {
+        match opened {
             Ok(session) => {
                 self.session = Some(session);
-                self.addr = Some(addr);
+                self.port = port;
                 self.table = EntityTable::new();
                 self.welcomed = false;
                 self.disconnected = false;
@@ -1094,7 +1175,7 @@ impl GameConnection {
     }
 
     fn shutdown_inner(&mut self) {
-        self.addr = None;
+        self.port = None;
         self.session = None; // closes the socket first, so the server sees a normal disconnect
         self.server = None; // then asks the child to exit (and kills it after the grace period)
         self.welcomed = false;

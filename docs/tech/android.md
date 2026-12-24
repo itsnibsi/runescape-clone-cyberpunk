@@ -23,6 +23,7 @@ are not compiled into the package.
   a window, two fingers zoom, the back button is `Esc`, and a tap skips the opening.
 
 ## Known (2026-12-22)
+- 2026-12-24: the server and the client extension compile for arm64 with TLS (aws-lc) in them; no package was made or run since.
 - Tested on an emulator only; the frame rate there is the emulator's own graphics pipe, not the game.
 - The first start takes about 10 s there. Godot rejects some of the baked shaders (`header != shader_file_header`); not looked into.
 - Never seek in a packaged file that is itself compressed: Android unpacks it from the start each time. Opening `content.zip` in

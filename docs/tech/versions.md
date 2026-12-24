@@ -21,6 +21,11 @@
 | tracing-subscriber | 0.3.23, feature `env-filter` | `RUST_LOG` filtering; logs go to stderr |
 | postcard | 1.2.0 (`use-std`) | 2.0 is only an RC, see ADR 0002 |
 | serde | 1.0.230 (`derive`) | 1.0.229 was yanked (found by cargo-deny, 2026-12-15) |
+| rustls | 0.23.49, `aws_lc_rs`, `std` | TLS 1.3 only; the `ring` provider is deprecated (checked 2026-12-24) |
+| tokio-rustls | 0.26.6, `aws_lc_rs` | the server's side (checked 2026-12-24) |
+| webpki-roots | 1.0.12 | the public certificate authorities, for the client (checked 2026-12-24) |
+| argon2 | 0.6.0 | password hashes (checked 2026-12-24) |
+| rcgen | 0.14.12 (dev only) | certificates for tests (checked 2026-12-24) |
 | thiserror | 2.0.21 | |
 | sysinfo | 0.40.5, no default features, `system` | processor and memory use for the dev view (checked 2026-12-08) |
 | toml | 1.2.3 | content definitions and the id lock (checked 2026-12-07) |

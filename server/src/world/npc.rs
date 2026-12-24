@@ -11,10 +11,10 @@ use super::scene::{Movement, SceneNpc};
 use shared::collision::CollisionMap;
 use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
-use shared::pathfinding::{find_path, find_path_avoiding};
+use shared::pathfinding::{SEARCH_SIZE, find_path, find_path_avoiding};
 use shared::protocol::EntityMove;
 use shared::reach::Footprint;
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
 /// An NPC someone is coming to talk to stops once they are this close.
 pub const NOTICE_RADIUS: i64 = 5;
@@ -146,11 +146,58 @@ impl Npc {
     }
 }
 
+/// Places are this many tiles on a side, as a power of two.
+const PLACE_SHIFT: u32 = 4;
+
+/// The square a tile is in, whatever its level.
+fn place(at: TileCoord) -> (i32, i32) {
+    (at.x >> PLACE_SHIFT, at.y >> PLACE_SHIFT)
+}
+
+/// Where the NPCs stood when their stage began, by place, so that asking who is on a tile does not go through them all.
+/// Only looked up by place, so its order cannot reach the simulation.
+#[derive(Default)]
+pub(super) struct Whereabouts {
+    by_place: HashMap<(i32, i32), Vec<u32>>,
+    /// The widest of them, in tiles.
+    widest: i32,
+}
+
+impl Whereabouts {
+    fn note(&mut self, npcs: &BTreeMap<u32, Npc>) {
+        // Emptied, not dropped: the same places are filled again next tick.
+        for ids in self.by_place.values_mut() {
+            ids.clear();
+        }
+        self.widest = 1;
+        for (&id, npc) in npcs {
+            self.widest = self.widest.max(i32::from(npc.scene.size));
+            self.by_place.entry(place(npc.pos)).or_default().push(id);
+        }
+    }
+
+    /// Everyone who may now overlap a square of `size` tiles at `tile`: a stage moves nobody more than a tile.
+    fn around(&self, tile: TileCoord, size: i32) -> impl Iterator<Item = u32> + '_ {
+        let low = place(TileCoord::new(
+            tile.x - self.widest,
+            tile.y - self.widest,
+            tile.plane,
+        ));
+        let high = place(TileCoord::new(tile.x + size, tile.y + size, tile.plane));
+        (low.0..=high.0)
+            .flat_map(move |x| (low.1..=high.1).map(move |y| (x, y)))
+            .filter_map(|at| self.by_place.get(&at))
+            .flatten()
+            .copied()
+    }
+}
+
 impl World {
     /// Whether a tile is one where NPC `id`, `size` tiles wide, would overlap another NPC. The others are read once,
     /// so a search can ask about thousands of tiles.
     pub(super) fn crowded_for(&self, id: u32, size: u8) -> impl Fn(TileCoord) -> bool + use<> {
         let mut taken = BTreeSet::new();
+        let from = self.npcs.get(&id).map(|n| n.pos);
         let beside = self.beside(self.npcs.get(&id).and_then(|n| n.scene.when));
         // Someone who is never there at the same stage is in nobody's way.
         let apart = |when: Option<usize>| {
@@ -158,7 +205,9 @@ impl World {
             together.is_some_and(|together| !together)
         };
         for (&other, npc) in &self.npcs {
-            if other == id || apart(npc.scene.when) {
+            // Further away than a search looks, they are in nobody's way.
+            let far = |from: TileCoord| chebyshev(from, npc.pos) > i64::from(SEARCH_SIZE);
+            if other == id || from.is_some_and(far) || apart(npc.scene.when) {
                 continue;
             }
             let at = npc.footprint();
@@ -174,17 +223,40 @@ impl World {
         }
     }
 
+    /// [`Self::crowded_for`] of one tile, without noting down everybody first.
+    fn is_crowded(&self, id: u32, size: u8, tile: TileCoord) -> bool {
+        let size = i32::from(size);
+        let beside = self.beside(self.npcs.get(&id).and_then(|n| n.scene.when));
+        self.whereabouts.around(tile, size).any(|other| {
+            let Some(npc) = self.npcs.get(&other) else {
+                return false;
+            };
+            let theirs = i32::from(npc.scene.size);
+            npc.pos.plane == tile.plane
+                && npc.pos.x < tile.x + size
+                && tile.x < npc.pos.x + theirs
+                && npc.pos.y < tile.y + size
+                && tile.y < npc.pos.y + theirs
+                && other != id
+                && !(beside.as_ref().zip(npc.scene.when))
+                    .and_then(|(b, w)| b.get(w))
+                    .is_some_and(|together| !together)
+        })
+    }
+
     /// The tile NPC `id` walks onto now, if any: the next one on its path, a way round whoever is standing there, or
     /// with no way round nothing until it has waited long enough to squeeze past.
     fn walking_step(&mut self, id: u32) -> Option<TileCoord> {
         let npc = self.npcs.get(&id)?;
         let next = *npc.path.front()?;
-        let crowded = self.crowded_for(id, npc.scene.size);
-        if !crowded(next) {
+        if !self.is_crowded(id, npc.scene.size, next) {
             let npc = self.npcs.get_mut(&id)?;
             npc.blocked = 0;
             return npc.path.pop_front();
         }
+        // Somebody is in the way: now it is worth knowing where everybody is.
+        let npc = self.npcs.get(&id)?;
+        let crowded = self.crowded_for(id, npc.scene.size);
         let (here, home, goal) = (npc.pos, npc.scene.pos, *npc.path.back()?);
         let strolling = matches!(npc.scene.life.movement,
             Movement::Wander(r) if chebyshev(home, here) <= i64::from(r));
@@ -228,8 +300,16 @@ impl World {
     pub(super) fn stage_npcs(&mut self) -> Vec<EntityMove> {
         let ids: Vec<u32> = self.npcs.keys().copied().collect();
         let mut moves = Vec::new();
+        self.whereabouts.note(&self.npcs);
+        // Few are on anybody's mind, so only those are asked about closely.
+        let wanted: BTreeSet<u32> = (self.players.values())
+            .filter_map(|p| match p.pending?.target {
+                Target::Npc(id) => Some(id),
+                _ => None,
+            })
+            .collect();
         for id in ids {
-            let held = self.addressed(id);
+            let held = wanted.contains(&id) && self.addressed(id);
             let Some(npc) = self.npcs.get_mut(&id) else {
                 continue;
             };

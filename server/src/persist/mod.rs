@@ -65,6 +65,21 @@ pub trait AccountRepo {
         key: &str,
         now: i64,
     ) -> impl Future<Output = Result<Account, StoreError>> + Send;
+
+    /// The stored password hash of the account for `key`; `None` without an account, or for one without a password.
+    fn password_hash(
+        &self,
+        key: &str,
+    ) -> impl Future<Output = Result<Option<String>, StoreError>> + Send;
+
+    /// Make an account with a password. `false`, changing nothing, if the name is taken.
+    fn create_account(
+        &self,
+        username: &str,
+        key: &str,
+        password_hash: &str,
+        now: i64,
+    ) -> impl Future<Output = Result<bool, StoreError>> + Send;
 }
 
 pub trait CharacterRepo {

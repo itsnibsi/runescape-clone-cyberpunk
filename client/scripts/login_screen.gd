@@ -1,9 +1,9 @@
 extends Control
-## Minimal dev login: a character name and a Play button.
+## Login: a character name, and either Play on this computer or a server's address and a password.
 ##
 ## Nothing touches the network here. The name is checked with the same rules the server uses, and a valid one is
-## handed to `main.gd` through `submitted`; the world view does the connecting. The last name used is remembered in
-## `user://login.cfg`.
+## handed to `main.gd` through `submitted`; the world view does the connecting. The last name, and the last server, are
+## remembered in `user://login.cfg`; a password never is.
 
 signal submitted(character_name: String)
 
@@ -24,6 +24,13 @@ var _rules := NameRules.new()
 var _field: LineEdit
 var _error: Label
 var _play: Button
+## Off: this computer, by name alone.
+var online_box := CheckBox.new()
+var server_field := LineEdit.new()
+var password_field := LineEdit.new()
+var create_box := CheckBox.new()
+
+const DEFAULT_PORT := 43600
 
 func _ready() -> void:
 	theme = UiTheme.theme()
@@ -63,6 +70,21 @@ func _ready() -> void:
 	_field.text_submitted.connect(func(_t: String) -> void: _on_play())
 	box.add_child(_field)
 
+	online_box.text = "Join a server"
+	online_box.focus_mode = Control.FOCUS_NONE
+	online_box.toggled.connect(func(_on: bool) -> void: _show_fields())
+	box.add_child(online_box)
+	server_field.placeholder_text = "Server address, like play.example.org"
+	server_field.text = str(_config(config_path).get_value("login", "server", "")) if remember_name else ""
+	box.add_child(server_field)
+	password_field.placeholder_text = "Password"
+	password_field.secret = true
+	password_field.text_submitted.connect(func(_t: String) -> void: _on_play())
+	box.add_child(password_field)
+	create_box.text = "Make a new account"
+	create_box.focus_mode = Control.FOCUS_NONE
+	box.add_child(create_box)
+
 	_error = Label.new()
 	_error.add_theme_color_override(&"font_color", Color(0.85, 0.35, 0.25))
 	_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -82,8 +104,53 @@ func _ready() -> void:
 	_play.pressed.connect(_on_play)
 	box.add_child(_play)
 
+	online_box.button_pressed = remember_name and bool(_config(config_path).get_value("login", "online", false))
+	_show_fields()
 	_field.grab_focus()
 	_field.select_all()
+
+func _show_fields() -> void:
+	for part: Control in [server_field, password_field, create_box]:
+		part.visible = online_box.button_pressed
+	auto_box.visible = not online_box.button_pressed  # a password is never kept, so there is nothing to go in with
+
+## `{host, port, password, create}` of the server to join, `{}` for this computer. Call it once a name was accepted.
+func remote() -> Dictionary:
+	if not online_box.button_pressed:
+		return {}
+	var where := address(server_field.text)
+	return {"host": where[0], "port": where[1], "password": password_field.text, "create": create_box.button_pressed}
+
+## `[host, port]` from `host`, `host:port` or `[ipv6]:port`; an empty host if it makes no sense.
+static func address(text: String) -> Array:
+	var host := text.strip_edges()
+	var port := DEFAULT_PORT
+	var colon := host.rfind(":")
+	if host.begins_with("["):
+		var end := host.find("]")
+		if end < 0:
+			return ["", 0]
+		colon = end + 1 if host.substr(end + 1).begins_with(":") else -1
+	elif host.count(":") > 1:
+		colon = -1  # an IPv6 address by itself
+	if colon >= 0:
+		var number := host.substr(colon + 1)
+		if not number.is_valid_int() or int(number) < 1 or int(number) > 65535:
+			return ["", 0]
+		port = int(number)
+		host = host.left(colon)
+	host = host.trim_prefix("[").trim_suffix("]")
+	return ["", 0] if host.is_empty() or host.contains(" ") else [host, port]
+
+func _problem_online() -> String:
+	if address(server_field.text)[0] == "":
+		return "That is not a server address."
+	if password_field.text.is_empty():
+		return "Type your password."
+	var least: int = ClassDB.class_call_static("GameConnection", "password_min_chars")
+	if create_box.button_pressed and password_field.text.length() < least:
+		return "The password must have at least %d characters." % least
+	return ""
 
 ## What pressing Play (or Enter) does with `text`. Returns whether the name was accepted.
 func submit_text(text: String) -> bool:
@@ -99,11 +166,17 @@ func _on_play() -> bool:
 		_error.text = problem[0].to_upper() + problem.substr(1) + "."
 		_field.grab_focus()
 		return false
+	if online_box.button_pressed:
+		_error.text = _problem_online()
+		if not _error.text.is_empty():
+			return false
 	var normalized: String = _rules.normalized(_field.text)
 	_error.text = ""
 	if remember_name:
 		_save("name", normalized)
-		_save("auto", auto_box.button_pressed)
+		_save("auto", auto_box.button_pressed and not online_box.button_pressed)
+		_save("online", online_box.button_pressed)
+		_save("server", server_field.text.strip_edges())
 	submitted.emit(normalized)
 	return true
 

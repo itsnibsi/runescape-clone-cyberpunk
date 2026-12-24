@@ -2,6 +2,7 @@
 
 use super::combat::Creature;
 use super::interaction::Action;
+use super::interest::IdSet;
 use super::scene::ObjectKey;
 use super::stages::Stage;
 use serde::{Deserialize, Serialize};
@@ -49,6 +50,9 @@ pub struct PlayerProfile {
     /// Health points; `None` is full.
     pub pools: Vec<(u8, u32)>,
     pub cache: Option<RecoveryCache>,
+    /// Canonical names this character does not want to hear.
+    #[serde(default)]
+    pub ignored: Vec<String>,
     /// A character entering the world for the first time: they ride in on the cart, where there is one.
     #[serde(default)]
     pub arrive: bool,
@@ -74,6 +78,7 @@ impl PlayerProfile {
             skills: Vec::new(),
             pools: Vec::new(),
             cache: None,
+            ignored: Vec::new(),
             arrive: false,
         }
     }
@@ -95,7 +100,9 @@ pub struct Player {
     /// The energy the client was last told.
     pub sent_energy: Option<u16>,
     /// Entity ids (players and NPCs) this player currently sees, never itself.
-    pub known: BTreeSet<u32>,
+    pub known: IdSet,
+    /// How far they see other players: less in a crowd (`WorldConfig::crowd`).
+    pub crowd_radius: i32,
     /// What to do once in reach; any new order replaces it.
     pub pending: Option<Action>,
     /// Where the pending NPC stood when the path to it was found; if it has moved, find another.
@@ -178,6 +185,12 @@ pub struct Player {
     pub implants: Container,
     /// Implant charge, 0 to 100.
     pub charge: u8,
+    /// When they may next speak to the whole world.
+    pub world_ready: u64,
+    /// Who whispered to them last, by canonical name.
+    pub whispered_by: Option<String>,
+    /// Canonical names they do not want to hear.
+    pub ignored: BTreeSet<String>,
     /// Line stops this character has walked to, by board id.
     pub known_stops: BTreeSet<u32>,
     /// What was never fetched from where they fell, for sale back to them.

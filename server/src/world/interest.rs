@@ -8,29 +8,65 @@ use std::collections::HashMap;
 /// three cells along an axis.
 const CELL_SHIFT: u32 = 6;
 
+/// One entity for the grid.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Seen {
+    pub id: u32,
+    pub at: TileCoord,
+    /// Moved without walking this tick: whoever saw it must be told anew.
+    pub jumped: bool,
+    pub player: bool,
+    /// Only there at some stage, and under which condition.
+    pub when: Option<usize>,
+}
+
 /// Entities bucketed by plane and 64-tile cell, so that "who is near this tile" does not scan the whole world.
 /// Only ever looked up by key, never iterated, so its hash order cannot reach the simulation.
 pub struct EntityGrid {
     cells: HashMap<(i16, i32, i32), Vec<u32>>,
 }
 
+/// The indices found near a tile, as bits: reading them back is in ascending order without sorting, which was most of
+/// what a crowd cost.
+#[derive(Default)]
+pub struct Near {
+    words: Vec<u64>,
+}
+
+impl Near {
+    pub fn iter(&self) -> impl Iterator<Item = usize> + '_ {
+        self.words.iter().enumerate().flat_map(|(i, &word)| {
+            let mut left = word;
+            std::iter::from_fn(move || {
+                if left == 0 {
+                    return None;
+                }
+                let bit = left.trailing_zeros();
+                left &= left - 1;
+                Some(i * 64 + bit as usize)
+            })
+        })
+    }
+}
+
 impl EntityGrid {
-    /// `entities` as `(id, tile)` in ascending id order; the grid holds indices into that slice.
-    pub fn new(entities: &[(u32, TileCoord)]) -> Self {
+    /// `entities` in ascending id order; the grid holds indices into that slice.
+    pub fn new(entities: &[Seen]) -> Self {
         let mut cells: HashMap<(i16, i32, i32), Vec<u32>> = HashMap::new();
-        for (i, (_, at)) in entities.iter().enumerate() {
+        for (i, e) in entities.iter().enumerate() {
             cells
-                .entry((at.plane, at.x >> CELL_SHIFT, at.y >> CELL_SHIFT))
+                .entry((e.at.plane, e.at.x >> CELL_SHIFT, e.at.y >> CELL_SHIFT))
                 .or_default()
                 .push(shared::numeric::sat_u32(i));
         }
         Self { cells }
     }
 
-    /// Fill `out` with the indices, ascending, of every entity that may be within `INTEREST_RADIUS +
-    /// INTEREST_HYSTERESIS` of `at` on its plane. A superset: callers still apply [`visibility_change`].
-    pub fn near(&self, at: TileCoord, out: &mut Vec<u32>) {
-        out.clear();
+    /// Fill `out` with every entity within `INTEREST_RADIUS + INTEREST_HYSTERESIS` of `at` on its plane. `entities`
+    /// is what the grid was made from.
+    pub fn near(&self, entities: &[Seen], at: TileCoord, out: &mut Near) {
+        out.words.clear();
+        out.words.resize(entities.len().div_ceil(64), 0);
         let reach = INTEREST_RADIUS.saturating_add(INTEREST_HYSTERESIS);
         let (x0, x1) = (
             at.x.saturating_sub(reach) >> CELL_SHIFT,
@@ -40,18 +76,78 @@ impl EntityGrid {
             at.y.saturating_sub(reach) >> CELL_SHIFT,
             at.y.saturating_add(reach) >> CELL_SHIFT,
         );
-        let mut cells = 0;
         for cx in x0..=x1 {
             for cy in y0..=y1 {
-                if let Some(found) = self.cells.get(&(at.plane, cx, cy)) {
-                    out.extend_from_slice(found);
-                    cells += 1;
+                let Some(found) = self.cells.get(&(at.plane, cx, cy)) else {
+                    continue;
+                };
+                for &i in found {
+                    let i = i as usize;
+                    if chebyshev(at, entities[i].at) <= i64::from(reach) {
+                        out.words[i / 64] |= 1 << (i % 64);
+                    }
                 }
             }
         }
-        if cells > 1 {
-            out.sort_unstable();
+    }
+}
+
+/// How far players see each other, widest first: ordinarily the first, and one of the others in a crowd.
+const CROWD_RADII: [i32; 6] = [INTEREST_RADIUS, 28, 20, 14, 10, 7];
+
+/// How far a player who sees other players `now` tiles away should see them, with `distances` to those near, so that
+/// about `most` are shown. It widens only when there is room to spare, or a crowd at the limit would flicker.
+pub fn crowd_radius(now: i32, most: usize, distances: &[i64]) -> i32 {
+    let fits = |radius: i32| {
+        let most = if radius > now { most / 5 * 4 } else { most };
+        let within = distances.iter().filter(|d| **d <= i64::from(radius));
+        within.count() <= most
+    };
+    let [.., least] = CROWD_RADII;
+    CROWD_RADII.into_iter().find(|&r| fits(r)).unwrap_or(least)
+}
+
+/// Entity ids in ascending order. A tree of them was slower to walk, and everyone's is walked every tick.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct IdSet(Vec<u32>);
+
+impl IdSet {
+    pub fn contains(&self, id: &u32) -> bool {
+        self.0.binary_search(id).is_ok()
+    }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    pub fn iter(&self) -> std::slice::Iter<'_, u32> {
+        self.0.iter()
+    }
+
+    /// Take out `left` and put in `entered`, both in ascending order.
+    pub fn update(&mut self, left: &[u32], entered: &[u32]) {
+        if !left.is_empty() {
+            self.0.retain(|id| left.binary_search(id).is_err());
         }
+        if !entered.is_empty() {
+            self.0.extend_from_slice(entered);
+            // Two runs already in order, which this sort is made for.
+            self.0.sort();
+            self.0.dedup();
+        }
+    }
+}
+
+impl<'a> IntoIterator for &'a IdSet {
+    type Item = &'a u32;
+    type IntoIter = std::slice::Iter<'a, u32>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter()
     }
 }
 
@@ -101,27 +197,58 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_grid_finds_everything_within_reach_in_id_order() {
+    fn the_grid_finds_exactly_what_is_within_reach_in_id_order() {
         let tiles = [
-            (3, t(-70, 5)),
-            (5, t(0, 0)),
-            (8, t(41, -41)),
-            (9, t(64, 0)),
-            (12, TileCoord::new(1, 1, 1)),
-            (20, t(200, 200)),
+            t(-70, 5),
+            t(0, 0),
+            t(41, -41),
+            t(42, 0),
+            t(64, 0),
+            TileCoord::new(1, 1, 1),
+            t(200, 200),
         ];
-        let grid = EntityGrid::new(&tiles);
-        let mut near = Vec::new();
-        grid.near(t(0, 0), &mut near);
-        for (i, (_, at)) in tiles.iter().enumerate() {
-            let close = at.plane == 0 && chebyshev(t(0, 0), *at) <= i64::from(R + 1);
-            assert!(
-                !close || near.contains(&shared::numeric::sat_u32(i)),
-                "{at:?} is missed"
-            );
-        }
-        assert!(near.windows(2).all(|w| w[0] < w[1]));
-        assert!(!near.contains(&4), "another plane is never near");
+        // More than one word of bits.
+        let seen: Vec<Seen> = (0..)
+            .zip(tiles.iter().cycle().take(150))
+            .map(|(id, &at)| Seen {
+                id,
+                at,
+                jumped: false,
+                player: false,
+                when: None,
+            })
+            .collect();
+        let mut near = Near::default();
+        EntityGrid::new(&seen).near(&seen, t(0, 0), &mut near);
+        let wanted: Vec<usize> = (0..150)
+            .filter(|&i| {
+                seen[i].at.plane == 0 && chebyshev(t(0, 0), seen[i].at) <= i64::from(R + 1)
+            })
+            .collect();
+        assert!(!wanted.is_empty());
+        assert_eq!(near.iter().collect::<Vec<_>>(), wanted);
+    }
+
+    #[test]
+    fn a_crowd_is_seen_less_far_and_does_not_flicker() {
+        // One person on every distance from 1 to 40, five times over.
+        let crowd: Vec<i64> = (0..200).map(|i| i % 40 + 1).collect();
+        assert_eq!(crowd_radius(R, 200, &crowd), R);
+        assert_eq!(crowd_radius(R, 199, &crowd), 28, "140 of them");
+        assert_eq!(crowd_radius(28, 200, &crowd), 28, "no room to spare yet");
+        assert_eq!(crowd_radius(28, 250, &crowd), R);
+        assert_eq!(crowd_radius(R, 3, &crowd), 7, "never less than this");
+        assert_eq!(crowd_radius(7, 3, &[]), R);
+    }
+
+    #[test]
+    fn an_id_set_stays_in_order() {
+        let mut set = IdSet::default();
+        set.update(&[], &[5, 9]);
+        set.update(&[5], &[1, 7, 12]);
+        assert_eq!(set.iter().copied().collect::<Vec<_>>(), [1, 7, 9, 12]);
+        assert!(set.contains(&7) && !set.contains(&5));
+        assert_eq!(set.len(), 4);
     }
 
     const R: i32 = INTEREST_RADIUS;

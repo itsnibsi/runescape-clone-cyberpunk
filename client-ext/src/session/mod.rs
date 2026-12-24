@@ -7,21 +7,24 @@
 pub mod entities;
 pub mod launcher;
 pub mod meter;
+mod wire;
 
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
-    ClientMessage, DialogueOption, DisconnectReason, Effect, EntityMove, EntityState, FrameBuffer,
-    GroundItem, Hello, HelloReply, HitKind, LoginRejection, LoginReply, PROTOCOL_VERSION,
-    RecoveryCache, ServerMessage, Stop, UseTarget, decode, encode_frame,
+    Channel, ClientMessage, DialogueOption, DisconnectReason, Effect, EntityMove, EntityState,
+    FrameBuffer, GroundItem, Hello, HelloReply, HitKind, LoginRejection, LoginReply,
+    PASSWORD_MIN_CHARS, PROTOCOL_VERSION, Password, RecoveryCache, ServerMessage, Stop, UseTarget,
+    decode, encode_frame,
 };
 use std::io::{ErrorKind, Read, Write};
-use std::net::{Shutdown, SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpStream};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::{Duration, Instant};
 use thiserror::Error;
+use wire::Wire;
 
 /// What the server told us, in the order it happened.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,6 +54,12 @@ pub enum ClientEvent {
     /// What a player said (us included).
     Chat {
         speaker: u32,
+        name: String,
+        text: String,
+    },
+    /// A line on a channel, from anywhere.
+    ChannelChat {
+        channel: Channel,
         name: String,
         text: String,
     },
@@ -250,8 +259,19 @@ pub enum SessionError {
 }
 
 /// Player-facing text for a refused login.
-pub fn describe_rejection(r: &LoginRejection) -> &'static str {
-    match r {
+pub fn describe_rejection(r: &LoginRejection) -> String {
+    let text = match r {
+        LoginRejection::PasswordNeeded => "This server needs a password.",
+        LoginRejection::NoAccounts => "This server has no accounts: join it by name alone.",
+        LoginRejection::BadCredentials => "No account with that name and password.",
+        LoginRejection::NameTaken => "That name is taken.",
+        LoginRejection::WeakPassword => {
+            return format!(
+                "The password is too short: use at least {PASSWORD_MIN_CHARS} characters."
+            );
+        }
+        LoginRejection::TooManyAttempts => "Too many attempts. Wait some minutes and try again.",
+        LoginRejection::ServerFull => "The server is full. Try again later.",
         LoginRejection::InvalidName => {
             "That name is not allowed: use 3-16 letters, digits, spaces, _ or -, with at least one letter."
         }
@@ -260,7 +280,21 @@ pub fn describe_rejection(r: &LoginRejection) -> &'static str {
             "This character's save could not be read, so it was left untouched. Please report this."
         }
         LoginRejection::ServerBusy => "The server could not log you in right now. Try again.",
-    }
+    };
+    text.to_string()
+}
+
+/// A server somewhere else, and who to be there.
+#[derive(Clone, Debug)]
+pub struct Account {
+    /// As typed, for checking the server's certificate.
+    pub host: String,
+    pub name: String,
+    pub password: Password,
+    /// Make the account first.
+    pub create: bool,
+    /// Trust this certificate file (PEM) too: for a server with a certificate of its own making.
+    pub extra_authority: Option<std::path::PathBuf>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -290,7 +324,7 @@ const CLIENT_NAME: &str = "last-neon-client";
 
 /// Read one server message, waiting until `deadline`.
 fn next_message(
-    stream: &mut TcpStream,
+    stream: &mut Wire,
     fb: &mut FrameBuffer,
     deadline: Instant,
 ) -> Result<ServerMessage, SessionError> {
@@ -328,8 +362,29 @@ fn next_message(
 /// A single write may block this long before the connection is considered dead.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
+/// The first of `addrs` that answers, in the order given: a name often has an IPv6 address its server does not listen on.
+/// They share the time allowed.
+fn reach(
+    addrs: &[SocketAddr],
+    opts: &ConnectOptions,
+) -> Result<(TcpStream, SocketAddr), SessionError> {
+    let io = |e: std::io::Error| SessionError::Io(e.to_string());
+    let share = opts.connect_timeout / u32::try_from(addrs.len()).unwrap_or(u32::MAX).max(1);
+    let mut failed = SessionError::Io("no address to connect to".into());
+    let reached = addrs.iter().find_map(|addr| {
+        TcpStream::connect_timeout(addr, share)
+            .map_err(|e| failed = io(e))
+            .ok()
+            .map(|tcp| (tcp, *addr))
+    });
+    let (tcp, addr) = reached.ok_or(failed)?;
+    let _ = tcp.set_nodelay(true);
+    tcp.set_write_timeout(Some(WRITE_TIMEOUT)).map_err(io)?;
+    Ok((tcp, addr))
+}
+
 pub struct Session {
-    stream: TcpStream,
+    stream: Wire,
     events: Receiver<ClientEvent>,
     /// Bytes since logging in.
     sent: u64,
@@ -347,10 +402,41 @@ impl Session {
         name: &str,
         opts: ConnectOptions,
     ) -> Result<Session, SessionError> {
+        let login = ClientMessage::Login {
+            name: name.to_owned(),
+        };
+        let (tcp, _) = reach(&[addr], &opts)?;
+        Self::enter(Wire::plain(tcp), &login, &opts)
+    }
+
+    /// Connect to a server with accounts. The password only ever goes over TLS, or to this very machine.
+    pub fn sign_in(
+        addrs: &[SocketAddr],
+        account: &Account,
+        opts: ConnectOptions,
+    ) -> Result<Session, SessionError> {
+        let (tcp, addr) = reach(addrs, &opts)?;
+        let wire = if addr.ip().is_loopback() && account.extra_authority.is_none() {
+            Wire::plain(tcp)
+        } else {
+            Wire::secure(tcp, &account.host, account.extra_authority.as_deref())
+                .map_err(SessionError::Io)?
+        };
+        let login = ClientMessage::SignIn {
+            name: account.name.clone(),
+            password: account.password.clone(),
+            create: account.create,
+        };
+        Self::enter(wire, &login, &opts)
+    }
+
+    /// Shake hands, log in with `login` and start listening.
+    fn enter(
+        mut stream: Wire,
+        login: &ClientMessage,
+        opts: &ConnectOptions,
+    ) -> Result<Session, SessionError> {
         let io = |e: std::io::Error| SessionError::Io(e.to_string());
-        let mut stream = TcpStream::connect_timeout(&addr, opts.connect_timeout).map_err(io)?;
-        let _ = stream.set_nodelay(true);
-        stream.set_write_timeout(Some(WRITE_TIMEOUT)).map_err(io)?;
 
         let hello = ClientMessage::Hello(Hello {
             protocol_version: opts.protocol_version,
@@ -378,10 +464,7 @@ impl Session {
         }
 
         // Log in: the server answers `LoginReply`, then `Welcome` arrives through the normal event stream.
-        let login = ClientMessage::Login {
-            name: name.to_owned(),
-        };
-        let frame = encode_frame(&login).map_err(|e| SessionError::Protocol(e.to_string()))?;
+        let frame = encode_frame(login).map_err(|e| SessionError::Protocol(e.to_string()))?;
         stream.write_all(&frame).map_err(io)?;
         match next_message(&mut stream, &mut fb, deadline)? {
             ServerMessage::LoginReply(LoginReply::Accepted { fingerprint }) => {
@@ -400,7 +483,7 @@ impl Session {
         }
 
         stream.set_read_timeout(None).map_err(io)?;
-        let reader = stream.try_clone().map_err(io)?;
+        let reader = stream.clone();
         let (tx, events) = mpsc::channel();
         let received = Arc::new(AtomicU64::new(0));
         let counter = received.clone();
@@ -587,14 +670,14 @@ impl Session {
         self.sent += frame.len() as u64;
         if self.stream.write_all(&frame).is_err() {
             // Closing the socket makes the reader thread report the (single) `Disconnected` event.
-            let _ = self.stream.shutdown(Shutdown::Both);
+            self.stream.close();
         }
     }
 }
 
 impl Drop for Session {
     fn drop(&mut self) {
-        let _ = self.stream.shutdown(Shutdown::Both);
+        self.stream.close();
     }
 }
 
@@ -637,6 +720,15 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             text,
         } => vec![ClientEvent::Chat {
             speaker,
+            name,
+            text,
+        }],
+        ServerMessage::ChannelChat {
+            channel,
+            name,
+            text,
+        } => vec![ClientEvent::ChannelChat {
+            channel,
             name,
             text,
         }],
@@ -812,7 +904,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
 }
 
 fn reader_loop(
-    mut stream: TcpStream,
+    mut stream: Wire,
     mut fb: FrameBuffer,
     tx: Sender<ClientEvent>,
     received: &AtomicU64,

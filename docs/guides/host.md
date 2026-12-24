@@ -1,0 +1,25 @@
+# Hosting a server others can join
+
+For friends, not the public yet: there is no way to remove a person from a server (`docs/plans/2026-12-24-online.md`, stage 3).
+
+1. **Build:** `cargo build --release -p server`. Take `target/release/server` and the `content/` folder. Every player needs a
+   client built from the same version, with the same maps.
+2. **A certificate** for the name people will type. With a domain of your own, any ACME client makes one (`fullchain.pem`,
+   `privkey.pem`). To try it at home, make your own and give `cert.pem` to the players:
+
+   ```
+   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout key.pem -out cert.pem -days 90 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" -addext "basicConstraints=critical,CA:FALSE"
+   ```
+3. **Start it:**
+
+   ```
+   server --online --bind 0.0.0.0 --port 43600 --tls-cert cert.pem --tls-key key.pem --db realm.db --content content
+   ```
+   `--bind ::` listens on IPv6. `--max-players` is 1000 unless given. Let TCP port 43600 through the firewall. A renewed
+   certificate is read at the next start.
+4. **Join:** tick "Join a server" on the login screen, type the address (the port only if it is not 43600), a password, and
+   the first time tick "Make a new account". With a certificate of your own, start the client with `-- --server-ca=<path to cert.pem>`.
+5. **Back up** `realm.db` with `sqlite3 realm.db ".backup copy.db"`; copying the file while the server runs can miss the newest saves.
+
+Chat: `/help` lists the commands. To try it alone, on one machine and without a certificate: `server --online --port 43600`, then
+join `127.0.0.1` with two clients.

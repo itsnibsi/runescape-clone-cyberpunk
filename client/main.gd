@@ -103,13 +103,24 @@ func _show_login(error := "") -> void:
 			screen.show_loading()
 			await get_tree().process_frame
 			await get_tree().process_frame
+		var remote: Dictionary = screen.remote()
 		screen.queue_free()
-		_enter_world(character_name))
+		_enter_world(character_name, remote))
 	add_child(screen)
 
-func _enter_world(character_name: String) -> void:
+## A certificate file to trust besides the public ones, for a server with one of its own making: `--server-ca=<pem>`.
+func _authority() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--server-ca="):
+			return arg.substr("--server-ca=".length())
+	return ""
+
+func _enter_world(character_name: String, remote := {}) -> void:
 	var world: Node3D = WorldView.new()
 	world.player_name = character_name
+	if not remote.is_empty():
+		remote.authority = _authority()
+		world.remote = remote
 	world.start_failed.connect(func(message: String) -> void:
 		world.queue_free()
 		_show_login(message))

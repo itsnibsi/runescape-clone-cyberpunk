@@ -259,6 +259,7 @@ impl EntityTable {
                 }
             }
             ClientEvent::Message { .. }
+            | ClientEvent::ChannelChat { .. }
             | ClientEvent::Chat { .. }
             | ClientEvent::Inventory(_)
             | ClientEvent::Equipment(_)

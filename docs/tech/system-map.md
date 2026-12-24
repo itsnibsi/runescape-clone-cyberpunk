@@ -17,6 +17,8 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Tick: `World::tick` in `world::mod` is a deterministic state machine; `server/src/tick.rs` paces it on its own thread and hands over `NetEvent`s (and answers `::tick`, `::trace`, `::speed`, `::reload maps`, `::reload data`: `world::reload`). `tick-order.md`, ADRs 0004, 0010.
 - Network: TCP listener and handshake `server/src/net.rs`; wire messages `shared/src/protocol/`; who is logged in `server/src/online.rs`; command line `server/src/cli.rs`; a world from a content folder `server/src/setup.rs`. `protocol.md`.
 - Persistence: repositories, `CharacterSnapshot` and the persistence actor in `server/src/persist/`; migrations `server/migrations/`; what goes into a save `world::save`. `docs/design/persistence.md`, ADR 0006.
+- Servers others can join: passwords and limits `server/src/access.rs`, certificates `server/src/tls.rs`, the client's side `client-ext/src/session/wire.rs`. ADR 0036, `docs/guides/host.md`.
+- Whispers, world channel, parties, `/who`, `/ignore`: commands `shared/src/social.rs`, rules `world::social`.
 - Interest: who sees what (radius 40, cell grid) `world::interest`, what is sent `world::views`. ADRs 0029, 0030.
 - Load and route benchmarks: `server/src/loadtest.rs`, `server/src/bin/bench_tick.rs`, `bin/bench_route.rs`. `performance.md`.
 - Tests: `server::harness::TestWorld` steps ticks; scenarios in `server/tests/scenarios/*.toml` (`server/src/scenario.rs`); map checks in `server/tests/` (`placement.rs`, `roads.rs`) and `shared/tests/` (`shipped_maps.rs`, `market_town.rs`).

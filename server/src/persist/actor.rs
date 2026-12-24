@@ -66,6 +66,15 @@ enum Command {
         spawn: Box<CharacterSnapshot>,
         reply: oneshot::Sender<Result<LoadedCharacter, PersistError>>,
     },
+    PasswordHash {
+        key: String,
+        reply: oneshot::Sender<Result<Option<String>, PersistError>>,
+    },
+    CreateAccount {
+        name: String,
+        password_hash: String,
+        reply: oneshot::Sender<Result<bool, PersistError>>,
+    },
     Shutdown,
 }
 
@@ -152,6 +161,40 @@ impl PersistHandle {
                 spawn: Box::new(spawn),
                 reply,
             })
+            .await
+            .map_err(|_| PersistError::Unavailable)?;
+        rx.await.map_err(|_| PersistError::Unavailable)?
+    }
+
+    /// The stored password hash for `name` (already validated); `None` if there is no such account or it has none.
+    pub async fn password_hash(&self, name: &str) -> Result<Option<String>, PersistError> {
+        let (reply, rx) = oneshot::channel();
+        let key = canonical_key(name);
+        self.ask(Command::PasswordHash { key, reply }, rx).await
+    }
+
+    /// Make an account for `name` (already validated). `false` if the name is taken.
+    pub async fn create_account(
+        &self,
+        name: String,
+        password_hash: String,
+    ) -> Result<bool, PersistError> {
+        let (reply, rx) = oneshot::channel();
+        let command = Command::CreateAccount {
+            name,
+            password_hash,
+            reply,
+        };
+        self.ask(command, rx).await
+    }
+
+    async fn ask<T>(
+        &self,
+        command: Command,
+        rx: oneshot::Receiver<Result<T, PersistError>>,
+    ) -> Result<T, PersistError> {
+        self.tx
+            .send(command)
             .await
             .map_err(|_| PersistError::Unavailable)?;
         rx.await.map_err(|_| PersistError::Unavailable)?
@@ -269,6 +312,22 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
                 let result = self.load(&name, *spawn).await;
                 let _ = reply.send(result);
             }
+            Command::PasswordHash { key, reply } => {
+                let found = self.store.password_hash(&key).await;
+                let _ = reply.send(found.map_err(to_persist_error));
+            }
+            Command::CreateAccount {
+                name,
+                password_hash,
+                reply,
+            } => {
+                let key = canonical_key(&name);
+                let made = self
+                    .store
+                    .create_account(&name, &key, &password_hash, unix_now())
+                    .await;
+                let _ = reply.send(made.map_err(to_persist_error));
+            }
             Command::Shutdown => {}
         }
     }
@@ -376,6 +435,7 @@ mod tests {
             charge: shared::implant::CHARGE_MAX,
             known_stops: Some(Vec::new()),
             lost: Vec::new(),
+            ignored: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
             pools: Vec::new(),
@@ -411,6 +471,20 @@ mod tests {
             now: i64,
         ) -> Result<super::super::Account, StoreError> {
             self.inner.find_or_create(username, key, now).await
+        }
+
+        async fn password_hash(&self, key: &str) -> Result<Option<String>, StoreError> {
+            self.inner.password_hash(key).await
+        }
+
+        async fn create_account(
+            &self,
+            username: &str,
+            key: &str,
+            hash: &str,
+            now: i64,
+        ) -> Result<bool, StoreError> {
+            self.inner.create_account(username, key, hash, now).await
         }
     }
 

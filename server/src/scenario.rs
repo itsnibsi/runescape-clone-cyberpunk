@@ -426,6 +426,7 @@ impl Run {
                 charge: c.charge,
                 known_stops: c.known_stops,
                 lost: c.lost,
+                ignored: c.ignored,
                 vars: c.vars,
                 skills: c.skills,
                 pools: c.pools,

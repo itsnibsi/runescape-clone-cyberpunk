@@ -23,25 +23,29 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   equipment, the skills, the character, the journal, the abilities and the messages are made from `content/ui` and follow it while the
   game runs. **The interface editor** (`F7`, `design/ui-editor.md`) changes them all and waits for your tour. Parked: client performance.
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built, newest on `feat/android-demo`; Claude played the tour (`playtest.md`, "Played by Claude"), your own is still welcome.
-- Active plans: map editor, tower engine (rework and editor suite are their umbrellas).
+- **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036, on `feat/online`): stage 1 of 6 is built. Others can join over TLS
+  with a password, whisper, talk to the world and party. Next: stage 2, trade between people, then the Exchange. Friends only: nobody can be removed yet.
+- Active plans: online, tower engine; the map editor waits for you (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 
 
 ## Open branches (nothing pushed)
+- **`feat/online`** (on top of `feat/android-demo`) waits for you to join it with a second client.
 - **`feat/dev-tools`** (on top of `feat/neon-rework`) waits for your tour.
 - **`feat/neon-rework`** waits for your playtest, then merges into `rework/fresh-start`.
 - `art/tower-grey` (grey tower and town kit), `art/cutting-torch`, `art/server-stack`.
 
 ## Last session
-2026-12-23: step 5 of `plans/2026-12-22-tower-engine.md` on `feat/android-demo`, not pushed: Footing, a grey town on the causeway, and floor 1 of the Dead
-Tower on level -1, with stages 1 (Lights) and 2 (Water) working through Reeve's board. Next: the user's answers, then change the grey and only
-then model it. Left out: Clinic and Ibby; a second way to work a thing, noise and a visible wind-up (engine work with no plan yet).
+2026-12-24, `feat/online`, not pushed: accounts, TLS and limits, chat channels and parties, and a tick that takes about half the time in a crowd
+(1000 players 28.6 ms, was 52.3). Tested with two real clients on one machine, not with people or over the internet.
+Before that, 2026-12-23: Footing and floor 1 of the Dead Tower in grey. It still waits for your answers; only then is it modelled.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 88 items, 238 NPCs, 828 objects, 45 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 25 Luau scripts.
 
 ## Waiting for you
+**Join your own server with two clients** and read the choices (`docs/playtest.md`, second section; `decision-log.md`, 2026-12-24).
 **Walk the grey town and floor 1** (`docs/playtest.md`, first section, 10 minutes). **Tour the developer tools** (third section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.
 **Review** the Dead Tower draft (`world/tower/content.md`).

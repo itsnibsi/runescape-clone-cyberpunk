@@ -430,10 +430,14 @@ impl World {
             let both = beside.as_ref().zip(when).and_then(|(b, w)| b.get(w));
             both.is_none_or(|both| *both)
         };
+        // Asked first, and of everyone: a player's level is worked out by a script, which is not for the whole world.
+        let sight = i64::from(fight.sight);
+        let near = |at: TileCoord| at.plane == here.plane && chebyshev(here, at) <= sight;
         let candidates: Vec<(u32, TileCoord)> = if fight.guard {
             let hunts = |f: &Fight| f.sight > 0 && !f.guard;
             let creatures = self.npcs.iter();
             creatures
+                .filter(|(_, n)| near(n.pos))
                 .filter(|(_, n)| n.scene.life.fight.as_ref().is_some_and(hunts))
                 .filter(|(_, n)| together(n.scene.when))
                 .map(|(&other, n)| (other, n.pos))
@@ -441,15 +445,14 @@ impl World {
         } else {
             let players = self.players.values();
             players
+                .filter(|p| near(p.pos))
                 .filter(|p| p.stage.shows(npc.scene.when))
                 .filter(|p| self.combat_level_of(&p.skills) <= fight.level * 2)
                 .map(|p| (p.id.0, p.pos))
                 .collect()
         };
         let sees = |other: u32, there: TileCoord| {
-            there.plane == here.plane
-                && chebyshev(here, there) <= i64::from(fight.sight)
-                && chebyshev(home, there) <= leash
+            chebyshev(home, there) <= leash
                 && !shared::zones::is_safe(&self.cfg.zones, there)
                 && (there == here
                     || line_of_fire(

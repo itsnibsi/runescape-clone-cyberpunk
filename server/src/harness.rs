@@ -139,6 +139,7 @@ impl TestWorld {
             charge: shared::implant::CHARGE_MAX,
             known_stops: None,
             lost: Vec::new(),
+            ignored: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
             pools: Vec::new(),

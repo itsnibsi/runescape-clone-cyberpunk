@@ -28,6 +28,11 @@ func run(_args: PackedStringArray) -> void:
 		return _fail("expected [Mara Voss], got %s" % [accepted])
 	if not screen.error_text().is_empty():
 		return _fail("error not cleared after a good name")
+	if not screen.remote().is_empty():
+		return _fail("would join a server without being asked to")
+	var wrong := _joins_a_server(screen)
+	if not wrong.is_empty():
+		return _fail(wrong)
 	screen.queue_free()
 
 	# Logging in by itself: only when ticked, with a name the server would take, and never from the screen just shown.
@@ -64,6 +69,34 @@ func run(_args: PackedStringArray) -> void:
 		return _fail(carried)
 	print("LOGIN_OK")
 	get_tree().quit(0)
+
+## With "Join a server" ticked: an address and a password are needed, and are handed on.
+func _joins_a_server(screen: Control) -> String:
+	if screen.password_field.visible:
+		return "asks for a password on this computer"
+	screen.online_box.button_pressed = true
+	if not screen.password_field.visible or not screen.password_field.secret:
+		return "no hidden password field for a server"
+	for row: Array in [["", "long enough one"], ["host:x", "long enough one"], ["play.example.org", ""]]:
+		screen.server_field.text = row[0]
+		screen.password_field.text = row[1]
+		if screen.submit_text("Mara Voss"):
+			return "joined %s" % [row]
+	screen.server_field.text = "play.example.org:4000"
+	screen.create_box.button_pressed = true
+	screen.password_field.text = "short"
+	if screen.submit_text("Mara Voss"):
+		return "made an account with a short password"
+	screen.password_field.text = "long enough one"
+	if not screen.submit_text("Mara Voss"):
+		return "refused a good sign-in: " + screen.error_text()
+	var wanted := {"host": "play.example.org", "port": 4000, "password": "long enough one", "create": true}
+	if screen.remote() != wanted:
+		return "handed on %s" % [screen.remote()]
+	for row: Array in [["::1", "::1", 43600], ["[::1]:5", "::1", 5], [" a.b ", "a.b", 43600]]:
+		if screen.address(row[0]) != [row[1], row[2]]:
+			return "%s read as %s" % [row[0], screen.address(row[0])]
+	return ""
 
 func _fail(reason: String) -> void:
 	print("LOGIN_FAIL:", reason)

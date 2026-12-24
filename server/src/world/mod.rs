@@ -109,6 +109,9 @@ mod digest;
 mod input;
 mod movement;
 mod save;
+mod social;
+#[cfg(test)]
+mod social_tests;
 mod spawn;
 #[cfg(test)]
 mod spawn_tests;
@@ -140,7 +143,7 @@ use crate::persist::SaveRequest;
 use crate::persist::snapshot::CharacterSnapshot;
 use crate::script::ScriptHost;
 use interaction::{Order, Target};
-use interest::{Change, EntityGrid, visibility_change};
+use interest::{Change, EntityGrid, Near, Seen, visibility_change};
 use npc::{Npc, Rng};
 use player::{ConnId, Jump, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
@@ -177,6 +180,8 @@ pub struct WorldConfig {
     pub seed: u64,
     /// Allows `::` commands. Only ever set for a developer's own server.
     pub dev: bool,
+    /// Most other players shown to one: in a bigger crowd they see less far, and only the nearest. `None` is no limit.
+    pub crowd: Option<usize>,
     /// Where `::mark` keeps developer bookmarks (a dev server only); `None` keeps them in memory.
     pub marks_file: Option<std::path::PathBuf>,
 }
@@ -185,6 +190,17 @@ pub struct WorldConfig {
 pub const DEFAULT_AUTOSAVE_TICKS: u64 = 100 * TICKS_PER_BEAT;
 /// The longest notice of a jump (a minute); asking for more is shortened to it.
 const MAX_JUMP_TICKS: u32 = 600;
+
+/// Most players one player is shown on an online server.
+pub const ONLINE_CROWD: usize = 200;
+
+impl WorldConfig {
+    /// The same world for many: see `crowd`.
+    pub fn online(mut self) -> Self {
+        self.crowd = Some(ONLINE_CROWD);
+        self
+    }
+}
 
 impl Default for WorldConfig {
     fn default() -> Self {
@@ -196,6 +212,7 @@ impl Default for WorldConfig {
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
             seed: 1,
             dev: false,
+            crowd: None,
             marks_file: None,
         }
     }
@@ -226,6 +243,7 @@ pub struct World {
     by_conn: BTreeMap<ConnId, PlayerId>,
     /// By entity id.
     npcs: BTreeMap<u32, Npc>,
+    whereabouts: npc::Whereabouts,
     rng: Rng,
     objects: BTreeMap<ObjectKey, SceneObject>,
     /// Track the Line trams run on.
@@ -242,6 +260,8 @@ pub struct World {
     /// Time spent in each part of the tick, for `::trace stages`.
     clock: clock::StageClock,
     saves: Vec<SaveRequest>,
+    /// Names online, parties and invitations.
+    social: social::Social,
     /// Accepted this tick, not yet delivered.
     said: Vec<chat::Said>,
     item_info: BTreeMap<u32, scene::ItemInfo>,
@@ -372,6 +392,7 @@ impl World {
             by_conn: BTreeMap::new(),
             next_player: sat_u32(npcs.len()).saturating_add(1),
             npcs,
+            whereabouts: npc::Whereabouts::default(),
             rng,
             objects: scene.objects,
             rails: scene.rails,
@@ -382,6 +403,7 @@ impl World {
             pathfinds_last_tick: 0,
             clock: clock::StageClock::default(),
             saves: Vec::new(),
+            social: social::Social::default(),
             said: Vec::new(),
             item_info: scene.items,
             ground: BTreeMap::new(),

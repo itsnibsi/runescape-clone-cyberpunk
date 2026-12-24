@@ -4,7 +4,8 @@
 //! and a reader loop that turns frames into [`NetEvent`]s. Only the tick thread holds the queue's strong sender,
 //! so when it drops a connection (queue full, or a `Leave`) the writer ends and the socket closes.
 
-use crate::online::OnlineSet;
+use crate::access::{Access, Gate, Pace};
+use crate::online::{OnlineSet, Refused};
 use crate::persist::snapshot::CharacterSnapshot;
 use crate::persist::{PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore};
 use crate::script::{Reloader, ScriptHost};
@@ -17,16 +18,19 @@ use shared::collision::CollisionMap;
 use shared::names::{canonical_key, validate_name};
 use shared::protocol::{
     ClientMessage, CodecError, DisconnectReason, FrameBuffer, HelloReply, LoginRejection,
-    LoginReply, ServerMessage, decode, encode_frame, negotiate,
+    LoginReply, PASSWORD_MAX_BYTES, Password, ServerMessage, decode, encode_frame, negotiate,
+    password_fits,
 };
 use std::io;
-use std::net::SocketAddr;
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
-use std::time::Duration;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::sync::{mpsc, watch};
 use tokio::time::timeout;
+use tokio_rustls::TlsAcceptor;
 
 /// Capacity of the shared inbound event queue (connection tasks await when it is full).
 pub const EVENT_QUEUE: usize = 4096;
@@ -58,8 +62,14 @@ impl Default for NetConfig {
 }
 
 pub struct ServerConfig {
-    /// TCP port on `127.0.0.1`; 0 picks a free one.
+    /// The address to listen on. Only `127.0.0.1` keeps others out.
+    pub bind: IpAddr,
+    /// TCP port; 0 picks a free one.
     pub port: u16,
+    /// Whether a name is enough to come in.
+    pub access: Access,
+    /// Set to speak TLS only.
+    pub tls: Option<Arc<rustls::ServerConfig>>,
     pub tick_interval: Duration,
     pub budget: TickBudget,
     pub net: NetConfig,
@@ -80,7 +90,10 @@ pub struct ServerConfig {
 impl Default for ServerConfig {
     fn default() -> Self {
         Self {
+            bind: Ipv4Addr::LOCALHOST.into(),
             port: 0,
+            access: Access::Local,
+            tls: None,
             tick_interval: Duration::from_millis(shared::constants::TICK_MS),
             budget: TickBudget::default(),
             net: NetConfig::default(),
@@ -102,6 +115,9 @@ pub struct LoginContext {
     pub entry: watch::Receiver<Entry>,
     pub persist: PersistHandle,
     pub online: OnlineSet,
+    pub access: Access,
+    /// Where the connection comes from.
+    pub peer: IpAddr,
 }
 
 /// A listener plus a tick thread.
@@ -133,14 +149,14 @@ impl RunningServer {
     }
 }
 
-/// Bind `127.0.0.1:<port>`, start the tick thread and the accept loop.
+/// Listen, start the tick thread and the accept loop.
 pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Result<RunningServer> {
     // Open the database first: a bad path should fail startup before anything listens.
     let store = SqliteStore::open(&cfg.db_path)
         .await
         .map_err(io::Error::other)?;
     let (persist, persistence) = Persistence::start_with(store, cfg.persist);
-    let listener = TcpListener::bind(("127.0.0.1", cfg.port)).await?;
+    let listener = TcpListener::bind((cfg.bind, cfg.port)).await?;
     let addr = listener.local_addr()?;
     let (events_tx, events_rx) = mpsc::channel(EVENT_QUEUE);
     let (entry, entry_rx) = watch::channel(Entry {
@@ -151,6 +167,8 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
         entry: entry_rx,
         persist: persist.clone(),
         online: OnlineSet::default(),
+        access: cfg.access,
+        peer: cfg.bind,
     };
     let mut world = World::with_scene(cfg.world, collision, cfg.scene);
     if let Some(scripts) = cfg.scripts {
@@ -171,6 +189,7 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
         shutdown_rx,
         cfg.net,
         login,
+        cfg.tls.map(TlsAcceptor::from),
     ));
     Ok(RunningServer {
         addr,
@@ -186,6 +205,7 @@ async fn accept_loop(
     mut shutdown: watch::Receiver<bool>,
     cfg: NetConfig,
     login: LoginContext,
+    tls: Option<TlsAcceptor>,
 ) {
     let mut next_conn = 1u64;
     loop {
@@ -193,17 +213,37 @@ async fn accept_loop(
             _ = shutdown.changed() => break,
             accepted = listener.accept() => match accepted {
                 Ok((stream, peer)) => {
+                    // Turned away before anything is spent on them.
+                    let ticket = match login.access.gate() {
+                        None => None,
+                        Some(gate) => match gate.admit(peer.ip()) {
+                            Some(ticket) => Some(ticket),
+                            None => {
+                                tracing::debug!(%peer, "connection refused: too many");
+                                continue;
+                            }
+                        },
+                    };
                     let _ = stream.set_nodelay(true);
                     let conn = ConnId(next_conn);
                     next_conn += 1;
                     tracing::debug!(?conn, %peer, "connection accepted");
-                    tokio::spawn(handle_connection(
-                        stream,
-                        conn,
-                        events.clone(),
-                        cfg,
-                        login.clone(),
-                    ));
+                    let mut login = login.clone();
+                    login.peer = peer.ip();
+                    let (events, tls) = (events.clone(), tls.clone());
+                    tokio::spawn(async move {
+                        let _ticket = ticket;
+                        let Some(tls) = tls else {
+                            return handle_connection(stream, conn, events, cfg, login).await;
+                        };
+                        match timeout(cfg.handshake_timeout, tls.accept(stream)).await {
+                            Ok(Ok(stream)) => {
+                                handle_connection(stream, conn, events, cfg, login).await;
+                            }
+                            Ok(Err(e)) => tracing::debug!(%peer, error = %e, "TLS refused"),
+                            Err(_) => tracing::debug!(%peer, "TLS handshake timed out"),
+                        }
+                    });
                 }
                 Err(e) => {
                     tracing::warn!(error = %e, "accept failed");
@@ -242,8 +282,25 @@ async fn write_message<W: AsyncWrite + Unpin>(
     msg: &ServerMessage,
     write_timeout: Duration,
 ) -> io::Result<()> {
-    let frame = encode_frame(msg).map_err(invalid)?;
-    match timeout(write_timeout, wr.write_all(&frame)).await {
+    write_parcel(wr, std::slice::from_ref(msg), write_timeout).await
+}
+
+/// Write everything one tick said in one go.
+async fn write_parcel<W: AsyncWrite + Unpin>(
+    wr: &mut W,
+    parcel: &[ServerMessage],
+    write_timeout: Duration,
+) -> io::Result<()> {
+    let mut frames = Vec::new();
+    for msg in parcel {
+        frames.extend(encode_frame(msg).map_err(invalid)?);
+    }
+    match timeout(write_timeout, wr.write_all(&frames)).await {
+        Ok(result) => result?,
+        Err(_) => return Err(io::ErrorKind::TimedOut.into()),
+    }
+    // TLS keeps what the socket had no room for until it is flushed.
+    match timeout(write_timeout, wr.flush()).await {
         Ok(result) => result,
         Err(_) => Err(io::ErrorKind::TimedOut.into()),
     }
@@ -255,16 +312,33 @@ async fn refuse<W: AsyncWrite + Unpin>(wr: &mut W, reason: DisconnectReason, cfg
     let _ = wr.shutdown().await;
 }
 
-/// Read until the client's `Login`, answering pings on the way. `Ok(None)` on a clean end of stream.
+/// How somebody asks to be let in.
+struct Entrant {
+    name: String,
+    /// The password, and whether to make the account.
+    secret: Option<(Password, bool)>,
+}
+
+/// Read until the client's `Login` or `SignIn`, answering pings on the way. `Ok(None)` on a clean end of stream.
 async fn wait_for_login<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
     rd: &mut R,
     wr: &mut W,
     fb: &mut FrameBuffer,
     cfg: &NetConfig,
-) -> io::Result<Option<String>> {
+) -> io::Result<Option<Entrant>> {
     loop {
         match read_message::<_, ClientMessage>(rd, fb).await? {
-            Some(ClientMessage::Login { name }) => return Ok(Some(name)),
+            Some(ClientMessage::Login { name }) => {
+                return Ok(Some(Entrant { name, secret: None }));
+            }
+            Some(ClientMessage::SignIn {
+                name,
+                password,
+                create,
+            }) => {
+                let secret = Some((password, create));
+                return Ok(Some(Entrant { name, secret }));
+            }
             Some(ClientMessage::Ping { nonce }) => {
                 write_message(wr, &ServerMessage::Pong { nonce }, cfg.write_timeout).await?;
             }
@@ -274,18 +348,70 @@ async fn wait_for_login<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
     }
 }
 
+/// Check the password for `name` (already validated), or make the account.
+async fn check_secret(
+    name: &str,
+    (password, create): (Password, bool),
+    gate: &Gate,
+    login: &LoginContext,
+) -> Result<(), LoginRejection> {
+    if create && !password_fits(&password.0) {
+        return Err(LoginRejection::WeakPassword);
+    }
+    if password.0.len() > PASSWORD_MAX_BYTES {
+        return Err(LoginRejection::BadCredentials);
+    }
+    if !gate.may_try(login.peer, create, Instant::now()) {
+        tracing::warn!(peer = %login.peer, create, "too many sign-in attempts");
+        return Err(LoginRejection::TooManyAttempts);
+    }
+    let busy = |e: PersistError| {
+        tracing::error!(%name, error = %e, "sign-in failed");
+        LoginRejection::ServerBusy
+    };
+    if create {
+        let hash = gate.hash(password.0).await;
+        let hash = hash.ok_or(LoginRejection::ServerBusy)?;
+        let made = login.persist.create_account(name.to_string(), hash).await;
+        return made
+            .map_err(busy)?
+            .then_some(())
+            .ok_or(LoginRejection::NameTaken);
+    }
+    let stored = login.persist.password_hash(name).await.map_err(busy)?;
+    // Names are no secret here (everyone online sees them), so an unknown one may answer sooner.
+    let stored = stored.ok_or(LoginRejection::BadCredentials)?;
+    if !gate.matches(password.0, stored).await {
+        return Err(LoginRejection::BadCredentials);
+    }
+    gate.forgive(login.peer);
+    Ok(())
+}
+
 /// Validate the name, claim it online and load the character. The claim is returned with the character and must
 /// be kept until the player has left the world.
 async fn log_in(
-    raw_name: &str,
+    entrant: Entrant,
     login: &LoginContext,
     cfg: &NetConfig,
 ) -> Result<(crate::online::OnlineClaim, crate::persist::LoadedCharacter), LoginRejection> {
-    let name = validate_name(raw_name).map_err(|_| LoginRejection::InvalidName)?;
+    let name = validate_name(&entrant.name).map_err(|_| LoginRejection::InvalidName)?;
+    let most = match (login.access.gate(), entrant.secret) {
+        (None, None) => usize::MAX,
+        (None, Some(_)) => return Err(LoginRejection::NoAccounts),
+        (Some(_), None) => return Err(LoginRejection::PasswordNeeded),
+        (Some(gate), Some(secret)) => {
+            check_secret(&name, secret, gate, login).await?;
+            gate.limits().players
+        }
+    };
     let claim = login
         .online
-        .claim(&canonical_key(&name))
-        .ok_or(LoginRejection::AlreadyLoggedIn)?;
+        .claim_one_of(&canonical_key(&name), most)
+        .map_err(|why| match why {
+            Refused::Already => LoginRejection::AlreadyLoggedIn,
+            Refused::Full => LoginRejection::ServerFull,
+        })?;
     let spawn = CharacterSnapshot {
         inventory: Vec::new(),
         worn: Vec::new(),
@@ -294,6 +420,7 @@ async fn log_in(
         charge: shared::implant::CHARGE_MAX,
         known_stops: Some(Vec::new()),
         lost: Vec::new(),
+        ignored: Vec::new(),
         vars: Vec::new(),
         skills: Vec::new(),
         pools: Vec::new(),
@@ -375,20 +502,20 @@ pub async fn handle_connection<S>(
     }
 
     // Login: pings are answered, `Login` ends the phase, anything else is a protocol error.
-    let name = match timeout(
+    let entrant = match timeout(
         cfg.handshake_timeout,
         wait_for_login(&mut rd, &mut wr, &mut fb, &cfg),
     )
     .await
     {
-        Ok(Ok(Some(name))) => name,
+        Ok(Ok(Some(entrant))) => entrant,
         Ok(Ok(None)) | Err(_) => return,
         Ok(Err(_)) => {
             refuse(&mut wr, DisconnectReason::ProtocolError, &cfg).await;
             return;
         }
     };
-    let (claim, loaded) = match log_in(&name, &login, &cfg).await {
+    let (claim, loaded) = match log_in(entrant, &login, &cfg).await {
         Ok(ok) => ok,
         Err(rejection) => {
             let reply = ServerMessage::LoginReply(LoginReply::Rejected(rejection));
@@ -414,6 +541,7 @@ pub async fn handle_connection<S>(
         charge: loaded.snapshot.charge,
         known_stops: loaded.snapshot.known_stops.clone(),
         lost: loaded.snapshot.lost.clone(),
+        ignored: loaded.snapshot.ignored.clone(),
         vars: loaded.snapshot.vars.clone(),
         skills: loaded.snapshot.skills.clone(),
         pools: loaded.snapshot.pools.clone(),
@@ -426,7 +554,7 @@ pub async fn handle_connection<S>(
         arrive: loaded.is_new && cfg.arrivals,
     };
 
-    let (tx, mut rx) = mpsc::channel::<ServerMessage>(cfg.outbound_capacity);
+    let (tx, mut rx) = mpsc::channel::<Vec<ServerMessage>>(cfg.outbound_capacity);
     // The reader answers pings through a weak handle so that only the tick thread keeps the queue alive.
     let weak = tx.downgrade();
     if events
@@ -443,8 +571,8 @@ pub async fn handle_connection<S>(
     }
 
     let mut writer = tokio::spawn(async move {
-        while let Some(msg) = rx.recv().await {
-            if write_message(&mut wr, &msg, cfg.write_timeout)
+        while let Some(parcel) = rx.recv().await {
+            if write_parcel(&mut wr, &parcel, cfg.write_timeout)
                 .await
                 .is_err()
             {
@@ -454,15 +582,31 @@ pub async fn handle_connection<S>(
         let _ = wr.shutdown().await;
     });
 
+    let mut pace = login
+        .access
+        .gate()
+        .map(|gate| Pace::new(gate.limits(), Instant::now()));
     let reader = async {
         loop {
-            match read_message::<_, ClientMessage>(&mut rd, &mut fb).await {
+            let read = read_message::<_, ClientMessage>(&mut rd, &mut fb).await;
+            if let Some(pace) = &mut pace {
+                let wait = pace.take(Instant::now());
+                if !wait.is_zero() {
+                    tokio::time::sleep(wait).await;
+                }
+            }
+            match read {
                 Ok(Some(ClientMessage::Ping { nonce })) => {
                     if let Some(tx) = weak.upgrade() {
-                        let _ = tx.try_send(ServerMessage::Pong { nonce });
+                        let _ = tx.try_send(vec![ServerMessage::Pong { nonce }]);
                     }
                 }
-                Ok(Some(ClientMessage::Hello(_) | ClientMessage::Login { .. })) | Err(_) => {
+                Ok(Some(
+                    ClientMessage::Hello(_)
+                    | ClientMessage::Login { .. }
+                    | ClientMessage::SignIn { .. },
+                ))
+                | Err(_) => {
                     break End::Protocol;
                 }
                 Ok(Some(msg)) => {
@@ -482,9 +626,9 @@ pub async fn handle_connection<S>(
     if matches!(end, End::Protocol)
         && let Some(tx) = weak.upgrade()
     {
-        let _ = tx.try_send(ServerMessage::Disconnect {
+        let _ = tx.try_send(vec![ServerMessage::Disconnect {
             reason: DisconnectReason::ProtocolError,
-        });
+        }]);
     }
     let _ = events.send(NetEvent::Disconnected { conn }).await;
     // Once the tick thread drops its sender the writer drains the queue (including the Disconnect above) and
@@ -525,6 +669,8 @@ mod tests {
             .1,
             persist: persist.clone(),
             online: OnlineSet::default(),
+            access: Access::Local,
+            peer: Ipv4Addr::LOCALHOST.into(),
         };
         let world = World::new(cfg_world, open_map());
         let handle = TickRunner::spawn(

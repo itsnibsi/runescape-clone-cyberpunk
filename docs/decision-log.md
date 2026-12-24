@@ -210,3 +210,30 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **Placeholders:** Footing (at the tower's foot), Reeve (an old village steward), Sutter (sutlers fed armies), "Diner" and "Resident" for those who move in.
 - **A sweeper drops a motor or scrap, evenly**, from its drop table. The draft's "the first always, then 1 in 3" needed the combat rule to know about the
   town, since a blow has one handler. **Revisit if** the two motors for the pumps take too long.
+
+## 2026-12-24: Towards a large MMO (branch `feat/online`)
+You: "Build a WoW scale MMORPG from what we have. Don't ask, but document all choices." The technical choices are in ADR 0036; these are the
+ones about the game and the road.
+- **What it lifts.** Pillar 6 of `CLAUDE.md` and D2 of `strategy.md` (nothing for multiplayer until a second person plays), the approval of
+  plans, and the limit on unplayed work, for this work only. **Revisit if** you meant a design on paper.
+- **What "WoW scale" means here.** A: millions at once, which no code of ours would settle. B: realms of 3000 people and 100 hours of content, as a
+  direction. C: a server that opens to friends, and stop. **Chose B**, starting with C, since B is made of it.
+- **What came first.** A: more world. B: the Exchange and trade. C: strangers can join, talk and party. **Chose C**: everything else between people needs
+  it, and more world waits for your walk of the grey tower, as the rework decided.
+- **Not open to the public yet**: there is no way to remove anybody. Friends only until stage 3.
+- **One character per account, and its name is the account's**, as it was. **Revisit** with character creation.
+- **Social things are typed** (`/w`, `/r`, `/world`, `/p`, `/invite`, `/who`, `/ignore`, `/help`), with no windows. The interface is being rebuilt from data,
+  and a party window belongs there. The words are the ones other games use.
+- **A party is five.** B: four. C: no limit. Five fits a boss with roles. It is not saved: everyone logged out, no party.
+- **The world channel takes a line every 5 seconds from each player**, and `/g` is short for it. **Revisit if** it is a wall of text with a hundred people.
+- **`/w` takes the longest name online that fits**, since names have spaces. So `/w Mara Voss hi` with only a "Mara" online goes to Mara, as "Voss hi".
+  **Revisit if** it happens to anybody.
+- **Someone ignored is not told**, and their invitations go nowhere: telling them would only send them to another account.
+- **In a crowd of more than 200 you see fewer strangers**, the nearest first, your party always. B: show everyone, with half the server's room. **Revisit if**
+  people popping in at 28 tiles bothers you.
+- **Creatures always live**, near players or not. Letting them rest was built, measured, and taken out: it made a full server slower.
+- **A password has at least 10 characters**, with no rules about digits and signs. It is never saved on the player's machine, so "Log in automatically" is only for
+  playing alone.
+- **Port 43600, 1000 players** unless told otherwise. The number is what one process was measured to hold.
+- **Placeholder words:** "Join a server", "Make a new account", "You mutter to yourself", "If only.", "They would rather not." Colours: whispers violet, party green, world as
+  the Line's orange; all in `content/ui/base.toml`.

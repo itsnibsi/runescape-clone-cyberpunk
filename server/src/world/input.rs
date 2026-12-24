@@ -19,6 +19,7 @@ impl World {
                     if let Some(id) = self.by_conn.remove(&conn) {
                         if let Some(player) = self.players.remove(&id) {
                             self.saves.push(save_of(&player));
+                            self.social_left(id, &player.name, out);
                         }
                         orders.remove(&id);
                         self.talks.remove(&id);
@@ -43,6 +44,8 @@ impl World {
                     } else if let ClientMessage::Say { text } = msg {
                         if text.starts_with("::") {
                             self.command(id, &text, out);
+                        } else if text.trim_start().starts_with('/') {
+                            self.social(id, &text, out);
                         } else {
                             self.say(id, &text, out);
                         }
@@ -163,6 +166,7 @@ impl World {
                 *held = xp.min(shared::xp::MAX_XP);
             }
         }
+        self.social_joined(id, &profile.name);
         self.players.insert(
             id,
             Player {
@@ -176,7 +180,8 @@ impl World {
                 run_energy: profile.run_energy.min(RUN_ENERGY_MAX),
                 layout: profile.layout,
                 sent_energy: None,
-                known: BTreeSet::new(),
+                known: interest::IdSet::default(),
+                crowd_radius: shared::constants::INTEREST_RADIUS,
                 stage,
                 pending: None,
                 chasing: None,
@@ -189,6 +194,9 @@ impl World {
                 played: 0,
                 rested: 0,
                 chat_ready: 0,
+                world_ready: 0,
+                whispered_by: None,
+                ignored: profile.ignored.into_iter().collect(),
                 inventory_dirty: !profile.inventory.is_empty(),
                 inventory: Container::from_items(self.layout.inventory, &profile.inventory),
                 ground_known: BTreeMap::new(),

@@ -5,7 +5,7 @@ use super::{Outbound, World};
 use shared::chat::{CHAT_GAP_TICKS, clean};
 use shared::protocol::ServerMessage;
 
-const SLOW_DOWN: &str = "You're talking too fast. That was not sent.";
+pub(super) const SLOW_DOWN: &str = "You're talking too fast. That was not sent.";
 
 /// An accepted message waiting for the end of the tick.
 pub(super) struct Said {
@@ -44,7 +44,10 @@ impl World {
     pub(super) fn stage_chat(&mut self, out: &mut Vec<Outbound>) {
         for said in std::mem::take(&mut self.said) {
             for (id, player) in &self.players {
-                if id.0 == said.speaker || player.known.contains(&said.speaker) {
+                if id.0 == said.speaker
+                    || player.known.contains(&said.speaker)
+                        && !World::is_ignoring(player, &said.name)
+                {
                     out.push(Outbound {
                         conn: player.conn,
                         msg: ServerMessage::Chat {

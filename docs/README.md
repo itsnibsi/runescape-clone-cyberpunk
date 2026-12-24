@@ -8,7 +8,7 @@ headings and read only that section. Finished plans are deleted; git history is 
 
 | File | Answers | Read when |
 |---|---|---|
-| `guides/README.md` | How to do common jobs | adding or changing something |
+| `guides/README.md` | How to do common jobs, hosting a server included (`guides/host.md`) | adding or changing something |
 | `vision.md` | What the game is meant to be | judging whether something belongs |
 | `STATUS.md` | Where we are, what's next, what waits for the user | every session, first |
 | `tech/rework-audit.md` | The rework: what is engine, script, frozen or deleted | any structural change |

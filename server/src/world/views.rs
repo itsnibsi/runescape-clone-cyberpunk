@@ -1,6 +1,8 @@
 //! Part of `World`: views. Split from `mod.rs` with no change in behaviour.
 
+use super::interest::{chebyshev, crowd_radius};
 use super::*;
+use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS};
 
 impl World {
     /// Stages 6 and 8 for each recipient, in player-id order: update who it can see, then send what changed.
@@ -11,13 +13,20 @@ impl World {
     pub(super) fn stage_views(&mut self, moves: Vec<EntityMove>, out: &mut Vec<Outbound>) {
         // Everyone in the world by id (players and NPCs share the id space) and where they stand, behind a grid so that
         // each player only looks at what is near.
-        let mut entities: Vec<(u32, TileCoord)> = self
+        let seen = |id: u32, at: TileCoord, player: bool, when: Option<usize>| Seen {
+            id,
+            at,
+            jumped: self.jumped.contains(&id),
+            player,
+            when,
+        };
+        let mut entities: Vec<Seen> = self
             .players
             .values()
-            .map(|p| (p.id.0, p.pos))
-            .chain(self.npcs.iter().map(|(&id, n)| (id, n.pos)))
+            .map(|p| seen(p.id.0, p.pos, true, None))
+            .chain((self.npcs.iter()).map(|(&id, n)| seen(id, n.pos, false, n.scene.when)))
             .collect();
-        entities.sort_unstable_by_key(|e| e.0);
+        entities.sort_unstable_by_key(|e| e.id);
         let grid = EntityGrid::new(&entities);
         // What shows on each player now, and who differs from what onlookers were last told.
         let looks: BTreeMap<u32, (Vec<u32>, bool)> = self
@@ -90,25 +99,32 @@ impl World {
             .map(|(&id, _)| id)
             .collect();
         let tick = self.tick;
-        // The NPCs that are only there at some stage, and under which condition.
-        let sometimes: BTreeMap<u32, Option<usize>> = self
-            .npcs
-            .iter()
-            .filter(|(_, n)| n.scene.when.is_some())
-            .map(|(&id, n)| (id, n.scene.when))
-            .collect();
         // Who each player stops and starts seeing, decided from the world as it is now, in ascending id order.
-        let mut near = Vec::new();
-        let mut changes: Vec<(Vec<u32>, Vec<EntityState>)> = Vec::with_capacity(self.players.len());
+        let mut near = Near::default();
+        let mut changes: Vec<(Vec<u32>, Vec<EntityState>, i32)> =
+            Vec::with_capacity(self.players.len());
         for (&id, player) in &self.players {
-            grid.near(player.pos, &mut near);
-            let there = |id: u32| {
-                sometimes
-                    .get(&id)
-                    .is_none_or(|&when| player.stage.shows(when))
+            grid.near(&entities, player.pos, &mut near);
+            let there = |e: &Seen| e.when.is_none() || player.stage.shows(e.when);
+            // In a crowd only the nearest are shown, and whoever is in their party.
+            let radius = match self.cfg.crowd {
+                None => player.crowd_radius,
+                Some(most) => {
+                    let distances: Vec<i64> = (near.iter().map(|i| &entities[i]))
+                        .filter(|e| e.player && e.id != id.0)
+                        .map(|e| chebyshev(player.pos, e.at))
+                        .collect();
+                    crowd_radius(player.crowd_radius, most, &distances)
+                }
+            };
+            let lost_in_it = |e: &Seen, band: i32| {
+                e.player
+                    && radius < INTEREST_RADIUS
+                    && chebyshev(player.pos, e.at) > i64::from(radius + band)
+                    && !self.in_party_with(id, e.id)
             };
             let mut known = player.known.iter().copied().peekable();
-            let mut seen = near.iter().map(|&i| entities[i as usize]).peekable();
+            let mut seen = near.iter().map(|i| entities[i]).peekable();
             let (mut left, mut entered) = (Vec::new(), Vec::new());
             loop {
                 let (k, s) = (known.peek().copied(), seen.peek().copied());
@@ -116,7 +132,7 @@ impl World {
                     (None, None) => break,
                     (Some(_), None) => Ordering::Less,
                     (None, Some(_)) => Ordering::Greater,
-                    (Some(k), Some((s, _))) => k.cmp(&s),
+                    (Some(k), Some(s)) => k.cmp(&s.id),
                 };
                 match (order, k, s) {
                     // Known but not near any more, or gone, or on another plane.
@@ -125,36 +141,37 @@ impl World {
                         left.push(k);
                     }
                     // Known and near: stays unless it jumped or is beyond the hysteresis band.
-                    (Ordering::Equal, Some(k), Some((_, pos))) => {
+                    (Ordering::Equal, Some(k), Some(e)) => {
                         known.next();
                         seen.next();
-                        if self.jumped.contains(&k)
-                            || !there(k)
-                            || visibility_change(true, player.pos, pos) == Change::Leave
+                        if e.jumped
+                            || !there(&e)
+                            || lost_in_it(&e, INTEREST_HYSTERESIS)
+                            || visibility_change(true, player.pos, e.at) == Change::Leave
                         {
                             left.push(k);
                         }
                     }
                     // Not known and near: enters if in range.
-                    (_, _, Some((other, pos))) => {
+                    (_, _, Some(e)) => {
                         seen.next();
-                        if other != id.0
-                            && there(other)
-                            && visibility_change(false, player.pos, pos) == Change::Enter
+                        if e.id != id.0
+                            && there(&e)
+                            && !lost_in_it(&e, 0)
+                            && visibility_change(false, player.pos, e.at) == Change::Enter
                         {
-                            entered.push(self.entity_state(other, pos));
+                            entered.push(self.entity_state(e.id, e.at));
                         }
                     }
                     _ => break,
                 }
             }
-            changes.push((left, entered));
+            changes.push((left, entered, radius));
         }
-        for ((_, player), (left, entered)) in self.players.iter_mut().zip(changes) {
+        for ((_, player), (left, entered, radius)) in self.players.iter_mut().zip(changes) {
+            player.crowd_radius = radius;
             let id = player.id;
-            for gone in &left {
-                player.known.remove(gone);
-            }
+            player.known.update(&left, &[]);
             let seen_before = &player.known;
             // Someone arriving is described if they wear anything; someone already here when it changes.
             let arrived = entered.iter().map(|e| e.id).filter(|id| {
@@ -246,7 +263,7 @@ impl World {
                     },
                 });
             }
-            player.known.extend(entered_ids);
+            player.known.update(&[], &entered_ids);
             if player.sent_energy != Some(player.run_energy) {
                 player.sent_energy = Some(player.run_energy);
                 out.push(Outbound {

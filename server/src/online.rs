@@ -15,9 +15,32 @@ pub struct OnlineClaim {
     key: String,
 }
 
+/// Why a claim was not given.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refused {
+    Already,
+    Full,
+}
+
 impl OnlineSet {
     fn lock(&self) -> std::sync::MutexGuard<'_, HashSet<String>> {
         self.0.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    /// [`Self::claim`], unless `most` are in already.
+    pub fn claim_one_of(&self, key: &str, most: usize) -> Result<OnlineClaim, Refused> {
+        let mut set = self.lock();
+        if set.contains(key) {
+            return Err(Refused::Already);
+        }
+        if set.len() >= most {
+            return Err(Refused::Full);
+        }
+        set.insert(key.to_string());
+        Ok(OnlineClaim {
+            set: self.clone(),
+            key: key.to_string(),
+        })
     }
 
     /// Atomically claim `key` (a canonical name key). `None` if it is already claimed.
@@ -63,6 +86,16 @@ mod tests {
         drop(claim);
         assert!(set.is_empty());
         assert!(set.claim("bob").is_some());
+    }
+
+    #[test]
+    fn a_full_world_takes_nobody_until_somebody_leaves() {
+        let set = OnlineSet::default();
+        let bob = set.claim_one_of("bob", 1).expect("room");
+        assert_eq!(set.claim_one_of("bob", 1).err(), Some(Refused::Already));
+        assert_eq!(set.claim_one_of("al", 1).err(), Some(Refused::Full));
+        drop(bob);
+        assert!(set.claim_one_of("al", 1).is_ok());
     }
 
     #[test]

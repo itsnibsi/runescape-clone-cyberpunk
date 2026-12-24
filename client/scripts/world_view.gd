@@ -114,6 +114,15 @@ signal connection_lost(message: String)
 ## Who to log in as, and which database file the local server uses. Set before adding the node to the tree; the
 ## defaults come from `--name=` / `--db=` and then from the user data directory.
 var player_name := ""
+## How a line on each channel is led in, and its colour.
+var _channels := {
+	"world": ["[World] %s", UiTheme.CHAT_WORLD],
+	"party": ["[Party] %s", UiTheme.CHAT_PARTY],
+	"whisper_from": ["From %s", UiTheme.CHAT_WHISPER],
+	"whisper_to": ["To %s", UiTheme.CHAT_WHISPER],
+}
+## Join this server instead of starting our own: `{host, port, password, create, authority}`; empty plays on this computer.
+var remote := {}
 var db_path := ""
 
 var conn: Node
@@ -359,7 +368,14 @@ func _ready() -> void:
 	var link := get_node_or_null("/root/JigLink")
 	if link != null and OS.is_debug_build():
 		link.say_requested.connect(_say)
-	if not conn.start_local(_server_path(), content_path(), _db_path(), _player_name()):
+	var joined: bool
+	if remote.is_empty():
+		joined = conn.start_local(_server_path(), content_path(), _db_path(), _player_name())
+	else:
+		joined = conn.sign_in(remote.host, remote.port, _player_name(), remote.password, remote.create, content_path(),
+			remote.get("authority", ""))
+		remote.password = ""  # not needed again, so not kept
+	if not joined:
 		_show_banner(conn.last_error())
 		start_failed.emit.call_deferred(conn.last_error())
 	if Phone.touch():
@@ -1401,6 +1417,9 @@ func _handle_event(event: Dictionary) -> void:
 			messages.add_line(event.text, event.name)
 			if views.has(event.speaker):
 				views[event.speaker].say(event.text)
+		"channel_chat":
+			var kind: Array = _channels[event.channel]
+			messages.add_line(event.text, kind[0] % event.name, kind[1])
 		"bank_opened":
 			_open_bank(event.items)
 		"bank":

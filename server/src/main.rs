@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+use server::access::{Access, Limits};
 use server::cli::{USAGE, parse_args};
 use server::net::{NetConfig, ServerConfig, start_server};
 use server::script::{Reloader, ScriptHost, read_sources};
@@ -50,6 +51,23 @@ async fn main() {
         .init();
     tracing::info!("{DISPLAY_NAME} server starting (tick = {TICK_MS} ms)");
 
+    let tls = cli.tls.as_ref().map(|(cert, key)| {
+        server::tls::load(cert, key).unwrap_or_else(|e| {
+            tracing::error!("{e}");
+            std::process::exit(1);
+        })
+    });
+    let access = if cli.online {
+        let mut limits = Limits::default();
+        if let Some(most) = cli.max_players {
+            limits.players = most;
+            limits.connections = most.saturating_add(most / 2).saturating_add(10);
+        }
+        Access::accounts(limits)
+    } else {
+        Access::Local
+    };
+
     // Checked before anything listens.
     let content = Content::load(&cli.content).unwrap_or_else(|e| unusable(&cli.content, &e));
     let map = load_maps(&cli.content, &content.defs).unwrap_or_else(|e| unusable(&cli.content, &e));
@@ -69,6 +87,9 @@ async fn main() {
             eprintln!("{e}");
             std::process::exit(1);
         });
+    if cli.online {
+        world = world.online();
+    }
     if let Some(n) = cli.autosave_ticks {
         world.autosave_ticks = n;
     }
@@ -95,7 +116,10 @@ async fn main() {
         reload,
         scripts: Some(scripts),
         scene,
+        bind: cli.bind,
         port: cli.port,
+        access,
+        tls,
         db_path: cli.db.clone(),
         world,
         fingerprint: map.fingerprint,

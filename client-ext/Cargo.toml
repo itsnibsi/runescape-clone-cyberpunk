@@ -13,11 +13,15 @@ shared.workspace = true
 godot.workspace = true
 thiserror.workspace = true
 sysinfo.workspace = true
+rustls.workspace = true
+webpki-roots.workspace = true
 
 [dev-dependencies]
 server = { path = "../server" }
 tokio.workspace = true
 rand.workspace = true
+rcgen.workspace = true
+tempfile.workspace = true
 
 [lints]
 workspace = true

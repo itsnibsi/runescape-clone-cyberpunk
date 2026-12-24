@@ -9,7 +9,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
 
 1. **Input** (`stage_input`, `input.rs`). `Join` / `Intent` / `Leave` in arrival order; at most 4 messages per connection
    (`DEFAULT_MAX_INTENTS_PER_TICK`), the rest are dropped. Walks and actions are checked, the latest valid one per player is
-   kept and pathfound once after the queue. Everything else (chat and `::` commands, inventory, equipment, bank, shop,
+   kept and pathfound once after the queue. Everything else (chat, `/` and `::` commands, inventory, equipment, bank, shop,
    make and dialogue messages, `Ride`, `SetRun`, ...) takes effect as it is read. Orders from a tram rider are refused.
    Ability presses are heard after the orders, so one sent with an attack has a target.
    Then: close conversations ended by the new orders, run `interrupt` handlers, apply reloaded scripts, send notices.
@@ -33,7 +33,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
    ability replaces the ordinary swing; otherwise, when the swing timer is up, the engine raises `swing` and the script
    decides the blow. A player follows a target that moved away; fights end in safe zones. Once a beat, quiet players
    lose adrenaline and heal.
-5. **NPC AI** (`stage_npcs`, `npc.rs`), in entity-id order: an NPC with sight picks a target; one with a target closes in or
+5. **NPC AI** (`stage_npcs`, `npc.rs`), in entity-id order (who stands where is noted by 16-tile place when the stage starts): an NPC with sight picks a target; one with a target closes in or
    gives up past its leash; one without heals, walks home, or takes a wandering or route step.
 6. **Upkeep:** ground items (`stage_items`), recovery caches, respawns, shop restock and clearing (`stage_shops`), playtime.
 7. **Autosave** (`stage_autosave`): one save per player every 600 ticks, staggered by connection id; leaves queue one too.
@@ -55,7 +55,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
 - Before each tick it takes up to `MAX_EVENTS_PER_TICK` (8192) `NetEvent`s without blocking.
 - On a dev server `::tick pause | step [n] | resume` is answered by the runner and never reaches the world. While held,
   nothing ticks, each connection keeps its newest 4 messages, and anyone leaving ends the pause.
-- Outbound messages are sent with `try_send`; a full or closed queue drops that connection (the world gets a `Leave` next
+- All a connection gets in a tick is one entry of its queue, sent with `try_send`; a full or closed queue drops that connection (the world gets a `Leave` next
   tick).
 - A tick over 50 ms is logged as `warn`, over 100 ms as `error`. A `dev` server also sends `DevStats` once a second.
 - Shutdown stops after the current tick and disconnects everyone with `ServerShutdown`.
@@ -74,6 +74,8 @@ knows itself, and visibility can be asymmetric inside the hysteresis band.
   `left` entry and no move.
 - `Sync` carries the recipient's own move plus moves of entities known before this tick and still known after.
 - A joining player gets `Welcome`, then `Visibility` with everyone in range, who see the newcomer in the same tick.
+- On an online server (`WorldConfig::crowd`, 200) a player in a crowd sees other players less far: 28, 20, 14, 10 or 7 tiles, the widest that
+  shows no more than that many, and wider again only at four fifths of it. Party members are always shown (ADR 0036).
 - Candidates come from a 64-tile cell grid (`interest::EntityGrid`, ADR 0030), so cost follows how many are near. A crowd
   that all sees each other is still O(players squared) in what is sent (`performance.md`).
 

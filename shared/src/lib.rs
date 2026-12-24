@@ -23,6 +23,7 @@ pub mod pathfinding;
 pub mod protocol;
 pub mod reach;
 pub mod shop;
+pub mod social;
 pub mod stages;
 pub mod stats;
 pub mod ui;

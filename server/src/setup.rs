@@ -33,6 +33,11 @@ pub fn world_config(
 
 /// A whole world over the content under `root`, with its scripts, ready to tick.
 pub fn build_world(root: &Path, seed: u64, dev: bool) -> Result<World, String> {
+    build_world_with(root, seed, dev, false)
+}
+
+/// [`build_world`], or with `online` the way a server for many runs it.
+pub fn build_world_with(root: &Path, seed: u64, dev: bool, online: bool) -> Result<World, String> {
     let content = Content::load(root).map_err(|e| format!("content: {e:?}"))?;
     let map = shared::map::load_maps(root, &content.defs).map_err(|e| format!("maps: {e:?}"))?;
     let scene = Scene::new(&content, &map);
@@ -41,6 +46,7 @@ pub fn build_world(root: &Path, seed: u64, dev: bool) -> Result<World, String> {
         autosave_ticks: 0,
         ..world_config(root, &content, &map, dev)?
     };
+    let cfg = if online { cfg.online() } else { cfg };
     let scripts = ScriptHost::load(
         &read_sources(root).map_err(|e| format!("scripts: {e:?}"))?,
         &content,

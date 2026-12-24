@@ -95,6 +95,36 @@ impl AccountRepo for SqliteStore {
         tx.commit().await?;
         Ok(account)
     }
+
+    async fn password_hash(&self, key: &str) -> Result<Option<String>, StoreError> {
+        let row: Option<(Option<String>,)> =
+            sqlx::query_as("SELECT password_hash FROM accounts WHERE username_key = ?")
+                .bind(key)
+                .fetch_optional(&self.pool)
+                .await?;
+        Ok(row.and_then(|r| r.0))
+    }
+
+    async fn create_account(
+        &self,
+        username: &str,
+        key: &str,
+        password_hash: &str,
+        now: i64,
+    ) -> Result<bool, StoreError> {
+        let done = sqlx::query(
+            "INSERT INTO accounts (username, username_key, password_hash, created_at, last_login) \
+             VALUES (?, ?, ?, ?, ?) ON CONFLICT (username_key) DO NOTHING",
+        )
+        .bind(username)
+        .bind(key)
+        .bind(password_hash)
+        .bind(now)
+        .bind(now)
+        .execute(&self.pool)
+        .await?;
+        Ok(done.rows_affected() == 1)
+    }
 }
 
 impl CharacterRepo for SqliteStore {
@@ -222,6 +252,7 @@ mod tests {
             charge: shared::implant::CHARGE_MAX,
             known_stops: Some(Vec::new()),
             lost: Vec::new(),
+            ignored: Vec::new(),
             vars: Vec::new(),
             skills: Vec::new(),
             pools: Vec::new(),
@@ -257,6 +288,22 @@ mod tests {
         assert_eq!(last.0, 20);
         let other = s.find_or_create("Alice", "alice", 30).await.unwrap();
         assert_ne!(other.id, a.id);
+    }
+
+    #[tokio::test]
+    async fn an_account_with_a_password_is_made_once() {
+        let s = store().await;
+        assert_eq!(s.password_hash("bob").await.unwrap(), None);
+        assert!(s.create_account("Bob", "bob", "hash 1", 1).await.unwrap());
+        assert!(!s.create_account("BOB", "bob", "hash 2", 2).await.unwrap());
+        assert_eq!(
+            s.password_hash("bob").await.unwrap().as_deref(),
+            Some("hash 1")
+        );
+        // One from a local game has no password, and nobody can give it one by signing up.
+        s.find_or_create("Al", "al", 3).await.unwrap();
+        assert!(!s.create_account("Al", "al", "hash 3", 4).await.unwrap());
+        assert_eq!(s.password_hash("al").await.unwrap(), None);
     }
 
     #[tokio::test]

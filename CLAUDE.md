@@ -22,10 +22,9 @@ remains. Cyberpunk here is advanced technology plus social decay, not a palette 
    in corporate PR, ads and bureaucracy. Never wall-to-wall jokes, never relentless misery.
 5. **Readable and tactile.** Every clickable thing has a clear silhouette, a hover cursor, a right-click menu and an
    examine text. The beat feels deliberate while input is answered at once.
-6. **Single-player first; the server boundary is the only MMO tax we pay.** The server is authoritative even on
-   localhost because it keeps rules, saves and tests honest. The interest grid is built (ADR 0030, it made the tick 3x
-   faster and costs 60 lines); nothing further is built for multiplayer (Postgres, rate limits, account services,
-   reconnect) until a second human is about to play.
+6. **One game, alone or together.** The user wants a large MMO (2026-12-24, ADR 0036): `docs/plans/2026-12-24-online.md`
+   has the stages, build them in order. Playing alone stays the same server with no account, and must never get worse
+   for it. The server is authoritative even on localhost: it keeps rules, saves and tests honest.
 
 ### Hard rules (anti-goals)
 - **No pay-to-win and no microtransactions** of any kind: no loot boxes, paid boosts or premium currency.
@@ -59,7 +58,7 @@ art passes until the thin slice stands.
 
 ## Milestones
 1 (vertical slice) and 2 (east along the Line to Pleasant Acres) are complete (history in git). The current
-milestone, its plan and what's next live in `docs/STATUS.md`. The Exchange, multiplayer, crews, Construction,
+milestone, its plan and what's next live in `docs/STATUS.md`. The Exchange, crews, Construction,
 Netrunning and other regions come later.
 
 ## Sessions: find things cheaply

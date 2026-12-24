@@ -9,10 +9,16 @@ Code: `shared/src/protocol/`. The messages and their fields are documented on `C
 read. `decode` also rejects trailing bytes. After a framing or decode error the stream is out of sync: close the
 connection.
 
+## TLS and limits (ADR 0036)
+A server given a certificate speaks TLS 1.3 from the first byte, with the same frames inside. The client uses it for every
+address but its own machine. Limits per address and per connection are `access::Limits`; someone sending too much is read more
+slowly, not dropped. Too many connections from an address are closed before a word.
+
 ## Handshake and login (`server/src/net.rs`)
 1. `Hello { protocol_version, client_name }`, within 5 s of connecting. The server answers `HelloReply::Accepted`, or
    `VersionMismatch` followed by `Disconnect`.
-2. `Login { name }`, within a further 5 s. Names follow `shared::names`; `canonical_key` decides uniqueness. The server
+2. `Login { name }`, within a further 5 s, or `SignIn { name, password, create }` on a server started with `--online`; the
+   other one is refused with `PasswordNeeded` or `NoAccounts`. Names follow `shared::names`; `canonical_key` decides uniqueness. The server
    answers `LoginReply::Accepted { fingerprint }` (a client whose maps give another fingerprint leaves), then `Welcome`
    through the tick, or `Rejected(reason)` and closes. `AlreadyLoggedIn` can briefly follow a logout: the name is
    released once the final save is handed to persistence, so a client may retry.
@@ -36,6 +42,10 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
   change goes to everyone, near or far. The state is the world's and is not saved.
 - **Jumps:** `Departing { to, ticks }` announces a move, `Teleported` performs it, `ticks == 0` calls it off.
 - **Layout:** the server stores `SetLayout` unread (at most `MAX_LAYOUT_BYTES`, ADR 0011) and sends it back after `Welcome`.
+
+- **Channels:** `Chat` carries everything typed, and a line starting with `/` is a command (`shared/src/social.rs`). `ChannelChat` is
+  what the world, a party or a whisper says; `WhisperTo` is the echo to the one who sent it. Answers come as `Notice`s.
+- **Parcels:** everything the server has for a connection in one tick is written at once, still as separate frames.
 
 ## Changing the protocol
 - postcard encodes enum variants by **index**, so message enums are **append-only**: new variants go last; never reorder,

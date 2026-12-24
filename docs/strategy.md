@@ -35,6 +35,7 @@ and a protocol are kept because they make rules testable and saves safe. The int
 tick 26 of 32 ms at 500 players, so it was fixed (ADR 0030); that is the last multiplayer-driven change. Postgres-
 readiness, rate limiting, account services and reconnect are removed from the active backlog until a second human is
 about to play. Revisit if multiplayer becomes a dated goal.
+**Overturned 2026-12-24:** the user asked for a large MMO (`plans/2026-12-24-online.md`, ADR 0036).
 
 **D3. Do not rewrite the server into the client process.** Measured (ADR 0031): the server listens in **160 ms** in a
 release build and 1.4 s in a debug build; the cost is parsing content unoptimised, not the child process. Keep the

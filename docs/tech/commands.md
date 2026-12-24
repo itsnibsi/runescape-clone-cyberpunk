@@ -47,7 +47,7 @@ CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `ca
   something usable or someone in it, buildings with no reachable side, usable things with room for fewer than 3 people, one-tile
   corridors 5+ long, lamps stacked on one tile, and with `--area` the walkable ground over 12 tiles from any lamp, plus a
   character plan sheet of the area (north up). Run it on a copy of `content/` with `--write` applied if ids are mid-edit.
-- **Load benchmark:** `cargo run --release -p server --bin bench_tick -- [--players 1,50,200,500] [--npcs 100] [--ticks 200] [--seed 1] [--area 120] [--activity 10] [--json]`
+- **Load benchmark:** `cargo run --release -p server --bin bench_tick -- [--players 1,50,200,500] [--npcs 100] [--ticks 200] [--seed 1] [--area 120] [--activity 10] [--online] [--json]`
   populates the real content world with N seeded players doing walk/gather/fight/chat and prints mean, p95, p99 and max per stage group
   plus encode time; exit 1 if p99 is over 50 ms. Equal `digest` and `out` lines mean two builds behave identically. `docs/tech/performance.md`.
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,
@@ -73,6 +73,7 @@ CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `ca
 - Server alone: `cargo run -p server -- --port 0 [--db <path>|:memory:] [--content <dir>] [--exit-on-stdin-close] [--dev]`
   prints `LISTENING 127.0.0.1:<port>`; `--dev` allows the `::` commands and rereads edited scripts, data and maps; `RUST_LOG=debug`
   shows per-tick timing.
+- For others to join: `server --online`, with `--bind`, `--tls-cert`, `--tls-key` and `--max-players` (`docs/guides/host.md`).
 
 ## Content
 - `cargo run -p content-check` checks content and scripts, every problem with its file and line, and lists texts that still say TODO; `-- --write` after adding content (ids, typings, schemas);

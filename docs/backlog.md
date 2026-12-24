@@ -28,16 +28,15 @@ repeated here.
   (today it sets the var and teleports); keep the amber "moves seen" arrows between sessions.
 
 ## Server, network and accounts
-- Network hardening: connection cap, per-IP limits, rate limiting beyond the 4-intents-per-tick cap.
 - Tick input record/replay file for deterministic replay of a whole session.
-- Batch `Sync` per grid cell (interest management itself is grid-backed since ADR 0030; the remaining crowd cost is output).
+- Views on several threads; batch `Sync` per grid cell (the remaining crowd cost, `performance.md`).
 - Pathfinding beyond the slice (worst case ~0.8 ms, `docs/design/pathfinding.md`): smaller window for short targets,
   early exit or jump-point search, before tens of concurrent players.
 - Entities larger than 1x1, entity blocking, doors and dynamic collision, projectile line of sight.
 - Immediate saves for economically important events once trades and the Exchange exist (`docs/design/persistence.md`).
-- Passwords and the online account service (`password_hash` is reserved), several characters per account, character
-  creation, name changes, account deletion.
-- Client reconnect after a dropped connection; connecting to a remote server (`connect_to` exists).
+- Password change and reset, several characters per account, character creation, name changes, account deletion.
+- Friends list; a party window (parties are chat commands for now); joining a server without holding the client still meanwhile.
+- Client reconnect after a dropped connection.
 - Client retry on `AlreadyLoggedIn` right after a logout (the server frees the name one tick later).
 - Login takes ~7 s from F5 (user playtest 2026-12-08): server start and connect 5.5 s, map build 1 s; the same start
   is ~0.1 s from the command line. Cause unknown; starting the server before Play is one option.
