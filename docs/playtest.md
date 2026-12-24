@@ -4,7 +4,7 @@ Eight things wait on you: **the Dead Tower's town** (first, 10 minutes), the **q
 **combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
 the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
-Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/quality-passes`. Dev commands go in
+Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `main`. Dev commands go in
 the chat box.
 
 ## The Dead Tower's town, 10 minutes
@@ -39,8 +39,7 @@ By hand, without the `::item` lines, both stages should take about half an hour 
 
 **Sweepers** now rear back and mark your tile every third swing: step off it before it fills. Is there time enough?
 
-**What it cannot tell you yet:** how loud and how rich *Rip* should be is a first guess; sweepers strike without a
-wind-up you can see. So do not judge the salvaging or the fights from this.
+**What it cannot tell you yet:** how loud and how rich *Rip* should be is a first guess.
 
 ## The quality passes, 25 minutes
 Seen by Claude in pictures and short clips only; nobody has walked them, and nobody has heard the sound.

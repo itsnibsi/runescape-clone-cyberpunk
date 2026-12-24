@@ -54,7 +54,7 @@ now and Postgres-ready. Windows and Linux are built and tested in CI; macOS is a
 ## Direction: the rework (2026-12-21)
 The engine knows primitives only; rules (combat, skills, banks, shops, quests) are TOML + Luau, and the world, data and UI
 are made with in-game editor tools (`docs/plans/2026-12-21-rework.md`, `docs/tech/decisions/0032-engine-contract-and-scripting.md`,
-`docs/tech/rework-audit.md`). Work on `rework/fresh-start`. New game rules go in scripts, not Rust. No worldbuilding or
+`docs/tech/rework-audit.md`). Work on `main`. New game rules go in scripts, not Rust. No worldbuilding or
 art passes until the thin slice stands.
 
 ## Milestones
