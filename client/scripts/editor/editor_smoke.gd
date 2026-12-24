@@ -1008,7 +1008,7 @@ func _catalogued(kind: String, wanted: Callable) -> String:
 
 ## A `width` x `height` rectangle near the spawn with ground, nothing on it, and no hills.
 func _find_clear(width: int, height: int) -> Rect2i:
-	for ring in range(0, 90, 2):
+	for ring in range(0, 240, 2):
 		for dx in range(-ring, ring + 1, 2):
 			for dy in range(-ring, ring + 1, 2):
 				if maxi(absi(dx), absi(dy)) != ring:

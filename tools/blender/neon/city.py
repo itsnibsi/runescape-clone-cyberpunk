@@ -856,8 +856,8 @@ def city_cart_heap(m):
                                               (-0.7, 0.35, 0.95, 55, -18), (0.75, -0.35, 1.05, -60, 24),
                                               (-0.1, 0.05, 1.6, 20, -40), (-1.65, 0.6, 0.35, -75, 0))):
         _dead_cart(m, x, y, z, turn, tip, ("rust", "paint_blue", "paint_grey", "paint_teal", "rust", "paint_yellow", "paint_grey")[k])
-    for k, (x, y, lean, height) in enumerate(((-2.0, -0.6, -28, 2.0), (-0.4, -1.05, 16, 1.7), (1.2, 0.8, -10, 2.4),
-                                              (2.1, 0.3, 34, 1.8), (0.4, 0.9, 22, 2.1))):
+    for k, (x, y, lean, height) in enumerate(((-1.3, -0.6, -28, 2.0), (-0.4, -1.05, 16, 1.7), (1.2, 0.8, -10, 2.4),
+                                              (1.4, 0.3, 34, 1.8), (0.4, 0.9, 22, 2.1))):
         top = (x + height * math.sin(math.radians(lean)), y, height * math.cos(math.radians(lean)))
         m.rod((x, y, 0.1), top, 0.04, "galv", 5)
         m.box(top, (0.95, 0.05, 0.55), ("cloth_cream", "paint_blue", "paint_yellow", "cloth_red", "paint_teal")[k], 0.01,

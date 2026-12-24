@@ -513,12 +513,6 @@ y = 15
 rot = 0
 
 [[object]]
-key = "object.street_lamp_nk"
-x = 45
-y = 26
-rot = 0
-
-[[object]]
 key = "object.bench_nk"
 x = 36
 y = 21
@@ -588,12 +582,6 @@ rot = 0
 key = "object.billboard_chrome"
 x = 49
 y = 43
-rot = 0
-
-[[object]]
-key = "object.street_lamp_nk"
-x = 17
-y = 21
 rot = 0
 
 [[object]]
@@ -761,12 +749,6 @@ rot = 0
 [[object]]
 key = "object.street_lamp_nk"
 x = 4
-y = 35
-rot = 0
-
-[[object]]
-key = "object.street_lamp_nk"
-x = 39
 y = 35
 rot = 0
 
