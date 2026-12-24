@@ -4,32 +4,32 @@ square = { x = 18, y = -4 }
 
 [ground]
 rows = [
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -40,7 +40,7 @@ rows = [
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -357,3 +357,126 @@ key = "object.city_lamp"
 x = 1157
 y = -231
 rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1202
+y = -213
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1206
+y = -213
+rot = 1
+nudge = [50, 0]
+
+[[object]]
+key = "object.city_road_line"
+x = 1211
+y = -213
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1202
+y = -205
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1206
+y = -205
+rot = 1
+nudge = [50, 0]
+
+[[object]]
+key = "object.city_road_line"
+x = 1211
+y = -205
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1202
+y = -197
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1206
+y = -197
+rot = 1
+nudge = [50, 0]
+
+[[object]]
+key = "object.city_road_line"
+x = 1211
+y = -197
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = -217
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = -216
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = -215
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = -214
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = -213
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1196
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1197
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1198
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1199
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1214
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1215
+y = -228
+rot = 1

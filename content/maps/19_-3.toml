@@ -528,12 +528,6 @@ y = -192
 rot = 1
 
 [[object]]
-key = "object.city_kerb"
-x = 1256
-y = -192
-rot = 1
-
-[[object]]
 key = "object.city_road_line"
 x = 1257
 y = -184

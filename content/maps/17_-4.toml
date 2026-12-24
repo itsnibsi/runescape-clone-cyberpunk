@@ -4,32 +4,32 @@ square = { x = 17, y = -4 }
 
 [ground]
 rows = [
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -40,7 +40,7 @@ rows = [
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "ccccccccccccdddddddddddddddddddddddddddddddddddddddddddddddddddd",
@@ -492,24 +492,6 @@ rot = 0
 
 [[object]]
 key = "object.city_valve"
-x = 1110
-y = -233
-rot = 0
-
-[[object]]
-key = "object.city_valve"
-x = 1125
-y = -233
-rot = 0
-
-[[object]]
-key = "object.city_valve"
-x = 1139
-y = -233
-rot = 0
-
-[[object]]
-key = "object.city_valve"
 x = 1119
 y = -244
 rot = 0
@@ -585,3 +567,107 @@ key = "object.city_lamp"
 x = 1098
 y = -231
 rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1089
+y = -213
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1089
+y = -205
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1089
+y = -197
+rot = 1
+
+[[object]]
+key = "object.city_valve"
+x = 1115
+y = -233
+rot = 0
+
+[[object]]
+key = "object.city_valve"
+x = 1125
+y = -233
+rot = 0
+
+[[object]]
+key = "object.city_valve"
+x = 1143
+y = -233
+rot = 0
+
+[[object]]
+key = "object.city_drip_garden"
+x = 1109
+y = -235
+rot = 0
+
+[[object]]
+key = "object.city_drip_garden"
+x = 1137
+y = -235
+rot = 0
+
+[[object]]
+key = "object.city_lit_awning"
+x = 1132
+y = -229
+rot = 2
+
+[[object]]
+key = "object.city_crossing"
+x = 1092
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1093
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1094
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1095
+y = -228
+rot = 1
+
+[[npc]]
+key = "npc.ring_pump_keeper"
+x = 1115
+y = -232
+route = [[1115, -232], [1125, -232], [1143, -232], [1125, -232]]
+
+[[npc]]
+key = "npc.ring_weeder_a"
+x = 1105
+y = -232
+
+[[npc]]
+key = "npc.ring_weeder_b"
+x = 1134
+y = -232
+
+[[npc]]
+key = "npc.ring_drip_child"
+x = 1121
+y = -238
+
+[[npc]]
+key = "npc.ring_grandparent"
+x = 1127
+y = -235

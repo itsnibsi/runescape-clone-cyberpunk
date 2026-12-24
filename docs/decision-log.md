@@ -234,3 +234,4 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **The impound yard's three people** (2026-12-24): "Yard clerk", "Claimant" and "Yard watchman" are job titles, not names,
   so they fit the queues' namelessness and cost nothing to rename. The claimant's bay is 24, the number the paint skips.
   **Revisit if** one of them earns a quest and needs a name.
+- **The ring's people have placeholder names** (2026-12-24): jobs, not names (Number attendant, Claimant, Pump keeper, Grandparent), keys `npc.ring_*`. **Revisit** when one gets a story.

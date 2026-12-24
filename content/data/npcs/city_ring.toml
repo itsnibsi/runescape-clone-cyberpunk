@@ -1,0 +1,61 @@
+# The people round the City's ring (docs/world/city-streets.md). Names are placeholders.
+
+[npc.ring_attendant]
+name = "Number attendant"
+examine = "Holds the number up. Lowers it. Holds it up again."
+model = "characters/clerk.tscn"
+
+[npc.ring_parent]
+name = "Waiting parent"
+examine = "Sitting on everything the family was allowed to bring."
+options = ["Talk to"]
+model = "characters/drifter.tscn"
+says = ["One bag each was the rule. We read it as one.", "They said an hour. They didn't say whose."]
+
+[npc.ring_waiting_child]
+name = "Waiting child"
+examine = "Has both eyes on the bag and one foot against it."
+model = "characters/kid_runner.tscn"
+
+[npc.ring_archivist]
+name = "Drum archivist"
+examine = "Reads each cover once before it goes in."
+model = "characters/shopkeeper.tscn"
+
+[npc.ring_claimant]
+name = "Claimant"
+examine = "Reads every label, then starts the row again."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+says = ["I'm in here somewhere. Under another spelling.", "Closed for not attending. I was in the queue to attend."]
+
+[npc.ring_pump_keeper]
+name = "Pump keeper"
+examine = "A quarter turn, an ear to the pipe, and on to the next."
+model = "characters/mechanic.tscn"
+
+[npc.ring_weeder_a]
+name = "Tenant"
+examine = "Weeding round something that may yet be a bean."
+model = "characters/fisher.tscn"
+
+[npc.ring_weeder_b]
+name = "Tenant"
+examine = "Has firm views on whose turn it was."
+model = "characters/worker.tscn"
+
+[npc.ring_drip_child]
+name = "Drip counter"
+examine = "Lost count at two hundred and began again, no complaints."
+model = "characters/kid_runner.tscn"
+
+[npc.ring_grandparent]
+name = "Grandparent"
+examine = "Keeps the warm end of the bench for whoever needs it."
+options = ["Talk to"]
+model = "characters/elder.tscn"
+says = [
+    "Sit a minute. The water will manage.",
+    "You've got the north-side face on. Eat something.",
+    "That drip is older than you. We plant under it.",
+]
