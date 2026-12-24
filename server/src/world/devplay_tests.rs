@@ -171,7 +171,7 @@ fn reset_skills_touches_only_skills() {
     assert_eq!(w.pos(c), TileCoord::new(40, 41, 0));
     let last = saves.last().unwrap();
     assert!(
-        last.snapshot
+        last.snapshot()
             .skills
             .iter()
             .all(|&(i, xp)| { xp == StatTable::shipped().start_xp(StatId(i)) })
@@ -195,7 +195,7 @@ fn reset_items_empties_every_holding_and_audits_each_item() {
         .map(|a| (a.item, a.count, a.reason))
         .collect();
     assert_eq!(lines, [(SCRIP, -957, "command"), (BAR, -5, "command")]);
-    assert!(saves.last().unwrap().snapshot.inventory.is_empty());
+    assert!(saves.last().unwrap().snapshot().inventory.is_empty());
 }
 
 #[test]
@@ -220,7 +220,7 @@ fn reset_quests_puts_vars_back_and_tells_the_client() {
 fn reset_all_is_a_new_character_at_home() {
     let (mut w, c) = kitted(None);
     let saves = saved(&mut w, c, "::reset all");
-    let snap = &saves.last().unwrap().snapshot;
+    let snap = &saves.last().unwrap().snapshot();
     assert_eq!(snap.position, TileCoord::new(32, 32, 0));
     assert_eq!(w.pos(c), TileCoord::new(32, 32, 0));
     assert!(snap.inventory.is_empty() && snap.bank.is_empty() && snap.worn.is_empty());
@@ -246,12 +246,12 @@ fn a_savestate_brings_everything_back() {
     let dir = tempfile::tempdir().unwrap();
     let (mut w, c) = kitted(Some(dir.path()));
     let id = w.world.player_for(c).unwrap();
-    let before = save_of(&w.world.players[&id]).snapshot;
+    let before = save_of(&w.world.players[&id]).snapshot.unwrap();
     say(&mut w, c, "::save prefight");
     assert!(dir.path().join("states").join("prefight.json").is_file());
     say(&mut w, c, "::reset all");
     let saves = saved(&mut w, c, "::load prefight");
-    let mut after = saves.last().unwrap().snapshot.clone();
+    let mut after = saves.last().unwrap().snapshot().clone();
     // Its clocks have run on by the ticks since.
     after.cache.as_mut().unwrap().ticks_left = 100_000;
     after.lost[0].ticks_left = 100_000;

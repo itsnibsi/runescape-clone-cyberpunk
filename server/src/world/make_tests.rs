@@ -303,7 +303,7 @@ fn choosing_closes_the_window_and_one_is_made_each_turn_up_to_the_amount() {
     assert_eq!((held(&w, c, SHIV), held(&w, c, SCRAP)), (1, 2));
     assert_eq!(texts(&out, c), ["You make a shiv."]);
     let save = w.world.drain_saves().pop().unwrap();
-    assert_eq!(changed(&save.snapshot.skills), [(1, 15)]);
+    assert_eq!(changed(&save.snapshot().skills), [(1, 15)]);
     let lines: Vec<_> = save
         .audit
         .iter()
@@ -414,7 +414,7 @@ fn cooking_takes_three_beats_and_burning_gives_the_burnt_thing_and_no_xp() {
     assert_eq!(texts(&out, c), ["You burn the eel."]);
     assert_eq!((held(&w, c, BURNT), held(&w, c, COOKED)), (1, 0));
     let save = w.world.drain_saves().pop().unwrap();
-    assert_eq!(changed(&save.snapshot.skills), []);
+    assert_eq!(changed(&save.snapshot().skills), []);
     let lines: Vec<_> = save.audit.iter().map(|a| (a.item, a.count)).collect();
     assert_eq!(lines, [(RAW, -1), (BURNT, 1)]);
 }

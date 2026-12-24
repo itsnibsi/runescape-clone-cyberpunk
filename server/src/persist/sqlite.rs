@@ -1,8 +1,10 @@
 //! SQLite implementation of the repositories. Parameterised queries only.
 
+use super::offers::{OFFERS_SCHEMA, OffersSnapshot, StoredExchange, TradeRecord};
 use super::snapshot::{CURRENT_SCHEMA, CharacterSnapshot};
 use super::{
-    Account, AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, SaveRequest, StoreError,
+    Account, AccountRepo, AuditEntry, CharacterRepo, ExchangeRepo, LoadedCharacter, SaveRequest,
+    StoreError,
 };
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePool, SqlitePoolOptions};
 use std::path::Path;
@@ -199,7 +201,15 @@ impl CharacterRepo for SqliteStore {
         // An early return drops the transaction, which rolls all of it back.
         let mut tx = self.pool.begin().await?;
         for save in saves {
-            write_character(&mut tx, save.character_id, &save.snapshot, &save.audit, now).await?;
+            let id = save.character_id;
+            if let Some(snapshot) = &save.snapshot {
+                write_character(&mut tx, id, snapshot, &[], now).await?;
+            }
+            if let Some(offers) = &save.offers {
+                write_offers(&mut tx, id, offers, now).await?;
+            }
+            log_trades(&mut tx, &save.trades, now).await?;
+            log_items(&mut tx, &save.audit, now).await?;
         }
         tx.commit().await?;
         Ok(())
@@ -211,6 +221,84 @@ impl CharacterRepo for SqliteStore {
         tx.commit().await?;
         Ok(())
     }
+}
+
+impl ExchangeRepo for SqliteStore {
+    async fn load_exchange(&self, keep: u32) -> Result<StoredExchange, StoreError> {
+        let rows: Vec<(i64, i64, String)> = sqlx::query_as(
+            "SELECT character_id, schema_version, data FROM exchange_offers ORDER BY character_id",
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        let mut offers = Vec::new();
+        for (character_id, version, data) in rows {
+            let version = u32::try_from(version).unwrap_or(0);
+            let stored = OffersSnapshot::from_stored(version, &data).map_err(|reason| {
+                StoreError::UnreadableOffers {
+                    character_id,
+                    reason,
+                }
+            })?;
+            offers.push((character_id, stored));
+        }
+        let trades: Vec<(i64, i64, i64)> = sqlx::query_as(
+            "SELECT item, count, price FROM \
+             (SELECT id, item, count, price, ROW_NUMBER() OVER (PARTITION BY item ORDER BY id DESC) AS age \
+              FROM exchange_trades) WHERE age <= ? ORDER BY id",
+        )
+        .bind(i64::from(keep))
+        .fetch_all(&self.pool)
+        .await?;
+        let whole = |n: i64| u32::try_from(n).unwrap_or(0);
+        let trades = trades
+            .into_iter()
+            .map(|(item, count, price)| (whole(item), whole(count), whole(price)))
+            .collect();
+        Ok(StoredExchange { offers, trades })
+    }
+}
+
+async fn write_offers(
+    tx: &mut sqlx::SqliteConnection,
+    character_id: i64,
+    offers: &OffersSnapshot,
+    now: i64,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO exchange_offers (character_id, schema_version, data, updated_at) VALUES (?, ?, ?, ?) \
+         ON CONFLICT (character_id) DO UPDATE SET schema_version = excluded.schema_version, \
+         data = excluded.data, updated_at = excluded.updated_at",
+    )
+    .bind(character_id)
+    .bind(i64::from(OFFERS_SCHEMA))
+    .bind(offers.to_json())
+    .bind(now)
+    .execute(&mut *tx)
+    .await?;
+    Ok(())
+}
+
+async fn log_trades(
+    tx: &mut sqlx::SqliteConnection,
+    trades: &[TradeRecord],
+    now: i64,
+) -> Result<(), sqlx::Error> {
+    for trade in trades {
+        sqlx::query(
+            "INSERT INTO exchange_trades (at, tick, item, count, price, buyer_id, seller_id) \
+             VALUES (?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(now)
+        .bind(shared::numeric::sat_i64(trade.tick))
+        .bind(i64::from(trade.item))
+        .bind(i64::from(trade.count))
+        .bind(i64::from(trade.price))
+        .bind(trade.buyer)
+        .bind(trade.seller)
+        .execute(&mut *tx)
+        .await?;
+    }
+    Ok(())
 }
 
 async fn write_character(
@@ -260,6 +348,7 @@ async fn log_items(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::persist::offers::StoredBought;
     use shared::coords::TileCoord;
     use shared::names::{canonical_key, validate_name};
 
@@ -491,5 +580,79 @@ mod tests {
         let err = SqliteStore::open(&path).await.err().expect("must fail");
         assert!(matches!(err, StoreError::Open { .. }));
         assert!(err.to_string().contains("no_such_dir"), "{err}");
+    }
+
+    #[tokio::test]
+    async fn offers_trades_and_their_log_lines_are_written_together_and_read_back() {
+        let s = store().await;
+        let c = login(&s, "Mara Voss", 1, 32).await;
+        let trade = |count, price| TradeRecord {
+            tick: 1,
+            item: 7,
+            count,
+            price,
+            buyer: c.id,
+            seller: c.id,
+        };
+        let stored = OffersSnapshot {
+            offers: Vec::new(),
+            bought: vec![StoredBought {
+                item: 7,
+                count: 2,
+                left: 600,
+            }],
+        };
+        let save = SaveRequest {
+            character_id: c.id,
+            offers: Some(stored.clone()),
+            trades: vec![trade(1, 10), trade(2, 20), trade(3, 30)],
+            audit: vec![AuditEntry {
+                tick: 1,
+                character_id: None,
+                item: 12,
+                count: -1,
+                reason: "exchange_tax",
+            }],
+            ..SaveRequest::default()
+        };
+        // Somebody who is not there takes the lot down with them.
+        let nobody = SaveRequest {
+            character_id: 999,
+            offers: Some(OffersSnapshot::default()),
+            ..SaveRequest::default()
+        };
+        assert!(s.save_all(&[save.clone(), nobody], 2).await.is_err());
+        assert_eq!(s.load_exchange(2).await.unwrap(), StoredExchange::default());
+        s.save_all(&[save], 3).await.unwrap();
+        let read = s.load_exchange(2).await.unwrap();
+        assert_eq!(read.offers, [(c.id, stored)]);
+        assert_eq!(read.trades, [(7, 2, 20), (7, 3, 30)]);
+        let (lines,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM item_audit")
+            .fetch_one(s.pool())
+            .await
+            .unwrap();
+        assert_eq!(lines, 1);
+        // The character was not written.
+        assert_eq!(login(&s, "Mara Voss", 4, 0).await.snapshot, at(32));
+    }
+
+    #[tokio::test]
+    async fn unreadable_offers_are_refused_and_left_alone() {
+        for (version, data) in [(1, "{corrupt"), (99, "{}"), (0, "{}")] {
+            let s = store().await;
+            let c = login(&s, "Bob", 1, 32).await;
+            sqlx::query("INSERT INTO exchange_offers VALUES (?, ?, ?, 1)")
+                .bind(c.id)
+                .bind(version)
+                .bind(data)
+                .execute(s.pool())
+                .await
+                .unwrap();
+            let err = s.load_exchange(1).await.unwrap_err();
+            assert!(
+                matches!(err, StoreError::UnreadableOffers { character_id, .. } if character_id == c.id),
+                "{err:?}"
+            );
+        }
     }
 }

@@ -114,7 +114,14 @@ fn xp_is_saved_and_loaded() {
     w.world.drain_saves();
     w.leave(c);
     w.step(1);
-    let saved = w.world.drain_saves().pop().unwrap().snapshot.skills;
+    let saved = w
+        .world
+        .drain_saves()
+        .pop()
+        .unwrap()
+        .snapshot
+        .unwrap()
+        .skills;
     assert_eq!(changed(&saved), [(StatId::SALVAGING.index() as u8, 400)]);
 
     let again = w.join_with_skills(&saved);
@@ -144,7 +151,14 @@ fn a_dev_server_sets_levels() {
         ["Fishing is now level 15."]
     );
     assert_eq!(w.world.level(id, StatId::FISHING), 15);
-    let saved = w.world.drain_saves().pop().unwrap().snapshot.skills;
+    let saved = w
+        .world
+        .drain_saves()
+        .pop()
+        .unwrap()
+        .snapshot
+        .unwrap()
+        .skills;
     assert_eq!(changed(&saved), [(2, xp_for_level(15))]);
     // Down again, all the way.
     command(&mut w, c, "::setlevel fishing 1");

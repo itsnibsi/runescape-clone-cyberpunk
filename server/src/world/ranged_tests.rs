@@ -474,7 +474,7 @@ fn the_save_after_a_kill_holds_the_xp_of_the_killing_blow() {
     assert!(!w.world.npcs.contains_key(&DOG));
     let skills = w.world.players[&id].skills.clone();
     assert!(xp(&w, id, StatId::CONSTITUTION) > StatTable::shipped().start_xp(StatId::CONSTITUTION));
-    let saved = &saves.last().expect("a save").snapshot.skills;
+    let saved = &saves.last().expect("a save").snapshot().skills;
     let saved: Vec<u32> = saved.iter().map(|s| s.1).collect();
     assert_eq!(saved, skills);
 }

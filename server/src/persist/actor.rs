@@ -8,6 +8,7 @@
 //! * A failing database is retried every `retry_interval`, logged at `error`, and never drops a save. A load that
 //!   would return a character with an unwritten save is refused instead of returning stale data.
 
+use super::offers::{OffersSnapshot, TradeRecord};
 use super::snapshot::{CharacterSnapshot, SnapshotError};
 use super::{AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
 use shared::names::canonical_key;
@@ -18,15 +19,39 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 use tracing::{error, warn};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// What is to be written about one character. Offers go with or without the character itself, since they fill while
+/// their owner is away.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SaveRequest {
     pub character_id: i64,
-    pub snapshot: CharacterSnapshot,
+    pub snapshot: Option<CharacterSnapshot>,
+    /// Everything they have at the Exchange.
+    pub offers: Option<OffersSnapshot>,
+    /// Exchange trades this save makes real.
+    pub trades: Vec<TradeRecord>,
     /// Item movements this save accounts for.
     pub audit: Vec<AuditEntry>,
     /// A character whose save this one must be written with, in one transaction, or not at all: what passed between
     /// them in a trade is in both.
     pub with: Option<i64>,
+}
+
+#[cfg(test)]
+impl SaveRequest {
+    /// The character as this save has it, for tests.
+    pub fn snapshot(&self) -> &CharacterSnapshot {
+        self.snapshot.as_ref().expect("a save of the character")
+    }
+}
+
+/// What waits to be written about one character. A newer snapshot or newer offers replace older unwritten ones; every
+/// line of the logs is kept.
+#[derive(Default)]
+struct Unwritten {
+    snapshot: Option<CharacterSnapshot>,
+    offers: Option<OffersSnapshot>,
+    trades: Vec<TradeRecord>,
+    audit: Vec<AuditEntry>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -81,10 +106,10 @@ enum Command {
     Shutdown,
 }
 
-/// Not yet written: the newest snapshot of each character with every log line since the last write.
+/// Not yet written: the newest of each character with every log line since the last write.
 #[derive(Default)]
 struct Queued {
-    saves: BTreeMap<i64, (CharacterSnapshot, Vec<AuditEntry>)>,
+    saves: BTreeMap<i64, Unwritten>,
     log: Vec<AuditEntry>,
     /// Characters whose unwritten saves go in one transaction: each of a group maps to all of it.
     together: BTreeMap<i64, BTreeSet<i64>>,
@@ -119,26 +144,28 @@ impl Queued {
             .iter()
             .filter_map(|&id| {
                 self.together.remove(&id);
-                let (snapshot, audit) = self.saves.remove(&id)?;
+                let held = self.saves.remove(&id)?;
                 Some(SaveRequest {
                     character_id: id,
-                    snapshot,
-                    audit,
+                    snapshot: held.snapshot,
+                    offers: held.offers,
+                    trades: held.trades,
+                    audit: held.audit,
                     with: None,
                 })
             })
             .collect()
     }
 
-    /// Return a group that could not be written, keeping a newer snapshot that arrived meanwhile, older lines first.
+    /// Return a group that could not be written, keeping anything newer that arrived meanwhile, older lines first.
     fn put_back(&mut self, group: Vec<SaveRequest>) {
         let ids: Vec<i64> = group.iter().map(|s| s.character_id).collect();
         for save in group {
-            let entry = self
-                .saves
-                .entry(save.character_id)
-                .or_insert_with(|| (save.snapshot, Vec::new()));
-            entry.1.splice(0..0, save.audit);
+            let entry = self.saves.entry(save.character_id).or_default();
+            entry.snapshot = entry.snapshot.take().or(save.snapshot);
+            entry.offers = entry.offers.take().or(save.offers);
+            entry.trades.splice(0..0, save.trades);
+            entry.audit.splice(0..0, save.audit);
         }
         for pair in ids.windows(2) {
             self.bind(pair[0], pair[1]);
@@ -270,12 +297,11 @@ impl PersistHandle {
                 if let Some(other) = req.with {
                     queued.bind(req.character_id, other);
                 }
-                let entry = queued
-                    .saves
-                    .entry(req.character_id)
-                    .or_insert_with(|| (req.snapshot.clone(), Vec::new()));
-                entry.0 = req.snapshot;
-                entry.1.extend(req.audit);
+                let entry = queued.saves.entry(req.character_id).or_default();
+                entry.snapshot = req.snapshot.or(entry.snapshot.take());
+                entry.offers = req.offers.or(entry.offers.take());
+                entry.trades.extend(req.trades);
+                entry.audit.extend(req.audit);
             }
         }
         self.wake();
@@ -346,9 +372,19 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
                     self.backoff_until = None;
                     return true;
                 }
-                [one] => {
-                    let (id, snapshot) = (one.character_id, &one.snapshot);
-                    self.store.save(id, snapshot, &one.audit, unix_now()).await
+                [
+                    SaveRequest {
+                        character_id,
+                        snapshot: Some(snapshot),
+                        offers: None,
+                        trades,
+                        audit,
+                        ..
+                    },
+                ] if trades.is_empty() => {
+                    self.store
+                        .save(*character_id, snapshot, audit, unix_now())
+                        .await
                 }
                 all => self.store.save_all(all, unix_now()).await,
             };
@@ -417,7 +453,9 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
             .load_or_create(&account, name, &key, now, spawn)
             .await
             .map_err(to_persist_error)?;
-        if self.pending.lock().saves.contains_key(&loaded.id) {
+        let unwritten =
+            (self.pending.lock().saves.get(&loaded.id)).is_some_and(|held| held.snapshot.is_some());
+        if unwritten {
             // The database is failing and holds an older copy than the one we accepted: do not hand out stale state.
             return Err(PersistError::Store(
                 "character has unsaved changes that could not be written".into(),
@@ -486,7 +524,8 @@ async fn run<S>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::persist::SqliteStore;
+    use crate::persist::offers::Offer;
+    use crate::persist::{ExchangeRepo, SqliteStore};
     use shared::coords::TileCoord;
     use std::path::Path;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -574,6 +613,9 @@ mod tests {
         }
 
         async fn save_all(&self, saves: &[SaveRequest], now: i64) -> Result<(), StoreError> {
+            if self.failing.load(Ordering::SeqCst) {
+                return Err(StoreError::NoSuchCharacter(-1));
+            }
             self.inner.save_all(saves, now).await
         }
 
@@ -620,10 +662,9 @@ mod tests {
         let c = h.load("Bob".into(), at(32)).await.unwrap();
         assert!(c.is_new);
         h.try_save(SaveRequest {
-            audit: Vec::new(),
-            with: None,
             character_id: c.id,
-            snapshot: at(50),
+            snapshot: Some(at(50)),
+            ..SaveRequest::default()
         });
         let again = h.load("bob".into(), at(32)).await.unwrap();
         assert_eq!((again.is_new, again.snapshot), (false, at(50)));
@@ -640,10 +681,9 @@ mod tests {
                 let c = h.load(format!("Player {t}x"), at(0)).await.unwrap();
                 for k in 1..=100 {
                     h.try_save(SaveRequest {
-                        audit: Vec::new(),
-                        with: None,
                         character_id: c.id,
-                        snapshot: at(k),
+                        snapshot: Some(at(k)),
+                        ..SaveRequest::default()
                     });
                     let seen = h.load(format!("player_{t}x"), at(0)).await.unwrap();
                     assert_eq!(seen.snapshot, at(k), "task {t} iteration {k}");
@@ -667,10 +707,9 @@ mod tests {
         store.blocked.store(true, Ordering::SeqCst);
         for (i, id) in ids.iter().enumerate() {
             h.try_save(SaveRequest {
-                audit: Vec::new(),
-                with: None,
                 character_id: *id,
-                snapshot: at(100 + i32::try_from(i).unwrap()),
+                snapshot: Some(at(100 + i32::try_from(i).unwrap())),
+                ..SaveRequest::default()
             });
         }
         store.blocked.store(false, Ordering::SeqCst);
@@ -688,10 +727,9 @@ mod tests {
         store.blocked.store(true, Ordering::SeqCst);
         for i in 1..=10_000 {
             h.try_save(SaveRequest {
-                audit: Vec::new(),
-                with: None,
                 character_id: id,
-                snapshot: at(i),
+                snapshot: Some(at(i)),
+                ..SaveRequest::default()
             });
         }
         assert!(h.pending.lock().saves.len() <= 1, "bounded memory");
@@ -713,10 +751,9 @@ mod tests {
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
         h.try_save(SaveRequest {
-            audit: Vec::new(),
-            with: None,
             character_id: id,
-            snapshot: at(77),
+            snapshot: Some(at(77)),
+            ..SaveRequest::default()
         });
         assert!(h.flush().await.is_err(), "flush reports the failure");
         // A load must not hand out the stale copy while the newer save is unwritten.
@@ -745,10 +782,9 @@ mod tests {
         let id = h.load("Bob".into(), at(0)).await.unwrap().id;
         store.failing.store(true, Ordering::SeqCst);
         h.try_save(SaveRequest {
-            audit: Vec::new(),
-            with: None,
             character_id: id,
-            snapshot: at(88),
+            snapshot: Some(at(88)),
+            ..SaveRequest::default()
         });
         assert!(h.flush().await.is_err());
         store.failing.store(false, Ordering::SeqCst);
@@ -767,10 +803,9 @@ mod tests {
         let started = Instant::now();
         for i in 0..5_000 {
             h.try_save(SaveRequest {
-                audit: Vec::new(),
-                with: None,
                 character_id: id,
-                snapshot: at(i),
+                snapshot: Some(at(i)),
+                ..SaveRequest::default()
             });
         }
         assert!(started.elapsed() < Duration::from_secs(2));
@@ -808,10 +843,9 @@ mod tests {
             Err(PersistError::Unavailable)
         );
         h.try_save(SaveRequest {
-            audit: Vec::new(),
-            with: None,
             character_id: 1,
-            snapshot: at(1),
+            snapshot: Some(at(1)),
+            ..SaveRequest::default()
         }); // must not panic
     }
 
@@ -824,9 +858,9 @@ mod tests {
         let c = h.load("Cyd".into(), at(0)).await.unwrap().id;
         let save = |id, x, with| SaveRequest {
             character_id: id,
-            snapshot: at(x),
-            audit: Vec::new(),
+            snapshot: Some(at(x)),
             with,
+            ..SaveRequest::default()
         };
         // Cyd's row is gone, so anything bound to it cannot be written, and nothing bound to it is.
         sqlx::query("DELETE FROM characters WHERE id = ?")
@@ -840,6 +874,114 @@ mod tests {
         for id in [a, b] {
             assert_eq!(stored_x(&store, id).await, 0, "{id}");
         }
+        p.shutdown().await;
+    }
+
+    fn offers(order: u64) -> OffersSnapshot {
+        OffersSnapshot {
+            offers: vec![(
+                0,
+                Offer {
+                    buying: false,
+                    item: 1,
+                    price: 2,
+                    quantity: 3,
+                    traded: 0,
+                    order,
+                    items: 0,
+                    scrip: 0,
+                    off: false,
+                },
+            )],
+            bought: Vec::new(),
+        }
+    }
+
+    fn placing(id: i64, x: i32, order: u64) -> SaveRequest {
+        SaveRequest {
+            character_id: id,
+            snapshot: Some(at(x)),
+            offers: Some(offers(order)),
+            ..SaveRequest::default()
+        }
+    }
+
+    /// What a fill against somebody who is away writes about them.
+    fn filled(id: i64, order: u64, with: i64) -> SaveRequest {
+        SaveRequest {
+            character_id: id,
+            offers: Some(offers(order)),
+            with: Some(with),
+            ..SaveRequest::default()
+        }
+    }
+
+    async fn stored_order(store: &Flaky, id: i64) -> Option<u64> {
+        let all = store.inner.load_exchange(20).await.unwrap().offers;
+        let mine = all.into_iter().find(|(who, _)| *who == id)?;
+        Some(mine.1.offers[0].1.order)
+    }
+
+    #[tokio::test]
+    async fn offers_alone_leave_the_character_as_it_was_and_newer_ones_replace_older() {
+        let store = Flaky::new().await;
+        let (h, p) = Persistence::start_with(store.clone(), fast());
+        let a = h.load("Ann".into(), at(0)).await.unwrap().id;
+        h.try_save(placing(a, 7, 1));
+        // Filled later, before any of it was written: only the offers are newer.
+        h.try_save(SaveRequest {
+            character_id: a,
+            offers: Some(offers(2)),
+            ..SaveRequest::default()
+        });
+        // And a later save of the character alone keeps the offers.
+        h.try_save(SaveRequest {
+            character_id: a,
+            snapshot: Some(at(9)),
+            ..SaveRequest::default()
+        });
+        h.flush().await.unwrap();
+        assert_eq!(stored_x(&store, a).await, 9);
+        assert_eq!(stored_order(&store, a).await, Some(2));
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn a_fill_binds_the_placing_that_is_still_unwritten() {
+        let store = Flaky::new().await;
+        let (h, p) = Persistence::start_with(store.clone(), fast());
+        let a = h.load("Ann".into(), at(0)).await.unwrap().id;
+        let b = h.load("Bob".into(), at(0)).await.unwrap().id;
+        // Ann's placing waits; Bob fills it, and Bob's row is gone, so nothing of either is written.
+        store.failing.store(true, Ordering::SeqCst);
+        h.try_save(placing(a, 5, 1));
+        assert!(h.flush().await.is_err());
+        h.try_save_all(vec![filled(a, 2, b), filled(b, 3, a)]);
+        sqlx::query("DELETE FROM characters WHERE id = ?")
+            .bind(b)
+            .execute(store.inner.pool())
+            .await
+            .unwrap();
+        store.failing.store(false, Ordering::SeqCst);
+        assert!(h.flush().await.is_err());
+        assert_eq!(stored_x(&store, a).await, 0);
+        assert_eq!(stored_order(&store, a).await, None);
+        p.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn offers_of_somebody_away_do_not_hold_up_their_login() {
+        let store = Flaky::new().await;
+        let (h, p) = Persistence::start_with(store.clone(), fast());
+        let a = h.load("Ann".into(), at(4)).await.unwrap().id;
+        store.failing.store(true, Ordering::SeqCst);
+        h.try_save(SaveRequest {
+            character_id: a,
+            offers: Some(offers(1)),
+            ..SaveRequest::default()
+        });
+        assert!(h.flush().await.is_err());
+        assert_eq!(h.load("Ann".into(), at(0)).await.unwrap().snapshot, at(4));
         p.shutdown().await;
     }
 }

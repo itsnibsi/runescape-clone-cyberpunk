@@ -51,7 +51,7 @@ fn a_dev_server_reads_and_sets_vars_and_saves_at_once() {
     assert_eq!(command(&mut w, c, "::var errand 2"), ["errand = 2"]);
     assert_eq!(vars(&w, c), [(ERRAND, 2)]);
     let saves = w.world.drain_saves();
-    assert_eq!(saves.last().unwrap().snapshot.vars, [(ERRAND, 2)]);
+    assert_eq!(saves.last().unwrap().snapshot().vars, [(ERRAND, 2)]);
     // Back at the default there is nothing to keep.
     assert_eq!(command(&mut w, c, "::var errand 0"), ["errand = 0"]);
     assert_eq!(vars(&w, c), []);

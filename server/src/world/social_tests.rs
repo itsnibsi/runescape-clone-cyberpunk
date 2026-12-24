@@ -196,7 +196,7 @@ fn whoever_is_ignored_is_not_heard_anywhere_and_not_told() {
     }
     // It is saved with the character.
     let saved = w.world.saves_for_all();
-    assert!(saved.iter().any(|s| s.snapshot.ignored == ["pest"]));
+    assert!(saved.iter().any(|s| s.snapshot().ignored == ["pest"]));
     say(&mut w, mara, "/unignore pest");
     let out = say(&mut w, pest, "/w Mara hello");
     assert_eq!(lines(&out, mara).len(), 1);

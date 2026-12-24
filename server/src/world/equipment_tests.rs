@@ -191,8 +191,8 @@ fn each_change_is_saved_at_once_with_its_audit_lines() {
     equip(&mut w, c, 0);
     let saves = w.world.drain_saves();
     assert_eq!(saves.len(), 1);
-    assert_eq!(saves[0].snapshot.worn.len(), 1);
-    assert_eq!(saves[0].snapshot.inventory.len(), 1);
+    assert_eq!(saves[0].snapshot().worn.len(), 1);
+    assert_eq!(saves[0].snapshot().inventory.len(), 1);
     let lines = |s: &SaveRequest| {
         let audit = s.audit.iter();
         audit
@@ -209,7 +209,7 @@ fn each_change_is_saved_at_once_with_its_audit_lines() {
     unequip(&mut w, c, gear_slot("main_hand"));
     let saves = w.world.drain_saves();
     assert_eq!(lines(&saves[0]), [(PIPE, 1, "unequip")]);
-    assert!(saves[0].snapshot.worn.is_empty());
+    assert!(saves[0].snapshot().worn.is_empty());
 }
 
 #[test]

@@ -399,7 +399,7 @@ fn dropping_and_picking_up_save_at_once_with_their_log_line() {
     let id = ground(&drop_item(&mut w, c, 0), c).0[0].id;
     let saves = w.world.drain_saves();
     assert_eq!(saves.len(), 1);
-    assert!(saves[0].snapshot.inventory.is_empty());
+    assert!(saves[0].snapshot().inventory.is_empty());
     assert_eq!(
         (
             saves[0].audit[0].item,
@@ -410,7 +410,7 @@ fn dropping_and_picking_up_save_at_once_with_their_log_line() {
     );
     pick_up(&mut w, c, id);
     let saves = w.world.drain_saves();
-    assert_eq!(saves[0].snapshot.inventory.len(), 1);
+    assert_eq!(saves[0].snapshot().inventory.len(), 1);
     assert_eq!(
         (saves[0].audit[0].count, saves[0].audit[0].reason),
         (1, "pickup")

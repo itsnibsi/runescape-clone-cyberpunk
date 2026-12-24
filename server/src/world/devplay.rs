@@ -8,6 +8,7 @@ use super::interaction::Target;
 use super::interest::chebyshev;
 use super::items::tell;
 use super::player::PlayerId;
+use super::save::snapshot_of;
 use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
 use crate::persist::snapshot::{CURRENT_SCHEMA, CharacterSnapshot};
@@ -138,7 +139,7 @@ impl World {
         holds("gear", &to.worn, self.layout.equipment.slot_count())?;
         holds("bank", &to.bank, self.layout.bank)?;
         holds("implants", &to.implants, self.layout.implants.slot_count())?;
-        let was = save_of(player).snapshot;
+        let was = snapshot_of(player);
         let (had, has) = (owned(&was), owned(to));
         if let Some(item) = has.keys().find(|i| !self.item_info.contains_key(i)) {
             return Err(format!("there is no item {item} any more"));
@@ -238,7 +239,7 @@ impl World {
         let Some(player) = self.players.get(&id) else {
             return;
         };
-        let now = save_of(player).snapshot;
+        let now = snapshot_of(player);
         let mut to = now.clone();
         let scope = words.next().unwrap_or("");
         let (skills, items, quests) = match scope {
@@ -349,7 +350,7 @@ impl World {
         let Some(player) = self.players.get(&id) else {
             return;
         };
-        let now = save_of(player).snapshot;
+        let now = snapshot_of(player);
         let name = words.next().filter(|n| valid_mark(n));
         let text = match (command, name) {
             ("::saves", _) => {

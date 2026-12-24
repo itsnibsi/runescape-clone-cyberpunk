@@ -275,12 +275,13 @@ fn play(case: &Case) -> String {
                 .map(|a| (a.item, a.count, a.reason))
                 .collect();
             if !audit.is_empty() {
-                let mut skills = save.snapshot.skills.clone();
+                let mut skills = save.snapshot().skills.clone();
                 skills.truncate(RECORDED_SKILLS);
                 writeln!(
                     seen,
                     "{tick}: saved {audit:?} {:?} {:?}",
-                    save.snapshot.inventory, skills
+                    save.snapshot().inventory,
+                    skills
                 )
                 .unwrap();
             }

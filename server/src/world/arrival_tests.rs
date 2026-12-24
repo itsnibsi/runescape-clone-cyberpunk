@@ -117,7 +117,7 @@ fn leaving_on_the_way_in_is_saved_as_having_arrived() {
     w.step(1);
     let saves = w.world.drain_saves();
     assert_eq!(
-        saves.last().unwrap().snapshot.position,
+        saves.last().unwrap().snapshot().position,
         t(STATION, RAIL_Y - 1)
     );
 }
@@ -298,7 +298,7 @@ fn leaving_in_the_middle_of_a_shot_is_saved_as_having_arrived() {
     w.step(1);
     let saves = w.world.drain_saves();
     assert_eq!(
-        saves.last().unwrap().snapshot.position,
+        saves.last().unwrap().snapshot().position,
         t(STATION, RAIL_Y - 1)
     );
 }

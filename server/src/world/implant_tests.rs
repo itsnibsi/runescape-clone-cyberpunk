@@ -126,7 +126,7 @@ fn fitting_takes_the_item_into_its_slot_saves_and_audits_it() {
     let saves = w.world.drain_saves();
     let save = saves.last().unwrap();
     assert_eq!(
-        save.snapshot.implants,
+        save.snapshot().implants,
         [SlotItem {
             slot: arms(),
             item: BRACE,
@@ -141,7 +141,7 @@ fn fitting_takes_the_item_into_its_slot_saves_and_audits_it() {
     assert_eq!(audit, [(BRACE, -1, "implant_fit")]);
     let out = w.step(1);
     let told = ServerMessage::Implants {
-        items: save.snapshot.implants.clone(),
+        items: save.snapshot().implants.clone(),
     };
     assert!(out.iter().any(|o| o.conn == c && o.msg == told));
 }
@@ -306,7 +306,7 @@ fn a_charge_cell_restores_half_and_is_not_wasted_when_full() {
     w.step(1);
     assert_eq!((charge(&w, id), w.world.inventory(id).len()), (100, 0));
     let saves = w.world.drain_saves();
-    assert_eq!(saves.last().unwrap().snapshot.charge, 100);
+    assert_eq!(saves.last().unwrap().snapshot().charge, 100);
     assert_eq!(saves.last().unwrap().audit[0].reason, "charge");
 }
 

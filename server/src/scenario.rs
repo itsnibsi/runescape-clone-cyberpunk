@@ -346,8 +346,8 @@ impl Run {
         saves
             .into_iter()
             .next()
+            .and_then(|save| save.snapshot)
             .expect("a save for the player")
-            .snapshot
     }
 
     /// The entity of the NPC called `npc` standing nearest the player (several share a name).

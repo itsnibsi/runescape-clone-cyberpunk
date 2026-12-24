@@ -6,6 +6,11 @@ How characters are stored and when. Decisions and reasons: `docs/tech/decisions/
 - `accounts(id, username, username_key UNIQUE, password_hash NULL, created_at, last_login)`: one per canonical name key.
 - `characters(id, account_id, name, name_key UNIQUE, schema_version, data, created_at, updated_at)`: `data` is the JSON snapshot.
   Times are unix seconds.
+- `exchange_offers(character_id, schema_version, data, updated_at)`: everything one character has at the Exchange (offers,
+  what they hold, what waits to be collected, running buying limits) as JSON (`persist/offers.rs`). It is apart from the
+  character because offers fill while their owner is away. A buying limit is stored as ticks left.
+- `exchange_trades(at, tick, item, count, price, buyer_id, seller_id)`: every trade made; the last few of each item give
+  its price.
 
 ## Snapshot versioning
 `CharacterSnapshot` (`server/src/persist/snapshot.rs`) is what survives logout; its fields are documented there. Setting a
@@ -20,6 +25,9 @@ empty. The machinery stays:
 - A newer version (`FromFuture`) or unparseable data (`Corrupt`) makes the login fail with `DataUnreadable`; the row is
   left exactly as it was.
 
+Offers have their own number (`OFFERS_SCHEMA`). A server that cannot read a row of them does not start, and leaves the row
+as it was.
+
 ## When saves happen
 | Trigger | Where |
 |---|---|
@@ -33,6 +41,13 @@ empty. The machinery stays:
 | Equipping, unequipping, depositing, withdrawing, buying or selling: at once | `World` (`equipment.rs`, `stored.rs`, `shelf.rs`) |
 
 A trade between two people saves both at once in one transaction (`SaveRequest::with`), as does picking up what somebody else dropped.
+
+### The Exchange
+A `SaveRequest` carries a snapshot, offers, or both, so that somebody who is away can be written. In the actor's queue each
+character has at most one unwritten snapshot and one unwritten offers blob, newer ones replacing older, and every log line.
+Placing and collecting write the character and their offers in one transaction. A trade changes two people's offers, and
+their saves name each other (`with`), so all of it is written or none. That matters even for a side with nothing new: if
+Ann's placing is still unwritten when Bob fills it, Ann's character, Ann's offers and Bob's offers go together.
 After a `kill -9` a character is at most one autosave interval (60 s) behind.
 
 ## Item audit log

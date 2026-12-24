@@ -574,7 +574,7 @@ fn leaving_ends_the_trade_and_saves_what_they_had() {
     assert_eq!(inv(&w, bo), [(0, HAT, 1)]);
     let saves = w.world.drain_saves();
     assert_eq!(saves.len(), 1);
-    assert_eq!(tuples(&saves[0].snapshot.inventory), [(0, SCRIP, 100)]);
+    assert_eq!(tuples(&saves[0].snapshot().inventory), [(0, SCRIP, 100)]);
 }
 
 #[test]
@@ -627,7 +627,7 @@ fn a_disconnect_on_the_confirm_tick_is_all_or_nothing() {
         // The newest save of each character, as persistence keeps it.
         let newest: BTreeMap<i64, Vec<(u8, u32, u32)>> = saves
             .iter()
-            .map(|s| (s.character_id, tuples(&s.snapshot.inventory)))
+            .map(|s| (s.character_id, tuples(&s.snapshot().inventory)))
             .collect();
         if leave_first {
             assert_eq!(closed(&out, bo), Some(false));
@@ -864,7 +864,7 @@ mod crash {
         let (handle, persistence) = Persistence::start(SqliteStore::open(path).await.unwrap());
         for (name, save) in ["Ann", "Bo"].into_iter().zip(&start) {
             let loaded = handle
-                .load(name.into(), save.snapshot.clone())
+                .load(name.into(), save.snapshot().clone())
                 .await
                 .unwrap();
             assert_eq!(loaded.id, save.character_id);
@@ -872,7 +872,7 @@ mod crash {
         persistence.shutdown().await;
         let had = start
             .iter()
-            .map(|s| tuples(&s.snapshot.inventory))
+            .map(|s| tuples(&s.snapshot().inventory))
             .collect::<Vec<_>>();
         (swapped, totals(&had))
     }
@@ -892,7 +892,7 @@ mod crash {
 
     fn blank() -> CharacterSnapshot {
         let (w, _, _) = trading(&[], &[]);
-        w.world.saves_for_all().remove(0).snapshot
+        w.world.saves_for_all().remove(0).snapshot.unwrap()
     }
 
     async fn sql(path: &std::path::Path, text: &'static str) {

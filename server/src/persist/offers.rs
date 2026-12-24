@@ -62,6 +62,27 @@ pub struct OffersSnapshot {
     pub bought: Vec<StoredBought>,
 }
 
+/// One trade the Exchange made, as it is logged.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TradeRecord {
+    pub tick: u64,
+    pub item: u32,
+    pub count: u32,
+    /// For one.
+    pub price: u32,
+    pub buyer: i64,
+    pub seller: i64,
+}
+
+/// Everything the Exchange had stored, for a server to start from.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StoredExchange {
+    /// By character id.
+    pub offers: Vec<(i64, OffersSnapshot)>,
+    /// The last trades of each item, `(item, count, price)`, oldest first.
+    pub trades: Vec<(u32, u32, u32)>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OffersError {
     #[error("offers were written by a newer version (schema {0})")]

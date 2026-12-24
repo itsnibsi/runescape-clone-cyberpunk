@@ -432,7 +432,14 @@ on_event('fell:*', function(e) add_xp('stat.salvaging', 40) end)";
         w.step(1);
         assert!(w.world.tick < 1000, "the dog never fell");
     }
-    let saved = w.world.drain_saves().pop().unwrap().snapshot.skills;
+    let saved = w
+        .world
+        .drain_saves()
+        .pop()
+        .unwrap()
+        .snapshot
+        .unwrap()
+        .skills;
     let salvaging = u8::try_from(StatId::SALVAGING.index()).unwrap();
     assert!(saved.contains(&(salvaging, 40)), "{saved:?}");
 }

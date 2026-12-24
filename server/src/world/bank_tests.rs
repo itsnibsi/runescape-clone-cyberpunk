@@ -438,8 +438,8 @@ fn every_deposit_and_withdrawal_saves_at_once_with_its_audit_line() {
     deposit(&mut w, c, 0, 3);
     let saves = w.world.drain_saves();
     assert_eq!(saves.len(), 1);
-    assert_eq!(list(saves[0].snapshot.bank.clone()), [(0, SCRIP, 3)]);
-    assert_eq!(list(saves[0].snapshot.inventory.clone()), [(0, SCRIP, 2)]);
+    assert_eq!(list(saves[0].snapshot().bank.clone()), [(0, SCRIP, 3)]);
+    assert_eq!(list(saves[0].snapshot().inventory.clone()), [(0, SCRIP, 2)]);
     let lines = |s: &SaveRequest| -> Vec<(u32, i64, &str)> {
         s.audit
             .iter()
@@ -453,7 +453,7 @@ fn every_deposit_and_withdrawal_saves_at_once_with_its_audit_line() {
     w.leave(c);
     w.step(1);
     let left = w.world.drain_saves();
-    assert_eq!(list(left[0].snapshot.bank.clone()), [(0, SCRIP, 2)]);
+    assert_eq!(list(left[0].snapshot().bank.clone()), [(0, SCRIP, 2)]);
 }
 
 fn bank_equip(w: &mut TestWorld, c: ConnId, slot: u8, item: u32) -> Vec<Outbound> {
