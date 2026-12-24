@@ -1060,7 +1060,7 @@ impl World {
             for &by in &whose {
                 self.tally(PlayerId(by), self.record.felled);
             }
-            if npc.creature.from_guards <= npc.creature.from_players() {
+            if npc.creature.from_guards <= npc.creature.dealt_by_players() {
                 self.share_out(&fight, &whose, npc.pos);
                 credited = Some((whose, npc.scene.clone()));
             }
@@ -1393,7 +1393,7 @@ impl World {
                 c.stunned_until,
                 c.guarded_until,
                 c.sure_until,
-                u64::from(c.from_players()) << 32 | u64::from(c.from_guards),
+                u64::from(c.dealt_by_players()) << 32 | u64::from(c.from_guards),
                 // Whose blows they were.
                 c.dealt.iter().fold(0, |all, (&id, &dealt)| {
                     (all ^ (u64::from(id) << 32 | u64::from(dealt))).wrapping_mul(0x0100_0000_01b3)

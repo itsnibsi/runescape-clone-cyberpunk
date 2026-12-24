@@ -55,6 +55,8 @@ The film: https://github.com/itsnibsi/runescape-clone-cyberpunk/releases/tag/col
 
 # The second trailer: "One night's work"
 
+The film: https://github.com/itsnibsi/runescape-clone-cyberpunk/releases/tag/one-nights-work (published 2026-12-25)
+
 2 min 47 s (2026-12-24): one contract, from the fixer's bench to the tower's window, by someone who has done it before. Nothing in it explains the
 controls; it says what a player with a few hundred hours would say. Shots: `client/films/contract.txt`. Cut: `tools/trailer/contract_cut.py`.
 

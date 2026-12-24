@@ -15,7 +15,7 @@ const ANOTHER_FLOOR: i64 = 9999;
 
 impl Creature {
     /// What all players together took off it since it was last whole.
-    pub(super) fn from_players(&self) -> u32 {
+    pub(super) fn dealt_by_players(&self) -> u32 {
         self.dealt.values().fold(0, |sum, d| sum.saturating_add(*d))
     }
 }

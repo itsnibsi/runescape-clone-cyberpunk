@@ -1,11 +1,45 @@
 # Playtest
 
-Twelve things wait on you: **running about** (first, 10 minutes), **digging** (10 minutes), **bounties** (10 minutes), **the Dead Tower's town** (10 minutes), **joining a server** (5 minutes), the **quality passes** (sound above all), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
-**combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
-the numbers to the ones the game had; what only you can judge is whether they still feel the same.
+In this order; each is a section below. The first two decide what is built next, so if you do only one thing, do the first.
+
+1. **Running about** (10 minutes): is it a pleasure just to move? Everything else stands on this.
+2. **Fighting back** (10 minutes): do the marks and the answers make a fight you want to be in?
+3. **The caretaker in the lift shaft** (10 minutes): is this a fight worth calling four friends for?
+4. **Losing your line** (5 minutes, two windows): do you trust the server with your character?
+5. **Trading** and **the Exchange** (10 minutes): is it plain what you give and get?
+6. **Bounties** and **Digging** (20 minutes): does one make you want another?
+7. **The Dead Tower's town** (10 minutes): walk it.
+
+When you have an evening: the quality passes (sound above all), the developer tools, the new look of the world, the map editor, and the old systems
+whose rules are scripts now (combat, gathering and making, bank and shops): tests hold their numbers, only you can say whether they feel the same.
 
 Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/new-skills`. Dev commands go in
 the chat box.
+
+## The caretaker in the lift shaft, 10 minutes
+A boss for five. Alone you can look at it and lose; whether it is fun for five nobody has tried: bots of level 15 beat it in under three
+minutes, and one of them alone never does. A separate character, so your own save is not touched.
+
+```powershell
+cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/shaft.db --name=Tenant "--cmd=::tele 22 150 -1"
+```
+
+1. You stand at the core door on floor 1. Right-click it > "Open". You are in the shaft, and it is yours: nobody else can walk in on you.
+2. Look at it first with `::god` on. Which blow is meant for whom? The wide red one strikes everybody on its mark.
+3. `::god` again to turn that off, and fight. Hurt badly enough, it slams wider and calls sweepers. Watch its health: standing still, you cannot get ahead of its mending.
+4. Get knocked out. You wake at the clinic, and what you dropped waits outside the door, not inside.
+5. With two windows on one server ("Joining a server"): `/party` the other, and go in one after the other. You should meet inside. Leave the party, go out and in: now you should not.
+
+Judge: does the room feel like the inside of the tower? Is it plain that it mends itself? Would you want this with four friends, and what would each of them do?
+
+## Losing your line, 5 minutes
+Two windows on one server, as in "Joining a server" below.
+1. In the first, start a fight, then close the window with the cross. In the second, look: the character is still there, and still being hit.
+2. Sign in again within half a minute. You are where you were, with the same health.
+3. Sign in as the same character from the second window. The first is told why it was closed.
+4. Stop the server and start it again within two minutes. The client says it has lost the line, tries by itself, and comes back.
+
+Judge: does the message tell you enough while you wait? Is 30 seconds too long to be left standing there?
 
 ## The Exchange, 5 minutes
 Sorrel stands on the pavement by the bank in Brakeman's Cross. Two characters on one server make it real; alone, nobody
