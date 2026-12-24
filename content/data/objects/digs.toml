@@ -1,4 +1,5 @@
-# Excavation's dig sites and the table finds are restored at. A site gives out quickly, so a digger moves between them.
+# Excavation (docs/design/skills.md, "Digging"). A hotspot has `data.dig` beside its `data.gather`; `skills/dig.luau` reads both.
+# `places` are where its spots stand on the maps, numbered from `first`: move one there and here (a server test compares them).
 
 [object.dig_kiosk]
 model = "neon/wild/rubble_a.glb"
@@ -9,10 +10,22 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Dig"]
-data.gather = { stat = "stat.excavation", level = 1, xp = 12, item = "item.cracked_handset", tool = "item.site_brush", chance = [
-    65,
-    92,
-], runs_dry = { one_in = 4, beats = 25 } }
+
+[object.dig_kiosk.data.gather]
+stat = "stat.excavation"
+level = 1
+xp = 5
+item = "item.plastic_offcut"
+tool = "item.site_brush"
+chance = [45, 65]
+
+[object.dig_kiosk.data.dig]
+progress = "var.dig_kiosk"
+depth = 60
+spoil = 50
+finds = ["item.cracked_handset", "item.jammed_ticket_printer"]
+first = 1
+places = [[30, 54], [36, 54], [36, 49]]
 
 [object.dig_office]
 model = "neon/wild/rubble_b.glb"
@@ -23,10 +36,22 @@ width = 3
 length = 2
 blocks_projectiles = true
 options = ["Dig"]
-data.gather = { stat = "stat.excavation", level = 5, xp = 18, item = "item.dead_badge_reader", tool = "item.site_brush", chance = [
-    65,
-    92,
-], runs_dry = { one_in = 4, beats = 25 } }
+
+[object.dig_office.data.gather]
+stat = "stat.excavation"
+level = 5
+xp = 8
+item = "item.circuit_shard"
+tool = "item.site_brush"
+chance = [40, 60]
+
+[object.dig_office.data.dig]
+progress = "var.dig_office"
+depth = 90
+spoil = 50
+finds = ["item.dead_badge_reader", "item.tarnished_name_plate"]
+first = 4
+places = [[-18, 18], [-13, 16], [-10, 19]]
 
 [object.dig_server_room]
 model = "neon/works/server_chunk.glb"
@@ -37,10 +62,69 @@ width = 2
 length = 2
 blocks_projectiles = true
 options = ["Dig"]
-data.gather = { stat = "stat.excavation", level = 15, xp = 32, item = "item.scorched_memory_core", tool = "item.site_brush", chance = [
-    70,
-    92,
-], runs_dry = { one_in = 5, beats = 30 } }
+
+[object.dig_server_room.data.gather]
+stat = "stat.excavation"
+level = 15
+xp = 14
+item = "item.glass_lens"
+tool = "item.site_brush"
+chance = [35, 55]
+
+[object.dig_server_room.data.dig]
+progress = "var.dig_server_room"
+depth = 140
+spoil = 50
+finds = ["item.scorched_memory_core", "item.seized_cooling_fan"]
+first = 7
+places = [[68, 19], [73, 16], [77, 19]]
+
+[object.dig_crushed_counter]
+model = "neon/street/crates_b.glb"
+category = "digs"
+name = "Crushed counter"
+examine = "Flat-packed, the hard way."
+blocks_projectiles = true
+options = ["Dig"]
+
+[object.dig_crushed_counter.data.gather]
+stat = "stat.excavation"
+level = 1
+xp = 4
+item = "item.plastic_offcut"
+tool = "item.site_brush"
+chance = [70, 95]
+runs_dry = { one_in = 6, beats = 30 }
+
+[object.dig_flat_screens]
+model = "neon/street/e_waste.glb"
+category = "digs"
+name = "Flattened screens"
+examine = "A whole wall of them, watching the ground."
+blocks_projectiles = true
+options = ["Dig"]
+
+[object.dig_flat_screens.data.gather]
+stat = "stat.excavation"
+level = 5
+xp = 7
+item = "item.circuit_shard"
+tool = "item.site_brush"
+chance = [70, 95]
+runs_dry = { one_in = 6, beats = 30 }
+
+[object.survey_drone]
+model = "neon/machines/survey_drone.tscn"
+category = "digs"
+blocks_walk = false
+
+[object.spoil_sieve]
+model = "neon/works/scales.glb"
+category = "digs"
+name = "Spoil sieve"
+examine = "Everything the brush missed, given a second chance."
+width = 2
+options = ["Sift"]
 
 [object.sorting_table]
 model = "neon/works/workbench.glb"

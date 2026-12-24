@@ -26,3 +26,21 @@ sync = true
 [var.record_knocked_out]
 type = "int"
 sync = true
+
+# Excavation (`skills/dig.luau`). Which spot the player's survey drone hovers over (0 none; numbers in `objects/digs.toml`),
+# how strong its signal is, and how far each kind of spot is uncovered. The maps show the drone by `dig_drone`.
+[var.dig_drone]
+type = "int"
+sync = true
+
+[var.dig_signal]
+type = "int"
+
+[var.dig_kiosk]
+type = "int"
+
+[var.dig_office]
+type = "int"
+
+[var.dig_server_room]
+type = "int"

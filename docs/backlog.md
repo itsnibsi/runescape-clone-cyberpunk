@@ -190,3 +190,6 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 ## From Claude's playtest, 2026-12-22
 - Roofs and awnings that hide the player: named things over 5 m fade now (`MapView.step_aside`), lower or unnamed ones do not.
 - Less neon and another light in the farms and on the wild roads; needs the user's eye.
+
+## Excavation, after the first sites (2026-12-24)
+- Puzzles that open closed parts of a dig site, research, and lasting powers bought with finds. After collections, if digging is liked.

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/machines/drone_lamp.tscn" id="1"]
+
+[node name="SurveyDrone" type="Node3D"]
+
+[node name="Drone" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)

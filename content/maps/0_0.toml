@@ -3228,7 +3228,7 @@ rot = 0
 
 [[object]]
 key = "object.dig_kiosk"
-x = 11
+x = 36
 y = 54
 rot = 0
 
@@ -3242,6 +3242,54 @@ rot = 0
 key = "object.sorting_table"
 x = 32
 y = 49
+rot = 0
+
+[[object]]
+key = "object.survey_drone"
+x = 30
+y = 54
+rot = 0
+nudge = [50, 50]
+var = "var.dig_drone"
+from = 1
+until = 2
+
+[[object]]
+key = "object.survey_drone"
+x = 36
+y = 54
+rot = 0
+nudge = [50, 50]
+var = "var.dig_drone"
+from = 2
+until = 3
+
+[[object]]
+key = "object.survey_drone"
+x = 36
+y = 49
+rot = 0
+nudge = [50, 50]
+var = "var.dig_drone"
+from = 3
+until = 4
+
+[[object]]
+key = "object.spoil_sieve"
+x = 39
+y = 54
+rot = 0
+
+[[object]]
+key = "object.dig_crushed_counter"
+x = 34
+y = 52
+rot = 0
+
+[[object]]
+key = "object.dig_crushed_counter"
+x = 39
+y = 51
 rot = 0
 
 [[npc]]

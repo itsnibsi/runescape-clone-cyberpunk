@@ -223,3 +223,11 @@ xp = 20
 station = "object.workbench"
 inputs = { "item.spent_cell" = 3 }
 output = "item.cell_pack"
+
+[recipe.site_pick.data]
+stat = "stat.fabrication"
+level = 10
+xp = 50
+station = "object.workbench"
+inputs = { "item.scrap_steel" = 2, "item.pipe_length" = 1 }
+output = "item.site_pick"

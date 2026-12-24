@@ -109,3 +109,13 @@ examine = "A paintbrush with a scraper on the other end. One for the dirt, one f
 value = 6
 weight_g = 200
 tradeable = true
+data = { precision = 10 }
+
+[item.site_pick]
+model = "neon/items/pipe_wrench.glb"
+name = "Site pick"
+examine = "For when the dirt has had long enough to reconsider."
+value = 30
+weight_g = 900
+tradeable = true
+data = { precision = 15 }

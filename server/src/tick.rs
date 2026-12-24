@@ -849,7 +849,6 @@ mod tests {
 
     #[test]
     fn reload_data_takes_up_new_things_and_changes_nothing_when_something_is_wrong() {
-        use shared::content::Kind;
         use shared::data_edit::{DataDocument, InlineTable, Step};
         let dir = tempfile::tempdir().unwrap();
         let shipped = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content");
@@ -877,9 +876,10 @@ mod tests {
         let revision = state.world.script_revision();
 
         let mut doc = DataDocument::open(dir.path()).unwrap();
-        let plank = doc.keys(Kind::Item)[0].clone();
-        let file = doc.file_of(&plank).unwrap().to_string();
-        doc.create("item.fresh_thing", &file, Some(&plank), &InlineTable::new())
+        // One that does not stack: that is changed below.
+        let like = "item.scrap_steel";
+        let file = doc.file_of(like).unwrap().to_string();
+        doc.create("item.fresh_thing", &file, Some(like), &InlineTable::new())
             .unwrap();
         assert!(doc.save().ok);
         assert_eq!(answer(&mut state), "Data reloaded.");

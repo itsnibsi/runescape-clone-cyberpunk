@@ -1,23 +1,47 @@
 [recipe.working_handset.data]
 stat = "stat.excavation"
 level = 1
-xp = 18
+xp = 50
 station = "object.sorting_table"
-inputs = { "item.cracked_handset" = 1, "item.scrap_steel" = 1 }
+inputs = { "item.cracked_handset" = 1, "item.plastic_offcut" = 2, "item.scrap_steel" = 1 }
 output = "item.working_handset"
+
+[recipe.working_ticket_printer.data]
+stat = "stat.excavation"
+level = 1
+xp = 50
+station = "object.sorting_table"
+inputs = { "item.jammed_ticket_printer" = 1, "item.plastic_offcut" = 3 }
+output = "item.working_ticket_printer"
 
 [recipe.working_badge_reader.data]
 stat = "stat.excavation"
 level = 5
-xp = 28
+xp = 100
 station = "object.sorting_table"
-inputs = { "item.dead_badge_reader" = 1, "item.copper_wire" = 1, "item.nails" = 2 }
+inputs = { "item.dead_badge_reader" = 1, "item.circuit_shard" = 2, "item.copper_wire" = 1 }
 output = "item.working_badge_reader"
+
+[recipe.polished_name_plate.data]
+stat = "stat.excavation"
+level = 7
+xp = 105
+station = "object.sorting_table"
+inputs = { "item.tarnished_name_plate" = 1, "item.plastic_offcut" = 2, "item.circuit_shard" = 1 }
+output = "item.polished_name_plate"
 
 [recipe.restored_memory_core.data]
 stat = "stat.excavation"
 level = 15
-xp = 60
+xp = 260
 station = "object.sorting_table"
-inputs = { "item.scorched_memory_core" = 1, "item.spring_steel" = 1 }
+inputs = { "item.scorched_memory_core" = 1, "item.glass_lens" = 2, "item.circuit_shard" = 2, "item.spring_steel" = 1 }
 output = "item.restored_memory_core"
+
+[recipe.running_cooling_fan.data]
+stat = "stat.excavation"
+level = 17
+xp = 275
+station = "object.sorting_table"
+inputs = { "item.seized_cooling_fan" = 1, "item.glass_lens" = 3, "item.copper_wire" = 3 }
+output = "item.running_cooling_fan"

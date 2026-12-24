@@ -117,7 +117,7 @@ charge. **Pipe length** is now an input of every tool, so it is wanted from 3 (t
 XP until 14 and is also a tool. **Coke slag** is the surest scrap rather than the best XP.
 
 ## Excavation (first slice, to 15)
-Three dig sites (1, 5, 15) and what each find is restored to: `skills.md`, "Digging and restoring". The rungs to 99 wait until it has been played.
+Three dig sites (1, 5, 15) and what each find is restored to: `skills.md`, "Digging". The rungs to 99 wait until it has been played.
 
 ## Placement
 Every source stands on a map (`content/data/objects/salvage_tiers.toml`, `npcs/fishing_tiers.toml`). Positions are

@@ -14,7 +14,7 @@ Constitution and Ranged (`combat.md`), levels 1 to 99 on the classic curve. Cons
 | Salvaging | pry bar, then cutting torch, hydraulic spreader, thermal lance | scrap, wire, spring steel, then one part per tier (solar cell to sealed core) | Fabrication |
 | Fishing | hand line, eel trap, fish net, cage pot, longline rig, drift trawl | raw fish, twelve kinds | Cooking |
 | Fabrication | the metals and parts; fish oil | the tools above, parts, armour, a blade, power packs, fish tins | Salvaging and Fishing (tools), Cooking (tins), combat and implants |
-| Excavation | site brush; scrap steel, wire, nails, spring steel | restored finds, to sell | takes from Salvaging and Fabrication |
+| Excavation | site brush, then site pick; scrap steel, wire, spring steel | restored finds, to sell | takes from Salvaging and Fabrication |
 | Cooking | raw fish; fish tins | cooked and tinned fish, fish oil | healing in a fight; Fabrication (oil) |
 
 The ladders (every rung to 99, the interlocks and the measurements) are `progression-ladders.md`; the tables below are the
@@ -36,22 +36,42 @@ first rungs only.
 | Eel run | 5 | 22 | 60-90 | eel trap |
 | Deep water (west along the canal) | 15 | 36 | 75-95 | hand line |
 
-| Collapsed kiosk (north of the rails, by the Tower Gate) | 1 | 12 | 65-92 | site brush |
-| Buried office (south of Market Road, west of the Cross) | 5 | 18 | 65-92 | site brush |
-| Sunken server room (by the canal, east of the Cross) | 15 | 32 | 70-92 | site brush |
-
 The pry bar and hand line lie where they are used and Bel sells both. The eel trap cannot be bought, only made.
 
-## Digging and restoring
-Excavation both gathers (`Dig`) and makes (`Restore`, at the sorting table by the first kiosks), so its `start` and `got` lines are
-worded to fit either. A dig site gives out after about four finds and refills in 15 to 18 s; there are three of each, so a digger moves
-between them. Digging alone pays less XP than Salvaging; digging and restoring together pays a little more, and takes materials.
+## Digging
+Excavation (`Dig`) does not use the gathering loop. Its own script is `skills/dig.luau`, its numbers `shared/digs.luau` and
+`objects/digs.toml`. Every turn is 4 beats, always gives XP, and does three things:
+- **Uncovers the find** by the tool's precision (site brush 10, site pick 15, made at Fabrication 10). At the spot's depth one of its
+  two broken finds comes out. Progress is kept per kind of spot, for each player, through logging out and a full pack.
+- **May give the site's material** (the chance rises with level as in gathering) **and spoil** (half the turns).
+- **Follows the survey drone.** It hovers over one spot of the kind, seen only by its owner. Digging under it adds 10 to its signal, digging
+  elsewhere takes 10. From 40: a tenth more uncovered, a fifth more XP. At 100: that turn uncovers double and surely gives a material, and the
+  signal falls to 60. One turn in seven under it, it moves to another spot.
 
-| Restores | Takes | Level | XP |
+Hotspots never run out. **Caches** give only the material, quickly, by the gathering loop, and do run out.
+
+| Hotspot | Level | XP a turn | Depth | Material | Finds |
+|---|---|---|---|---|---|
+| Collapsed kiosk (north of the rails, by the Tower Gate) | 1 | 5 | 60 | plastic offcut | cracked handset, jammed ticket printer |
+| Buried office (south of Market Road, west of the Cross) | 5 | 8 | 90 | circuit shard | dead badge reader, tarnished name plate |
+| Sunken server room (by the canal, east of the Cross) | 15 | 14 | 140 | glass lens | scorched memory core, seized cooling fan |
+
+Caches: crushed counter (1, plastic) and flattened screens (5, circuits). **Spoil sieve** (by the kiosks): ten spoil make one material, of a site
+your level allows.
+
+**Restoring** at the sorting table (`Restore`) is ordinary making, and the larger part of the XP.
+
+| Restores | Takes, besides the broken one | Level | XP |
 |---|---|---|---|
-| Working handset | cracked handset, 1 scrap steel | 1 | 18 |
-| Working badge reader | dead badge reader, 1 copper wire, 2 nails | 5 | 28 |
-| Restored memory core | scorched memory core, 1 spring steel | 15 | 60 |
+| Working handset | 2 plastic, 1 scrap steel | 1 | 50 |
+| Working ticket printer | 3 plastic | 1 | 50 |
+| Working badge reader | 2 circuits, 1 copper wire | 5 | 100 |
+| Polished name plate | 2 plastic, 1 circuit | 7 | 105 |
+| Restored memory core | 2 lenses, 2 circuits, 1 spring steel | 15 | 260 |
+| Running cooling fan | 3 lenses, 3 copper wire | 17 | 275 |
+
+To move a hotspot, change its place in the map, its drone's, and `places` in `objects/digs.toml`; a server test compares them.
+`studio sim progression excavation` treats a find as already in hand, so its minutes are too few.
 
 ## Making
 - Click the workbench (`Fabricate`) or the cookfire (`Cook`), or use an ingredient on it, for the make window: a line per

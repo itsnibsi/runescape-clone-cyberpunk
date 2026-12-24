@@ -1,11 +1,26 @@
 # Playtest
 
-Eight things wait on you: **the Dead Tower's town in grey** (first, 10 minutes), **joining a server** (second, 5 minutes), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
+Nine things wait on you: **digging** (first, 10 minutes), **the Dead Tower's town in grey** (10 minutes), **joining a server** (5 minutes), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
 **combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
 the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
 Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/android-demo` (`feat/dev-tools` lacks the last fixes). Dev commands go in
 the chat box.
+
+## Digging, 10 minutes
+On `feat/new-skills`. A separate character, so your own save is not touched. The question: is this its own skill now, or still salvaging?
+
+```powershell
+cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/digging.db --name=Digger "--cmd=::tele 33 52"
+```
+
+1. **Follow the drone.** Take the brush by the sorting table and dig a kiosk. Your drone goes up over another: dig there, and go after it when it moves.
+2. **Restore.** Take a broken find to the sorting table. A handset also needs scrap steel: `::item scrap_steel 5`. The crushed counters give plastic fast.
+3. **Sift.** With ten spoil, use the sieve at the back of the grass.
+4. **The pick.** `::item site_pick 1`: finds come up in two thirds of the turns.
+5. **Later sites.** `::setlevel excavation 5; ::tele -12 18`, then `::setlevel excavation 15; ::tele 73 18`.
+
+Tell me: is following the drone pleasant or fussy? Do finds come too slowly? Models and names are placeholders.
 
 ## The Dead Tower's town in grey, 10 minutes
 Judge size, mood and the walk, not looks: everything of Footing is grey blocks on purpose. This starts a separate character in a

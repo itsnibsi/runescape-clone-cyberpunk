@@ -239,6 +239,7 @@ ones about the game and the road.
   the Line's orange; all in `content/ui/base.toml`.
 
 ## 2026-12-24: Excavation
-- **Placeholder names and lines:** the site brush, the three dig sites, the three finds and the sorting table (`items/finds.toml`, `objects/digs.toml`).
+- **Placeholder names and lines:** the site brush and pick, the survey drone, spoil, the dig sites and caches, the six finds, the sieve and the sorting table (`items/finds.toml`, `objects/digs.toml`).
 - **Borrowed pictures and models** for all of them (a shiv for the brush, cells and cores for the finds) until the skill has been played.
-- **Dig sites give out quickly**, so that digging is moving between three places and not standing at one. **Revisit if** it reads as a chore.
+- **Digging follows Archaeology's mechanics** (your ask): the first version felt like Salvaging. Kept: hotspots uncovered over many turns, a roving
+  spot to follow, materials, screening, restoring as most of the XP. Everything named and written is ours. The roving spot is **your survey drone**.

@@ -47,6 +47,8 @@ mod dialogue;
 #[cfg(test)]
 mod dialogue_tests;
 #[cfg(test)]
+mod dig_tests;
+#[cfg(test)]
 mod energy_tests;
 mod equipment;
 #[cfg(test)]

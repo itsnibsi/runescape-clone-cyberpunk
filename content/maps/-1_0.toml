@@ -3307,6 +3307,48 @@ x = -10
 y = 19
 rot = 0
 
+[[object]]
+key = "object.survey_drone"
+x = -18
+y = 18
+rot = 0
+nudge = [50, 50]
+var = "var.dig_drone"
+from = 4
+until = 5
+
+[[object]]
+key = "object.survey_drone"
+x = -13
+y = 16
+rot = 0
+nudge = [50, 50]
+var = "var.dig_drone"
+from = 5
+until = 6
+
+[[object]]
+key = "object.survey_drone"
+x = -10
+y = 19
+rot = 0
+nudge = [50, 50]
+var = "var.dig_drone"
+from = 6
+until = 7
+
+[[object]]
+key = "object.dig_flat_screens"
+x = -15
+y = 19
+rot = 0
+
+[[object]]
+key = "object.dig_flat_screens"
+x = -8
+y = 17
+rot = 0
+
 [[npc]]
 key = "npc.road_courier"
 x = -3
