@@ -174,7 +174,7 @@ impl World {
         else {
             return tell(player, GONE, out);
         };
-        let (stack, spawn) = (lying.stack, lying.spawn);
+        let (stack, spawn, dropped_by) = (lying.stack, lying.spawn, lying.owner);
         let stackable = self.item_info.get(&stack.item).is_some_and(|i| i.stackable);
         if !player.inventory.add(stack.item, stack.count, stackable) {
             return tell(player, FULL, out);
@@ -189,6 +189,10 @@ impl World {
             "pickup"
         };
         self.hands_changed(id, stack.item, i64::from(stack.count), reason);
+        // Should whoever dropped it be unsaved still, a crash must not leave it with both.
+        if let Some(save) = self.saves.last_mut() {
+            save.with = dropped_by.filter(|&by| by != save.character_id);
+        }
     }
 
     /// `::item <name> [count]`, `::var`, `::setlevel`, `::tele`, `::home`, `::run`, `::snap`, `::die`, `::spawn` and `::reload`, on a dev server.

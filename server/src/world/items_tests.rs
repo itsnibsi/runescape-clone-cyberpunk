@@ -213,6 +213,29 @@ fn a_dropped_item_is_private_then_public_then_gone() {
     assert_eq!(ground(&out, owner).1, [id]);
 }
 
+/// So that a crash cannot leave a dropped item with both of them.
+#[test]
+fn what_somebody_else_dropped_is_saved_with_their_drop() {
+    let mut w = world_with(true, vec![]);
+    let owner = joined(&mut w, 32, "::item scrap_steel 1");
+    let other = joined(&mut w, 34, "");
+    let mut swap = |by: ConnId, wait: u32| {
+        let id = ground(&drop_item(&mut w, owner, 0), owner).0[0].id;
+        w.step(wait);
+        w.world.drain_saves();
+        pick_up(&mut w, by, id);
+        w.beats(5);
+        let saves = w.world.drain_saves();
+        let taken = saves.into_iter().find(|s| !s.audit.is_empty()).unwrap();
+        assert_eq!(taken.audit[0].reason, "pickup");
+        taken.with
+    };
+    assert_eq!(swap(owner, 1), None, "one's own needs nobody");
+    let with = swap(other, MINUTE);
+    let owner = w.world.player_for(owner).unwrap();
+    assert_eq!(with, Some(w.world.players[&owner].character_id));
+}
+
 #[test]
 fn picking_up_walks_there_and_walking_over_does_not() {
     let mut w = world_with(true, vec![]);
