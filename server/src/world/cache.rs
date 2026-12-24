@@ -57,6 +57,8 @@ impl World {
     /// the one save that records the death, and what it said. With no handler nothing is lost.
     pub(super) fn raise_death(&mut self, id: PlayerId) -> (Vec<AuditEntry>, Vec<Outbound>) {
         let mut told = Vec::new();
+        // Whoever is down is not trading, wherever they are about to wake.
+        self.trade_gone(id, "The trade is off: somebody is down.", &mut told);
         // A handler that knocks somebody out does not start another: the first one's audit lines must outlive it.
         if self.dying.is_some() {
             return (Vec::new(), told);

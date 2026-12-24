@@ -21,6 +21,7 @@ impl World {
                         if let Some(player) = self.players.remove(&id) {
                             self.saves.push(save_of(&player));
                             self.social_left(id, &player.name, out);
+                            self.trade_gone(id, "The trade is off: they have left.", out);
                         }
                         orders.remove(&id);
                         self.talks.remove(&id);
@@ -69,6 +70,16 @@ impl World {
                         }
                     } else if let ClientMessage::MoveItem { from, to } = msg {
                         self.move_item(id, from, to);
+                    } else if let ClientMessage::TradeRequest { entity } = msg {
+                        self.trade_request(id, entity, out);
+                    } else if let ClientMessage::TradeOffer { slot, item, amount } = msg {
+                        self.trade_move(id, (slot, item, amount), false, out);
+                    } else if let ClientMessage::TradeWithdraw { slot, item, amount } = msg {
+                        self.trade_move(id, (slot, item, amount), true, out);
+                    } else if let ClientMessage::TradeAccept { revision } = msg {
+                        self.trade_accept(id, revision, out);
+                    } else if matches!(msg, ClientMessage::TradeDecline) {
+                        self.trade_decline(id, out);
                     } else if let ClientMessage::DropItem { slot } = msg {
                         self.drop_item(id, slot);
                     } else if let ClientMessage::Equip { slot } = msg {

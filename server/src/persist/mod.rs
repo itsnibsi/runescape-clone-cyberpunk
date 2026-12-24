@@ -103,6 +103,13 @@ pub trait CharacterRepo {
         now: i64,
     ) -> impl Future<Output = Result<(), StoreError>> + Send;
 
+    /// The same for several characters in one transaction: all of them or none.
+    fn save_all(
+        &self,
+        saves: &[SaveRequest],
+        now: i64,
+    ) -> impl Future<Output = Result<(), StoreError>> + Send;
+
     /// Log lines that belong to no character's save.
     fn record(
         &self,

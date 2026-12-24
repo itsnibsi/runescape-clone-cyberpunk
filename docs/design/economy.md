@@ -42,12 +42,25 @@ gives. A burnt fish is worth nothing. The things lying about are test supplies.
 ## Currency
 **Scrip** is an ordinary stackable item: it takes a slot and can be dropped, and lost.
 
+## Trading between players
+Two people within 5 tiles, on their feet and at peace, can swap anything `tradeable`, Scrip included
+(`server/src/world/trade.rs`). Nothing is a source or a sink: each side's save logs `trade_give` and `trade_receive`, and
+the two saves are one transaction. There is no tax and no value check: the window shows what each side is worth at item
+value and leaves the judging to the players.
+- Ask by right-clicking somebody (or `/accept` their request). An offer only marks things in your pack; they stay yours
+  until the swap. Dropping, eating or wearing one takes it out of the offer.
+- Accept the offers, then confirm on a second screen where nothing can be changed. Any change to either offer undoes both
+  acceptances, and what the other side changed is ringed until you accept again.
+- It is off, with nothing moved, if either walks away, fights or is attacked, rides, opens a bank or shop, is knocked
+  out or leaves, or either declines. A fight counts until 6 beats after the last blow.
+- A swap happens only if both still carry what they offered and both have room once their own offer is gone.
+
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.
 
 ### Economy
 - **The Exchange** (Grand Exchange-style): buy and sell offers matched automatically, partial fills, buy limits
   per item per time window, and a small **tax as an item sink**. Price history per item.
-- NPC shops with stock and restock timers. Player-to-player trade window with two-step confirmation.
+- NPC shops with stock and restock timers. 
 - Currency (proposed): **Scrip**.
 - Inflation control is a design concern. Track item sources and sinks in `docs/design/economy.md`.

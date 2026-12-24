@@ -12,7 +12,10 @@ use server::world::demo::demo_map;
 use server::world::scene::{ItemInfo, Scene, SceneNpc};
 use shared::content::Content;
 use shared::coords::TileCoord;
-use shared::protocol::{DisconnectReason, EntityKind, LoginRejection, PROTOCOL_VERSION};
+use shared::inventory::SlotItem;
+use shared::protocol::{
+    DisconnectReason, EntityKind, LoginRejection, PROTOCOL_VERSION, TradeStage,
+};
 use std::net::{SocketAddr, TcpListener};
 use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -829,6 +832,123 @@ fn buying_and_selling_at_a_shop() {
 }
 
 /// The dev view's numbers: a ping comes back, bytes are counted both ways, and a dev server reports its tick time.
+#[test]
+fn two_clients_trade() {
+    let item = |name: &str, stackable| ItemInfo {
+        name: name.into(),
+        stackable,
+        weight_g: 0,
+        wear: None,
+        value: 1,
+        tradeable: true,
+        gear: None,
+        heal: 0,
+        implant: None,
+        charge: 0,
+    };
+    let scene = Scene {
+        items: [(SCRIP, item("scrip", true)), (6, item("hat", false))].into(),
+        currency: SCRIP,
+        ..Scene::default()
+    };
+    let mut cfg = ServerConfig {
+        tick_interval: Duration::from_millis(5),
+        scene,
+        ..ServerConfig::default()
+    };
+    cfg.world.dev = true;
+    let server = TestServer::start_with(cfg);
+    let mut ann = Client::connect_as(server.addr(), "Ann Trader");
+    let ann_id = ann.welcomed();
+    let mut bo = Client::connect_as(server.addr(), "Bo Trader");
+    let bo_id = bo.welcomed();
+    let holds = |l: &[ClientEvent], item: u32, count: u32| {
+        l.iter().rev().find_map(|e| match e {
+            ClientEvent::Inventory(items) => {
+                Some(items.iter().any(|s| s.item == item && s.count == count))
+            }
+            _ => None,
+        }) == Some(true)
+    };
+    ann.session.say("::item scrip 20");
+    ann.wait("scrip", |l| holds(l, SCRIP, 20));
+    bo.session.say("::item hat");
+    bo.wait("a hat", |l| holds(l, 6, 1));
+
+    // Asked again if the pace of talking refused it, as a person would.
+    let deadline = Instant::now() + WAIT;
+    loop {
+        let before = ann.log.len();
+        ann.session.trade_request(bo_id);
+        ann.wait("word of the request", |l| {
+            l[before..]
+                .iter()
+                .any(|e| matches!(e, ClientEvent::Message { .. }))
+        });
+        if ann.log[before..]
+            .iter()
+            .any(|e| matches!(e, ClientEvent::Message { text, .. } if text.contains("You ask")))
+        {
+            break;
+        }
+        assert!(Instant::now() < deadline, "never asked: {:#?}", ann.log);
+    }
+    bo.wait("the request", |l| {
+        l.iter().any(
+            |e| matches!(e, ClientEvent::Message { text, .. } if text.contains("trade with you")),
+        )
+    });
+    bo.session.trade_request(ann_id);
+
+    // The last screen number shown, once it shows what is wanted.
+    let shown =
+        |c: &mut Client, what: &str, want: fn(&[SlotItem], &[SlotItem], TradeStage) -> bool| {
+            let last = move |l: &[ClientEvent]| {
+                l.iter().rev().find_map(|e| match e {
+                    ClientEvent::Trade {
+                        revision,
+                        stage,
+                        mine,
+                        theirs,
+                        ..
+                    } => want(mine, theirs, *stage).then_some(*revision),
+                    _ => None,
+                })
+            };
+            c.wait(what, move |l| last(l).is_some());
+            last(&c.log).unwrap()
+        };
+    shown(&mut ann, "the window", |_, _, _| true);
+    ann.session.trade_offer(0, SCRIP, 15);
+    shown(&mut bo, "the scrip on offer", |_, theirs, _| {
+        theirs.iter().any(|s| s.count == 15)
+    });
+    bo.session.trade_offer(0, 6, 1);
+    let both = |mine: &[SlotItem], theirs: &[SlotItem], stage: TradeStage| {
+        mine.len() == 1 && theirs.len() == 1 && stage == TradeStage::Offer
+    };
+    let seen = shown(&mut ann, "both offers", both);
+    ann.session.trade_accept(seen);
+    let seen = shown(&mut bo, "both offers", both);
+    bo.session.trade_accept(seen);
+    let last_look =
+        |_: &[SlotItem], _: &[SlotItem], stage: TradeStage| stage == TradeStage::Confirm;
+    let seen = shown(&mut ann, "the last look", last_look);
+    ann.session.trade_accept(seen);
+    let seen = shown(&mut bo, "the last look", last_look);
+    bo.session.trade_accept(seen);
+
+    let done = |l: &[ClientEvent]| l.contains(&ClientEvent::TradeClosed { done: true });
+    ann.wait("done", done);
+    bo.wait("done", done);
+    ann.wait("the hat for the scrip", |l| {
+        holds(l, 6, 1) && holds(l, SCRIP, 5)
+    });
+    bo.wait("the scrip for the hat", |l| {
+        holds(l, SCRIP, 15) && !holds(l, 6, 1)
+    });
+}
+
 #[test]
 fn ping_traffic_and_tick_stats_reach_the_client() {
     let server = TestServer::start_with(ServerConfig {

@@ -11,7 +11,7 @@
 use super::snapshot::{CharacterSnapshot, SnapshotError};
 use super::{AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
 use shared::names::canonical_key;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::{mpsc, oneshot};
@@ -24,6 +24,9 @@ pub struct SaveRequest {
     pub snapshot: CharacterSnapshot,
     /// Item movements this save accounts for.
     pub audit: Vec<AuditEntry>,
+    /// A character whose save this one must be written with, in one transaction, or not at all: what passed between
+    /// them in a trade is in both.
+    pub with: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -83,6 +86,8 @@ enum Command {
 struct Queued {
     saves: BTreeMap<i64, (CharacterSnapshot, Vec<AuditEntry>)>,
     log: Vec<AuditEntry>,
+    /// Characters whose unwritten saves go in one transaction: each of a group maps to all of it.
+    together: BTreeMap<i64, BTreeSet<i64>>,
 }
 
 #[derive(Default)]
@@ -91,6 +96,53 @@ struct Pending(Mutex<Queued>);
 impl Queued {
     fn is_empty(&self) -> bool {
         self.saves.is_empty() && self.log.is_empty()
+    }
+
+    /// Make `a` and `b`, with everyone either is already bound to, one group.
+    fn bind(&mut self, a: i64, b: i64) {
+        let mut group = BTreeSet::from([a, b]);
+        for id in [a, b] {
+            group.extend(self.together.get(&id).into_iter().flatten());
+        }
+        for &id in &group {
+            self.together.insert(id, group.clone());
+        }
+    }
+
+    /// Take out the next save with every save that must go with it.
+    fn next_group(&mut self) -> Vec<SaveRequest> {
+        let Some(&first) = self.saves.keys().next() else {
+            return Vec::new();
+        };
+        let group = (self.together.get(&first).cloned()).unwrap_or_else(|| [first].into());
+        group
+            .iter()
+            .filter_map(|&id| {
+                self.together.remove(&id);
+                let (snapshot, audit) = self.saves.remove(&id)?;
+                Some(SaveRequest {
+                    character_id: id,
+                    snapshot,
+                    audit,
+                    with: None,
+                })
+            })
+            .collect()
+    }
+
+    /// Return a group that could not be written, keeping a newer snapshot that arrived meanwhile, older lines first.
+    fn put_back(&mut self, group: Vec<SaveRequest>) {
+        let ids: Vec<i64> = group.iter().map(|s| s.character_id).collect();
+        for save in group {
+            let entry = self
+                .saves
+                .entry(save.character_id)
+                .or_insert_with(|| (save.snapshot, Vec::new()));
+            entry.1.splice(0..0, save.audit);
+        }
+        for pair in ids.windows(2) {
+            self.bind(pair[0], pair[1]);
+        }
     }
 }
 
@@ -203,14 +255,28 @@ impl PersistHandle {
     /// Queue a save. Never blocks and never fails: a newer save for the same character replaces an unwritten older
     /// one, and a failing database is retried by the actor.
     pub fn try_save(&self, req: SaveRequest) {
+        self.try_save_all(vec![req]);
+    }
+
+    /// The same for several at once, oldest first. The actor sees all or none of them, which is what keeps the two
+    /// saves of a trade ([`SaveRequest::with`]) together: give both in one call.
+    pub fn try_save_all(&self, saves: Vec<SaveRequest>) {
+        if saves.is_empty() {
+            return;
+        }
         {
             let mut queued = self.pending.lock();
-            let entry = queued
-                .saves
-                .entry(req.character_id)
-                .or_insert_with(|| (req.snapshot.clone(), Vec::new()));
-            entry.0 = req.snapshot;
-            entry.1.extend(req.audit);
+            for req in saves {
+                if let Some(other) = req.with {
+                    queued.bind(req.character_id, other);
+                }
+                let entry = queued
+                    .saves
+                    .entry(req.character_id)
+                    .or_insert_with(|| (req.snapshot.clone(), Vec::new()));
+                entry.0 = req.snapshot;
+                entry.1.extend(req.audit);
+            }
         }
         self.wake();
     }
@@ -274,20 +340,22 @@ impl<S: AccountRepo + CharacterRepo> Actor<S> {
             return false;
         }
         loop {
-            let next = self.pending.lock().saves.pop_first();
-            let Some((id, (snapshot, audit))) = next else {
-                self.backoff_until = None;
-                return true;
+            let group = self.pending.lock().next_group();
+            let written = match group.as_slice() {
+                [] => {
+                    self.backoff_until = None;
+                    return true;
+                }
+                [one] => {
+                    let (id, snapshot) = (one.character_id, &one.snapshot);
+                    self.store.save(id, snapshot, &one.audit, unix_now()).await
+                }
+                all => self.store.save_all(all, unix_now()).await,
             };
-            if let Err(e) = self.store.save(id, &snapshot, &audit, unix_now()).await {
-                error!(character_id = id, error = %e, "saving character failed; will retry");
-                // Put it back, keeping a newer snapshot if one arrived meanwhile, with the older lines first.
-                let mut queued = self.pending.lock();
-                let entry = queued
-                    .saves
-                    .entry(id)
-                    .or_insert_with(|| (snapshot, Vec::new()));
-                entry.1.splice(0..0, audit);
+            if let Err(e) = written {
+                let ids: Vec<i64> = group.iter().map(|s| s.character_id).collect();
+                error!(character_ids = ?ids, error = %e, "saving failed; will retry");
+                self.pending.lock().put_back(group);
                 self.backoff_until = Some(Instant::now() + self.retry_interval);
                 return false;
             }
@@ -505,6 +573,10 @@ mod tests {
                 .await
         }
 
+        async fn save_all(&self, saves: &[SaveRequest], now: i64) -> Result<(), StoreError> {
+            self.inner.save_all(saves, now).await
+        }
+
         async fn save(
             &self,
             id: i64,
@@ -549,6 +621,7 @@ mod tests {
         assert!(c.is_new);
         h.try_save(SaveRequest {
             audit: Vec::new(),
+            with: None,
             character_id: c.id,
             snapshot: at(50),
         });
@@ -568,6 +641,7 @@ mod tests {
                 for k in 1..=100 {
                     h.try_save(SaveRequest {
                         audit: Vec::new(),
+                        with: None,
                         character_id: c.id,
                         snapshot: at(k),
                     });
@@ -594,6 +668,7 @@ mod tests {
         for (i, id) in ids.iter().enumerate() {
             h.try_save(SaveRequest {
                 audit: Vec::new(),
+                with: None,
                 character_id: *id,
                 snapshot: at(100 + i32::try_from(i).unwrap()),
             });
@@ -614,6 +689,7 @@ mod tests {
         for i in 1..=10_000 {
             h.try_save(SaveRequest {
                 audit: Vec::new(),
+                with: None,
                 character_id: id,
                 snapshot: at(i),
             });
@@ -638,6 +714,7 @@ mod tests {
         store.failing.store(true, Ordering::SeqCst);
         h.try_save(SaveRequest {
             audit: Vec::new(),
+            with: None,
             character_id: id,
             snapshot: at(77),
         });
@@ -669,6 +746,7 @@ mod tests {
         store.failing.store(true, Ordering::SeqCst);
         h.try_save(SaveRequest {
             audit: Vec::new(),
+            with: None,
             character_id: id,
             snapshot: at(88),
         });
@@ -690,6 +768,7 @@ mod tests {
         for i in 0..5_000 {
             h.try_save(SaveRequest {
                 audit: Vec::new(),
+                with: None,
                 character_id: id,
                 snapshot: at(i),
             });
@@ -730,8 +809,37 @@ mod tests {
         );
         h.try_save(SaveRequest {
             audit: Vec::new(),
+            with: None,
             character_id: 1,
             snapshot: at(1),
         }); // must not panic
+    }
+
+    #[tokio::test]
+    async fn saves_bound_together_are_written_together_or_not_at_all() {
+        let store = Flaky::new().await;
+        let (h, p) = Persistence::start_with(store.clone(), fast());
+        let a = h.load("Ann".into(), at(0)).await.unwrap().id;
+        let b = h.load("Bob".into(), at(0)).await.unwrap().id;
+        let c = h.load("Cyd".into(), at(0)).await.unwrap().id;
+        let save = |id, x, with| SaveRequest {
+            character_id: id,
+            snapshot: at(x),
+            audit: Vec::new(),
+            with,
+        };
+        // Cyd's row is gone, so anything bound to it cannot be written, and nothing bound to it is.
+        sqlx::query("DELETE FROM characters WHERE id = ?")
+            .bind(c)
+            .execute(store.inner.pool())
+            .await
+            .unwrap();
+        h.try_save_all(vec![save(a, 1, Some(b)), save(b, 2, Some(a))]);
+        h.try_save_all(vec![save(b, 3, Some(c)), save(c, 3, Some(b))]);
+        assert!(h.flush().await.is_err());
+        for id in [a, b] {
+            assert_eq!(stored_x(&store, id).await, 0, "{id}");
+        }
+        p.shutdown().await;
     }
 }

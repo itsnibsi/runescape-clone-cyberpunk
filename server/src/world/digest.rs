@@ -155,6 +155,9 @@ impl World {
                 h.u64(u64::from(xp));
             }
         }
+        for word in self.trade_digest() {
+            h.u64(word);
+        }
         for word in self.cache_digest() {
             h.u64(word);
         }

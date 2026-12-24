@@ -72,5 +72,6 @@ pub(super) fn save_of(player: &Player) -> SaveRequest {
             ignored: player.ignored.iter().cloned().collect(),
         },
         audit: Vec::new(),
+        with: None,
     }
 }

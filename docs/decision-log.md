@@ -287,3 +287,20 @@ ones about the game and the road.
 - **A contract's pay waits at the fixer** (Claude): the last kill only says it is done, so a full pack loses nothing and the pay
   and the cleared contract are one step. A finished contract cannot be dropped.
 - **Markers in the bank count when dropping** (Claude): else banking them would make re-rolling free.
+
+## 2026-12-24: Trading between players
+- **Offers are reservations** (Claude): things stay in the pack until the swap, so a crash or a disconnect has nothing to
+  give back. Dropping, eating or wearing an offered thing is allowed and shrinks the offer, rather than being refused: one
+  rule covers every way a pack changes, scripts included.
+- **Both within 5 tiles** (Claude), any direction, same plane: room to stand apart, not to trade across a square.
+  **Revisit if** it closes by accident.
+- **Fighting lasts 6 beats past the last blow** (Claude), given or taken, or while a creature is after you.
+- **Asking** (Claude): the request lapses like a party invitation and shares the pace of typing. `/accept` and `/decline`
+  answer it, a party invitation first. Somebody ignored is told it was sent, and nothing reaches the other.
+- **Every screen is numbered** (Claude) and an acceptance names its number, so a change that crosses an Accept on the wire
+  cannot be accepted by accident. The last screen takes no changes to offers.
+- **Rings mark what changed** (Claude) only once somebody has accepted: before that, offers are still being put together.
+- **A left click on a player still walks** (Claude): "Trade with" is in the right-click menu, so crowds do not eat clicks.
+- **The trade is engine code, not a script** (Claude): moving items between two saves in one transaction is a primitive
+  like the bank's, with no rule in it that content would want to change.
+

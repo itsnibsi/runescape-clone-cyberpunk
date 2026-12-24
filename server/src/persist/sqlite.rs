@@ -1,7 +1,9 @@
 //! SQLite implementation of the repositories. Parameterised queries only.
 
 use super::snapshot::{CURRENT_SCHEMA, CharacterSnapshot};
-use super::{Account, AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
+use super::{
+    Account, AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, SaveRequest, StoreError,
+};
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePool, SqlitePoolOptions};
 use std::path::Path;
 use std::time::Duration;
@@ -188,19 +190,17 @@ impl CharacterRepo for SqliteStore {
         now: i64,
     ) -> Result<(), StoreError> {
         let mut tx = self.pool.begin().await?;
-        let done = sqlx::query(
-            "UPDATE characters SET schema_version = ?, data = ?, updated_at = ? WHERE id = ?",
-        )
-        .bind(i64::from(CURRENT_SCHEMA))
-        .bind(snapshot.to_json())
-        .bind(now)
-        .bind(character_id)
-        .execute(&mut *tx)
-        .await?;
-        if done.rows_affected() == 0 {
-            return Err(StoreError::NoSuchCharacter(character_id));
+        write_character(&mut tx, character_id, snapshot, audit, now).await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
+    async fn save_all(&self, saves: &[SaveRequest], now: i64) -> Result<(), StoreError> {
+        // An early return drops the transaction, which rolls all of it back.
+        let mut tx = self.pool.begin().await?;
+        for save in saves {
+            write_character(&mut tx, save.character_id, &save.snapshot, &save.audit, now).await?;
         }
-        log_items(&mut tx, audit, now).await?;
         tx.commit().await?;
         Ok(())
     }
@@ -211,6 +211,29 @@ impl CharacterRepo for SqliteStore {
         tx.commit().await?;
         Ok(())
     }
+}
+
+async fn write_character(
+    tx: &mut sqlx::SqliteConnection,
+    character_id: i64,
+    snapshot: &CharacterSnapshot,
+    audit: &[AuditEntry],
+    now: i64,
+) -> Result<(), StoreError> {
+    let done = sqlx::query(
+        "UPDATE characters SET schema_version = ?, data = ?, updated_at = ? WHERE id = ?",
+    )
+    .bind(i64::from(CURRENT_SCHEMA))
+    .bind(snapshot.to_json())
+    .bind(now)
+    .bind(character_id)
+    .execute(&mut *tx)
+    .await?;
+    if done.rows_affected() == 0 {
+        return Err(StoreError::NoSuchCharacter(character_id));
+    }
+    log_items(tx, audit, now).await?;
+    Ok(())
 }
 
 async fn log_items(

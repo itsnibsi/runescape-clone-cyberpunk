@@ -110,8 +110,11 @@ mod skills;
 #[cfg(test)]
 mod skills_tests;
 mod station;
+mod trade;
 #[cfg(test)]
 mod trade_golden_tests;
+#[cfg(test)]
+mod trade_tests;
 #[cfg(test)]
 mod wind_up_tests;
 #[cfg(test)]
@@ -280,6 +283,8 @@ pub struct World {
     saves: Vec<SaveRequest>,
     /// Names online, parties and invitations.
     social: social::Social,
+    /// Requests to trade and trades under way.
+    trades: trade::Trades,
     /// Accepted this tick, not yet delivered.
     said: Vec<chat::Said>,
     item_info: BTreeMap<u32, scene::ItemInfo>,
@@ -424,6 +429,7 @@ impl World {
             clock: clock::StageClock::default(),
             saves: Vec::new(),
             social: social::Social::default(),
+            trades: trade::Trades::default(),
             said: Vec::new(),
             item_info: scene.items,
             ground: BTreeMap::new(),
@@ -515,6 +521,8 @@ impl World {
         self.clock.lap(clock::COMBAT);
         moves.extend(self.stage_npcs());
         self.clock.lap(clock::NPCS);
+        // After fights and feet, so that what happened this tick ends a trade this tick.
+        self.stage_trades(&mut out);
         self.stage_items();
         self.stage_caches();
         self.stage_respawns();
@@ -533,6 +541,7 @@ impl World {
         self.stage_implant_views(&mut out);
         self.stage_bank_views(&mut out);
         self.stage_shop_views(&mut out);
+        self.stage_trade_views(&mut out);
         self.stage_make_views(&mut out);
         self.stage_skill_views(&mut out);
         self.stage_var_views(&mut out);

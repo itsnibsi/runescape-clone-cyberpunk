@@ -428,10 +428,9 @@ impl LoopState {
     }
 
     fn submit_saves(&self, saves: Vec<crate::persist::SaveRequest>) {
+        // In one call, so that the two saves of a trade are never seen apart.
         if let Some(persist) = &self.persist {
-            for save in saves {
-                persist.try_save(save);
-            }
+            persist.try_save_all(saves);
         }
     }
 

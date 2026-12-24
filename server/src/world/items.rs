@@ -88,10 +88,13 @@ impl World {
     /// Answered even when refused: the client has already shown the move.
     pub(super) fn move_item(&mut self, id: PlayerId, from: u8, to: u8) {
         if let Some(player) = self.players.get_mut(&id) {
-            player
+            let moved = player
                 .inventory
                 .move_item(usize::from(from), usize::from(to));
             player.inventory_dirty = true;
+            if moved {
+                self.trade_slots_moved(id, from, to);
+            }
         }
     }
 

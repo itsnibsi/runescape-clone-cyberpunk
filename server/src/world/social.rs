@@ -174,7 +174,13 @@ impl World {
                 }
             }
             Command::Invite(name) => self.invite(id, name, out),
+            // A party's invitation comes first; a request to trade is answered by the same words.
+            Command::Accept if !self.social.invites.contains_key(&id) && self.trade_asked(id) => {
+                self.trade_answer(id, out);
+            }
             Command::Accept => self.accept(id, out),
+            Command::Decline
+                if !self.social.invites.contains_key(&id) && self.trade_decline(id, out) => {}
             Command::Decline => match self.social.invites.remove(&id) {
                 Some((by, _)) => {
                     let name = self.name_of(id);
