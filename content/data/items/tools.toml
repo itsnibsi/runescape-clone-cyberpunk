@@ -119,3 +119,11 @@ value = 30
 weight_g = 900
 tradeable = true
 data = { precision = 15 }
+
+[item.survey_pick]
+model = "neon/items/grip_brace.glb"
+name = "Survey pick"
+examine = "It hums when it's close. It hums a lot. People stop inviting you."
+value = 0
+weight_g = 800
+data = { precision = 20 }

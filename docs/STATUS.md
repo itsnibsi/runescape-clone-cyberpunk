@@ -26,7 +26,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036, on `feat/online`): stage 1 of 6 is built. Others can join over TLS
   with a password, whisper, talk to the world and party. Next: stage 2, trade between people, then the Exchange. Friends only: nobody can be removed yet.
 - **Two new skills** (`plans/2026-12-24-excavation-bounty.md`, approved 2026-12-24, on `feat/new-skills`): Excavation is rebuilt on Archaeology's mechanics
-  (hotspots, survey drone, materials, sieve, restoring) to 15, and the `fell` event is in; the collector and Bounty Hunting next.
+  (hotspots, survey drone, materials, sieve, restoring) to 15, and the `fell` event is in; two collectors take sets and sell upgrades for chits. Bounty Hunting next.
 - Active plans: two new skills, tower engine; online stage 2 is paused for them; the map editor waits for you (rework and editor suite are their umbrellas).
 - **Neon rework, 2026-12-22** (`feat/neon-rework`, on top of `rework/fresh-start`): new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
@@ -44,10 +44,10 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 Before that, 2026-12-23: Footing and floor 1 of the Dead Tower in grey. It still waits for your answers; only then is it modelled.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
-106 items, 238 NPCs, 836 objects, 52 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 27 Luau scripts.
+108 items, 240 NPCs, 836 objects, 52 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 29 Luau scripts.
 
 ## Waiting for you
-**Dig again** (`docs/playtest.md`, first section, 10 minutes): does Excavation now feel like its own skill? Collections and Bounty Hunting wait for the answer.
+**Dig again** (`docs/playtest.md`, first section, 10 minutes): does Excavation now feel like its own skill? And do the collectors give a reason to go on?
 **Join your own server with two clients** and read the choices (`docs/playtest.md`, third section; `decision-log.md`, 2026-12-24).
 **Walk the grey town and floor 1** (`docs/playtest.md`, second section, 10 minutes). **Tour the developer tools** (fourth section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
 of combat, gathering and making, bank and shops.

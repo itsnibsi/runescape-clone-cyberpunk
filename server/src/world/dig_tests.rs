@@ -6,7 +6,7 @@ use super::*;
 use crate::harness::TestWorld;
 use crate::script::{ScriptHost, read_sources};
 use shared::content::{Content, DataValue};
-use shared::protocol::ClientMessage;
+use shared::protocol::{ClientMessage, ServerMessage};
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
@@ -197,6 +197,7 @@ fn a_pick_uncovers_more_a_turn_than_a_brush() {
     };
     assert_eq!(after_a_turn("item.site_brush"), 10);
     assert_eq!(after_a_turn("item.site_pick"), 15);
+    assert_eq!(after_a_turn("item.survey_pick"), 20);
 }
 
 #[test]
@@ -252,4 +253,171 @@ fn the_sieve_turns_ten_spoil_into_one_material_you_are_ready_for() {
         "all a beginner can tell apart"
     );
     assert_eq!(count("item.circuit_shard") + count("item.glass_lens"), 0);
+}
+
+// ---- collectors ----
+
+/// The shipped world with one collector left in it, and someone beside them carrying `items`.
+fn beside(collector: &str, items: &[(&str, u32)]) -> (TestWorld, ConnId, PlayerId) {
+    let map = shared::map::load_maps(&root(), &CONTENT.defs).ok().unwrap();
+    let mut scene = Scene::new(&CONTENT, &map);
+    let name = &CONTENT.defs.npcs[collector].name;
+    scene.npcs.retain(|n| n.name == *name);
+    assert_eq!(scene.npcs.len(), 1, "{collector} is placed once");
+    let cfg = WorldConfig {
+        autosave_ticks: 0,
+        spawn: map.spawn,
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_scene(cfg, map.collision, scene);
+    let host = ScriptHost::load(&read_sources(&root()).unwrap(), &CONTENT).unwrap();
+    w.world.set_scripts_quietly(host, None);
+    let slots: Vec<(u8, u32, u32)> = (0..)
+        .zip(items)
+        .map(|(slot, &(key, n))| (slot, id(key), n))
+        .collect();
+    let npc = map.npcs.iter().find(|n| n.key == collector).unwrap();
+    let c = w.join_carrying(TileCoord::new(npc.x, npc.y + 1, 0), &slots);
+    w.step(1);
+    let player = w.world.player_for(c).unwrap();
+    (w, c, player)
+}
+
+/// Talks to the only NPC there is, picking the choice that starts with each of `picks` in turn and going on past every
+/// line. Returns the messages heard.
+fn talk(w: &mut TestWorld, c: ConnId, picks: &[&str]) -> Vec<String> {
+    let entity = *w.world.npcs.keys().next().unwrap();
+    w.send(
+        c,
+        ClientMessage::InteractNpc {
+            entity,
+            option: 0,
+            run: false,
+        },
+    );
+    let mut picks = picks.iter();
+    let mut said = Vec::new();
+    for _ in 0..30 {
+        let out = w.step(3);
+        said.extend(texts(&out, c));
+        for msg in out.into_iter().filter(|o| o.conn == c).map(|o| o.msg) {
+            match msg {
+                ServerMessage::DialogueSay { seq, .. } => {
+                    w.send(c, ClientMessage::DialogueContinue { seq });
+                }
+                ServerMessage::DialogueChoices { seq, options, .. } => {
+                    let Some(pick) = picks.next() else {
+                        return said;
+                    };
+                    let at = options.iter().position(|o| o.text.starts_with(pick));
+                    let at = at.unwrap_or_else(|| panic!("no {pick:?} in {options:?}"));
+                    let option = u8::try_from(at).unwrap();
+                    w.send(c, ClientMessage::DialogueChoose { seq, option });
+                }
+                ServerMessage::DialogueClosed => {
+                    assert_eq!(picks.len(), 0, "closed before every choice was made");
+                    return said;
+                }
+                _ => {}
+            }
+        }
+    }
+    panic!("the conversation never ended: {said:?}");
+}
+
+fn count(w: &TestWorld, player: PlayerId, key: &str) -> u32 {
+    let stacks = w.world.inventory(player);
+    let of = stacks.iter().filter(|s| s.item == id(key));
+    of.map(|s| s.count).sum()
+}
+
+const WEN: &str = "npc.collector_wen";
+const CHIT: &str = "item.finders_chit";
+
+#[test]
+fn a_set_is_paid_piece_by_piece_once_each_and_then_starts_again() {
+    let (mut w, c, player) = beside(
+        WEN,
+        &[("item.working_handset", 1), ("item.working_handset", 1)],
+    );
+    talk(
+        &mut w,
+        c,
+        &["Closing Time (0 of 2)", "Hand over a working handset. (1"],
+    );
+    assert_eq!(count(&w, player, CHIT), 1);
+    assert_eq!(
+        count(&w, player, "item.working_handset"),
+        1,
+        "one is wanted"
+    );
+
+    // The second handset is not wanted while the printer is missing.
+    let said = talk(&mut w, c, &["Closing Time (1 of 2)"]);
+    assert_eq!(said, ["Closing Time still wants a working ticket printer."]);
+    assert_eq!(count(&w, player, CHIT), 1);
+
+    w.world.set_var(player, id("var.set_counter"), 2, 0);
+    talk(
+        &mut w,
+        c,
+        &["Closing Time (1 of 2)", "Hand over a working handset. (4"],
+    );
+    assert_eq!(count(&w, player, CHIT), 5, "the piece and the bonus");
+    assert_eq!(count(&w, player, "item.working_handset"), 0);
+    talk(&mut w, c, &["Closing Time (0 of 2)"]);
+}
+
+#[test]
+fn a_whole_set_at_once_pays_everything_in_a_full_pack() {
+    let mut items = vec![
+        ("item.restored_memory_core", 1),
+        ("item.running_cooling_fan", 1),
+    ];
+    items.extend([("item.shiv", 1); 26]);
+    let (mut w, c, player) = beside("npc.collector_idris", &items);
+    // Changing your mind costs nothing.
+    talk(&mut w, c, &["Still Running (0 of 2)", "Not yet."]);
+    assert_eq!(count(&w, player, "item.running_cooling_fan"), 1);
+    assert_eq!(count(&w, player, CHIT), 0);
+
+    talk(
+        &mut w,
+        c,
+        &[
+            "Still Running (0 of 2)",
+            "Hand over a restored memory core and",
+        ],
+    );
+    assert_eq!(count(&w, player, CHIT), 25);
+    assert_eq!(count(&w, player, "item.restored_memory_core"), 0);
+    assert_eq!(count(&w, player, "item.running_cooling_fan"), 0);
+    let stat = w.world.stats.id("stat.excavation").unwrap();
+    assert!(w.world.level(player, stat) >= 5, "500 XP");
+}
+
+#[test]
+fn an_upgrade_is_paid_for_once_and_only_with_enough() {
+    let steady = id("var.dig_steady");
+    let (mut w, c, player) = beside(WEN, &[(CHIT, 20)]);
+    talk(&mut w, c, &["What do chits buy", "Better receiver"]);
+    assert_eq!(count(&w, player, CHIT), 20, "it costs 30");
+    assert_eq!(w.world.var(player, id("var.dig_receiver"), 0), 0);
+    talk(&mut w, c, &["What do chits buy", "Steady the drone"]);
+    assert_eq!(count(&w, player, CHIT), 5);
+    assert_eq!(w.world.var(player, steady, 0), 1);
+}
+
+#[test]
+fn the_survey_pick_needs_room() {
+    let mut items = vec![(CHIT, 61)];
+    items.extend([("item.shiv", 1); 27]);
+    let (mut w, c, player) = beside(WEN, &items);
+    talk(&mut w, c, &["What do chits buy", "Survey pick"]);
+    assert_eq!(count(&w, player, CHIT), 61, "nothing taken without room");
+
+    let (mut w, c, player) = beside(WEN, &[(CHIT, 61)]);
+    talk(&mut w, c, &["What do chits buy", "Survey pick"]);
+    assert_eq!(count(&w, player, CHIT), 1);
+    assert_eq!(count(&w, player, "item.survey_pick"), 1);
 }

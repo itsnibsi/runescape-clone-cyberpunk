@@ -70,6 +70,24 @@ your level allows.
 | Restored memory core | 2 lenses, 2 circuits, 1 spring steel | 15 | 260 |
 | Running cooling fan | 3 lenses, 3 copper wire | 17 | 275 |
 
+### Collectors
+Wen (by the first kiosks) and Idris (by the server rooms) want sets of restored finds (`npcs/collectors.luau`, sets in `shared/collections.luau`).
+A piece is taken once per set and pays **finder's chits**; the last one also pays a bonus and Excavation XP, and the set starts again. Pieces
+can be handed in one by one. Chits cannot be sold or traded.
+
+| Set | Who | Pieces (chits each) | Bonus | XP |
+|---|---|---|---|---|
+| Closing Time | Wen | handset 1, ticket printer 1 | 3 | 60 |
+| Head Office | Wen | badge reader 2, name plate 2 | 6 | 150 |
+| Still Running | Idris | memory core 5, cooling fan 5 | 15 | 500 |
+| One of Everything | Idris | all six, as above | 25 | 700 |
+
+| Wen sells | Chits | Does |
+|---|---|---|
+| Steady the drone | 15 | it moves one turn in 12, not 7 (for good) |
+| Better receiver | 30 | the signal climbs 15 a turn, not 10 (for good) |
+| Survey pick | 60 | precision 20 |
+
 To move a hotspot, change its place in the map, its drone's, and `places` in `objects/digs.toml`; a server test compares them.
 `studio sim progression excavation` treats a find as already in hand, so its minutes are too few.
 

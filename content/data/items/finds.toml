@@ -128,3 +128,11 @@ examine = "Quiet, balanced, and entirely sure of its purpose."
 value = 90
 weight_g = 1100
 tradeable = true
+
+# What the collectors pay in. Not money: it cannot be sold or traded.
+[item.finders_chit]
+model = "neon/items/service_tag.glb"
+name = "Finder's chit"
+examine = "Good for one favour from somebody with dirt on their knees."
+value = 0
+stackable = true

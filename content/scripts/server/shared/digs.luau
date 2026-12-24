@@ -5,16 +5,21 @@ local Digs = {}
 
 -- The drone's signal, 0 to 100: it climbs while you dig under the drone and fades while you dig anywhere else.
 Digs.SIGNAL_STEP = 10
+-- With the better receiver.
+Digs.SIGNAL_STEP_TUNED = 15
 Digs.SIGNAL_GOOD = 40
 Digs.SIGNAL_FULL = 100
 Digs.SIGNAL_AFTER_FULL = 60
 
 -- One turn in this many, the drone moves on to another spot of the same kind.
 Digs.DRONE_MOVES = 7
+-- With the drone steadied.
+Digs.DRONE_MOVES_STEADY = 12
 
 -- The signal after a turn.
-function Digs.signal(now: number, under_drone: boolean): number
-    local step = if under_drone then Digs.SIGNAL_STEP else -Digs.SIGNAL_STEP
+function Digs.signal(now: number, under_drone: boolean, tuned: boolean): number
+    local climb = if tuned then Digs.SIGNAL_STEP_TUNED else Digs.SIGNAL_STEP
+    local step = if under_drone then climb else -Digs.SIGNAL_STEP
     return math.clamp(now + step, 0, Digs.SIGNAL_FULL)
 end
 

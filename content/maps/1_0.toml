@@ -1830,3 +1830,8 @@ key = "npc.road_cat"
 x = 101
 y = 28
 wander = 4
+
+[[npc]]
+key = "npc.collector_idris"
+x = 75
+y = 20

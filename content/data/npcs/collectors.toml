@@ -1,0 +1,15 @@
+# Collectors of restored finds (`scripts/server/npcs/collectors.luau`). Working names.
+
+[npc.collector_wen]
+name = "Wen"
+examine = "Polishing something nobody has needed for sixty years."
+options = ["Talk to"]
+role = "Collector"
+model = "characters/elder.tscn"
+
+[npc.collector_idris]
+name = "Idris"
+examine = "Has an ear against a metal box, and is smiling at it."
+options = ["Talk to"]
+role = "Collector"
+model = "characters/mechanic.tscn"

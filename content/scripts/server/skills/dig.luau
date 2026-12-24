@@ -13,7 +13,7 @@ local TICKS_PER_BEAT = 6
 local STAT = "stat.excavation"
 local FULL = "Your inventory is full."
 -- Best first.
-local TOOLS: { ItemKey } = { "item.site_pick", "item.site_brush" }
+local TOOLS: { ItemKey } = { "item.survey_pick", "item.site_pick", "item.site_brush" }
 
 type Dig = {
     -- The var that keeps how far this kind of spot is uncovered.
@@ -83,7 +83,7 @@ end
 
 local function turn(gather: Gather, dig: Dig, here: number)
     local under = var("var.dig_drone") == here
-    local signal = Digs.signal(var("var.dig_signal"), under)
+    local signal = Digs.signal(var("var.dig_signal"), under, var("var.dig_receiver") == 1)
     local reach, xp = Digs.turn(precision() or 0, gather.xp, signal)
     local peak = signal >= Digs.SIGNAL_FULL
     if peak then
@@ -123,7 +123,8 @@ local function turn(gather: Gather, dig: Dig, here: number)
         end
     end
 
-    if under and random(Digs.DRONE_MOVES) == 1 then
+    local moves = if var("var.dig_steady") == 1 then Digs.DRONE_MOVES_STEADY else Digs.DRONE_MOVES
+    if under and random(moves) == 1 then
         send_drone(dig, here)
         message("Your survey drone drifts off to another spot.")
     end

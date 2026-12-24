@@ -3693,6 +3693,11 @@ wander = 1
 var = "var.footing_pumps"
 from = 1
 
+[[npc]]
+key = "npc.collector_wen"
+x = 34
+y = 49
+
 [[item]]
 key = "item.spent_cell"
 x = 19

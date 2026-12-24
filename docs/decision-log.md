@@ -243,3 +243,4 @@ ones about the game and the road.
 - **Borrowed pictures and models** for all of them (a shiv for the brush, cells and cores for the finds) until the skill has been played.
 - **Digging follows Archaeology's mechanics** (your ask): the first version felt like Salvaging. Kept: hotspots uncovered over many turns, a roving
   spot to follow, materials, screening, restoring as most of the XP. Everything named and written is ours. The roving spot is **your survey drone**.
+- **Collectors (placeholders):** Wen and Idris, their lines, the four sets' names and prices, and finder's chits. Chits cannot be traded, so upgrades are earned by digging.

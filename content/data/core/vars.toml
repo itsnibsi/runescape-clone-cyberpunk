@@ -44,3 +44,22 @@ type = "int"
 
 [var.dig_server_room]
 type = "int"
+
+# The collectors (`npcs/collectors.luau`): which pieces of each set are handed in, a bit each, and the drone's upgrades (1 bought).
+[var.set_counter]
+type = "int"
+
+[var.set_office]
+type = "int"
+
+[var.set_machines]
+type = "int"
+
+[var.set_everything]
+type = "int"
+
+[var.dig_steady]
+type = "int"
+
+[var.dig_receiver]
+type = "int"

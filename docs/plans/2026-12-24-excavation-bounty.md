@@ -15,8 +15,8 @@ a first slice to level 15 that takes about 10 minutes to judge. It lives in the 
 ## What you would play
 **Excavation** (redesigned 2026-12-24 after play: "Feels like scavenging", "Make it more like Archaeology"). Hotspots that you uncover over
 several turns until a broken find comes out; your survey drone marks the best spot and moves, so you follow it; materials and spoil come up
-on the way, and a sieve turns spoil into materials. Restoring takes materials from several sites and gives most of the XP. Next, collectors
-take full collections and pay in something that buys digging upgrades. Tables: `docs/design/skills.md`, "Digging".
+on the way, and a sieve turns spoil into materials. Restoring takes materials from several sites and gives most of the XP. Collectors
+take sets of them and pay in chits that buy digging upgrades. Tables: `docs/design/skills.md`, "Digging".
 
 **Bounty Hunting.** A fixer gives one contract at a time, picked at random from those your level allows. Each counted kill gives Bounty Hunting XP on top of combat
 XP; finishing pays scrip and **markers**, which the fixer trades for rewards. Dropping a contract costs a marker, or is free with none.
@@ -65,3 +65,4 @@ Levels 16 to 99, Infiltration, Farming, new creatures, boss contracts, a contrac
 - 2026-12-24: step 1 built. The handset takes scrap steel, not wire: wire needs Salvaging 5 and this must work from level 1.
 - 2026-12-24: step 3 built before step 2, which waits for the dialogue to be read. The event is `fell:<npc>`, keyed by what fell.
 - 2026-12-24: step 1 rebuilt on Archaeology's mechanics after the user played it. Mysteries, research and passive powers are left for later (`backlog.md`).
+- 2026-12-24: step 2 built: two collectors, four sets, finder's chits, two drone upgrades and the survey pick.

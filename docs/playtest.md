@@ -18,9 +18,10 @@ cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target
 2. **Restore.** Take a broken find to the sorting table. A handset also needs scrap steel: `::item scrap_steel 5`. The crushed counters give plastic fast.
 3. **Sift.** With ten spoil, use the sieve at the back of the grass.
 4. **The pick.** `::item site_pick 1`: finds come up in two thirds of the turns.
-5. **Later sites.** `::setlevel excavation 5; ::tele -12 18`, then `::setlevel excavation 15; ::tele 73 18`.
+5. **Collect.** Restore a handset and a ticket printer and take them to Wen beside the table. `::item finders_chit 105` buys everything Wen has.
+6. **Later sites.** `::setlevel excavation 5; ::tele -12 18`, then `::setlevel excavation 15; ::tele 73 18`; Idris there wants the big ones.
 
-Tell me: is following the drone pleasant or fussy? Do finds come too slowly? Models and names are placeholders.
+Tell me: is following the drone pleasant or fussy? Do finds come too slowly? Do the chits make you want another set? Models and names are placeholders.
 
 ## The Dead Tower's town in grey, 10 minutes
 Judge size, mood and the walk, not looks: everything of Footing is grey blocks on purpose. This starts a separate character in a
