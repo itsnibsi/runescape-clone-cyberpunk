@@ -1427,8 +1427,15 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 	if not world.using.is_empty():
 		return "putting gear on left it selected for use"
 	await get_tree().process_frame
-	if me.worn_pieces() != ["BinLid", "HardHat", "PipeWrench"]:
+	if me.worn_pieces() != ["BinLid", "HardHat", "PipeWrench", "WorkGloves", "WorkGloves"]:  # gloves on both hands
 		return "on the character: %s" % [me.worn_pieces()]
+	# A fitted brace shows on the arm.
+	world.news.handle({"type": "implants", "items": [{"slot": 0, "item": world._library.id_of("item.grip_brace"), "count": 1}]})
+	if me.worn_pieces().count("GripBrace") != 1:
+		return "the brace does not show: %s" % [me.worn_pieces()]
+	world.news.handle({"type": "implants", "items": []})
+	if me.worn_pieces().has("GripBrace"):
+		return "the brace stayed after it was taken out"
 	if not me.shows_part("Backpack"):
 		return "the pack does not show"
 	var trimmed: int = me.hair_triangles()

@@ -14,6 +14,8 @@ const TICK_SECONDS := 0.1
 var _firing := 0  # the ability last queued, to be named over the player when the server starts it
 ## Entity ids whose next hit has been shown as a shot.
 var _shooters := {}
+var _fitted: Array = []  # models of implants that show
+const BRACE := "neon/items/worn_grip_brace.tscn"
 ## The camera as it was before the ride in on the cart turned it: pitch and distance, to give back at the end.
 var _before_cart := {}
 ## The camera on the way in: it holds on where the cart came from, then swings round to face the town, craning up over the cargo on the way.
@@ -183,9 +185,12 @@ func _on_equipment(event: Dictionary) -> void:
 	world._worn_ids = event.items.map(func(i: Dictionary) -> int: return i.item)
 	world.abilities.set_gun(world._library != null and world._worn_ids.any(func(id: int) -> bool: return world._library.item(id).get("gun", false)))
 	world._show_figures()
+	_dress_own()
+
+## What is worn, and what is fitted that shows. Implants are only told of one's own, so only one's own brace shows.
+func _dress_own() -> void:
 	if world.views.has(world.conn.own_id()):
-		var ids: Array = event.items.map(func(i: Dictionary) -> int: return i.item)
-		world.views[world.conn.own_id()].wear(world._worn_models(ids))
+		world.views[world.conn.own_id()].wear(world._worn_models(world._worn_ids) + _fitted)
 
 func _on_appearance(event: Dictionary) -> void:
 	if world.views.has(event.id):
@@ -227,6 +232,9 @@ func _on_skills(event: Dictionary) -> void:
 	world.slot_panels.equipment.show_constitution(levels.get("Constitution", 10))
 
 func _on_implants(event: Dictionary) -> void:
+	var brace: int = world._library.id_of("item.grip_brace")
+	_fitted = [BRACE] if event.items.any(func(i: Dictionary) -> bool: return i.item == brace) else []
+	_dress_own()
 	world.slot_panels.equipment.show_implants(event.items)
 	world.abilities.set_given(event.items.map(func(i: Dictionary) -> int: return world._library.item(i.item).get("gives", 0)))
 	world._show_charge()

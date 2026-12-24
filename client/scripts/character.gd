@@ -250,7 +250,9 @@ func wear(models: Array) -> void:
 		_set_part(part, false)
 	var skeletons := _body.find_children("*", "Skeleton3D", true, false)
 	var brim := INF
-	for model: String in Array(_own) + models:
+	var waiting: Array = Array(_own) + models
+	var again := {}  # model -> the bone its second one hangs on
+	for model: String in waiting:
 		var scene := _scene(model)
 		if scene == null or skeletons.is_empty():
 			continue
@@ -260,7 +262,12 @@ func wear(models: Array) -> void:
 			piece.free()
 			continue
 		var skeleton: Skeleton3D = skeletons[0]
-		var bone := skeleton.find_bone(piece.get_meta("bone", ""))
+		# A pair names a second bone in `also` (`work gloves`): the same model is hung there on its own turn.
+		var on: String = again.get(model, piece.get_meta("bone", ""))
+		if piece.has_meta("also") and not again.has(model):
+			again[model] = piece.get_meta("also")
+			waiting.append(model)
+		var bone := skeleton.find_bone(on)
 		if bone < 0:
 			push_warning("%s names no bone of this skeleton" % model)
 			piece.free()
