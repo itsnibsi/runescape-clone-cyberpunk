@@ -263,3 +263,54 @@ fn a_creature_that_starts_behind_closes_in() {
     assert!(behind <= 2, "it is still {behind} behind");
     assert!(hurt > 0, "it never got a bite in");
 }
+
+/// Someone beside a creature who sways across the edge of a tile, a hand's width each way: how often it takes a step.
+#[expect(clippy::cast_precision_loss, reason = "a small map")]
+fn swaying(along: bool) -> u32 {
+    let mut w = TestWorld::with_scene(
+        WorldConfig {
+            autosave_ticks: 0,
+            ..WorldConfig::default()
+        },
+        open_map(),
+        scene(Fight {
+            health: 100_000,
+            leash: 30,
+            ..dog()
+        }),
+    );
+    let c = w.join_as("Me", t(HOME.0 - 1, HOME.1));
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    attack(&mut w, c);
+    w.step(3);
+    let edge = HOME.1 as f32;
+    let mut turns = 0;
+    let mut steps = 0;
+    let mut was = w.world.npcs[&DOG].pos;
+    for tick in 0..100_u32 {
+        let creature = &mut w.world.players.get_mut(&id).unwrap().creature;
+        creature.health = 100;
+        let sway = if tick % 4 < 2 { 0.1 } else { -0.1 };
+        let (x, y) = if along {
+            (HOME.0 as f32 - 0.4, edge + sway)
+        } else {
+            (HOME.0 as f32 - 1.0 + sway, edge + 0.5)
+        };
+        if put_back(&steer(&mut w, c, turns, x, y), c).is_some() {
+            turns += 1;
+        }
+        let now = w.world.npcs[&DOG].pos;
+        steps += u32::from(now != was);
+        was = now;
+    }
+    steps
+}
+
+#[test]
+fn swaying_across_an_edge_does_not_make_a_creature_dance() {
+    for along in [true, false] {
+        let steps = swaying(along);
+        assert!(steps <= 2, "{steps} steps, along {along}");
+    }
+}

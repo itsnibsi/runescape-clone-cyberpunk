@@ -518,15 +518,20 @@ impl World {
         self.range_of(id) > 0 && player.worn.get(self.layout.ammo()).is_none()
     }
 
+    /// Whether `id` at `at` can lay hands on `target`. Corners count as soon as either of them steers: they sway over the
+    /// edges of tiles, and a creature would step round them at each.
+    fn within_arms(&self, id: u32, at: TileCoord, target: u32, there: &Footprint) -> bool {
+        let map = self.map_between(id, target);
+        let steers = |who: u32| (self.players.get(&PlayerId(who))).is_some_and(|p| p.steering.free);
+        in_reach(map, at, there, false)
+            || ((steers(id) || steers(target)) && Self::close_by(map, at, there))
+    }
+
     /// Whether `id` can reach `target` from where it stands, with what it holds.
     pub(super) fn can_hit(&self, id: u32, at: TileCoord, target: u32, there: &Footprint) -> bool {
-        let map = self.map_between(id, target);
         match self.range_of(id) {
-            0 => {
-                let free = (self.players.get(&PlayerId(id))).is_some_and(|p| p.steering.free);
-                in_reach(map, at, there, false) || (free && Self::close_by(map, at, there))
-            }
-            range => line_of_fire(map, at, there, range),
+            0 => self.within_arms(id, at, target, there),
+            range => line_of_fire(self.map_between(id, target), at, there, range),
         }
     }
 
@@ -1205,7 +1210,7 @@ impl World {
         }
         let rooted = npc.creature.mark.is_some_and(|m| self.tick < m.until)
             || self.tick < npc.creature.open_until;
-        if rooted || in_reach(self.map_between(id, target), here, &there, false) {
+        if rooted || self.within_arms(id, here, target, &there) {
             self.npcs.get_mut(&id)?.path.clear();
             return Some(None);
         }

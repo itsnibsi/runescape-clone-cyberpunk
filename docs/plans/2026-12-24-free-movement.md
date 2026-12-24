@@ -60,4 +60,5 @@ Tests per step, full `studio check`, Godot smokes, load test after step 2, and t
 - 2026-12-24: written from a code audit and a study of seven MMORPGs; sources are linked on the sketch page. TERA's wiki refused the fetch, so TERA rests on PC Gamer and ludo.guide.
 - 2026-12-24: the user tried the sketch ("Doesn't feel good", of the real game too), chose Classic and free running. Built: steering, camera, keys, `F`,
   `Tab`, dodge; run energy removed. Checked with tests, smokes and a filmed run; not yet with delay added on purpose, nor by the user.
-- 2026-12-24: step 4 was finished by `2026-12-24-active-combat.md`. Step 5: footsteps by what is underfoot, and a landing that is heard. Left: closing in at tile edges, the walk of the world.
+- 2026-12-24: step 4 was finished by `2026-12-24-active-combat.md`. Step 5: footsteps by what is underfoot, and a landing that is heard. Left: the walk of the world.
+- 2026-12-24: step 5, closing in: someone who swayed a hand's width over the edge of a tile made a creature take 49 steps in 10 seconds. Corners count for creatures too now, once their target steers; it takes two at most (`steering_tests.rs`).
