@@ -4,7 +4,7 @@
 name = "Silt shoal"
 examine = "The water goes silver, then brown, then silver again."
 options = ["Fish"]
-model = "spots/fishing_spot.tscn"
+model = "spots/silt_shoal.tscn"
 in_water = true
 data.gather = { stat = "stat.fishing", level = 20, xp = 46, item = "item.raw_silverfin", tool = "item.fish_net", chance = [
     80,
@@ -59,7 +59,7 @@ data.gather = { stat = "stat.fishing", level = 60, xp = 70, item = "item.raw_lam
 name = "Cooling pond"
 examine = "Steam off the top, and something broad moving under it."
 options = ["Fish"]
-model = "spots/fishing_spot.tscn"
+model = "spots/cooling_pond.tscn"
 in_water = true
 data.gather = { stat = "stat.fishing", level = 70, xp = 78, item = "item.raw_pond_ray", tool = "item.drift_trawl", chance = [
     80,

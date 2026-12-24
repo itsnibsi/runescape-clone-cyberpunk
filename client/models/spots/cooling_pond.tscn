@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scripts/spot_water.gdshader" id="1"]
+[ext_resource type="PackedScene" path="res://models/neon/spots/cooling.glb" id="3"]
+[ext_resource type="Shader" path="res://scripts/spot_steam.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+render_priority = 1
+shader = ExtResource("1")
+shader_parameter/silt = Color(0.26, 0.47, 0.43, 0.92)
+shader_parameter/ray = true
+shader_parameter/shadows = 1
+shader_parameter/rings = 0.45
+shader_parameter/fish_length = 0.36
+shader_parameter/fish_width = 0.34
+shader_parameter/orbit = 0.26
+shader_parameter/swim = 0.06
+shader_parameter/churn = 0.1
+shader_parameter/ring_rate = 0.25
+shader_parameter/bubbles = 0.9
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(2.1, 2.1)
+
+[sub_resource type="ShaderMaterial" id="steam"]
+render_priority = 1
+shader = ExtResource("4")
+shader_parameter/thick = 0.24
+
+[sub_resource type="QuadMesh" id="card"]
+size = Vector2(0.9, 1.1)
+
+[node name="CoolingPond" type="Node3D"]
+metadata/still = true
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+material_override = SubResource("water")
+mesh = SubResource("plane")
+visibility_range_end = 70.0
+
+[node name="Steam0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.55, -0.35)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card")
+visibility_range_end = 45.0
+
+[node name="Steam1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.65, -0.55)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card")
+visibility_range_end = 45.0
+
+[node name="Steam2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.5, -0.15)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card")
+visibility_range_end = 45.0
+
+[node name="Gear" parent="." instance=ExtResource("3")]
