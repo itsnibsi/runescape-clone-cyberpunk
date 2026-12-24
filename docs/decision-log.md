@@ -244,3 +244,32 @@ ones about the game and the road.
 - **Digging follows Archaeology's mechanics** (your ask): the first version felt like Salvaging. Kept: hotspots uncovered over many turns, a roving
   spot to follow, materials, screening, restoring as most of the XP. Everything named and written is ours. The roving spot is **your survey drone**.
 - **Collectors (placeholders):** Wen and Idris, their lines, the four sets' names and prices, and finder's chits. Chits cannot be traded, so upgrades are earned by digging.
+
+## 2026-12-23: the first trailer (Claude, placeholders until the user picks)
+- **The tower's recorded voice tells it** ("Residents at home", `world/trailer.md`). It has made 14,602 announcements: forty years of nights.
+- **Floor sixty-one is where someone still runs a bath**, from the pump hall's log. Nothing in the game says who. **Revisit** when that floor is designed.
+- **A heavy blow always lands on who stays on the mark** (the user's yes, 2026-12-23), for at least half its most.
+
+## 2026-12-23: quality passes on the world (Claude, while the user is away)
+- **Each stretch of country has its own air** (`client/scripts/region_air.gd`). A: one wet night everywhere, as before. B: a day and night cycle.
+  C: one night, but dusk still lies in the west and murk in the east. **Chose C**: it gives every place an hour of its own and keeps lamps
+  meaningful. It rains on the Cross, the market, the causeway and a little in the woods; not in the Grainlands, the Cokeworks or
+  Pleasant Acres. **Revisit if** you want a real day; take a place out of `PLACES` to have the old air back.
+- **Footing gets its models before your walk.** The plan said grey until walked; you asked for the whole world finished meanwhile. The layout,
+  sizes and rules stay as in the grey, and the grey models are kept, so your notes on the walk still apply. You approved the look from a finished
+  corner on 2026-12-23. **Revisit** after the walk.
+- **Pleasant Acres is one house copied seven times** ("Model 4"), with the same gnome and tulips, instead of seven wrecks: its horror is order.
+  Three "Watch" screens on the east road went with the other city props. **Revisit if** Acres feels dull instead of wrong.
+- **Places have a quiet sound of their own** (rain, wind, crickets, the works, the tower's pipes), synthesised. Claude cannot hear them: judged from
+  spectrograms and levels only. The whole game now starts at 80% loudness. **Revisit** by ear; Settings > Sound turns them down or off.
+- **The City's edges each get one use** (2026-12-24): the line ends at a welded Ministry door with a watchman still paid to guard it; the
+  north ring is the Ministry's impound yard; arrivals are held in numbered pens (west), the dead files stand in the rain (east), and
+  people live under the old water main (south), the one warm side. The queues at the gate stand still. **Revisit if** a side feels like a joke or a set instead of a place.
+- **The impound yard's three people** (2026-12-24): "Yard clerk", "Claimant" and "Yard watchman" are job titles, not names,
+  so they fit the queues' namelessness and cost nothing to rename. The claimant's bay is 24, the number the paint skips.
+  **Revisit if** one of them earns a quest and needs a name.
+- **The ring's people have placeholder names** (2026-12-24): jobs, not names (Number attendant, Claimant, Pump keeper, Grandparent), keys `npc.ring_*`. **Revisit** when one gets a story.
+- **The Cokeworks' area names are descriptive placeholders** (2026-12-24): the Battery, the Pour, the Yard, the Coal End, the
+  Canteen, Back Row, shifts A, B and C: what the people there would call them, cheap to rename (`docs/world/cokeworks.md`).
+- **It rains a little on the Cokeworks now** (2026-12-24, was: soot instead of rain): heat and soot read against cold rain.
+  **Revisit if** the brown air was better dry: `rain` in `client/scripts/region_air.gd`.

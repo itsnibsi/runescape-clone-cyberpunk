@@ -858,6 +858,15 @@ impl GameConnection {
                         });
                     }
                 }
+                ClientEvent::WindUp { entity, at, ticks } => {
+                    out.push(&vdict! {
+                        "type" => "wind_up",
+                        "id" => i64::from(entity),
+                        "x" => i64::from(at.x),
+                        "y" => i64::from(at.y),
+                        "seconds" => seconds_of(ticks),
+                    });
+                }
                 ClientEvent::Working { entity, at } => {
                     let tile = at.unwrap_or(TileCoord::new(0, 0, 0));
                     out.push(&vdict! {

@@ -7,7 +7,7 @@
 //! all it will this tick, and a chain of runs answering each other stops after `MAX_CHAIN` links.
 
 use super::dialogue::MAX_REQUESTS;
-use super::interaction::Target;
+use super::interaction::{Action, Target};
 use super::player::PlayerId;
 use super::scene::{ObjectKey, SceneNpc};
 use super::{Outbound, World, save_of};
@@ -36,6 +36,8 @@ pub(super) struct Run {
     at: Option<Target>,
     /// A work run that makes things at a station, rather than gathering.
     making: bool,
+    /// Which of the target's options set a gathering run going.
+    option: Option<u8>,
 }
 
 /// What a work run has exchanged since it last waited: saved in one piece with the XP and vars it gave.
@@ -61,10 +63,12 @@ impl Run {
 /// the blow that raised it may have felled one of them by the time it starts.
 #[derive(Clone, Debug)]
 pub(super) enum Raised {
-    Swing {
+    Attack {
         attacker: ScriptEntity,
         target: ScriptEntity,
         option: String,
+        /// Which of the attacker's swings this is, from 1.
+        nth: u32,
     },
     Hit {
         target: ScriptEntity,
@@ -104,7 +108,7 @@ pub(super) enum Raised {
 
 /// What a swing by this attacker does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum SwingState {
+pub(super) enum AttackState {
     /// No handler: the engine's own swing.
     Unbound,
     /// A handler, and its last run is still winding up.
@@ -147,18 +151,18 @@ impl World {
         }
     }
 
-    pub(super) fn swing_state(&self, attacker: u32) -> SwingState {
+    pub(super) fn attack_state(&self, attacker: u32) -> AttackState {
         let Some(scripts) = self.scripts.as_ref() else {
-            return SwingState::Unbound;
+            return AttackState::Unbound;
         };
-        if !scripts.has_event(EventKind::Swing, self.def_of(attacker)) {
-            SwingState::Unbound
-        } else if self.runs.contains_key(&(attacker, EventKind::Swing)) {
-            SwingState::Busy
+        if !scripts.has_event(EventKind::Attack, self.def_of(attacker)) {
+            AttackState::Unbound
+        } else if self.runs.contains_key(&(attacker, EventKind::Attack)) {
+            AttackState::Busy
         } else if self.script_over_budget() {
-            SwingState::Deferred
+            AttackState::Deferred
         } else {
-            SwingState::Ready
+            AttackState::Ready
         }
     }
 
@@ -170,16 +174,21 @@ impl World {
         }
     }
 
-    /// Raise a swing. Only called with `swing_state` `Ready`.
-    pub(super) fn raise_swing(&mut self, attacker: u32, target: u32, option: &str) {
+    /// Raise an attack. Only called with `attack_state` `Ready`.
+    pub(super) fn raise_attack(&mut self, attacker: u32, target: u32, option: &str) {
         let (Some(attacker), Some(target)) =
             (self.script_entity(attacker), self.script_entity(target))
         else {
             return;
         };
-        self.raise(Raised::Swing {
+        let nth = self.creature_mut(attacker.id).map_or(0, |c| {
+            c.swings = c.swings.wrapping_add(1);
+            c.swings
+        });
+        self.raise(Raised::Attack {
             attacker,
             target,
+            nth,
             option: option.to_string(),
         });
     }
@@ -323,11 +332,13 @@ impl World {
         self.runs.get(&(id.0, EventKind::Work))?.at
     }
 
-    /// What the player is gathering from by script, if they are. Making is not counted: asking for the station again
-    /// is how to choose something else.
-    pub(super) fn gathering_at(&self, id: PlayerId) -> Option<Target> {
-        let run = self.runs.get(&(id.0, EventKind::Work))?;
-        run.at.filter(|_| !run.making)
+    /// Whether the player is gathering from what `action` is at by script already, and in the same way. Making is not
+    /// counted: asking for the station again is how to choose something else.
+    pub(super) fn gathering_so(&self, id: PlayerId, action: Action) -> bool {
+        let run = self.runs.get(&(id.0, EventKind::Work));
+        run.is_some_and(|run| {
+            !run.making && run.at == Some(action.target) && run.option == Some(action.option)
+        })
     }
 
     /// Stop whatever the player is working at; its `interrupt` handler is told why at the start of the next tick.
@@ -384,9 +395,9 @@ impl World {
     /// Build the script for an event and run it until it waits or ends.
     fn begin(&mut self, raised: Raised, depth: u8) {
         let (kind, owner, other) = match &raised {
-            Raised::Swing {
+            Raised::Attack {
                 attacker, target, ..
-            } => (EventKind::Swing, attacker.id, target.id),
+            } => (EventKind::Attack, attacker.id, target.id),
             Raised::Hit { target, source, .. } => (EventKind::Hit, target.id, source.id),
             Raised::Deal {
                 attacker, target, ..
@@ -405,14 +416,16 @@ impl World {
             return;
         };
         let event = match &raised {
-            Raised::Swing {
+            Raised::Attack {
                 attacker,
                 target,
                 option,
-            } => EngineEvent::Swing {
+                nth,
+            } => EngineEvent::Attack {
                 attacker,
                 target,
                 option,
+                nth: *nth,
             },
             Raised::Hit {
                 target,
@@ -473,12 +486,16 @@ impl World {
             script,
             wake: 0,
             depth,
-            target: if kind == EventKind::Swing { other } else { 0 },
+            target: if kind == EventKind::Attack { other } else { 0 },
             at: match &raised {
                 Raised::Work { at, .. } | Raised::Make { at, .. } => Some(*at),
                 _ => None,
             },
             making: matches!(raised, Raised::Make { .. }),
+            option: match &raised {
+                Raised::Work { at, option, .. } => self.option_at(PlayerId(owner), *at, option),
+                _ => None,
+            },
         };
         self.resume_run((owner, kind), run);
         // The killing blow saved before what its scripts gave, so save again now that they have.
@@ -601,6 +618,23 @@ impl World {
                 Answer::Number(count(self.combat_stat_of(target, stat)))
             }
             Request::TakeSure => Answer::Yes(self.take_sure(owner)),
+            Request::Guard { percent, beats } => {
+                self.guard(owner, percent, beats);
+                Answer::Go
+            }
+            Request::Mark { target, beats } => {
+                self.mark(owner, target, beats);
+                Answer::Go
+            }
+            Request::OnMark(target) => Answer::Yes(self.on_mark(owner, target)),
+            Request::Noise(tiles) => Answer::Number(count(self.noise(owner, tiles))),
+            Request::Sure(beats) => {
+                let until = self.tick + u64::from(beats) * shared::constants::TICKS_PER_BEAT;
+                if let Some(c) = self.creature_mut(owner) {
+                    c.sure_until = until;
+                }
+                Answer::Go
+            }
             Request::TakeShot { target } => Answer::Yes(self.take_shot(owner, target)),
             Request::AbilityStat { id, field } => {
                 Answer::Number(count(self.ability_stat(id, field)))
@@ -701,7 +735,7 @@ impl World {
                 None
             };
         }
-        if kind != EventKind::Swing {
+        if kind != EventKind::Attack {
             return None;
         }
         if self.tick < creature.stunned_until {
@@ -728,8 +762,10 @@ impl World {
             {
                 self.run_interrupt_for(key.0, run.script.key(), reason, &mut out);
             }
-            if key.1 == EventKind::Work {
-                self.work_over(key.0);
+            match key.1 {
+                EventKind::Work => self.work_over(key.0),
+                EventKind::Attack => self.call_off(key.0),
+                _ => {}
             }
         }
         self.pending_out.extend(out);
@@ -759,6 +795,6 @@ impl World {
 }
 
 /// A count as the `i32` scripts are answered with.
-fn count(n: u32) -> i32 {
+pub(super) fn count(n: u32) -> i32 {
     i32::try_from(n).unwrap_or(i32::MAX)
 }

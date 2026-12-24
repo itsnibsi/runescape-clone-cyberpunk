@@ -3,7 +3,7 @@
 From the user's 2026-12-20 reassessment of the game's look: it read as a low-poly frontier settlement or cozy
 survival game rather than a cyberpunk, post-apocalyptic MMORPG. This is the one file for how the
 world should look. `world.md` keeps tone and lore, `../design/assets.md` the pipeline, `../design/models.md` how a
-model is made. The Phase 1 reference sheet is `art-direction-references.md`. Names and places are the user's.
+model is made. Names and places are the user's.
 
 ## The premise
 Advanced civilization collapsed decades ago. Its infrastructure is still everywhere: rail, factories, power grids,
@@ -157,7 +157,7 @@ Composition notes for the six place types designed first (storyboard review, 202
   repaired service layers at street level; never dotted-window pixel grids.
 
 ## Faction visual families
-Not new factions: a shared language of materials, light and silhouette, mapped onto the existing `factions.md`.
+Not new factions: a shared language of materials, light and silhouette, mapped onto factions named in earlier papers (git history).
 
 | Family | Look | Existing factions it shows in |
 |---|---|---|
@@ -280,7 +280,7 @@ A frame fails if any of these fail; a caption must never be needed to pass:
 - Not a photoreal Cyberpunk 2077 clone; we stay stylised and readable.
 - Not a rebuild of every environment; the first pass is one settlement.
 - Not a reason to stop being RuneScape-readable.
-- Not new lore or factions invented for the look; it dresses what `factions.md` and `world-map.md` already have.
+- Not new lore or factions invented for the look; it dresses what the world already has.
 
 ## The neon kit (2026-12-22): what changed
 The user asked for a stronger cyberpunk look, so signs and light carry more than the older sections above allow; where

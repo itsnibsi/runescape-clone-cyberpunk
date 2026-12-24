@@ -1,14 +1,14 @@
 # Playtest
 
-Nine things wait on you: **digging** (first, 10 minutes), **the Dead Tower's town in grey** (10 minutes), **joining a server** (5 minutes), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
+Ten things wait on you: **digging** (first, 10 minutes), **the Dead Tower's town** (10 minutes), **joining a server** (5 minutes), the **quality passes** (sound above all), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
 **combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
 the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
-Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/android-demo` (`feat/dev-tools` lacks the last fixes). Dev commands go in
+Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/new-skills`. Dev commands go in
 the chat box.
 
 ## Digging, 10 minutes
-On `feat/new-skills`. A separate character, so your own save is not touched. The question: is this its own skill now, or still salvaging?
+A separate character, so your own save is not touched. The question: is this its own skill now, or still salvaging?
 
 ```powershell
 cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/digging.db --name=Digger "--cmd=::tele 33 52"
@@ -23,8 +23,8 @@ cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target
 
 Tell me: is following the drone pleasant or fussy? Do finds come too slowly? Do the chits make you want another set? Models and names are placeholders.
 
-## The Dead Tower's town in grey, 10 minutes
-Judge size, mood and the walk, not looks: everything of Footing is grey blocks on purpose. This starts a separate character in a
+## The Dead Tower's town, 10 minutes
+It has its models since 2026-12-23. Judge size, mood and the walk first: the layout can still change. This starts a separate character in a
 separate database, so your own save is not touched. Plan: `world/tower/plan_grey.png`.
 
 ```powershell
@@ -34,7 +34,7 @@ cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target
 1. **The camp (2 min).** Walk north up the causeway to the fire. Turn once right round: the tower ahead, the Cross behind. Talk to
    Reeve by the board (you get a pry bar), then Sutter at the fire (line, food).
 2. **In and out on foot (3 min).** North through the piers, over the basin, down the steps in the tower's gateway. Through the
-   gate hall, once round the fountain, into the east arcade. Salvage one shutter; a rat will come. Walk back to the workbench.
+   gate hall, once round the fountain, into the east arcade. Pry one shutter, then Rip the next; a rat will come. Walk back to the workbench.
 3. **Stage 1, Lights (2 min).** To skip the gathering, stand by the board and type this, then click the board (Hand in):
    `::item scrap_steel 8; ::item cable_coil 6`. Look north. Then `::item cell_pack 2; ::item cooked_canal_fish 5; ::item charge_cell 1`,
    and hand in again. Walk Lamp Street, talk to the two at the kitchen, look up at the tower.
@@ -45,8 +45,20 @@ cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target
 By hand, without the `::item` lines, both stages should take about half an hour (computed, not played); `::setlevel attack 20` and
 `::setlevel defence 20` make the sweepers easy.
 
+**Questions**
+1. From the fire, does the tower feel huge, and the camp small and poor under it? Is the town too wide, too empty, or right?
+2. Fire to shutter and back to the bench is about 70 seconds. Too long, right, or too short?
+3. Which single change made you look up: gate lamps, street, kitchen, tower windows, tank? Which did you miss?
+4. Is the Cross's glow behind you a good contrast, or does it spoil the dark camp?
+5. Steps down into the tower instead of a door on the level: fine, or wrong for a gate this big?
+6. Inside, is it a dead palace or just a dark box? Can you always see where you are?
+
+**Sweepers** now rear back and mark your tile every third swing: step off it before it fills. Is there time enough?
+
+**What it cannot tell you yet:** how loud and how rich *Rip* should be is a first guess.
+
 ## Joining a server, 5 minutes
-On `feat/online`. Everything here is one machine; for friends elsewhere, `docs/guides/host.md`.
+Everything here is one machine; for friends elsewhere, `docs/guides/host.md`.
 
 ```powershell
 cargo run -p server -- --online --port 43600 --db target/realm.db
@@ -61,16 +73,21 @@ a password of 10 characters or more, tick "Make a new account".
 
 **Judge:** are typed commands enough for now, are the colours easy to tell apart, is the login screen clear? Default: yes to all.
 
-**Questions**
-1. From the fire, does the tower feel huge, and the camp small and poor under it? Is the town too wide, too empty, or right?
-2. Fire to shutter and back to the bench is about 70 seconds. Too long, right, or too short?
-3. Which single change made you look up: gate lamps, street, kitchen, tower windows, tank? Which did you miss?
-4. Is the Cross's glow behind you a good contrast, or does it spoil the dark camp?
-5. Steps down into the tower instead of a door on the level: fine, or wrong for a gate this big?
-6. Inside, is it a dead palace or just a dark box? Can you always see where you are?
-
-**What it cannot tell you yet:** shutters have one way to be worked, not quiet or greedy; noise draws nothing; sweepers strike without a
-wind-up you can see. So do not judge the salvaging or the fights from this.
+## The quality passes, 25 minutes
+Seen by Claude in pictures and short clips only; nobody has walked them, and nobody has heard the sound.
+1. **Sound, with headphones (4 min).** Stand still for half a minute in Brakeman's Cross, `::tele -414 80` (Grainhold), `::tele 281 50`
+   (the Cokeworks) and `::tele 22 82` (Footing). Can you tell them apart with your eyes shut? Any hiss, hum or loop that annoys?
+   Settings > Sound has the levels.
+2. **Light (3 min).** The same four, and `::tele 473 22` (Pleasant Acres). Is each an hour of its own? Is Grainhold too orange?
+3. **People (3 min).** The noodle stall, `::tele 34 23`. Talk to someone sitting: they should stand, turn, and sit again. Trade with Pell.
+4. **Animals (2 min).** Walk at the pigeons at `::tele 90 32`. Then `::tele -147 34` and wait for deer. Settings has a Wildlife choice.
+5. **Pleasant Acres (3 min).** Neat and slightly wrong, or just dull? Read the notice by the overgrown garden.
+6. **The City (5 min).** `::tele 938 46` (the queues: scroll all the way in), `::tele 1012 102` (noodles, back doors), `::tele 1014 -7`
+   (washing, the clerk's hatch), `::tele 950 296` (the impound yard), `::tele 938 101` (the holding pens), `::tele 1235 101` (the dead files), the homes
+   under the water main (`::tele 1128 -231`), then the welded door where the line ends, by x 1274, y 46: talk
+   to both people there. Does it feel big and cold, or only empty? Does anything still hide you? Known: a shop front right beside you.
+7. **People at work (3 min).** Walk the road from the City to Grainhold: clinic, crane truck, shrine, pier. Then `::tele -414 80` for the fields
+   and `::tele 473 22` for the mowers. Can you tell what each one is doing without reading their name?
 
 ## Played by Claude, 2026-12-22
 The user could not play and asked Claude to. Done with real clicks and keys on a copy (`studio godot drive`), judged from pictures. That

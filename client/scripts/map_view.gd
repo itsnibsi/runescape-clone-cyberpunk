@@ -26,6 +26,9 @@ const PRELOAD := 2
 const BUDGET_USEC := 3000
 ## The same while squares in view are still missing (after arriving somewhere new).
 const OWED_BUDGET_USEC := 8000
+## A frame's share for loading models nothing is waiting for yet, and how many files may be read at once.
+const WARM_BUDGET_USEC := 1500
+const WARM_AT_ONCE := 4
 ## Children of a square left behind that are freed in one frame; a whole square at once took up to 18 ms.
 const FREE_CHUNK := 100
 ## Frames left alone after a square is put in the tree. The renderer pays for a new square over more than one frame, and
@@ -53,6 +56,8 @@ var _cut_for: Array = []  # what the walls were last lowered for
 var _plane := 0
 var _warm: Array = []  # object keys whose models are still to be loaded ahead of need
 var _warm_listed := false
+var _warming := {}  # model file -> the object keys waiting for it to be read, off the main thread
+var _warm_ready: Array = []  # [object key, scene] read and not yet planned
 var _prepared: Variant = null  # Vector3i (sx, sy, plane): a place being built before the player is moved there
 var _prepared_keys := {}  # Vector3i -> true, its squares in view; kept from the cleanup below until then
 var _near := {}  # Vector3i -> true, the squares in view around the centre
@@ -248,16 +253,41 @@ func _warm_models(started: int, budget: int) -> void:
 	if not _warm_listed:
 		_warm_listed = true
 		_warm = Array(library.object_keys())
-	while not _warm.is_empty() and Time.get_ticks_usec() - started < budget:
+	# Nothing waits for these, so they get a small share of the frame: the file is read on a loading thread, and only
+	# planning how to draw it is done here.
+	budget = mini(budget, WARM_BUDGET_USEC)
+	for path: String in _warming.keys():
+		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		var scene := ResourceLoader.load_threaded_get(path)
+		for object_key: String in _warming[path]:
+			_warm_ready.append([object_key, scene])  # holds the scene until its definitions have it
+		_warming.erase(path)
+	while not _warm_ready.is_empty() and Time.get_ticks_usec() - started < budget:
+		var next: Array = _warm_ready.pop_back()
+		if not _defs.has(next[0]):
+			var began := Time.get_ticks_usec()
+			_load_def(next[0])
+			_note("warm", began)
+	while not _warm.is_empty() and _warming.size() < WARM_AT_ONCE and Time.get_ticks_usec() - started < budget:
 		var object_key: String = _warm.pop_back()
-		if not _defs.has(object_key):
+		if _defs.has(object_key):
+			continue
+		var model := String(library.object(object_key).get("model", ""))
+		var path := Models.DIR + model
+		if _warming.has(path):
+			_warming[path].append(object_key)
+		elif model.is_empty() or ResourceLoader.has_cached(path) or not ResourceLoader.exists(path) \
+				or ResourceLoader.load_threaded_request(path) != OK:
 			var began := Time.get_ticks_usec()
 			_load_def(object_key)
 			_note("warm", began)
+		else:
+			_warming[path] = [object_key]
 
 ## How many kinds of object are still to be loaded ahead of time; for tests.
 func warm_left() -> int:
-	return _warm.size() if _warm_listed else -1
+	return _warm.size() + _warming.size() + _warm_ready.size() if _warm_listed else -1
 
 ## Start building what will be in view around `tile` on `plane`, ahead of the player being moved there (the server's
 ## departure notice), a few ms a frame like any square, so that arriving costs little. Call `show_around` as usual meanwhile:
@@ -811,9 +841,11 @@ func _follow_stage(holder: Node3D) -> bool:
 		_aside.erase(holder)
 	return true
 
-## Things this tall (metres) can fill the screen when they stand between the camera and the player; thinner ones never do.
+## Things this tall (metres) can fill the screen when they stand between the camera and the player; thin ones never do,
+## unless they are boards at least `BOARD` across.
 const TALL := 5.0
 const TALL_WIDE := 1.5
+const BOARD := 4.0
 ## Seconds for one to fade out of the way, and how far from the player one is looked at.
 const ASIDE_TIME := 0.35
 const ASIDE_WITHIN := 45.0
@@ -837,7 +869,9 @@ func step_aside(delta: float, eye: Vector3, seen: Array, on: bool, share := 1.0)
 			continue
 		var box: AABB = holder.global_transform * (holder.get_meta("tall") as AABB)
 		var edge := minf(0.9, minf(box.size.x, box.size.z) * 0.2)
-		var body := AABB(box.position + Vector3(edge, 0.0, edge), box.size - Vector3(edge, 0.0, edge) * 2.0)
+		# A front three times as long as it is deep ends in walls, not awnings: its ends are not shaved off.
+		var shave := Vector3(edge if box.size.x < box.size.z * 3.0 else 0.0, 0.0, edge if box.size.z < box.size.x * 3.0 else 0.0)
+		var body := AABB(box.position + shave, box.size - shave * 2.0)
 		if body.has_point(eye) or seen.any(func(at: Vector3) -> bool: return body.intersects_segment(at, eye) != null):
 			hiding[holder] = true
 			if not _aside.has(holder):
@@ -864,7 +898,7 @@ func _tall_near(chest: Vector3) -> Array[Node3D]:
 			if not holder.has_meta("tall"):
 				holder.set_meta("tall", _extent(holder, Transform3D.IDENTITY))
 			var box: AABB = holder.get_meta("tall")
-			if box.end.y > TALL and minf(box.size.x, box.size.z) > TALL_WIDE:
+			if box.end.y > TALL and (minf(box.size.x, box.size.z) > TALL_WIDE or maxf(box.size.x, box.size.z) > BOARD):
 				found.append(holder)
 	return found
 

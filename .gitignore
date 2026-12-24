@@ -23,3 +23,6 @@ client/models/city/*.jpg
 # Python bytecode from tools/
 __pycache__/
 .claude/worktrees/
+
+# What the developer tools keep when the game runs from client/ (saved states)
+client/dev/

@@ -3,6 +3,7 @@
 use super::items::tell;
 use super::npc::LINGER_BEATS;
 use super::player::{Player, PlayerId};
+use super::runs::count;
 use super::scene::ObjectKey;
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
@@ -459,6 +460,11 @@ impl World {
             Request::Room(item) => Answer::Yes(self.has_room(id, item)),
             Request::Tool(item) => Answer::Yes(self.in_hand(id, item)),
             Request::Trade { price, currency } => Answer::Word(self.trade(id, price, currency)?),
+            Request::DropPack(ticks) => Answer::Yes(self.drop_pack(id, ticks)?),
+            Request::Bill { amount, currency } => {
+                Answer::Number(count(self.bill(id, amount, currency)?))
+            }
+            Request::OpenDepartures => Answer::Yes(self.open_departures(id, out)),
             Request::OpenBank => {
                 self.open_bank(id);
                 Answer::Go
@@ -504,6 +510,11 @@ impl World {
             | Request::Strike { .. }
             | Request::CombatStat { .. }
             | Request::TakeSure
+            | Request::Guard { .. }
+            | Request::Noise(_)
+            | Request::Mark { .. }
+            | Request::OnMark(_)
+            | Request::Sure(_)
             | Request::TakeShot { .. }
             | Request::AbilityStat { .. }
             | Request::Afflict { .. }

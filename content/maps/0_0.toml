@@ -513,12 +513,6 @@ y = 15
 rot = 0
 
 [[object]]
-key = "object.street_lamp_nk"
-x = 45
-y = 26
-rot = 0
-
-[[object]]
 key = "object.bench_nk"
 x = 36
 y = 21
@@ -588,12 +582,6 @@ rot = 0
 key = "object.billboard_chrome"
 x = 49
 y = 43
-rot = 0
-
-[[object]]
-key = "object.street_lamp_nk"
-x = 17
-y = 21
 rot = 0
 
 [[object]]
@@ -761,12 +749,6 @@ rot = 0
 [[object]]
 key = "object.street_lamp_nk"
 x = 4
-y = 35
-rot = 0
-
-[[object]]
-key = "object.street_lamp_nk"
-x = 39
 y = 35
 rot = 0
 
@@ -3099,7 +3081,7 @@ y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 40
 y = 57
 rot = 0
@@ -3111,13 +3093,13 @@ y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 37
 y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 7
 y = 57
 rot = 0
@@ -3129,7 +3111,7 @@ y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 10
 y = 57
 rot = 0
@@ -3177,13 +3159,13 @@ y = 57
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 51
 y = 58
 rot = 1
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 51
 y = 61
 rot = 1
@@ -3292,6 +3274,158 @@ x = 39
 y = 51
 rot = 0
 
+[[object]]
+key = "object.fire_barrel"
+x = 55
+y = 54
+rot = 0
+
+[[object]]
+key = "object.lamp_work"
+x = 58
+y = 55
+rot = 0
+
+[[object]]
+key = "object.fire_barrel"
+x = 60
+y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_stool"
+x = 14
+y = 63
+rot = 0
+
+[[object]]
+key = "object.footing_tarp"
+x = 2
+y = 58
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_scrap"
+x = 0
+y = 61
+rot = 0
+
+[[object]]
+key = "object.footing_tarp"
+x = 48
+y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_tap"
+x = 37
+y = 63
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 47
+y = 63
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_sign"
+x = 13
+y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_scrap"
+x = 27
+y = 58
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 16
+y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 29
+y = 59
+rot = 0
+
+[[object]]
+key = "object.footing_chalk"
+x = 26
+y = 62
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 16
+y = 54
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 27
+y = 55
+rot = 0
+
+[[object]]
+key = "object.footing_chalk"
+x = 26
+y = 54
+rot = 0
+
+[[object]]
+key = "object.footing_moonlight"
+x = 0
+y = 63
+rot = 0
+
+[[object]]
+key = "object.footing_moonlight"
+x = 45
+y = 62
+rot = 0
+
+[[object]]
+key = "object.footing_hand_lamp"
+x = 28
+y = 62
+rot = 0
+var = "var.footing_street"
+until = 1
+
+[[object]]
+key = "object.footing_stones"
+x = 7
+y = 62
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 36
+y = 62
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 17
+y = 62
+rot = 1
+
+[[object]]
+key = "object.footing_stones"
+x = 29
+y = 62
+rot = 1
+
 [[npc]]
 key = "npc.dockhand_mara"
 x = 22
@@ -3306,7 +3440,6 @@ y = 23
 key = "npc.clinic_medic"
 x = 45
 y = 12
-wander = 1
 
 [[npc]]
 key = "npc.bank_clerk_odile"
@@ -3341,13 +3474,11 @@ route = [[60, 32], [105, 31]]
 key = "npc.line_passenger"
 x = 37
 y = 43
-wander = 1
 
 [[npc]]
 key = "npc.line_passenger"
 x = 45
 y = 43
-wander = 1
 
 [[npc]]
 key = "npc.yard_guard"
@@ -3382,7 +3513,7 @@ route = [[54, 0], [55, 0]]
 key = "npc.cross_umbrella_a"
 x = 17
 y = 20
-route = [[17, 20], [17, 30], [16, 43]]
+route = [[30, 31], [39, 42], [30, 31], [16, 43], [17, 30]]
 
 [[npc]]
 key = "npc.cross_umbrella_b"
@@ -3392,15 +3523,14 @@ route = [[45, 30], [28, 30], [6, 29]]
 
 [[npc]]
 key = "npc.cross_umbrella_c"
-x = 26
-y = 35
-route = [[26, 35], [56, 35], [40, 35]]
+x = 45
+y = 41
 
 [[npc]]
 key = "npc.cross_umbrella_a"
 x = 30
 y = 23
-route = [[30, 23], [42, 23], [42, 19], [31, 19]]
+route = [[31, 25], [40, 31], [44, 42], [40, 31], [31, 19]]
 
 [[npc]]
 key = "npc.cross_courier"
@@ -3410,21 +3540,18 @@ route = [[2, 32], [62, 32], [46, 32], [46, 14], [46, 32]]
 
 [[npc]]
 key = "npc.cross_courier"
-x = 21
-y = 30
-route = [[21, 30], [21, 55], [21, 20], [31, 22]]
+x = 20
+y = 13
 
 [[npc]]
 key = "npc.cross_salvager_a"
-x = 20
-y = 16
-route = [[20, 16], [21, 50], [21, 55], [21, 49]]
+x = 17
+y = 18
 
 [[npc]]
 key = "npc.cross_salvager_b"
-x = 14
-y = 11
-route = [[14, 11], [23, 15], [22, 30], [19, 12]]
+x = 19
+y = 14
 
 [[npc]]
 key = "npc.cross_corpo"
@@ -3458,27 +3585,24 @@ route = [[33, 21], [30, 25], [28, 30], [33, 30]]
 
 [[npc]]
 key = "npc.cross_mechanic"
-x = 26
-y = 4
-route = [[26, 4], [26, 12], [18, 15]]
+x = 19
+y = 12
 
 [[npc]]
 key = "npc.cross_elder"
 x = 29
 y = 20
-route = [[29, 20], [34, 15], [41, 19]]
+route = [[36, 20], [34, 15], [41, 19], [36, 20], [31, 25]]
 
 [[npc]]
 key = "npc.cross_resident"
-x = 3
-y = 35
-route = [[3, 35], [15, 35], [30, 34]]
+x = 37
+y = 20
 
 [[npc]]
 key = "npc.cross_resident"
-x = 30
-y = 9
-route = [[30, 9], [45, 9], [46, 2], [50, 2], [35, 2]]
+x = 37
+y = 23
 
 [[npc]]
 key = "npc.cross_resident"
@@ -3524,8 +3648,8 @@ route = [[39, 40], [38, 37], [38, 32], [45, 30]]
 
 [[npc]]
 key = "npc.cross_noodle_cook"
-x = 34
-y = 26
+x = 36
+y = 27
 
 [[npc]]
 key = "npc.cross_fishmonger"
@@ -3546,37 +3670,31 @@ y = 23
 key = "npc.cross_cloth_trader"
 x = 42
 y = 18
-wander = 1
 
 [[npc]]
 key = "npc.cross_tea_seller"
 x = 40
 y = 26
-wander = 1
 
 [[npc]]
 key = "npc.cross_diner"
 x = 32
 y = 26
-wander = 1
+
+[[npc]]
+key = "npc.cross_diner"
+x = 36
+y = 25
 
 [[npc]]
 key = "npc.cross_diner"
 x = 37
-y = 19
-wander = 1
-
-[[npc]]
-key = "npc.cross_diner"
-x = 31
-y = 18
-wander = 1
+y = 25
 
 [[npc]]
 key = "npc.cross_drinker"
 x = 46
 y = 23
-wander = 1
 
 [[npc]]
 key = "npc.cross_drinker"
@@ -3588,19 +3706,16 @@ wander = 1
 key = "npc.cross_punk_b"
 x = 54
 y = 25
-wander = 1
 
 [[npc]]
 key = "npc.cross_netrunner"
-x = 55
-y = 22
-wander = 1
+x = 54
+y = 26
 
 [[npc]]
 key = "npc.cross_dancer"
 x = 45
-y = 21
-wander = 1
+y = 23
 
 [[npc]]
 key = "npc.cross_drifter"
@@ -3627,15 +3742,13 @@ y = 54
 
 [[npc]]
 key = "npc.cross_resident"
-x = 44
-y = 2
-wander = 3
+x = 33
+y = 26
 
 [[npc]]
 key = "npc.cross_mechanic"
-x = 27
-y = 9
-wander = 1
+x = 34
+y = 26
 
 [[npc]]
 key = "npc.cross_elder"
@@ -3675,15 +3788,13 @@ wander = 8
 
 [[npc]]
 key = "npc.cross_umbrella_a"
-x = 39
-y = 38
-wander = 2
+x = 40
+y = 43
 
 [[npc]]
 key = "npc.cross_umbrella_b"
-x = 34
+x = 41
 y = 43
-wander = 2
 
 [[npc]]
 key = "npc.footing_tap_b"
@@ -3697,6 +3808,21 @@ from = 1
 key = "npc.collector_wen"
 x = 34
 y = 49
+
+[[npc]]
+key = "npc.cross_resident"
+x = 44
+y = 41
+
+[[npc]]
+key = "npc.cross_salvager_a"
+x = 43
+y = 41
+
+[[npc]]
+key = "npc.cross_salvager_b"
+x = 19
+y = 19
 
 [[item]]
 key = "item.spent_cell"

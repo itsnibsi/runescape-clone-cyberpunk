@@ -66,6 +66,13 @@ name = "Procession lamp"
 examine = "Twice as tall as it needs to be, so you know who paid."
 blocks_projectiles = true
 
+[object.city_lamp_cold]
+model = "neon/city/city_lamp_cold.tscn"
+category = "city"
+name = "Counting lamp"
+examine = "White, so there is no doubt about your face."
+blocks_projectiles = true
+
 [object.city_bollard]
 model = "neon/city/city_bollard.glb"
 category = "city"
@@ -177,3 +184,486 @@ examine = "Forty stools and one opinion about the weather."
 width = 16
 length = 2
 blocks_projectiles = true
+
+# The queue (gate square): rails on a tile's north edge, painted marks, a voice on a post, a reader at each mouth.
+[object.city_queue_rail]
+model = "neon/city/city_queue_rail.glb"
+category = "city"
+name = "Queue rail"
+examine = "Polished at hip height by people who were told it would not be long."
+shape = "wall"
+
+[object.city_queue_lamp]
+model = "neon/city/city_queue_lamp.tscn"
+category = "city"
+name = "Queue rail"
+examine = "A lamp bent over the line, at the height of a face. Nobody in the queue needs it."
+shape = "wall"
+
+[object.city_lane_arrow]
+model = "neon/city/city_lane_arrow.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_lane_mark_1]
+model = "neon/city/city_lane_mark_1.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_lane_mark_2]
+model = "neon/city/city_lane_mark_2.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_speaker]
+model = "neon/city/city_speaker.glb"
+category = "city"
+name = "Loudspeaker"
+examine = "Your number has been called. It was not read out."
+
+[object.city_scanner_post]
+model = "city/scanner_post.glb"
+category = "city"
+name = "Authority scanner"
+examine = "It reads you, your pass and your mood. Only the pass is required."
+
+# The service streets: kerbs, a painted loading bay and a standpipe.
+[object.city_kerb]
+model = "neon/city/city_kerb.glb"
+category = "city"
+width = 8
+blocks_walk = false
+
+[object.city_bay]
+model = "neon/city/city_bay.glb"
+category = "city"
+width = 6
+length = 3
+blocks_walk = false
+
+[object.city_tap]
+model = "neon/city/city_tap.glb"
+category = "city"
+name = "Standpipe"
+examine = "Cold, free, and on from four until six. The bucket is queuing."
+
+[object.city_road_line]
+model = "neon/city/city_road_line.glb"
+category = "city"
+name = "Lane line"
+examine = "Painted for traffic. The traffic was reassigned."
+width = 8
+blocks_walk = false
+
+
+[object.city_trough]
+model = "neon/city/city_trough.glb"
+category = "city"
+name = "Road trough"
+examine = "A garden, by the form that paid for it."
+width = 4
+blocks_walk = false
+
+
+[object.city_wash_cart]
+model = "neon/city/city_wash_cart.glb"
+category = "city"
+name = "Washing cart"
+examine = "Parked where nothing drives. The wash is nearly dry, which in this rain is a claim."
+width = 2
+blocks_walk = false
+
+
+[object.city_wash_stack]
+model = "neon/city/city_wash_stack.glb"
+category = "city"
+name = "Washing crates"
+examine = "Other people's shirts, folded better than their lives allow."
+width = 2
+blocks_walk = false
+
+[object.city_wash_cart_parked]
+model = "neon/city/city_wash_cart.glb"
+category = "city"
+name = "Washing cart"
+examine = "Left on the walk with the brake of a half brick. Someone will be back for the shirts."
+width = 2
+
+[object.city_shut_door]
+model = "neon/city/city_shut_door.glb"
+category = "city"
+name = "Shut door"
+examine = "Welded from this side. The notices still give a number to take and a time to come back."
+width = 15
+length = 2
+blocks_projectiles = true
+
+[object.city_guard_post]
+model = "neon/city/city_guard_post.glb"
+category = "city"
+name = "Guard post"
+examine = "The shutter is down. The stool has been rained on for a long time."
+width = 2
+length = 2
+
+[object.city_wall_door_07]
+model = "neon/city/city_wall_door_07.glb"
+category = "city"
+name = "Service door"
+examine = "Seven. The handle is polished and the hinges are not."
+width = 3
+blocks_walk = false
+
+[object.city_wall_door_08]
+model = "neon/city/city_wall_door_08.glb"
+category = "city"
+name = "Service door"
+examine = "Eight. Somebody has knocked here often enough to take the paint off."
+width = 3
+blocks_walk = false
+
+[object.city_wall_door_09]
+model = "neon/city/city_wall_door_09.glb"
+category = "city"
+name = "Service door"
+examine = "Nine. There is no ten."
+width = 3
+blocks_walk = false
+
+[object.city_yard_bay]
+model = "neon/city/city_yard_bay.glb"
+category = "city"
+width = 7
+length = 4
+blocks_walk = false
+
+[object.city_yard_digit_0]
+model = "neon/city/city_yard_digit_0.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_1]
+model = "neon/city/city_yard_digit_1.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_2]
+model = "neon/city/city_yard_digit_2.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_3]
+model = "neon/city/city_yard_digit_3.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_4]
+model = "neon/city/city_yard_digit_4.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_5]
+model = "neon/city/city_yard_digit_5.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_6]
+model = "neon/city/city_yard_digit_6.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_7]
+model = "neon/city/city_yard_digit_7.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_8]
+model = "neon/city/city_yard_digit_8.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_digit_9]
+model = "neon/city/city_yard_digit_9.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_yard_car_a]
+model = "neon/machines/wreck_car.glb"
+category = "city"
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_car_b]
+model = "neon/machines/wreck_car_moss.glb"
+category = "city"
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_car_c]
+model = "neon/machines/wreck_car.glb"
+category = "city"
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_car_seized]
+model = "neon/machines/wreck_car_moss.glb"
+category = "city"
+name = "Impounded car"
+examine = "Clamped, tagged and fined for every day it has stood here since. The fine is larger than the car."
+width = 5
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_tram]
+model = "neon/city/city_yard_tram.glb"
+category = "city"
+name = "Impounded tram car"
+examine = "Seized for stopping where there was no stop. The doors were taken separately."
+width = 9
+length = 2
+blocks_projectiles = true
+
+[object.city_yard_stack]
+model = "neon/city/city_yard_stack.tscn"
+category = "city"
+name = "Held containers"
+examine = "Sealed pending inspection. The seals are older than the inspectors."
+width = 6
+length = 3
+blocks_projectiles = true
+
+[object.city_tarp_load]
+model = "neon/city/city_tarp_load.glb"
+category = "city"
+name = "Tarped lot"
+examine = "The tag gives a lot number, a form number and no owner."
+width = 5
+length = 3
+blocks_projectiles = true
+
+[object.city_cart_heap]
+model = "neon/city/city_cart_heap.glb"
+category = "city"
+name = "Seized carts"
+examine = "Carts and signs, taken for trading without a permit. The permit office closed first."
+width = 5
+length = 3
+blocks_projectiles = true
+
+[object.city_pen_fence]
+model = "neon/city/city_pen_fence.glb"
+category = "city"
+width = 4
+
+[object.city_pen_bench]
+model = "town/clutter_bench.glb"
+category = "city"
+width = 2
+
+[object.city_decon_arch]
+model = "neon/city/city_decon_arch.tscn"
+category = "city"
+name = "Wash frame"
+examine = "Stand under it until the light says you are clean. The light has one setting."
+width = 8
+length = 2
+blocks_walk = false
+
+[object.city_pen_gate_notice]
+model = "neon/street/notice_board.glb"
+category = "city"
+name = "Holding notice"
+examine = "Wait here until your number is read. Numbers are not read aloud."
+width = 2
+
+[object.city_pen_shell_01]
+model = "neon/city/city_pen_shell_01.tscn"
+category = "city"
+name = "Holding pen"
+examine = "Pen one. Full is a matter of opinion."
+width = 12
+length = 8
+blocks_walk = false
+
+[object.city_pen_shell_02]
+model = "neon/city/city_pen_shell_02.tscn"
+category = "city"
+name = "Holding pen"
+examine = "Pen two. The benches face the number, not each other."
+width = 12
+length = 8
+blocks_walk = false
+
+[object.city_pen_shell_03]
+model = "neon/city/city_pen_shell_03.tscn"
+category = "city"
+name = "Holding pen"
+examine = "Pen three. Somebody has scratched a calendar into the post."
+width = 12
+length = 8
+blocks_walk = false
+
+[object.city_luggage_mountain]
+model = "neon/city/city_luggage_mountain.glb"
+category = "city"
+name = "Unclaimed luggage"
+examine = "Every bag has a tag. Every tag says it will be called."
+width = 6
+length = 5
+blocks_projectiles = true
+
+[object.city_file_rack]
+model = "neon/city/city_file_rack.glb"
+category = "city"
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_file_rack_fallen]
+model = "neon/city/city_file_rack_fallen.glb"
+category = "city"
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_file_rack_marked]
+model = "neon/city/city_file_rack.glb"
+category = "city"
+name = "Dead files"
+examine = "Case files, closed for want of an applicant. The newest is older than the racks."
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_file_spill]
+model = "neon/city/city_file_spill.glb"
+category = "city"
+width = 3
+length = 3
+blocks_walk = false
+
+[object.city_burn_drum]
+model = "neon/city/city_burn_drum.glb"
+category = "city"
+blocks_projectiles = true
+
+[object.city_file_hatch]
+model = "neon/city/city_file_hatch.tscn"
+category = "city"
+name = "Collections hatch"
+examine = "Collect your file here. The slot for your number has rusted shut."
+width = 3
+length = 2
+blocks_projectiles = true
+
+[object.city_cistern]
+model = "neon/city/city_cistern.glb"
+category = "city"
+name = "Cistern"
+examine = "It weeps at the third band. Somebody has put a bucket under it for years."
+width = 6
+length = 5
+blocks_projectiles = true
+
+[object.city_water_main]
+model = "neon/city/city_water_main.glb"
+category = "city"
+width = 8
+length = 2
+blocks_walk = false
+
+[object.city_pipe_home]
+model = "neon/city/city_pipe_home.glb"
+category = "city"
+name = "Home under the main"
+examine = "The window is lit and the kettle is on. Knock first."
+width = 6
+length = 4
+blocks_projectiles = true
+
+[object.city_pump_house]
+model = "neon/city/city_pump_house.tscn"
+category = "city"
+name = "Pump house"
+examine = "Everything the City drinks comes through here. The door is never locked."
+width = 8
+length = 6
+blocks_projectiles = true
+
+[object.city_valve]
+model = "neon/city/city_valve.glb"
+category = "city"
+name = "Valve wheel"
+examine = "A card is wired to it: a quarter turn, no more."
+width = 2
+blocks_projectiles = true
+
+[object.city_drip_garden]
+model = "neon/city/city_drip_garden.glb"
+category = "city"
+name = "Drip garden"
+examine = "Beans, greens, and a rule about whose turn it is."
+width = 5
+length = 3
+blocks_projectiles = true
+
+[object.city_file_rack_bare]
+model = "neon/city/city_file_rack_bare.glb"
+category = "city"
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_file_rack_half]
+model = "neon/city/city_file_rack_half.glb"
+category = "city"
+width = 8
+length = 2
+blocks_projectiles = true
+
+[object.city_lit_awning]
+model = "neon/city/city_lit_awning.tscn"
+category = "city"
+name = "Kettle awning"
+examine = "The kettle is communal. So is the argument about descaling it."
+width = 6
+length = 3
+blocks_projectiles = true
+
+[object.city_kerb_one]
+model = "neon/city/city_kerb_one.glb"
+category = "city"
+blocks_walk = false
+
+[object.city_crossing]
+model = "neon/city/city_crossing.glb"
+category = "city"
+width = 10
+blocks_walk = false
+
+[object.city_crossing_b]
+model = "neon/city/city_crossing_b.glb"
+category = "city"
+width = 10
+blocks_walk = false
+
+[object.city_crossing_nine]
+model = "neon/city/city_crossing_nine.glb"
+category = "city"
+width = 9
+blocks_walk = false
+
+[object.city_crossing_door]
+model = "neon/city/city_crossing_door.glb"
+category = "city"
+width = 10
+blocks_walk = false
+
+[object.city_crossing_door_b]
+model = "neon/city/city_crossing_door_b.glb"
+category = "city"
+width = 10
+blocks_walk = false

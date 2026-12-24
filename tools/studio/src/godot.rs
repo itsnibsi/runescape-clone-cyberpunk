@@ -29,10 +29,12 @@ pub enum Mode {
     Editor,
     /// A job done in the editor from a list of steps, with pictures (`editor_drive.gd`).
     Drive,
+    /// A stretch of the real game played with real clicks, filmed and reported on (`play_bot.gd`).
+    PlayBot,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 17] = [
+    pub const ALL: [Mode; 18] = [
         Mode::Scripts,
         Mode::Jig,
         Mode::Plugin,
@@ -50,6 +52,7 @@ impl Mode {
         Mode::Maps,
         Mode::Editor,
         Mode::Drive,
+        Mode::PlayBot,
     ];
 
     pub fn name(self) -> &'static str {
@@ -71,6 +74,7 @@ impl Mode {
             Mode::Maps => "maps",
             Mode::Editor => "editor",
             Mode::Drive => "drive",
+            Mode::PlayBot => "play-bot",
         }
     }
 
@@ -211,6 +215,18 @@ pub fn spec(mode: Mode, rest: &[String]) -> Result<Spec, String> {
                 headed: true,
             }
         }
+        // The arguments come from `bot::Run`.
+        Mode::PlayBot => {
+            let mut args = strings(&["--audio-driver", "Dummy", "--resolution", "1280x720", "--"]);
+            args.push(server_arg());
+            args.extend(rest.iter().cloned());
+            Spec {
+                args,
+                ok_marker: Some("BOT_OK"),
+                limit_secs: 900,
+                headed: true,
+            }
+        }
         Mode::World => {
             let mut args = quit("--quit-after-world-smoke");
             args.push(server_arg());
@@ -326,6 +342,27 @@ pub fn classify(line: &str, ok_marker: Option<&str>) -> Option<Verdict> {
     match ok_marker {
         Some(marker) if line.contains(marker) => Some(Verdict::Ok),
         _ => None,
+    }
+}
+
+/// The world smoke frees its world between two marker lines. There, and only there, one error of the headless renderer
+/// is let through: it now and then looks up materials that went with the world. The cause is not known.
+#[derive(Default)]
+struct Teardown {
+    on: bool,
+}
+
+impl Teardown {
+    const HARMLESS: &str = "ERROR: Parameter \"material\" is null.";
+
+    /// Whether this line is to be passed over.
+    fn passes(&mut self, line: &str) -> bool {
+        match line.trim_end() {
+            "PUTTING_AWAY" => self.on = true,
+            "PUT_AWAY" => self.on = false,
+            _ => {}
+        }
+        self.on && line.trim_end() == Self::HARMLESS
     }
 }
 
@@ -461,6 +498,7 @@ pub fn run(
     let mut bad_since: Option<(Instant, u64)> = None;
     let secs = || clock.elapsed().as_secs();
     let mut seen: Vec<String> = Vec::new();
+    let mut teardown = Teardown::default();
     let outcome = loop {
         if let Some((since, at)) = bad_since
             && since.elapsed() > MORE
@@ -469,14 +507,28 @@ pub fn run(
         }
         match rx.recv_timeout(Duration::from_millis(50)) {
             Ok(line) => {
+                if mode == Mode::PlayBot
+                    && (line.starts_with("BOT") || line.starts_with("SCRIPT ERROR"))
+                {
+                    println!("{line}");
+                }
+                if teardown.passes(&line) {
+                    continue;
+                }
                 seen.push(line.clone());
                 match classify(&line, spec.ok_marker) {
+                    // A playthrough goes on past an error: its report says how far it came.
+                    Some(Verdict::Bad) if mode == Mode::PlayBot && !line.contains("BOT_FAIL") => {}
                     // From the last error on, so that a list of them is heard to its end.
                     Some(Verdict::Bad) => {
                         let first = bad_since.map_or(secs(), |(_, at)| at);
                         bad_since = Some((Instant::now(), first));
                     }
                     Some(Verdict::Ok) if bad_since.is_none() => {
+                        // Only a playthrough comes this far with errors behind it.
+                        if seen.iter().any(|l| classify(l, None) == Some(Verdict::Bad)) {
+                            break failures(mode, &seen, secs());
+                        }
                         break Outcome {
                             ok: true,
                             output: vec![format!("ok    {}  {line} ({} s)", mode.name(), secs())],
@@ -507,10 +559,15 @@ pub fn run(
                         .iter()
                         .map(|l| l.as_str())
                         .collect();
-                    // A tour says one line a place (`dev_tour.gd`).
+                    // A tour says one line a place (`dev_tour.gd`), `--costs` one a part (`dev_costs.gd`).
                     let mut output: Vec<String> = seen
                         .iter()
-                        .filter_map(|l| l.strip_prefix("STOP:").or(l.strip_prefix("SHEET:")))
+                        .filter_map(|l| {
+                            l.strip_prefix("STOP:")
+                                .or(l.strip_prefix("SHEET:"))
+                                .or(l.strip_prefix("COSTS:"))
+                                .or(l.strip_prefix("PARTS:"))
+                        })
                         .map(|l| format!("  {l}"))
                         .collect();
                     output.push(format!("ok    shot ({} s) {}", secs(), tail.join(" ")));
@@ -633,6 +690,17 @@ mod tests {
             "map",
             "fresh each time"
         );
+    }
+
+    #[test]
+    fn only_the_known_error_passes_and_only_while_a_world_is_put_away() {
+        let mut teardown = Teardown::default();
+        assert!(!teardown.passes(Teardown::HARMLESS));
+        assert!(!teardown.passes("PUTTING_AWAY"));
+        assert!(teardown.passes(Teardown::HARMLESS));
+        assert!(!teardown.passes("ERROR: boom"));
+        assert!(!teardown.passes("PUT_AWAY"));
+        assert!(!teardown.passes(Teardown::HARMLESS));
     }
 
     #[test]

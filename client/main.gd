@@ -10,6 +10,8 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const SMOKE_WATCHDOG_S := 60.0
 ## The world smoke plays through every system, which takes about a minute by itself.
 const WORLD_WATCHDOG_S := 240.0
+## A playthrough takes as long as playing does.
+const BOT_WATCHDOG_S := 880.0
 
 ## Below this the interface no longer fits.
 const MIN_WINDOW := Vector2i(1024, 640)
@@ -35,6 +37,14 @@ func _ready() -> void:
 	for arg in args:
 		if arg.begins_with("--route-profile="):
 			_run_smoke("res://scripts/route_profile.gd", args, WORLD_WATCHDOG_S)
+			return
+	for arg in args:
+		if arg.begins_with("--film="):
+			_run_smoke("res://scripts/film_crew.gd", args, BOT_WATCHDOG_S)
+			return
+	for arg in args:
+		if arg.begins_with("--play-bot="):
+			_run_smoke("res://scripts/play_bot.gd", args, BOT_WATCHDOG_S)
 			return
 	for arg in args:
 		if arg.begins_with("--editor-drive="):

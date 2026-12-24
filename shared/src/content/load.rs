@@ -599,11 +599,27 @@ impl Loader {
                     let message = format!("{} is not gathered", gather.stat);
                     problems.push((key.clone(), message));
                 }
-                Some(option) if !options.iter().any(|o| o == option) => {
-                    let message = format!("gathering needs the option {option:?}");
+                Some(usual) => {
+                    for option in gather.options(usual) {
+                        if !options.contains(&option) {
+                            let message = format!("gathering needs the option {option:?}");
+                            problems.push((key.clone(), message));
+                        }
+                    }
+                }
+            }
+            for (name, way) in &gather.ways {
+                let fair = |[low, high]: [u8; 2]| low > 0 && low <= high && high <= 100;
+                if way.count.is_some_and(|n| !(1..=100).contains(&n))
+                    || way.turn_beats.is_some_and(|n| !(1..=100).contains(&n))
+                    || way.noise.is_some_and(|n| !(1..=100).contains(&n))
+                    || way.chance.is_some_and(|c| !fair(c))
+                {
+                    let message = format!(
+                        "the way {name:?}: count, turn_beats and noise are 1 to 100, chance two percentages, 1 to 100, not falling"
+                    );
                     problems.push((key.clone(), message));
                 }
-                Some(_) => {}
             }
             if !(1..=MAX_LEVEL).contains(&gather.level) {
                 problems.push((key.clone(), format!("level must be 1 to {MAX_LEVEL}")));

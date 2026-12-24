@@ -16,6 +16,7 @@ cross-platform; `--root <dir>` says where the project is). Keep this page short:
 | `studio art neon [kit...]` | builds the neon kits with Blender (`BLENDER=<exe>`) and imports them (`docs/design/neon-kit.md`) |
 | `studio godot <mode>` | `scripts` (every GDScript compiles; run first after editing GDScript), `smoke`, `net`, `world`, `login`, `ui`, `gallery`, `workbench`, `maps`, `jig`, `plugin`, `ui-live`, `shot`, `arena`, `route` (`godot-tools.md`) |
 | `studio godot drive <steps.txt>` | does a job in the map editor from a list of clicks and keys, on a copy of the content in `target/drive/`; prints how many steps it took and leaves pictures in `target/drive/shots`. The step language is at the top of `client/scripts/editor/editor_drive.gd` |
+| `studio godot play-bot <name>` | plays `client/plays/<name>.txt` with real clicks and leaves a video, stills and a report in `target/bot/<name>/` (`godot-tools.md`) |
 | `studio doctor [--strict] [--json]` | installed tools against the CI pins |
 
 Checks run side by side, four at a time, and a failing one prints every problem it found. `--root <dir>` works on another copy of the

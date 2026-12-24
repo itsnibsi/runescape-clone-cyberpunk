@@ -66,8 +66,8 @@ rows = [
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "cccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 ]
 
 [[object]]
@@ -194,4 +194,46 @@ rot = 0
 key = "object.city_fill_1x1"
 x = 960
 y = 356
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 973
+y = 321
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 981
+y = 321
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 989
+y = 321
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 997
+y = 321
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1005
+y = 321
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1013
+y = 321
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1021
+y = 321
 rot = 0

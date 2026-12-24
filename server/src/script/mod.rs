@@ -132,6 +132,16 @@ pub const VERBS: &[Verb] = &[
         group: "container",
     },
     Verb {
+        name: "drop_pack",
+        lua: "drop_pack",
+        group: "container",
+    },
+    Verb {
+        name: "bill",
+        lua: "bill",
+        group: "container",
+    },
+    Verb {
         name: "open_bank",
         lua: "open_bank",
         group: "ui",
@@ -139,6 +149,11 @@ pub const VERBS: &[Verb] = &[
     Verb {
         name: "open_shop",
         lua: "open_shop",
+        group: "ui",
+    },
+    Verb {
+        name: "open_departures",
+        lua: "open_departures",
         group: "ui",
     },
     Verb {
@@ -205,6 +220,31 @@ pub const VERBS: &[Verb] = &[
         name: "afflict",
         lua: "afflict",
         group: "stat",
+    },
+    Verb {
+        name: "guard",
+        lua: "guard",
+        group: "stat",
+    },
+    Verb {
+        name: "sure",
+        lua: "sure",
+        group: "stat",
+    },
+    Verb {
+        name: "noise",
+        lua: "noise",
+        group: "entity",
+    },
+    Verb {
+        name: "mark",
+        lua: "mark",
+        group: "entity",
+    },
+    Verb {
+        name: "on_mark",
+        lua: "on_mark",
+        group: "entity",
     },
     Verb {
         name: "move_to",
@@ -323,8 +363,18 @@ pub enum Request {
         price: u32,
         currency: u32,
     },
+    /// In a `death` handler: leave everything carried in a cache where they fell, for this many ticks. Answered no if
+    /// nothing was carried.
+    DropPack(u32),
+    /// In a `death` handler: take up to this much out of the bank. Answered with what was taken.
+    Bill {
+        amount: u32,
+        currency: u32,
+    },
     /// Open the player's bank window.
     OpenBank,
+    /// Show the departures of the board they stand by. Answered no if there is none.
+    OpenDepartures,
     /// Open a shop's window: this shop, or else the one kept by whoever is being talked to. Answered yes or no.
     OpenShop(Option<u32>),
     /// Take and give in one container, all of it or nothing; only plain rows (the pack, the bank).
@@ -368,13 +418,29 @@ pub enum Request {
         amount: u32,
         kind: StrikeKind,
     },
-    /// One of the numbers a swing is made of, for a creature: levels, what its gear or kind adds, swing speed.
+    /// One of the numbers an attack is made of, for a creature: levels, what its gear or kind adds, attack speed.
     CombatStat {
         target: u32,
         stat: CombatStat,
     },
     /// Whether the run's owner had a sure hit waiting; it is used up by asking.
     TakeSure,
+    /// The owner winds up at the tile the target is on, and stands still for so many beats.
+    Mark {
+        target: u32,
+        beats: u32,
+    },
+    /// Whether the target is still on the tile the owner wound up at.
+    OnMark(u32),
+    /// Creatures that start fights, within this many tiles, come for the run's owner. Answered with how many.
+    Noise(u32),
+    /// The owner turns aside a share of what hits them for some beats.
+    Guard {
+        percent: u32,
+        beats: u32,
+    },
+    /// The owner's next hit within this many beats cannot miss.
+    Sure(u32),
     /// Fire one shot if the run's owner is a player with a gun: its ammunition is taken and the shot is shown.
     /// Answered yes if the blow may go on (always, for anyone without a gun), no if the gun is empty.
     TakeShot {
@@ -408,7 +474,7 @@ pub enum Request {
     },
 }
 
-/// A number a swing is made of (`combat_stat(target, "attack")`).
+/// A number an attack is made of (`combat_stat(target, "attack")`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CombatStat {
     Attack,
@@ -417,7 +483,7 @@ pub enum CombatStat {
     Accuracy,
     Damage,
     Armour,
-    /// Beats between swings.
+    /// Beats between attacks.
     Speed,
     /// Percent added to the chance to hit.
     Boost,
@@ -445,16 +511,23 @@ impl CombatStat {
 /// A number of an ability, for `ability(option, name, index)`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AbilityField {
-    /// Added to the accuracy of its swings.
+    /// Added to the accuracy of its attacks.
     Accuracy,
-    /// How many swings it makes.
+    /// How many attacks it makes.
     Hits,
-    /// Percent of the largest ordinary hit of swing `n`, counting from 1.
+    /// Percent of the largest ordinary hit of attack `n`, counting from 1.
     Hit(u32),
     /// Percent of the largest hit that bleeds, and for how many beats; 0 if it does not bleed.
     BleedPercent,
     BleedBeats,
-    /// Beats the target cannot swing for.
+    /// Percent of a hit that a guard turns aside, and for how many beats; 0 if it does not guard.
+    GuardPercent,
+    GuardBeats,
+    /// Percent of all hit points it gives back.
+    Heal,
+    /// Beats in which one hit cannot miss.
+    Sure,
+    /// Beats the target cannot attack for.
     Stun,
 }
 
@@ -515,8 +588,8 @@ pub struct ScriptEntity {
 /// The events the engine raises on its own, as opposed to the options a player picks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum EventKind {
-    /// An attacker's swing timer is up.
-    Swing,
+    /// An attacker's attack timer is up.
+    Attack,
     /// Damage landed and the one hit is still standing.
     Hit,
     /// A player's blow took hit points off, whether or not it felled the target.
@@ -533,12 +606,16 @@ pub enum EventKind {
     Sell,
     /// A creature went down, for the player its drops are for.
     Fell,
+    /// A player's hit points ran out. Handled at once, where they fell, before they are moved.
+    Death,
+    /// A player used an ability that does something for themself. Handled at once.
+    Ability,
 }
 
 impl EventKind {
     pub const fn word(self) -> &'static str {
         match self {
-            EventKind::Swing => "swing",
+            EventKind::Attack => "attack",
             EventKind::Hit => "hit",
             EventKind::Deal => "deal",
             EventKind::Eat => "eat",
@@ -547,6 +624,8 @@ impl EventKind {
             EventKind::Buy => "buy",
             EventKind::Sell => "sell",
             EventKind::Fell => "fell",
+            EventKind::Death => "death",
+            EventKind::Ability => "ability",
         }
     }
 }
@@ -554,11 +633,13 @@ impl EventKind {
 /// One engine event with who is in it. The first entity owns the run: it is the one whose script it is.
 #[derive(Clone, Copy, Debug)]
 pub enum EngineEvent<'a> {
-    Swing {
+    Attack {
         attacker: &'a ScriptEntity,
         target: &'a ScriptEntity,
-        /// The style or ability that is swinging; empty for an ordinary swing.
+        /// The style or ability that is attacking; empty for an ordinary attack.
         option: &'a str,
+        /// Which of the attacker's attacks this is, from 1.
+        nth: u32,
     },
     Hit {
         target: &'a ScriptEntity,
@@ -618,6 +699,14 @@ pub enum EngineEvent<'a> {
         /// Above 0 at a buy-back counter: how many times the usual price it asks.
         buy_back: u32,
     },
+    Death {
+        actor: &'a ScriptEntity,
+    },
+    Ability {
+        actor: &'a ScriptEntity,
+        /// The ability's number, as an attack's `option` is.
+        option: &'a str,
+    },
 }
 
 /// What a player is working at: a creature (a fishing spot), or a placed object.
@@ -630,7 +719,7 @@ pub enum WorkTarget {
 impl EngineEvent<'_> {
     pub fn kind(&self) -> EventKind {
         match self {
-            EngineEvent::Swing { .. } => EventKind::Swing,
+            EngineEvent::Attack { .. } => EventKind::Attack,
             EngineEvent::Hit { .. } => EventKind::Hit,
             EngineEvent::Deal { .. } => EventKind::Deal,
             EngineEvent::Fell { .. } => EventKind::Fell,
@@ -639,20 +728,24 @@ impl EngineEvent<'_> {
             EngineEvent::Make { .. } => EventKind::Make,
             EngineEvent::Trade { selling: false, .. } => EventKind::Buy,
             EngineEvent::Trade { selling: true, .. } => EventKind::Sell,
+            EngineEvent::Death { .. } => EventKind::Death,
+            EngineEvent::Ability { .. } => EventKind::Ability,
         }
     }
 
     /// Whose script it is.
     pub fn owner(&self) -> &ScriptEntity {
         match self {
-            EngineEvent::Swing { attacker, .. } => attacker,
+            EngineEvent::Attack { attacker, .. } => attacker,
             EngineEvent::Hit { target, .. } => target,
             EngineEvent::Deal { actor, .. }
             | EngineEvent::Fell { actor, .. }
             | EngineEvent::Eat { actor, .. }
             | EngineEvent::Work { actor, .. }
             | EngineEvent::Make { actor, .. }
-            | EngineEvent::Trade { actor, .. } => actor,
+            | EngineEvent::Trade { actor, .. }
+            | EngineEvent::Death { actor }
+            | EngineEvent::Ability { actor, .. } => actor,
         }
     }
 }
@@ -841,7 +934,7 @@ struct Registry {
     interrupt: Option<Function>,
     /// By name, from `FORMULAS`.
     formulas: BTreeMap<&'static str, Function>,
-    /// By `swing:npc.dog`, `swing:player`, `hit:*`...: what the engine raises on its own.
+    /// By `attack:npc.dog`, `attack:player`, `hit:*`...: what the engine raises on its own.
     events: BTreeMap<String, Function>,
 }
 
@@ -1215,11 +1308,13 @@ impl ScriptHost {
             let table = lua.create_table()?;
             table.set("key", key.as_str())?;
             match *event {
-                EngineEvent::Swing {
+                EngineEvent::Attack {
                     attacker,
                     target,
                     option,
+                    nth,
                 } => {
+                    table.set("nth", nth)?;
                     table.set("actor", self.entity(lua, attacker, true)?)?;
                     table.set("target", self.entity(lua, target, false)?)?;
                     table.set("option", option)?;
@@ -1296,6 +1391,13 @@ impl ScriptHost {
                     table.set("tradeable", tradeable)?;
                     table.set("stock", stock)?;
                     table.set("buy_back", buy_back)?;
+                }
+                EngineEvent::Death { actor } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                }
+                EngineEvent::Ability { actor, option } => {
+                    table.set("actor", self.entity(lua, actor, true)?)?;
+                    table.set("option", option)?;
                 }
             }
             Ok(vec![Value::Table(table)])
@@ -1676,6 +1778,10 @@ fn sandbox(
                 }
             } else if kind == "fell" && who == "player" {
                 return fail("fell is for npc.<key> or *, not player".into());
+            } else if kind == "death" || kind == "ability" {
+                if who != "player" && who != "*" {
+                    return fail(format!("{kind} is for player or *, not {who}"));
+                }
             } else if who != "player" && who != "*" {
                 if !who.starts_with("npc.") {
                     return fail(format!("{kind} is for npc.<key>, player or *, not {who}"));

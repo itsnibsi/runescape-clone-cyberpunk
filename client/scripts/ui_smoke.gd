@@ -240,7 +240,7 @@ func _settings() -> Variant:
 		return "picking a rendering mode said %s" % [asked]
 	render.queue_free()
 	var plain: Control = load("res://scripts/ui/options_panel.gd").new({"grid": "Tile grid"}, false)
-	if plain.pages() != ["Graphics", "Interface", "Controls", "Accessibility"]:
+	if plain.pages() != ["Graphics", "Interface", "Sound", "Controls", "Accessibility"]:
 		return "a release build has the pages %s" % [plain.pages()]
 	plain.free()
 	panel.queue_free()
@@ -676,6 +676,14 @@ func _making() -> Variant:
 	var entries: Array = panel.entries("Shiv")
 	if entries[0].verb != "Make 5" or entries.back().kind != "cancel":
 		return "the menu is %s" % [entries.map(func(e: Dictionary) -> String: return e.get("verb", e.kind))]
+	# What is far off waits behind a button, and the window stays small with all of it shown.
+	if not panel.is_listed("Shiv") or panel.is_listed("Field coil") or not panel.more_button().visible:
+		return "at 5 the make window should hold back the field coil"
+	var small: float = panel.size.y
+	panel.more_button().pressed.emit()
+	await get_tree().process_frame
+	if not panel.is_listed("Field coil") or panel.size.y > maxf(small, 380.0):
+		return "with all shown the make window is %s tall, was %s" % [panel.size.y, small]
 	panel.show_levels({"Fabrication": 15})
 	if panel.note_of("Welding mask") != "1 copper wire, 1 spring steel":
 		return "at 15 the mask reads %s" % panel.note_of("Welding mask")
@@ -1126,7 +1134,10 @@ func _graphics_page() -> Variant:
 	var panel: Control = load("res://scripts/ui/options_panel.gd").new()
 	var heard := []
 	panel.graphics_changed.connect(func(name: String, value: Variant) -> void: heard.append([name, value]))
-	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "camera_speed": 150, "see_through": true})
+	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "camera_speed": 150, "see_through": true,
+		"volume": 40, "air_volume": 0})
+	if panel.graphics_control("volume").value != 40 or panel.graphics_control("air_volume").value != 0 or not heard.is_empty():
+		return "the sound sliders show %s and %s, and said %s" % [panel.graphics_control("volume").value, panel.graphics_control("air_volume").value, heard]
 	var shown := [panel.graphics_control("vsync").button_pressed, panel.graphics_control("frame_cap").selected,
 		panel.graphics_control("camera_speed").value]
 	var quiet := heard.is_empty()
@@ -1478,6 +1489,12 @@ func _notices() -> Variant:
 	await get_tree().create_timer(notices.seconds_for(long) + notices.FADE + 0.3).timeout
 	if not notices.texts().is_empty():
 		return "notices stayed: %s" % [notices.texts()]
+	# No notice is drawn over another: up out of the way, or down when the top of the screen is.
+	var there: Array[Rect2] = [Rect2(100, 60, 200, 30), Rect2(100, 26, 200, 30)]
+	for at: Rect2 in [Rect2(120, 70, 100, 30), Rect2(120, 200, 100, 30)]:
+		var put: Rect2 = notices.clear_of(at, there)
+		if put.position.y < 0.0 or there.any(func(r: Rect2) -> bool: return r.intersects(put)):
+			return "a notice at %s is put at %s, over another" % [at, put]
 	notices.queue_free()
 	return await _floating_notices()
 

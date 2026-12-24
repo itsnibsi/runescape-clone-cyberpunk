@@ -1216,13 +1216,13 @@ var = "var.footing_band"
 from = 6
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 49
 y = 96
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 46
 y = 96
 rot = 0
@@ -1234,7 +1234,7 @@ y = 96
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 1
 y = 96
 rot = 0
@@ -1246,7 +1246,7 @@ y = 96
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 4
 y = 96
 rot = 0
@@ -1264,7 +1264,7 @@ y = 96
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 34
 y = 96
 rot = 0
@@ -1276,7 +1276,7 @@ y = 96
 rot = 0
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 31
 y = 96
 rot = 0
@@ -1324,13 +1324,13 @@ y = 70
 rot = 1
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 51
 y = 73
 rot = 1
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 51
 y = 76
 rot = 1
@@ -1354,13 +1354,13 @@ y = 85
 rot = 1
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 51
 y = 88
 rot = 1
 
 [[object]]
-key = "object.footing_fence"
+key = "object.footing_fence_b"
 x = 51
 y = 91
 rot = 1
@@ -1486,7 +1486,7 @@ var = "var.footing_lamp"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_weak"
 x = 28
 y = 95
 rot = 0
@@ -1518,7 +1518,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_weak"
 x = 4
 y = 80
 rot = 0
@@ -1534,7 +1534,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_tired"
 x = 13
 y = 73
 rot = 2
@@ -1582,7 +1582,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_tired"
 x = 30
 y = 80
 rot = 0
@@ -1598,7 +1598,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_weak"
 x = 39
 y = 73
 rot = 2
@@ -1630,7 +1630,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_tired"
 x = 48
 y = 73
 rot = 2
@@ -1646,7 +1646,7 @@ var = "var.footing_street"
 until = 1
 
 [[object]]
-key = "object.footing_lamp_lit"
+key = "object.footing_lamp_weak"
 x = 48
 y = 80
 rot = 0
@@ -1676,6 +1676,622 @@ key = "object.stairs_down"
 x = 23
 y = 115
 rot = 2
+
+[[object]]
+key = "object.footing_scrap"
+x = 0
+y = 85
+rot = 0
+var = "var.footing_kitchen"
+until = 1
+
+[[object]]
+key = "object.footing_table"
+x = 0
+y = 82
+rot = 0
+var = "var.footing_kitchen"
+from = 1
+
+[[object]]
+key = "object.footing_stool"
+x = 3
+y = 82
+rot = 3
+var = "var.footing_kitchen"
+from = 1
+
+[[object]]
+key = "object.footing_water_butt"
+x = 3
+y = 86
+rot = 0
+
+[[object]]
+key = "object.footing_scrap"
+x = 3
+y = 92
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 1
+y = 93
+rot = 0
+
+[[object]]
+key = "object.footing_water_butt"
+x = 5
+y = 83
+rot = 0
+
+[[object]]
+key = "object.footing_stool"
+x = 14
+y = 86
+rot = 0
+
+[[object]]
+key = "object.footing_chalk"
+x = 13
+y = 81
+rot = 0
+
+[[object]]
+key = "object.footing_tarp"
+x = 7
+y = 90
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 15
+y = 91
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 14
+y = 89
+rot = 0
+
+[[object]]
+key = "object.footing_stool"
+x = 5
+y = 85
+rot = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 5
+y = 94
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 7
+y = 94
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 15
+y = 84
+rot = 1
+var = "var.footing_lamp"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 15
+y = 88
+rot = 1
+var = "var.footing_lamp"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 15
+y = 92
+rot = 1
+var = "var.footing_lamp"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 7
+y = 81
+rot = 0
+var = "var.footing_street"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 11
+y = 81
+rot = 0
+var = "var.footing_street"
+from = 1
+
+[[object]]
+key = "object.footing_scrap"
+x = 28
+y = 88
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 37
+y = 84
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 37
+y = 87
+rot = 0
+
+[[object]]
+key = "object.footing_water_butt"
+x = 29
+y = 84
+rot = 0
+
+[[object]]
+key = "object.footing_tarp"
+x = 42
+y = 85
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 42
+y = 89
+rot = 0
+
+[[object]]
+key = "object.footing_scrap"
+x = 47
+y = 84
+rot = 0
+
+[[object]]
+key = "object.footing_chalk"
+x = 45
+y = 82
+rot = 0
+
+[[object]]
+key = "object.footing_stool"
+x = 40
+y = 87
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 46
+y = 88
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 33
+y = 94
+rot = 0
+
+[[object]]
+key = "object.footing_tarp"
+x = 36
+y = 92
+rot = 0
+
+[[object]]
+key = "object.footing_scrap"
+x = 43
+y = 93
+rot = 0
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 47
+y = 91
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 47
+y = 93
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 29
+y = 85
+rot = 1
+var = "var.footing_lamp"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 28
+y = 88
+rot = 1
+var = "var.footing_lamp"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 28
+y = 92
+rot = 1
+var = "var.footing_lamp"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 30
+y = 81
+rot = 0
+var = "var.footing_street"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 34
+y = 81
+rot = 0
+var = "var.footing_street"
+from = 1
+
+[[object]]
+key = "object.footing_cable_run"
+x = 42
+y = 81
+rot = 0
+var = "var.footing_street"
+from = 1
+
+[[object]]
+key = "object.footing_lantern_line"
+x = 24
+y = 90
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_lantern_line"
+x = 39
+y = 72
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_lantern_line"
+x = 2
+y = 72
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_water_butt"
+x = 14
+y = 66
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 6
+y = 64
+rot = 0
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 6
+y = 70
+rot = 0
+
+[[object]]
+key = "object.footing_tarp"
+x = 3
+y = 69
+rot = 0
+var = "var.footing_pumps"
+until = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 14
+y = 70
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_water_butt"
+x = 29
+y = 66
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 36
+y = 64
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 36
+y = 70
+rot = 0
+
+[[object]]
+key = "object.footing_scrap"
+x = 48
+y = 69
+rot = 0
+
+[[object]]
+key = "object.footing_stool"
+x = 37
+y = 65
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 47
+y = 65
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 27
+y = 70
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 18
+y = 100
+rot = 0
+
+[[object]]
+key = "object.footing_scrap"
+x = 24
+y = 101
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 25
+y = 112
+rot = 0
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 24
+y = 98
+rot = 0
+
+[[object]]
+key = "object.footing_cable_run"
+x = 18
+y = 99
+rot = 1
+var = "var.footing_lamp"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 1
+y = 67
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 1
+y = 69
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 3
+y = 66
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_cladding_stack"
+x = 1
+y = 71
+rot = 0
+
+[[object]]
+key = "object.footing_tyre_steps"
+x = 5
+y = 71
+rot = 0
+
+[[object]]
+key = "object.footing_table"
+x = 2
+y = 64
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_stool"
+x = 1
+y = 64
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_lantern_line"
+x = 31
+y = 82
+rot = 0
+var = "var.footing_lamp"
+from = 1
+
+[[object]]
+key = "object.footing_moonlight"
+x = 13
+y = 71
+rot = 0
+
+[[object]]
+key = "object.footing_moonlight"
+x = 31
+y = 71
+rot = 0
+
+[[object]]
+key = "object.footing_embers"
+x = 2
+y = 66
+rot = 0
+
+[[object]]
+key = "object.footing_embers"
+x = 39
+y = 70
+rot = 0
+
+[[object]]
+key = "object.footing_hand_lamp"
+x = 15
+y = 65
+rot = 0
+var = "var.footing_street"
+until = 1
+
+[[object]]
+key = "object.footing_stones"
+x = 7
+y = 70
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 7
+y = 66
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 36
+y = 70
+rot = 0
+
+[[object]]
+key = "object.footing_stones"
+x = 36
+y = 66
+rot = 0
+
+[[object]]
+key = "object.footing_festoon"
+x = 17
+y = 72
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_festoon"
+x = 17
+y = 82
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_festoon"
+x = 17
+y = 91
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_festoon"
+x = 10
+y = 72
+rot = 1
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_festoon"
+x = 33
+y = 72
+rot = 1
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_stall"
+x = 14
+y = 71
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_stall"
+x = 27
+y = 71
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 10
+y = 82
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 41
+y = 81
+rot = 0
+var = "var.footing_pumps"
+from = 1
+
+[[object]]
+key = "object.footing_veg_bed"
+x = 43
+y = 71
+rot = 0
+var = "var.footing_pumps"
+from = 1
 
 [[npc]]
 key = "npc.cross_monk"

@@ -8,6 +8,14 @@
 - **Code:** `client/scripts/character.gd` loads, repaints by material name and cross-fades clips. `client-ext` reports
   standing, walking or running from the step being drawn (`EntityTable::motion_at`), with 100 ms of grace so a late step
   does not read as a stop.
+- **Standing about:** an NPC with an entry in `client/life/people/poses.json` takes a pose while it stands; one without
+  stands as before. An entry is keyed by the NPC's tile (`"x,y"`, with `who` naming its kind) or by kind (`keys`): `pose`,
+  `face` (quarter turns from south, or a tile), `at` (where the body is drawn, in tiles with fractions: the stool), `seat`
+  (its height, m) and `prop`. The pack has no sit, lean or work clips, so `life_shapes.gd` builds them on the skeleton (hips,
+  hands and feet placed, knees and elbows solved over `Idle`) and bakes each into an animation once, so a sitter costs what
+  a stander does. `life.gd` gives each its own speed and phase, a look round or a scratch now and then, and what it holds.
+  Walking ends the pose; being talked to or struck ends it for a few seconds. A new scene: move the NPCs on the map
+  (take their `wander` off), add the entries, and look from the ordinary camera and from close.
 - **Feet:** each model's `STRIDE` entry is the ground speed its clips were made for, measured from the planted foot. A
   new model needs its own entry, or its clips play unscaled and the feet skate.
 - **Gear:** `character.gd`'s `wear` takes the worn models; each says in its metadata where it goes
@@ -21,6 +29,12 @@
   `neon/people/*`), `skin`, `shine` (material name to glow), `sleeves` (a colour: covers bare arms), `drop` (materials of the
   head to leave out), `shave`, `scale`, and a worn model may ask to be held upright (`hold`: umbrellas, lanterns).
 - **Cost:** people far off are animated every few frames and not at all off screen (`character.gd`, `tend`).
+  The skinned parts of a person are drawn as one mesh with the colours in its vertices (`character_merge.gd`), a
+  surface and one more for each thing that glows; the parts stay in the tree, only out of drawing range.
+  Building a person is the dearest thing at login, so what people dressed alike share is worked out once: materials,
+  cut hair and sleeves, mesh readbacks and the merged mesh. The nearest people are built first.
+  Per frame, someone standing still is placed only when their tile or the ground changes, someone settled and out of
+  the picture is left alone, and the hover describes only those the pointer's ray goes through.
 - Not yet: attack and wave clips (working plays `Interact`), clothing on the body and legs (backlog).
 
 ## Visual families (direction, not built)

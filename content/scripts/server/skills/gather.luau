@@ -5,6 +5,8 @@
 -- walking away, a fight or a spot moving on ends this run through `interrupt`.
 -- With `runs_dry = { one_in, beats }` each item has one chance in `one_in` of being the last: the thing is then picked
 -- clean, for everyone, for `beats`.
+-- With `ways` the thing is worked by any of those options, and each says what it does differently: `count` a success,
+-- `chance`, `turn_beats`, and `noise`: how many tiles off a success is heard by what starts fights.
 
 local Chances = require("../shared/chances")
 local Words = require("../shared/words")
@@ -43,9 +45,10 @@ on_event("work:*", function(e: WorkEvent)
         message(why)
         return
     end
+    local way: Way = if gather.ways and gather.ways[e.option] then gather.ways[e.option] else {}
     animate("work")
     message(stat.start)
-    local turn = stat.turn_beats * TICKS_PER_BEAT
+    local turn = (way.turn_beats or stat.turn_beats) * TICKS_PER_BEAT
     while true do
         wait_ticks(turn)
         why = problem(gather)
@@ -53,14 +56,22 @@ on_event("work:*", function(e: WorkEvent)
             message(why)
             return
         end
-        local chance = gather.chance
+        local chance = way.chance or gather.chance
         if random(1, 100) <= Chances.gather(chance[1], chance[2], level_of(gather.stat), gather.level) then
             message(Words.line(stat.got, gather.item))
-            if not exchange({ give = { [gather.item] = 1 } }) then
+            -- As many as there is room for; `problem` has seen to it that one fits.
+            local count = way.count or 1
+            while count > 1 and not fits({ give = { [gather.item] = count } }) do
+                count -= 1
+            end
+            if not exchange({ give = { [gather.item] = count } }) then
                 return
             end
-            add_xp(gather.stat, gather.xp)
-            set_var("var.record_gathered", var("var.record_gathered") + 1)
+            add_xp(gather.stat, gather.xp * count)
+            set_var("var.record_gathered", var("var.record_gathered") + count)
+            if way.noise ~= nil and noise(way.noise) > 0 then
+                message("Something heard that.")
+            end
             local dry = gather.runs_dry
             if dry ~= nil and random(1, dry.one_in) == 1 and exhaust(dry.beats * TICKS_PER_BEAT) then
                 message(EMPTY)

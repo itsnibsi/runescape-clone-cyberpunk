@@ -13,7 +13,7 @@ const FRAME_CAPS := [0, 30, 60, 120, 144, 240]
 
 ## A quality level or preset was picked; `levels` is the whole set, effect id -> level.
 signal quality_picked(levels: Dictionary)
-## A display or camera setting was set; `name` is a key of `display_prefs.gd`'s defaults.
+## A display, camera or sound setting was set; `name` is a key of `display_prefs.gd`'s defaults.
 signal graphics_changed(name: String, value: Variant)
 ## `0` off, `1` short, `2` full.
 signal dev_view_picked(mode: int)
@@ -61,6 +61,7 @@ var _through := CheckBox.new()
 var _access := {}  # setting name -> CheckBox
 var _graphics := {}  # setting name -> the control that shows it
 var _speed_label := Label.new()
+var _readouts := {}  # sound setting name -> the label beside its slider
 var _binds: Variant  # the `Keybinds` being changed, once the Controls page is built
 var _key_buttons := {}  # "action:index" -> Button
 var _waiting := ""  # the key button waiting for a press, as "action:index"
@@ -98,6 +99,19 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null,
 	_through.toggled.connect(func(on: bool) -> void: click_through_toggled.emit(on))
 	interface.add_child(_through)
 	interface.add_child(_note("Clicks on the lines pass to the world until you start to chat."))
+
+	var sound := _page("Sound")
+	for entry: Array in [["volume", "Everything", "The whole game."],
+			["air_volume", "Weather and places", "Rain, wind, crickets and the hum of a town."]]:
+		var loud := HSlider.new()
+		var readout := Label.new()
+		sound.add_child(_heading(entry[1]))
+		sound.add_child(_slider_row(loud, readout, 0.0, 100.0, 5.0, entry[2]))
+		loud.value_changed.connect(func(percent: float) -> void:
+			readout.text = "%d%%" % percent
+			graphics_changed.emit(entry[0], int(percent)))
+		_graphics[entry[0]] = loud
+		_readouts[entry[0]] = readout
 
 	var controls := _page("Controls")
 	controls.add_child(_heading("Camera turning speed"))
@@ -330,6 +344,9 @@ func show_graphics(values: Dictionary) -> void:
 	(_graphics.frame_cap as OptionButton).select(maxi(FRAME_CAPS.find(values.frame_cap), 0))
 	(_graphics.camera_speed as HSlider).set_value_no_signal(values.camera_speed)
 	_speed_label.text = "%d%%" % values.camera_speed
+	for name: String in _readouts:
+		(_graphics[name] as HSlider).set_value_no_signal(values[name])
+		_readouts[name].text = "%d%%" % values[name]
 
 func graphics_control(name: String) -> Control:
 	return _graphics.get(name)

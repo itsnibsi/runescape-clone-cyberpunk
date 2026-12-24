@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://models/neon/machines/drone_lamp.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://models/neon/machines/drone_lamp.glb" id="1"]
 
 [node name="SurveyDrone" type="Node3D"]
 

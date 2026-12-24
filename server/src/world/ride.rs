@@ -41,15 +41,6 @@ impl World {
         }
     }
 
-    /// The board at this tile, as a stop.
-    fn stop_at(&self, key: ObjectKey) -> Option<LineStop> {
-        let board = (key.1, key.2, key.3);
-        self.stops
-            .iter()
-            .find(|s| s.object == key.0 && s.board == board)
-            .copied()
-    }
-
     /// The nearest board within reach of this tile.
     fn board_near(&self, at: TileCoord) -> Option<LineStop> {
         self.stops
@@ -63,15 +54,12 @@ impl World {
     }
 
     /// The player has opened a departures board: tell them where the line goes from it.
-    pub(super) fn open_departures(
-        &mut self,
-        id: PlayerId,
-        key: ObjectKey,
-        out: &mut Vec<Outbound>,
-    ) {
-        let (Some(here), Some(conn)) = (self.stop_at(key), self.players.get(&id).map(|p| p.conn))
-        else {
-            return;
+    pub(super) fn open_departures(&mut self, id: PlayerId, out: &mut Vec<Outbound>) -> bool {
+        let Some((conn, at)) = self.players.get(&id).map(|p| (p.conn, p.pos)) else {
+            return false;
+        };
+        let Some(here) = self.board_near(at) else {
+            return false;
         };
         let known = self.players.get(&id).map(|p| &p.known_stops);
         let stops = self
@@ -99,6 +87,7 @@ impl World {
                 stops,
             },
         });
+        true
     }
 
     /// Call a tram from the board they stand by to the stop whose board has this content id. Whether it set off; if not

@@ -5,6 +5,7 @@ picks them up. Later milestones (the Exchange, multiplayer, crews, Construction,
 repeated here.
 
 ## Code quality and tooling
+- 2026-12-23 (Claude): `studio godot world` now and then fails with `Parameter "material" is null` while headless Godot shuts down; it can turn CI red.
 - **GDScript loop types** (2026-12-15): 434 `for` loop variables have no static type; type them (a mechanical pass,
   file by file, with `studio godot scripts`), then set `debug/gdscript/warnings/untyped_declaration=2` in
   `project.godot` so CI enforces full static typing.
@@ -47,9 +48,6 @@ repeated here.
   content needs it: shops (stock, prices, restock), banks (fees, refusals), item-on-item and special uses, objects
   (search, doors, levers), areas and time (entering, events, schedules), NPC routines and special attacks, skill
   random events and depletion, death, respawn and travel.
-- Gathering and making loops as scripts, numbers included (decided 2026-12-09, `docs/design/scripting.md`); needs
-  player-bound events and `random`.
-- Hot reload of content TOML on a dev server, so tuning needs no restart.
 
 ## World, maps and travel
 - Streaming: a 3x3 ring of square scenes around the player with `load_threaded_request` and hysteresis; budgets in
@@ -120,8 +118,7 @@ repeated here.
   where the bank tapers to the ground over a tile, the last sleepers sink into it and the rails are cut unevenly; judged on the
   workbench joined to `track`, then materials, then a west-facing copy by rotation. The tunnel mouth needs none.
 - (2026-12-16, user) Day and night cycle. With it, revisit the colour grade: the towns read a bit too orange, maybe only because it is always just after sunset. Don't tune the orange before there is daylight to compare against.
-- Rendering: 1080p is at the 60 fps limit on a GTX 1070. Batch repeated models (MultiMesh for trees, tufts, fence),
-  cull distant lamp lights, measure a release build before the town grows.
+- Rendering: measured 2026-12-23 in `docs/tech/performance.md` > The client: the cost is a pixel's, not geometry.
 - Baked lighting for fixed lamps if shadows cost too much (editor lightmaps fit poorly: moving sun, runtime assembly).
 - Look: drifting dust or smoke, clouds, more tree variants.
 - Characters: customisation at creation and later; more builds from the Quaternius packs; action animations (talk,
@@ -152,9 +149,6 @@ repeated here.
     (needs a release pipeline); `::quest` (`::var` does it); marks are a dev file, so a repro that uses `::tele <mark>`
     does not replay on another machine.
 
-- **Client frame spikes on arrival** (found by `studio godot route`, 2026-12-15, GTX 1070 at 1080p): the frames when a map square is
-  built take 135 ms (Junction), 414 ms (Cokeworks), 197 ms (Acres), well over the 16.67 ms budget; Junction also idles at 18 ms
-  with 2659 draw calls. Walking between squares spikes to 26-37 ms. Needs building squares off the main thread or in slices.
 - 2026-12-16 (seen by Claude) `studio godot world` failed once with "no 'meta' values with the key 'text'" (`message_box.gd` or `notice.gd`) and passed on rerun: an intermittent popup bug, not looked into.
 
 ## Noticed while modelling Brakeman's Cross (2026-12-16)

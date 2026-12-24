@@ -2950,33 +2950,9 @@ y = 32
 rot = 0
 
 [[object]]
-key = "object.planter"
-x = -188
-y = 36
-rot = 0
-
-[[object]]
-key = "object.lamp_work"
-x = -182
-y = 31
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = -189
-y = 29
-rot = 0
-
-[[object]]
 key = "object.fire_barrel"
 x = -176
 y = 33
-rot = 0
-
-[[object]]
-key = "object.drum_single"
-x = -177
-y = 29
 rot = 0
 
 [[object]]
@@ -3052,12 +3028,6 @@ y = 38
 rot = 0
 
 [[object]]
-key = "object.lamp_low"
-x = -166
-y = 30
-rot = 0
-
-[[object]]
 key = "object.fire_barrel"
 x = -156
 y = 31
@@ -3099,11 +3069,1175 @@ x = -150
 y = 22
 rot = 0
 
+[[object]]
+key = "object.post_lantern"
+x = -185
+y = 28
+rot = 0
+
+[[object]]
+key = "object.wreck_car_moss"
+x = -150
+y = 40
+rot = 0
+yaw = 6
+
+[[object]]
+key = "object.pine_small"
+x = -190
+y = 43
+rot = 0
+yaw = -7
+scale = 118
+
+[[object]]
+key = "object.pine"
+x = -191
+y = 44
+rot = 0
+yaw = 9
+scale = 91
+
+[[object]]
+key = "object.pine"
+x = -188
+y = 47
+rot = 0
+yaw = -24
+
+[[object]]
+key = "object.pine_small"
+x = -192
+y = 44
+rot = 0
+yaw = 19
+scale = 112
+
+[[object]]
+key = "object.pine_small"
+x = -186
+y = 45
+rot = 0
+yaw = -18
+scale = 114
+
+[[object]]
+key = "object.pine_small"
+x = -187
+y = 41
+rot = 0
+yaw = 19
+scale = 91
+
+[[object]]
+key = "object.pine"
+x = -183
+y = 47
+rot = 0
+yaw = -40
+scale = 97
+
+[[object]]
+key = "object.pine"
+x = -181
+y = 44
+rot = 0
+yaw = 12
+scale = 109
+
+[[object]]
+key = "object.pine"
+x = -192
+y = 45
+rot = 0
+yaw = -3
+scale = 86
+
+[[object]]
+key = "object.pine_small"
+x = -184
+y = 40
+rot = 0
+yaw = -11
+scale = 83
+
+[[object]]
+key = "object.pine_small"
+x = -186
+y = 44
+rot = 0
+yaw = 41
+scale = 85
+
+[[object]]
+key = "object.pine"
+x = -182
+y = 44
+rot = 0
+yaw = -29
+scale = 87
+
+[[object]]
+key = "object.pine_small"
+x = -189
+y = 46
+rot = 0
+yaw = -8
+scale = 119
+
+[[object]]
+key = "object.pine"
+x = -186
+y = 48
+rot = 0
+yaw = 16
+scale = 95
+
+[[object]]
+key = "object.pine"
+x = -187
+y = 47
+rot = 0
+yaw = -2
+scale = 110
+
+[[object]]
+key = "object.pine_small"
+x = -190
+y = 41
+rot = 0
+yaw = 2
+scale = 119
+
+[[object]]
+key = "object.pine"
+x = -190
+y = 44
+rot = 0
+yaw = 24
+scale = 92
+
+[[object]]
+key = "object.pine"
+x = -192
+y = 48
+rot = 0
+yaw = -18
+scale = 86
+
+[[object]]
+key = "object.pine"
+x = -187
+y = 48
+rot = 0
+yaw = 23
+scale = 121
+
+[[object]]
+key = "object.grass_tuft"
+x = -185
+y = 46
+rot = 0
+yaw = 37
+scale = 114
+
+[[object]]
+key = "object.grass_tall"
+x = -188
+y = 44
+rot = 0
+yaw = 3
+scale = 80
+
+[[object]]
+key = "object.grass_tuft"
+x = -192
+y = 43
+rot = 0
+yaw = 42
+scale = 119
+
+[[object]]
+key = "object.grass_tall"
+x = -183
+y = 48
+rot = 0
+yaw = -24
+scale = 117
+
+[[object]]
+key = "object.grass_tuft"
+x = -191
+y = 41
+rot = 0
+yaw = 42
+
+[[object]]
+key = "object.fern"
+x = -187
+y = 42
+rot = 0
+yaw = -4
+scale = 95
+
+[[object]]
+key = "object.grass_tall"
+x = -191
+y = 45
+rot = 0
+yaw = 29
+scale = 98
+
+[[object]]
+key = "object.grass_tall"
+x = -189
+y = 45
+rot = 0
+yaw = -26
+scale = 104
+
+[[object]]
+key = "object.grass_tuft"
+x = -187
+y = 40
+rot = 0
+yaw = 37
+scale = 99
+
+[[object]]
+key = "object.fern"
+x = -189
+y = 47
+rot = 0
+yaw = -3
+scale = 113
+
+[[object]]
+key = "object.bush"
+x = -189
+y = 44
+rot = 0
+yaw = 4
+scale = 119
+
+[[object]]
+key = "object.grass_tall"
+x = -186
+y = 41
+rot = 0
+yaw = 5
+scale = 98
+
+[[object]]
+key = "object.pine"
+x = -181
+y = 14
+rot = 0
+yaw = -38
+scale = 124
+
+[[object]]
+key = "object.pine_small"
+x = -169
+y = 12
+rot = 0
+yaw = -1
+scale = 114
+
+[[object]]
+key = "object.pine_small"
+x = -168
+y = 18
+rot = 0
+yaw = -43
+scale = 80
+
+[[object]]
+key = "object.pine"
+x = -171
+y = 13
+rot = 0
+yaw = -36
+scale = 95
+
+[[object]]
+key = "object.pine"
+x = -173
+y = 15
+rot = 0
+yaw = 41
+scale = 98
+
+[[object]]
+key = "object.pine_small"
+x = -178
+y = 13
+rot = 0
+yaw = -36
+scale = 115
+
+[[object]]
+key = "object.pine_small"
+x = -174
+y = 9
+rot = 0
+yaw = 15
+scale = 120
+
+[[object]]
+key = "object.pine"
+x = -173
+y = 9
+rot = 0
+yaw = -11
+scale = 90
+
+[[object]]
+key = "object.pine_small"
+x = -175
+y = 16
+rot = 0
+yaw = 20
+scale = 122
+
+[[object]]
+key = "object.pine"
+x = -171
+y = 9
+rot = 0
+yaw = -29
+scale = 92
+
+[[object]]
+key = "object.pine_small"
+x = -171
+y = 15
+rot = 0
+yaw = -27
+
+[[object]]
+key = "object.pine_small"
+x = -181
+y = 13
+rot = 0
+yaw = 24
+scale = 107
+
+[[object]]
+key = "object.pine_small"
+x = -178
+y = 9
+rot = 0
+yaw = 43
+scale = 83
+
+[[object]]
+key = "object.pine"
+x = -177
+y = 16
+rot = 0
+yaw = -29
+scale = 101
+
+[[object]]
+key = "object.pine"
+x = -180
+y = 15
+rot = 0
+yaw = 29
+scale = 111
+
+[[object]]
+key = "object.pine_small"
+x = -177
+y = 9
+rot = 0
+yaw = 9
+scale = 108
+
+[[object]]
+key = "object.pine_small"
+x = -182
+y = 13
+rot = 0
+yaw = 30
+scale = 108
+
+[[object]]
+key = "object.pine_small"
+x = -178
+y = 16
+rot = 0
+yaw = 3
+scale = 109
+
+[[object]]
+key = "object.pine"
+x = -176
+y = 14
+rot = 0
+yaw = 11
+scale = 89
+
+[[object]]
+key = "object.pine"
+x = -179
+y = 8
+rot = 0
+yaw = -35
+scale = 117
+
+[[object]]
+key = "object.grass_tall"
+x = -179
+y = 10
+rot = 0
+yaw = -13
+scale = 113
+
+[[object]]
+key = "object.grass_tuft"
+x = -169
+y = 13
+rot = 0
+yaw = -3
+scale = 111
+
+[[object]]
+key = "object.grass_tall"
+x = -183
+y = 17
+rot = 0
+yaw = 23
+scale = 97
+
+[[object]]
+key = "object.bush"
+x = -170
+y = 15
+rot = 0
+yaw = 21
+scale = 92
+
+[[object]]
+key = "object.grass_tuft"
+x = -174
+y = 16
+rot = 0
+yaw = 25
+scale = 81
+
+[[object]]
+key = "object.grass_tall"
+x = -177
+y = 15
+rot = 0
+yaw = -13
+scale = 94
+
+[[object]]
+key = "object.grass_tall"
+x = -181
+y = 15
+rot = 0
+yaw = 24
+scale = 98
+
+[[object]]
+key = "object.grass_tall"
+x = -174
+y = 10
+rot = 0
+yaw = 5
+scale = 106
+
+[[object]]
+key = "object.grass_tuft"
+x = -167
+y = 15
+rot = 0
+yaw = -4
+
+[[object]]
+key = "object.fern"
+x = -175
+y = 21
+rot = 0
+yaw = -44
+scale = 80
+
+[[object]]
+key = "object.grass_tuft"
+x = -170
+y = 13
+rot = 0
+yaw = 25
+scale = 86
+
+[[object]]
+key = "object.fern"
+x = -178
+y = 18
+rot = 0
+yaw = 26
+scale = 82
+
+[[object]]
+key = "object.grass_tall"
+x = -179
+y = 13
+rot = 0
+yaw = -8
+scale = 99
+
+[[object]]
+key = "object.grass_tuft"
+x = -179
+y = 16
+rot = 0
+yaw = 14
+scale = 94
+
+[[object]]
+key = "object.grass_tuft"
+x = -178
+y = 12
+rot = 0
+yaw = -3
+scale = 86
+
+[[object]]
+key = "object.grass_tuft"
+x = -181
+y = 15
+rot = 0
+yaw = 39
+scale = 98
+
+[[object]]
+key = "object.grass_tall"
+x = -178
+y = 10
+rot = 0
+yaw = 19
+scale = 112
+
+[[object]]
+key = "object.fern"
+x = -188
+y = 15
+rot = 0
+yaw = -31
+scale = 120
+
+[[object]]
+key = "object.birch"
+x = -140
+y = 50
+rot = 0
+yaw = -8
+scale = 116
+
+[[object]]
+key = "object.birch"
+x = -139
+y = 44
+rot = 0
+yaw = 8
+scale = 91
+
+[[object]]
+key = "object.birch"
+x = -140
+y = 44
+rot = 0
+yaw = -33
+scale = 105
+
+[[object]]
+key = "object.birch"
+x = -138
+y = 41
+rot = 0
+yaw = 8
+scale = 88
+
+[[object]]
+key = "object.birch"
+x = -134
+y = 46
+rot = 0
+yaw = 18
+scale = 102
+
+[[object]]
+key = "object.birch"
+x = -136
+y = 42
+rot = 0
+yaw = 19
+scale = 124
+
+[[object]]
+key = "object.birch"
+x = -138
+y = 45
+rot = 0
+yaw = 21
+scale = 123
+
+[[object]]
+key = "object.birch"
+x = -141
+y = 45
+rot = 0
+yaw = -19
+scale = 91
+
+[[object]]
+key = "object.birch"
+x = -143
+y = 46
+rot = 0
+yaw = 19
+scale = 104
+
+[[object]]
+key = "object.birch"
+x = -140
+y = 40
+rot = 0
+yaw = 29
+scale = 101
+
+[[object]]
+key = "object.birch"
+x = -140
+y = 42
+rot = 0
+yaw = 15
+scale = 124
+
+[[object]]
+key = "object.birch"
+x = -143
+y = 45
+rot = 0
+yaw = 8
+scale = 90
+
+[[object]]
+key = "object.birch"
+x = -144
+y = 48
+rot = 0
+yaw = 3
+scale = 118
+
+[[object]]
+key = "object.birch"
+x = -135
+y = 44
+rot = 0
+yaw = -30
+scale = 122
+
+[[object]]
+key = "object.birch"
+x = -144
+y = 44
+rot = 0
+yaw = -18
+scale = 113
+
+[[object]]
+key = "object.birch"
+x = -142
+y = 44
+rot = 0
+yaw = -11
+scale = 117
+
+[[object]]
+key = "object.birch"
+x = -142
+y = 46
+rot = 0
+yaw = -28
+scale = 84
+
+[[object]]
+key = "object.birch"
+x = -140
+y = 45
+rot = 0
+yaw = -36
+scale = 102
+
+[[object]]
+key = "object.birch"
+x = -135
+y = 46
+rot = 0
+yaw = -7
+scale = 118
+
+[[object]]
+key = "object.birch"
+x = -145
+y = 44
+rot = 0
+scale = 87
+
+[[object]]
+key = "object.birch"
+x = -143
+y = 43
+rot = 0
+yaw = 12
+scale = 96
+
+[[object]]
+key = "object.birch"
+x = -139
+y = 48
+rot = 0
+yaw = 42
+scale = 99
+
+[[object]]
+key = "object.bush"
+x = -146
+y = 44
+rot = 0
+yaw = -43
+
+[[object]]
+key = "object.fern"
+x = -136
+y = 44
+rot = 0
+yaw = -9
+scale = 107
+
+[[object]]
+key = "object.fern"
+x = -145
+y = 46
+rot = 0
+yaw = -28
+scale = 115
+
+[[object]]
+key = "object.grass_tall"
+x = -141
+y = 48
+rot = 0
+yaw = 23
+scale = 120
+
+[[object]]
+key = "object.grass_tall"
+x = -150
+y = 38
+rot = 0
+yaw = -29
+scale = 107
+
+[[object]]
+key = "object.bush"
+x = -138
+y = 47
+rot = 0
+yaw = -14
+scale = 80
+
+[[object]]
+key = "object.bush"
+x = -141
+y = 48
+rot = 0
+yaw = -19
+scale = 106
+
+[[object]]
+key = "object.fern"
+x = -137
+y = 43
+rot = 0
+yaw = -2
+scale = 107
+
+[[object]]
+key = "object.grass_tuft"
+x = -138
+y = 43
+rot = 0
+yaw = 32
+scale = 82
+
+[[object]]
+key = "object.grass_tuft"
+x = -145
+y = 45
+rot = 0
+yaw = -15
+scale = 118
+
+[[object]]
+key = "object.bush"
+x = -138
+y = 42
+rot = 0
+yaw = 32
+scale = 86
+
+[[object]]
+key = "object.grass_tuft"
+x = -150
+y = 42
+rot = 0
+yaw = 8
+scale = 106
+
+[[object]]
+key = "object.grass_tuft"
+x = -140
+y = 46
+rot = 0
+yaw = 3
+scale = 118
+
+[[object]]
+key = "object.grass_tuft"
+x = -149
+y = 47
+rot = 0
+yaw = -22
+scale = 120
+
+[[object]]
+key = "object.fern"
+x = -139
+y = 46
+rot = 0
+yaw = 26
+scale = 115
+
+[[object]]
+key = "object.grass_tuft"
+x = -137
+y = 45
+rot = 0
+scale = 83
+
+[[object]]
+key = "object.grass_tall"
+x = -147
+y = 46
+rot = 0
+yaw = 40
+scale = 84
+
+[[object]]
+key = "object.bush"
+x = -150
+y = 44
+rot = 0
+yaw = -15
+scale = 99
+
+[[object]]
+key = "object.grass_tuft"
+x = -135
+y = 45
+rot = 0
+yaw = 42
+scale = 109
+
+[[object]]
+key = "object.grass_tall"
+x = -136
+y = 43
+rot = 0
+yaw = 4
+scale = 107
+
+[[object]]
+key = "object.grass_tuft"
+x = -143
+y = 41
+rot = 0
+yaw = -4
+scale = 110
+
+[[object]]
+key = "object.grass_tuft"
+x = -184
+y = 36
+rot = 0
+yaw = -39
+scale = 103
+
+[[object]]
+key = "object.weeds_dry"
+x = -189
+y = 34
+rot = 0
+yaw = -40
+scale = 115
+
+[[object]]
+key = "object.grass_tall"
+x = -184
+y = 36
+rot = 0
+yaw = 15
+scale = 111
+
+[[object]]
+key = "object.weeds_dry"
+x = -186
+y = 23
+rot = 0
+yaw = 19
+scale = 106
+
+[[object]]
+key = "object.grass_tuft"
+x = -190
+y = 35
+rot = 0
+yaw = -18
+scale = 102
+
+[[object]]
+key = "object.grass_tall"
+x = -192
+y = 36
+rot = 0
+yaw = 12
+scale = 111
+
+[[object]]
+key = "object.grass_tuft"
+x = -187
+y = 37
+rot = 0
+yaw = -15
+scale = 94
+
+[[object]]
+key = "object.weeds_dry"
+x = -186
+y = 36
+rot = 0
+yaw = 39
+scale = 102
+
+[[object]]
+key = "object.grass_tall"
+x = -192
+y = 23
+rot = 0
+yaw = 22
+
+[[object]]
+key = "object.weeds_dry"
+x = -192
+y = 35
+rot = 0
+yaw = -12
+scale = 82
+
+[[object]]
+key = "object.grass_tuft"
+x = -145
+y = 36
+rot = 0
+yaw = -22
+scale = 93
+
+[[object]]
+key = "object.grass_tuft"
+x = -144
+y = 35
+rot = 0
+yaw = 4
+scale = 110
+
+[[object]]
+key = "object.grass_tuft"
+x = -148
+y = 24
+rot = 0
+yaw = -32
+scale = 115
+
+[[object]]
+key = "object.grass_b"
+x = -146
+y = 37
+rot = 0
+yaw = 23
+scale = 92
+
+[[object]]
+key = "object.grass_tall"
+x = -146
+y = 23
+rot = 0
+yaw = -25
+scale = 88
+
+[[object]]
+key = "object.grass_tuft"
+x = -141
+y = 23
+rot = 0
+yaw = 32
+scale = 97
+
+[[object]]
+key = "object.grass_tuft"
+x = -146
+y = 36
+rot = 0
+yaw = -17
+scale = 121
+
+[[object]]
+key = "object.weeds_dry"
+x = -138
+y = 36
+rot = 0
+yaw = 20
+scale = 103
+
+[[object]]
+key = "object.weeds_dry"
+x = -147
+y = 23
+rot = 0
+yaw = -29
+scale = 122
+
+[[object]]
+key = "object.grass_tall"
+x = -148
+y = 35
+rot = 0
+yaw = 38
+scale = 80
+
+[[object]]
+key = "object.grass_b"
+x = -144
+y = 36
+rot = 0
+yaw = -38
+scale = 86
+
+[[object]]
+key = "object.grass_tall"
+x = -147
+y = 23
+rot = 0
+yaw = -41
+scale = 82
+
+[[object]]
+key = "object.grass_tall"
+x = -149
+y = 24
+rot = 0
+yaw = -1
+scale = 97
+
+[[object]]
+key = "object.weeds_dry"
+x = -150
+y = 36
+rot = 0
+yaw = -41
+scale = 92
+
+[[object]]
+key = "object.grass_tall"
+x = -140
+y = 23
+rot = 0
+yaw = -33
+scale = 112
+
+[[object]]
+key = "object.weeds_dry"
+x = -143
+y = 37
+rot = 0
+yaw = 28
+scale = 89
+
+[[object]]
+key = "object.grass_b"
+x = -142
+y = 37
+rot = 0
+yaw = -18
+scale = 119
+
+[[object]]
+key = "object.grass_tall"
+x = -147
+y = 24
+rot = 0
+yaw = -42
+scale = 105
+
+[[object]]
+key = "object.weeds_dry"
+x = -150
+y = 35
+rot = 0
+yaw = 13
+scale = 91
+
+[[object]]
+key = "object.grass_b"
+x = -140
+y = 36
+rot = 0
+yaw = 45
+scale = 91
+
+[[object]]
+key = "object.grass_b"
+x = -138
+y = 36
+rot = 0
+yaw = -27
+scale = 95
+
+[[object]]
+key = "object.weeds_dry"
+x = -148
+y = 36
+rot = 0
+yaw = -29
+scale = 83
+
+[[object]]
+key = "object.grass_tuft"
+x = -148
+y = 35
+rot = 0
+yaw = -42
+scale = 121
+
 [[npc]]
 key = "npc.road_surgeon"
 x = -183
-y = 31
-wander = 2
+y = 30
 
 [[npc]]
 key = "npc.road_patient"
@@ -3113,23 +4247,25 @@ y = 29
 [[npc]]
 key = "npc.road_data_monk"
 x = -163
-y = 31
-wander = 2
+y = 33
 
 [[npc]]
 key = "npc.road_data_monk"
-x = -159
-y = 30
-wander = 2
+x = -158
+y = 33
 
 [[npc]]
 key = "npc.road_salvager"
 x = -137
 y = 30
-wander = 2
 
 [[npc]]
 key = "npc.road_drifter"
 x = -132
 y = 26
 route = [[-158, 26], [-184, 26], [-158, 26]]
+
+[[npc]]
+key = "npc.road_salvager"
+x = -140
+y = 28

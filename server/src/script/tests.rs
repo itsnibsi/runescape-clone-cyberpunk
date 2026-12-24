@@ -950,7 +950,7 @@ fn the_verb_table_the_prelude_the_typings_and_the_request_parser_agree() {
     }
 }
 
-// ---- cut 4, step 2: engine events (`swing`, `hit`) and the hit-point verbs ----
+// ---- cut 4, step 2: engine events (`attack`, `hit`) and the hit-point verbs ----
 
 fn mara() -> ScriptEntity {
     ScriptEntity {
@@ -964,42 +964,44 @@ fn mara() -> ScriptEntity {
 }
 
 #[test]
-fn swing_and_hit_bind_to_a_creature_the_player_or_anything() {
+fn attack_and_hit_bind_to_a_creature_the_player_or_anything() {
     let code = r#"
-on_event("swing:npc.mara", function(e) end)
-on_event("swing:player", function(e) end)
+on_event("attack:npc.mara", function(e) end)
+on_event("attack:player", function(e) end)
 on_event("hit:npc.mara", function(e) end)
 on_event("hit:*", function(e) end)
 "#;
     let host = ScriptHost::load(&[source("s.luau", code)], &content()).unwrap();
-    assert!(host.has_event(EventKind::Swing, Some(NPC)));
-    assert!(host.has_event(EventKind::Swing, None));
+    assert!(host.has_event(EventKind::Attack, Some(NPC)));
+    assert!(host.has_event(EventKind::Attack, None));
     assert!(host.has_event(EventKind::Hit, Some(NPC)));
     assert!(host.has_event(EventKind::Hit, None), "`*` takes the rest");
     assert!(
-        !host.has_event(EventKind::Swing, Some(99)),
-        "no such NPC, no `swing:*`"
+        !host.has_event(EventKind::Attack, Some(99)),
+        "no such NPC, no `attack:*`"
     );
     let none = ScriptHost::load(&[], &content()).unwrap();
-    assert!(!none.has_event(EventKind::Swing, Some(NPC)));
+    assert!(!none.has_event(EventKind::Attack, Some(NPC)));
 }
 
 #[test]
 fn an_exact_key_beats_the_star() {
     let code = r#"
-on_event("swing:*", function(e) message("star") end)
-on_event("swing:npc.mara", function(e) message("exact") end)
+on_event("attack:*", function(e) message("star") end)
+on_event("attack:npc.mara", function(e) message("exact") end)
 "#;
     let host = ScriptHost::load(&[source("s.luau", code)], &content()).unwrap();
     let ada = ada();
-    let event = EngineEvent::Swing {
+    let event = EngineEvent::Attack {
+        nth: 1,
         attacker: &mara(),
         target: &ada,
         option: "",
     };
     let script = host.start_event(&event).unwrap();
     assert_eq!(say_all(&host, script), ["exact"]);
-    let event = EngineEvent::Swing {
+    let event = EngineEvent::Attack {
+        nth: 1,
         attacker: &ada,
         target: &mara(),
         option: "",
@@ -1011,9 +1013,12 @@ on_event("swing:npc.mara", function(e) message("exact") end)
 #[test]
 fn bad_engine_event_keys_fail_the_file() {
     for (key, why) in [
-        ("swing:npc.nobody", "there is no npc.nobody"),
-        ("swing:item.plank", "swing is for npc.<key>, player or *"),
-        ("swing:object.ladder", "swing is for npc.<key>, player or *"),
+        ("attack:npc.nobody", "there is no npc.nobody"),
+        ("attack:item.plank", "attack is for npc.<key>, player or *"),
+        (
+            "attack:object.ladder",
+            "attack is for npc.<key>, player or *",
+        ),
         ("fell:player", "fell is for npc.<key> or *"),
         ("hit:", "unknown event key"),
     ] {
@@ -1023,7 +1028,7 @@ fn bad_engine_event_keys_fail_the_file() {
             .unwrap_or_else(|| panic!("{key} loaded"));
         assert!(errors[0].contains(why), "{key}: {errors:?}");
     }
-    let twice = r#"on_event("swing:*", function() end) on_event("swing:*", function() end)"#;
+    let twice = r#"on_event("attack:*", function() end) on_event("attack:*", function() end)"#;
     let errors = ScriptHost::load(&[source("s.luau", twice)], &content())
         .err()
         .unwrap();
@@ -1031,9 +1036,9 @@ fn bad_engine_event_keys_fail_the_file() {
 }
 
 #[test]
-fn a_swing_event_names_the_attacker_the_target_and_where_they_stand() {
+fn an_attack_event_names_the_attacker_the_target_and_where_they_stand() {
     let code = r#"
-on_event("swing:npc.mara", function(event)
+on_event("attack:npc.mara", function(event)
     local a, t = event.actor, event.target
     message(a.kind .. " " .. a.id .. " " .. a.def .. " " .. a.name .. " " .. a.x .. "," .. a.y .. "," .. a.level)
     message(t.kind .. " " .. t.id .. " " .. t.name .. " " .. tostring(t.def))
@@ -1042,7 +1047,8 @@ on_event("swing:npc.mara", function(event)
 end)
 "#;
     let host = ScriptHost::load(&[source("s.luau", code)], &content()).unwrap();
-    let event = EngineEvent::Swing {
+    let event = EngineEvent::Attack {
+        nth: 1,
         attacker: &mara(),
         target: &ada(),
         option: "slash",
@@ -1053,7 +1059,7 @@ end)
         [
             "npc 7 npc.mara Mara 11,20,0",
             "player 3 Ada nil",
-            "swing:npc.mara [slash]",
+            "attack:npc.mara [slash]",
             "nil nil",
         ],
         "a creature's handle has no methods; they belong to a player's own run"

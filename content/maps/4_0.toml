@@ -895,15 +895,6 @@ y = 50
 rot = 0
 
 [[object]]
-key = "object.works_lumps"
-x = 290
-y = 50
-rot = 0
-nudge = [-5, -25]
-yaw = -2
-scale = 115
-
-[[object]]
 key = "object.works_soot"
 x = 308
 y = 50
@@ -956,15 +947,6 @@ rot = 0
 nudge = [21, 7]
 yaw = -41
 scale = 98
-
-[[object]]
-key = "object.works_soot"
-x = 263
-y = 53
-rot = 0
-nudge = [3, -17]
-yaw = -21
-scale = 135
 
 [[object]]
 key = "object.works_soot"
@@ -1028,15 +1010,6 @@ key = "object.boulder"
 x = 256
 y = 56
 rot = 3
-
-[[object]]
-key = "object.works_lumps"
-x = 260
-y = 54
-rot = 0
-nudge = [-15, -17]
-yaw = 42
-scale = 73
 
 [[object]]
 key = "object.works_lumps"
@@ -1264,12 +1237,6 @@ y = 41
 rot = 0
 
 [[object]]
-key = "object.lamp_low"
-x = 285
-y = 41
-rot = 0
-
-[[object]]
 key = "object.street_lamp_nk"
 x = 276
 y = 43
@@ -1336,18 +1303,6 @@ y = 58
 rot = 0
 
 [[object]]
-key = "object.lamp_work"
-x = 278
-y = 56
-rot = 0
-
-[[object]]
-key = "object.lamp_work"
-x = 285
-y = 56
-rot = 0
-
-[[object]]
 key = "object.fire_barrel"
 x = 278
 y = 52
@@ -1381,18 +1336,6 @@ rot = 0
 key = "object.drums"
 x = 294
 y = 55
-rot = 0
-
-[[object]]
-key = "object.e_waste"
-x = 268
-y = 49
-rot = 0
-
-[[object]]
-key = "object.drums"
-x = 295
-y = 50
 rot = 0
 
 [[object]]
@@ -1489,24 +1432,6 @@ rot = 0
 key = "object.crates_b"
 x = 267
 y = 56
-rot = 0
-
-[[object]]
-key = "object.lamp_work"
-x = 262
-y = 50
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 266
-y = 52
-rot = 0
-
-[[object]]
-key = "object.rubble_a"
-x = 261
-y = 52
 rot = 0
 
 [[object]]
@@ -1613,12 +1538,6 @@ rot = 0
 
 [[object]]
 key = "object.lamp_work"
-x = 297
-y = 50
-rot = 0
-
-[[object]]
-key = "object.lamp_work"
 x = 305
 y = 58
 rot = 0
@@ -1627,12 +1546,6 @@ rot = 0
 key = "object.lamp_work"
 x = 294
 y = 58
-rot = 0
-
-[[object]]
-key = "object.cable_reel"
-x = 296
-y = 52
 rot = 0
 
 [[object]]
@@ -1672,39 +1585,9 @@ y = 58
 rot = 0
 
 [[object]]
-key = "object.fire_barrel"
-x = 295
-y = 52
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 310
-y = 58
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 303
-y = 58
-rot = 0
-
-[[object]]
 key = "object.street_lamp_nk"
 x = 267
 y = 48
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 263
-y = 53
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 270
-y = 61
 rot = 0
 
 [[object]]
@@ -1753,63 +1636,9 @@ y = 42
 rot = 0
 
 [[object]]
-key = "object.lamp_low"
-x = 277
-y = 42
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 270
-y = 36
-rot = 0
-
-[[object]]
 key = "object.generator"
 x = 271
 y = 42
-rot = 0
-
-[[object]]
-key = "object.battery_wall"
-x = 272
-y = 36
-rot = 0
-
-[[object]]
-key = "object.noodle_cart"
-x = 289
-y = 39
-rot = 0
-
-[[object]]
-key = "object.table_umbrella"
-x = 293
-y = 38
-rot = 0
-
-[[object]]
-key = "object.table_umbrella"
-x = 295
-y = 35
-rot = 0
-
-[[object]]
-key = "object.table_umbrella"
-x = 288
-y = 35
-rot = 0
-
-[[object]]
-key = "object.stall_tea"
-x = 297
-y = 40
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 291
-y = 36
 rot = 0
 
 [[object]]
@@ -1837,12 +1666,6 @@ y = 37
 rot = 0
 
 [[object]]
-key = "object.lanterns_10"
-x = 287
-y = 37
-rot = 0
-
-[[object]]
 key = "object.food_crates"
 x = 292
 y = 40
@@ -1858,12 +1681,6 @@ rot = 0
 key = "object.crates_b"
 x = 292
 y = 39
-rot = 0
-
-[[object]]
-key = "object.vending_nk"
-x = 299
-y = 42
 rot = 0
 
 [[object]]
@@ -1899,12 +1716,6 @@ rot = 0
 [[object]]
 key = "object.cardboard"
 x = 299
-y = 36
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 303
 y = 36
 rot = 0
 
@@ -2011,24 +1822,6 @@ y = 25
 rot = 0
 
 [[object]]
-key = "object.fire_barrel"
-x = 273
-y = 26
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 279
-y = 27
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 287
-y = 27
-rot = 0
-
-[[object]]
 key = "object.crates_b"
 x = 280
 y = 24
@@ -2067,30 +1860,6 @@ rot = 0
 [[object]]
 key = "object.cargo_stack_b"
 x = 303
-y = 23
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 299
-y = 27
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 304
-y = 17
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 299
-y = 13
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 295
 y = 23
 rot = 0
 
@@ -2157,18 +1926,6 @@ rot = 0
 [[object]]
 key = "object.drums"
 x = 278
-y = 14
-rot = 0
-
-[[object]]
-key = "object.e_waste"
-x = 295
-y = 15
-rot = 0
-
-[[object]]
-key = "object.e_waste"
-x = 309
 y = 14
 rot = 0
 
@@ -2317,38 +2074,8 @@ y = 11
 rot = 0
 
 [[object]]
-key = "object.reeds_glow"
-x = 262
-y = 12
-rot = 0
-
-[[object]]
-key = "object.reeds_glow"
-x = 266
-y = 12
-rot = 0
-
-[[object]]
 key = "object.weeds_b"
 x = 279
-y = 12
-rot = 0
-
-[[object]]
-key = "object.reeds_glow"
-x = 286
-y = 12
-rot = 0
-
-[[object]]
-key = "object.reeds_glow"
-x = 310
-y = 12
-rot = 0
-
-[[object]]
-key = "object.reeds_glow"
-x = 318
 y = 12
 rot = 0
 
@@ -2499,18 +2226,6 @@ y = 17
 rot = 0
 
 [[object]]
-key = "object.lamp_work"
-x = 274
-y = 22
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 310
-y = 16
-rot = 0
-
-[[object]]
 key = "object.sandbags"
 x = 296
 y = 27
@@ -2571,12 +2286,6 @@ y = 21
 rot = 0
 
 [[object]]
-key = "object.fire_barrel"
-x = 263
-y = 23
-rot = 0
-
-[[object]]
 key = "object.conveyor"
 x = 277
 y = 21
@@ -2599,30 +2308,6 @@ rot = 0
 key = "object.furnace"
 x = 301
 y = 21
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 286
-y = 18
-rot = 0
-
-[[object]]
-key = "object.fire_barrel"
-x = 275
-y = 17
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 281
-y = 19
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 309
-y = 17
 rot = 0
 
 [[object]]
@@ -2732,12 +2417,6 @@ y = 34
 rot = 1
 
 [[object]]
-key = "object.fire_barrel"
-x = 265
-y = 36
-rot = 0
-
-[[object]]
 key = "object.crates_a"
 x = 256
 y = 35
@@ -2780,12 +2459,6 @@ y = 34
 rot = 0
 
 [[object]]
-key = "object.lamp_low"
-x = 259
-y = 35
-rot = 0
-
-[[object]]
 key = "object.line_barrier"
 x = 274
 y = 37
@@ -2794,18 +2467,6 @@ rot = 0
 [[object]]
 key = "object.line_barrier"
 x = 274
-y = 39
-rot = 0
-
-[[object]]
-key = "object.charge_post"
-x = 278
-y = 37
-rot = 0
-
-[[object]]
-key = "object.charge_post"
-x = 278
 y = 39
 rot = 0
 
@@ -2844,15 +2505,6 @@ key = "object.crates_b"
 x = 284
 y = 41
 rot = 0
-
-[[object]]
-key = "object.works_coal"
-x = 289
-y = 49
-rot = 0
-nudge = [10, 8]
-yaw = -17
-scale = 120
 
 [[object]]
 key = "object.works_coal"
@@ -3159,6 +2811,217 @@ nudge = [-3, -4]
 yaw = -15
 scale = 105
 
+[[object]]
+key = "object.coke_hot_car"
+x = 278
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track"
+x = 278
+y = 49
+rot = 0
+
+[[object]]
+key = "object.coke_track"
+x = 278
+y = 51
+rot = 0
+
+[[object]]
+key = "object.coke_track"
+x = 278
+y = 53
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 280
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 282
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 284
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 286
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 288
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_track_run"
+x = 290
+y = 47
+rot = 0
+
+[[object]]
+key = "object.quench_tower"
+x = 291
+y = 47
+rot = 0
+
+[[object]]
+key = "object.coke_wharf"
+x = 294
+y = 50
+rot = 0
+
+[[object]]
+key = "object.coke_belt"
+x = 296
+y = 52
+rot = 0
+
+[[object]]
+key = "object.coke_barrow"
+x = 282
+y = 49
+rot = 0
+
+[[object]]
+key = "object.coke_barrow"
+x = 284
+y = 48
+rot = 0
+yaw = 25
+
+[[object]]
+key = "object.works_shift_board"
+x = 284
+y = 45
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 277
+y = 47
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 281
+y = 47
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 285
+y = 48
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 289
+y = 47
+rot = 0
+
+[[object]]
+key = "object.works_soot"
+x = 280
+y = 54
+rot = 0
+
+[[object]]
+key = "object.reeds"
+x = 262
+y = 12
+rot = 0
+
+[[object]]
+key = "object.reeds"
+x = 266
+y = 12
+rot = 0
+
+[[object]]
+key = "object.reeds"
+x = 286
+y = 12
+rot = 0
+
+[[object]]
+key = "object.reeds"
+x = 310
+y = 12
+rot = 0
+
+[[object]]
+key = "object.reeds"
+x = 318
+y = 12
+rot = 0
+
+[[object]]
+key = "object.works_canteen"
+x = 289
+y = 39
+rot = 0
+
+[[object]]
+key = "object.works_tea"
+x = 297
+y = 40
+rot = 0
+
+[[object]]
+key = "object.works_table"
+x = 288
+y = 35
+rot = 0
+
+[[object]]
+key = "object.works_table"
+x = 295
+y = 35
+rot = 0
+
+[[object]]
+key = "object.works_table"
+x = 293
+y = 38
+rot = 0
+
+[[object]]
+key = "object.works_crane_lamp"
+x = 300
+y = 55
+rot = 0
+
+[[object]]
+key = "object.works_coal_heap"
+x = 260
+y = 52
+rot = 0
+
+[[object]]
+key = "object.coke_belt"
+x = 266
+y = 54
+rot = 0
+
+[[object]]
+key = "object.works_washing"
+x = 269
+y = 22
+rot = 0
+
 [[npc]]
 key = "npc.outfall"
 x = 260
@@ -3212,9 +3075,8 @@ wander = 4
 
 [[npc]]
 key = "npc.coke_stoker"
-x = 278
-y = 55
-wander = 1
+x = 284
+y = 52
 
 [[npc]]
 key = "npc.coke_stoker"
@@ -3224,15 +3086,13 @@ route = [[284, 49], [284, 55], [285, 55]]
 
 [[npc]]
 key = "npc.coke_puddler"
-x = 280
-y = 56
-wander = 1
+x = 277
+y = 52
 
 [[npc]]
 key = "npc.coke_crane_hand"
-x = 302
-y = 53
-wander = 3
+x = 286
+y = 52
 
 [[npc]]
 key = "npc.coke_shunter_hand"
@@ -3258,15 +3118,13 @@ y = 39
 
 [[npc]]
 key = "npc.coke_offshift_a"
-x = 294
-y = 37
-wander = 1
+x = 288
+y = 38
 
 [[npc]]
 key = "npc.coke_offshift_b"
-x = 290
-y = 36
-wander = 1
+x = 289
+y = 38
 
 [[npc]]
 key = "npc.coke_offshift_c"
@@ -3276,13 +3134,13 @@ wander = 2
 
 [[npc]]
 key = "npc.coke_widow"
-x = 286
-y = 40
+x = 292
+y = 33
 
 [[npc]]
 key = "npc.coke_tallier"
-x = 288
-y = 42
+x = 293
+y = 33
 
 [[npc]]
 key = "npc.coke_medic"
@@ -3304,9 +3162,8 @@ wander = 4
 
 [[npc]]
 key = "npc.coke_salvager"
-x = 272
-y = 19
-wander = 3
+x = 271
+y = 39
 
 [[npc]]
 key = "npc.coke_commuter"
@@ -3316,18 +3173,18 @@ route = [[292, 32], [281, 35], [281, 42], [281, 32]]
 
 [[npc]]
 key = "npc.coke_offshift_a"
-x = 275
-y = 38
+x = 285
+y = 53
 
 [[npc]]
 key = "npc.coke_stoker"
-x = 276
-y = 38
+x = 279
+y = 52
 
 [[npc]]
 key = "npc.coke_commuter"
-x = 277
-y = 38
+x = 273
+y = 40
 
 [[npc]]
 key = "npc.coke_salvager"

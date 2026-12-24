@@ -292,6 +292,7 @@ impl EntityTable {
             | ClientEvent::AbilityQueued { .. }
             | ClientEvent::AbilityRefused { .. }
             | ClientEvent::Effect { .. }
+            | ClientEvent::WindUp { .. }
             | ClientEvent::Working { .. }
             | ClientEvent::Facing { .. }
             | ClientEvent::Cache(_)

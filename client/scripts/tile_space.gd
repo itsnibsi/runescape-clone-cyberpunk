@@ -19,10 +19,13 @@ static var below := false
 static var hilly := false
 ## The lowest the ground goes, 0 or less: what lies under the world must stay under this.
 static var lowest := 0.0
+## Counts the times the heights have been replaced, for whoever keeps a height it looked up.
+static var revision := 0
 
 ## Take the ground's heights from `hills`, as `ContentLibrary.hills()` gives them.
 static func set_hills(hills: Array) -> void:
 	heights.clear()
+	revision += 1
 	lowest = 0.0
 	for hill: Dictionary in hills:
 		heights[hill.square] = hill.heights

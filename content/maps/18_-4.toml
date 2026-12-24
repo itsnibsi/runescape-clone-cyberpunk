@@ -4,50 +4,50 @@ square = { x = 18, y = -4 }
 
 [ground]
 rows = [
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "ccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaacccc",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "dddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -189,3 +189,294 @@ key = "object.city_s8_1x16"
 x = 1190
 y = -193
 rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1157
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1157
+y = -224
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1157
+y = -219
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1165
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1165
+y = -224
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1165
+y = -219
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1173
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1173
+y = -224
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1173
+y = -219
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1181
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1181
+y = -224
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1181
+y = -219
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1189
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1189
+y = -224
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1189
+y = -219
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1197
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1197
+y = -224
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1197
+y = -219
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1205
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1205
+y = -224
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1205
+y = -219
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1213
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1213
+y = -224
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1213
+y = -219
+rot = 0
+
+[[object]]
+key = "object.city_cistern"
+x = 1155
+y = -245
+rot = 2
+
+[[object]]
+key = "object.city_pipe_home"
+x = 1152
+y = -239
+rot = 2
+
+[[object]]
+key = "object.crates_b"
+x = 1154
+y = -238
+rot = 0
+
+[[object]]
+key = "object.city_lamp"
+x = 1157
+y = -231
+rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1202
+y = -213
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1206
+y = -213
+rot = 1
+nudge = [50, 0]
+
+[[object]]
+key = "object.city_road_line"
+x = 1211
+y = -213
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1202
+y = -205
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1206
+y = -205
+rot = 1
+nudge = [50, 0]
+
+[[object]]
+key = "object.city_road_line"
+x = 1211
+y = -205
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1202
+y = -197
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1206
+y = -197
+rot = 1
+nudge = [50, 0]
+
+[[object]]
+key = "object.city_road_line"
+x = 1211
+y = -197
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = -217
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = -216
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = -215
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = -214
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = -213
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1196
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1197
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1198
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1199
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1214
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing"
+x = 1215
+y = -228
+rot = 1

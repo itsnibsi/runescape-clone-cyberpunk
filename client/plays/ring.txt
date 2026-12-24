@@ -1,0 +1,45 @@
+# Three crossings of the ring on foot and a word with someone at the end of each: the pens, the welded door, the water side.
+title The City's edge: three people worth stopping for
+ask Did you know where to cross before you tried?
+ask Does each of the three sound like a person in that place?
+ask Is the door still the picture, with a crossing laid in front of it?
+
+arrive 931,100
+look 0,34,16
+caption Arrivals are held in numbered pens
+wait 2
+walk 938,101
+shot pens
+caption A family and one bag
+wait 1.5  # the camera is still gliding after the walk, and a click would miss
+do Talk to Waiting parent
+goal The parent answers | heard bag | 15
+wait 3
+shot parent
+
+arrive 1240,46
+look 270,34,18
+caption The door, and the one crossing in front of it
+wait 3
+shot door_from_street
+walk 1254,46
+walk 1268,49
+wait 1
+caption Still guarded
+do Talk to Watchman
+goal The watchman answers | heard through | 15
+wait 3
+shot watchman
+
+arrive 1126,-212
+look 180,40,18
+caption Over the south road, where the homes are
+wait 3
+shot water_from_road
+walk 1125,-230
+caption Somebody's grandparent, by the fire
+look 90,38,13
+do Talk to Grandparent
+goal The grandparent answers | heard water | 15
+wait 3
+shot grandparent

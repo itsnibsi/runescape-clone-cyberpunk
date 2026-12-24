@@ -345,3 +345,1123 @@ key = "object.city_w_12x1"
 x = 923
 y = 319
 rot = 0
+
+[[object]]
+key = "object.city_wall_door_07"
+x = 918
+y = 301
+rot = 0
+nudge = [-39, 39]
+yaw = 45
+
+[[object]]
+key = "object.city_wall_door_08"
+x = 925
+y = 308
+rot = 0
+nudge = [-39, 39]
+yaw = 45
+
+[[object]]
+key = "object.city_wall_door_09"
+x = 932
+y = 315
+rot = 0
+nudge = [-39, 39]
+yaw = 45
+
+[[object]]
+key = "object.street_lamp"
+x = 925
+y = 303
+rot = 0
+
+[[object]]
+key = "object.street_lamp"
+x = 932
+y = 310
+rot = 0
+
+[[object]]
+key = "object.city_guard_post"
+x = 958
+y = 300
+rot = 0
+
+[[object]]
+key = "object.line_barrier"
+x = 957
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 949
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 949
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 950
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 950
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 951
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 951
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 952
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 952
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 953
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 953
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 954
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 954
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 955
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_queue_rail"
+x = 955
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_scanner_post"
+x = 956
+y = 295
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 957
+y = 303
+rot = 0
+
+[[object]]
+key = "object.city_speaker"
+x = 948
+y = 298
+rot = 0
+
+[[object]]
+key = "object.city_bay"
+x = 950
+y = 300
+rot = 0
+
+[[object]]
+key = "object.pallets"
+x = 954
+y = 304
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 946
+y = 299
+rot = 0
+
+[[object]]
+key = "object.market_puddle"
+x = 938
+y = 306
+rot = 0
+
+[[object]]
+key = "object.manhole_steam"
+x = 943
+y = 300
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 951
+y = 304
+rot = 0
+
+[[object]]
+key = "object.drums"
+x = 956
+y = 305
+rot = 0
+
+[[object]]
+key = "object.crates_a"
+x = 958
+y = 305
+rot = 0
+
+[[object]]
+key = "object.drum_single"
+x = 955
+y = 306
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 946
+y = 315
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_0"
+x = 948
+y = 314
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 949
+y = 314
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_c"
+x = 947
+y = 316
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 953
+y = 315
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_0"
+x = 955
+y = 314
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 956
+y = 314
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 939
+y = 308
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_0"
+x = 941
+y = 307
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 942
+y = 307
+rot = 0
+
+[[object]]
+key = "object.city_cart_heap"
+x = 940
+y = 308
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 946
+y = 308
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_0"
+x = 948
+y = 307
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 949
+y = 307
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 953
+y = 308
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_0"
+x = 955
+y = 307
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 956
+y = 307
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_a"
+x = 954
+y = 308
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_b"
+x = 954
+y = 310
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 922
+y = 298
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 924
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 925
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 929
+y = 298
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 931
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 932
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 939
+y = 298
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 941
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 942
+y = 297
+rot = 0
+
+[[object]]
+key = "object.city_tarp_load"
+x = 940
+y = 298
+rot = 0
+
+[[object]]
+key = "object.city_yard_tram"
+x = 923
+y = 299
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 915
+y = 290
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 917
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 918
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_a"
+x = 916
+y = 290
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_b"
+x = 916
+y = 292
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 922
+y = 290
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 924
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 925
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 929
+y = 290
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 931
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 932
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_tarp_load"
+x = 930
+y = 290
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 939
+y = 290
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 941
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 942
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 946
+y = 290
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 948
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 949
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_seized"
+x = 947
+y = 291
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 953
+y = 290
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 955
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 956
+y = 289
+rot = 0
+
+[[object]]
+key = "object.city_cart_heap"
+x = 954
+y = 290
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 915
+y = 282
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 917
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 918
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 922
+y = 282
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 924
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 925
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_stack"
+x = 922
+y = 282
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 929
+y = 282
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 931
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 932
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_c"
+x = 930
+y = 282
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_a"
+x = 930
+y = 284
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 939
+y = 282
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 941
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 942
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_cart_heap"
+x = 940
+y = 282
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 946
+y = 282
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 948
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 949
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 953
+y = 282
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 955
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 956
+y = 281
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_b"
+x = 954
+y = 283
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 915
+y = 274
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 917
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 918
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_tarp_load"
+x = 916
+y = 274
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 922
+y = 274
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 924
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 925
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 929
+y = 274
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 931
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 932
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 939
+y = 274
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 941
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 942
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_a"
+x = 940
+y = 274
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_b"
+x = 940
+y = 276
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 946
+y = 274
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 948
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 949
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_stack"
+x = 946
+y = 274
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 953
+y = 274
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 955
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_7"
+x = 956
+y = 273
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_seized"
+x = 954
+y = 275
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 915
+y = 266
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 917
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 918
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_b"
+x = 916
+y = 267
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 922
+y = 266
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 924
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 925
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_c"
+x = 923
+y = 266
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_a"
+x = 923
+y = 268
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 929
+y = 266
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 931
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 932
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 939
+y = 266
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 941
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 942
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_tarp_load"
+x = 940
+y = 266
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 946
+y = 266
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 948
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 949
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 953
+y = 266
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 955
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 956
+y = 265
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 915
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 917
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_1"
+x = 918
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 922
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 924
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_2"
+x = 925
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_cart_heap"
+x = 923
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 929
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 931
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_3"
+x = 932
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_stack"
+x = 929
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 939
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 941
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_4"
+x = 942
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 946
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 948
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_5"
+x = 949
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_c"
+x = 947
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_yard_car_a"
+x = 947
+y = 260
+rot = 0
+
+[[object]]
+key = "object.city_yard_bay"
+x = 953
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 955
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_yard_digit_6"
+x = 956
+y = 257
+rot = 0
+
+[[object]]
+key = "object.city_tarp_load"
+x = 954
+y = 258
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 937
+y = 279
+rot = 0
+
+[[object]]
+key = "object.city_lamp_cold"
+x = 937
+y = 295
+rot = 0
+
+[[object]]
+key = "object.tyre_stack"
+x = 914
+y = 264
+rot = 0
+
+[[object]]
+key = "object.tyre_stack"
+x = 936
+y = 263
+rot = 0
+
+[[object]]
+key = "object.tyre_stack"
+x = 959
+y = 287
+rot = 0
+
+[[object]]
+key = "object.tyre_stack"
+x = 920
+y = 279
+rot = 0
+
+[[npc]]
+key = "npc.city_yard_clerk"
+x = 920
+y = 286
+route = [[920, 286], [953, 286]]
+
+[[npc]]
+key = "npc.city_yard_claimant"
+x = 945
+y = 289
+
+[[npc]]
+key = "npc.city_yard_watchman"
+x = 958
+y = 299

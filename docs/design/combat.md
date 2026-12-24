@@ -42,6 +42,12 @@ Any two creatures can fight; all creatures are melee.
 ## Aggression and guards
 - A creature with `sight` goes for the nearest player it can see (a clear line, as for a shot), unless their combat level
   is more than twice its own. Only players within its `leash` of home, and never on or from safe ground.
+- **Heavy blows:** a creature with its own `attack` script may wind up (`mark`, `on_mark`): it stands still, the tile you were on
+  is marked, and the blow lands there. Off the tile is a miss; on it, it always lands, for at least half its most (`Combat.heavy`).
+  Stunning it, or getting away for good, calls it off. The floor sweeper does so every third attack, 3 beats, twice the damage (`combat/sweeper.luau`).
+- **Noise** (the script verb `noise(tiles)`) sets every such creature within that many tiles on whoever made it, if it has
+  nothing to fight and can walk to them within its leash. It carries through walls and to people it would leave alone for their
+  level; safe ground stops it. *Rip* on a wire shutter makes it.
 - The **Yard Guard** (`guard = true`) watches for creatures that have a sight. Players cannot attack it, and it never goes
   for them.
 - **Kills with help:** XP is only for your own damage. A creature that took more damage from guards than from players drops
@@ -58,7 +64,7 @@ Any two creatures can fight; all creatures are melee.
   Scrip, which they keep. It is bought back from a shop with `buy_back = 3` in `shops.toml`: three times value, never
   free, and it buys nothing. Audit: `buy_back`. Names are placeholders.
 - **The bill:** the clinic takes 5 Scrip per combat level from the bank on every knock-out, or whatever is there if less
-  (audit `clinic_bill`).
+  (audit `clinic_bill`). The bill, what is dropped, for how long and what is said are `scripts/server/combat/death.luau`.
 - Cache audit reasons: `cache_store`, `cache_take`, `cache_lost`. Quest items go in too.
 
 ## Abilities
@@ -87,7 +93,7 @@ Any two creatures can fight; all creatures are melee.
 `fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard, drops = {
 always, main = [{ item, count, weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a worn
 item (`speed` only on a main-hand weapon, and required there); `heal` and `actions = ["Eat"]` on food. A creature with its
-own way of fighting binds `swing:<npc key>` in a script.
+own way of fighting binds `attack:<npc key>` in a script.
 
 ## Health and safe zones
 - A player quiet for 6 beats heals 1% of maximum health (at least 1) each beat; in a safe zone 10%.

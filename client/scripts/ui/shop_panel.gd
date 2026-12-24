@@ -38,6 +38,7 @@ var tab: int:
 var _keeper := "The shop"
 var _buy_back := 0  # above 0 at a buy-back counter: how many times the usual price it asks
 var _picked := -1  # the slot picked on the shown page, or -1
+var _page := -1  # the page last turned to
 var _item := 0  # and what is in it
 
 func _init(library: RefCounted) -> void:
@@ -72,6 +73,7 @@ func open(id: int, items: Array) -> void:
 	fill("shop.slots", items)
 	shelf.scroll_vertical = 0
 	visible = true
+	_unpick()
 	show_tab(BUY)
 
 func show_shelf(items: Array) -> void:
@@ -166,8 +168,11 @@ func _price(def: Dictionary) -> int:
 func _grid() -> InventoryPanel:
 	return shelf if tab == BUY else carried
 
-func _on_turned(_page: int) -> void:
-	_unpick()
+## Pressing the page that is already open keeps what is picked.
+func _on_turned(page: int) -> void:
+	if page != _page:
+		_unpick()
+	_page = page
 	_refresh()
 
 func _unpick() -> void:
@@ -212,7 +217,8 @@ func _refresh() -> void:
 	var picked := _picked >= 0
 	var available := most()
 	parts.how_many.offer(available)
-	trade_button.text = window.nodes.pages.titles[tab]
+	# It says how many, so that it is not mistaken for the page of the same name.
+	trade_button.text = "%s %d" % [window.nodes.pages.titles[tab], quantity] if picked and available > 0 else window.nodes.pages.titles[tab]
 	trade_button.disabled = available <= 0
 	var def: Dictionary = grid.info(_picked) if picked else {}
 	tell("shop.picked", def.name if picked else "Pick something to %s." % ("buy" if tab == BUY else "sell"),

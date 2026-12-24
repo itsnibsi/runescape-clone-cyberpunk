@@ -36,6 +36,8 @@ mod command_tests;
 #[cfg(test)]
 mod conservation_tests;
 mod crowd;
+#[cfg(test)]
+mod death_event_tests;
 pub mod demo;
 mod devplay;
 #[cfg(test)]
@@ -73,6 +75,8 @@ mod jump_tests;
 mod make_script_tests;
 #[cfg(test)]
 mod make_tests;
+#[cfg(test)]
+mod noise_tests;
 pub mod npc;
 #[cfg(test)]
 mod npc_tests;
@@ -94,12 +98,16 @@ pub mod scene;
 mod shelf;
 #[cfg(test)]
 mod shop_tests;
+#[cfg(test)]
+mod shutters_tests;
 mod skills;
 #[cfg(test)]
 mod skills_tests;
 mod station;
 #[cfg(test)]
 mod trade_golden_tests;
+#[cfg(test)]
+mod wind_up_tests;
 #[cfg(test)]
 mod work_event_tests;
 #[cfg(test)]
@@ -281,6 +289,8 @@ pub struct World {
     currency: u32,
     /// The buy or sell a script is being asked about, until it has traded.
     trading: Option<shelf::Ask>,
+    /// Who is being knocked out while their `death` handler runs, and the audit lines so far.
+    dying: Option<(PlayerId, Vec<AuditEntry>)>,
     /// By content id.
     var_info: BTreeMap<u32, scene::VarInfo>,
     /// The variable holding a player's combat style.
@@ -416,6 +426,7 @@ impl World {
             buy_backs: scene.buy_backs.clone(),
             currency: scene.currency,
             trading: None,
+            dying: None,
             var_info: scene.vars,
             combat_style: scene.combat_style,
             playtime: scene.playtime,

@@ -3611,3 +3611,8 @@ key = "npc.feral_dog"
 x = -232
 y = 98
 wander = 5
+
+[[npc]]
+key = "npc.grainhold_panel_picker"
+x = -211
+y = 64

@@ -7,24 +7,26 @@ extends Node3D
 ##
 ## `tile_space.gd` maps server tiles to world positions.
 
+const ServerNews := preload("res://scripts/server_news.gd")
+const WorldUi := preload("res://scripts/world_ui.gd")
+var ui: WorldUi  # made the interface
+var news: ServerNews  # does what the server says
 const EntityView := preload("res://scripts/entity_view.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 const MapView := preload("res://scripts/map_view.gd")
 const Interaction := preload("res://scripts/interaction.gd")
-const ContextMenu := preload("res://scripts/context_menu.gd")
-const MessageBox := preload("res://scripts/message_box.gd")
 const ChatBox := preload("res://scripts/chat_box.gd")
 const Cursors := preload("res://scripts/cursors.gd")
 const SkillBook := preload("res://scripts/ui/skill_book.gd")
 const GroundMarker := preload("res://scripts/ground_marker.gd")
-const Minimap := preload("res://scripts/minimap.gd")
 const Horizon := preload("res://scripts/horizon.gd")
 const Atmosphere := preload("res://scripts/atmosphere.gd")
 const TownWeather := preload("res://scripts/town_weather.gd")
 var _weather := TownWeather.new()
 const AreaLook := preload("res://scripts/area_look.gd")
 const District := preload("res://scripts/district/district.gd")
+const Wildlife := preload("res://scripts/wildlife.gd")
 const DISTRICT_DATA := "res://models/city/district.json"
 ## What flies, steams and sounds over the towns whose buildings are on the map: one file each, all of them loaded.
 const PLACE_LIFE := "res://life"
@@ -33,10 +35,6 @@ const RegionBanner := preload("res://scripts/ui/region_banner.gd")
 const NAME_REACH := 17.0
 ## Passers-by with nothing to offer are only named this close; hovering names them from anywhere.
 const PASSER_REACH := 5.0
-## A tick, in seconds (`shared::constants::TICK_MS`).
-const TICK_SECONDS := 0.1
-const WindowManager := preload("res://scripts/ui/window_manager.gd")
-const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const XpDrops := preload("res://scripts/ui/xp_drops.gd")
 const Notice := preload("res://scripts/ui/notice.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
@@ -52,7 +50,6 @@ const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 ## Room for a message of two lines above the box to type in.
-const Veil := preload("res://scripts/ui/veil.gd")
 const DevView := preload("res://scripts/dev_view.gd")
 const Banner := preload("res://scripts/ui/banner.gd")
 const CombatHud := preload("res://scripts/ui/combat_hud.gd")
@@ -60,7 +57,6 @@ const PlanView := preload("res://scripts/ui/plan_view.gd")
 const DevOverlays := preload("res://scripts/dev_overlays.gd")
 const DevRender := preload("res://scripts/dev_render.gd")
 var dev_render: DevRender  # developer builds only
-const UiInspector := preload("res://scripts/ui_inspector.gd")
 const OptionsPanel := preload("res://scripts/ui/options_panel.gd")
 const WorldMap := preload("res://scripts/ui/world_map.gd")
 const Quality := preload("res://scripts/quality.gd")
@@ -75,25 +71,15 @@ const HitBadge := preload("res://scripts/hit_badge.gd")
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
-const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
-const QuestBook := preload("res://scripts/ui/quest_book.gd")
-const TrackerPanel := preload("res://scripts/ui/tracker_panel.gd")
 const Goals := preload("res://scripts/ui/goals.gd")
-const QuestCard := preload("res://scripts/ui/quest_card.gd")
-const LevelCard := preload("res://scripts/ui/level_card.gd")
-const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
 const AbilityBar := preload("res://scripts/ui/ability_bar.gd")
 const AbilityBook := preload("res://scripts/ui/ability_book.gd")
-const HelpPanel := preload("res://scripts/ui/help_panel.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const WorkJolt := preload("res://scripts/work_jolt.gd")
 var _jolt := WorkJolt.new()
 const RecoveryCache := preload("res://scripts/recovery_cache.gd")
-const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const HoverTip := preload("res://scripts/ui/hover_tip.gd")
-const HoverFrame := preload("res://scripts/ui/hover_frame.gd")
 const EditorMode := preload("res://scripts/editor/editor_mode.gd")
 const DataEditor := preload("res://scripts/editor/data/data_editor.gd")
 const UiEditor := preload("res://scripts/editor/ui/ui_editor.gd")
@@ -114,13 +100,6 @@ signal connection_lost(message: String)
 ## Who to log in as, and which database file the local server uses. Set before adding the node to the tree; the
 ## defaults come from `--name=` / `--db=` and then from the user data directory.
 var player_name := ""
-## How a line on each channel is led in, and its colour.
-var _channels := {
-	"world": ["[World] %s", UiTheme.CHAT_WORLD],
-	"party": ["[Party] %s", UiTheme.CHAT_PARTY],
-	"whisper_from": ["From %s", UiTheme.CHAT_WHISPER],
-	"whisper_to": ["To %s", UiTheme.CHAT_WHISPER],
-}
 ## Join this server instead of starting our own: `{host, port, password, create, authority}`; empty plays on this computer.
 var remote := {}
 var db_path := ""
@@ -129,7 +108,6 @@ var conn: Node
 var rig: Node3D
 var run_enabled := true
 var views: Dictionary = {}  # entity id -> EntityView
-var _firing := 0  # the ability last queued, to be named over the player when the server starts it
 var map: Node3D
 var _backdrop: MeshInstance3D
 var _horizon: Node3D
@@ -186,8 +164,6 @@ var ability_bar: AbilityBar
 var ability_book: AbilityBook
 var _levels := {}  # skill name -> level
 var _worn_ids: Array = []
-## Entity ids whose next hit has been shown as a shot.
-var _shooters := {}
 var help: Control
 var quest_book: Control
 const RAY_STEP := 0.25
@@ -208,34 +184,6 @@ var trams: TramFleet
 ## Where the tram we are on started and how long its ride is (in tiles), for the progress bar.
 var _ride := {}
 var plan_view: PlanView  # `::plan`, made when first asked for
-## The camera as it was before the ride in on the cart turned it: pitch and distance, to give back at the end.
-var _before_cart := {}
-## The camera on the way in: it holds on where the cart came from, then swings round to face the town, craning up over the cargo on the way.
-const CART_SHOT := [
-	{"at": 0.0, "yaw": 1.4, "pitch": 0.56, "distance": 10.5},
-	{"at": 1.6, "yaw": 1.4, "pitch": 0.56},
-	{"at": 4.1, "pitch": 0.95},
-	{"at": 6.6, "yaw": -1.2, "pitch": 0.56},
-]
-## The camera in each shot the ride in opens with. Out of the tunnel: low in front of the cart, looking back at the
-## mouth, then round to its shoulder as the wheat opens up. Past Array Halt: from behind, looking ahead along the
-## track with the solar field south of it, then swinging round as the cart passes the halt, to look back at the
-## panels over the line.
-const INTRO_SHOTS := [
-	[
-		{"at": 0.0, "yaw": 1.57, "pitch": 0.10, "distance": 11.0, "east": 0.0, "north": 0.0},
-		{"at": 3.0, "yaw": 1.57, "pitch": 0.13},
-		{"at": 10.5, "yaw": -1.22, "pitch": 0.30, "distance": 15.0},
-		{"at": 12.0, "pitch": 0.36},
-	],
-	[
-		{"at": 0.0, "yaw": -1.15, "pitch": 0.16, "distance": 22.0, "east": 0.0, "north": 5.0},
-		{"at": 5.0, "yaw": -0.35, "pitch": 0.24, "distance": 27.0, "north": 8.0},
-		{"at": 7.5, "pitch": 0.50},
-		{"at": 9.0, "yaw": 0.55, "pitch": 0.48, "distance": 25.0, "north": 6.0},
-		{"at": 12.5, "yaw": 0.85, "pitch": 0.34, "distance": 22.0, "north": 4.0},
-	],
-]
 var cinema: IntroCinema
 ## Off the cart, the camera goes out over the town, round it, and comes down behind the player, who faces south into
 ## it, at their own tilt and zoom. Seconds, radians and tiles.
@@ -317,7 +265,13 @@ func _ready() -> void:
 			add_child(_places[-1])
 	add_child(_weather)
 	_build_markers()
-	_build_ui()
+	ui = WorldUi.new()
+	ui.world = self
+	add_child(ui)
+	ui.build()
+	news = ServerNews.new()
+	news.world = self
+	add_child(news)
 	_build_cover()
 	_stage("scene and interface built")
 	ground = GroundItems.new()
@@ -334,6 +288,7 @@ func _ready() -> void:
 	quality.world = self
 	quality.attach(_env, _sun)
 	add_child(quality)
+	add_child(Wildlife.new(self))
 	rig = CameraRig.new()
 	add_child(rig)
 	notices.camera = rig.camera
@@ -735,8 +690,8 @@ func _apply_preferences() -> void:
 	for name: String in DisplayPrefs.DEFAULTS:
 		var usual: Variant = DisplayPrefs.DEFAULTS[name]
 		graphics[name] = DisplayPrefs.clean(name, preferences.read("graphics", name, usual))
-		# Only what was changed is applied: the window is otherwise left as it was opened.
-		if graphics[name] != usual:
+		# Of the display only what was changed is applied: the window is otherwise left as it was opened.
+		if graphics[name] != usual or name.ends_with("volume"):
 			DisplayPrefs.apply(name, graphics[name], rig)
 	see_through = graphics.see_through
 	options.show_graphics(graphics)
@@ -1010,9 +965,13 @@ func targets_at(pos: Vector2) -> Array:
 	all.append_array(ground.targets())
 	all.append_array(cache.targets())
 	for id: int in npcs:
+		# Asked every frame for the hover: only those the ray goes through are worth describing.
+		var bounds: AABB = views[id].bounds()
+		if bounds.intersects_ray(from, along) == null:
+			continue
 		var def: Dictionary = npcs[id]
 		all.append({"kind": "npc", "name": def.name, "examine": def.examine, "options": def.options,
-			"level": def.level, "id": id, "node": views[id], "bounds": views[id].bounds(),
+			"level": def.level, "id": id, "node": views[id], "bounds": bounds,
 			"key": def.get("key", "")})
 	return Interaction.along(all, from, along, MAX_CLICK_DISTANCE)
 
@@ -1261,7 +1220,9 @@ func _process(delta: float) -> void:
 	_build_late()
 	_slow("late build", began)
 	for event: Dictionary in conn.poll_events():
-		_handle_event(event)
+		if not _late.is_empty():
+			_build_named(event)
+		news.handle(event)
 	for id: int in views:
 		views[id].place(conn.entity_position(id), delta)
 		views[id].set_motion(conn.entity_motion(id))
@@ -1303,7 +1264,7 @@ func _process(delta: float) -> void:
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 		var at: Vector3 = views[own].position
-		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _night, _sun, _env, delta)
+		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _night, plane < 0, _sun, _env, _horizon, delta)
 		var people := [at]
 		for id: int in views:
 			if id != own:
@@ -1356,6 +1317,11 @@ func _build_late() -> void:
 	if Engine.get_process_frames() != _npc_frame:
 		_npc_frame = Engine.get_process_frames()
 		_npc_usec = 0
+		# The nearest first: they are the ones being looked at.
+		if _late.size() > 1 and views.has(conn.own_id()):
+			var here: Vector2 = conn.entity_position(conn.own_id())
+			_late.sort_custom(func(a: Array, b: Array) -> bool:
+				return here.distance_squared_to(conn.entity_position(a[0])) < here.distance_squared_to(conn.entity_position(b[0])))
 	while not _late.is_empty() and _npc_usec < NPC_BUDGET_USEC:
 		var next: Array = _late.pop_front()
 		_build_npc(next[0], next[1])
@@ -1373,303 +1339,6 @@ func _build_named(event: Dictionary) -> void:
 				var next: Array = _late.pop_at(index)
 				_build_npc(next[0], next[1])
 				break
-
-func _handle_event(event: Dictionary) -> void:
-	if not _late.is_empty():
-		_build_named(event)
-	match event.type:
-		"welcomed":
-			_add_view(event.player_id, true)
-			rig.snap_to(views[event.player_id].position)
-		"entered":
-			if event.kind == "npc":
-				if _late.is_empty() and _npc_usec < NPC_BUDGET_USEC:
-					_build_npc(event.id, event.npc)
-				else:
-					_late.append([event.id, event.npc])
-			else:
-				_add_view(event.id, false, event.name)
-		"left":
-			_late = _late.filter(func(e: Array) -> bool: return e[0] != event.id)
-			_remove_view(event.id)
-		"message":
-			# The editor takes the new maps up itself when it is left.
-			var editing := editing_map()
-			if editor != null:
-				editor.on_server_message(event.text)
-			if not editing and event.text == "Maps reloaded.":
-				reload_maps()
-			if event.text.begins_with("Data reloaded.") or event.text.begins_with("Data not reloaded:"):
-				_on_data_reloaded(event.text)
-			_answered = true
-			# Someone speaking: their name in the box, the words over their head, and they turn to you.
-			if npcs.has(event.speaker):
-				messages.add_line(event.text, npcs[event.speaker].name, UiTheme.CHAT_NPC)
-				views[event.speaker].say(event.text)
-				if views.has(conn.own_id()):
-					views[event.speaker].face(views[conn.own_id()].position)
-			else:
-				notify(event.text, _acting)
-			var link := get_node_or_null("/root/JigLink")  # the Jig panel's link, in the editor's own runs
-			if link != null:
-				link.heard(event.text)
-		"chat":
-			messages.add_line(event.text, event.name)
-			if views.has(event.speaker):
-				views[event.speaker].say(event.text)
-		"channel_chat":
-			var kind: Array = _channels[event.channel]
-			messages.add_line(event.text, kind[0] % event.name, kind[1])
-		"bank_opened":
-			_open_bank(event.items)
-		"bank":
-			bank.fill("bank.slots", event.items)
-		"bank_closed":
-			_close_panel(bank)
-		"shop_opened":
-			_open_shop(event.shop, event.items)
-		"shop":
-			shop.show_shelf(event.items)
-		"shop_closed":
-			_close_panel(shop)
-		"make_opened":
-			_open_make(event.station)
-		"make_closed":
-			_close_panel(making)
-		"dialogue_say":
-			_answered = true
-			if npcs.has(event.speaker):
-				var them: Dictionary = npcs[event.speaker]
-				stop_using()
-				menu.close()
-				dialogue.show_line(them.name, them.model, event.seq, event.text)
-				messages.add_line(event.text, them.name, UiTheme.CHAT_NPC)
-				if views.has(conn.own_id()):
-					views[event.speaker].face(views[conn.own_id()].position)
-		"dialogue_options":
-			_answered = true
-			if npcs.has(event.speaker):
-				var them: Dictionary = npcs[event.speaker]
-				dialogue.show_choices(them.name, them.model, event.seq, event.options, event.locked)
-		"dialogue_closed":
-			dialogue.close()
-		"exhausted":
-			for thing: Vector4i in event.added:
-				map.set_exhausted(thing, true)
-			for thing: Vector4i in event.removed:
-				map.set_exhausted(thing, false)
-		"vars":
-			if _library.set_vars(event.values):
-				map.apply_stage()
-				_horizon.light_tower(_library)
-				minimap.repaint()
-				world_map.repaint()
-			guide.set_vars(event.values)
-			_mark_quests()
-			_show_journal()
-			_announce_quests()
-			var style_var: int = _library.id_of("var.combat_style")
-			if event.values.has(style_var):
-				character.show_style(event.values[style_var])
-			character.show_record(event.values, _library.id_of)
-			var played_var: int = _library.id_of("var.playtime")
-			if event.values.has(played_var):
-				character.show_playtime(event.values[played_var])
-		"inventory":
-			guide.set_carried(event.items)
-			_mark_quests()
-			_show_journal()
-			bank.fill("inventory.slots", event.items)
-			shop.show_carried(event.items)
-			making.show_carried(event.items)
-			bag_window.fill("inventory.slots", event.items)
-			# What was being used may have gone or moved.
-			var bag: Control = slot_panels.inventory
-			if not using.is_empty() and bag.items.get(using.slot, {}).get("item") != using.item:
-				stop_using()
-		"equipment":
-			bank.fill("equipment.slots", event.items)
-			slot_panels.equipment.show_items(event.items)
-			_worn_ids = event.items.map(func(i: Dictionary) -> int: return i.item)
-			abilities.set_gun(_library != null and _worn_ids.any(func(id: int) -> bool: return _library.item(id).get("gun", false)))
-			_show_figures()
-			if views.has(conn.own_id()):
-				var ids: Array = event.items.map(func(i: Dictionary) -> int: return i.item)
-				views[conn.own_id()].wear(_worn_models(ids))
-		"appearance":
-			if views.has(event.id):
-				views[event.id].wear(_worn_models(Array(event.items)))
-		"ground":
-			ground.apply(event.added, event.removed)
-		"cache":
-			cache.apply(event)
-		"layout":
-			windows.apply(event.text)
-			ability_bar.set_slots(windows.bar_slots())
-			ability_bar.set_auto(windows.auto_keys())
-			_send_auto()
-			ability_bar.set_locked(windows.locked())
-			_show_pins()
-		"skills":
-			slot_panels.skills.show_skills(event.skills)
-			quest_book.set_skills(event.skills)
-			guide.set_skills(event.skills)
-			_mark_quests()
-			_skills_now = event.skills
-			for goal: String in Goals.reached(windows.pins(), _skills_now):
-				messages.add_line("Goal reached: %s." % goal, "", UiTheme.AMBER)
-				toggle_pin(goal)
-			_show_pins()
-			xp_drops.set_skills(event.skills)
-			for skill: Dictionary in event.skills:
-				_levels[skill.name] = skill.level
-			_show_figures()
-			var levels := {}
-			for skill: Dictionary in event.skills:
-				levels[skill.name] = skill.level
-			making.show_levels(levels)
-			abilities.set_levels(levels)
-			slot_panels.equipment.show_constitution(levels.get("Constitution", 10))
-		"implants":
-			slot_panels.equipment.show_implants(event.items)
-			abilities.set_given(event.items.map(func(i: Dictionary) -> int: return _library.item(i.item).get("gives", 0)))
-			_show_charge()
-		"charge":
-			slot_panels.equipment.show_charge(event.percent)
-			_show_charge()
-		"adrenaline":
-			abilities.set_adrenaline(event.percent)
-		"cooldowns":
-			abilities.set_waits(event.global, event.abilities)
-			if _firing != 0 and event.global > 0.0 and views.has(conn.own_id()):
-				views[conn.own_id()].show_effect(str(abilities.by_id(_firing).get("name", "")), 1.2)
-				_firing = 0
-		"ability_queued":
-			abilities.set_queued(event.next, event.armed)
-			if event.next != 0:
-				_firing = event.next
-		"ability_refused":
-			abilities.refused()
-			_firing = 0
-			_refuse_ability(event.ability, event.why)
-		"effect":
-			if views.has(event.id):
-				views[event.id].show_effect(event.word, event.seconds)
-		"xp_gained":
-			xp_drops.add(event.name, event.amount)
-		"health":
-			if views.has(event.id):
-				views[event.id].set_health(event.current, event.max)
-			if event.id == conn.own_id():
-				_health = Vector2i(event.current, event.max)
-				slot_panels.skills.show_health(event.current, event.max)
-				character.show_health(event.current, event.max)
-				ability_bar.set_health(event.current, event.max)
-		"shot":
-			if views.has(event.attacker) and views.has(event.target):
-				views[event.attacker].shoot(views[event.target].position)
-				_shooters[event.attacker] = true
-		"hit":
-			_engage(event.attacker, event.target)
-			if views.has(event.target):
-				views[event.target].show_hit(event.damage, event.kind)
-			if views.has(event.attacker) and views.has(event.target):
-				# A shot is already shown; only a blow lunges.
-				if not _shooters.erase(event.attacker):
-					views[event.attacker].attack(views[event.target].position)
-				if event.damage > 0:
-					views[event.target].flinch()
-		"riding":
-			if event.id == conn.own_id():
-				riding = event.on
-				if event.on:
-					departures.close()
-				else:
-					_ride = {}
-					ride_overlay.end()
-					cinema.finish()
-					rig.locked = false
-					if not _before_cart.is_empty():
-						rig.play(_look_round(rig.yaw, _before_cart.pitch, _before_cart.distance))
-						_before_cart = {}
-			if views.has(event.id):
-				views[event.id].set_riding(event.on)
-			trams.riding(event.id, event.on, views.get(event.id))
-		"departures":
-			stop_using()
-			menu.close()
-			departures.open(event.stops, Vector2i(event.x, event.y), event.name)
-		"ride_started":
-			var at := Vector2(event.x, event.y)
-			var ahead := Vector2(event.ahead_x, event.ahead_y)
-			if event.cart:
-				trams.cart(event.id, at, ahead)
-			else:
-				trams.called(event.id, at, ahead)
-			if event.id == conn.own_id():
-				_ride = {"from": at, "steps": maxf(event.steps, 1.0)}
-				if event.cart:
-					if _before_cart.is_empty():
-						_before_cart = {"pitch": rig.pitch, "distance": rig.distance}
-					var shot: int = event.get("shot", 0)
-					rig.locked = shot > 0
-					if shot > 0:
-						_ride = {}
-						ride_overlay.end()
-						cinema.shot(_shot_seconds(event.steps), [_ui_layer, _region_card])
-						rig.play(INTRO_SHOTS[mini(shot, INTRO_SHOTS.size()) - 1])
-					else:
-						cinema.finish()
-						ride_overlay.begin_cart(event.to)
-						rig.play(CART_SHOT)
-					if views.has(event.id):
-						rig.snap_to(views[event.id].position)
-				else:
-					ride_overlay.begin(event.to)
-		"working":
-			var worked: Variant = Vector2(event.x, event.y) if event.active else null
-			_jolt.set_working(event.id, worked, map.targets() if event.active else [])
-			if views.has(event.id):
-				views[event.id].set_working(worked)
-		"departing":
-			# The server will move us in `ticks` ticks: build the place meanwhile, and dissolve; zero calls it off.
-			if event.ticks == 0:
-				departure.cancel()
-				map.cancel_prepare()
-			else:
-				map.prepare(Vector2i(event.x, event.y), event.plane)
-				departure.start(views.get(conn.own_id()), _env, event.ticks * TICK_SECONDS)
-		"teleported":
-			var own_id: int = conn.own_id()
-			if views.has(own_id):
-				views[own_id].snap(Vector2(event.x, event.y))
-				rig.snap_to(views[own_id].position)
-				departure.arrive(views[own_id])
-			has_destination = false
-		"facing":
-			if views.has(event.id):
-				views[event.id].face(TileSpace.to_world(Vector2(event.x, event.y)))
-		"run_energy":
-			energy = event.percent
-			if energy <= 0.0:
-				run_enabled = false
-		"disconnected":
-			connection_lost.emit("Disconnected: %s" % event.reason)
-
-## How long a shot of `steps` lasts: the cart's moment standing, then two ticks a tile. The server pads a shot's steps
-## by the tiles a cart brakes over (`CART_BRAKE_TILES`), so that it does not.
-func _shot_seconds(steps: int) -> float:
-	return (10 + (steps - 8) * 2) * TICK_SECONDS
-
-## Why a press did nothing, said over the slot it was made on.
-func _refuse_ability(id: int, why: String) -> void:
-	var slot: int = ability_bar.slots.find(abilities.by_id(id).get("key", ""))
-	if slot < 0:
-		notices.show_text(why)
-		return
-	var rect: Rect2 = ability_bar.cell_rect(slot)
-	var over := Vector2(rect.get_center().x, rect.position.y)
-	notices.show_text(why, false, func() -> Variant: return over)
 
 func _show_figures() -> void:
 	if _library == null or _levels.is_empty():
@@ -1770,6 +1439,7 @@ func _add_npc(id: int, content_id: int) -> void:
 	_add_view(id, false, def.name, def.model)
 	views[id].stand_facing(def.facing)
 	views[id].set_role(def.get("role", ""))
+	views[id].set_life(def.get("key", ""))
 	npcs[id] = def
 	npcs[id]["content"] = content_id
 	views[id].set_quest_mark(guide.marks().get(content_id, ""), guide.blocked().has(content_id))
@@ -2149,288 +1819,6 @@ func _build_cover() -> void:
 	shade.add_child(words)
 	_cover.add_child(shade)
 	add_child(_cover)
-
-func _build_ui() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	_build_corner(layer)
-	_build_windows(layer)
-	bank = BankPanel.new(_library)
-	shop = ShopPanel.new(_library)
-	making = MakePanel.new(_library)
-	for panel: Control in [bank, shop, making]:
-		panel.set_anchors_preset(Control.PRESET_CENTER)
-		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-		panel.chosen.connect(perform)
-		panel.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
-		panel.visibility_changed.connect(_shade_windows)
-		layer.add_child(panel)
-	hover_frame = HoverFrame.new()
-	layer.add_child(hover_frame)
-	departures = DeparturesPanel.new()
-	departures.set_anchors_preset(Control.PRESET_CENTER)
-	departures.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	departures.grow_vertical = Control.GROW_DIRECTION_BOTH
-	departures.ride.connect(func(stop: int) -> void:
-		if _can_send():
-			conn.ride(stop))
-	layer.add_child(departures)
-	ride_overlay = RideOverlay.new()
-	layer.add_child(ride_overlay)
-	_ui_layer = layer
-	cinema = IntroCinema.new()
-	add_child(cinema)
-	trams = TramFleet.new()
-	add_child(trams)
-	departure = DepartureEffect.new()
-	add_child(departure)
-	dialogue = DialoguePanel.new()
-	dialogue.pin(DIALOGUE_FOOT)
-	dialogue.continued.connect(func(seq: int) -> void:
-		if _can_send():
-			conn.dialogue_continue(seq))
-	dialogue.chose.connect(func(seq: int, option: int) -> void:
-		if _can_send():
-			conn.dialogue_choose(seq, option))
-	dialogue.refused.connect(func(reason: String) -> void: messages.add_line(reason, "", UiTheme.CHAT_GAME))
-	dialogue.dismissed.connect(func() -> void:
-		if _can_send():
-			conn.dialogue_close())
-	layer.add_child(dialogue)
-	xp_drops = XpDrops.new()
-	layer.add_child(xp_drops)
-	xp_drops.tips = slot_panels.skills.tip_of
-	notices = Notice.new()
-	layer.add_child(notices)
-	tooltip = HoverTip.new()
-	layer.add_child(tooltip)
-	menu = ContextMenu.new()
-	menu.chosen.connect(perform)
-	layer.add_child(menu)
-	settings = SettingsScreen.new()
-	settings.edit_requested.connect(func() -> void:
-		settings.close()
-		windows.set_editing(true))
-	settings.help_requested.connect(func() -> void:
-		settings.close()
-		help.open())
-	settings.quit_requested.connect(_quit)
-	settings.logout_requested.connect(_log_out)
-	settings.settings_requested.connect(open_options)
-	layer.add_child(settings)
-	overlays = DevOverlays.new()
-	add_child(overlays)
-	if OS.is_debug_build():
-		var inspector := UiInspector.new()
-		add_child(inspector)
-		overlays.changed.connect(func() -> void: inspector.set_active(overlays.is_on("ui")))
-	combat_hud = CombatHud.new()
-	layer.add_child(combat_hud)
-	layer.move_child(combat_hud, 0)  # under every window and menu
-	banner = Banner.new()
-	layer.add_child(banner)
-	level_card = LevelCard.new()
-	level_card.unlocks = slot_panels.skills.unlocks
-	layer.add_child(level_card)
-	quest_card = QuestCard.new()
-	layer.add_child(quest_card)
-	options = OptionsPanel.new(DevOverlays.NAMES, OS.is_debug_build(), binds,
-		DevRender.mode_titles() if dev_render != null else {},
-		DevRender.kind_titles() if dev_render != null else {})
-	if dev_render != null:
-		options.render_mode_picked.connect(dev_render.set_mode)
-		options.render_kind_toggled.connect(dev_render.set_shown)
-		options.render_reset.connect(dev_render.reset)
-		dev_render.changed.connect(func() -> void:
-			options.show_render(dev_render.mode, DevRender.KINDS.keys().filter(
-				func(kind: String) -> bool: return not dev_render.is_shown(kind))))
-		options.show_render(dev_render.mode)
-	options.dev_view_picked.connect(func(mode: int) -> void:
-		dev_view.set_mode(mode)
-		_remember_dev_view())
-	options.overlay_toggled.connect(overlays.set_on)
-	options.command_pressed.connect(func(text: String) -> void: _say(text))
-	layer.add_child(options)
-	quest_book = QuestBook.new()
-	layer.add_child(quest_book)
-	world_map = WorldMap.new()
-	world_map.library = _library
-	layer.add_child(world_map)
-	minimap.map_requested.connect(_toggle_map)
-	quest_book.pin_toggled.connect(toggle_pin)
-	journal.picked.connect(func(quest: String) -> void:
-		help.close()
-		quest_book.show_quest(quest))
-	help = HelpPanel.new()
-	help.place_picked.connect(func(place: String) -> void: _say("::tele " + place))
-	help.command_picked.connect(func(text: String) -> void:
-		_open_chat()
-		chat.input.text = text
-		chat.input.caret_column = text.length())
-	layer.add_child(help)
-	layer.move_child(settings, -1)  # the Esc screen covers it
-	layer.move_child(menu, -1)  # a menu is above everything it can open over
-	_highlight = _unshaded(Color(1.0, 0.72, 0.30, 0.035))
-	_highlight.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-
-	_banner = PanelContainer.new()
-	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_banner.position.y = 48.0
-	_banner.theme = UiTheme.theme()
-	_banner_label = Label.new()
-	_banner.add_child(_banner_label)
-	_banner.visible = false
-	layer.add_child(_banner)
-
-## Top left: the dev view.
-func _build_corner(layer: CanvasLayer) -> void:
-	dev_view = DevView.new(self)
-	# On a layer of its own above the interface: the F1 readout is never covered by a window, menu or the Esc screen.
-	var top := CanvasLayer.new()
-	top.layer = layer.layer + 50
-	add_child(top)
-	top.add_child(dev_view)
-
-## The default places are for a 1280 x 720 screen; each window keeps to its corner on others.
-func _build_windows(layer: CanvasLayer) -> void:
-	messages = MessageBox.new()
-	chat = ChatBox.new(messages)
-	chat.send = _say
-	minimap = Minimap.new()
-	minimap.library = _library
-	minimap.walk_requested.connect(_walk)
-	minimap.north_requested.connect(func() -> void: rig.set_angles(0.0, rig.pitch))
-	minimap.run_requested.connect(toggle_run)
-	haul_timer = Label.new()
-	haul_timer.visible = false
-	haul_timer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	haul_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	haul_timer.add_theme_color_override(&"font_color", RecoveryCache.SIGNAL)
-	haul_timer.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
-	haul_timer.add_theme_constant_override(&"outline_size", 6)
-	layer.add_child(haul_timer)
-	haul_timer.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	haul_timer.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	haul_timer.offset_top = 40.0
-	windows = WindowManager.new()
-	layer.add_child(windows)
-	windows.changed.connect(_on_layout_changed)
-	windows.locked_changed.connect(func(on: bool) -> void:
-		notify("Interface locked." if on else "Interface unlocked."))
-	windows.menu_requested.connect(func() -> void:
-		menu.close()
-		settings.close() if settings.visible else settings.open())
-	bag_window = BuiltWindow.new("inventory", _library)
-	windows.add_window("minimap", "Minimap", minimap, Vector2(160, 160), Rect2(1652, 8, 260, 260), Vector2(480, 480))
-	_add_built(chat)
-	chat.rebuilt.connect(func() -> void: windows.set_through_part("messages", chat.well))
-	windows.set_through_part("messages", chat.well)  # click-through frees the lines only, not the title bar or the box to type in
-	bag_window.asking.connect(func(intent: String) -> void:
-		stop_using()
-		if intent != "move_item":
-			_acting = {})
-	bag_window.first_say = _use_on_slot
-	bag_window.needs = {"bag": "slots"}
-	bag_window.rebuilt.connect(func() -> void:
-		menu.close()  # what it offers belongs to the old controls
-		stop_using()
-		slot_panels.inventory = bag_window.parts.bag
-		_shade_windows())
-	bag_window.chosen.connect(perform)
-	bag_window.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
-	var gear := EquipmentPanel.new(_library)
-	gear.rebuilt.connect(func() -> void: menu.close())
-	gear.chosen.connect(perform)
-	gear.menu_requested.connect(func(entries: Array, at: Vector2) -> void: menu.open(at, entries))
-	var skills := SkillsPanel.new()
-	skills.goal_toggled.connect(func(skill: String, level: int) -> void: toggle_pin(Goals.name_of(skill, level)))
-	character = CharacterPanel.new()
-	character.style_chosen.connect(func(style: int) -> void:
-		if _can_send():
-			conn.set_combat_style(style))
-	slot_panels = {"inventory": bag_window.parts.bag, "equipment": gear, "skills": skills}
-	veils = {"inventory": Veil.new(bag_window, bag_window.window.title), "equipment": Veil.new(gear, gear.window.title)}
-	_add_built(bag_window, veils.inventory)
-	_add_built(gear, veils.equipment)
-	_add_built(skills)
-	_add_built(character)
-	journal = JournalPanel.new()
-	_add_built(journal)
-	tracker = TrackerPanel.new()
-	windows.add_window("tracker", "Tracker", tracker, Vector2(160, 100), Rect2(1384, 8, 260, 330))
-	journal.pin_toggled.connect(toggle_pin)
-	tracker.unpinned.connect(toggle_pin)
-	tracker.book_requested.connect(func(quest: String) -> void:
-		help.close()
-		quest_book.show_quest(quest))
-	_build_abilities()
-
-## A dock window made from its file, as it says to open it. `content` is what holds it, if not itself.
-func _add_built(built: BuiltWindow, content: Control = built) -> void:
-	var said: Dictionary = built.window
-	windows.add_window(built.id(), said.title, content, said.min, said.home, said.max if said.max != Vector2.ZERO else Vector2.INF)
-
-## The bar sits along the bottom, between the messages and the side windows; the book shares their tabs.
-func _build_abilities() -> void:
-	ability_bar = AbilityBar.new(abilities)
-	ability_book = AbilityBook.new(abilities)
-	windows.add_window("bar", "Ability bar", ability_bar, Vector2(220, 76), Rect2(666, 910, 588, 82))
-	_add_built(ability_book)
-	abilities.load_from(_library)
-	ability_bar.set_slots([])
-	abilities.pressed.connect(func(id: int) -> void:
-		if _can_send():
-			conn.use_ability(id))
-	ability_bar.arranged.connect(func(keys: Array) -> void:
-		windows.set_bar_slots(keys)
-		_send_auto())
-	binds.changed.connect(ability_bar.refresh)
-	ability_bar.lock_pressed.connect(func() -> void: windows.set_locked(not windows.locked()))
-	windows.locked_changed.connect(ability_bar.set_locked)
-	ability_bar.menu_requested.connect(func(slot: int, at: Vector2) -> void:
-		menu.open(at, _ability_entries(ability_bar.slots[slot], slot)))
-	ability_book.menu_wanted.connect(func(key: String, at: Vector2) -> void:
-		menu.open(at, _ability_entries(key, -1)))
-	ability_book.clicked.connect(func(key: String) -> void: perform(_ability_entries(key, -1)[0]))
-
-func _send_auto() -> void:
-	if _can_send():
-		conn.set_auto_abilities(ability_bar.auto_ids())
-
-func _toggle_auto(key: String) -> void:
-	var keys: Array = windows.auto_keys().duplicate()
-	if keys.has(key):
-		keys.erase(key)
-	else:
-		keys.append(key)
-	windows.set_auto_keys(keys)
-	ability_bar.set_auto(keys)
-	_send_auto()
-
-## What can be done with an ability, in the book (`slot` -1) or on the bar; the left click's choice first.
-func _ability_entries(key: String, slot: int) -> Array:
-	var def: Dictionary = abilities.by_key(key)
-	var target := {"kind": "item", "name": def.name, "examine": def.description, "level": 0}
-	var waiting: bool = def.id == abilities.queued or def.id == abilities.armed
-	var entries := [{"kind": "panel", "verb": "Unqueue" if waiting else "Use", "target": target,
-		"run": func() -> void: abilities.press(def.id)}]
-	# Only an attack can be left to itself. The lock holds the bar's arrangement, not this.
-	if slot >= 0 and def.get("targeted", false) and not AbilityState.of_implant(def):
-		entries.append({"kind": "panel", "verb": "Use by hand" if ability_bar.auto.has(key) else "Use automatically",
-			"target": target, "run": func() -> void: _toggle_auto(key)})
-	if ability_bar.is_locked():
-		pass  # the bar is locked: nothing is added or taken off
-	elif slot >= 0:
-		entries.append({"kind": "panel", "verb": "Remove", "target": target,
-			"run": func() -> void: ability_bar.remove(slot)})
-	elif not ability_bar.slots.has(key) and ability_bar.slots.has(""):
-		entries.append({"kind": "panel", "verb": "Add to bar", "target": target,
-			"run": func() -> void: ability_bar.add(key)})
-	entries.append({"kind": "examine", "target": target})
-	entries.append({"kind": "cancel"})
-	return entries
 
 func _show_banner(text: String) -> void:
 	_banner_label.text = text

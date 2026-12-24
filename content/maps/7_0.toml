@@ -145,66 +145,6 @@ y = 0
 rot = 0
 
 [[object]]
-key = "object.grass_tuft"
-x = 457
-y = 0
-rot = 1
-
-[[object]]
-key = "object.bush"
-x = 462
-y = 0
-rot = 0
-
-[[object]]
-key = "object.grass_b"
-x = 465
-y = 0
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 483
-y = 0
-rot = 2
-
-[[object]]
-key = "object.bush"
-x = 490
-y = 0
-rot = 1
-
-[[object]]
-key = "object.solar_array"
-x = 453
-y = 1
-rot = 0
-
-[[object]]
-key = "object.fern"
-x = 459
-y = 1
-rot = 2
-
-[[object]]
-key = "object.solar_array"
-x = 462
-y = 1
-rot = 0
-
-[[object]]
-key = "object.grass_tall"
-x = 472
-y = 1
-rot = 3
-
-[[object]]
-key = "object.solar_array"
-x = 490
-y = 1
-rot = 0
-
-[[object]]
 key = "object.house_wall"
 x = 472
 y = 3
@@ -1801,7 +1741,7 @@ y = 28
 rot = 3
 
 [[object]]
-key = "object.suburb_c"
+key = "object.acres_home"
 x = 454
 y = 20
 rot = 0
@@ -1813,402 +1753,42 @@ y = 20
 rot = 0
 
 [[object]]
-key = "object.suburb_a"
+key = "object.acres_home"
 x = 490
 y = 20
 rot = 0
 
 [[object]]
-key = "object.suburb_c"
+key = "object.acres_home"
 x = 498
 y = 20
 rot = 0
 
 [[object]]
-key = "object.suburb_c"
+key = "object.acres_home"
 x = 461
 y = 9
 rot = 2
 
 [[object]]
-key = "object.suburb_c"
+key = "object.acres_home"
 x = 469
 y = 9
 rot = 2
 
 [[object]]
-key = "object.suburb_b"
+key = "object.acres_home"
 x = 497
 y = 9
 rot = 2
 
 [[object]]
-key = "object.suburb_c"
+key = "object.acres_home"
 x = 505
 y = 9
 rot = 2
 
 [[object]]
-key = "object.acres_flowerbed"
-x = 455
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 504
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 456
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 503
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 459
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 500
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flamingo"
-x = 455
-y = 18
-rot = 0
-
-[[object]]
-key = "object.acres_flamingo"
-x = 504
-y = 18
-rot = 0
-
-[[object]]
-key = "object.acres_gnome"
-x = 460
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_gnome"
-x = 499
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_sprinkler"
-x = 458
-y = 18
-rot = 0
-
-[[object]]
-key = "object.acres_sprinkler"
-x = 501
-y = 18
-rot = 0
-
-[[object]]
-key = "object.mailbox"
-x = 459
-y = 18
-rot = 0
-
-[[object]]
-key = "object.mailbox"
-x = 500
-y = 18
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 455
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 504
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 456
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 503
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 459
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 500
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flamingo"
-x = 455
-y = 11
-rot = 0
-
-[[object]]
-key = "object.acres_flamingo"
-x = 504
-y = 11
-rot = 0
-
-[[object]]
-key = "object.acres_gnome"
-x = 460
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_gnome"
-x = 499
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_sprinkler"
-x = 458
-y = 12
-rot = 0
-
-[[object]]
-key = "object.acres_sprinkler"
-x = 501
-y = 12
-rot = 0
-
-[[object]]
-key = "object.mailbox"
-x = 459
-y = 12
-rot = 0
-
-[[object]]
-key = "object.mailbox"
-x = 500
-y = 12
-rot = 0
-
-[[object]]
-key = "object.acres_bin"
-x = 461
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_bin"
-x = 498
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 463
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 496
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 464
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 495
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 467
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 492
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_flamingo"
-x = 463
-y = 18
-rot = 0
-
-[[object]]
-key = "object.acres_flamingo"
-x = 496
-y = 18
-rot = 0
-
-[[object]]
-key = "object.acres_gnome"
-x = 468
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_gnome"
-x = 491
-y = 19
-rot = 0
-
-[[object]]
-key = "object.acres_sprinkler"
-x = 466
-y = 18
-rot = 0
-
-[[object]]
-key = "object.acres_sprinkler"
-x = 493
-y = 18
-rot = 0
-
-[[object]]
-key = "object.mailbox"
-x = 467
-y = 18
-rot = 0
-
-[[object]]
-key = "object.mailbox"
-x = 492
-y = 18
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 463
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 496
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 464
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 495
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 467
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flowerbed"
-x = 492
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_flamingo"
-x = 463
-y = 11
-rot = 0
-
-[[object]]
-key = "object.acres_flamingo"
-x = 496
-y = 11
-rot = 0
-
-[[object]]
-key = "object.acres_gnome"
-x = 468
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_gnome"
-x = 491
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_sprinkler"
-x = 466
-y = 12
-rot = 0
-
-[[object]]
-key = "object.acres_sprinkler"
-x = 493
-y = 12
-rot = 0
-
-[[object]]
-key = "object.mailbox"
-x = 467
-y = 12
-rot = 0
-
-[[object]]
-key = "object.mailbox"
-x = 492
-y = 12
-rot = 0
-
-[[object]]
-key = "object.acres_bin"
-x = 469
-y = 10
-rot = 0
-
-[[object]]
-key = "object.acres_bin"
-x = 490
-y = 10
-rot = 0
-
-[[object]]
 key = "object.hedge"
 x = 461
 y = 18
@@ -2255,66 +1835,6 @@ key = "object.hedge"
 x = 498
 y = 11
 rot = 1
-
-[[object]]
-key = "object.lamp_double"
-x = 461
-y = 17
-rot = 0
-
-[[object]]
-key = "object.lamp_double"
-x = 498
-y = 17
-rot = 0
-
-[[object]]
-key = "object.lamp_double"
-x = 469
-y = 13
-rot = 0
-
-[[object]]
-key = "object.lamp_double"
-x = 490
-y = 13
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 469
-y = 17
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 490
-y = 17
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 461
-y = 13
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 498
-y = 13
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 455
-y = 13
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 504
-y = 13
-rot = 0
 
 [[object]]
 key = "object.camera_pole"
@@ -2338,12 +1858,6 @@ rot = 0
 key = "object.camera_pole"
 x = 495
 y = 17
-rot = 0
-
-[[object]]
-key = "object.holo_face"
-x = 479
-y = 22
 rot = 0
 
 [[object]]
@@ -2371,42 +1885,6 @@ y = 19
 rot = 0
 
 [[object]]
-key = "object.lamp_low"
-x = 472
-y = 18
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 487
-y = 18
-rot = 0
-
-[[object]]
-key = "object.planter"
-x = 473
-y = 17
-rot = 0
-
-[[object]]
-key = "object.planter"
-x = 485
-y = 17
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 476
-y = 27
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 482
-y = 27
-rot = 0
-
-[[object]]
 key = "object.lamp_work"
 x = 475
 y = 21
@@ -2425,24 +1903,6 @@ y = 18
 rot = 3
 
 [[object]]
-key = "object.food_crates"
-x = 474
-y = 21
-rot = 0
-
-[[object]]
-key = "object.crates_b"
-x = 475
-y = 20
-rot = 0
-
-[[object]]
-key = "object.vending_nk"
-x = 489
-y = 19
-rot = 3
-
-[[object]]
 key = "object.bench_nk"
 x = 472
 y = 13
@@ -2455,54 +1915,12 @@ y = 13
 rot = 0
 
 [[object]]
-key = "object.lamp_low"
-x = 476
-y = 12
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 483
-y = 12
-rot = 0
-
-[[object]]
-key = "object.planter"
-x = 469
-y = 12
-rot = 0
-
-[[object]]
-key = "object.planter"
-x = 489
-y = 12
-rot = 0
-
-[[object]]
 key = "object.lamp_work"
 x = 484
 y = 4
 rot = 2
 
 [[object]]
-key = "object.planter"
-x = 481
-y = 4
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 470
-y = 10
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 487
-y = 10
-rot = 0
-
-[[object]]
 key = "object.pine_small"
 x = 470
 y = 4
@@ -2512,30 +1930,6 @@ rot = 0
 key = "object.pine_small"
 x = 489
 y = 4
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 471
-y = 6
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 488
-y = 6
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 470
-y = 8
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 489
-y = 8
 rot = 0
 
 [[object]]
@@ -2567,12 +1961,6 @@ key = "object.lamp_work"
 x = 476
 y = 10
 rot = 0
-
-[[object]]
-key = "object.vending_nk"
-x = 484
-y = 9
-rot = 3
 
 [[object]]
 key = "object.charge_post"
@@ -2581,66 +1969,10 @@ y = 7
 rot = 0
 
 [[object]]
-key = "object.planter"
-x = 473
-y = 10
-rot = 0
-
-[[object]]
-key = "object.planter"
-x = 482
-y = 10
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 476
-y = 4
-rot = 0
-
-[[object]]
 key = "object.notice_board_nk"
 x = 479
 y = 4
 rot = 2
-
-[[object]]
-key = "object.lamp_low"
-x = 480
-y = 4
-rot = 0
-
-[[object]]
-key = "object.food_crates"
-x = 484
-y = 5
-rot = 0
-
-[[object]]
-key = "object.crates_b"
-x = 484
-y = 6
-rot = 0
-
-[[object]]
-key = "object.billboard_big"
-x = 477
-y = 29
-rot = 0
-nudge = [-30, 0]
-scale = 80
-
-[[object]]
-key = "object.lamp_double"
-x = 476
-y = 31
-rot = 0
-
-[[object]]
-key = "object.lamp_double"
-x = 483
-y = 31
-rot = 0
 
 [[object]]
 key = "object.camera_pole"
@@ -2679,18 +2011,6 @@ y = 31
 rot = 0
 
 [[object]]
-key = "object.billboard_chrome"
-x = 455
-y = 38
-rot = 0
-
-[[object]]
-key = "object.billboard_chrome"
-x = 497
-y = 38
-rot = 0
-
-[[object]]
 key = "object.hedge"
 x = 471
 y = 33
@@ -2811,30 +2131,6 @@ y = 34
 rot = 0
 
 [[object]]
-key = "object.flowerbed"
-x = 471
-y = 32
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 487
-y = 32
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 474
-y = 32
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 484
-y = 32
-rot = 0
-
-[[object]]
 key = "object.acres_flamingo"
 x = 473
 y = 32
@@ -2859,30 +2155,6 @@ y = 33
 rot = 0
 
 [[object]]
-key = "object.lamp_low"
-x = 476
-y = 36
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 483
-y = 36
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 468
-y = 37
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 491
-y = 37
-rot = 0
-
-[[object]]
 key = "object.bench_nk"
 x = 472
 y = 39
@@ -2892,30 +2164,6 @@ rot = 0
 key = "object.bench_nk"
 x = 486
 y = 39
-rot = 0
-
-[[object]]
-key = "object.vending_nk"
-x = 468
-y = 41
-rot = 0
-
-[[object]]
-key = "object.vending_nk"
-x = 491
-y = 41
-rot = 0
-
-[[object]]
-key = "object.ad_pillar"
-x = 475
-y = 40
-rot = 0
-
-[[object]]
-key = "object.ad_pillar"
-x = 484
-y = 40
 rot = 0
 
 [[object]]
@@ -2928,18 +2176,6 @@ rot = 0
 key = "object.notice_board_nk"
 x = 488
 y = 37
-rot = 0
-
-[[object]]
-key = "object.lamp_double"
-x = 466
-y = 41
-rot = 0
-
-[[object]]
-key = "object.lamp_double"
-x = 493
-y = 41
 rot = 0
 
 [[object]]
@@ -3012,150 +2248,6 @@ rot = 0
 key = "object.pine"
 x = 497
 y = 30
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 455
-y = 35
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 504
-y = 35
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 458
-y = 35
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 501
-y = 35
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 461
-y = 35
-rot = 0
-
-[[object]]
-key = "object.bush_b"
-x = 498
-y = 35
-rot = 0
-
-[[object]]
-key = "object.flowers"
-x = 467
-y = 36
-rot = 0
-
-[[object]]
-key = "object.flowers"
-x = 492
-y = 36
-rot = 0
-
-[[object]]
-key = "object.flowers"
-x = 470
-y = 34
-rot = 0
-
-[[object]]
-key = "object.flowers"
-x = 489
-y = 34
-rot = 0
-
-[[object]]
-key = "object.grass_b"
-x = 460
-y = 41
-rot = 0
-
-[[object]]
-key = "object.grass_b"
-x = 499
-y = 41
-rot = 0
-
-[[object]]
-key = "object.weeds_b"
-x = 452
-y = 37
-rot = 0
-
-[[object]]
-key = "object.weeds_b"
-x = 507
-y = 37
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 455
-y = 31
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 503
-y = 31
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 459
-y = 31
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 499
-y = 31
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 455
-y = 36
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 503
-y = 36
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 459
-y = 36
-rot = 0
-
-[[object]]
-key = "object.flowerbed"
-x = 499
-y = 36
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 462
-y = 36
-rot = 0
-
-[[object]]
-key = "object.lamp_low"
-x = 497
-y = 36
 rot = 0
 
 [[object]]
@@ -3232,12 +2324,6 @@ rot = 2
 
 [[object]]
 key = "object.low_shack_c"
-x = 506
-y = 19
-rot = 0
-
-[[object]]
-key = "object.low_shack_c"
 x = 509
 y = 7
 rot = 2
@@ -3267,105 +2353,9 @@ y = 12
 rot = 0
 
 [[object]]
-key = "object.cardboard"
-x = 452
-y = 11
-rot = 0
-
-[[object]]
-key = "object.dumpster"
-x = 448
-y = 17
-rot = 0
-
-[[object]]
-key = "object.dumpster"
-x = 451
-y = 17
-rot = 0
-
-[[object]]
-key = "object.trash_bags"
-x = 453
-y = 18
-rot = 0
-
-[[object]]
-key = "object.gas_bottles"
-x = 448
-y = 8
-rot = 0
-
-[[object]]
-key = "object.drums"
-x = 448
-y = 24
-rot = 0
-
-[[object]]
-key = "object.tyres"
-x = 453
-y = 24
-rot = 0
-
-[[object]]
-key = "object.bikes"
-x = 450
-y = 25
-rot = 0
-
-[[object]]
 key = "object.power_pole"
 x = 453
 y = 9
-rot = 0
-
-[[object]]
-key = "object.pallets"
-x = 453
-y = 3
-rot = 0
-
-[[object]]
-key = "object.dumpster"
-x = 507
-y = 12
-rot = 0
-
-[[object]]
-key = "object.dumpster"
-x = 507
-y = 17
-rot = 0
-
-[[object]]
-key = "object.generator"
-x = 507
-y = 9
-rot = 0
-
-[[object]]
-key = "object.battery_wall"
-x = 509
-y = 9
-rot = 0
-
-[[object]]
-key = "object.cable_reel"
-x = 506
-y = 11
-rot = 0
-
-[[object]]
-key = "object.e_waste"
-x = 511
-y = 8
-rot = 0
-
-[[object]]
-key = "object.drums"
-x = 506
-y = 24
 rot = 0
 
 [[object]]
@@ -3381,68 +2371,8 @@ y = 13
 rot = 0
 
 [[object]]
-key = "object.cardboard"
-x = 506
-y = 12
-rot = 0
-
-[[object]]
-key = "object.manhole_steam"
-x = 450
-y = 14
-rot = 0
-
-[[object]]
-key = "object.paper_litter"
-x = 452
-y = 16
-rot = 0
-
-[[object]]
-key = "object.street_weeds"
-x = 448
-y = 14
-rot = 0
-
-[[object]]
-key = "object.paper_litter"
-x = 508
-y = 14
-rot = 0
-
-[[object]]
-key = "object.street_weeds"
-x = 510
-y = 26
-rot = 0
-
-[[object]]
-key = "object.billboard_chrome"
-x = 476
-y = 54
-rot = 0
-
-[[object]]
-key = "object.lamp_double"
-x = 474
-y = 50
-rot = 0
-
-[[object]]
-key = "object.lamp_double"
-x = 485
-y = 50
-rot = 0
-
-[[object]]
 key = "object.lamp_work"
 x = 464
-y = 51
-rot = 0
-
-[[object]]
-key = "object.barrier"
-x = 455
 y = 51
 rot = 0
 
@@ -3459,18 +2389,6 @@ y = 59
 rot = 0
 
 [[object]]
-key = "object.barrier"
-x = 472
-y = 51
-rot = 0
-
-[[object]]
-key = "object.barrier"
-x = 486
-y = 51
-rot = 0
-
-[[object]]
 key = "object.camera_pole"
 x = 472
 y = 59
@@ -3480,66 +2398,6 @@ rot = 0
 key = "object.camera_pole"
 x = 487
 y = 59
-rot = 0
-
-[[object]]
-key = "object.rubble_b"
-x = 456
-y = 55
-rot = 0
-
-[[object]]
-key = "object.pallets"
-x = 468
-y = 53
-rot = 0
-
-[[object]]
-key = "object.pallets"
-x = 491
-y = 53
-rot = 0
-
-[[object]]
-key = "object.pallets"
-x = 469
-y = 53
-rot = 0
-
-[[object]]
-key = "object.pallets"
-x = 490
-y = 53
-rot = 0
-
-[[object]]
-key = "object.drum_single"
-x = 461
-y = 57
-rot = 0
-
-[[object]]
-key = "object.drum_single"
-x = 498
-y = 57
-rot = 0
-
-[[object]]
-key = "object.pipe_half_buried"
-x = 466
-y = 56
-rot = 0
-
-[[object]]
-key = "object.rubble_a"
-x = 472
-y = 57
-rot = 0
-
-[[object]]
-key = "object.rubble_a"
-x = 486
-y = 57
 rot = 0
 
 [[object]]
@@ -3639,15 +2497,672 @@ y = 50
 rot = 0
 
 [[object]]
-key = "object.weeds_b"
-x = 462
-y = 53
+key = "object.acres_tulips"
+x = 454
+y = 19
 rot = 0
 
 [[object]]
-key = "object.weeds_b"
+key = "object.acres_tulips"
+x = 455
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 460
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 461
+y = 19
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 458
+y = 18
+rot = 0
+
+[[object]]
+key = "object.acres_gnome"
+x = 456
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_flamingo"
+x = 459
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 490
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 491
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 496
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
 x = 497
-y = 53
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_fence"
+x = 490
+y = 18
+rot = 0
+
+[[object]]
+key = "object.acres_fence"
+x = 495
+y = 18
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 494
+y = 18
+rot = 0
+
+[[object]]
+key = "object.acres_gnome"
+x = 492
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_flamingo"
+x = 495
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 498
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 499
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 504
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 505
+y = 19
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 502
+y = 18
+rot = 0
+
+[[object]]
+key = "object.acres_gnome"
+x = 500
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_flamingo"
+x = 503
+y = 19
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 461
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 460
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 455
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 454
+y = 10
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 457
+y = 11
+rot = 2
+
+[[object]]
+key = "object.acres_gnome"
+x = 459
+y = 10
+rot = 2
+
+[[object]]
+key = "object.acres_flamingo"
+x = 456
+y = 10
+rot = 2
+
+[[object]]
+key = "object.acres_tulips"
+x = 469
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 468
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 463
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 462
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_fence"
+x = 467
+y = 11
+rot = 0
+
+[[object]]
+key = "object.acres_fence"
+x = 462
+y = 11
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 465
+y = 11
+rot = 2
+
+[[object]]
+key = "object.acres_gnome"
+x = 467
+y = 10
+rot = 2
+
+[[object]]
+key = "object.acres_flamingo"
+x = 464
+y = 10
+rot = 2
+
+[[object]]
+key = "object.acres_tulips"
+x = 497
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 496
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 491
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 490
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_fence"
+x = 495
+y = 11
+rot = 0
+
+[[object]]
+key = "object.acres_fence"
+x = 490
+y = 11
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 493
+y = 11
+rot = 2
+
+[[object]]
+key = "object.acres_gnome"
+x = 495
+y = 10
+rot = 2
+
+[[object]]
+key = "object.acres_flamingo"
+x = 492
+y = 10
+rot = 2
+
+[[object]]
+key = "object.acres_tulips"
+x = 505
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 504
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 499
+y = 10
+rot = 0
+
+[[object]]
+key = "object.acres_tulips"
+x = 498
+y = 10
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 501
+y = 11
+rot = 2
+
+[[object]]
+key = "object.acres_gnome"
+x = 503
+y = 10
+rot = 2
+
+[[object]]
+key = "object.acres_flamingo"
+x = 500
+y = 10
+rot = 2
+
+[[object]]
+key = "object.mailbox"
+x = 459
+y = 50
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 469
+y = 50
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 491
+y = 50
+rot = 0
+
+[[object]]
+key = "object.mailbox"
+x = 501
+y = 50
+rot = 0
+
+[[object]]
+key = "object.grass_tall"
+x = 461
+y = 18
+rot = 0
+yaw = -7
+scale = 103
+
+[[object]]
+key = "object.fern"
+x = 461
+y = 19
+rot = 0
+yaw = 16
+scale = 104
+
+[[object]]
+key = "object.grass_tall"
+x = 462
+y = 18
+rot = 0
+yaw = -37
+
+[[object]]
+key = "object.fern"
+x = 462
+y = 19
+rot = 0
+yaw = 25
+scale = 109
+
+[[object]]
+key = "object.grass_tall"
+x = 463
+y = 18
+rot = 0
+yaw = -17
+scale = 116
+
+[[object]]
+key = "object.grass_tuft"
+x = 463
+y = 19
+rot = 0
+yaw = -10
+scale = 124
+
+[[object]]
+key = "object.grass_tall"
+x = 464
+y = 18
+rot = 0
+yaw = -32
+scale = 108
+
+[[object]]
+key = "object.grass_tall"
+x = 464
+y = 19
+rot = 0
+yaw = -42
+scale = 120
+
+[[object]]
+key = "object.grass_tuft"
+x = 465
+y = 18
+rot = 0
+yaw = -11
+scale = 106
+
+[[object]]
+key = "object.grass_tall"
+x = 465
+y = 19
+rot = 0
+yaw = -6
+scale = 109
+
+[[object]]
+key = "object.grass_tuft"
+x = 466
+y = 18
+rot = 0
+yaw = -34
+scale = 119
+
+[[object]]
+key = "object.grass_tuft"
+x = 466
+y = 19
+rot = 0
+yaw = 40
+scale = 112
+
+[[object]]
+key = "object.grass_tall"
+x = 467
+y = 18
+rot = 0
+yaw = -23
+scale = 107
+
+[[object]]
+key = "object.fern"
+x = 467
+y = 19
+rot = 0
+yaw = -10
+scale = 102
+
+[[object]]
+key = "object.grass_tuft"
+x = 468
+y = 18
+rot = 0
+yaw = -45
+scale = 109
+
+[[object]]
+key = "object.grass_tuft"
+x = 468
+y = 19
+rot = 0
+yaw = 20
+scale = 106
+
+[[object]]
+key = "object.fern"
+x = 469
+y = 18
+rot = 0
+yaw = 9
+scale = 119
+
+[[object]]
+key = "object.grass_tuft"
+x = 469
+y = 19
+rot = 0
+yaw = 10
+scale = 114
+
+[[object]]
+key = "object.grass_tall"
+x = 470
+y = 18
+rot = 0
+yaw = -16
+scale = 109
+
+[[object]]
+key = "object.grass_tuft"
+x = 470
+y = 19
+rot = 0
+yaw = -40
+scale = 102
+
+[[object]]
+key = "object.bramble"
+x = 462
+y = 19
+rot = 0
+
+[[object]]
+key = "object.bramble"
+x = 468
+y = 19
+rot = 0
+
+[[object]]
+key = "object.ivy_mound"
+x = 461
+y = 20
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 453
+y = 13
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 453
+y = 17
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 461
+y = 13
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 461
+y = 17
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 469
+y = 13
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 469
+y = 17
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 477
+y = 13
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 477
+y = 17
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 485
+y = 17
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 493
+y = 13
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 501
+y = 13
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 501
+y = 17
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 509
+y = 13
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 509
+y = 17
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 476
+y = 31
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 483
+y = 31
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 466
+y = 41
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 493
+y = 41
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 474
+y = 50
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 485
+y = 50
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 484
+y = 31
+rot = 0
+
+[[object]]
+key = "object.acres_lamp"
+x = 484
+y = 39
+rot = 0
+
+[[object]]
+key = "object.acres_notice"
+x = 468
+y = 18
 rot = 0
 
 [[npc]]
@@ -3755,7 +3270,7 @@ route = [[483, 15], [481, 25], [483, 15], [503, 13]]
 key = "npc.acres_sweeper"
 x = 458
 y = 13
-route = [[476, 13], [458, 13]]
+route = [[464, 13], [470, 13], [476, 13], [470, 13], [464, 13], [458, 13]]
 
 [[npc]]
 key = "npc.acres_porter"
@@ -3783,15 +3298,14 @@ wander = 2
 
 [[npc]]
 key = "npc.acres_mower"
-x = 494
-y = 10
+x = 468
+y = 17
 wander = 2
 
 [[npc]]
 key = "npc.acres_trimmer"
-x = 473
-y = 35
-wander = 2
+x = 455
+y = 18
 
 [[npc]]
 key = "npc.acres_night_cook"
@@ -3811,9 +3325,8 @@ y = 14
 
 [[npc]]
 key = "npc.acres_trimmer"
-x = 453
-y = 15
-route = [[465, 15], [453, 15], [453, 7], [453, 15]]
+x = 455
+y = 12
 
 [[npc]]
 key = "npc.acres_cat"

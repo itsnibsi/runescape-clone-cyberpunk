@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod art;
+pub mod bot;
 pub mod changed;
 pub mod check;
 pub mod doctor;

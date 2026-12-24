@@ -53,7 +53,7 @@ fn world_of(code: Option<&str>) -> (TestWorld, ConnId) {
     };
     assert_eq!(id_of("object.slag_heap"), HEAP);
     let spot_of = |option: &str| WorkSpot {
-        option: option.into(),
+        options: vec![option.into()],
         moved: None,
     };
     let heap = SceneObject {

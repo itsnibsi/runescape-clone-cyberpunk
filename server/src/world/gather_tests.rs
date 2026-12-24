@@ -2,9 +2,11 @@
     clippy::cast_possible_truncation,
     reason = "test fixtures cast small literals, slot indices and tick constants"
 )]
+use super::combat_tests::dog;
 use super::demo::open_map;
+use super::npc::{Npc, Rng};
 use super::player::ConnId;
-use super::scene::{ItemInfo, NpcLife, Scene, SceneNpc, SceneObject, WorkSpot};
+use super::scene::{Fight, ItemInfo, NpcLife, Scene, SceneNpc, SceneObject, WorkSpot};
 use super::skills_tests::changed;
 use super::work_fixture::{id_of, shipped};
 use super::*;
@@ -54,7 +56,7 @@ pub(super) fn parts() -> (Scene, CollisionMap) {
         assert_eq!(id_of(key), id, "{key}");
     }
     let spot_of = |option: &str| WorkSpot {
-        option: option.into(),
+        options: vec![option.into()],
         moved: None,
     };
     let heap = SceneObject {
@@ -441,4 +443,113 @@ fn a_heap_that_says_nothing_never_runs_out() {
     let out = w.step(12 * TURN + 1);
     assert_eq!(held(&w, a, SCRAP), 12);
     assert_eq!(emptied(&out, a), []);
+}
+
+/// A heap that can be pried or ripped, with these ways, and someone beside it with a bar and `more` in the pack.
+fn two_ways(ways: &str, more: &[(u8, u32, u32)]) -> (TestWorld, ConnId) {
+    let (mut scene, map) = parts();
+    let heap = scene.objects.get_mut(&(HEAP, 33, 32, 0)).unwrap();
+    heap.options = vec!["Pry".into(), "Rip".into()];
+    heap.work = Some(WorkSpot {
+        options: heap.options.clone(),
+        moved: None,
+    });
+    let cfg = WorldConfig {
+        autosave_ticks: 0,
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_scene(cfg, map, scene);
+    let heap = format!(
+        "gather = {{ stat = \"stat.salvaging\", level = 1, xp = 15, item = \"item.scrap_steel\", \
+         tool = \"item.pry_bar\", chance = [100, 100], ways = {ways} }}"
+    );
+    let scripts = shipped(&[("object.slag_heap", heap)]);
+    w.world.set_scripts_quietly(scripts, None);
+    let mut pack = vec![(0, BAR, 1)];
+    pack.extend_from_slice(more);
+    let c = w.join_carrying(t(32, 32), &pack);
+    w.step(1);
+    (w, c)
+}
+
+fn work(w: &mut TestWorld, conn: ConnId, option: u8) {
+    let msg = ClientMessage::InteractObject {
+        object: HEAP,
+        x: 33,
+        y: 32,
+        option,
+        run: false,
+    };
+    w.send(conn, msg);
+}
+
+#[test]
+fn each_way_brings_what_it_says_in_the_time_it_says() {
+    let ways = "{ Pry = {}, Rip = { count = 2, turn_beats = 2 } }";
+    let (mut w, c) = two_ways(ways, &[]);
+    work(&mut w, c, 0);
+    w.step(1 + TURN);
+    assert_eq!(held(&w, c, SCRAP), 1);
+    let (mut w, c) = two_ways(ways, &[]);
+    work(&mut w, c, 1);
+    w.step(1);
+    w.world.drain_saves();
+    w.step(TURN / 2);
+    assert_eq!(held(&w, c, SCRAP), 2);
+    let save = w.world.drain_saves().pop().unwrap();
+    assert_eq!(changed(&save.snapshot.skills), [(0, 30)], "XP is for each");
+    let gained: i64 = save.audit.iter().map(|line| line.count).sum();
+    assert_eq!(gained, 2);
+}
+
+#[test]
+fn asking_for_the_other_way_changes_to_it_and_for_the_same_changes_nothing() {
+    let (mut w, c) = two_ways("{ Pry = {}, Rip = { count = 2 } }", &[]);
+    work(&mut w, c, 0);
+    w.step(TURN / 2);
+    work(&mut w, c, 0);
+    w.step(1 + TURN / 2);
+    assert_eq!(held(&w, c, SCRAP), 1, "the same way was not started over");
+    work(&mut w, c, 1);
+    w.step(1 + TURN);
+    assert_eq!(held(&w, c, SCRAP), 3);
+}
+
+#[test]
+fn with_room_for_one_a_way_that_brings_two_brings_one() {
+    let more: Vec<_> = (1..27).map(|slot| (slot, JUNK, 1)).collect();
+    let (mut w, c) = two_ways("{ Rip = { count = 2 }, Pry = {} }", &more);
+    work(&mut w, c, 1);
+    let out = w.step(1 + TURN);
+    assert_eq!(held(&w, c, SCRAP), 1);
+    assert!(texts(&out, c).contains(&"Your inventory is full.".to_string()));
+}
+
+#[test]
+fn a_loud_way_asks_who_heard_and_a_quiet_one_does_not() {
+    let said = |option: u8| {
+        let (mut w, c) = two_ways("{ Pry = {}, Rip = { noise = 8 } }", &[]);
+        let rat = SceneNpc {
+            npc: id_of("npc.tower_rat"),
+            pos: t(36, 32),
+            options: vec!["Attack".into()],
+            life: NpcLife {
+                fight: Some(Fight {
+                    sight: 1,
+                    leash: 8,
+                    ..dog()
+                }),
+                ..NpcLife::default()
+            },
+            ..parts().0.npcs.remove(0)
+        };
+        let mut rng = Rng(1);
+        w.world.npcs.insert(77, Npc::new(rat, &mut rng));
+        work(&mut w, c, option);
+        let out = w.step(1 + TURN);
+        let heard = texts(&out, c).contains(&"Something heard that.".to_string());
+        (heard, w.world.npcs[&77].creature.target.is_some())
+    };
+    assert_eq!(said(0), (false, false));
+    assert_eq!(said(1), (true, true));
 }

@@ -4,63 +4,63 @@ square = { x = 17, y = 1 }
 
 [ground]
 rows = [
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaa",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaa",
+  "aaccccccccccccccccccccccccccccccccccccccccccccccccccccccccaaaaaa",
+  "aaccccccccccccccccccccccccccccccccccaaaaaacccccccccccccccaaaaaaa",
+  "aacccccccccccccccccccccccccccccccaaaaaaaaaaaccccccccccccaaaaaaaa",
+  "aacccccccccccccccccccccccccccccaaaaaaaaaaaaaaaccccccccccaaaaaaac",
+  "aaccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaacccccccaaaaaaccc",
+  "aaccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccc",
+  "aaccccccccccccccccccccccaaaaaaaaaaaaacccaaaaaaaaaaaaaaaaaaaacccc",
+  "aaccccccccccccccccccccaaaaaaaaaaaaccccccccaaaaaaaaaaaaaaaaaccccc",
+  "aacccccccccccccccccccaaaaaaaaaaaccccccccccccaaaaaaaaaaaaaacccccc",
+  "aacccccccccccccccccaaaaaaaaaaacccccccccccccccccaaaaaaaaacccccccc",
+  "aaccccccccccccccccaaaaaaaaaacccccccccccccccccccccccccccccccccccc",
+  "aaccccccccccccccaaaaaaaaaacccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccaaaaaaaaacccccccccccccccccccccccccccccccccccccccc",
+  "aaccccccccccccaaaaaaaacccccccccccccccccccccccccccccccccccccccccc",
+  "aaccccccccccaaaaaaaaaccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccaaaaaaaaacccccccccccccccccccccccccccccccccccccccccccc",
+  "aaccccccccaaaaaaaacccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaccccccaaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaccccaaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaccaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aaaccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "aacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -987,6 +987,30 @@ key = "object.city_shack_5x5"
 x = 1113
 y = 127
 rot = 0
+
+[[object]]
+key = "object.city_road_line"
+x = 1089
+y = 74
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1089
+y = 106
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1089
+y = 114
+rot = 1
+
+[[object]]
+key = "object.city_road_line"
+x = 1089
+y = 122
+rot = 1
 
 [[npc]]
 key = "npc.city_suit"

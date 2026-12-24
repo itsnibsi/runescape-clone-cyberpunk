@@ -7,12 +7,13 @@ const TIMEOUT_MS := 10000
 const UiThemeOf := preload("res://scripts/ui/ui_theme.gd")
 const GroundItemsOf := preload("res://scripts/ground_items.gd")
 const TileSpaceOf := preload("res://scripts/tile_space.gd")
+const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
-	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline"],
-	["carrying", "dressing", "banking", "shopping", "second_player"],
-	["gathering", "click_through", "abilities", "dying", "guarded", "shooting", "jumping", "logging_out"],
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life"],
+	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player"],
+	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
 ]
 
 func run(args: PackedStringArray) -> void:
@@ -195,14 +196,22 @@ func run(args: PackedStringArray) -> void:
 			return _fail(str(problem))
 
 	world.conn.shutdown()
-	world.queue_free()
-	await get_tree().process_frame
+	await _put_away(world)
 	if parts.has("logging_out"):
 		var forgotten: Variant = await _timed("logging_out", _logging_out)
 		if not (forgotten is String and forgotten.is_empty()):
 			return _fail(str(forgotten))
 	print("WORLD_OK")
 	get_tree().quit(0)
+
+## Free a world. The headless renderer sometimes looks up materials that have just gone, and `studio` lets that one error
+## pass between these two lines (`Teardown` in `tools/studio/src/godot.rs`). They go the way errors go, to stay in order.
+func _put_away(world: Node3D) -> void:
+	printerr("PUTTING_AWAY")
+	world.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	printerr("PUT_AWAY")
 
 func _timed(part: String, check: Callable) -> Variant:
 	var began := Time.get_ticks_msec()
@@ -254,8 +263,7 @@ func _logging_out() -> Variant:
 			_press(world, world.settings.button_rect("Log out").get_center(), MOUSE_BUTTON_LEFT)
 			if not gone[0] or conn.is_connected_to_server():
 				return "Log out did not log out"
-		world.queue_free()
-		await get_tree().process_frame
+		await _put_away(world)
 	DirAccess.remove_absolute(path)
 	return ""
 
@@ -376,6 +384,21 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "the town's rain reaches %s in the square and %s far out" % [weather.reach(Vector2(150, 25)), weather.reach(Vector2(-60, 30))]
 	if weather.spell(100.0) != 1.0 or weather.spell(400.0) != 0.0:
 		return "the spell of rain is %s at 100 s and %s at 400 s" % [weather.spell(100.0), weather.spell(400.0)]
+	var air: GDScript = load("res://scripts/region_air.gd")
+	var wheat: Dictionary = air.at(Vector2(-414, 20))
+	var plaza: Dictionary = air.at(Vector2(37, 30))
+	if wheat.rain != 0.0 or plaza.rain != 1.0 or wheat.fog == plaza.fog:
+		return "the Grainlands' air (rain %s, haze %s) is not their own beside the Cross's (%s, %s)" % [wheat.rain, wheat.fog, plaza.rain, plaza.fog]
+	for place: Dictionary in air.PLACES:
+		for key: String in place.look:
+			if not plaza.has(key):
+				return "a place's air says %s, which nothing reads" % key
+	var hear: GDScript = load("res://scripts/air_sound.gd")
+	if hear.wanted(wheat, 0.0, 0.0, false).field != 1.0 or hear.wanted(plaza, 1.0, 1.0, false).rain != 1.0 or hear.wanted({}, 0.0, 0.0, true) != {"below": 1.0}:
+		return "the beds of sound are %s in the wheat" % [hear.wanted(wheat, 0.0, 0.0, false)]
+	for bed: String in hear.BEDS:
+		if not ResourceLoader.exists("res://sounds/air/%s.wav" % bed):
+			return "there is no sound for %s" % bed
 	var jolt: RefCounted = load("res://scripts/work_jolt.gd").new()
 	var heap: Node3D = heaps[0].node
 	var rest := heap.scale
@@ -607,7 +630,7 @@ func _windows(world: Node3D, conn: Node) -> Variant:
 		if frame.tabs.has("messages"):
 			frame.w = 300.0
 	world.last_layout_sent = ""
-	world._handle_event({"type": "layout", "text": JSON.stringify(saved)})
+	world.news.handle({"type": "layout", "text": JSON.stringify(saved)})
 	if windows.window_rect("messages").size.x != 300.0 or not world.last_layout_sent.is_empty():
 		return "a layout from the server was not applied quietly"
 	windows.reset()
@@ -1404,8 +1427,15 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 	if not world.using.is_empty():
 		return "putting gear on left it selected for use"
 	await get_tree().process_frame
-	if me.worn_pieces() != ["BinLid", "HardHat", "PipeWrench"]:
+	if me.worn_pieces() != ["BinLid", "HardHat", "PipeWrench", "WorkGloves", "WorkGloves"]:  # gloves on both hands
 		return "on the character: %s" % [me.worn_pieces()]
+	# A fitted brace shows on the arm.
+	world.news.handle({"type": "implants", "items": [{"slot": 0, "item": world._library.id_of("item.grip_brace"), "count": 1}]})
+	if me.worn_pieces().count("GripBrace") != 1:
+		return "the brace does not show: %s" % [me.worn_pieces()]
+	world.news.handle({"type": "implants", "items": []})
+	if me.worn_pieces().has("GripBrace"):
+		return "the brace stayed after it was taken out"
 	if not me.shows_part("Backpack"):
 		return "the pack does not show"
 	var trimmed: int = me.hair_triangles()
@@ -1535,6 +1565,30 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 		return "there is no fishing spot to be seen"
 	if world.views[spot].bounds().size.y > 0.6:
 		return "a spot on the water is as tall as a person"
+
+	# Fishing puts the line in the hand, in place of the weapon; walking off gives the weapon back.
+	var bag: Control = world.slot_panels.inventory
+	for slot: int in bag.items:
+		if bag.info(slot).name == "Shiv":
+			conn.equip(slot)
+	var me: Node3D = world.views[own]
+	var shows := func() -> bool:
+		return me.find_children("Shiv", "Node3D", true, false).any(func(n: Node3D) -> bool: return n.is_visible_in_tree())
+	if not await _until(shows):
+		return "the shiv is not in the hand"
+	await _pause()
+	conn.say("::item hand_line")
+	await _pause()
+	conn.interact_npc(spot, 0, false)
+	if not await _until(func() -> bool: return me.holding() == "hand_line"):
+		return "no line while fishing: %s, %s" % [me.clip(), world.messages.lines().slice(-3)]
+	if shows.call():
+		return "the shiv shows along with the line"
+	await _walk_to(world, conn, Vector2i(46, -3))
+	if not await _until(func() -> bool: return me.holding() == ""):
+		return "the line stayed after walking off"
+	if not shows.call():
+		return "the shiv did not come back"
 	return ""
 
 func _banking(world: Node3D, conn: Node) -> Variant:
@@ -1924,6 +1978,76 @@ Currently unavailable":
 	return ""
 
 ## Where on screen a click only walks: the street is full of people and things, and someone may stand on the first choice.
+## The noodle stall (`client/life/people/poses.json`): a sitter's click box, name and bar sit over the stool, talking
+## to one stands them up to face us and they sit again, a step or a blow ends a pose, and the cook still trades.
+func _life(world: Node3D, conn: Node) -> Variant:
+	await _stand_at(world, conn, Vector2i(34, 23))
+	var find := func(key: String, tile: Vector2i) -> int:
+		for id: int in world.npcs:
+			if world.npcs[id].key == key and world.views.has(id) and _tile(conn.entity_position(id)) == tile:
+				return id
+		return -1
+	if not await _until(func() -> bool: return find.call("npc.cross_diner", Vector2i(32, 26)) >= 0):
+		return "nobody at the noodle stall"
+	var id: int = find.call("npc.cross_diner", Vector2i(32, 26))
+	var view: Node3D = world.views[id]
+	if not await _until(func() -> bool: return view.posed() == "sit_eat"):
+		return "the diner did not sit (pose '%s')" % view.posed()
+	# The labels turn with the body, so they are only over the stool once it has turned to the counter.
+	if not await _until(func() -> bool: return absf(angle_difference(view.rotation.y, view.facing())) < 0.02):
+		return "the diner never finished turning to the counter"
+	var stool := TileSpaceOf.to_world(Vector2(32.55, 26.18))
+	var seated: AABB = view.bounds()
+	var over := func(point: Vector3) -> bool: return Vector2(point.x - stool.x, point.z - stool.z).length() < 0.1
+	if not over.call(seated.get_center()) or seated.size.y > 1.75:
+		return "a sitter's click box is %s, the stool at %s" % [seated, stool]
+	if not over.call(view.tag_point()) or view.tag_point().y - view.position.y > 2.0:
+		return "a sitter's name hangs at %s, the stool at %s" % [view.tag_point(), stool]
+	view.set_health(5, 10)
+	var bar: Vector3 = view.position + view._bar.position.rotated(Vector3.UP, view.rotation.y)
+	if view.health_bar() < 0.0 or not over.call(bar):
+		return "a sitter's health bar is at %s, the stool at %s" % [bar, stool]
+	view.set_health(10, 10)
+	world.rig.distance = 9.0
+	world.rig.set_angles(0.0, deg_to_rad(45.0))
+	world.rig.snap_to(world.views[conn.own_id()].position)
+	for i in 3:
+		await get_tree().process_frame
+	var at: Vector2 = world.rig.camera.unproject_position(seated.position + seated.size * Vector3(0.5, 0.6, 0.5))
+	var first: Dictionary = world._entries_at(at)[0]
+	if first.kind != "option" or first.target.get("id", -1) != id or first.target.options[first.option] != "Talk to":
+		return "a click on the sitter means %s" % [first]
+	await _press(world, at, MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return view.posed() == ""):
+		return "talked to, the diner stayed sitting"
+	var us: Vector3 = world.views[conn.own_id()].position
+	var towards := atan2(us.x - view.position.x, us.z - view.position.z)
+	if not await _until(func() -> bool: return absf(angle_difference(view.rotation.y, towards)) < 0.2):
+		return "talked to, the diner looks %f, we are at %f" % [view.rotation.y, towards]
+	if not await _until(func() -> bool: return view.posed() == "sit_eat"):
+		return "the diner never sat down again"
+	view.flinch()
+	if view.posed() != "":
+		return "a blow left the diner sitting"
+	if not await _until(func() -> bool: return view.posed() == "sit_eat"):
+		return "the diner did not sit again after the blow"
+	world.set_process(false)  # or the next frame puts the diner back
+	view.place(conn.entity_position(id) + Vector2(0.0, -1.0), 0.1)
+	var walking: String = view.posed()
+	world.set_process(true)
+	if walking != "":
+		return "a step left the pose '%s'" % walking
+
+	var cook: int = find.call("npc.cross_noodle_cook", Vector2i(36, 27))
+	if cook < 0:
+		return "Pell is not at the pot"
+	await _pause()
+	conn.interact_npc(cook, world.npcs[cook].options.find("Trade"), false)
+	if not await _until(func() -> bool: return world.shop.visible):
+		return "Pell did not open the shop from where the pot is"
+	await _stand_at(world, conn, Vector2i(32, 23))
+	return ""
+
 func _bare_ground(world: Node3D, own: int) -> Vector2:
 	var at := Vector2.ZERO
 	for away: float in [3.0, 2.0, 4.0]:
@@ -2017,6 +2141,143 @@ func _skyline(world: Node3D, conn: Node) -> Variant:
 		conn.say("::var footing_band %d" % lit)
 		if not await _until(func() -> bool: return _tower_lights(world) == [lit, lit, 6]):
 			return "at %d the near and far towers show %s (lit near, lit far, of)" % [lit, _tower_lights(world)]
+	return ""
+
+## The animals: there in the open, gone when switched off, in the studio and below ground, still under reduced motion,
+## and never through a wall on the wing.
+## A tower as wide as the City's spire is lowered when its walls hide the walker or fill the picture beside them, and
+## stands when only the empty corner of its box is in between. The ground is never lowered.
+func _cutaway(world: Node3D, _conn: Node) -> Variant:
+	var cut := preload("res://scripts/whole_cutaway.gd").new()
+	var set_up := Node3D.new()
+	world.add_child(set_up)
+	var round_tower := CylinderMesh.new()
+	round_tower.top_radius = 51.0
+	round_tower.bottom_radius = 51.0
+	round_tower.height = 500.0
+	var ground := BoxMesh.new()
+	ground.size = Vector3(300.0, 6.0, 300.0)
+	for shape: PrimitiveMesh in [round_tower, ground]:
+		var holder := Node3D.new()
+		var part := MeshInstance3D.new()
+		shape.material = StandardMaterial3D.new()
+		part.mesh = shape
+		part.position.y = shape.get_aabb().size.y / 2.0
+		holder.add_child(part)
+		set_up.add_child(holder)
+		cut.dress(holder, Rect2(-200.0, -200.0, 400.0, 400.0))
+	var wrong := ""
+	if cut._objects.size() != 1:
+		wrong = "%d things can be lowered, not only the tower" % cut._objects.size()
+	else:
+		var inside := Vector3(0.0, 100.0, 0.0)
+		cut.lower(1.0, Vector3(0.0, 15.0, -40.0), Vector3(0.0, 1.2, -55.0), true)
+		if not cut.lowered_at(inside):
+			wrong = "a wide tower hides the walker and stands"
+		cut.lower(1.0, Vector3(80.0, 15.0, 0.0), Vector3(95.0, 1.2, 0.0), true)
+		cut.lower(1.0, Vector3(0.0, 5.0, -48.0), Vector3(0.0, 1.2, -60.0), true)
+		if not cut.lowered_at(inside):
+			wrong = "a low camera inside the tower leaves it standing"
+		cut.lower(1.0, Vector3(45.0, 15.0, -33.0), Vector3(45.0, 1.2, -48.0), true)
+		if cut.lowered_at(inside):
+			wrong = "the empty corner of a tower's box lowers it"
+	cut.undress()
+
+	# A row of shop fronts in one mesh each: opened while one is in the sight line, never lowered.
+	var row := Node3D.new()
+	set_up.add_child(row)
+	var fronts: Array[MeshInstance3D] = []
+	for x: float in [0.0, 60.0]:
+		var front := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(13.0, 4.0, 5.0)
+		box.material = StandardMaterial3D.new()
+		front.mesh = box
+		front.position = Vector3(x, 2.0, 0.0)
+		row.add_child(front)
+		fronts.append(front)
+	cut.dress_holed(row)
+	var opened := func() -> bool: return fronts[0].get_surface_override_material(0) != null
+	cut.lower(1.0, Vector3(0.0, 5.0, 8.0), Vector3(0.0, 1.2, -5.0), true)
+	if not opened.call() or cut.lowered_at(Vector3(0.0, 3.0, 0.0)):
+		wrong = "a shop front in front of the walker is not opened, or is lowered"
+	cut.lower(1.0, Vector3(30.0, 5.0, 8.0), Vector3(30.0, 1.2, -5.0), true)
+	if opened.call():
+		wrong = "the street between two shops opens them"
+	cut.undress()
+
+	# A long front fades when the walker stands behind its very end; a square thing's eaves do not count.
+	var map: Node3D = preload("res://scripts/map_view.gd").new()
+	var stood: Array[MeshInstance3D] = []
+	for size: Vector3 in [Vector3(16.0, 5.0, 4.0), Vector3(8.0, 5.0, 8.0)]:
+		var holder := Node3D.new()
+		var part := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = size
+		part.mesh = box
+		holder.add_child(part)
+		holder.position = Vector3(200.0 * stood.size(), 2.5, 0.0)
+		holder.set_meta("tall", AABB(-size / 2.0, size))
+		set_up.add_child(holder)
+		map._tall.append(holder)
+		stood.append(part)
+	map._tall_wait = 100.0
+	var behind := [Vector3(-7.5, 1.2, -5.0), Vector3(196.5, 1.2, -6.0)]
+	map.step_aside(1.0, Vector3(-7.5, 3.0, 8.0), [behind[0]], true)
+	if not is_equal_approx(stood[0].transparency, 1.0):
+		wrong = "the end of a long front hides the walker and stays"
+	map.step_aside(1.0, Vector3(196.5, 3.0, 8.0), [behind[1]], true)
+	if stood[1].transparency != 0.0:
+		wrong = "the eaves of a square thing fade it"
+	map.free()
+	set_up.queue_free()
+	return wrong
+
+func _wildlife(world: Node3D, conn: Node) -> Variant:
+	await _stand_at(world, conn, Vector2i(92, 31))
+	if not await _until(func() -> bool: return world.map.settled()):
+		return "the map never settled"
+	var life: Node3D = world.get_node("Wildlife")
+	var was: int = world.quality.values.get("life", 2)
+	var animals := [0, 0, 0]
+	for level: int in [0, 1, 2]:
+		world.quality.values.life = level
+		life._process(0.016)
+		animals[level] = life.population() if life.visible else 0
+	if animals[0] != 0 or animals[1] == 0 or animals[1] > animals[2]:
+		return "Off, Some and All show %s animals" % [animals]
+	world._studio = true
+	life._process(0.016)
+	var in_studio := life.visible
+	world._studio = false
+	var plane: int = world.plane
+	world.plane = -1
+	life._process(0.016)
+	var below := life.visible
+	world.plane = plane
+	if in_studio or below:
+		return "shown in the studio (%s) or below ground (%s)" % [in_studio, below]
+	Accessibility.reduced_motion = true
+	life._until_glints = 0.0
+	life._process(0.016)
+	var lights: int = life.lights()
+	Accessibility.reduced_motion = false
+	if lights != 0:
+		return "%d moths and fireflies under reduced motion" % lights
+	# Walk up to the flock and let them go up, round and down again.
+	await _stand_at(world, conn, Vector2i(94, 31))
+	life._stats = true
+	life._clips = 0
+	var flew := false
+	for i in 400:
+		life._process(0.05)
+		flew = flew or life.flying() > 0
+	life._stats = false
+	world.quality.values.life = was
+	if not flew:
+		return "no bird took off when walked at"
+	if life._clips > 0:
+		return "birds were inside walls for %d frames" % life._clips
 	return ""
 
 func _tower_lights(world: Node3D) -> Array:
@@ -2146,6 +2407,27 @@ func _guarded(world: Node3D, conn: Node) -> Variant:
 	return "dog bit %s, guard struck %s, dog still there %s" % [bitten, guarded, world.views.has(dog)]
 
 ## A gun and nails, a dog at range: a nail is drawn flying, the pile goes down, and the bar knows what is held.
+func _dodging(world: Node3D, conn: Node) -> Variant:
+	await _stand_at(world, conn, Vector2i(48, 50))
+	conn.say("::spawn floor_sweeper")
+	var made := func() -> Array:
+		return world.npcs.keys().filter(func(id: int) -> bool: return world.npcs[id].name == "Floor sweeper" and world.views.has(id))
+	if not await _until(func() -> bool: return not made.call().is_empty()):
+		return "no sweeper was made"
+	var sweeper: int = made.call()[0]
+	await _pause()
+	conn.interact_npc(sweeper, 0, false)
+	var deadline := Time.get_ticks_msec() + 4 * TIMEOUT_MS
+	while Time.get_ticks_msec() < deadline:
+		if not world.views.has(sweeper):
+			return "the sweeper went before its third swing"
+		if world.views[sweeper].winding_up():
+			if not await _until(func() -> bool: return not world.views.has(sweeper) or not world.views[sweeper].winding_up()):
+				return "the mark stayed"
+			return ""
+		await get_tree().process_frame
+	return "no wind-up was seen"
+
 func _shooting(world: Node3D, conn: Node) -> Variant:
 	var bag: Control = world.slot_panels.inventory
 	var gear: Control = world.slot_panels.equipment

@@ -1,7 +1,7 @@
 --!strict
--- The maths of a fight, as plain functions. The engine decides who fights whom and when a swing is due; everything
+-- The maths of a fight, as plain functions. The engine decides who fights whom and when an attack is due; everything
 -- that says how likely a blow is to land and how hard it hits is here, and reads the numbers of both sides with
--- `combat_stat` (levels, what gear or kind adds). `swing.luau` binds it to the `swing` event.
+-- `combat_stat` (levels, what gear or kind adds). `attack.luau` binds it to the `attack` event.
 
 local Combat = {}
 
@@ -9,7 +9,7 @@ local function roll(level: number, bonus: number): number
     return (level + 8) * (bonus + 64)
 end
 
--- The chance in thousandths that a swing lands, from the attacker's accuracy against the defender's armour.
+-- The chance in thousandths that an attack lands, from the attacker's accuracy against the defender's armour.
 function Combat.hit_chance(attack_level: number, accuracy: number, defence_level: number, armour: number): number
     local attack, defence = roll(attack_level, accuracy), roll(defence_level, armour)
     local chance
@@ -49,7 +49,13 @@ function Combat.blow(attacker: any, target: any, power: number, bonus: number): 
     return true
 end
 
--- An ability, named by a swing's `option`: each of its blows in turn (a gun spends a shot on each), then, if one landed
+-- A blow that was shown first and not stepped away from: it always lands, for at least half of what it can do.
+function Combat.heavy(attacker: any, target: any, power: number)
+    local most = Combat.max_hit(combat_stat(attacker, "strength"), combat_stat(attacker, "damage")) * power // 100
+    hp.strike(target, random((most + 1) // 2, most), "hit")
+end
+
+-- An ability, named by an attack's `option`: each of its blows in turn (a gun spends a shot on each), then, if one landed
 -- and left the target standing, its bleed and its stun.
 function Combat.ability(attacker: any, target: any, option: string)
     local landed = false

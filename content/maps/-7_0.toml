@@ -1727,12 +1727,6 @@ y = 57
 rot = 0
 
 [[npc]]
-key = "npc.grainhold_farmhand"
-x = -408
-y = 7
-wander = 6
-
-[[npc]]
 key = "npc.grainhold_seedkeeper"
 x = -392
 y = 10
@@ -1810,12 +1804,6 @@ y = 28
 route = [[-443, 28], [-434, 28]]
 
 [[npc]]
-key = "npc.grainhold_beekeeper"
-x = -434
-y = 8
-wander = 3
-
-[[npc]]
 key = "npc.grainhold_kid"
 x = -420
 y = 15
@@ -1835,9 +1823,9 @@ route = [[-428, 26], [-397, 26]]
 
 [[npc]]
 key = "npc.grainhold_drover"
-x = -425
+x = -427
 y = 48
-route = [[-412, 48], [-412, 30], [-412, 48], [-425, 48]]
+route = [[-414, 48], [-427, 48]]
 
 [[npc]]
 key = "npc.grainhold_delegate"
@@ -1874,3 +1862,18 @@ key = "npc.grainhold_gull"
 x = -392
 y = 24
 wander = 3
+
+[[npc]]
+key = "npc.grainhold_drover"
+x = -425
+y = 50
+
+[[npc]]
+key = "npc.grainhold_hauler"
+x = -391
+y = 3
+
+[[npc]]
+key = "npc.grainhold_hauler"
+x = -388
+y = 3

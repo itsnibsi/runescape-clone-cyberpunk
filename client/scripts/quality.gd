@@ -19,6 +19,8 @@ const EFFECTS: Array[Dictionary] = [
 		"about": "Bright windows and bulbs glow past their edges."},
 	{"id": "film", "group": "Atmosphere", "title": "Film colours", "levels": ["Off", "On"], "cost": "light",
 		"about": "More contrast and gentler highlights, like a photograph."},
+	{"id": "life", "group": "Atmosphere", "title": "Wildlife", "levels": ["Off", "Some", "All"], "cost": "light",
+		"about": "Birds, beasts, fish, moths and fireflies. They are only for looking at."},
 	{"id": "puddles", "group": "Image", "title": "Reflective puddles", "levels": ["Off", "On"], "cost": "light",
 		"about": "Standing water reflects what is around it."},
 	{"id": "aa", "group": "Image", "title": "Anti-aliasing", "levels": ["Off", "2x", "4x"], "cost": "light",
@@ -27,10 +29,10 @@ const EFFECTS: Array[Dictionary] = [
 		"about": "Below 100% the world is drawn smaller and sharpened up. Faster, a little softer."},
 ]
 const PRESETS := {
-	"Low": {"bounce": 0, "lamp_shadows": 0, "sun_shadows": 0, "ao": 0, "air": 0, "bloom": 0, "film": 0, "puddles": 0, "aa": 0, "resolution": 2},
-	"Medium": {"bounce": 0, "lamp_shadows": 0, "sun_shadows": 1, "ao": 0, "air": 0, "bloom": 1, "film": 0, "puddles": 0, "aa": 0, "resolution": 3},
-	"High": {"bounce": 0, "lamp_shadows": 0, "sun_shadows": 1, "ao": 1, "air": 0, "bloom": 1, "film": 0, "puddles": 1, "aa": 1, "resolution": 3},
-	"Ultra": {"bounce": 1, "lamp_shadows": 2, "sun_shadows": 2, "ao": 2, "air": 1, "bloom": 2, "film": 1, "puddles": 1, "aa": 1, "resolution": 2},
+	"Low": {"life": 1, "bounce": 0, "lamp_shadows": 0, "sun_shadows": 0, "ao": 0, "air": 0, "bloom": 0, "film": 0, "puddles": 0, "aa": 0, "resolution": 2},
+	"Medium": {"life": 2, "bounce": 0, "lamp_shadows": 0, "sun_shadows": 1, "ao": 0, "air": 0, "bloom": 1, "film": 0, "puddles": 0, "aa": 0, "resolution": 3},
+	"High": {"life": 2, "bounce": 0, "lamp_shadows": 0, "sun_shadows": 1, "ao": 1, "air": 0, "bloom": 1, "film": 0, "puddles": 1, "aa": 1, "resolution": 3},
+	"Ultra": {"life": 2, "bounce": 1, "lamp_shadows": 2, "sun_shadows": 2, "ao": 2, "air": 1, "bloom": 2, "film": 1, "puddles": 1, "aa": 1, "resolution": 2},
 }
 const DEFAULT_PRESET := "High"
 const PHONE_PRESET := "Low"
@@ -46,7 +48,7 @@ const ENV := {
 	"bloom": [{"glow_enabled": false}, {}, {"glow_intensity": 1.0, "glow_bloom": 0.06, "glow_hdr_threshold": 0.9}],
 	"film": [{}, {"tonemap_mode": Environment.TONE_MAPPER_AGX, "tonemap_exposure": 1.15, "adjustment_enabled": true,
 		"adjustment_contrast": 1.14}],
-	"puddles": [{}, {"ssr_enabled": true, "ssr_max_steps": 128}],
+	"puddles": [{}, {"ssr_enabled": true, "ssr_max_steps": 64}],
 }
 const SUN := {
 	"sun_shadows": [{"shadow_enabled": false}, {}, {"directional_shadow_mode": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
@@ -198,7 +200,7 @@ func choose_lamps(root: Node, eye: Vector3) -> void:
 	if most > 0:
 		near = _lights_under(root).filter(func(l: OmniLight3D) -> bool:
 			# One that was built with a shadow keeps it and is none of ours.
-			return (not l.shadow_enabled or l in _lamps) and l.is_visible_in_tree() and l.global_position.distance_to(eye) < LAMP_REACH)
+			return (not l.shadow_enabled or l in _lamps) and l.is_inside_tree() and l.is_visible_in_tree() and l.global_position.distance_to(eye) < LAMP_REACH)
 		near.sort_custom(func(a: OmniLight3D, b: OmniLight3D) -> bool:
 			return a.global_position.distance_squared_to(eye) < b.global_position.distance_squared_to(eye))
 		near = near.slice(0, most)

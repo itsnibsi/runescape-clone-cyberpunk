@@ -17,7 +17,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 39;
+pub const PROTOCOL_VERSION: u16 = 40;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -537,6 +537,12 @@ pub enum ServerMessage {
     Exhausted {
         added: Vec<(u32, TileCoord)>,
         removed: Vec<(u32, TileCoord)>,
+    },
+    /// `entity`, in view, stands still and winds up a heavy blow at the tile `at`: it lands in `ticks`. 0 calls it off.
+    WindUp {
+        entity: u32,
+        at: TileCoord,
+        ticks: u32,
     },
     /// A line on a channel, heard wherever the recipient is.
     ChannelChat {

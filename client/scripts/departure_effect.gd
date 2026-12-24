@@ -3,6 +3,7 @@ extends Node
 ## scan lines climbing it) and the distance haze closes in; on arrival the same runs backwards, shorter. It only draws:
 ## when the jump happens is the server's word. With reduced motion there are no scan lines and the haze stays.
 
+const Atmosphere := preload("res://scripts/atmosphere.gd")
 const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const SHADER := preload("res://scripts/departure.gdshader")
 ## How near the haze comes at the most, as a share of how far it normally begins and ends.
@@ -28,8 +29,7 @@ func start(view: Node3D, env: Environment, seconds: float) -> void:
 	if view == null:
 		return
 	_env = env
-	_begin = env.fog_depth_begin
-	_end = env.fog_depth_end
+	_know_the_air()
 	_gather(view)
 	_mode = Mode.LEAVING
 	_time = 0.0
@@ -78,8 +78,14 @@ func _apply(share: float) -> void:
 	if _overlay != null:
 		_overlay.set_shader_parameter("progress", share)
 	if _env != null and not Accessibility.reduced_motion:
+		_know_the_air()  # the jump may have landed somewhere with other air
 		_env.fog_depth_begin = lerpf(_begin, _begin * HAZE_BEGIN_TO, share)
 		_env.fog_depth_end = lerpf(_end, _end * HAZE_END_TO, share)
+
+func _know_the_air() -> void:
+	var clear: Vector2 = _env.get_meta(Atmosphere.CLEAR, Vector2(_env.fog_depth_begin, _env.fog_depth_end))
+	_begin = clear.x
+	_end = clear.y
 
 func _gather(view: Node3D) -> void:
 	_restore()  # a second jump may start before the first has let go
@@ -105,6 +111,7 @@ func _restore() -> void:
 func _finish_now() -> void:
 	_restore()
 	if _env != null:
+		_know_the_air()
 		_env.fog_depth_begin = _begin
 		_env.fog_depth_end = _end
 	_env = null

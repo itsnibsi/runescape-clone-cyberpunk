@@ -1,4 +1,4 @@
-//! Scripts the engine starts on its own (`swing`, `hit`), and the hit-point verbs they use (cut 4, step 2).
+//! Scripts the engine starts on its own (`attack`, `hit`), and the hit-point verbs they use (cut 4, step 2).
 use super::combat_tests::{
     DOG, HOME, attack, dog, game_messages, health, joined, kinds, t, world_with,
 };
@@ -49,7 +49,7 @@ fn hits_by(w: &mut TestWorld, c: ConnId, who: u32, ticks: u32) -> Vec<(u32, u32,
     found
 }
 
-const PLAYER_HITS_SEVEN: &str = "on_event('swing:player', function(e) hp.strike(e.target, 7) end)";
+const PLAYER_HITS_SEVEN: &str = "on_event('attack:player', function(e) hp.strike(e.target, 7) end)";
 
 #[test]
 fn a_swing_handler_decides_the_blow_instead_of_the_formulas() {
@@ -70,7 +70,7 @@ fn a_swing_handler_decides_the_blow_instead_of_the_formulas() {
 #[test]
 fn a_creature_swings_through_a_handler_too() {
     let (mut w, c, id) = arena(
-        "on_event('swing:*', function(e) hp.strike(e.target, 3) end)",
+        "on_event('attack:*', function(e) hp.strike(e.target, 3) end)",
         1,
     );
     attack(&mut w, c);
@@ -93,14 +93,14 @@ fn a_swing_can_wind_up_and_the_blow_lands_later() {
     };
     let at_once = first(PLAYER_HITS_SEVEN);
     let wound_up =
-        first("on_event('swing:player', function(e) wait_ticks(10) hp.strike(e.target, 7) end)");
+        first("on_event('attack:player', function(e) wait_ticks(10) hp.strike(e.target, 7) end)");
     assert_eq!(wound_up, at_once + 10);
 }
 
 #[test]
 fn a_swing_cannot_start_while_the_last_is_still_winding_up() {
     // Winds up for 60 ticks, longer than the 24 an unarmed swing takes.
-    let code = "on_event('swing:player', function(e) wait_ticks(60) hp.strike(e.target, 7) end)";
+    let code = "on_event('attack:player', function(e) wait_ticks(60) hp.strike(e.target, 7) end)";
     let (mut w, c, id) = arena(code, 1);
     attack(&mut w, c);
     let mine = hits_by(&mut w, c, id.0, 400);
@@ -111,7 +111,7 @@ fn a_swing_cannot_start_while_the_last_is_still_winding_up() {
 }
 
 const WATCHED: &str = "
-on_event('swing:player', function(e) wait_ticks(50) hp.strike(e.target, 7) end)
+on_event('attack:player', function(e) wait_ticks(50) hp.strike(e.target, 7) end)
 on_event('interrupt', function(e) message('ended ' .. e.reason .. ' ' .. e.key) end)";
 
 #[test]
@@ -121,7 +121,7 @@ fn walking_away_during_a_wind_up_ends_it_and_says_why() {
     w.step(8);
     w.walk(c, 20, 32, true);
     let out = w.step(100);
-    assert_eq!(game_messages(&out, c), ["ended target_lost swing:player"]);
+    assert_eq!(game_messages(&out, c), ["ended target_lost attack:player"]);
     assert!(kinds(&out, c).iter().all(|k| k.0 != id.0), "no blow lands");
     assert!(w.world.runs.is_empty());
 }
@@ -134,13 +134,13 @@ fn being_stunned_during_a_wind_up_ends_it() {
     let until = w.world.tick + 200;
     w.world.players.get_mut(&id).unwrap().creature.stunned_until = until;
     let out = w.step(100);
-    assert_eq!(game_messages(&out, c), ["ended stunned swing:player"]);
+    assert_eq!(game_messages(&out, c), ["ended stunned attack:player"]);
     assert!(kinds(&out, c).iter().all(|k| k.0 != id.0));
 }
 
 #[test]
 fn the_script_rolls_from_the_worlds_seed() {
-    let code = "on_event('swing:player', function(e) hp.strike(e.target, random(1, 20)) end)";
+    let code = "on_event('attack:player', function(e) hp.strike(e.target, random(1, 20)) end)";
     let run = |seed| {
         let (mut w, c, id) = arena(code, seed);
         attack(&mut w, c);
@@ -160,7 +160,7 @@ fn the_script_rolls_from_the_worlds_seed() {
 #[test]
 fn a_hit_event_runs_for_the_one_hit_while_it_stands() {
     let code = "
-on_event('swing:player', function(e) hp.strike(e.target, 7) end)
+on_event('attack:player', function(e) hp.strike(e.target, 7) end)
 on_event('hit:*', function(e) hp.heal(e.target, 2) end)";
     let (mut w, c, id) = arena(code, 1);
     w.world.npcs.get_mut(&DOG).unwrap().creature.health = 1000;
@@ -177,7 +177,7 @@ on_event('hit:*', function(e) hp.heal(e.target, 2) end)";
 fn a_blow_that_kills_raises_no_hit_event() {
     // If the dog's hit handler ran for the blow that kills it, the player would lose 10,000.
     let code = "
-on_event('swing:player', function(e) hp.strike(e.target, 7) end)
+on_event('attack:player', function(e) hp.strike(e.target, 7) end)
 on_event('hit:*', function(e) if e.target.kind == 'npc' then hp.strike(e.source, 10000) end end)";
     let (mut w, c, id) = arena(code, 1);
     w.world.npcs.get_mut(&DOG).unwrap().creature.health = 7;
@@ -191,7 +191,7 @@ on_event('hit:*', function(e) if e.target.kind == 'npc' then hp.strike(e.source,
 #[test]
 fn a_blow_that_leaves_it_standing_raises_a_hit_event_for_it() {
     let code = "
-on_event('swing:player', function(e) hp.strike(e.target, 7) end)
+on_event('attack:player', function(e) hp.strike(e.target, 7) end)
 on_event('hit:*', function(e) if e.target.kind == 'npc' then hp.strike(e.source, 10000) end end)";
     let (mut w, c, id) = arena(code, 1);
     attack(&mut w, c);
@@ -206,7 +206,7 @@ on_event('hit:*', function(e) if e.target.kind == 'npc' then hp.strike(e.source,
 #[test]
 fn hit_events_that_keep_answering_each_other_stop_at_the_chain_cap() {
     let code = "
-on_event('swing:player', function(e) hp.strike(e.target, 1) end)
+on_event('attack:player', function(e) hp.strike(e.target, 1) end)
 on_event('hit:*', function(e) hp.strike(e.source, 1) end)";
     let (mut w, c, _) = arena(code, 1);
     attack(&mut w, c);
@@ -218,7 +218,7 @@ on_event('hit:*', function(e) hp.strike(e.source, 1) end)";
 
 #[test]
 fn a_creatures_script_cannot_use_what_needs_a_player() {
-    let code = "on_event('swing:*', function(e) message('hello') hp.strike(e.target, 50) end)";
+    let code = "on_event('attack:*', function(e) message('hello') hp.strike(e.target, 50) end)";
     let (mut w, c, id) = arena(code, 1);
     attack(&mut w, c);
     let out = w.step(120);
@@ -244,7 +244,7 @@ fn replacing_the_scripts_drops_what_was_winding_up() {
     w.step(8);
     assert!(!w.world.runs.is_empty());
     w.world
-        .set_scripts(host("on_event('swing:player', function(e) end)"));
+        .set_scripts(host("on_event('attack:player', function(e) end)"));
     assert!(w.world.runs.is_empty());
     let out = w.step(100);
     assert!(
@@ -266,7 +266,7 @@ fn when_the_budget_is_spent_the_rest_swing_next_tick_and_nobody_is_dropped() {
         let mut w = world_with(fight, 1);
         let conns: Vec<ConnId> = (0..4).map(|_| joined(&mut w).0).collect();
         w.world.set_scripts(host(
-            "on_event('swing:player', function(e) hp.strike(e.target, 1) end)",
+            "on_event('attack:player', function(e) hp.strike(e.target, 1) end)",
         ));
         if let Some(budget) = budget {
             w.world.set_script_budget(budget);
@@ -307,7 +307,7 @@ fn when_the_budget_is_spent_the_rest_swing_next_tick_and_nobody_is_dropped() {
 #[test]
 fn the_hit_point_verbs_read_heal_and_report() {
     let code = "
-on_event('swing:player', function(e)
+on_event('attack:player', function(e)
     message(hp.get(e.target) .. '/' .. hp.max(e.target))
     message('struck ' .. hp.strike(e.target, 30))
     message(hp.get(e.target) .. ' left, healed ' .. hp.heal(e.target, 100))
@@ -334,7 +334,7 @@ end)";
 
 #[test]
 fn add_xp_gives_the_owner_experience() {
-    let code = "on_event('swing:player', function(e) add_xp('stat.strength', 25) end)";
+    let code = "on_event('attack:player', function(e) add_xp('stat.strength', 25) end)";
     let (mut w, c, id) = arena(code, 1);
     let before = w.world.players[&id].skills[StatId::STRENGTH.index()];
     attack(&mut w, c);
@@ -347,7 +347,7 @@ fn add_xp_gives_the_owner_experience() {
 // -- `fell`: a creature went down, for the player its drops are for.
 
 const SAYS_WHO_FELL: &str = "
-on_event('swing:player', function(e) hp.strike(e.target, 7) end)
+on_event('attack:player', function(e) hp.strike(e.target, 7) end)
 on_event('fell:*', function(e) message('felled ' .. e.target.name .. ' ' .. e.key) end)";
 
 /// A world with the ordinary dog of 20 health and a player beside it, and `code` running.
@@ -423,7 +423,7 @@ fn being_knocked_out_is_no_kill() {
 #[test]
 fn what_a_kill_changes_is_saved_at_once() {
     let code = "
-on_event('swing:player', function(e) hp.strike(e.target, 99) end)
+on_event('attack:player', function(e) hp.strike(e.target, 99) end)
 on_event('fell:*', function(e) add_xp('stat.salvaging', 40) end)";
     let (mut w, c, _) = hunt(code);
     w.world.drain_saves();

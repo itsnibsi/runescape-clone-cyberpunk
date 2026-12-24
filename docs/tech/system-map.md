@@ -9,7 +9,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 | `shared/` | used by server, client extension and tools: constants, branding, `xp`, `coords`, `collision`, `pathfinding`, `protocol`, `content`, `map` | `docs/design/pathfinding.md`, `protocol.md` |
 | `server/` | headless server; the authority on all rules | `tick-order.md` |
 | `client-ext/` | Rust GDExtension: `session` (pure-Rust client: `Session`, `EntityTable` interpolation, `LocalServer` child process), the `GameConnection`, `ContentLibrary` and `NameRules` nodes | ADR 0005 |
-| `client/` | Godot project: `main.gd` (start and smoke modes), `scripts/world_view.gd` (the world scene), `scripts/tile_space.gd` (tiles to world, north is -z), `scripts/ui/` | `docs/design/interface.md` |
+| `client/` | Godot project: `main.gd` (start and smoke modes), `scripts/world_view.gd` (the world scene: input, camera, each frame), `scripts/server_news.gd` (what the server says, one function an event), `scripts/world_ui.gd` (makes the windows), `scripts/tile_space.gd` (tiles to world, north is -z), `scripts/ui/` | `docs/design/interface.md` |
 | `content/` | `data/` (TOML definitions), `scripts/server/` (Luau rules), `maps/` (one file per map square), `zones.toml`, `anchors.toml`, `ids.lock`, `schemas/` | `docs/design/content.md` |
 | `tools/` | `studio` (the CLI, ADR 0021), `content-check`, `sim` (balance labs), `blender/` and `audio/` (asset generators) | `commands.md` |
 
@@ -53,7 +53,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Maps: `content/maps/` is the source of the world; `shared/src/map.rs` derives collision; the client builds from the same files (`scripts/map_view.gd`); object definitions are the piece catalogue, models in `client/models/`; checks `client/addons/map_export/`. The look: `scripts/atmosphere.gd` (sky, fog, moon), `ground.gdshader`, `town_weather.gd`, `horizon.gd`; town life `client/life/*.json`; dressing by script `tools/mapkit/`. `docs/design/maps.md`, ADRs 0008, 0009, 0017.
 - Neon kit: `tools/blender/neon/` builds `client/models/neon/`, materials swapped in by `scripts/neon_materials.gd`; `studio art neon`. `docs/design/neon-kit.md`, ADR 0035.
 - Anchors (named places): `content/anchors.toml`, `shared/src/anchors.rs`. ADR 0027.
-- Districts (dense places; the City): `scripts/district/` reading `client/models/city/district.json`; `scripts/whole_cutaway.gd`. `docs/design/maps.md` > District data, ADR 0030 (districts).
+- Districts (dense places; the City): `scripts/district/` reading `client/models/city/district.json`; `scripts/whole_cutaway.gd`. `docs/design/maps.md` > District data, ADR 0036.
 - Characters and creatures: `scripts/character.gd`, `client/models/characters/`, `models/neon/machines/` (creatures). `docs/design/characters.md`.
 - Interface: window manager `ui/window_manager.gd`, `ui_window.gd`, `layout.gd`; theme `content/ui/base.toml` through `ui/ui_theme.gd` and `client-ext/src/ui_files.rs` (textures `client/tools/make_ui_textures.gd`); layout saved with the character. `docs/design/interface.md`, `ui-elements.md`, ADRs 0011, 0018. Being built: windows and themes as data in `content/ui`, read by `shared/src/ui/` (`docs/design/ui-format.md`, ADR 0033); the theme is in use; `ui/built_window.gd` makes a window from its file, so far the bank, the inventory and the shop; menus and messages come from `shared/src/ui/menu.rs`.
 - Minimap and world map: `scripts/minimap*.gd`, `ui/world_map.gd`.

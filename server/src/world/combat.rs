@@ -4,13 +4,12 @@
 //! Every roll comes from the world's seeded generator, in entity-id order. Content states swing speeds in beats.
 
 use super::abilities::Bleed;
-use super::cache::LEFT;
 use super::interaction::{Action, Order, Target};
 use super::interest::chebyshev;
 use super::items::{PRIVATE_TICKS, PUBLIC_TICKS, tell};
 use super::npc::Npc;
 use super::player::{Player, PlayerId};
-use super::runs::SwingState;
+use super::runs::AttackState;
 use super::scene::Fight;
 use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
@@ -19,11 +18,11 @@ use shared::combat::{
     ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS, GLOBAL_COOLDOWN_BEATS,
     Levels, UNARMED_SPEED_BEATS, max_health,
 };
-use shared::constants::{TICKS_PER_BEAT, step_ticks};
+use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32, step_ticks};
 use shared::coords::TileCoord;
 use shared::inventory::ItemStack;
 use shared::numeric::{sat_u8, sat_u32_from_u64};
-use shared::pathfinding::{find_path, find_path_avoiding};
+use shared::pathfinding::{find_path, find_path_avoiding, find_path_to};
 use shared::protocol::{Effect, EntityMove, HitKind, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
 use shared::stats::StatId;
@@ -53,6 +52,10 @@ pub struct Creature {
     pub from_guards: u32,
     /// Entity id of the last player to hurt it.
     pub last_player: Option<u32>,
+    /// How many swings it has begun, for a script that does something every few.
+    pub swings: u32,
+    /// The tile it is winding up at, and until when: it stands still for it.
+    pub mark: Option<(TileCoord, u64)>,
 }
 
 /// Something that happened in a fight, told to those who can see it once the tick is over.
@@ -76,6 +79,11 @@ pub(super) enum Event {
     Effect {
         entity: u32,
         effect: Effect,
+        ticks: u32,
+    },
+    WindUp {
+        entity: u32,
+        at: TileCoord,
         ticks: u32,
     },
 }
@@ -121,7 +129,6 @@ pub(super) struct Stats {
 /// How many combat styles the client offers; `combat.luau` says what each trains.
 const COMBAT_STYLES: usize = 4;
 const NO_NAILS: &str = "You have no nails.";
-const KNOCKED_OUT: &str = "You black out. You wake at the clinic.";
 const NOT_FOOD: &str = "You can't eat that.";
 pub(super) const NO_FIGHTING: &str = "You can't fight here.";
 /// Quiet beats before health starts to come back.
@@ -139,9 +146,6 @@ fn footprint_of(pos: TileCoord) -> Footprint {
         plane: pos.plane,
     }
 }
-
-/// Scrip the clinic charges for each combat level of whoever it patches up.
-const CLINIC_PER_LEVEL: u32 = 5;
 
 /// The saved hit points among a character's pools: the pool of Constitution.
 pub(super) fn hit_points(pools: &[(u8, u32)]) -> Option<u32> {
@@ -177,6 +181,40 @@ impl World {
             self.players.get_mut(&PlayerId(id)).map(|p| &mut p.creature)
         } else {
             self.npcs.get_mut(&id).map(|n| &mut n.creature)
+        }
+    }
+
+    /// `id` winds up at the tile `target` is on: those who see it are told, and it stands still meanwhile.
+    pub(super) fn mark(&mut self, id: u32, target: u32, beats: u32) {
+        let ticks = beats.saturating_mul(TICKS_PER_BEAT_U32);
+        let until = self.tick + u64::from(ticks);
+        let Some(at) = self.creature_pos(target) else {
+            return;
+        };
+        if let Some(c) = self.creature_mut(id) {
+            c.mark = Some((at, until));
+            self.combat_events.push(Event::WindUp {
+                entity: id,
+                at,
+                ticks,
+            });
+        }
+    }
+
+    /// The wind-up is over: whether `target` is still on the tile it was at.
+    pub(super) fn on_mark(&mut self, id: u32, target: u32) -> bool {
+        let mark = self.creature_mut(id).and_then(|c| c.mark.take());
+        mark.is_some_and(|(at, _)| self.creature_pos(target) == Some(at))
+    }
+
+    /// The blow being wound up will not come.
+    pub(super) fn call_off(&mut self, id: u32) {
+        if let Some((at, _)) = self.creature_mut(id).and_then(|c| c.mark.take()) {
+            self.combat_events.push(Event::WindUp {
+                entity: id,
+                at,
+                ticks: 0,
+            });
         }
     }
 
@@ -466,13 +504,57 @@ impl World {
             .into_iter()
             .filter(|&(other, there)| sees(other, there));
         let nearest = seen.min_by_key(|&(other, there)| (chebyshev(here, there), other));
-        if let Some((target, _)) = nearest
-            && let Some(npc) = self.npcs.get_mut(&id)
-        {
+        if let Some((target, _)) = nearest {
+            self.go_for(id, target);
+        }
+    }
+
+    /// An NPC drops what it was doing and goes after `target`.
+    fn go_for(&mut self, id: u32, target: u32) {
+        if let Some(npc) = self.npcs.get_mut(&id) {
             npc.creature.target = Some(target);
             npc.path.clear();
             npc.linger = 0;
         }
+    }
+
+    /// `maker` is heard `tiles` off: every creature that starts fights and has nothing to fight comes for them, walls and
+    /// levels or not, if it can walk to them within its leash. Never from or onto safe ground. Returns how many come.
+    pub(super) fn noise(&mut self, maker: u32, tiles: u32) -> u32 {
+        let Some(at) = self.players.get(&PlayerId(maker)).map(|p| p.pos) else {
+            return 0;
+        };
+        if self.in_safe_zone(maker) {
+            return 0;
+        }
+        let there = footprint_of(at);
+        let hears = |&(&id, npc): &(&u32, &Npc)| {
+            let Some(fight) = npc.scene.life.fight.as_ref() else {
+                return false;
+            };
+            let leash = i64::from(fight.leash);
+            let shown = self.players.get(&PlayerId(maker));
+            fight.sight > 0
+                && !fight.guard
+                && npc.creature.target.is_none()
+                && npc.pos.plane == at.plane
+                && chebyshev(npc.pos, at) <= i64::from(tiles)
+                && chebyshev(npc.scene.pos, npc.pos) <= leash
+                && chebyshev(npc.scene.pos, at) <= leash
+                && shown.is_some_and(|p| p.stage.shows(npc.scene.when))
+                && !self.in_safe_zone(id)
+                && {
+                    let between = self.map_between(id, maker);
+                    let reach = |t| in_reach(between, t, &there, false);
+                    let way = find_path_to(self.map_for(id), npc.pos, at, reach);
+                    reach(way.steps.last().copied().unwrap_or(npc.pos))
+                }
+        };
+        let coming: Vec<u32> = self.npcs.iter().filter(hears).map(|(&id, _)| id).collect();
+        for &id in &coming {
+            self.go_for(id, maker);
+        }
+        u32::try_from(coming.len()).unwrap_or(u32::MAX)
     }
 
     pub(super) fn in_safe_zone(&self, id: u32) -> bool {
@@ -616,19 +698,19 @@ impl World {
         }
     }
 
-    /// An ordinary attack: the engine keeps the timer, the reach and the ammunition, and a `swing` handler decides the
+    /// An ordinary attack: the engine keeps the timer, the reach and the ammunition, and an `attack` handler decides the
     /// blow (`hp.strike`).
     fn swing(&mut self, attacker: u32, target: u32) {
         let Some(speed) = self.stats_of(attacker).map(|s| s.speed) else {
             return;
         };
-        match self.swing_state(attacker) {
-            SwingState::Ready => {}
+        match self.attack_state(attacker) {
+            AttackState::Ready => {}
             // The last one is still winding up, or this tick's time for scripts is spent: try again next tick.
-            SwingState::Busy => return,
-            SwingState::Deferred => return self.note_deferred(1),
+            AttackState::Busy => return,
+            AttackState::Deferred => return self.note_deferred(1),
             // No rule says how this one fights, so it does not.
-            SwingState::Unbound => return,
+            AttackState::Unbound => return,
         }
         self.commit(attacker, speed);
         if let Some(player) = self.players.get_mut(&PlayerId(attacker)) {
@@ -637,7 +719,7 @@ impl World {
         if !self.take_shot(attacker, target) {
             return;
         }
-        self.raise_swing(attacker, target, "");
+        self.raise_attack(attacker, target, "");
     }
 
     /// `id` has just acted: the next swing and the next ability wait from now.
@@ -870,10 +952,8 @@ impl World {
                 n.creature.target = None;
             }
         }
-        let mut lines = self.leave_cache(id);
-        let left_things = !lines.is_empty();
-        let bill = self.clinic_bill(id);
-        lines.extend(bill.clone());
+        // Where they fell, before they are moved: what is lost, what it costs and what they are told is the script's.
+        let (lines, mut told) = self.raise_death(id);
         self.tally(id, self.record.knocked_out);
         let fell = self.players.get(&id).map_or(self.cfg.spawn, |p| p.pos);
         let clinic = wake_at(&self.clinics_for(id), self.cfg.spawn, fell);
@@ -897,15 +977,7 @@ impl World {
                 conn: player.conn,
                 msg: ServerMessage::Teleported { at: clinic },
             });
-            tell(player, KNOCKED_OUT, &mut self.pending_out);
-            if left_things {
-                tell(player, LEFT, &mut self.pending_out);
-            }
-            if let Some(bill) = &bill {
-                player.bank_dirty = true;
-                let text = format!("The clinic has billed you {} Scrip.", -bill.count);
-                tell(player, text, &mut self.pending_out);
-            }
+            self.pending_out.append(&mut told);
             // After the move, so the save has them at the clinic and the cache where they fell.
             let mut save = save_of(player);
             save.audit = lines;
@@ -914,7 +986,6 @@ impl World {
         self.tell_health(id.0);
     }
 
-    /// What being patched up costs: so much a combat level, out of the bank, and never more than is in it.
     /// The clinics that are there for this player.
     fn clinics_for(&self, id: PlayerId) -> Vec<TileCoord> {
         let stage = self.players.get(&id).map(|p| &p.stage);
@@ -926,28 +997,6 @@ impl World {
             .collect();
         let clinics = self.cfg.clinics.iter().copied();
         clinics.filter(|at| !away.contains(at)).collect()
-    }
-
-    fn clinic_bill(&mut self, id: PlayerId) -> Option<AuditEntry> {
-        let (tick, currency) = (self.tick, self.currency);
-        let level = self.combat_level_of(&self.players.get(&id)?.skills);
-        let player = self.players.get_mut(&id)?;
-        let due = CLINIC_PER_LEVEL * level;
-        let slot = player
-            .bank
-            .items()
-            .into_iter()
-            .find(|s| s.item == currency)?
-            .slot;
-        let paid = player.bank.remove(usize::from(slot), due);
-        player.bank.compact();
-        (paid > 0).then_some(AuditEntry {
-            tick,
-            character_id: Some(player.character_id),
-            item: currency,
-            count: -i64::from(paid),
-            reason: "clinic_bill",
-        })
     }
 
     /// One NPC that has a target: give up if it has strayed from home, else close in. `None` if it is not fighting.
@@ -967,7 +1016,8 @@ impl World {
             npc.path = way.into();
             return Some(None);
         }
-        if in_reach(self.map_between(id, target), here, &there, false) {
+        let rooted = npc.creature.mark.is_some_and(|m| self.tick < m.1);
+        if rooted || in_reach(self.map_between(id, target), here, &there, false) {
             self.npcs.get_mut(&id)?.path.clear();
             return Some(None);
         }
@@ -1038,7 +1088,7 @@ impl World {
         self.respawning = waiting;
         for r in due {
             // Nobody appears on top of somebody; it tries again next tick.
-            if self.crowded_for(r.id, r.npc.scene.size)(r.npc.pos) {
+            if self.crowded_at(r.id, r.npc.scene.size, r.npc.pos) {
                 self.respawning.push(r);
             } else {
                 self.npcs.insert(r.id, r.npc);
@@ -1086,6 +1136,9 @@ impl World {
                         effect,
                         ticks,
                     },
+                    Event::WindUp { entity, at, ticks } if sees(entity) => {
+                        ServerMessage::WindUp { entity, at, ticks }
+                    }
                     _ => continue,
                 };
                 out.push(Outbound {
@@ -1125,6 +1178,10 @@ impl World {
                 u64::from(c.last_player.unwrap_or(0)),
                 c.bleed.map_or(0, |b| u64::from(b.left) << 32 | b.next),
             ]);
+            // Nothing for who has never fought, so that recordings of peaceful work keep their digests.
+            if c.swings > 0 {
+                words.push(u64::from(c.swings) << 32 | c.mark.map_or(0, |m| m.1));
+            }
         }
         for r in &self.respawning {
             words.extend([r.at, u64::from(r.id)]);

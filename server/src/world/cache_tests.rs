@@ -1,6 +1,6 @@
 //! Death and the recovery cache: nothing is duplicated, and nothing is lost without a line saying why.
 
-use super::cache::{CACHE_TICKS, CACHE_WARNING_TICKS};
+use super::cache::CACHE_WARNING_TICKS;
 use super::demo::open_map;
 use super::player::{ConnId, PlayerId};
 use super::scene::{ItemInfo, Scene};
@@ -10,6 +10,8 @@ use crate::persist::SaveRequest;
 use shared::inventory::ItemStack;
 use shared::protocol::{ClientMessage, LostStack, RecoveryCache, ServerMessage};
 
+/// Fifteen minutes, as `combat/death.luau` says.
+const CACHE_TICKS: u32 = 9000;
 const BONE: u32 = 100;
 /// The shipped `item.scrip`: the shop scripts name the money by key.
 const COIN: u32 = 3;

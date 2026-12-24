@@ -1,6 +1,6 @@
 --!strict
 -- The answers the engine asks for at once, from Rust: who is dangerous enough to be worth an aggressive creature's
--- notice, what a clinic charges (both by combat level), and the numbers a damage lab wants. Same maths as a swing.
+-- notice, what a clinic charges (both by combat level), and the numbers a damage lab wants. Same maths as an attack.
 local Combat = require("../shared/combat")
 
 on_formula("combat_level", Combat.combat_level)

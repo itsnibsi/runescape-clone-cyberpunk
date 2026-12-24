@@ -1,16 +1,21 @@
 extends PanelContainer
 ## What a station can make, over the middle of the screen: a line for each thing with what it takes. A left click makes
-## the chosen amount, one at a time; right click offers the others. A line is dimmed until it can be made. The server
+## the chosen amount, one at a time; right click offers the others. A line is dimmed until it can be made. What is far
+## above the player's level stays behind "Show all", so the window is no bigger than what matters now. The server
 ## decides what happens; this asks through `conn`.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const CloseButton := preload("res://scripts/ui/close_button.gd")
 const AmountRow := preload("res://scripts/ui/amount_row.gd")
 const ItemIcons := preload("res://scripts/ui/item_icons.gd")
-const ICON := 32.0
-const WIDTH := 380.0
+const ICON := 28.0
+const LINE := ICON + 8.0
+const WIDTH := 330.0
+## Lines seen at once, the rest scroll; and how many of the next levels' things are shown before "Show all".
+const LINES := 6
+const NEXT := 2
 ## What is left of the screen above and below a long list, for the title, the amounts and a margin.
-const AROUND := 160.0
+const AROUND := 200.0
 const DIMMED := Color(1.0, 1.0, 1.0, 0.45)
 
 signal menu_requested(entries: Array, at: Vector2)
@@ -27,6 +32,8 @@ var picks := AmountRow.new("Make")
 var _library: RefCounted
 var _list := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
+var _more := Button.new()  # shows what is still far off, or hides it again
+var _all_shown := false
 var _lines := {}  # name -> {button, note label, recipe}
 var _levels := {}  # skill name -> level
 var _held := {}  # item id -> how many are carried
@@ -46,6 +53,13 @@ func _init(library: RefCounted) -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.add_child(_list)
 	all.add_child(_scroll)
+	_more.flat = true
+	_more.focus_mode = Control.FOCUS_NONE
+	_more.add_theme_color_override(&"font_color", UiTheme.DIM)
+	_more.pressed.connect(func() -> void:
+		_all_shown = not _all_shown
+		_refresh())
+	all.add_child(_more)
 	all.add_child(HSeparator.new())
 	all.add_child(picks)
 	close_button.pressed.connect(dismiss)
@@ -53,11 +67,12 @@ func _init(library: RefCounted) -> void:
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 
-## As tall as its lines, or as the screen allows: the rest scrolls.
+## As tall as its lines, up to `LINES` of them or what the screen allows: the rest scrolls.
 func _fit() -> void:
 	if not visible or not is_inside_tree():
 		return
-	var room := maxf(get_viewport_rect().size.y - AROUND, ICON + 10.0)
+	var most := (LINE + UiTheme.TIGHT) * LINES - UiTheme.TIGHT
+	var room := clampf(get_viewport_rect().size.y - AROUND, LINE, most)
 	_scroll.custom_minimum_size.y = minf(_list.get_combined_minimum_size().y, room)
 	reset_size()
 
@@ -78,9 +93,13 @@ func open(station: int) -> void:
 		_add(recipe)
 	picks.stop_typing()
 	visible = true
+	_all_shown = false
 	_scroll.scroll_vertical = 0
 	_refresh()
-	_fit()
+	# What can be made now comes first. Only on opening: lines do not jump about while things are made.
+	var ready := _lines.keys().filter(func(name: String) -> bool: return not is_dimmed(name))
+	for i in ready.size():
+		_list.move_child(_lines[ready[i]].button, i)
 
 func close() -> void:
 	picks.stop_typing()
@@ -117,6 +136,14 @@ func note_of(name: String) -> String:
 func is_dimmed(name: String) -> bool:
 	return _lines[name].button.modulate == DIMMED
 
+## Whether a line is on the list now, or behind "Show all".
+func is_listed(name: String) -> bool:
+	return _lines[name].button.visible
+
+## The button that shows the rest, for tests.
+func more_button() -> Button:
+	return _more
+
 ## The right-click menu of a line.
 func entries(name: String) -> Array:
 	var recipe: Dictionary = _lines[name].recipe
@@ -128,7 +155,7 @@ func _add(recipe: Dictionary) -> void:
 	var made: Dictionary = _library.item(recipe.output)
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size.y = ICON + 10.0
+	button.custom_minimum_size.y = LINE
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(row)
@@ -173,3 +200,16 @@ func _refresh() -> void:
 			short = short or _held.get(input.item, 0) < input.count
 		_lines[name].note.text = "%s %d" % [recipe.skill, recipe.level] if low else ", ".join(takes)
 		_lines[name].button.modulate = DIMMED if low or short else Color.WHITE
+	_show_near()
+
+## List what the player has the level for and the next `NEXT` things after it; the rest is behind the button.
+func _show_near() -> void:
+	var later: Array = _lines.keys().filter(func(name: String) -> bool:
+		return _levels.get(_lines[name].recipe.skill, 1) < _lines[name].recipe.level)
+	later.sort_custom(func(a: String, b: String) -> bool: return _lines[a].recipe.level < _lines[b].recipe.level)
+	var hidden := later.slice(NEXT)
+	for name: String in _lines:
+		_lines[name].button.visible = _all_shown or name not in hidden
+	_more.visible = not hidden.is_empty()
+	_more.text = "Show fewer" if _all_shown else "Show %d more, at higher levels" % hidden.size()
+	_fit()

@@ -103,6 +103,24 @@ neighbours). Each tile is two triangles split north-west to south-east.
   5 m, people with a shop, a role or a quest within 17 m.
 - Someone behind a building shows through it as an amber outline if they are the player (`seen_through.gdshader`).
 
+## Wildlife
+Animals are looks only, drawn by `client/scripts/wildlife.gd`: never clickable, never blocking, unknown to the server,
+off below ground and in the studio, and set by Graphics > Wildlife (Off, Some, All).
+
+- `client/wildlife/wildlife.json`: one entry a species. `where` (town, wild, any) and `areas` (stretches of x) keep each
+  in its own country (`docs/world/countryside.md`); `ground`, `need`, `water`, `shallows` and `walls` are read against the
+  map; `food` draws pigeons to benches, stalls and bins; `flocks` are groups that are always at one tile.
+- Cells are peopled at 52 m and not drawn past 40 m, so nothing appears or vanishes in view.
+- Birds on the wing go over what is up to 7 m high and round what is higher; the heights come from the map objects'
+  boxes (strung lanterns and cables excepted). `-- --wildlife-stats` prints the cost and any fly-through, which the
+  world smoke requires to be none.
+- The models are `tools/blender/neon/fauna.py`; each corner's UV says whether it is body, wing, head or leg, and
+  `client/wildlife/creature.gdshader` moves it. Moths and fireflies are `glint.gdshader`; the rings on open water are `ring.gdshader`, thin and lit like the water so
+  that they never pass for a gathering spot.
+- Reduced motion: no pecking, walking or hopping about, a startled bird flies straight to its next place, and no moths,
+  fireflies, bats or fish. Reduced flicker: fireflies glow without blinking.
+- Cost: 0.2 to 0.3 ms a frame on the development machine. `client/films/wildlife.txt` films three places.
+
 ## District data
 A district is a dense piece of the world drawn from one JSON file, `client/models/<name>/district.json` (only the City
 has one; the generator that wrote it has been deleted, so change it by hand if at all), drawn by
@@ -133,6 +151,8 @@ models per stop.
 
 **Indoors**, when walls stand on at least three sides of the player, the walls on the camera's side are lowered
 (`client/scripts/cutaway.gd`); in the City whole objects between camera and player are lowered (`whole_cutaway.gd`),
+and whatever still hides the player, the rows of shops and shacks that are one mesh each included, is cut open round the
+line of sight,
 and placed things over 5 m (arches, the colossus, screen masts) go transparent (`MapView.step_aside`).
 Outside the City a named thing over 5 m (most trees) that hides the player or who they fight fades to 15%, each as a whole,
 with the same `step_aside`; "Fade trees and buildings that hide you" on the Graphics page turns it off. Things without a name are
@@ -143,6 +163,15 @@ joins have no seam. It is looks only; the tile grid decides where you can walk. 
 `horizon.gd` (hills, the Dead Tower and its dead neighbours, matching the fog colour so far land has no edge).
 The far Dead Tower wears whatever the map puts on the near one's own tile (22, 116) with an "appears when": its lit windows
 (`object.tower_band_1` to `_5`) and crown light (`object.tower_beacon`), from 1 to 6 of `var.footing_band`. Try `::var footing_band 1`.
+
+**Air.** `client/scripts/region_air.gd` gives each stretch of country its own light, haze, sky, rain and drift, in tile rectangles that
+blend into each other as you walk: dusk over the Grainlands in the west, mist in the woods, a dark hollow under the Dead Tower, soot
+at the Cokeworks, a clear night over Pleasant Acres, weather on the causeway. A place says only what differs from the open country.
+The City (`Atmosphere.CITY`) and what lies below ground have a look of their own. `town_weather.gd` applies it with the rain.
+
+**Sound of a place.** `client/scripts/air_sound.gd` mixes quiet loops (rain, wind, crickets, woods, works, town, tower, below ground) by the
+`hear_` keys of the same table, the weather and how built up the place is. The loops are synthesised by `tools/audio/air_beds.py`.
+Settings > Sound has a slider for everything and one for these.
 
 ## Look
 Stylised rather than realistic: modest shapes, small flattened textures (`client/tools/stylize_textures.gd`, run after

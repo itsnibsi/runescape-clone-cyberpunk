@@ -8,10 +8,10 @@ parts = Array[Dictionary]([{"id": "body", "parent": "", "role": "body", "mesh": 
 {"id": "head", "parent": "body", "role": "head", "mesh": "res://models/neon/machines/sweeper_head.glb", "at": Vector3(0.000, 0.570, 0.060), "amp": 0.05},
 {"id": "arm", "parent": "body", "role": "arm", "mesh": "res://models/neon/machines/sweeper_arm.glb", "at": Vector3(0.560, 0.220, 0.050), "amp": 0.35, "phase": 0.1},
 {"id": "claw", "parent": "arm", "role": "arm", "mesh": "res://models/neon/machines/sweeper_claw.glb", "at": Vector3(0.200, -0.340, 0.120), "amp": 0.3, "phase": 0.1},
-{"id": "broom", "parent": "body", "role": "arm", "mesh": "res://models/neon/machines/sweeper_broom.glb", "at": Vector3(-0.560, 0.200, 0.050), "amp": 0.18, "phase": 0.6},
-{"id": "roller", "parent": "", "role": "spin", "mesh": "res://models/neon/machines/sweeper_roller.glb", "at": Vector3(0.000, 0.190, 0.520), "axis": Vector3(1.000, 0.000, 0.000), "speed": 14.0, "idle_speed": 2.5},
-{"id": "brush_l", "parent": "", "role": "spin", "mesh": "res://models/neon/machines/sweeper_brush.glb", "at": Vector3(0.520, 0.110, 0.460), "axis": Vector3(0.000, 1.000, 0.000), "speed": 13.0, "idle_speed": 3.0},
-{"id": "brush_r", "parent": "", "role": "spin", "mesh": "res://models/neon/machines/sweeper_brush.glb", "at": Vector3(-0.520, 0.110, 0.460), "axis": Vector3(0.000, 1.000, 0.000), "speed": -13.0, "idle_speed": -3.0},
+{"id": "broom", "parent": "body", "role": "arm", "mesh": "res://models/neon/machines/sweeper_broom.glb", "at": Vector3(-0.560, 0.200, 0.050), "amp": 0.45, "phase": 0.6},
+{"id": "roller", "parent": "", "role": "spin", "mesh": "res://models/neon/machines/sweeper_roller.glb", "at": Vector3(0.000, 0.190, 0.520), "axis": Vector3(1.000, 0.000, 0.000), "speed": 14.0, "idle_speed": 12.0},
+{"id": "brush_l", "parent": "", "role": "spin", "mesh": "res://models/neon/machines/sweeper_brush.glb", "at": Vector3(0.520, 0.110, 0.460), "axis": Vector3(0.000, 1.000, 0.000), "speed": 13.0, "idle_speed": 13.0},
+{"id": "brush_r", "parent": "", "role": "spin", "mesh": "res://models/neon/machines/sweeper_brush.glb", "at": Vector3(-0.520, 0.110, 0.460), "axis": Vector3(0.000, 1.000, 0.000), "speed": -13.0, "idle_speed": -13.0},
 {"id": "wheel_l", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/sweeper_wheel.glb", "at": Vector3(0.560, 0.240, -0.220), "amp": 0.6},
 {"id": "wheel_r", "parent": "", "role": "wheel", "mesh": "res://models/neon/machines/sweeper_wheel.glb", "at": Vector3(-0.560, 0.240, -0.220), "amp": 0.6}])
 walk_pace = 9.0

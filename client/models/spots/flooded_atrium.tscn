@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scripts/spot_water.gdshader" id="1"]
+[ext_resource type="Shader" path="res://scripts/spot_fish.gdshader" id="2"]
+[ext_resource type="PackedScene" path="res://models/neon/spots/atrium.glb" id="3"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+render_priority = 1
+shader = ExtResource("1")
+shader_parameter/silt = Color(0.16, 0.22, 0.28, 0.9)
+shader_parameter/panels = Color(0.62, 0.5, 0.3, 1)
+shader_parameter/shadows = 2
+shader_parameter/fish_length = 0.42
+shader_parameter/fish_width = 0.1
+shader_parameter/orbit = 0.34
+shader_parameter/swim = 0.07
+shader_parameter/churn = 0.08
+shader_parameter/ring_rate = 0.25
+shader_parameter/rings = 0.45
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(2.1, 2.1)
+
+[sub_resource type="ShaderMaterial" id="fish0"]
+render_priority = 1
+shader = ExtResource("2")
+shader_parameter/every = 8.0
+shader_parameter/length_ = 0.8
+shader_parameter/high = 0.45
+shader_parameter/air = 1.1
+shader_parameter/back = Color(0.24, 0.22, 0.2, 1)
+shader_parameter/belly = Color(0.7, 0.66, 0.56, 1)
+
+[sub_resource type="SphereMesh" id="ball"]
+radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 6
+
+[node name="FloodedAtrium" type="Node3D"]
+metadata/still = true
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+material_override = SubResource("water")
+mesh = SubResource("plane")
+visibility_range_end = 70.0
+
+[node name="Leap0" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("fish0")
+mesh = SubResource("ball")
+custom_aabb = AABB(-0.7, -0.3, -0.7, 1.4, 1.2, 1.4)
+visibility_range_end = 45.0
+
+[node name="Gear" parent="." instance=ExtResource("3")]

@@ -8,6 +8,8 @@ const OverheadLabel := preload("res://scripts/overhead_label.gd")
 const HitBadge := preload("res://scripts/hit_badge.gd")
 const Markup := preload("res://scripts/markup.gd")
 const Models := preload("res://scripts/models.gd")
+const Life := preload("res://scripts/life.gd")
+const WorkTools := preload("res://scripts/work_tools.gd")
 const PLAYER_MODEL := "characters/traveller.tscn"
 const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
@@ -31,6 +33,7 @@ const NAIL_HEIGHT := 1.0
 ## Metres a second: quick, but slow enough to be seen.
 const NAIL_SPEED := 28.0
 const NAIL_COLOR := Color(0.9, 0.88, 0.8)
+const REAR_BACK := 0.35  # radians, winding up
 const LUNGE := 0.3
 const BAR_SECONDS := 8.0
 ## While the bar shows, the name and what is said lift this many pixels, so they never sit on it at any zoom.
@@ -70,8 +73,17 @@ var _tag: Label3D
 var _role: Label3D
 var _mark: Label3D
 var _targeted := false
+var _placed := Vector2(INF, INF)  # the tile last placed on, the floor then, and where that is in the world
+var _placed_floor := 0.0
+var _placed_below := false
+var _placed_revision := 0
+var _placed_at := Vector3.ZERO
 var _mine := false
 var _near := true
+var _life: Life  # what an NPC is doing while it stands
+var _tools: WorkTools  # what is held while working
+var _shift := Vector3.ZERO  # how far a pose draws the body off its tile
+var _laid := false  # lying down, along the way it faces
 
 ## `model` is an NPC's model under `client/models/`; empty for a player.
 func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
@@ -106,6 +118,38 @@ func setup(id: int, mine: bool, display_name: String = "", model := "") -> void:
 	_speech.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_speech.visible = false
 	add_child(_speech)
+
+## Which kind of NPC this is, for what it does with itself while it stands (`life.gd`).
+func set_life(key: String) -> void:
+	if not _character.still:
+		_life = Life.new()
+		_life.setup(self, _character, key)
+
+func facing() -> float:
+	return _facing
+
+## The pose held while standing about, "" for none; and where the name hangs, for tests.
+func posed() -> String:
+	return _character.pose_name()
+
+func tag_point() -> Vector3:
+	return position + _tag.position.rotated(Vector3.UP, rotation.y)
+
+## A pose has begun (turn to `turned`, the body drawn `shift` off the tile) or ended (null): the name and bar follow.
+func settle(turned: Variant, shift: Vector3) -> void:
+	_shift = shift
+	_laid = _character.lying()
+	if turned != null:
+		_look = null
+		_facing = turned
+	_tag_height = _character.height() + 0.3
+	var over := shift.rotated(Vector3.UP, -_facing)  # the labels turn with the entity
+	_tag.position = Vector3(over.x, _tag_height, over.z)
+	for label: Label3D in [_role, _mark, _speech, _effect_label]:
+		if label != null:
+			label.position = _tag.position
+	if _bar != null:
+		_bar.position = Vector3(over.x, _character.height() + 0.12, over.z)
 
 ## Who they are, in a word or two, small under the name.
 func set_role(text: String) -> void:
@@ -280,6 +324,60 @@ func _write_effects() -> void:
 	_effect_label.text = "  ".join(_effects.keys())
 	_effect_label.visible = not _effects.is_empty()
 
+## Winding up a heavy blow at a tile: it rears back, and a mark on that tile fills until the blow lands. Zero seconds
+## calls it off.
+var _marked_tile: Node3D
+var _winding: Tween
+var wind_ups_shown := 0  # for tests
+
+func wind_up(tile: Vector2, seconds: float) -> void:
+	_end_wind_up()
+	if seconds <= 0.0:
+		return
+	wind_ups_shown += 1
+	var at := TileSpace.to_world(tile)
+	face(at)
+	_marked_tile = Node3D.new()
+	_marked_tile.top_level = true
+	add_child(_marked_tile)
+	_marked_tile.global_position = at
+	_mark_square(0.35, 0.05)
+	var filling := _mark_square(0.7, 0.06)
+	filling.scale = Vector3(0.05, 1.0, 0.05)
+	_winding = create_tween().set_parallel()
+	_winding.tween_property(filling, "scale", Vector3.ONE, seconds)
+	_winding.tween_property(_character, "rotation:x", -REAR_BACK, seconds * 0.4).set_ease(Tween.EASE_OUT)
+	_winding.chain().tween_callback(_end_wind_up)
+
+## Whether a blow is being wound up, for tests.
+func winding_up() -> bool:
+	return _marked_tile != null
+
+func _end_wind_up() -> void:
+	if _winding != null:
+		_winding.kill()
+		_winding = null
+	if _marked_tile != null:
+		_marked_tile.queue_free()
+		_marked_tile = null
+		create_tween().tween_property(_character, "rotation:x", 0.0, 0.12)
+
+func _mark_square(alpha: float, height: float) -> MeshInstance3D:
+	var square := MeshInstance3D.new()
+	var shape := PlaneMesh.new()
+	shape.size = Vector2(0.94, 0.94)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.albedo_color = Color(1.0, 0.42, 0.08, alpha)
+	paint.no_depth_test = true  # the one winding up is often big enough to stand on it
+	shape.material = paint
+	square.mesh = shape
+	square.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	square.position.y = height
+	_marked_tile.add_child(square)
+	return square
+
 ## How full the bar is (0 to 1), or -1 while it is not showing.
 func health_bar() -> float:
 	return _fill if _bar != null and _bar.visible else -1.0
@@ -315,6 +413,10 @@ func shoot(point: Vector3) -> void:
 
 ## Take a hit: knocked back a little.
 func flinch() -> void:
+	if _tools != null:
+		_tools.drop()
+	if _life != null:
+		_life.attend()
 	_jolt(Vector3(0.0, 0.0, -LUNGE * 0.6), 0.06, 0.18)
 
 ## How far the body is thrown out of place by a lunge or a flinch.
@@ -377,7 +479,7 @@ func _make_bar() -> void:
 	_bar = MeshInstance3D.new()
 	_bar.mesh = quad
 	_bar.material_override = material
-	_bar.position.y = _character.height() + 0.12 if not _character.still else 0.55
+	_bar.position = _shift.rotated(Vector3.UP, -_facing) + Vector3.UP * (_character.height() + 0.12 if not _character.still else 0.55)
 	_bar.visible = false
 	add_child(_bar)
 
@@ -385,10 +487,28 @@ func _make_bar() -> void:
 func bounds() -> AABB:
 	if _character.still:
 		return AABB(position - Vector3(0.45, 0.0, 0.45), Vector3(0.9, LOW, 0.9))
-	return AABB(position - Vector3(0.35, 0.0, 0.35), Vector3(0.7, _character.height(), 0.7))
+	var at := position + _shift
+	if _laid:
+		var long := Vector3(sin(_facing), 0.0, cos(_facing)).abs() * 0.95 + Vector3(0.35, 0.0, 0.35)
+		return AABB(at - Vector3(long.x, 0.0, long.z), Vector3(long.x * 2.0, maxf(_character.height(), LOW), long.z * 2.0))
+	return AABB(at - Vector3(0.35, 0.0, 0.35), Vector3(0.7, _character.height(), 0.7))
 
-## Work at the thing on this tile (tile indices), or stop with null.
-func set_working(at: Variant) -> void:
+## What is in the hands for a job, "" for nothing.
+func holding() -> String:
+	return _tools.holding() if _tools != null else ""
+
+## Something bit: the float dips, if a line is out.
+func bite() -> void:
+	if _tools != null:
+		_tools.bite()
+
+## Work at the thing on this tile (tile indices) with `tool` (an item key, "" for none), or stop with null.
+func set_working(at: Variant, tool := "") -> void:
+	if _tools == null and not tool.is_empty():
+		_tools = WorkTools.new()
+		_tools.setup(_character)
+	if _tools != null:
+		_tools.take(tool if at != null else "", at if at != null else Vector2.ZERO)
 	_character.working = at != null
 	if at != null:
 		face(TileSpace.to_world(at))
@@ -408,6 +528,8 @@ func working() -> bool:
 
 ## Turn (over the next frames) towards a world position.
 func face(point: Vector3) -> void:
+	if _life != null:
+		_life.attend()
 	_look = point
 	_stood = false
 	_turn_to(point)
@@ -428,16 +550,33 @@ func snap(tile: Vector2) -> void:
 
 ## Move to `tile` and turn smoothly towards the direction of travel.
 func place(tile: Vector2, delta: float) -> void:
-	var target := TileSpace.to_world(tile)
-	if Vector2(target.x - position.x, target.z - position.z).length() > 0.001:
+	# Looking up the ground's height is most of the work here, and most people stand where they stood last frame.
+	if tile != _placed or TileSpace.floor_y != _placed_floor or TileSpace.below != _placed_below or TileSpace.revision != _placed_revision:
+		_placed = tile
+		_placed_floor = TileSpace.floor_y
+		_placed_below = TileSpace.below
+		_placed_revision = TileSpace.revision
+		_placed_at = TileSpace.to_world(tile)
+	var target := _placed_at
+	var moving := Vector2(target.x - position.x, target.z - position.z).length() > 0.001
+	if _life != null:
+		_life.tick(delta, moving)
+	if _tools != null:
+		_tools.tick(moving)
+	if moving:
 		if _stood:
 			_look = null  # setting off again
 		_turn_to(target)
 	elif _look != null:
 		_stood = true
 		_turn_to(_look)
-	rotation.y = lerp_angle(rotation.y, _facing, minf(1.0, TURN_SPEED * delta))
-	position = target
+	# Only when it differs: setting a transform, even to what it was, moves every mesh of the person in the renderer,
+	# and most people are standing still.
+	var turned := lerp_angle(rotation.y, _facing, minf(1.0, TURN_SPEED * delta))
+	if not is_equal_approx(turned, rotation.y):
+		rotation.y = turned
+	if position != target:
+		position = target
 
 ## Dress in these worn models and nothing else (see `character.gd`).
 func wear(models: Array) -> void:

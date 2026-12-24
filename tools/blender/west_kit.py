@@ -826,11 +826,188 @@ piece("siding_hut", 613, (5, 4), last_siding, [(0.9, -2.3, 2.2, 1.8, 7.0)], grim
 
 # ================================================================ Greenhouse Seven and the Western Range
 GLASS = [(0.42, 0.52, 0.50), (0.36, 0.46, 0.45), (0.48, 0.57, 0.53)]
+LEAF = [(0.22, 0.42, 0.08), (0.28, 0.50, 0.10), (0.18, 0.34, 0.08)]
+BEAN = [(0.40, 0.58, 0.12), (0.34, 0.52, 0.10), (0.46, 0.62, 0.16)]
+LETTUCE = [(0.52, 0.72, 0.24), (0.44, 0.64, 0.18)]
+RED_LEAF = [(0.36, 0.08, 0.14), (0.44, 0.12, 0.18)]
+BIG_LEAF = [(0.16, 0.36, 0.12), (0.22, 0.44, 0.14)]
+TOMATO = [(0.80, 0.08, 0.03), (0.86, 0.20, 0.03), (0.70, 0.05, 0.03)]
+SQUASH = [(0.90, 0.42, 0.03), (0.82, 0.54, 0.08), (0.62, 0.66, 0.34)]
+STRAW = [(0.56, 0.42, 0.18), (0.44, 0.30, 0.12), (0.62, 0.50, 0.26)]
+PVC = [(0.66, 0.66, 0.62), (0.58, 0.57, 0.52), (0.50, 0.53, 0.52)]
+HOSE = [(0.16, 0.17, 0.19)]
+TAPE = [(0.86, 0.46, 0.05)]
+VIOLET = (0.62, 0.34, 0.95)
+
+
+def leaf(m, at, size, palette, yaw, droop=0.25):
+    """A folded leaf from its stalk end: a closed sliver, so that it has no back to lose."""
+    ahead = Vector((math.cos(yaw), math.sin(yaw), 0.0))
+    side = Vector((-ahead.y, ahead.x, 0.0))
+    a = Vector(at)
+    mid = a + ahead * size * 0.5
+    points = [a, mid + side * size * 0.36 + Vector((0, 0, size * 0.16)), a + ahead * size - Vector((0, 0, size * droop)),
+              mid - side * size * 0.36 + Vector((0, 0, size * 0.16))]
+    verts = [m.small.verts.new(p) for p in points]
+    base = m.rng.choice(palette)
+    shade = m.rng.uniform(0.85, 1.12)
+    for tri in ((0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)):
+        face = m.small.faces.new([verts[k] for k in tri])
+        for loop in face.loops:
+            loop[m.small_colour] = (*(min(c * shade, 1.0) for c in base), 1.0)
+
+
+def fruit(m, at, r, palette, flat=1.0):
+    made = bmesh.ops.create_icosphere(m.small, subdivisions=1, radius=r,
+                                      matrix=Matrix.Translation(at) @ Matrix.Diagonal((1.0, 1.0, flat, 1.0)))
+    base = m.rng.choice(palette)
+    for face in {f for v in made["verts"] for f in v.link_faces}:
+        for loop in face.loops:
+            loop[m.small_colour] = (*base, 1.0)
+
+
+def trough(m, rng, x, y, width, soil=True):
+    """A raised bed of old boards; the soil's top is at 0.92."""
+    for side in (-0.62, 0.62):
+        m.box((x, y + side, 0.72), (width, 0.09, 0.44), WOOD if rng.random() < 0.8 else SHEET)
+    for end in (-width / 2, width / 2):
+        m.box((x + end, y, 0.72), (0.09, 1.2, 0.44), WOOD)
+    if soil:
+        m.box((x, y, 0.82), (width - 0.1, 1.16, 0.2), SOIL)
+
+
+def greens(m, rng, x, y, width):
+    """Two tiers of gutter on a rack, heads of lettuce in them, some of them picked."""
+    for end in (-width / 2 + 0.1, width / 2 - 0.1):
+        for side in (-0.55, 0.45):
+            m.box((x + end, y + side, 1.05), (0.07, 0.07, 1.1), GALV)
+    for dy, z in ((-0.45, 0.82), (0.35, 1.5)):
+        m.box((x, y + dy, z), (width - 0.05, 0.42, 0.13), PVC)
+        m.box((x, y + dy, z + 0.07), (width - 0.15, 0.3, 0.02), SOIL)
+        palette = RED_LEAF if rng.random() < 0.25 else LETTUCE
+        for k in range(4):
+            if rng.random() < 0.12:
+                continue
+            at = (x - width / 2 + 0.22 + k * (width - 0.44) / 3, y + dy, z + 0.09)
+            turn = rng.uniform(0, PI)
+            for n in range(6):
+                leaf(m, at, rng.uniform(0.2, 0.27), palette, turn + n * PI / 3, -0.35)
+            for n in range(3):
+                leaf(m, at, 0.14, palette, turn + n * 2.1, -0.9)
+
+
+def tomatoes(m, rng, x, y, width):
+    """Vines up strings to a wire, red low down where they have ripened."""
+    trough(m, rng, x, y, width)
+    for end in (-width / 2 + 0.06, width / 2 - 0.06):
+        m.box((x + end, y, 1.85), (0.08, 0.08, 1.9), WOOD)
+    beam(m, (x - width / 2, y, 2.76), (x + width / 2, y, 2.76), 0.04, GALV)
+    for k in range(4):
+        px = x - width / 2 + 0.24 + k * (width - 0.48) / 3
+        top = 2.76 if rng.random() < 0.85 else 2.0
+        lean = rng.uniform(-0.08, 0.08)
+        beam(m, (px, y, 0.92), (px + lean, y, 2.76), 0.02, STRAW)
+        z = 1.02
+        while z < top - 0.1:
+            at = (px + lean * (z - 0.92) / 1.84, y, z)
+            turn = rng.uniform(0, 2 * PI)
+            for n in range(3):
+                leaf(m, at, rng.uniform(0.22, 0.34), LEAF, turn + n * 2.1)
+            if z < 2.1 and rng.random() < 0.6:
+                for n in range(rng.randint(2, 4)):
+                    fruit(m, (at[0] + rng.uniform(-0.12, 0.12), y - rng.uniform(0.08, 0.2), z - 0.05 - n * 0.05), 0.065,
+                          TOMATO)
+            z += 0.19
+
+
+def beans(m, rng, x, y, width):
+    """Canes leaning into each other over the bed, the climbers thick on them."""
+    trough(m, rng, x, y, width)
+    beam(m, (x - width / 2, y, 2.3), (x + width / 2, y, 2.3), 0.05, WOOD)
+    for k in range(4):
+        px = x - width / 2 + 0.18 + k * (width - 0.36) / 3
+        for side in (-0.5, 0.5):
+            foot, head = Vector((px, y + side, 0.9)), Vector((px + rng.uniform(-0.05, 0.05), y - side * 0.12, 2.45))
+            beam(m, foot, head, 0.035, STRAW)
+            for n in range(10):
+                t = (n + rng.random() * 0.6) / 11
+                at = foot.lerp(head, t)
+                leaf(m, at, rng.uniform(0.17, 0.26), BEAN, rng.uniform(0, 2 * PI))
+                if n % 4 == 1:
+                    m.box((at.x + 0.06, at.y + side * 0.2, at.z - 0.14), (0.035, 0.035, 0.24), LETTUCE)
+
+
+def squash(m, rng, x, y, width):
+    """Broad leaves over the whole bed and out of it, the fruit under them."""
+    trough(m, rng, x, y, width)
+    for n in range(26):
+        at = (x + rng.uniform(-width / 2 + 0.15, width / 2 - 0.15), y + rng.uniform(-0.45, 0.45), rng.uniform(0.98, 1.3))
+        leaf(m, at, rng.uniform(0.32, 0.48), BIG_LEAF, rng.uniform(0, 2 * PI), 0.1)
+    for n in range(rng.randint(3, 4)):
+        at = (x + rng.uniform(-width / 2 + 0.25, width / 2 - 0.25), y - rng.uniform(0.3, 0.65), 1.08)
+        r = rng.uniform(0.15, 0.23)
+        fruit(m, at, r, SQUASH, 0.72)
+        m.box((at[0], at[1], at[2] + r * 0.76), (0.04, 0.04, 0.09), WOOD)
+
+
+def dead(m, rng, x, y, width):
+    """A bed nobody saved: stalks gone to straw, leaves down, a cane fallen."""
+    trough(m, rng, x, y, width)
+    for k in range(7):
+        px, py = x + rng.uniform(-width / 2 + 0.2, width / 2 - 0.2), y + rng.uniform(-0.4, 0.4)
+        top = (px + rng.uniform(-0.3, 0.3), py + rng.uniform(-0.2, 0.2), rng.uniform(1.25, 2.0))
+        beam(m, (px, py, 0.9), top, 0.028, STRAW)
+        for n in range(3):
+            leaf(m, (top[0], top[1], top[2] - n * 0.22), rng.uniform(0.16, 0.26), STRAW, rng.uniform(0, 2 * PI), 1.1)
+    beam(m, (x - width / 2, y - 0.5, 0.95), (x + width / 2 - 0.1, y + 0.3, 1.45), 0.04, STRAW)
+    for n in range(8):
+        leaf(m, (x + rng.uniform(-0.6, 0.6), y + rng.uniform(-0.45, 0.45), 0.95), 0.2, STRAW, rng.uniform(0, 2 * PI), 0.0)
+
+
+def fallow(m, rng, x, y, width):
+    """Dug over and waiting, with what was left on it."""
+    trough(m, rng, x, y, width)
+    for k in range(3):
+        m.box((x - 0.35 + rng.uniform(-0.03, 0.03), y, 0.96 + k * 0.1), (0.55, 0.4, 0.07), PVC if k % 2 else GALV,
+              (0, 0, rng.uniform(-0.2, 0.2)))
+    cyl(m, (x + 0.35, y - 0.15, 1.08), 0.16, 0.32, GREEN, 10, top=0.19)
+    beam(m, (x + 0.1, y + 0.45, 0.95), (x + 0.65, y + 0.2, 1.0), 0.05, WOOD)
+
+
+def drip(m, rng, x, y, step):
+    """The line over a row, a dropper to each plant, taped where it split."""
+    z = 1.2
+    beam(m, (x - step / 2, y + 0.55, z), (x + step / 2, y + 0.55, z), 0.075, HOSE)
+    for k in range(3):
+        px = x - step / 3 + k * step / 3
+        beam(m, (px, y + 0.55, z), (px, y + 0.2, 1.02), 0.022, HOSE)
+    if rng.random() < 0.3:
+        m.box((x + rng.uniform(-0.4, 0.4), y + 0.55, z), (0.16, 0.085, 0.085), TAPE)
+
+
+def lamp(m, rng, x, y, state):
+    """A grow lamp on two chains. `state`: lit, out, or hanging by one end."""
+    tilt = 0.55 if state == "hung" else rng.uniform(-0.03, 0.03)
+    z = 2.98 if state != "hung" else 2.68
+    m.box((x, y, z), (1.15, 0.24, 0.09), SHEET if rng.random() < 0.3 else STEEL, (0, tilt, 0))
+    if state == "lit":
+        m.box((x, y, z - 0.06), (1.02, 0.17, 0.035), VIOLET, (0, tilt, 0), glow=True)
+        # the tubes show under the front lip, which is what is seen from above
+        m.box((x, y - 0.13, z - 0.035), (1.02, 0.03, 0.06), VIOLET, (0, tilt, 0), glow=True)
+    for end in ((-0.5,) if state == "hung" else (-0.5, 0.5)):
+        beam(m, (x + end * math.cos(tilt), y, z - end * math.sin(tilt)), (x + end, y, 3.5), 0.018, GALV)
+
+
+CROPS = {"g": greens, "t": tomatoes, "b": beans, "s": squash, "d": dead, "e": fallow}
+# A bay a letter, west to east: the front row is the low one, so that what is behind it shows.
+ROWS = ((-2.6, "ggsgeggsdggesg"), (0.0, "bbbdbtbbbetbbd"), (2.6, "ttttbtdttttett"))
+LAMPS = ("lllolllhllllol", "lolllllloldlll", "llllhlololllll")
 
 
 def greenhouse(m, rng):
     w, d, h, rise = 23.0, 9.0, 3.0, 2.2
     m.box((0, 0, 0.25), (w + 0.3, d + 0.3, 0.5), BRICK)
+    m.box((0, 0, 0.51), (w - 0.1, d - 0.1, 0.04), WEATHERED)
     n = 14
     step = w / n
     for i in range(n + 1):
@@ -838,25 +1015,41 @@ def greenhouse(m, rng):
         for side in (-1, 1):
             m.box((x, side * d / 2, 0.5 + h / 2), (0.12, 0.12, h), WHITE)
             beam(m, (x, side * d / 2, 0.5 + h), (x, 0, 0.5 + h + rise), 0.1, WHITE)
+        if i % 2 == 0:
+            beam(m, (x, -d / 2, 0.5 + h), (x, d / 2, 0.5 + h), 0.07, GALV)
     beam(m, (-w / 2, 0, 0.5 + h + rise), (w / 2, 0, 0.5 + h + rise), 0.14, WHITE)
     slope = math.atan2(rise, d / 2)
     for i in range(n):
         x = -w / 2 + (i + 0.5) * step
         for side in (-1, 1):
             r = rng.random()
-            if r < 0.72:
-                m.box((x, side * d / 2, 0.5 + h * 0.72), (step - 0.14, 0.05, h * 0.5), GLASS)
+            if r < 0.8:
+                if r < 0.07:  # a repair in whatever was to hand
+                    m.box((x, side * d / 2, 0.5 + h * 0.72), (step - 0.14, 0.05, h * 0.5), SHEET)
+                else:
+                    m.box((x, side * d / 2, 0.5 + h * 0.72), (step - 0.14, 0.02, h * 0.5), GLASS, pane=True)
+                    m.box((x, side * d / 2, 0.5 + h * 0.72), (0.04, 0.05, h * 0.5), WHITE)
             m.box((x, side * d / 2, 0.5 + h * 0.22), (step - 0.14, 0.05, h * 0.42), WHITE if rng.random() < 0.8 else SHEET)
             if rng.random() < (0.3 if side < 0 else 0.75):
-                pal = SHEET if rng.random() < 0.12 else GLASS
-                m.box((x, side * d / 4, 0.5 + h + rise / 2), (step - 0.12, math.hypot(d / 2, rise) - 0.1, 0.05), pal, (-side * slope, 0, 0))
-        # the beds inside, seen through the missing roof
-        for y in (-2.6, 0.0, 2.6):
-            m.box((x, y, 0.75), (step - 0.3, 1.5, 0.5), WOOD)
-            hh = rng.uniform(0.4, 1.7)
-            m.box((x, y, 1.0 + hh / 2), (step * 0.6, 1.1, hh), VINE if rng.random() < 0.75 else DRY)
-        if i % 3 == 1:
-            m.box((x, 0, 3.75), (1.2, 0.22, 0.12), (1.0, 0.82, 0.55), glow=True)
+                turn = (-side * slope, 0, 0)
+                size = (step - 0.12, math.hypot(d / 2, rise) - 0.1)
+                centre = (x, side * d / 4, 0.5 + h + rise / 2)
+                if rng.random() < 0.12:
+                    m.box(centre, (*size, 0.05), SHEET, turn)
+                else:
+                    m.box(centre, (*size, 0.02), GLASS, turn, pane=True)
+        for row, (y, letters) in enumerate(ROWS):
+            crop = letters[i]
+            CROPS[crop](m, rng, x, y, step - 0.22)
+            drip(m, rng, x, y, step)
+            if crop != "e":
+                lamp(m, rng, x, y, {"l": "lit", "o": "out", "h": "hung", "d": "out"}[LAMPS[row][i]])
+    # The water: a drum at the west end, a pump patched onto it and the header the lines hang from.
+    west = -w / 2 + 0.22
+    cyl(m, (west + 0.15, -3.85, 1.15), 0.42, 1.2, [(0.05, 0.18, 0.36)], 14)
+    m.box((west + 0.15, -3.85, 1.85), (0.4, 0.3, 0.2), YELLOW)
+    beam(m, (west + 0.1, -3.85, 1.2), (west + 0.1, 3.15, 1.2), 0.09, PVC)
+    m.box((west + 0.1, -1.3, 1.2), (0.13, 0.3, 0.13), TAPE)
     door(m, -6.0, -d / 2 - 0.05, GREEN, 1.6, 2.4)
     m.box((-6.0, -d / 2 - 0.15, 3.15), (1.0, 0.08, 0.85), WHITE)
     m.box((-6.0, -d / 2 - 0.2, 3.45), (0.7, 0.04, 0.14), DARK)

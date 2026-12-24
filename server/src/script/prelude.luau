@@ -87,6 +87,17 @@ function trade(price, currency)
     return yield("trade", price, currency)
 end
 
+-- In a `death:` handler: leave everything carried in a recovery cache where they fell, for `ticks` in the world. False if
+-- nothing was carried; an earlier cache then stays as it is.
+function drop_pack(ticks)
+    return yield("drop_pack", ticks)
+end
+
+-- In a `death:` handler: take up to `amount` of `currency` out of the bank. Returns how much there was to take.
+function bill(amount, currency)
+    return yield("bill", amount, currency)
+end
+
 function open_bank()
     yield("open_bank")
 end
@@ -94,6 +105,11 @@ end
 -- Open `shop`'s window, or that of whoever is being talked to. False if there is none.
 function open_shop(shop)
     return yield("open_shop", shop)
+end
+
+-- Show where the trams go from the board the player stands by. False if there is no board.
+function open_departures()
+    return yield("open_departures")
 end
 
 function var(key)
@@ -140,8 +156,8 @@ function hp.strike(target, amount, kind)
     return yield("hp_strike", entity(target), amount, kind or "hit")
 end
 
--- One of the numbers a swing is made of for a creature: "attack", "strength", "defence", "accuracy", "damage",
--- "armour", "speed" (beats between swings), "boost" (percent on the chance to hit) or "range" (0 fights hand to hand).
+-- One of the numbers an attack is made of for a creature: "attack", "strength", "defence", "accuracy", "damage",
+-- "armour", "speed" (beats between attacks), "boost" (percent on the chance to hit) or "range" (0 fights hand to hand).
 function combat_stat(target, stat)
     return yield("combat_stat", entity(target), stat)
 end
@@ -157,10 +173,20 @@ function take_shot(target)
     return yield("take_shot", entity(target))
 end
 
--- One number of an ability, named by the swing's `option`: "accuracy", "hits", "hit" (with an index from 1: percent of
--- the largest hit), "bleed_percent", "bleed_beats" or "stun". 0 when there is none.
+-- One number of an ability, named by the attack's `option`: "accuracy", "hits", "hit" (with an index from 1: percent of
+-- the largest hit), "bleed_percent", "bleed_beats", "stun", "guard_percent", "guard_beats", "heal" or "sure". 0 when there is none.
 function ability(option, name, index)
     return yield("ability", option, name, index)
+end
+
+-- The run's owner turns aside `percent` of what hits them for `beats`.
+function guard(percent, beats)
+    yield("guard", percent, beats)
+end
+
+-- The owner's next hit cannot miss, if it comes within `beats`.
+function sure(beats)
+    yield("sure", beats)
 end
 
 -- Leave a bleed ("bleed", hit points, beats) or a stun ("stun", beats) on `target`.
@@ -173,6 +199,22 @@ end
 
 function relocate()
     return yield("relocate")
+end
+
+-- The run's owner winds up at the tile `target` is on: everyone who sees it is shown, and it stands still for `beats`.
+-- Follow it with `wait_ticks(beats * 6)`, then ask `on_mark`.
+function mark(target, beats)
+    yield("mark", entity(target), beats)
+end
+
+-- The wind-up is over: whether `target` is still on the marked tile.
+function on_mark(target)
+    return yield("on_mark", entity(target))
+end
+
+-- Creatures that start fights, within `tiles` of the run's owner, come for them. Returns how many did.
+function noise(tiles)
+    return yield("noise", tiles)
 end
 
 function move_to(x, y, level)
@@ -211,9 +253,9 @@ function on_event(key, run)
     elseif kind == "object" then
         return on_object(def, option, run)
     end
-    -- What the engine raises: `swing:<npc>`, `swing:player`, `hit:*`, `work:<object or npc>`, `make:<object>`...
+    -- What the engine raises: `attack:<npc>`, `attack:player`, `hit:*`, `work:<object or npc>`, `make:<object>`...
     local event, who = string.match(key, "^(%a+):(.+)$")
-    if event == "swing" or event == "hit" or event == "deal" or event == "fell" or event == "eat" or event == "work" or event == "make" or event == "buy" or event == "sell" then
+    if event == "attack" or event == "hit" or event == "deal" or event == "fell" or event == "eat" or event == "work" or event == "make" or event == "buy" or event == "sell" or event == "death" or event == "ability" then
         return on_engine_event(event, who, run)
     end
     error("unknown event key " .. key)

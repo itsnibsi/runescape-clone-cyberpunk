@@ -93,7 +93,8 @@ To move a hotspot, change its place in the map, its drone's, and `places` in `ob
 
 ## Making
 - Click the workbench (`Fabricate`) or the cookfire (`Cook`), or use an ingredient on it, for the make window: a line per
-  recipe with what it takes, dimmed until the level and ingredients are there.
+  recipe with what it takes, dimmed until the level and ingredients are there. What can be made now is on top. It lists what
+  you have the level for and the next two things; the rest is behind "Show N more", and six lines show at once.
 - Using an ingredient skips the window and makes one when there is nothing to choose: you carry exactly one of it, one
   recipe at that station takes it, and it can be made now. So a lone raw fish just cooks; scrap steel, which several
   recipes take, still asks.
@@ -123,6 +124,16 @@ Give an object, or an NPC that stands in the water (`in_water`), the skill's opt
 
 ```toml
 data.gather = { stat = "stat.salvaging", level = 5, xp = 20, item = "item.copper_wire", tool = "item.pry_bar", chance = [45, 85] }
+```
+
+**Several ways to work it.** `ways` names menu options and what each does differently; the thing's `options` lists them, the left
+click's first. Each may set `count` (how many a success brings; XP is for each), `chance`, `turn_beats` and
+`noise` (tiles off that a success is heard, `combat.md`); what it leaves out is as
+the thing says. The wire shutter is the first: *Pry*, and *Rip* for two at a time, which draws rats.
+
+```toml
+options = ["Pry", "Rip"]
+data.gather = { ..., ways = { Pry = {}, Rip = { count = 2, noise = 8 } } }
 ```
 
 Place it on a map (`docs/design/maps.md`). Fishing spots are NPCs, not objects, so that they can move.

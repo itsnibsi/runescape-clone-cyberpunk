@@ -3,9 +3,9 @@
 use super::combat::Event;
 use super::interaction::{Action, Target};
 use super::player::PlayerId;
-use super::runs::SwingState;
+use super::runs::AttackState;
 use super::{Outbound, World};
-use crate::script::{AbilityField, Affliction};
+use crate::script::{AbilityField, Affliction, EngineEvent};
 use shared::combat::{AbilityKind, BLEED_EVERY_BEATS, GLOBAL_COOLDOWN_BEATS};
 use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32};
 use shared::content::AbilityDef;
@@ -206,10 +206,10 @@ impl World {
     pub(super) fn use_queued_ability(&mut self, id: u32, target: u32) {
         // The script that rolls its blows must be free to; if it is not (or its time this tick is spent) the ability
         // waits, whole, for the next tick instead of being spent on nothing.
-        match self.swing_state(id) {
-            SwingState::Ready => {}
-            SwingState::Deferred => return self.note_deferred(1),
-            SwingState::Busy | SwingState::Unbound => return,
+        match self.attack_state(id) {
+            AttackState::Ready => {}
+            AttackState::Deferred => return self.note_deferred(1),
+            AttackState::Busy | AttackState::Unbound => return,
         }
         if let Some((ability, def)) = self.usable(PlayerId(id)) {
             self.use_ability(PlayerId(id), ability, &def, Some(target));
@@ -260,14 +260,12 @@ impl World {
             // It starts the global cooldown and leaves the swing timer alone.
             if let Some(player) = self.players.get_mut(&id) {
                 player.creature.ready_at = tick + ticks(u32::from(GLOBAL_COOLDOWN_BEATS));
-                player.creature.sure_until = tick + ticks(def.sure);
                 player.charge = player.charge.saturating_sub(def.charge);
                 player.waits_dirty = true;
             }
         } else {
             self.commit(id.0, speed);
         }
-        let max = self.max_health_for(id.0);
         let Some(player) = self.players.get_mut(&id) else {
             return;
         };
@@ -281,23 +279,44 @@ impl World {
         if def.cooldown > 0 {
             player.cooldowns.insert(ability, tick + ticks(def.cooldown));
         }
-        if let Some(guard) = def.guard {
-            player.creature.guarded_until = tick + ticks(guard.beats);
-            player.creature.guard_percent = guard.percent;
-            self.show_effect(id.0, Effect::Guarding, guard.beats);
-        }
-        if def.heal > 0
-            && let Some(player) = self.players.get_mut(&id)
-        {
-            let healed = player.creature.health + max * def.heal / 100;
-            player.creature.health = healed.min(max);
-            self.tell_health(id.0);
+        if def.guard.is_some() || def.heal > 0 || def.sure > 0 {
+            self.raise_ability(id, ability);
         }
         let Some(target) = target else {
             return;
         };
         // One script owns every blow, the bleed and the stun.
-        self.raise_swing(id.0, target, &ability.to_string());
+        self.raise_attack(id.0, target, &ability.to_string());
+    }
+
+    /// Let the script do what an ability does for whoever used it, to the end and at once.
+    fn raise_ability(&mut self, id: PlayerId, ability: u32) {
+        let (Some(actor), Some(scripts)) = (self.script_entity(id.0), self.scripts.as_ref()) else {
+            return;
+        };
+        let option = ability.to_string();
+        let event = EngineEvent::Ability {
+            actor: &actor,
+            option: &option,
+        };
+        let Some(script) = scripts.start_event(&event) else {
+            return;
+        };
+        self.script_runs += 1;
+        let key = script.key().to_string();
+        let mut out = Vec::new();
+        self.run_to_end(id.0, script, &key, &mut out);
+        self.pending_out.append(&mut out);
+    }
+
+    /// `entity` turns aside `percent` of what hits it for `beats`.
+    pub(super) fn guard(&mut self, entity: u32, percent: u32, beats: u32) {
+        let until = self.tick + ticks(beats);
+        if let Some(c) = self.creature_mut(entity) {
+            c.guarded_until = until;
+            c.guard_percent = percent;
+            self.show_effect(entity, Effect::Guarding, beats);
+        }
     }
 
     /// What a script asks to know of an ability, 0 for what is not there.
@@ -316,6 +335,10 @@ impl World {
             AbilityField::BleedPercent => def.bleed.map_or(0, |b| b.percent),
             AbilityField::BleedBeats => def.bleed.map_or(0, |b| b.beats),
             AbilityField::Stun => def.stun,
+            AbilityField::GuardPercent => def.guard.map_or(0, |g| g.percent),
+            AbilityField::GuardBeats => def.guard.map_or(0, |g| g.beats),
+            AbilityField::Heal => def.heal,
+            AbilityField::Sure => def.sure,
         }
     }
 

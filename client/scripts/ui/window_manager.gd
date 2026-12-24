@@ -85,6 +85,8 @@ func _ready() -> void:
 func add_window(id: String, title: String, content: Control, min_size: Vector2, default_rect: Rect2,
 		max_size := Vector2.INF) -> void:
 	_specs[id] = {"title": title, "content": content, "min": min_size, "max": max_size, "home": default_rect}
+	if content.has_signal(&"height_changed"):
+		content.connect(&"height_changed", _sync, CONNECT_DEFERRED)
 	_layout = _defaults()
 	_sync()
 
@@ -446,7 +448,8 @@ func _on_tab(id: String, at: Vector2) -> void:
 		_report(before)
 
 func _start_drag(kind: String, id: String, at: Vector2) -> void:
-	_drag = {"kind": kind, "id": id, "from": at, "rect": window_rect(id), "before": serialize()}
+	_drag = {"kind": kind, "id": id, "from": at, "rect": window_rect(id), "before": serialize(),
+		"height": Layout.frame_of(_layout, id).h}
 	# What is being dragged goes on top.
 	var frame := Layout.frame_of(_layout, id)
 	_layout.frames.erase(frame)
@@ -495,7 +498,10 @@ func _drag_to(at: Vector2, free: bool) -> void:
 	if delta == Vector2.ZERO:
 		return
 	_show_guides(rect, id, _drag.get("edges", Vector2i.ZERO))
-	Layout.frame_of(_layout, id).merge(Layout.anchor(rect, size), true)
+	var frame := Layout.frame_of(_layout, id)
+	frame.merge(Layout.anchor(rect, size), true)
+	if _drag.get("edges", Vector2i.ZERO).y == 0:
+		frame.h = maxf(frame.h, _drag.height)  # a window drawn shorter than it may be keeps what it may be
 	_sync()
 
 ## `from` with the dragged sides moved by `delta`: within the size limits and the screen, the other sides unmoved.
@@ -643,6 +649,10 @@ func _rect_of(frame: Dictionary) -> Rect2:
 	var wanted := frame.duplicate()
 	wanted.w = minf(wanted.w, limits[1].x)
 	wanted.h = minf(wanted.h, limits[1].y)
+	# Contents that know their height (the tracker) have no empty box under them; the set height is the most they take.
+	var content: Control = _specs[frame.tabs[0]].content
+	if frame.tabs.size() == 1 and not _editing and _drag.get("kind", "") != "resize" and content.has_method(&"wanted_height"):
+		wanted.h = minf(wanted.h, content.wanted_height() + UiWindow.around(_titled(frame)))
 	return Layout.place(wanted, size, limits[0])
 
 ## Whether a handle above frame `i` would be on screen and clear of other windows, where it cannot be buried. The

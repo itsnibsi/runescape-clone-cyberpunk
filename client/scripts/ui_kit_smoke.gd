@@ -192,6 +192,9 @@ func _shop() -> Variant:
 	var after := [shop.size, shop.money_text(), shop.total_text(), shop.name_label.text, shop.quantity]
 	if not wrong.is_empty() or before != after or shop.quantity != 2 or shop.shelf.selected != 5:
 		return "made again the shop went from %s to %s %s" % [before, after, wrong]
+	shop.tab_button(0).pressed.emit()
+	if shop.shelf.selected != 5 or shop.trade_button.text != "Buy 2":
+		return "pressing the open page left slot %d picked and the button '%s'" % [shop.shelf.selected, shop.trade_button.text]
 	shop.trade_button.pressed.emit()
 	shop.entries("shelf", 5)[3].run.call()
 	shop.show_tab(1)

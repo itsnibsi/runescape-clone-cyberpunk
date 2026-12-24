@@ -237,7 +237,7 @@ impl Keys {
             },
             "ability" => {
                 let id = text(values.next())?.parse::<u32>().map_err(|_| {
-                    "an ability is named by its number, as a swing's option".to_string()
+                    "an ability is named by its number, as an attack's option".to_string()
                 })?;
                 let word = text(values.next())?;
                 let field = match word.as_str() {
@@ -247,14 +247,29 @@ impl Keys {
                     "bleed_percent" => AbilityField::BleedPercent,
                     "bleed_beats" => AbilityField::BleedBeats,
                     "stun" => AbilityField::Stun,
+                    "guard_percent" => AbilityField::GuardPercent,
+                    "guard_beats" => AbilityField::GuardBeats,
+                    "heal" => AbilityField::Heal,
+                    "sure" => AbilityField::Sure,
                     other => {
                         return Err(format!(
-                            "{other:?} is not an ability number (accuracy, hits, hit, bleed_percent, bleed_beats, stun)"
+                            "{other:?} is not an ability number (accuracy, hits, hit, bleed_percent, bleed_beats, stun, guard_percent, guard_beats, heal, sure)"
                         ));
                     }
                 };
                 Request::AbilityStat { id, field }
             }
+            "guard" => Request::Guard {
+                percent: amount(values.next(), 1)?.min(100),
+                beats: amount(values.next(), 1)?,
+            },
+            "mark" => Request::Mark {
+                target: entity(values.next())?,
+                beats: amount(values.next(), 1)?,
+            },
+            "on_mark" => Request::OnMark(entity(values.next())?),
+            "noise" => Request::Noise(amount(values.next(), 1)?),
+            "sure" => Request::Sure(amount(values.next(), 1)?),
             "afflict" => {
                 let target = entity(values.next())?;
                 let kind = match text(values.next())?.as_str() {
@@ -344,7 +359,13 @@ impl Keys {
                 }
                 Request::Trade { price, currency }
             }
+            "drop_pack" => Request::DropPack(amount(values.next(), 1)?),
+            "bill" => Request::Bill {
+                amount: amount(values.next(), 0)?,
+                currency: self.item(values.next())?,
+            },
             "open_bank" => Request::OpenBank,
+            "open_departures" => Request::OpenDepartures,
             "open_shop" => Request::OpenShop(self.shop(values.next())?),
             "var" => {
                 let var = self.var(values.next())?;

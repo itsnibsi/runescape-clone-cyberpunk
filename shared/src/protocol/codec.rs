@@ -170,6 +170,11 @@ mod tests {
                 to: TileCoord::new(-3, 9, 1),
                 ticks: 6,
             },
+            ServerMessage::WindUp {
+                entity: 7,
+                at: TileCoord::new(-3, 9, 1),
+                ticks: 18,
+            },
             ServerMessage::RecoveryCache { cache: None },
             ServerMessage::RecoveryCache {
                 cache: Some(RecoveryCache {
@@ -289,7 +294,7 @@ mod tests {
         );
     }
 
-    /// Protocol 39 appends `SignIn`, `ChannelChat` and the reasons a server with accounts refuses.
+    /// Protocol 40 appends `SignIn`, `ChannelChat` (after `WindUp`) and the reasons a server with accounts refuses.
     #[test]
     fn golden_bytes_accounts_and_channels() {
         use crate::protocol::{Channel, Password};
@@ -316,7 +321,7 @@ mod tests {
                 text: "hi".into(),
             })
             .unwrap(),
-            [exhausted + 1, 2, 2, b'A', b'l', 2, b'h', b'i']
+            [exhausted + 2, 2, 2, b'A', b'l', 2, b'h', b'i']
         );
         assert_eq!(
             encode(&LoginRejection::ServerFull).unwrap(),
@@ -822,6 +827,22 @@ mod tests {
             decode::<ServerMessage>(&encode(&notice).unwrap()).unwrap(),
             notice
         );
+    }
+
+    /// Protocol 39 appends `WindUp` after `Exhausted`.
+    #[test]
+    fn golden_bytes_wind_up() {
+        let last = encode(&ServerMessage::Exhausted {
+            added: Vec::new(),
+            removed: Vec::new(),
+        })
+        .unwrap()[0];
+        let msg = ServerMessage::WindUp {
+            entity: 7,
+            at: TileCoord::new(1, 2, 0),
+            ticks: 18,
+        };
+        assert_eq!(encode(&msg).unwrap(), vec![last + 1, 7, 2, 4, 0, 18]);
     }
 
     /// Protocol 32 appends `HitKinded` and `DialogueChoices` after `RideStarted`, and the kinds in their own order.

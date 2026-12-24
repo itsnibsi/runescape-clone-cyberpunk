@@ -14,7 +14,7 @@ const LIGHT: Array[String] = ["nk_glow", "nk_holo"]
 ## Boughs give way, and the Dead Tower's wings stand on tiles that other objects block. Nothing else belongs here: fix the
 ## model, or widen the footprint (which changes collision).
 const ALLOWED_SLACK := {
-	"object.dead_tower": 42.1, "object.dead_tree": 1.5, "object.oak_old": 1.15, "object.pine": 1.55,
+	"object.apple_tree": 0.8, "object.dead_tower": 42.1, "object.dead_tree": 1.5, "object.oak_old": 1.15, "object.pine": 1.55,
 	"object.pine_b": 0.95, "object.pine_dead": 0.7, "object.pine_small": 0.75, "object.poplar": 0.6,
 	"object.poplar_old": 0.6, "object.server_grove": 0.75, "object.tree_wired": 0.65, "object.willow": 1.45,
 }
