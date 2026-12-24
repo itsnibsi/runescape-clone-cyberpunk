@@ -50,6 +50,7 @@ fn clamp() -> AbilityDef {
         heal: 0,
         charge: 15,
         sure: 5,
+        around: false,
     }
 }
 

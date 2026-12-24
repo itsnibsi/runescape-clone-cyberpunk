@@ -41,7 +41,61 @@ fn ability(name: &str, kind: AbilityKind) -> AbilityDef {
         heal: 0,
         charge: 0,
         sure: 0,
+        around: false,
     }
+}
+
+/// Three beside us and one two tiles off, one of the three a guard: a sweep strikes the two that can be fought, once each.
+#[test]
+fn a_sweep_strikes_each_neighbour_once_and_no_guard() {
+    let mut scene = scene(tough());
+    let one = scene.npcs[0].clone();
+    let at = |x: i32, y: i32, guard: bool| {
+        let mut npc = one.clone();
+        npc.pos = t(HOME.0 + x, HOME.1 + y);
+        if let Some(fight) = npc.life.fight.as_mut() {
+            fight.guard = guard;
+            fight.speed = 200;
+        }
+        npc
+    };
+    scene.npcs = vec![
+        at(0, 0, false),
+        at(-2, 0, false),
+        at(-1, 1, true),
+        at(1, 0, false),
+    ];
+    let sweep = AbilityDef {
+        around: true,
+        ..hitting("Sweep", AbilityKind::Basic, &[80])
+    };
+    scene.abilities = [(9, sweep)].into();
+    let cfg = WorldConfig {
+        autosave_ticks: 0,
+        dev: true,
+        ..WorldConfig::default()
+    };
+    let mut w = TestWorld::with_scene(cfg, open_map(), scene);
+    let (c, id) = beside(&mut w);
+    attack(&mut w, c);
+    w.step(1);
+    let near: Vec<u32> = w
+        .world
+        .npcs
+        .iter()
+        .filter(|(_, n)| (n.pos.x - (HOME.0 - 1)).abs() == 1)
+        .map(|(&npc, _)| npc)
+        .collect();
+    assert_eq!(near.len(), 2);
+    press(&mut w, c, 9);
+    let mut struck: Vec<u32> = swings(&w.step(GCD), c)
+        .into_iter()
+        .filter(|s| s.0 == id.0)
+        .map(|s| s.1)
+        .collect();
+    struck.sort_unstable();
+    assert_eq!(struck, near);
+    assert_eq!(adrenaline(&w, id), 2 + 10, "one press, one reward");
 }
 
 /// An ability that all but never misses.

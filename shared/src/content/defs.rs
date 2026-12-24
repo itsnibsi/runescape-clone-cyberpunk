@@ -577,6 +577,9 @@ pub struct AbilityDef {
     /// Beats within which the next hit cannot miss.
     #[serde(default)]
     pub sure: u32,
+    /// Whether its blows fall on everything beside you that can be fought, not only the one you are at.
+    #[serde(default)]
+    pub around: bool,
 }
 
 /// Damage that follows a hit: `percent` of the largest ordinary hit, spread over `beats`.

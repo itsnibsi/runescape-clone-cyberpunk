@@ -293,8 +293,36 @@ impl World {
         let Some(target) = target else {
             return;
         };
+        let others = if def.around {
+            self.foes_beside(id, target)
+        } else {
+            Vec::new()
+        };
         // One script owns every blow, the bleed and the stun.
         self.raise_attack(id.0, target, &ability.to_string());
+        for other in others {
+            // The one before may have felled us, or be waiting still.
+            if self.attack_state(id.0) == AttackState::Ready {
+                self.raise_attack(id.0, other, &ability.to_string());
+            }
+        }
+    }
+
+    /// Everything but `target` that `id` could attack from where they stand, guards apart, in entity-id order.
+    fn foes_beside(&self, id: PlayerId, target: u32) -> Vec<u32> {
+        let Some(player) = self.players.get(&id) else {
+            return Vec::new();
+        };
+        let foes = self.npcs.iter().filter(|&(&npc, n)| {
+            let fights = n.scene.life.fight.as_ref().is_some_and(|f| !f.guard);
+            npc != target
+                && fights
+                && n.scene.options.iter().any(|o| o == "Attack")
+                && player.stage.shows(n.scene.when)
+                && !self.in_safe_zone(npc)
+                && self.can_hit(id.0, player.pos, npc, &n.footprint())
+        });
+        foes.map(|(&npc, _)| npc).collect()
     }
 
     /// Let the script do what an ability does for whoever used it, to the end and at once.

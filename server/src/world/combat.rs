@@ -519,7 +519,7 @@ impl World {
     }
 
     /// Whether `id` can reach `target` from where it stands, with what it holds.
-    fn can_hit(&self, id: u32, at: TileCoord, target: u32, there: &Footprint) -> bool {
+    pub(super) fn can_hit(&self, id: u32, at: TileCoord, target: u32, there: &Footprint) -> bool {
         let map = self.map_between(id, target);
         match self.range_of(id) {
             0 => {

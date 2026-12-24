@@ -48,6 +48,7 @@ fn combat_scripts() -> Option<(ScriptHost, Option<u32>)> {
             || [
                 "shared/combat.luau",
                 "shared/prices.luau",
+                "shared/tells.luau",
                 "shared/words.luau",
                 "objects/bank.luau",
                 "objects/trams.luau",

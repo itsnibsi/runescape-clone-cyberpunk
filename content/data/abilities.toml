@@ -96,3 +96,24 @@ level = 10
 cooldown = 20
 hits = [100]
 stun = 5
+
+[ability.shove]
+name = "Shove"
+description = "A quick push. Hurts little, but it breaks a blow being wound up."
+kind = "basic"
+stat = "stat.defence"
+level = 1
+cooldown = 15
+hits = [40]
+accuracy = 200
+stun = 1
+
+[ability.sweep]
+name = "Sweep"
+description = "One wide swing at everything beside you."
+kind = "basic"
+stat = "stat.strength"
+level = 5
+cooldown = 10
+hits = [80]
+around = true

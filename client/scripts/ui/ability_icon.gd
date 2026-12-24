@@ -57,6 +57,14 @@ static func draw(on: CanvasItem, key: String, at: Vector2, side: float, color: C
 			on.draw_line(Vector2(12, 2), Vector2(12, 21), color, 2.5, true)
 			on.draw_line(Vector2(8, 3), Vector2(16, 3), color, 2.5, true)
 			on.draw_polyline([Vector2(5, 12), Vector2(5, 19), Vector2(20, 19)], color, 2.0, true)
+		"ability.shove":  # an open hand and what it pushes back
+			on.draw_rect(Rect2(4, 6, 5, 12), color)
+			on.draw_line(Vector2(11, 12), Vector2(17, 12), color, 2.5, true)
+			on.draw_line(Vector2(20, 4), Vector2(20, 20), color, 3.0, true)
+		"ability.sweep":  # a swing all the way round
+			on.draw_arc(Vector2(12, 12), 8.5, PI * 0.1, PI * 1.75, 24, color, 3.0, true)
+			on.draw_circle(Vector2(12, 12), 2.5, color)
+			on.draw_colored_polygon([Vector2(22, 10), Vector2(15, 7), Vector2(20, 2)], color)
 		_:
 			on.draw_circle(Vector2(12, 12), 6.0, color, false, 2.0, true)
 	on.draw_set_transform(Vector2.ZERO)

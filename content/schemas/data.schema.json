@@ -1412,6 +1412,11 @@
           "minimum": 0,
           "description": "Beats within which the next hit cannot miss.",
           "default": 0
+        },
+        "around": {
+          "type": "boolean",
+          "description": "Whether its blows fall on everything beside you that can be fought, not only the one you are at.",
+          "default": false
         }
       },
       "required": [

@@ -1,5 +1,5 @@
 ---
-status: approved
+status: in-progress
 milestone: m4
 depends: [2026-12-24-free-movement.md]
 updated: 2026-12-24
@@ -55,3 +55,4 @@ Tests per step, full `studio check` and the Godot smokes at the end, a filmed fi
 
 ## Log
 - 2026-12-24: written after reading `world::{combat,abilities,runs,steering}` and the fight scripts.
+- 2026-12-24: steps 1 to 3 built. Rats and dogs show every third attack, not fourth: they fall in a few swings, and the shutter balance test holds with it.

@@ -4,7 +4,7 @@ use super::combat_tests::{DOG, HOME, attack, dog, kinds, scene, t};
 use super::demo::open_map;
 use super::player::ConnId;
 use super::scene::Fight;
-use super::work_fixture::{id_of, shipped_and};
+use super::work_fixture::{content, id_of, shipped_and};
 use super::*;
 use crate::harness::TestWorld;
 use shared::combat::{
@@ -303,4 +303,26 @@ fn play(seed: u64) -> u64 {
 #[test]
 fn the_same_answers_make_the_same_fight() {
     assert_eq!(play(4), play(4));
+}
+
+/// The shipped Shove, from someone new, does what its card says.
+#[test]
+fn a_shove_breaks_a_tell() {
+    let mut opened_by = 0;
+    for seed in 1..=12 {
+        let (mut w, c, id) = arena(seed, 1);
+        let shove = id_of("ability.shove");
+        let def = content().defs.abilities["ability.shove"].clone();
+        w.world.abilities.insert(shove, def);
+        until_told(&mut w);
+        w.world.players.get_mut(&id).unwrap().creature.ready_at = 0;
+        w.send(c, ClientMessage::UseAbility { ability: shove });
+        let out = w.step(2);
+        if opened(&out) {
+            opened_by += 1;
+            let rest = w.step(u32::try_from(TELL).unwrap());
+            assert!(blows(&rest, c).is_empty(), "the blow still came");
+        }
+    }
+    assert!(opened_by >= 8, "{opened_by} of 12");
 }

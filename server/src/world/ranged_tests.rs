@@ -50,6 +50,7 @@ fn ability(skill: StatId, hits: &[u32]) -> AbilityDef {
         heal: 0,
         charge: 0,
         sure: 0,
+        around: false,
     }
 }
 

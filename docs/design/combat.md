@@ -52,7 +52,8 @@ Any two creatures can fight; all creatures are melee.
     aimed blow, by a dodge from under the mark in its last 8 ticks, or by stunning it mid-tell. Each gives 15 adrenaline. Walking off wins nothing.
 - **Heavy blows:** a creature with its own `attack` script may wind up (`mark`, `on_mark`): it stands still, the tile you were on
   is marked, and the blow lands there. Off the tile is a miss; on it, it always lands, for at least half its most (`Combat.heavy`).
-  Stunning it, or getting away for good, calls it off. The floor sweeper does so every third attack, 3 beats, twice the damage (`combat/sweeper.luau`).
+  Stunning it, or getting away for good, calls it off. `combat/creatures.luau` has a table of who does what: dogs lunge and rats bite
+  (aimed), scavengers swing overhead then wide, the floor sweeper hits its tile twice as hard, the yard shunter slams and rams, and worse below half health.
 - **Noise** (the script verb `noise(tiles)`) sets every such creature within that many tiles on whoever made it, if it has
   nothing to fight and can walk to them within its leash. It carries through walls and to people it would leave alone for their
   level; safe ground stops it. *Rip* on a wire shutter makes it.
@@ -92,6 +93,8 @@ Any two creatures can fight; all creatures are melee.
   100. After 6 quiet beats it drains 5 a beat. Gone on a knock-out; not saved.
 - **Effects:** extra swings, bleeds (a part every 2 beats; they pay XP), stuns, a guard and a heal. Bleeds and stuns follow
   only if a swing landed. NPCs have no abilities yet.
+- **Shove** (Defence 1) hurts little and stuns a beat: the answer to a tell. **Sweep** (Strength 5, `around = true`) strikes everything beside you that can be
+  fought, never a guard.
 - **From an implant:** **Clamp** (the Grip Brace) costs charge, no adrenaline; the next hit within 5 beats cannot miss and
   takes at least 1 off. It does not hold back the ordinary swing.
 - **Content:** `content/data/abilities.toml`; the numbers are first drafts to tune in play.
