@@ -272,3 +272,14 @@ weight_g = 520
 tradeable = true
 heal = 588
 actions = ["Eat"]
+
+# Bought with markers. It stacks, so a pocket holds a long day of it; it heals no more than a ration bar.
+[item.jerky]
+model = "neon/items/ration_bar.glb"
+name = "Jerky"
+examine = "Of an animal. Halka will not say which."
+value = 0
+weight_g = 30
+stackable = true
+heal = 20
+actions = ["Eat"]

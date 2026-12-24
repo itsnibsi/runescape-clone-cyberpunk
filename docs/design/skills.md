@@ -5,8 +5,8 @@ and `data` fields (`data/core/stats.toml`, recipes, things gathered from); the e
 (`server/src/world/skills.rs`, `shared::xp`) and the Make window (`server/src/world/station.rs`); client
 `ui/skills_panel.gd`, `ui/xp_drops.gd`, `ui/make_panel.gd`.
 
-Ten skills so far (`data/core/stats.toml`): Salvaging, Fabrication, Fishing, Cooking and Excavation, and Attack, Strength, Defence,
-Constitution and Ranged (`combat.md`), levels 1 to 99 on the classic curve. Constitution starts at 10.
+Eleven skills so far (`data/core/stats.toml`): Salvaging, Fabrication, Fishing, Cooking, Excavation and Bounty Hunting, and Attack,
+Strength, Defence, Constitution and Ranged (`combat.md`), levels 1 to 99 on the classic curve. Constitution starts at 10.
 
 ## Who supplies whom
 | Skill | Needs | Gives | Supplies |
@@ -15,6 +15,7 @@ Constitution and Ranged (`combat.md`), levels 1 to 99 on the classic curve. Cons
 | Fishing | hand line, eel trap, fish net, cage pot, longline rig, drift trawl | raw fish, twelve kinds | Cooking |
 | Fabrication | the metals and parts; fish oil | the tools above, parts, armour, a blade, power packs, fish tins | Salvaging and Fishing (tools), Cooking (tins), combat and implants |
 | Excavation | site brush, then site pick; scrap steel, wire, spring steel | restored finds, to sell | takes from Salvaging and Fabrication |
+| Bounty Hunting | combat | scrip; markers for gauntlets, jerky, a mask | takes the combat skills and food |
 | Cooking | raw fish; fish tins | cooked and tinned fish, fish oil | healing in a fight; Fabrication (oil) |
 
 The ladders (every rung to 99, the interlocks and the measurements) are `progression-ladders.md`; the tables below are the
@@ -90,6 +91,31 @@ can be handed in one by one. Chits cannot be sold or traded.
 
 To move a hotspot, change its place in the map, its drone's, and `places` in `objects/digs.toml`; a server test compares them.
 `studio sim progression excavation` treats a find as already in hand, so its minutes are too few.
+
+## Contracts
+Bounty Hunting has no tool and no turns. **Halka**, the fixer in Brakeman's Cross (`npcs/fixer.luau`), gives one contract at
+a time, picked by the world's RNG from those the level allows; the table is `shared/contracts.luau`. `skills/bounty.luau`
+counts the kills on `fell:<npc>`, so a kill counts only for whoever gets the drop, and not when guards did most of the work.
+Each counted kill gives Bounty Hunting XP on top of the combat XP and says how far along the contract is. Halka also says
+how it stands, and pays a finished one: scrip and **markers** together, or nothing if the pack has no room (it keeps).
+Dropping costs one marker, from the pack or else the bank, and is free with none. State is `var.bounty_contract` (row of the
+table, 0 none) and `var.bounty_done`; rows are not reordered.
+
+| Level | Contract | XP a kill | XP all | Scrip | Markers |
+|---|---|---|---|---|---|
+| 1 | 8 slag rats | 20 | 160 | 30 | 2 |
+| 1 | 8 feral dogs | 22 | 176 | 30 | 2 |
+| 5 | 15 feral dogs | 30 | 450 | 80 | 4 |
+| 10 | 6 scavengers | 70 | 420 | 70 | 4 |
+| 15 | the yard shunter | 500 | 500 | 80 | 6 |
+
+| Markers buy | Price | Is |
+|---|---|---|
+| Handler's gauntlets | 12 | armour 3, hands (Fabrication makes nothing there) |
+| Jerky, five strips | 2 | stackable food, heals 20 as a ration bar does |
+| Hunter's mask | 20 | looks only |
+
+Markers and what they buy cannot be sold or traded (value 0).
 
 ## Making
 - Click the workbench (`Fabricate`) or the cookfire (`Cook`), or use an ingredient on it, for the make window: a line per

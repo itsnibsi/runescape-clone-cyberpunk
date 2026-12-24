@@ -1,0 +1,8 @@
+# The fixer who hands out contracts (`scripts/server/npcs/fixer.luau`). Working name.
+
+[npc.fixer_halka]
+name = "Halka"
+examine = "Keeps a board of names and a tin of little brass tags."
+options = ["Talk to"]
+role = "Fixer"
+model = "characters/watcher.tscn"

@@ -1,6 +1,6 @@
 # Playtest
 
-Eleven things wait on you: **running about** (first, 10 minutes), **digging** (10 minutes), **the Dead Tower's town** (10 minutes), **joining a server** (5 minutes), the **quality passes** (sound above all), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
+Twelve things wait on you: **running about** (first, 10 minutes), **digging** (10 minutes), **bounties** (10 minutes), **the Dead Tower's town** (10 minutes), **joining a server** (5 minutes), the **quality passes** (sound above all), the **developer tools** (a 20-minute tour), the **new look of the world**, the **map editor**,
 **combat**, **gathering and making**, and **bank and shops**. The rules of the last three are now Luau scripts. Tests hold
 the numbers to the ones the game had; what only you can judge is whether they still feel the same.
 
@@ -48,6 +48,21 @@ cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target
 6. **Later sites.** `::setlevel excavation 5; ::tele -12 18`, then `::setlevel excavation 15; ::tele 73 18`; Idris there wants the big ones.
 
 Tell me: is following the drone pleasant or fussy? Do finds come too slowly? Do the chits make you want another set? Models and names are placeholders.
+
+## Bounties, 10 minutes
+A separate character, so your own save is not touched. The question: does a contract make you want another?
+
+```powershell
+cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/bounty.db --name=Hunter "--cmd=::tele 38 36"
+```
+
+1. **Take one.** Talk to Halka, the fixer beside you. At level 1 she gives slag rats or feral dogs, eight of either. `::item shiv 1` if you have nothing to hit with.
+2. **Hunt.** Each kill that counts says how far you are. Ask her how it stands, then go back when it is done and take the pay.
+3. **Drop one.** Take another and ask out of it: a marker, or free with none.
+4. **Spend.** `::item marker 34` buys all three things she has.
+5. **Later.** `::setlevel bounty_hunting 15` and take contracts until you have seen scavengers and the yard shunter.
+
+Tell me: is eight the right number? Is the walk out and back worth it? Is the pay worth a contract? Names and models are placeholders.
 
 ## The Dead Tower's town, 10 minutes
 It has its models since 2026-12-23. Judge size, mood and the walk first: the layout can still change. This starts a separate character in a

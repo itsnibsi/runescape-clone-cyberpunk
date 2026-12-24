@@ -20,6 +20,8 @@ mod arrival_tests;
 #[cfg(test)]
 mod bank_tests;
 #[cfg(test)]
+mod bounty_tests;
+#[cfg(test)]
 mod bridge_tests;
 mod cache;
 #[cfg(test)]

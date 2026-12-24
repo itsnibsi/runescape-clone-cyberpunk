@@ -4,7 +4,7 @@ extends Control
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const SkillBook := preload("res://scripts/ui/skill_book.gd")
 ## The pictures there are. A skill's `data.icon` names one; "total" is the Skills window's own.
-const DRAWN := ["pry_bar", "hammer", "hook", "pot", "blade", "fist", "shield", "cross", "sight", "brush", "total"]
+const DRAWN := ["pry_bar", "hammer", "hook", "pot", "blade", "fist", "shield", "cross", "sight", "brush", "tag", "total"]
 const PLAIN := "plain"
 
 var kind := ""
@@ -56,6 +56,10 @@ func _draw() -> void:
 			on.draw_line(Vector2(8, 10), Vector2(14, 16), color, 2.5, true)
 			for bristle in 3:
 				on.draw_line(Vector2(8 + bristle * 2.5, 11 + bristle * 2.5), Vector2(4 + bristle * 2.5, 15 + bristle * 2.5), color, 1.5, true)
+		"tag":  # a marker tag
+			on.draw_polyline([Vector2(5, 9), Vector2(12, 4), Vector2(19, 9), Vector2(19, 20), Vector2(5, 20), Vector2(5, 9)], color, 2.0, true)
+			on.draw_circle(Vector2(12, 10), 2.0, color)
+			on.draw_line(Vector2(9, 15), Vector2(15, 15), color, 2.0, true)
 		"total":  # rising bars
 			for step in 3:
 				on.draw_rect(Rect2(4 + step * 6, 14 - step * 5, 4, 6 + step * 5), color)

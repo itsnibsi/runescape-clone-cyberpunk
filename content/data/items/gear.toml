@@ -123,3 +123,23 @@ tradeable = true
 actions = ["Wear"]
 wear = { slot = "back", model = "neon/items/worn_fabricators_apron.tscn" }
 gear = { armour = 4 }
+
+# The two things markers buy to wear. Fabrication makes nothing for the hands, and the riveted vest still beats these.
+[item.handler_gauntlets]
+model = "neon/items/work_gloves.glb"
+name = "Handler's gauntlets"
+examine = "Padded to the elbow. Most of the tooth marks are old."
+value = 0
+weight_g = 700
+actions = ["Wear"]
+wear = { slot = "hands", model = "neon/items/worn_work_gloves.tscn" }
+gear = { armour = 3 }
+
+[item.hunters_mask]
+model = "neon/items/welding_mask.glb"
+name = "Hunter's mask"
+examine = "Somebody painted teeth on it. They were not good at teeth."
+value = 0
+weight_g = 900
+actions = ["Wear"]
+wear = { slot = "head", model = "neon/items/worn_welding_mask.tscn" }

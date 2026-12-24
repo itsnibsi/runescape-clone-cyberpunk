@@ -279,3 +279,11 @@ ones about the game and the road.
 - **Active combat, first numbers** (Claude, 2026-12-24, `plans/2026-12-24-active-combat.md`): parry on `C` (half a second, then 3 seconds' wait), an opening of 4 beats,
   half as much damage again, 15 adrenaline for a good answer, a global wait of 2 beats instead of 3, half the adrenaline from an ability used automatically.
   All to be tuned in play. **Revisit if** parries feel late over a real connection, or a beginner dies more than before.
+
+## 2026-12-24: Bounty Hunting
+- **Placeholder names** (Claude): the fixer is **Halka** (short, fits the Cross), her currency **markers** (the plan's word), and
+  what they buy is **Handler's gauntlets**, **Jerky** and a **Hunter's mask**. All keys, cheap to rename.
+- **Gauntlets are armour 3 on the hands** (Claude): the one worn slot Fabrication makes nothing for, so nothing of its is beaten.
+- **A contract's pay waits at the fixer** (Claude): the last kill only says it is done, so a full pack loses nothing and the pay
+  and the cleared contract are one step. A finished contract cannot be dropped.
+- **Markers in the bank count when dropping** (Claude): else banking them would make re-rolling free.

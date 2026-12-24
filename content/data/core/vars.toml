@@ -63,3 +63,11 @@ type = "int"
 
 [var.dig_receiver]
 type = "int"
+
+# The fixer's contract (`npcs/fixer.luau`, table in `shared/contracts.luau`): which one is running (0 none, else its
+# place in the table) and how many of its kills are done.
+[var.bounty_contract]
+type = "int"
+
+[var.bounty_done]
+type = "int"

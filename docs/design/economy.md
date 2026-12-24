@@ -11,8 +11,9 @@ controlled by knowing both columns.
 | Lying about, returning after a minute | cell, tin, rag, plank, ration bar, bin lid, pry bar, hand line | `pickup_spawn` |
 | Bought from a shop's own stock | what `content/data/shops.toml` lists | `shop_buy` |
 | Selling to a shop | Scrip, half an item's value | `shop_sell` |
-| Quest and job rewards | Scrip (Mara's errand, the crossing, Odum's jobs, Gus) and quest items | `script` |
+| Quest and job rewards | Scrip (Mara's errand, the crossing, Odum's jobs, Gus, the fixer's contracts) and quest items | `script` |
 | Killing creatures | their drop tables | `npc_drop` |
+| The fixer: markers for contracts, and what they buy (none of it sellable) | markers, gauntlets, jerky, mask | `script` |
 | `::item` (dev servers only) | anything | `command` |
 
 Gathering is the main supply: a shop pays half an item's value (scrap 2, canal fish 3, mudcarp 9, spring steel 7 each)
@@ -31,6 +32,7 @@ gives. A burnt fish is worth nothing. The things lying about are test supplies.
 | The clinic's bill on a knock-out | `clinic_bill` |
 | A lost recovery cache | `cache_lost` |
 | Services (Dr. Lask, vending machines, fines) | `script` |
+| Markers spent with the fixer, or to drop a contract | `script` |
 | What was sold to a shop being cleared away | `shop_clear` |
 | Handed to someone in a conversation (Mara takes a plank) | `script` |
 

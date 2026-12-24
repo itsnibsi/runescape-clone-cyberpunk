@@ -13,3 +13,11 @@ examine = "Chewed by something that wasn't hungry, just thorough."
 value = 4
 weight_g = 200
 tradeable = true
+
+# The fixer's (`npcs/fixer.luau`): markers are what a contract pays besides scrip; they cannot be sold or traded.
+[item.marker]
+model = "neon/items/service_tag.glb"
+name = "Marker"
+examine = "A brass tag with a hole in it. It says somebody did what they said they would."
+value = 0
+stackable = true
