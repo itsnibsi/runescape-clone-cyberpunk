@@ -2204,6 +2204,31 @@ func _cutaway(world: Node3D, _conn: Node) -> Variant:
 	if opened.call():
 		wrong = "the street between two shops opens them"
 	cut.undress()
+
+	# A long front fades when the walker stands behind its very end; a square thing's eaves do not count.
+	var map: Node3D = preload("res://scripts/map_view.gd").new()
+	var stood: Array[MeshInstance3D] = []
+	for size: Vector3 in [Vector3(16.0, 5.0, 4.0), Vector3(8.0, 5.0, 8.0)]:
+		var holder := Node3D.new()
+		var part := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = size
+		part.mesh = box
+		holder.add_child(part)
+		holder.position = Vector3(200.0 * stood.size(), 2.5, 0.0)
+		holder.set_meta("tall", AABB(-size / 2.0, size))
+		set_up.add_child(holder)
+		map._tall.append(holder)
+		stood.append(part)
+	map._tall_wait = 100.0
+	var behind := [Vector3(-7.5, 1.2, -5.0), Vector3(196.5, 1.2, -6.0)]
+	map.step_aside(1.0, Vector3(-7.5, 3.0, 8.0), [behind[0]], true)
+	if not is_equal_approx(stood[0].transparency, 1.0):
+		wrong = "the end of a long front hides the walker and stays"
+	map.step_aside(1.0, Vector3(196.5, 3.0, 8.0), [behind[1]], true)
+	if stood[1].transparency != 0.0:
+		wrong = "the eaves of a square thing fade it"
+	map.free()
 	set_up.queue_free()
 	return wrong
 
