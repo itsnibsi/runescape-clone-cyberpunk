@@ -32,6 +32,11 @@ const GROUND_SPEED := {"Walk": 1.0 / 0.6, "Run": 2.0 / 0.6}
 
 ## Standing still means working until this is cleared.
 var working := false
+## Nothing worn in the working hand is shown: it holds a tool just now (`work_tools.gd`).
+var empty_handed := false:
+	set(value):
+		empty_handed = value
+		_show_in_hand()
 ## The model is a thing rather than a person (a spot on the water): no clips, and it sits low.
 var still := false
 
@@ -282,11 +287,17 @@ func wear(models: Array) -> void:
 			"trim": brim = minf(brim, piece.get_meta("brim"))
 			"hide": brim = -INF
 	_trim_hair(brim)
+	_show_in_hand()
 	for skeleton: Skeleton3D in skeletons:
 		Merge.dress(skeleton, _build)
 	if seen_through != null:
 		for part: GeometryInstance3D in _body.find_children("*", "GeometryInstance3D", true, false):
 			part.material_overlay = seen_through
+
+func _show_in_hand() -> void:
+	for holder: BoneAttachment3D in _pieces:
+		if holder.bone_name == "Wrist.R" and not holder.get_child(0).has_meta("glove"):
+			holder.visible = not empty_handed
 
 ## Drawn over the body and all it wears where something hides it (`seen_through.gdshader`); null for none.
 var seen_through: Material

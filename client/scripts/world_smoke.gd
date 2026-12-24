@@ -1557,6 +1557,30 @@ func _gathering(world: Node3D, conn: Node) -> Variant:
 		return "there is no fishing spot to be seen"
 	if world.views[spot].bounds().size.y > 0.6:
 		return "a spot on the water is as tall as a person"
+
+	# Fishing puts the rod in the hand, in place of the weapon; walking off gives the weapon back.
+	var bag: Control = world.slot_panels.inventory
+	for slot: int in bag.items:
+		if bag.info(slot).name == "Shiv":
+			conn.equip(slot)
+	var me: Node3D = world.views[own]
+	var shows := func() -> bool:
+		return me.find_children("Shiv", "Node3D", true, false).any(func(n: Node3D) -> bool: return n.is_visible_in_tree())
+	if not await _until(shows):
+		return "the shiv is not in the hand"
+	await _pause()
+	conn.say("::item hand_line")
+	await _pause()
+	conn.interact_npc(spot, 0, false)
+	if not await _until(func() -> bool: return me.holding() == "rod"):
+		return "no rod while fishing: %s, %s" % [me.clip(), world.messages.lines().slice(-3)]
+	if shows.call():
+		return "the shiv shows along with the rod"
+	await _walk_to(world, conn, Vector2i(46, -3))
+	if not await _until(func() -> bool: return me.holding() == ""):
+		return "the rod stayed after walking off"
+	if not shows.call():
+		return "the shiv did not come back"
 	return ""
 
 func _banking(world: Node3D, conn: Node) -> Variant:

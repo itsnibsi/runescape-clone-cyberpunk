@@ -9,6 +9,7 @@ const HitBadge := preload("res://scripts/hit_badge.gd")
 const Markup := preload("res://scripts/markup.gd")
 const Models := preload("res://scripts/models.gd")
 const Life := preload("res://scripts/life.gd")
+const WorkTools := preload("res://scripts/work_tools.gd")
 const PLAYER_MODEL := "characters/traveller.tscn"
 const SELF_COLOR := Color(0.66, 0.32, 0.12)
 const OTHER_COLOR := Color(0.36, 0.45, 0.22)
@@ -75,6 +76,7 @@ var _targeted := false
 var _mine := false
 var _near := true
 var _life: Life  # what an NPC is doing while it stands
+var _tools: WorkTools  # what is held while working
 var _shift := Vector3.ZERO  # how far a pose draws the body off its tile
 var _laid := false  # lying down, along the way it faces
 
@@ -406,6 +408,8 @@ func shoot(point: Vector3) -> void:
 
 ## Take a hit: knocked back a little.
 func flinch() -> void:
+	if _tools != null:
+		_tools.drop()
 	if _life != null:
 		_life.attend()
 	_jolt(Vector3(0.0, 0.0, -LUNGE * 0.6), 0.06, 0.18)
@@ -484,8 +488,17 @@ func bounds() -> AABB:
 		return AABB(at - Vector3(long.x, 0.0, long.z), Vector3(long.x * 2.0, maxf(_character.height(), LOW), long.z * 2.0))
 	return AABB(at - Vector3(0.35, 0.0, 0.35), Vector3(0.7, _character.height(), 0.7))
 
-## Work at the thing on this tile (tile indices), or stop with null.
-func set_working(at: Variant) -> void:
+## What is in the hands for a job, "" for nothing.
+func holding() -> String:
+	return _tools.holding() if _tools != null else ""
+
+## Work at the thing on this tile (tile indices) with `tool` (an item key, "" for none), or stop with null.
+func set_working(at: Variant, tool := "") -> void:
+	if _tools == null and not tool.is_empty():
+		_tools = WorkTools.new()
+		_tools.setup(_character)
+	if _tools != null:
+		_tools.take(tool if at != null else "")
 	_character.working = at != null
 	if at != null:
 		face(TileSpace.to_world(at))
@@ -531,6 +544,8 @@ func place(tile: Vector2, delta: float) -> void:
 	var moving := Vector2(target.x - position.x, target.z - position.z).length() > 0.001
 	if _life != null:
 		_life.tick(delta, moving)
+	if _tools != null:
+		_tools.tick(moving)
 	if moving:
 		if _stood:
 			_look = null  # setting off again

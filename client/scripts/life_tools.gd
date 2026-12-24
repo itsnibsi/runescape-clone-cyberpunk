@@ -68,9 +68,17 @@ static func make(thing: Node3D, name: String, part: Callable) -> void:
 			part.call(thing, _box(0.44, 0.3, 0.28), Vector3.ZERO, cloth)
 			part.call(thing, _box(0.36, 0.38, 0.22), Vector3.ZERO, cloth.darkened(0.08))
 			part.call(thing, _box(0.1, 0.1, 0.1), Vector3(0.26, 0.02, 0.0), cloth.darkened(0.25))
-		"rod":  # along +y from the grip, the line dropping from its tip once tilted
-			part.call(thing, _stick(0.014, 1.9), Vector3(0.0, 0.75, 0.0), wood)
-			part.call(thing, _stick(0.035, 0.07), Vector3(0.0, 0.08, 0.04), steel)
+		"rod":  # a taped pole along +y from the grip, a reel, and the line hanging from its tip (`hold`)
+			part.call(thing, _stick(0.024, 0.8), Vector3(0.0, 0.2, 0.0), wood)
+			part.call(thing, _stick(0.016, 1.1), Vector3(0.0, 1.15, 0.0), Color(0.62, 0.58, 0.42))
+			part.call(thing, _stick(0.06, 0.05), Vector3(0.0, 0.1, 0.055), steel)
+			for y: float in [0.55, 1.2]:
+				part.call(thing, _stick(0.028, 0.06), Vector3(0.0, y, 0.0), Color(0.62, 0.16, 0.1))
+			var line := Node3D.new()
+			line.position = Vector3(0.0, 1.7, 0.0)
+			thing.add_child(line)
+			part.call(line, _box(0.008, 1.9, 0.008), Vector3(0.0, -0.95, 0.0), Color(0.75, 0.8, 0.82))
+			part.call(line, _box(0.06, 0.08, 0.06), Vector3(0.0, -1.9, 0.0), Color(0.8, 0.22, 0.12))
 		"sickle":
 			part.call(thing, _stick(0.02, 0.2), Vector3(0.0, 0.02, 0.0), wood)
 			part.call(thing, _box(0.045, 0.22, 0.012), Vector3(0.04, 0.22, 0.0), steel)
@@ -105,7 +113,7 @@ static func hold(thing: Node3D, name: String, hand: Vector3, other: Vector3) -> 
 		"panel":  # pulled out and laid on the ground ahead
 			thing.position = Vector3.ZERO
 		"rod":
-			along = Vector3(0.0, 0.55, 0.85)
+			along = Vector3(-0.3, 0.72, 0.62)
 			thing.position = hand
 		"sickle":
 			along = Vector3(0.25, 0.35, 0.9)
@@ -114,6 +122,8 @@ static func hold(thing: Node3D, name: String, hand: Vector3, other: Vector3) -> 
 			along = Vector3(0.0, 0.25, 1.0)
 			thing.position = (hand + other) * 0.5
 	thing.quaternion = Quaternion(Vector3.UP, along.normalized())
+	if name == "rod":  # whatever way the rod leans, its line hangs straight
+		(thing.get_child(thing.get_child_count() - 1) as Node3D).quaternion = thing.quaternion.inverse()
 	thing.visible = true
 
 static func _box(x: float, y: float, z: float) -> BoxMesh:

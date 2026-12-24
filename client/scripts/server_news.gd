@@ -3,6 +3,7 @@ extends Node
 ## hands over, named `_on_<type>`. Add one here when the protocol gains a message; anything it needs from the scene is
 ## reached through `world`.
 
+const WorkTools := preload("res://scripts/work_tools.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Goals := preload("res://scripts/ui/goals.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -343,7 +344,7 @@ func _on_working(event: Dictionary) -> void:
 	var worked: Variant = Vector2(event.x, event.y) if event.active else null
 	world._jolt.set_working(event.id, worked, world.map.targets() if event.active else [])
 	if world.views.has(event.id):
-		world.views[event.id].set_working(worked)
+		world.views[event.id].set_working(worked, WorkTools.tool_at(world, worked) if event.active else "")
 
 func _on_departing(event: Dictionary) -> void:
 	# The server will move us in `ticks` ticks: build the place meanwhile, and dissolve; zero calls it off.
