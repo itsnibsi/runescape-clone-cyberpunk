@@ -14,7 +14,7 @@ use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
     Channel, ClientMessage, DialogueOption, DisconnectReason, Effect, EntityMove, EntityState,
-    FrameBuffer, GroundItem, Hello, HelloReply, HitKind, LoginRejection, LoginReply,
+    ExchangeOffer, FrameBuffer, GroundItem, Hello, HelloReply, HitKind, LoginRejection, LoginReply,
     PASSWORD_MIN_CHARS, PROTOCOL_VERSION, Password, RecoveryCache, ServerMessage, Stop, Stride,
     TradeStage, UseTarget, decode, encode_frame,
 };
@@ -113,6 +113,24 @@ pub enum ClientEvent {
     /// The trade is over; `done` if the things changed hands.
     TradeClosed {
         done: bool,
+    },
+    /// We reached an Exchange clerk: how many offer slots there are, and our offers.
+    ExchangeOpened {
+        slots: u8,
+        offers: Vec<ExchangeOffer>,
+    },
+    /// Our offers after a change.
+    Exchange(Vec<ExchangeOffer>),
+    /// The server closed the Exchange.
+    ExchangeClosed,
+    /// What an item has been going for (`ServerMessage::ExchangePrices`).
+    ExchangePrices {
+        item: u32,
+        guide: u32,
+        last: Option<u32>,
+        volume: u64,
+        limit: u32,
+        bought: u32,
     },
     /// We reached a station (object content id) and may choose what to make.
     MakeOpened(u32),
@@ -668,6 +686,28 @@ impl Session {
     }
 
     /// Call off the trade, or turn down a request.
+    pub fn exchange_place(&mut self, slot: u8, buying: bool, item: u32, amount: u32, price: u32) {
+        self.send(&ClientMessage::ExchangePlace {
+            slot,
+            buying,
+            item,
+            amount,
+            price,
+        });
+    }
+
+    pub fn exchange_cancel(&mut self, slot: u8) {
+        self.send(&ClientMessage::ExchangeCancel { slot });
+    }
+
+    pub fn exchange_collect(&mut self, slot: u8) {
+        self.send(&ClientMessage::ExchangeCollect { slot });
+    }
+
+    pub fn exchange_ask(&mut self, item: u32) {
+        self.send(&ClientMessage::ExchangeAsk { item });
+    }
+
     pub fn trade_decline(&mut self) {
         self.send(&ClientMessage::TradeDecline);
     }
@@ -847,6 +887,26 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             they_accepted,
         }],
         ServerMessage::TradeClosed { done } => vec![ClientEvent::TradeClosed { done }],
+        ServerMessage::ExchangeOpened { slots, offers } => {
+            vec![ClientEvent::ExchangeOpened { slots, offers }]
+        }
+        ServerMessage::Exchange { offers } => vec![ClientEvent::Exchange(offers)],
+        ServerMessage::ExchangeClosed => vec![ClientEvent::ExchangeClosed],
+        ServerMessage::ExchangePrices {
+            item,
+            guide,
+            last,
+            volume,
+            limit,
+            bought,
+        } => vec![ClientEvent::ExchangePrices {
+            item,
+            guide,
+            last,
+            volume,
+            limit,
+            bought,
+        }],
         ServerMessage::DialogueSay { speaker, seq, text } => {
             vec![ClientEvent::DialogueSay { speaker, seq, text }]
         }

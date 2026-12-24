@@ -1,0 +1,82 @@
+# The Exchange (docs/design/ui-format.md), as the game shows it. `client/scripts/ui/exchange_panel.gd` knows its nodes by
+# name, makes the rows of the two lists, and works out what an offer comes to.
+
+[window.exchange]
+place = "center"
+root = "frame"
+opens = "exchange"
+on_close = "exchange_close"
+suspends = ["inventory", "equipment"]
+
+[window.exchange.node]
+head = { type = "row", gap = "tight", children = ["heading", "shut"] }
+heading = { type = "label", style = "title", text = "Exchange", width = "fill" }
+shut = { type = "button", icon = "close", do = "close" }
+offers_page = { type = "column", gap = "tight", children = ["offers"] }
+offers = { type = "list", bind = "exchange.offers", across = 2, gap = "tight", style = "card", width = 500 }
+new_page = { type = "row", gap = "pad", children = ["form", "bag_side"] }
+bag_side = { type = "column", gap = "tight", children = ["bag_title", "carried"] }
+bag_title = { type = "label", text = "Inventory" }
+side = { type = "choice", bind = "exchange.side", titles = ["Buy", "Sell"], across = 2, gap = "tight" }
+search = { type = "field", text = "Search for something to buy", clear = true }
+found_room = { type = "column", children = ["found"], height = 110 }
+found = { type = "list", bind = "exchange.found", gap = "tight" }
+picked = { type = "label", text = "What is picked", bind = "exchange.picked" }
+guide_row = { type = "row", gap = "tight", children = ["guide"], height = 20 }
+guide = { type = "price", text = "Guide price", unit = "each", bind = "exchange.guide", hides = true }
+going_room = { type = "column", children = ["going"], height = 32 }
+going = { type = "label", style = "note", text = "What it has been going for", bind = "exchange.going" }
+amount_row = { type = "row", gap = "tight", children = ["amount_title", "how_many"] }
+amount_title = { type = "label", text = "Amount", width = 72 }
+how_many = { type = "quantity", text = "Max", choices = [1, 5, 10, "all"] }
+price_row = { type = "row", gap = "tight", children = ["price_title", "for_each"] }
+price_title = { type = "label", text = "Price each", width = 72 }
+for_each = { type = "quantity", text = "Guide", choices = [1, 5, 10, "all"] }
+sums = { type = "row", gap = "tight", children = ["money", "beside", "total"], height = 24 }
+money = { type = "price", text = "You have", bind = "exchange.money" }
+beside = { type = "row", children = [], width = "fill" }
+total = { type = "price", text = "Total", bind = "exchange.total", hides = true }
+foot = { type = "row", gap = "tight", children = ["refusal", "place"], height = 32 }
+refusal = { type = "label", style = "warning", text = "Why not", bind = "exchange.refusal", width = "fill" }
+place = { type = "button", text = "Make offer", do = "trade", width = 110 }
+
+[window.exchange.node.frame]
+type = "panel"
+style = "board"
+gap = "gap"
+children = ["head", "pages"]
+
+[window.exchange.node.pages]
+type = "tabs"
+pages = ["offers_page", "new_page"]
+titles = ["Your offers", "New offer"]
+align = "start"
+gap = "gap"
+title_width = 96
+
+[window.exchange.node.form]
+type = "column"
+gap = "tight"
+width = 328
+children = [
+    "side",
+    "search",
+    "found_room",
+    "picked",
+    "guide_row",
+    "going_room",
+    "amount_row",
+    "price_row",
+    "sums",
+    "foot",
+]
+
+[window.exchange.node.carried]
+type = "slots"
+bind = "inventory.slots"
+cell = 40
+across = 4
+rows = 7
+flush = true
+drag = "move_item"
+menu = [{ do = "examine" }, { do = "cancel" }]

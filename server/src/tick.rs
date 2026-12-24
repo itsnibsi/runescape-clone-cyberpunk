@@ -298,7 +298,13 @@ impl TickRunner {
         let ticks = Arc::new(AtomicU64::new(0));
         let players = Arc::new(AtomicUsize::new(0));
         let stats = world.is_dev().then(TickStats::default);
-        let recorder = world.is_dev().then(|| Recorder::new(world.seed(), true));
+        let mut recorder = world.is_dev().then(|| Recorder::new(world.seed(), true));
+        // What was loaded from the database is not among the inputs.
+        if !world.exchange_is_empty()
+            && let Some(recorder) = &mut recorder
+        {
+            recorder.lose_track();
+        }
         let state = LoopState {
             stats,
             world,

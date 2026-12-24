@@ -210,7 +210,7 @@ impl Hunt {
     }
 
     fn last_save(&mut self) -> CharacterSnapshot {
-        self.w.world.drain_saves().pop().unwrap().snapshot
+        self.w.world.drain_saves().pop().unwrap().snapshot.unwrap()
     }
 
     /// A finished rat contract, waiting to be paid.

@@ -382,6 +382,7 @@ impl World {
             // Setting off to do something else leaves the bank and the shop.
             player.bank_open = false;
             player.shop = None;
+            player.exchange_open = false;
             player.station = None;
         }
     }

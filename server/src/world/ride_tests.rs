@@ -349,7 +349,7 @@ fn a_save_made_on_the_way_is_made_on_the_destination_platform() {
     l.w.step(30);
     assert!(l.riding(rider));
     let save = l.w.world.saves_for_all().remove(0);
-    assert_eq!(save.snapshot.position, t(ACRES, RAIL_Y - 1));
+    assert_eq!(save.snapshot().position, t(ACRES, RAIL_Y - 1));
 }
 
 #[test]

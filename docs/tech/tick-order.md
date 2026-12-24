@@ -37,7 +37,9 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
    gives up past its leash; one without heals, walks home, or takes a wandering or route step.
    Then `stage_trades`: a trade whose two are no longer near, free and at peace is off, and offers shrink to what is
    still carried. A swap itself happens in stage 1, on the last `TradeAccept`, which checks the same things first.
-6. **Upkeep:** ground items (`stage_items`), recovery caches, respawns, shop restock and clearing (`stage_shops`), playtime.
+6. **Upkeep:** ground items (`stage_items`), recovery caches, respawns, shop restock and clearing (`stage_shops`), then once a minute the
+   Exchange forgets purchases that no longer count against a buying limit and matches again (`stage_exchange`), playtime.
+   Offers placed by players match in stage 1, as the intent is handled.
 7. **Autosave** (`stage_autosave`): one save per player every 600 ticks, staggered by connection id; leaves queue one too.
    The world only collects `SaveRequest`s; the runner hands them to the persistence actor with `try_save`, so the tick
    never waits on the database. All of a tick's saves go in one call (`try_save_all`), so that the two of a trade, which
@@ -45,7 +47,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
 8. **Views** (`stage_progress` first: whoever's vars changed gets the world of their new stage, `stages.rs`; then
    `stage_combat_views`, `stage_views` and one `stage_*_views` per system): combat events go first, so a
    death is seen by those who watched; then each recipient's `Visibility` and `Sync`, then what changed for them
-   (their own `Steered`, others' `Strides`, inventory, ground items, cache, abilities, implants, bank, shop, trade, make window, stats, vars), then `Chat` last, so a
+   (their own `Steered`, others' `Strides`, inventory, ground items, cache, abilities, implants, bank, shop, trade, Exchange, make window, stats, vars), then `Chat` last, so a
    speaker is announced before being heard.
 
 ## The runner

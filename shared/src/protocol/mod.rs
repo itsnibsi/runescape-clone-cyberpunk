@@ -19,7 +19,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 44;
+pub const PROTOCOL_VERSION: u16 = 45;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -235,6 +235,48 @@ pub enum ClientMessage {
     },
     /// Intent: call off the trade, or turn down a request.
     TradeDecline,
+    /// Intent: make an offer at the Exchange in offer slot `slot`: buy or sell `amount` of `item` at `price` each. What
+    /// it takes (the goods, or the Scrip for all of it at that price) leaves the pack at once. This and the three below
+    /// do nothing unless the Exchange is open.
+    ExchangePlace {
+        slot: u8,
+        buying: bool,
+        item: u32,
+        amount: u32,
+        price: u32,
+    },
+    /// Intent: call off the offer in this offer slot.
+    ExchangeCancel {
+        slot: u8,
+    },
+    /// Intent: take what has come of the offer in this offer slot, as much as fits in the pack.
+    ExchangeCollect {
+        slot: u8,
+    },
+    /// Intent: ask what an item has been going for.
+    ExchangeAsk {
+        item: u32,
+    },
+    /// The client has closed the Exchange.
+    ExchangeClose,
+}
+
+/// One of the recipient's offers at the Exchange.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExchangeOffer {
+    pub slot: u8,
+    pub buying: bool,
+    pub item: u32,
+    /// Asked or bid for one.
+    pub price: u32,
+    pub quantity: u32,
+    pub traded: u32,
+    /// Goods waiting to be collected.
+    pub items: u32,
+    /// Scrip waiting to be collected.
+    pub scrip: u64,
+    /// Called off: nothing more trades.
+    pub off: bool,
 }
 
 /// A password on its way to the server. It never shows in a log: `Debug` prints dots.
@@ -633,6 +675,27 @@ pub enum ServerMessage {
     /// The trade is over; `done` if the things changed hands.
     TradeClosed {
         done: bool,
+    },
+    /// The recipient has reached an Exchange clerk: they have `slots` offer slots, and these offers in them.
+    ExchangeOpened {
+        slots: u8,
+        offers: Vec<ExchangeOffer>,
+    },
+    /// Their offers after a change, while the Exchange is open.
+    Exchange {
+        offers: Vec<ExchangeOffer>,
+    },
+    /// The server closed the Exchange.
+    ExchangeClosed,
+    /// The answer to `ExchangeAsk`: the average of the last trades of `item` (its value until there are any), the last
+    /// price, how many changed hands in those trades, the recipient's buying limit and how much of it is used.
+    ExchangePrices {
+        item: u32,
+        guide: u32,
+        last: Option<u32>,
+        volume: u64,
+        limit: u32,
+        bought: u32,
     },
 }
 

@@ -54,6 +54,7 @@ const DepartureEffect := preload("res://scripts/departure_effect.gd")
 const TramFleet := preload("res://scripts/tram_fleet.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
 const TradePanel := preload("res://scripts/ui/trade_panel.gd")
+const ExchangePanel := preload("res://scripts/ui/exchange_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 ## Room for a message of two lines above the box to type in.
@@ -216,6 +217,7 @@ const LOOK_ROUND_YAW := PI
 const LOOK_ROUND_LEAST := PI * 1.1
 var shop: ShopPanel
 var trade: TradePanel
+var exchange: ExchangePanel
 var making: MakePanel
 var dialogue: DialoguePanel
 ## The dialogue sits this far from the screen's foot: over the ability bar's default place (82 high, 8 up) and a gap.
@@ -351,6 +353,7 @@ func _ready() -> void:
 	slot_panels.equipment.conn = conn
 	shop.conn = conn
 	trade.conn = conn
+	exchange.conn = conn
 	making.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
 	var link := get_node_or_null("/root/JigLink")
@@ -651,7 +654,7 @@ func _toggle_map() -> void:
 		world_map.library = _library
 		world_map.toggle_at(Vector2(conn.entity_position(me)))
 
-## One step back out: the bank, shop, trade, make window or conversation closes or editing ends, else the screen closes or opens.
+## One step back out: the bank, shop, trade, Exchange, make window or conversation closes or editing ends, else the screen closes or opens.
 func _escape() -> void:
 	stop_using()
 	if plan_view != null and plan_view.visible:
@@ -662,6 +665,7 @@ func _escape() -> void:
 		shop.stop_typing()
 		making.picks.stop_typing()
 		trade.picks.stop_typing()
+		exchange.stop_typing()
 	elif help.visible and not settings.visible:
 		help.close()
 	elif options.visible and not settings.visible:
@@ -1224,16 +1228,18 @@ func _panel() -> Control:
 		return shop
 	if trade.visible:
 		return trade
+	if exchange.visible:
+		return exchange
 	return making if making.visible else null
 
 func typing_amount() -> bool:
-	return bank.picks.typing() or bank.search.has_focus() or shop.typing() or making.picks.typing() or trade.picks.typing()
+	return bank.picks.typing() or bank.search.has_focus() or shop.typing() or making.picks.typing() or trade.picks.typing() or exchange.typing()
 
-## While the bank, a shop or a trade is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
+## While the bank, a shop, a trade or the Exchange is open the ordinary inventory and gear windows are out of use. Read from what is shown, since one may
 ## close just after the other has opened.
 func _shade_windows() -> void:
 	for id: String in veils:
-		var shut := [bank, shop, trade].any(func(panel: Control) -> bool: return panel.visible and panel.window.suspends.has(id))
+		var shut := [bank, shop, trade, exchange].any(func(panel: Control) -> bool: return panel.visible and panel.window.suspends.has(id))
 		veils[id].set_shut(shut)
 		slot_panels[id].locked = shut
 
@@ -1255,6 +1261,13 @@ func _open_trade(event: Dictionary) -> void:
 		menu.close()
 		dialogue.close()
 	trade.show_trade(event)
+	_shade_windows()
+
+func _open_exchange(count: int, offers: Array) -> void:
+	stop_using()
+	menu.close()
+	dialogue.close()
+	exchange.open(count, offers)
 	_shade_windows()
 
 ## Making uses what is carried, so the windows stay in use.
@@ -1687,7 +1700,7 @@ func hover_at(pos: Variant) -> void:
 				words = tip.get("words", [])
 				note = tip.get("note", "")
 				scrip = tip.get("scrip", false)
-			elif _panel() == bank or _panel() == trade:
+			elif _panel() in [bank, trade, exchange]:
 				var offered: Array = [] if menu.visible else _panel().entries_at(pos)
 				words = [] if offered.is_empty() else Interaction.parts(offered[0])
 		elif _panel() in [null, making] and not _over_dialogue(pos):

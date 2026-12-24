@@ -204,7 +204,7 @@ fn one_comes_out_each_turn_with_xp_and_a_saved_audit_line() {
     assert_eq!(held(&w, c, SCRAP), 1);
     assert_eq!(texts(&out, c), ["You salvage some scrap steel."]);
     let save = w.world.drain_saves().pop().unwrap();
-    assert_eq!(changed(&save.snapshot.skills), [(0, 15)]);
+    assert_eq!(changed(&save.snapshot().skills), [(0, 15)]);
     let line = &save.audit[0];
     assert_eq!((line.item, line.count, line.reason), (SCRAP, 1, "gather"));
     w.step(TURN);
@@ -497,7 +497,11 @@ fn each_way_brings_what_it_says_in_the_time_it_says() {
     w.step(TURN / 2);
     assert_eq!(held(&w, c, SCRAP), 2);
     let save = w.world.drain_saves().pop().unwrap();
-    assert_eq!(changed(&save.snapshot.skills), [(0, 30)], "XP is for each");
+    assert_eq!(
+        changed(&save.snapshot().skills),
+        [(0, 30)],
+        "XP is for each"
+    );
     let gained: i64 = save.audit.iter().map(|line| line.count).sum();
     assert_eq!(gained, 2);
 }

@@ -1,9 +1,11 @@
 //! Persistence: repository traits, the snapshot format and the SQLite implementation (ADR 0006, once written).
 
 pub mod actor;
+pub mod offers;
 pub mod snapshot;
 pub mod sqlite;
 
+use offers::{OffersError, StoredExchange};
 use snapshot::{CharacterSnapshot, SnapshotError};
 use std::future::Future;
 use std::path::PathBuf;
@@ -55,6 +57,12 @@ pub enum StoreError {
     },
     #[error("character {0} does not exist")]
     NoSuchCharacter(i64),
+    /// A character's offers could not be read. The row has been left untouched.
+    #[error("the Exchange offers of character {character_id} are unreadable: {reason}")]
+    UnreadableOffers {
+        character_id: i64,
+        reason: OffersError,
+    },
 }
 
 pub trait AccountRepo {
@@ -82,6 +90,14 @@ pub trait AccountRepo {
     ) -> impl Future<Output = Result<bool, StoreError>> + Send;
 }
 
+pub trait ExchangeRepo {
+    /// Everyone's offers, and the last `keep` trades of each item.
+    fn load_exchange(
+        &self,
+        keep: u32,
+    ) -> impl Future<Output = Result<StoredExchange, StoreError>> + Send;
+}
+
 pub trait CharacterRepo {
     /// The character with `key`, or a new one holding `spawn` (`is_new`). An unreadable row is an error and is
     /// never overwritten.
@@ -103,7 +119,7 @@ pub trait CharacterRepo {
         now: i64,
     ) -> impl Future<Output = Result<(), StoreError>> + Send;
 
-    /// The same for several characters in one transaction: all of them or none.
+    /// The same for several characters, with their offers and trades, in one transaction: all of them or none.
     fn save_all(
         &self,
         saves: &[SaveRequest],

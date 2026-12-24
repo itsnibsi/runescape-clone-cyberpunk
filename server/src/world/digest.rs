@@ -158,6 +158,9 @@ impl World {
         for word in self.trade_digest() {
             h.u64(word);
         }
+        for word in self.exchange_digest() {
+            h.u64(word);
+        }
         for word in self.cache_digest() {
             h.u64(word);
         }

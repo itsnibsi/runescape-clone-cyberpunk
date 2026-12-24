@@ -152,6 +152,11 @@ pub const VERBS: &[Verb] = &[
         group: "ui",
     },
     Verb {
+        name: "open_exchange",
+        lua: "open_exchange",
+        group: "ui",
+    },
+    Verb {
         name: "open_departures",
         lua: "open_departures",
         group: "ui",
@@ -373,6 +378,8 @@ pub enum Request {
     },
     /// Open the player's bank window.
     OpenBank,
+    /// Open the player's Exchange window. Answered no if the Exchange is shut.
+    OpenExchange,
     /// Show the departures of the board they stand by. Answered no if there is none.
     OpenDepartures,
     /// Open a shop's window: this shop, or else the one kept by whoever is being talked to. Answered yes or no.

@@ -72,6 +72,19 @@ says = [
     "We hold scrip. We don't stand behind it.",
 ]
 
+[npc.exchange_clerk_sorrel]
+name = "Sorrel"
+examine = "Keeps a book of who wants what. Never wants any of it."
+options = ["Exchange", "Talk to"]
+role = "Exchange"
+model = "characters/clerk.tscn"
+facing = "south"
+says = [
+    "Name your price. Somebody else gets to laugh at it.",
+    "I hold it until it sells. I don't get attached.",
+    "One in a hundred goes to the Line. Don't ask where the Line puts it.",
+]
+
 [npc.yard_shunter]
 name = "Shunter"
 examine = "A maintenance unit still clearing the line. You are on it."

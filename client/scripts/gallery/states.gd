@@ -10,6 +10,7 @@ const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
 const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const ShopPanel := preload("res://scripts/ui/shop_panel.gd")
+const ExchangePanel := preload("res://scripts/ui/exchange_panel.gd")
 const MakePanel := preload("res://scripts/ui/make_panel.gd")
 const DialoguePanel := preload("res://scripts/ui/dialogue_panel.gd")
 const MessageBox := preload("res://scripts/message_box.gd")
@@ -128,6 +129,24 @@ func list() -> Array:
 		_shop.bind(shelf, purse + [_entry(1, "item.burnt_fish", 1), _entry(2, "item.hard_hat", 1)], ShopPanel.SELL, 2)))
 	out.append(_state("Shop: longest item name", "middle",
 		_shop.bind([{"slot": 0, "item": longest, "count": HUGE}], [_entry(0, "item.scrip", HUGE)], ShopPanel.BUY, 0)))
+
+	var rag: int = _ids["item.rag"]
+	var scrap: int = _ids["item.scrap_steel"]
+	var pack := [_entry(0, "item.scrip", 2500), _entry(1, "item.scrap_steel", 1), _entry(2, "item.scrap_steel", 1)]
+	var board := [
+		_offer(0, true, rag, 12, 40, 40, 40, 36),
+		_offer(1, false, scrap, 30, 8, 3, 0, 89),
+		_offer(2, false, scrap, 45, 2, 0, 0, 0),
+		_offer(4, true, longest, 2147483, 1000, 0, 0, 0),
+	]
+	out.append(_state("Exchange: nothing offered", "middle", _exchange.bind([], pack, "")))
+	out.append(_state("Exchange: offers", "middle", _exchange.bind(board, pack, "")))
+	out.append(_state("Exchange: buying", "middle", _exchange.bind([], pack, "buy")))
+	out.append(_state("Exchange: a search", "middle", _exchange.bind([], pack, "search")))
+	out.append(_state("Exchange: selling", "middle", _exchange.bind([], pack, "sell")))
+	out.append(_state("Exchange: every slot taken", "middle",
+		_exchange.bind(range(6).map(func(slot: int) -> Dictionary:
+			return _offer(slot, false, scrap, 30, 8, 0, 0, 0)), pack, "sell")))
 
 	for station: Array in _stations():
 		var everything := _all.map(func(id: int) -> Dictionary: return {"slot": 0, "item": id, "count": 99})
@@ -430,6 +449,35 @@ func _shop(shelf: Array, carried: Array, tab: int, picked: int) -> Array:
 		panel.show_tab(tab)
 		if picked >= 0:
 			panel.select(picked)
+		return true]
+
+static func _offer(slot: int, buying: bool, item: int, price: int, quantity: int, traded: int, items: int,
+		scrip: int) -> Dictionary:
+	return {"slot": slot, "buying": buying, "item": item, "price": price, "quantity": quantity, "traded": traded,
+		"items": items, "scrip": scrip, "off": false}
+
+## `page` is what is being made on the second page: "buy", "search", "sell", or "" for the offers.
+func _exchange(offers: Array, carried: Array, page: String) -> Array:
+	var panel := ExchangePanel.new(library)
+	panel.conn = conn
+	return [panel, func() -> bool:
+		panel.open(6, offers)
+		panel.show_carried(carried)
+		if page.is_empty():
+			return true
+		panel.show_tab(ExchangePanel.NEW)
+		var rag: int = _ids["item.rag"]
+		if page == "search":
+			panel.search.text = "s"
+			panel.search.text_changed.emit("s")
+			return true
+		if page == "sell":
+			panel.select(1)
+		else:
+			panel.want(rag)
+		panel.show_prices({"item": panel.picked, "guide": 14, "last": 13, "volume": 120, "limit": 1000, "bought": 40})
+		if page == "buy":
+			panel.set_amount(25)
 		return true]
 
 func _make(station: int, carried: Array, level: int) -> Array:

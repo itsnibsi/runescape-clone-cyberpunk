@@ -212,7 +212,7 @@ fn the_errand_from_start_to_remembered_end() {
         let (plank, scrip) = (t.id("item.plank"), t.id("item.scrip"));
         assert_eq!(audit, [(plank, -1, "script"), (scrip, 10, "script")]);
         assert_eq!(
-            saves.last().unwrap().snapshot.vars,
+            saves.last().unwrap().snapshot().vars,
             [(t.id("var.mara_errand"), 2)]
         );
         let h = t.on(c, &h);
@@ -228,7 +228,14 @@ fn the_errand_from_start_to_remembered_end() {
         t.w.world.drain_saves();
         t.w.leave(c);
         t.w.step(1);
-        let saved = t.w.world.drain_saves().pop().unwrap().snapshot.vars;
+        let saved =
+            t.w.world
+                .drain_saves()
+                .pop()
+                .unwrap()
+                .snapshot
+                .unwrap()
+                .vars;
         let c = t.w.join_with_vars(&saved);
         t.w.step(1);
         assert_line(&t.talk(c), later);
@@ -823,7 +830,7 @@ fn a_script_can_exchange_with_the_bank_and_look_in_it() {
         "the plank went to the bank, not the pack"
     );
     let saves = t.w.world.drain_saves();
-    let bank = &saves.last().unwrap().snapshot.bank;
+    let bank = &saves.last().unwrap().snapshot().bank;
     assert_eq!(bank.iter().map(|s| s.count).sum::<u32>(), 3);
     let audited: i64 = saves.iter().flat_map(|s| &s.audit).map(|a| a.count).sum();
     assert_eq!(audited, 3, "an item that appears is in the audit log");

@@ -3,7 +3,7 @@ version = 1
 
 [next]
 item = 114
-npc = 258
+npc = 259
 object = 1092
 var = 42
 shop = 10
@@ -253,6 +253,7 @@ cross_umbrella_c = 113
 deep_water = 9
 dockhand_mara = 1
 eel_run = 10
+exchange_clerk_sorrel = 258
 feral_dog = 12
 fishing_spot = 11
 fixer_halka = 257

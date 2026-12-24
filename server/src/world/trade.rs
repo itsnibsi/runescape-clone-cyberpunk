@@ -178,18 +178,30 @@ impl World {
             .collect()
     }
 
-    fn unfit(&self, player: &Player, hunted: &BTreeSet<u32>) -> Option<Unfit> {
+    /// Fighting, or so lately that it still counts, or being hunted.
+    fn fighting(&self, player: &Player, hunted: &BTreeSet<u32>) -> bool {
         let c = &player.creature;
-        if c.health == 0 {
+        c.target.is_some()
+            || hunted.contains(&player.id.0)
+            || c.last_fight > self.tick.saturating_sub(QUIET_TICKS)
+    }
+
+    /// Whether `player` is on their feet, at peace, off the trams and not trading: fit for the Exchange.
+    pub(super) fn fit_for_business(&self, player: &Player) -> bool {
+        player.creature.health > 0
+            && !player.riding
+            && !self.fighting(player, &self.hunted())
+            && !self.trades.of.contains_key(&player.id)
+    }
+
+    fn unfit(&self, player: &Player, hunted: &BTreeSet<u32>) -> Option<Unfit> {
+        if player.creature.health == 0 {
             Some(Unfit::Down)
         } else if player.riding {
             Some(Unfit::Riding)
-        } else if c.target.is_some()
-            || hunted.contains(&player.id.0)
-            || c.last_fight > self.tick.saturating_sub(QUIET_TICKS)
-        {
+        } else if self.fighting(player, hunted) {
             Some(Unfit::Fighting)
-        } else if player.bank_open || player.shop.is_some() {
+        } else if player.bank_open || player.shop.is_some() || player.exchange_open {
             Some(Unfit::Banking)
         } else {
             None

@@ -20,7 +20,8 @@ use shared::constants::TICK_MS;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
-    Channel, Effect, EntityKind, HitKind, PASSWORD_MIN_CHARS, Pace, Password, TradeStage, UseTarget,
+    Channel, Effect, EntityKind, ExchangeOffer, HitKind, PASSWORD_MIN_CHARS, Pace, Password,
+    TradeStage, UseTarget,
 };
 use shared::stats::StatTable;
 use shared::steer;
@@ -428,6 +429,59 @@ impl GameConnection {
         }
     }
 
+    /// Make an offer at the Exchange in offer slot `slot`: buy or sell `amount` of `item` at `price` each.
+    #[func]
+    fn exchange_place(&mut self, slot: i64, buying: bool, item: i64, amount: i64, price: i64) {
+        let (Ok(slot), Ok(item), Ok(amount), Ok(price)) = (
+            u8::try_from(slot),
+            u32::try_from(item),
+            u32::try_from(amount),
+            u32::try_from(price),
+        ) else {
+            godot_warn!("GameConnection.exchange_place: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.exchange_place(slot, buying, item, amount, price);
+        }
+    }
+
+    /// Call off the offer in this offer slot.
+    #[func]
+    fn exchange_cancel(&mut self, slot: i64) {
+        let Ok(slot) = u8::try_from(slot) else {
+            godot_warn!("GameConnection.exchange_cancel: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.exchange_cancel(slot);
+        }
+    }
+
+    /// Take what has come of the offer in this offer slot.
+    #[func]
+    fn exchange_collect(&mut self, slot: i64) {
+        let Ok(slot) = u8::try_from(slot) else {
+            godot_warn!("GameConnection.exchange_collect: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.exchange_collect(slot);
+        }
+    }
+
+    /// Ask what an item has been going for.
+    #[func]
+    fn exchange_ask(&mut self, item: i64) {
+        let Ok(item) = u32::try_from(item) else {
+            godot_warn!("GameConnection.exchange_ask: out of range");
+            return;
+        };
+        if let Some(session) = self.ready() {
+            session.exchange_ask(item);
+        }
+    }
+
     /// Make `amount` of the recipe with content id `recipe` at the open station.
     #[func]
     fn make(&mut self, recipe: i64, amount: i64) {
@@ -603,6 +657,9 @@ impl GameConnection {
     /// `bank_opened` and `bank` (`items`, as `inventory`) and `bank_closed`,
     /// `shop_opened` (`shop`, `items`), `shop` (`items`) and `shop_closed`, `make_opened` (`station`) and `make_closed`,
     /// `trade` (`with`, `revision`, `confirm`, `mine`, `theirs`, `marked`, `accepted`, `they_accepted`) and `trade_closed` (`done`),
+    /// `exchange_opened` (`slots`, `offers`: `slot`, `buying`, `item`, `price`, `quantity`, `traded`, `items`, `scrip`,
+    /// `off`), `exchange` (`offers`), `exchange_closed` and `exchange_prices` (`item`, `guide`, `last` or -1, `volume`,
+    /// `limit`, `bought`),
     /// `dialogue_say` (`speaker`, `seq`, `text`), `dialogue_options` (`speaker`, `seq`, `options`) and `dialogue_closed`,
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `skills` (`skills`: `name`, `level`, `xp`, `floor` = the XP its level began at, `next` = the XP the next one
@@ -752,6 +809,37 @@ impl GameConnection {
                 }
                 ClientEvent::TradeClosed { done } => {
                     out.push(&vdict! { "type" => "trade_closed", "done" => done });
+                }
+                ClientEvent::ExchangeOpened { slots, offers } => {
+                    out.push(&vdict! {
+                        "type" => "exchange_opened",
+                        "slots" => i64::from(slots),
+                        "offers" => &offer_list(offers),
+                    });
+                }
+                ClientEvent::Exchange(offers) => {
+                    out.push(&vdict! { "type" => "exchange", "offers" => &offer_list(offers) });
+                }
+                ClientEvent::ExchangeClosed => {
+                    out.push(&vdict! { "type" => "exchange_closed" });
+                }
+                ClientEvent::ExchangePrices {
+                    item,
+                    guide,
+                    last,
+                    volume,
+                    limit,
+                    bought,
+                } => {
+                    out.push(&vdict! {
+                        "type" => "exchange_prices",
+                        "item" => i64::from(item),
+                        "guide" => i64::from(guide),
+                        "last" => last.map_or(-1, i64::from),
+                        "volume" => sat_i64(volume),
+                        "limit" => i64::from(limit),
+                        "bought" => i64::from(bought),
+                    });
                 }
                 ClientEvent::MakeOpened(station) => {
                     out.push(&vdict! { "type" => "make_opened", "station" => i64::from(station) });
@@ -1328,6 +1416,25 @@ fn slot_list(items: Vec<SlotItem>) -> Array<VarDictionary> {
         });
     }
     slots
+}
+
+/// Exchange offers as dictionaries.
+fn offer_list(offers: Vec<ExchangeOffer>) -> Array<VarDictionary> {
+    let mut list: Array<VarDictionary> = Array::new();
+    for o in offers {
+        list.push(&vdict! {
+            "slot" => i64::from(o.slot),
+            "buying" => o.buying,
+            "item" => i64::from(o.item),
+            "price" => i64::from(o.price),
+            "quantity" => i64::from(o.quantity),
+            "traded" => i64::from(o.traded),
+            "items" => i64::from(o.items),
+            "scrip" => sat_i64(o.scrip),
+            "off" => o.off,
+        });
+    }
+    list
 }
 
 fn describe(cause: &DisconnectCause) -> String {

@@ -125,6 +125,9 @@ pub struct Player {
     pub looks_sent: Vec<u32>,
     pub bank: Container,
     /// They are at a bank and may move things in and out.
+    /// The Exchange window is open, and whether they have been told.
+    pub exchange_open: bool,
+    pub exchange_told: bool,
     pub bank_open: bool,
     /// Whether the client believes it is open.
     pub bank_told_open: bool,

@@ -15,6 +15,7 @@ controlled by knowing both columns.
 | Killing creatures | their drop tables | `npc_drop` |
 | The fixer: markers for contracts, and what they buy (none of it sellable) | markers, gauntlets, jerky, mask | `script` |
 | `::item` (dev servers only) | anything | `command` |
+| Collected from the Exchange (moved from another player, not made) | anything tradeable, Scrip | `exchange_collect` |
 
 Gathering is the main supply: a shop pays half an item's value (scrap 2, canal fish 3, mudcarp 9, spring steel 7 each)
 with no limit. Making uses the materials up but gives things worth more (about 1.4 times the inputs on the upper
@@ -35,6 +36,8 @@ gives. A burnt fish is worth nothing. The things lying about are test supplies.
 | Markers spent with the fixer, or to drop a contract | `script` |
 | What was sold to a shop being cleared away | `shop_clear` |
 | Handed to someone in a conversation (Mara takes a plank) | `script` |
+| The Exchange's tax | `exchange_tax` |
+| Left with the Exchange (held for other players, not destroyed) | `exchange_place` |
 
 `drop` and `pickup` only move an item between hands and ground, `equip` and `unequip` between the inventory and the body,
 `bank_deposit` and `bank_withdraw` between the character and the bank.
@@ -55,12 +58,29 @@ value and leaves the judging to the players.
   out or leaves, or either declines. A fight counts until 6 beats after the last blow.
 - A swap happens only if both still carry what they offered and both have room once their own offer is gone.
 
+## The Exchange
+Offers left with a clerk (Sorrel, by the bank in Brakeman's Cross), matched whether or not anyone is there
+(`server/src/world/exchange/`; numbers in `content/exchange.toml`).
+- Six offers a character, each to buy or to sell one kind of `tradeable` thing, never Scrip, at a price for one. Placing takes
+  the goods, or the Scrip for all of it at that price, out of the pack at once. The total never passes a stack of Scrip.
+- An offer meets the best price on the other side, the oldest first among equals, and **the older offer's price** holds. Part
+  fills are ordinary, nobody trades with themself, and a buyer who pays less than they bid gets the difference back.
+- Goods, Scrip and change wait in the offer until collected at a clerk, as much as fits. Calling off puts the rest there too.
+- **Tax**: 1 in 100 of what the seller gets from each trade, rounded down, and destroyed (`exchange_tax`). A sink, the only one
+  between players.
+- **Buying limit** per item in any 4 hours of world time, by value (1000 up to 10, 500 up to 50, 100 up to 150, 10 above).
+- **Guide price**: the average of the last 20 trades of the item, its value until there are any.
+- An item that may no longer be traded has its offers called off and their goods left to collect.
+
+Nothing is a source. Items move pack → offer → pack (`exchange_place`, `exchange_collect`); inside the Exchange they change
+owner, which `exchange_trades` records. Only what a character carries can be offered, and most materials do not stack, so a
+sale of them is at most a pack's worth.
+
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.
 
 ### Economy
-- **The Exchange** (Grand Exchange-style): buy and sell offers matched automatically, partial fills, buy limits
-  per item per time window, and a small **tax as an item sink**. Price history per item.
+- **More of the Exchange** (built above): price history to look at, and clerks in other regions.
 - NPC shops with stock and restock timers. 
 - Currency (proposed): **Scrip**.
 - Inflation control is a design concern. Track item sources and sinks in `docs/design/economy.md`.

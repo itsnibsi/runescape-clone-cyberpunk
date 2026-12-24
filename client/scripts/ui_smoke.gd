@@ -113,6 +113,9 @@ func run(_args: PackedStringArray) -> void:
 	var unfair: Variant = await _trading()
 	if not (unfair is String and unfair.is_empty()):
 		return _fail(str(unfair))
+	var unsettled: Variant = await _exchanging()
+	if not (unsettled is String and unsettled.is_empty()):
+		return _fail(str(unsettled))
 	var spammed: Variant = _repeated_messages()
 	if not (spammed is String and spammed.is_empty()):
 		return _fail(str(spammed))
@@ -603,6 +606,48 @@ func _trading() -> Variant:
 	var screen: Vector2 = panel.get_viewport_rect().size
 	if panel.size.x > screen.x or panel.size.y > screen.y:
 		return "the trade is %s on a screen of %s" % [panel.size, screen]
+	panel.queue_free()
+	return ""
+
+## The Exchange shows what is waiting on each offer, and will not offer what is not there to give.
+func _exchanging() -> Variant:
+	var library: RefCounted = ClassDB.instantiate("ContentLibrary")
+	if not library.load(ProjectSettings.globalize_path("res://").path_join("../content")):
+		return "content: %s" % library.last_error()
+	var ids := {}
+	for id: int in library.item_ids():
+		ids[library.item(id).key] = id
+	var panel: Control = load("res://scripts/ui/exchange_panel.gd").new(library)
+	add_child(panel)
+	panel.open(3, [{"slot": 1, "buying": false, "item": ids["item.scrap_steel"], "price": 4, "quantity": 8,
+		"traded": 2, "items": 0, "scrip": 8, "off": false}])
+	panel.show_carried([{"slot": 0, "item": ids["item.scrip"], "count": 100},
+		{"slot": 1, "item": ids["item.scrap_steel"], "count": 1}])
+	for i in 3:
+		await get_tree().process_frame
+	if not panel.visible or not panel.card_text(1).contains("Selling Scrap steel | Waiting: 8 Scrip"):
+		return "an offer reads '%s'" % panel.card_text(1)
+	if panel.collect_button(1).disabled or panel.cancel_button(1).disabled or not panel.card_text(0).begins_with("Empty"):
+		return "the buttons of an offer with something waiting are dead, or an empty slot reads '%s'" % panel.card_text(0)
+	var size: Vector2 = panel.size
+	panel.show_tab(1)
+	panel.select(1)
+	panel.show_prices({"item": ids["item.scrap_steel"], "guide": 3, "last": -1, "volume": 0, "limit": 1000,
+		"bought": 0})
+	if panel.price != 3 or panel.amount != 1 or panel.place_button.disabled:
+		return "selling starts at %d for %d" % [panel.amount, panel.price]
+	panel.want(ids["item.hard_hat"])
+	panel.set_amount(2)
+	panel.set_price(60)
+	if panel.refusal_text() != "Not enough Scrip." or not panel.place_button.disabled:
+		return "a purchase beyond the purse reads '%s'" % panel.refusal_text()
+	for i in 3:
+		await get_tree().process_frame
+	if panel.size != size:
+		return "the Exchange changes size between its pages: %s to %s" % [size, panel.size]
+	var screen: Vector2 = panel.get_viewport_rect().size
+	if panel.size.x > screen.x or panel.size.y > screen.y:
+		return "the Exchange is %s on a screen of %s" % [panel.size, screen]
 	panel.queue_free()
 	return ""
 

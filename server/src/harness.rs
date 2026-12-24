@@ -51,6 +51,7 @@ fn combat_scripts() -> Option<(ScriptHost, Option<u32>)> {
                 "shared/tells.luau",
                 "shared/words.luau",
                 "objects/bank.luau",
+                "objects/exchange.luau",
                 "objects/trams.luau",
             ]
             .contains(&name)

@@ -25,9 +25,11 @@ impl World {
         std::mem::take(&mut self.saves)
     }
 
-    /// A save for every player in the world, for a clean shutdown.
+    /// A save for every player in the world, for a clean shutdown, and the offers of whoever has a buying limit
+    /// running: only a save keeps how much of its window is left.
     pub fn saves_for_all(&self) -> Vec<SaveRequest> {
-        self.players.values().map(save_of).collect()
+        let players = self.players.values().map(save_of);
+        players.chain(self.saves_of_limits()).collect()
     }
 
     /// Log lines that no save carries, since the last call.
@@ -51,27 +53,31 @@ pub(super) fn skills_of(player: &Player) -> Vec<(u8, u32)> {
 pub(super) fn save_of(player: &Player) -> SaveRequest {
     SaveRequest {
         character_id: player.character_id,
-        snapshot: CharacterSnapshot {
-            // Saved on the way, they wake at the station they were going to.
-            position: player.ride_to.unwrap_or(player.pos),
-            layout: player.layout.clone(),
-            inventory: player.inventory.items(),
-            worn: player.worn.items(),
-            bank: player.bank.items(),
-            vars: vars_of(player),
-            skills: skills_of(player),
-            pools: (player.creature.health < World::max_health_of(player))
-                .then(|| (sat_u8(StatId::CONSTITUTION.index()), player.creature.health))
-                .into_iter()
-                .collect(),
-            cache: player.cache.clone(),
-            implants: player.implants.items(),
-            charge: player.charge,
-            known_stops: Some(player.known_stops.iter().copied().collect()),
-            lost: player.lost.clone(),
-            ignored: player.ignored.iter().cloned().collect(),
-        },
-        audit: Vec::new(),
-        with: None,
+        snapshot: Some(snapshot_of(player)),
+        ..SaveRequest::default()
+    }
+}
+
+/// The character as it is now.
+pub(super) fn snapshot_of(player: &Player) -> CharacterSnapshot {
+    CharacterSnapshot {
+        // Saved on the way, they wake at the station they were going to.
+        position: player.ride_to.unwrap_or(player.pos),
+        layout: player.layout.clone(),
+        inventory: player.inventory.items(),
+        worn: player.worn.items(),
+        bank: player.bank.items(),
+        vars: vars_of(player),
+        skills: skills_of(player),
+        pools: (player.creature.health < World::max_health_of(player))
+            .then(|| (sat_u8(StatId::CONSTITUTION.index()), player.creature.health))
+            .into_iter()
+            .collect(),
+        cache: player.cache.clone(),
+        implants: player.implants.items(),
+        charge: player.charge,
+        known_stops: Some(player.known_stops.iter().copied().collect()),
+        lost: player.lost.clone(),
+        ignored: player.ignored.iter().cloned().collect(),
     }
 }

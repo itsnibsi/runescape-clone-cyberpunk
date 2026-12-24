@@ -139,8 +139,8 @@ fn dying_moves_the_bag_into_a_cache_and_leaves_what_is_worn() {
     assert_eq!(told_cache(&out, c).len(), 1);
     let saves = w.world.drain_saves();
     assert_eq!(saves.len(), 1, "bag and cache change in one save");
-    assert!(saves[0].snapshot.inventory.is_empty());
-    assert_eq!(saves[0].snapshot.cache.as_ref().unwrap().items.len(), 2);
+    assert!(saves[0].snapshot().inventory.is_empty());
+    assert_eq!(saves[0].snapshot().cache.as_ref().unwrap().items.len(), 2);
     assert_eq!(
         audit(&saves),
         vec![
@@ -218,7 +218,7 @@ fn walking_back_and_recovering_returns_everything() {
         audit(&saves),
         vec![(BONE, 2, "cache_take"), (COIN, 50, "cache_take")]
     );
-    assert_eq!(saves.last().unwrap().snapshot.cache, None);
+    assert_eq!(saves.last().unwrap().snapshot().cache, None);
 }
 
 #[test]
@@ -255,7 +255,7 @@ fn the_cache_warns_then_is_lost_when_its_time_runs_out() {
         audit(&saves),
         vec![(BONE, -2, "cache_lost"), (COIN, -50, "cache_lost")]
     );
-    assert_eq!(saves.last().unwrap().snapshot.cache, None);
+    assert_eq!(saves.last().unwrap().snapshot().cache, None);
 }
 
 #[test]
@@ -267,7 +267,15 @@ fn the_clock_stops_while_you_are_logged_out() {
     w.world.drain_saves();
     w.leave(c);
     w.step(1);
-    let saved = w.world.drain_saves().pop().unwrap().snapshot.cache.unwrap();
+    let saved = w
+        .world
+        .drain_saves()
+        .pop()
+        .unwrap()
+        .snapshot()
+        .cache
+        .clone()
+        .unwrap();
     w.step(CACHE_TICKS * 2);
     let again = w.join_with_cache(saved.clone());
     let out = w.step(1);
@@ -339,7 +347,7 @@ fn what_nobody_fetched_is_held_for_sale_but_not_the_cash() {
     assert_eq!(cache(&w, id), None);
     assert_eq!(held_for_sale(&w, id), vec![(BONE, 2)]);
     let saves = w.world.drain_saves();
-    assert_eq!(saves.last().unwrap().snapshot.lost.len(), 1);
+    assert_eq!(saves.last().unwrap().snapshot().lost.len(), 1);
 }
 
 #[test]
@@ -356,7 +364,7 @@ fn held_things_are_sold_on_when_their_week_of_play_is_up() {
     w.step(2);
     assert!(held_for_sale(&w, id).is_empty());
     let saves = w.world.drain_saves();
-    assert!(saves.last().unwrap().snapshot.lost.is_empty());
+    assert!(saves.last().unwrap().snapshot().lost.is_empty());
 }
 
 fn bank_coins(w: &mut TestWorld, id: PlayerId, count: u32) {
@@ -501,7 +509,8 @@ fn buying_back_costs_three_times_the_value() {
         vec![(BONE, 1, "buy_back"), (COIN, -3, "buy_back")]
     );
     assert_eq!(
-        saves[0].snapshot.lost[0].count, 1,
+        saves[0].snapshot().lost[0].count,
+        1,
         "one save has both sides"
     );
     assert!(

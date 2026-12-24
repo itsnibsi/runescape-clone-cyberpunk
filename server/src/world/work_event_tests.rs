@@ -363,9 +363,9 @@ fn gather_run(chance: [u8; 2], level: u8, bar: bool, fish: bool, ticks: u64) -> 
                 .map(|a| (a.item, a.count, a.reason))
                 .collect();
             if !audit.is_empty() {
-                let mut skills = save.snapshot.skills.clone();
+                let mut skills = save.snapshot().skills.clone();
                 skills.truncate(RECORDED_SKILLS);
-                let kept = (&save.snapshot.inventory, &skills);
+                let kept = (&save.snapshot().inventory, &skills);
                 said += &format!("{tick}: saved {audit:?} {kept:?}\n");
             }
         }

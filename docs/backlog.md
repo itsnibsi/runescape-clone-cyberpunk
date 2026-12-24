@@ -192,3 +192,8 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 ## Active combat, after the first pass (2026-12-24)
 - A wide blow hits only whom it is meant for, not others standing on its mark. Wanted for fights in a party.
 - Creatures that shoot, combos, aimed weapons, the combat triangle, fights between players, a boss for five (online stage 4).
+
+## The Exchange, after the first version (2026-12-24)
+- Price graphs, clerks in other places, collecting into the bank, traders run by the server, Postgres.
+- **Selling from the bank**, or noted items: most materials do not stack, so an offer of them holds at most a pack's worth.
+- A search box in the window finds names only; no categories.

@@ -155,6 +155,7 @@ impl World {
             player.chasing = None;
             player.bank_open = false;
             player.shop = None;
+            player.exchange_open = false;
             player.station = None;
         }
         self.end_work(id, "moved");

@@ -469,6 +469,7 @@ impl World {
                 self.open_bank(id);
                 Answer::Go
             }
+            Request::OpenExchange => Answer::Yes(self.open_exchange(id, out)),
             Request::OpenShop(shop) => {
                 Answer::Yes(shop.is_some_and(|shop| self.open_shop(id, shop)))
             }

@@ -15,6 +15,7 @@ const INVENTORY: &str = include_str!("../../../content/ui/inventory.toml");
 const EQUIPMENT: &str = include_str!("../../../content/ui/equipment.toml");
 const SHOP: &str = include_str!("../../../content/ui/shop.toml");
 const TRADE: &str = include_str!("../../../content/ui/trade.toml");
+const EXCHANGE: &str = include_str!("../../../content/ui/exchange.toml");
 const BASE_THEME: &str = include_str!("../../../content/ui/base.toml");
 
 fn root() -> std::path::PathBuf {
@@ -286,6 +287,7 @@ fn the_order_things_are_written_in_does_not_matter() {
         ("ui/h.toml", ABILITIES),
         ("ui/i.toml", MESSAGES),
         ("ui/j.toml", TRADE),
+        ("ui/k.toml", EXCHANGE),
         ("ui/a.toml", BASE_THEME),
     ]);
     assert_eq!(again.unwrap(), ui);
@@ -935,6 +937,7 @@ fn each_intent_sends_its_own_message() {
             },
         ),
         ("trade_decline", M::TradeDecline),
+        ("exchange_close", M::ExchangeClose),
     ] {
         assert_eq!(sent(name), Some(message), "{name}");
     }

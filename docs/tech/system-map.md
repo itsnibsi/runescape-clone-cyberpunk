@@ -21,6 +21,10 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Whispers, world channel, parties, `/who`, `/ignore`: commands `shared/src/social.rs`, rules `world::social`.
 - Trading between players: `world::trade` (request, offers, the swap; tests `trade_tests.rs`), the paired save in
   `persist/actor.rs`, the window `content/ui/trade.toml` with `ui/trade_panel.gd`. `design/economy.md`.
+- The Exchange: the pure book `world/exchange/book.rs` (matching, tax, limits), its world half `world/exchange/mod.rs` (checks, saves,
+  views; tests and crash test `world/exchange_tests.rs`), numbers `content/exchange.toml` + `shared/src/exchange.rs`, storage
+  `persist/offers.rs`, the clerk's script `scripts/server/objects/exchange.luau`, the window `content/ui/exchange.toml` with
+  `ui/exchange_panel.gd`. `design/economy.md`.
 - Interest: who sees what (radius 40, cell grid) `world::interest`, what is sent `world::views`. ADRs 0029, 0030.
 - Load and route benchmarks: `server/src/loadtest.rs`, `server/src/bin/bench_tick.rs`, `bin/bench_route.rs`. `performance.md`.
 - Tests: `server::harness::TestWorld` steps ticks; scenarios in `server/tests/scenarios/*.toml` (`server/src/scenario.rs`); map checks in `server/tests/` (`placement.rs`, `roads.rs`) and `shared/tests/` (`shipped_maps.rs`, `market_town.rs`).

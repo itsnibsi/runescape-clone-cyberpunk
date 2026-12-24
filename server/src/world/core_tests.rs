@@ -645,7 +645,7 @@ fn leave_queues_exactly_one_save_with_the_last_position() {
     let saves = w.world.drain_saves();
     assert_eq!(saves.len(), 1);
     assert_eq!(saves[0].character_id, 1);
-    assert_eq!(saves[0].snapshot.position, t(34, 32));
+    assert_eq!(saves[0].snapshot().position, t(34, 32));
     assert!(w.world.drain_saves().is_empty(), "drained");
 }
 
@@ -660,7 +660,7 @@ fn leaving_in_the_same_tick_as_a_walk_saves_the_pre_walk_position() {
     w.beat();
     let saves = w.world.drain_saves();
     assert_eq!(saves.len(), 1);
-    assert_eq!(saves[0].snapshot.position, t(32, 32));
+    assert_eq!(saves[0].snapshot().position, t(32, 32));
 }
 
 #[test]
@@ -733,7 +733,7 @@ fn saved_layout_on_leave(w: &mut TestWorld, c: ConnId) -> String {
     w.world.drain_saves();
     w.leave(c);
     w.step_one();
-    w.world.drain_saves()[0].snapshot.layout.clone()
+    w.world.drain_saves()[0].snapshot().layout.clone()
 }
 
 #[test]
