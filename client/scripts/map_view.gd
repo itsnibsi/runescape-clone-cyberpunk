@@ -448,6 +448,14 @@ func _gather_one(key: Vector3i) -> bool:
 			return true
 	return false
 
+## The letter of the ground on a tile (`surfaces.gd`), "" where the map has none.
+func ground_letter(tile: Vector2i, level: int) -> String:
+	var data: Dictionary = _data.get(Vector3i(floori(tile.x / float(SQUARE)), floori(tile.y / float(SQUARE)), level), {})
+	var rows: PackedStringArray = data.get("rows", PackedStringArray())
+	var row := SQUARE - 1 - posmod(tile.y, SQUARE)
+	var column := posmod(tile.x, SQUARE)
+	return rows[row][column] if row < rows.size() and column < rows[row].length() else ""
+
 func _load_def(object_key: String) -> void:
 	var def: Dictionary = library.object(object_key)
 	def.scene = Models.scene(def.get("model", ""))

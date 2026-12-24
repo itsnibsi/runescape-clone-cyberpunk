@@ -170,7 +170,8 @@ at the Cokeworks, a clear night over Pleasant Acres, weather on the causeway. A 
 The City (`Atmosphere.CITY`) and what lies below ground have a look of their own. `town_weather.gd` applies it with the rain.
 
 **Sound of a place.** `client/scripts/air_sound.gd` mixes quiet loops (rain, wind, crickets, woods, works, town, tower, below ground) by the
-`hear_` keys of the same table, the weather and how built up the place is. The loops are synthesised by `tools/audio/air_beds.py`; a fight's blows by `tools/audio/fight_hits.py`, played by `fight_sound.gd`.
+`hear_` keys of the same table, the weather and how built up the place is. The loops are synthesised by `tools/audio/air_beds.py`; a fight's blows by `tools/audio/fight_hits.py`, played by `fight_sound.gd`,
+and footsteps by the ground they fall on (`step_sound.gd`; ours, and people within 9 m).
 Settings > Sound has a slider for everything and one for these.
 
 ## Look

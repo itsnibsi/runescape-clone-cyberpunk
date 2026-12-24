@@ -532,8 +532,13 @@ func _steering(world: Node3D, conn: Node) -> Variant:
 	_key(world, KEY_SPACE)
 	if not await _until(func() -> bool: return world.steering.height > 0.3):
 		return "Space did not jump"
+	var stepped: int = world.step_sound.steps
 	if not await _until(func() -> bool: return world.steering.height == 0.0):
 		return "never landed"
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if world.step_sound.steps <= stepped:
+		return "landing made no sound"
 	var before: Vector2 = here.call()
 	_key(world, KEY_V)
 	if world.steering.dodges != world.steering.most_dodges - 1:

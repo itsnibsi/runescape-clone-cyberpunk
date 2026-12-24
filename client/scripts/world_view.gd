@@ -13,6 +13,7 @@ var ui: WorldUi  # made the interface
 var news: ServerNews  # does what the server says
 const EntityView := preload("res://scripts/entity_view.gd")
 const FightSound := preload("res://scripts/fight_sound.gd")
+const StepSound := preload("res://scripts/step_sound.gd")
 const DodgePips := preload("res://scripts/ui/dodge_pips.gd")
 const MouseLook := preload("res://scripts/mouse_look.gd")
 const NearAction := preload("res://scripts/near_action.gd")
@@ -148,6 +149,7 @@ var mouse_look: Node
 var near_action: Node  # the interact key
 var dodge_pips: Control
 var fight_sound: Node3D
+var step_sound: Node3D
 ## Seconds until we can parry again. Ours to guess at the key, the server's to correct.
 const PARRY_WAIT := 3.0
 var parry_left := 0.0
@@ -314,6 +316,8 @@ func _ready() -> void:
 	_ui_layer.add_child(dodge_pips)
 	fight_sound = FightSound.new()
 	add_child(fight_sound)
+	step_sound = StepSound.new()
+	add_child(step_sound)
 	notices.camera = rig.camera
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
@@ -1380,6 +1384,7 @@ func _process(delta: float) -> void:
 		_backdrop.position = Vector3(views[own].position.x, minf(TileSpace.floor_y, 0.0) + TileSpace.lowest - 0.05, views[own].position.z)
 		_horizon.follow(views[own].position, delta)
 		var at: Vector3 = views[own].position
+		_hear_steps(own, at, delta)
 		_weather.update(at, Vector2(at.x, -at.z), plane == 0 and not _studio and not _night, plane < 0, _sun, _env, _horizon, delta)
 		var people := [at]
 		for id: int in views:
@@ -1579,12 +1584,27 @@ func _add_view(id: int, mine: bool, display_name: String = "", model := "") -> v
 	view.snap(conn.entity_position(id))
 	views[id] = view
 
+## Our feet, and those of who goes by. Not aboard anything, and creatures on wheels have none.
+func _hear_steps(own: int, at: Vector3, delta: float) -> void:
+	for id: int in views:
+		var there: Vector3 = views[id].position
+		if id != own and there.distance_squared_to(at) > StepSound.EARSHOT * StepSound.EARSHOT:
+			step_sound.forget(id)
+			continue
+		if views[id].riding or not views[id].on_foot():
+			continue
+		step_sound.walk(id, there, steering.height if id == own else 0.0, id == own, _ground_letter, delta)
+
+func _ground_letter(at: Vector3) -> String:
+	return map.ground_letter(TileSpace.to_tile(at), plane)
+
 func _remove_view(id: int) -> void:
 	trams.gone(id)
 	if views.has(id):
 		views[id].queue_free()
 		views.erase(id)
 		npcs.erase(id)
+		step_sound.forget(id)
 
 func _update_hover() -> void:
 	hover_at(null if _pointer_gone or mouse_look.dragging() else get_viewport().get_mouse_position())

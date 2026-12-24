@@ -607,6 +607,14 @@ var riding := false
 func set_lift(height: float) -> void:
 	_character.position.y = height
 
+## Whether it goes on two feet, as people do.
+func on_foot() -> bool:
+	if _feet == null:
+		_feet = _character.skeleton() != null and _character._creature == null
+	return _feet
+
+var _feet: Variant = null  # as `on_foot` found it
+
 ## Off the ground by `height`, and leaning `lean` radians (east, north).
 func set_air(height: float, lean: Vector2) -> void:
 	if height == _air and lean == _lean:

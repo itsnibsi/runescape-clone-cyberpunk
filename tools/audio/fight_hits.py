@@ -1,8 +1,8 @@
-"""The sounds of a fight, synthesised, no samples: short, dry and close, like things hit in a yard.
+"""The sounds of a fight and of feet, synthesised, no samples: short, dry and close, like things hit in a yard.
 
-    blender --background --python tools/audio/fight_hits.py      (it has numpy) writes client/sounds/fight/*.wav
+    blender --background --python tools/audio/fight_hits.py      (it has numpy) writes client/sounds/fight/*.wav and steps/*.wav
 
-`client/scripts/fight_sound.gd` plays them where the blow lands.
+`client/scripts/fight_sound.gd` plays them where the blow lands, `step_sound.gd` under whoever walks.
 """
 
 import sys
@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from air_beds import RATE, noise  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[2] / "client/sounds/fight"
+OUT = Path(__file__).resolve().parents[2] / "client/sounds"
 
 
 def clock(seconds):
@@ -81,14 +81,39 @@ def fall(rng):
     return out
 
 
+def hard(rng):
+    """A boot on concrete: the heel, then the sole."""
+    out = 0.5 * thump(0.16, 160, 85, 45) + 0.6 * burst(rng, 0.16, MID, 60)
+    late = int(RATE * 0.045)
+    out[late:] += 0.35 * burst(rng, 0.16, HIGH, 80)[:-late]
+    return out
+
+
+def soft(rng):
+    """Grass and dirt give, and rustle."""
+    return 0.5 * thump(0.2, 110, 60, 35) + 0.5 * burst(rng, 0.2, [(150, 0.5), (700, 1), (4000, 0.35), (9000, 0.1)], 24, 0.02)
+
+
+def loose(rng):
+    """Gravel: a crunch of small stones."""
+    t = clock(0.22)
+    grit = np.zeros(len(t))
+    for at in rng.uniform(0, 0.11, 14):
+        i = int(at * RATE)
+        stone = burst(rng, 0.03, HIGH, 160) * rng.uniform(0.3, 1)
+        grit[i:i + len(stone)] += stone[: len(grit) - i]
+    return grit + 0.4 * thump(0.22, 120, 70, 40)
+
+
 # name -> (maker, peak level, takes): several takes, so a fight is not one sample over and over
 SOUNDS = {"hit": (hit, 0.55, 3), "heavy": (heavy, 0.85, 2), "miss": (miss, 0.22, 2), "parry": (parry, 0.7, 2),
           "tell": (tell, 0.3, 2), "open": (opened, 0.6, 1), "fall": (fall, 0.6, 1)}
+STEPS = {"hard": (hard, 0.3, 4), "soft": (soft, 0.26, 4), "loose": (loose, 0.3, 4)}
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    for name, (make, peak, takes) in SOUNDS.items():
+def write(folder, sounds):
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, (make, peak, takes) in sounds.items():
         for take in range(takes):
             rng = np.random.default_rng(1000 * len(name) + take)
             samples = make(rng)
@@ -99,12 +124,17 @@ def main():
             tail = min(len(samples), int(RATE * 0.02))
             samples[-tail:] *= np.linspace(1, 0, tail)
             samples *= peak / np.abs(samples).max()
-            with wave.open(str(OUT / f"{name}_{take + 1}.wav"), "wb") as f:
+            with wave.open(str(folder / f"{name}_{take + 1}.wav"), "wb") as f:
                 f.setnchannels(1)
                 f.setsampwidth(2)
                 f.setframerate(RATE)
                 f.writeframes((samples * 32767).astype("<i2").tobytes())
-            print(f"FIGHT {name}_{take + 1} {len(samples) / RATE:.2f} s")
+            print(f"SOUND {name}_{take + 1} {len(samples) / RATE:.2f} s")
+
+
+def main():
+    write(OUT / "fight", SOUNDS)
+    write(OUT / "steps", STEPS)
 
 
 if __name__ == "__main__":
