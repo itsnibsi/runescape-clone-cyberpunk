@@ -12,10 +12,13 @@ extends "res://scripts/play_bot.gd"
 ##   at 2.5 do Hand in Build board   any step of `play_bot.gd`, that long into the shot
 ##   hide me                    the player is not in the picture
 ##   interface                  filmed as it is played: the interface shows and the game keeps its own camera (`look`)
+##   bare                       as `interface`, with the interface put away: running about by `hold` and `steer`
+##   evade                      a marked blow is dodged with the key, half a second after the mark
 ##   rain on, rain off          the weather
 ##   clear                      nothing small flying past the lens; the slow barges stay
 ##   light 1.2                  how much brighter the lens lets the picture be
 ##   anything else              a step of `play_bot.gd`, done before the camera runs
+## `--plain` films with the colours the game starts with, and faster.
 ## `--stills` takes three pictures of each shot instead of all of them, for looking for the right place to stand.
 
 const PICTURE := Vector2i(1920, 1080)
@@ -65,7 +68,7 @@ func run(args: PackedStringArray) -> void:
 	await _wait(3.0)  # the ride into town begins a moment after we are in
 	await _until(func() -> bool: return not world.riding and not world.rig.locked and not world.cinema.active \
 			and world.rig._move == null, 30.0)
-	world.quality.choose(LOOK)
+	world.quality.choose(LOOK.merged({"film": 0, "lamp_shadows": 0, "ao": 1, "aa": 1}, true) if "--plain" in args else LOOK)
 	_exposure = world._env.tonemap_exposure
 	world.rig.locked = true
 	_put_away()
@@ -83,6 +86,11 @@ func _on_news(event: Dictionary) -> void:
 	super(event)
 	if _clock >= 0.0 and event.type in ["hit", "wind_up", "health"]:
 		print("FILM_EVENT %s %.2f %s %s" % [_scene.name, _clock, event.type, event.get("damage", event.get("current", ""))])
+	if _clock >= 0.0 and event.type == "wind_up" and _scene.evade:
+		await _wait(0.5)
+		_act("hold E 0.6")
+		await _wait(0.05)
+		_act("key V")
 
 func _over(why: String) -> void:
 	if world != null:
@@ -99,7 +107,7 @@ func _read(text: String) -> Array:
 		var words := line.split(" ", false)
 		if words[0] == "shot":
 			shots.append({"name": words[1], "seconds": float(words[2]), "keys": [], "steps": [], "at": [], "lens": 40.0,
-				"roll": [0.0, 0.0], "hide": false, "light": 1.0, "ui": false, "star": "", "clear": false})
+				"roll": [0.0, 0.0], "hide": false, "light": 1.0, "ui": false, "bare": false, "evade": false, "star": "", "clear": false})
 			continue
 		var shot: Dictionary = shots[-1]
 		match words[0]:
@@ -109,7 +117,11 @@ func _read(text: String) -> Array:
 			"key": shot.keys.append({"at": float(words[1]), "eye": words[2], "look": words[4]})
 			"hide": shot.hide = true
 			"interface": shot.ui = true
+			"bare":
+				shot.ui = true
+				shot.bare = true
 			"clear": shot.clear = true
+			"evade": shot.evade = true
 			"star": shot.star = line.trim_prefix("star ")
 			"at": shot.at.append({"at": float(words[1]), "step": line.split(" ", false, 2)[2]})
 			_: shot.steps.append(line)
@@ -118,6 +130,8 @@ func _read(text: String) -> Array:
 func _roll(shot: Dictionary) -> String:
 	print("FILM %s" % shot.name)
 	_show_interface(shot.ui)
+	world.rig._move = null  # the look round that follows the ride into town
+	world.rig._offset = Vector3.ZERO
 	for step: String in shot.steps:
 		if step.begins_with("rain"):
 			world._weather._clock = 60.0 if step.ends_with("on") else 420.0
@@ -229,6 +243,8 @@ func _process(delta: float) -> void:
 	if world == null or _clock < 0.0:
 		return
 	if _scene.ui:
+		if _scene.bare:
+			_put_away()
 		_keep_time()
 		return
 	_put_away()

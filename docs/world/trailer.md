@@ -46,3 +46,8 @@ godot --audio-driver Dummy --fixed-fps 30 --disable-vsync -- --film=<repo>/clien
 `--stills` takes three pictures a shot instead. Then `python tools/trailer/cut.py picture` (Pillow, ffmpeg) and
 `<python with numpy> tools/trailer/score.py target/film/plan.json <voices> target/film/score.wav`; Blender's own Python has numpy. The voices are Windows' own
 "Zira", made by `tools/trailer/voices.ps1 <folder>`. Join picture and score with ffmpeg. Before the trailer is published, check that voice's licence or record a person.
+
+## The gameplay collage
+38 seconds of running, being chased, fighting and working through the game's own camera, cut to a 120 beat. Film `client/films/collage.txt` as above into
+`target/film/collage`, with `--plain` (the colours the game starts with), then `python tools/trailer/collage.py picture`,
+`<python with numpy> tools/trailer/collage.py sound` and `python tools/trailer/collage.py join`: `target/film/last-neon-collage.mp4`.

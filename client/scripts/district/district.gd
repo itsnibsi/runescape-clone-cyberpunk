@@ -97,7 +97,7 @@ func update(tile: Vector2i, plane: int, camera: Camera3D, people: Array, delta: 
 		_life = Life.new()
 		_built.add_child(_life)
 		_life.people = func() -> Array: return _people
-		_life.hidden_at = func(point: Vector3) -> bool: return _cut.lowered_at(point + position)
+		_life.hidden_at = func(point: Vector3) -> bool: return _cut != null and _cut.lowered_at(point + position)
 		_life.start(_data.life.merged({"sounds": _data.get("sounds", []), "sound_dir": _data.get("sound_dir", "")}), _spawn, camera)
 		_drop_kits()
 	stage = "running"
