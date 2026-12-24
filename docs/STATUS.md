@@ -17,12 +17,14 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   game runs. **The interface editor** (`F7`, `design/ui-editor.md`) changes them all and waits for your tour. Parked: client performance.
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built; Claude played the tour (`playtest.md`, "Played by Claude"), your own is still welcome.
 - **You steer yourself now** (your ask and choices, 2026-12-24; `plans/2026-12-24-free-movement.md`, ADR 0037): classic keys, a camera behind you, F to use,
-  Tab to target, dodge on V, no run energy. Built; waits for your play. Creatures run you down now. Next: more marked blows.
+  Tab to target, dodge on V, no run energy. Built; waits for your play. Creatures run you down, and no longer dance round someone at a tile's edge. Left: a walk of the world for snags.
+- **Active combat** (your ask, 2026-12-24; `plans/2026-12-24-active-combat.md`): all five steps built. Creatures show heavy blows (orange: turn it with `C`; red
+  stripes: get out), a good answer opens them, Shove and Sweep are new, blows and footsteps are heard. Waits for your play.
 - **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036): stage 1 of 6 is built. Others can join over TLS
   with a password, whisper, talk to the world and party. Next: stage 2, trade between people, then the Exchange. Friends only: nobody can be removed yet.
-- **Two new skills** (`plans/2026-12-24-excavation-bounty.md`, approved 2026-12-24): Excavation is rebuilt on Archaeology's mechanics
-  (hotspots, survey drone, materials, sieve, restoring) to 15, and the `fell` event is in; two collectors take sets and sell upgrades for chits. Bounty Hunting next.
-- Active plans: two new skills, tower engine; online stage 2 is paused for them; the map editor waits for you (rework and editor suite are their umbrellas).
+- **Two new skills** (`plans/2026-12-24-excavation-bounty.md`): Excavation with its collectors, and Bounty Hunting (contracts from Halka in Brakeman's Cross),
+  both to level 15. Built; wait for your play.
+- Active plan: online stage 2 (trade between two people, being built). Everything else waits for you or for that.
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,
@@ -37,15 +39,17 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Draft pull request 5 (`feat/android-demo` into `main`) is older than `main` here.
 
 ## Last session
-2026-12-24: free movement, the camera and the new keys built on `feat/new-skills`, on top of the merge with `main`; not pushed. Protocol 42. Checked with tests, smokes and
-a filmed run (`studio godot play-bot steering`), not over a slow connection.
+2026-12-24, evening: active combat, Bounty Hunting, footsteps, the tile-edge fix and the second trailer (`world/trailer.md`, "One night's work", 2:47), all on
+`feat/new-skills`. Protocol 43. Checked with tests, smokes and filmed runs, not over a slow connection.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
-108 items, 255 NPCs, 969 objects, 52 recipes, 4 quests, 11 abilities, 9 shops, 160 map squares, 34 Luau scripts.
+112 items, 256 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
 
 ## Waiting for you
 **Run about** (`docs/playtest.md`, first section, 10 minutes): does moving, looking and fighting feel right now? This comes before every playtest below.
-**Watch the trailer** (`world/trailer.md`): is this the story, and is floor sixty-one's resident a keeper?
+**Fight back** (`docs/playtest.md`, first section, 10 minutes): do the marks and the answers make a fight you want to be in?
+**Watch both trailers** (`world/trailer.md`; the new one is `target/film/last-neon-one-nights-work.mp4`, not published): which story sells the game?
+**Hunt a contract** (`docs/playtest.md`, "Bounties", 10 minutes): does one make you want another?
 **Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.
 **Dig again** (`docs/playtest.md`, first section, 10 minutes): does Excavation now feel like its own skill? And do the collectors give a reason to go on?
 **Join your own server with two clients** and read the choices (`docs/playtest.md`, fourth section; `decision-log.md`, 2026-12-24).

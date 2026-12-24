@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-21-cut4-combat-to-luau.md, 2026-12-21-cut5-work-to-luau.md]
 updated: 2026-12-24
 ---
 # Two new skills: Excavation and Bounty Hunting
 
-Status: approved 2026-12-24, playtest limit lifted for it, online stage 2 paused meanwhile.
+Status: all five steps built 2026-12-24; waits for your play (`docs/playtest.md`, "Digging" and "Bounties").
 
 ## Goal
 Something to do besides standing at a source: a find you put back together, and a contract that sends you across the map. Each skill gets
