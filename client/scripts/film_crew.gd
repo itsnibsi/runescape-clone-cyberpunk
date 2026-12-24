@@ -14,6 +14,11 @@ extends "res://scripts/play_bot.gd"
 ##   interface                  filmed as it is played: the interface shows and the game keeps its own camera (`look`)
 ##   bare                       as `interface`, with the interface put away: running about by `hold` and `steer`
 ##   evade                      a marked blow is dodged with the key, half a second after the mark
+##   parry                      an aimed blow is turned as its tile flashes, and a wide one is dodged; the body answers, not the camera
+##   marks                      the numbers and bars over fighters stay in a picture without the interface
+##   handheld 0.5               the camera is held by someone: how many degrees it wanders
+##   blur 0.08                  what is nearer or further than what it looks at goes soft; more is softer
+##   at 1 face 90               turned that way at once (0 north, 90 east); with `hold W 2` they run where they face
 ##   rain on, rain off          the weather
 ##   clear                      nothing small flying past the lens; the slow barges stay
 ##   light 1.2                  how much brighter the lens lets the picture be
@@ -36,6 +41,7 @@ var _taken := 0
 var _due := 0
 var _exposure := 1.0
 var _saving: Array[int] = []
+var _shaking := FastNoiseLite.new()
 var _star := -1  # who the camera is counted from, where they are and which way the player is from them, smoothed
 var _star_at := Vector3.ZERO
 var _star_to := Vector3.BACK
@@ -56,7 +62,7 @@ func run(args: PackedStringArray) -> void:
 		return _over("nothing to film at %s" % file)
 	process_priority = 1000  # after the game has put its camera where it wants it
 	get_tree().root.size = PICTURE
-	reflexes = {"fight": false, "eat": false, "dodge": false}
+	reflexes = {"fight": false, "eat": false, "dodge": false, "parry": false}
 	world = load("res://scripts/world_view.gd").new()
 	world.db_path = ":memory:"
 	world.player_name = "Rook"
@@ -85,7 +91,19 @@ func run(args: PackedStringArray) -> void:
 func _on_news(event: Dictionary) -> void:
 	super(event)
 	if _clock >= 0.0 and event.type in ["hit", "wind_up", "health"]:
-		print("FILM_EVENT %s %.2f %s %s" % [_scene.name, _clock, event.type, event.get("damage", event.get("current", ""))])
+		var ours: String = "us" if event.get("target", event.get("id", -1)) == conn.own_id() else "them"
+		print("FILM_EVENT %s %.2f %s %s %s %s" % [_scene.name, _clock, event.type, event.get("damage", event.get("current", event.get("seconds", ""))),
+				event.get("kind", event.get("reach", "-")), ours])
+	if _clock >= 0.0 and event.type == "effect":
+		print("FILM_EVENT %s %.2f %s 0 - them" % [_scene.name, _clock, event.word])
+	if _clock >= 0.0 and event.type == "wind_up" and event.seconds > 0.0 and _scene.parry:
+		if event.reach == 0:
+			_parry(event.id)
+		else:
+			await _wait(event.seconds - 0.7)
+			_act("hold S 0.5")
+			await _wait(0.05)
+			_act("key V")
 	if _clock >= 0.0 and event.type == "wind_up" and _scene.evade:
 		await _wait(0.5)
 		_act("hold E 0.6")
@@ -107,7 +125,7 @@ func _read(text: String) -> Array:
 		var words := line.split(" ", false)
 		if words[0] == "shot":
 			shots.append({"name": words[1], "seconds": float(words[2]), "keys": [], "steps": [], "at": [], "lens": 40.0,
-				"roll": [0.0, 0.0], "hide": false, "light": 1.0, "ui": false, "bare": false, "evade": false, "star": "", "clear": false})
+				"roll": [0.0, 0.0], "hide": false, "light": 1.0, "ui": false, "bare": false, "evade": false, "parry": false, "marks": false, "handheld": 0.0, "blur": 0.0, "star": "", "clear": false})
 			continue
 		var shot: Dictionary = shots[-1]
 		match words[0]:
@@ -122,6 +140,10 @@ func _read(text: String) -> Array:
 				shot.bare = true
 			"clear": shot.clear = true
 			"evade": shot.evade = true
+			"parry": shot.parry = true
+			"marks": shot.marks = true
+			"handheld": shot.handheld = float(words[1])
+			"blur": shot.blur = float(words[1])
 			"star": shot.star = line.trim_prefix("star ")
 			"at": shot.at.append({"at": float(words[1]), "step": line.split(" ", false, 2)[2]})
 			_: shot.steps.append(line)
@@ -204,6 +226,9 @@ func _act(step: String) -> void:
 	var why := ""
 	if step.begins_with("do "):
 		why = _ask_for(step.trim_prefix("do "))
+	elif step.begins_with("face "):
+		world.steering.heading = deg_to_rad(float(step.get_slice(" ", 1)))
+		world.steering._lost = false
 	elif step.begins_with("walk ") or step.begins_with("run "):
 		var to := _tile(step.get_slice(" ", 1))
 		conn.walk_to(to.x, to.y, step.begins_with("run"))
@@ -259,9 +284,30 @@ func _process(delta: float) -> void:
 	var camera: Camera3D = world.rig.camera
 	var pose := _pose(_clock)
 	camera.fov = _scene.lens
+	camera.near = 0.05  # the game leaves out what hangs right before its lens; a film comes close on purpose
 	camera.look_at_from_position(pose[0], pose[1])
 	camera.rotate_object_local(Vector3.BACK, deg_to_rad(lerpf(_scene.roll[0], _scene.roll[1], _clock / _scene.seconds)))
+	if _scene.handheld > 0.0:
+		var wander: float = deg_to_rad(_scene.handheld)
+		for axis in 3:
+			camera.rotate_object_local([Vector3.RIGHT, Vector3.UP, Vector3.BACK][axis],
+					_shaking.get_noise_2d(_clock * 45.0, axis * 100.0) * wander * (1.0 if axis < 2 else 0.6))
+	if _scene.blur > 0.0:
+		_focus(camera, pose[0].distance_to(pose[1]))
 	_keep_time()
+
+## Sharp at what the camera looks at, soft before and behind it.
+func _focus(camera: Camera3D, away: float) -> void:
+	if camera.attributes == null:
+		camera.attributes = CameraAttributesPractical.new()
+	var lens: CameraAttributesPractical = camera.attributes
+	lens.dof_blur_far_enabled = true
+	lens.dof_blur_near_enabled = away > 1.5
+	lens.dof_blur_far_distance = away * 1.35
+	lens.dof_blur_far_transition = away * 1.6
+	lens.dof_blur_near_distance = away * 0.6
+	lens.dof_blur_near_transition = away * 0.5
+	lens.dof_blur_amount = _scene.blur
 
 func _keep_time() -> void:
 	# The server keeps real time, so the film does too: people walk at their own pace however fast this draws.
@@ -316,7 +362,9 @@ var _layers := {}  # what is drawn over the world -> whether it was showing
 
 func _show_interface(on: bool) -> void:
 	world.see_through = on
-	world.rig.locked = not on
+	# The player can still be steered; the camera is set after the game has had its say.
+	world.rig.locked = false
+	world.rig.camera.attributes = null
 	world.rig.camera.fov = 60.0
 	world.rig.camera.transform = Transform3D.IDENTITY
 	world.rig._apply()
@@ -336,9 +384,13 @@ func _put_away() -> void:
 		(node as CanvasLayer).visible = false
 	for node: Node3D in [world.destination_marker, world.target_marker]:
 		node.visible = false
+	for label in world.find_children("*", "Label3D", true, false):  # names of what lies on the ground
+		(label as Label3D).visible = false
 	for node in world.guide.find_children("*", "Node3D", true, false):
 		(node as Node3D).visible = false
 	for view: Node3D in world.views.values():
+		if _scene.get("marks", false):
+			continue
 		if view._bar != null:
 			view._bar.visible = false
 		if view._ring != null:

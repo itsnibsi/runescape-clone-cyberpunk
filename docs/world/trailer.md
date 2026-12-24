@@ -52,3 +52,32 @@ godot --audio-driver Dummy --fixed-fps 30 --disable-vsync -- --film=<repo>/clien
 `target/film/collage`, with `--plain` (the colours the game starts with), then `python tools/trailer/collage.py picture`,
 `<python with numpy> tools/trailer/collage.py sound` and `python tools/trailer/collage.py join`: `target/film/last-neon-collage.mp4`.
 The film: https://github.com/itsnibsi/runescape-clone-cyberpunk/releases/tag/collage-1
+
+# The second trailer: "One night's work"
+
+2 min 47 s (2026-12-24): one contract, from the fixer's bench to the tower's window, by someone who has done it before. Nothing in it explains the
+controls; it says what a player with a few hundred hours would say. Shots: `client/films/contract.txt`. Cut: `tools/trailer/contract_cut.py`.
+
+| Time | Seen | Said |
+|---|---|---|
+| 0:00 | iron on iron in the dark, then the Shunter's grate | THE YARD UNDER THE COKEWORKS, 02:14 |
+| 0:07 | "Six hours earlier": down over Brakeman's Cross, through the crowd, to Halka | "Down the manhole at the Cokeworks. You will hear it first." |
+| 0:31 | stripping, digging, making, fishing, cooking; the bag is on | Somebody made everything I carry. Mostly me. |
+| 0:53 | the west road, the market, Pleasant Acres, Grainhold, the City | |
+| 1:14 | dogs, then a scavenger, both answered | Orange: turn it. |
+| 1:26 | the works, the manhole, the walk in: no music, only the place | |
+| 1:40 | the Shunter, from three sides and once through the player's own screen | Red: don't be there. At half, it stops being polite. |
+| 2:11 | everything stops for one mark. The turned blow is what kills it | |
+| 2:17 | paid; the tower comes on | "Counted. The board's got room for your name again." What you bring home lights the tower. |
+| 2:32 | LAST NEON | Skills that feed each other. Fights you can read. Nothing for sale. |
+| 2:40 | back in the yard, and there are two of them | HALKA SAID ONE. |
+
+**True and not true.** Every picture is the running game. The fights are real ones, against the real creature: the film crew's `parry`
+answers a mark as a person would, and no blow, dodge or kill is staged. But the character's levels and gear were given by developer
+command, the levels lowered so that the fight lasts; the tower's upper bands were switched on (nothing in the game earns them yet); the
+second Shunter was spawned (there is one); and Halka's lines are the game's, in another order. The market and the City are shown and have little to do in them yet.
+
+To make it again, film as above with `contract.txt` into `target/film/contract` (each `boss_` shot in a run of its own, with `dress`), then
+`python tools/trailer/contract_cut.py picture`, `<python with numpy> tools/trailer/contract_score.py target/film/contract_plan.json client/sounds
+target/film/contract.wav`, and join them with ffmpeg. The blows' times in `contract_cut.py` come from the film crew's log (`FILM_EVENT`): film a fight
+again and they must be read off again. No voices, so there is no licence to check.

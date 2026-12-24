@@ -1,0 +1,355 @@
+# The second trailer, "One night's work". What each shot is for: docs/world/trailer.md. How the lines read: scripts/film_crew.gd.
+# One contract, from the fixer's bench to the tower's window, by someone who has done it before.
+
+# ---- never in the film: puts the clothes on, and is run with whatever else is filmed ----
+shot dress 0.2
+  arrive 37,30
+  cmd ::setlevel attack 30
+  cmd ::setlevel strength 30
+  cmd ::setlevel defence 45
+  cmd ::setlevel constitution 90
+  cmd ::setlevel fabrication 30
+  cmd ::setlevel salvaging 30
+  cmd ::setlevel fishing 30
+  cmd ::setlevel cooking 30
+  cmd ::setlevel excavation 15
+  cmd ::item armour_vest
+  cmd ::item vibro_blade
+  cmd ::item handler_gauntlets
+  cmd ::item canvas_pack
+  wait 0.5
+  bag Equip Armour vest
+  bag Equip Vibro blade
+  bag Equip Handler's gauntlets
+  bag Equip Canvas pack
+  key 0 34,14,4 > 31,40,9
+
+# ---- the first time ----
+shot first_eye 6
+  arrive 236,46,-1
+  hide me
+  light 2.0
+  star Shunter
+  lens 20
+  blur 0.12
+  handheld 0.4
+  key 0 &4.2,0.5,0.9 > &0,0,1.5
+  key 6 &2.9,0.3,1.1 > &0,0,1.6
+
+# ---- the job ----
+shot cross 9
+  arrive 37,30
+  rain on
+  hide me
+  lens 40
+  key 0 34,14.5,12 > 31,40,9
+  key 9 35,17,2.2 > 34,40,5
+shot walk_in 6
+  arrive 34,22
+  rain on
+  lens 34
+  blur 0.05
+  handheld 0.5
+  key 0 @0.5,-2.6,1.9 > @0.2,3,1.5
+  key 6 @0.7,-2.4,1.7 > @0.2,3,1.5
+  at 0 face 10
+  at 0 hold W 5.8
+shot halka 7
+  arrive 37,33
+  rain on
+  hide me
+  lens 26
+  blur 0.09
+  handheld 0.5
+  key 0 36.1,32.3,1.5 > 38,35,1.5
+  key 7 36.5,32.6,1.5 > 38,35,1.5
+shot halka_two 6
+  arrive 37,34
+  rain on
+  lens 30
+  blur 0.06
+  handheld 0.5
+  key 0 35.1,31.6,1.9 > 38,35,1.5
+  key 6 34.8,31.9,1.9 > 38,35,1.5
+  at 0 face 40
+
+# ---- what you carry ----
+shot strip 7
+  arrive 15,16
+  rain on
+  light 1.6
+  cmd ::item pry_bar
+  lens 36
+  blur 0.06
+  handheld 0.4
+  do Salvage Slag heap
+  wait 1.5
+  key 0 @2.6,-2.4,1.0 > @0,0.1,1.15
+  key 7 @3.0,-1.6,1.2 > @0,0.1,1.15
+shot dig 7
+  arrive -13,15
+  rain off
+  light 1.7
+  cmd ::item site_brush
+  lens 38
+  blur 0.06
+  handheld 0.4
+  do Dig Buried office
+  wait 1.5
+  key 0 @-2.6,-2.0,1.0 > @0,0.2,1.0
+  key 7 @-2.0,-2.7,1.2 > @0,0.2,1.0
+shot make 7
+  arrive 16,18
+  rain on
+  light 1.4
+  cmd ::item scrap_steel 9
+  lens 36
+  blur 0.06
+  handheld 0.4
+  key 0 @-2.0,-1.6,1.4 > @0.3,0.2,1.2
+  key 7 @-1.6,-2.1,1.5 > @0.3,0.2,1.2
+  at 0 do Fabricate Workbench
+shot fish 7
+  arrive 45,-3
+  rain off
+  light 1.3
+  cmd ::item hand_line
+  lens 38
+  do Fish Fishing spot
+  wait 1
+  key 0 @3.4,-1.8,0.8 > @0,0,1.2
+  key 7 @2.4,-3.0,1.0 > @0,0,1.2
+shot cook 7
+  arrive 45,-3
+  rain off
+  light 1.2
+  cmd ::item raw_canal_fish 5
+  lens 38
+  blur 0.06
+  do Cook Cookfire
+  wait 1
+  key 0 @-2.6,1.2,1.0 > @0.2,0,1.1
+  key 7 @-2.2,1.9,1.1 > @0.2,0,1.1
+shot ready 7
+  arrive 44,33
+  rain on
+  lens 34
+  blur 0.07
+  handheld 0.4
+  key 0 @1.3,2.4,0.8 > @0,0,1.3
+  key 7 @0.5,2.6,1.4 > @0,0,1.5
+  at 0 face 0
+
+# ---- the road ----
+shot acres 8
+  arrive 476,12
+  lens 42
+  key 0 @-6,2,4.5 > @6,2,1.5
+  key 8 @-9,3,8 > @8,2,1
+  at 0 face 70
+  at 0 hold W 7.8
+shot grain 8
+  arrive -414,68
+  lens 40
+  key 0 @2.6,-4.4,0.7 > @0,4,2.4
+  key 8 @5,-8,5 > @0,14,3
+  at 0 face 0
+  at 0 hold W 7.8
+shot west 6
+  arrive -96,32
+  cmd ::var footing_band 0
+  rain off
+  hide me
+  lens 40
+  key 0 -112,24,2 > -90,40,12
+  key 6 -108.5,26,3.4 > -86.5,42,14
+shot market 8
+  arrive 156,21
+  rain on
+  lens 40
+  key 0 @1.4,-3.6,1.2 > @0,3,1.8
+  key 8 @2.2,-5.4,3.4 > @0,5,2.4
+  at 0 face 270
+  at 0 hold W 7.8
+shot city 8
+  arrive 1000,46
+  lens 50
+  key 0 @-5,0.6,0.8 > @4,0,3.2
+  key 8 @-8,0.6,2.4 > @8,0,9
+  at 0 face 90
+  at 0 hold W 7.8
+shot works 8
+  arrive 281,46
+  rain on
+  lens 42
+  key 0 @0.8,-3.4,1.0 > @0,3,3
+  key 8 @1.6,-6,5 > @0,8,4
+  at 0 face 0
+  at 0 hold W 7.8
+shot manhole 6
+  arrive 206,50
+  rain on
+  light 1.2
+  lens 36
+  blur 0.05
+  key 0 @2.2,3.4,0.4 > @0,0,1.2
+  key 6 @1.8,3.0,0.5 > @0,0,1.2
+  at 0 face 0
+  at 0.5 hold W 0.6
+
+# ---- down ----
+shot down 9
+  arrive 222,50,-1
+  light 2.0
+  lens 40
+  handheld 0.6
+  blur 0.04
+  key 0 @-3.2,-0.9,1.3 > @4,0.2,1.3
+  key 9 @-2.4,-0.8,1.4 > @4,0.2,1.3
+  at 0 face 90
+  at 0.5 hold W 3
+shot lamp 5
+  arrive 232,48,-1
+  hide me
+  light 2.0
+  star Shunter
+  lens 24
+  blur 0.08
+  key 0 &7,2.5,0.4 > &0,0,1.2
+  key 5 &6.4,2.2,0.4 > &0,0,1.3
+
+# The Shunter comes back a minute after it falls: film each boss_ shot in a run of its own.
+# ---- the fights: long takes, cut to the moments the film's log names ----
+shot dogs 18
+  arrive -414,84
+  cmd ::setlevel attack 22
+  cmd ::setlevel strength 6
+  light 1.3
+  cmd ::spawn feral_dog
+  cmd ::spawn feral_dog
+  cmd ::spawn feral_dog
+  parry
+  lens 46
+  handheld 0.8
+  key 0 @-3.4,-2.6,1.0 > @0,0,0.8
+  key 18 @3.0,-3.2,1.4 > @0,0,0.8
+  at 0 key Tab
+  at 0.1 key 1
+  at 1.4 key 5
+  at 3 key 1
+  at 4.2 key 2
+  at 5.5 key 1
+  at 7.2 key 5
+  at 8.5 key 1
+shot scav 22
+  arrive 353,14
+  rain on
+  cmd ::setlevel attack 22
+  cmd ::setlevel strength 6
+  light 1.3
+  parry
+  star Scavenger
+  lens 40
+  handheld 0.7
+  blur 0.03
+  key 0 &2.2,2.4,1.2 > &0.6,0,1.1
+  key 22 &0.4,3.0,1.0 > &0.6,0,1.1
+  at 0 do Attack Scavenger
+shot boss_wide 45
+  arrive 238,50,-1
+  cmd ::respawn
+  cmd ::setlevel attack 22
+  cmd ::setlevel strength 6
+  light 2.2
+  parry
+  star Shunter
+  lens 46
+  handheld 0.5
+  key 0 &1.2,5.4,1.4 > &0.8,0,1.2
+  key 45 &3.6,4.4,1.8 > &0.8,0,1.2
+  at 0 do Attack Shunter
+  at 6 key 1
+  at 14 key 2
+  at 22 key 1
+  at 30 key 5
+shot boss_low 45
+  arrive 236,53,-1
+  cmd ::setlevel attack 22
+  cmd ::setlevel strength 6
+  light 2.2
+  parry
+  star Shunter
+  lens 46
+  handheld 0.8
+  key 0 &3.9,1.0,0.7 > &0.2,0,1.5
+  key 45 &3.9,-1.0,0.8 > &0.2,0,1.5
+  at 0 do Attack Shunter
+  at 6 key 1
+  at 14 key 2
+  at 22 key 1
+  at 30 key 5
+shot boss_over 45
+  arrive 236,53,-1
+  cmd ::setlevel attack 22
+  cmd ::setlevel strength 11
+  light 2.2
+  parry
+  star Shunter
+  lens 46
+  handheld 0.7
+  key 0 &0.8,4.4,2.8 > &0.9,0,1.0
+  key 45 &1.6,3.8,2.2 > &0.9,0,1.0
+  at 0 do Attack Shunter
+  at 6 key 1
+  at 14 key 2
+  at 22 key 1
+  at 30 key 5
+shot boss_ui 45
+  arrive 238,50,-1
+  cmd ::respawn
+  cmd ::setlevel attack 22
+  cmd ::setlevel strength 6
+  interface
+  parry
+  light 2.2
+  look 40,22,6
+  at 0 do Attack Shunter
+  at 2 key 1
+  at 5 key 2
+  at 8 key 6
+  at 11 key 1
+  at 14 key 9
+  at 17 key 7
+
+# ---- after ----
+shot paid 7
+  arrive 37,33
+  rain off
+  lens 30
+  blur 0.07
+  handheld 0.4
+  key 0 39.4,32.2,1.5 > 37,33.2,1.45
+  key 7 39.0,31.7,1.5 > 37,33.2,1.45
+  at 0 face 35
+shot tower 12
+  arrive 22,56
+  rain off
+  cmd ::var footing_band 1
+  lens 50
+  key 0 22,40,3 > 22,116,40
+  key 12 22,12,16 > 22,116,100
+  at 3 cmd ::var footing_band 2
+  at 4.2 cmd ::var footing_band 3
+  at 5.4 cmd ::var footing_band 4
+  at 6.6 cmd ::var footing_band 5
+  at 7.8 cmd ::var footing_band 6
+shot two 8
+  arrive 234,50,-1
+  cmd ::respawn
+  cmd ::spawn yard_shunter
+  light 2.2
+  lens 48
+  handheld 0.5
+  key 0 @-3.4,1.2,2.4 > @4,0,1.2
+  key 8 @-5.0,1.6,2.8 > @4,0,1.2
+  at 0 face 90

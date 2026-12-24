@@ -81,7 +81,8 @@ pixel's, not geometry**: hiding everything past 60 m, thinning small props or sh
 far models are not worth making yet. Halving the pixels gains 3 to 6 ms.
 - The ground shader reads only the coverings that lie at a pixel: 0.3 to 0.9 ms, same picture.
 - Reflections in puddles take 64 steps, not 128: 0.3 to 0.6 ms, same picture.
-- Tried and dropped: fading the finest grain of `nk_main` with distance (no gain that repeats); levels of detail on merged meshes.
+- Tried and dropped: fading the finest grain of `nk_main` with distance (no gain that repeats); levels of detail on merged meshes; Greenhouse Seven's leaves as stamps
+  (a MultiMesh of the same triangles: 6 more draws, the same GPU time, 2026-12-24).
 - The first seconds in a place run slower (15 to 23 ms at the Cross) while it is still being built.
 
 ## Start-up (2026-12-21, ADR 0031)

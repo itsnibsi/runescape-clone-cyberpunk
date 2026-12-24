@@ -28,11 +28,11 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,
   the countryside, Footing and floor 1, people with things to do, wildlife. The City's gate
   square, service streets, welded east door and impound yard are in. The countryside's people work, and the login and arrival stutter is mended. All four sides of the ring stand, peopled, with crossings. Tools show in the hand and every water spot has its own look. The Cokeworks has its battery,
-  canteen and coal heap (Back Row's washing too). Unfinished: Greenhouse Seven's leaves as stamps, to cost less (`wip/greenhouse-stamps`).
+  canteen and coal heap (Back Row's washing too).
 
 ## Open branches
 - **`feat/new-skills` holds everything**: `main` was merged into it on 2026-12-24, and it adds online play, Excavation and the collectors. `main` has all the rest; every `feat/*`, `fix/*`, `quality/*` and `rework/*` branch is in it or replaced by it.
-- `wip/greenhouse-stamps`: unfinished; the greenhouse models must be built again with it, then looked at.
+- `wip/greenhouse-stamps`: finished, measured and dropped (no cheaper, `tech/performance.md`); the branch can be deleted.
 - `art/tower-grey`, `art/cutting-torch`, `art/server-stack`: grey drafts, kept apart on purpose.
 - Draft pull request 5 (`feat/android-demo` into `main`) is older than `main` here.
 
