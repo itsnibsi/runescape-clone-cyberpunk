@@ -20,8 +20,13 @@ slowly, not dropped. Too many connections from an address are closed before a wo
 2. `Login { name }`, within a further 5 s, or `SignIn { name, password, create }` on a server started with `--online`; the
    other one is refused with `PasswordNeeded` or `NoAccounts`. Names follow `shared::names`; `canonical_key` decides uniqueness. The server
    answers `LoginReply::Accepted { fingerprint }` (a client whose maps give another fingerprint leaves), then `Welcome`
-   through the tick, or `Rejected(reason)` and closes. `AlreadyLoggedIn` can briefly follow a logout: the name is
-   released once the final save is handed to persistence, so a client may retry.
+   through the tick, or `Rejected(reason)` and closes, or `Banned`. `AlreadyLoggedIn` can briefly follow a logout on a server without
+   accounts: the name is released once the final save is handed to persistence, so a client may retry.
+3. On a server with accounts: a full one answers `SignIn` with `Queued { place }`, again whenever the place changes, until `Accepted`;
+   the client may only `Ping` or go meanwhile. Moderators do not wait. If the character is in the world already, the new connection goes on
+   with it (same entity id) and the old one gets `Disconnect { TakenOver }`. Everything is told again, as after any login.
+4. `Goodbye` says that leaving is meant. Without it the character stays 30 s for its player; in a fight it stays either way
+   (`world/away.rs`). On a player's own server every end of the connection is a leave.
 
 Any other message out of turn (before `Hello` or `Login`, or a second one after), an undecodable frame or an oversize
 prefix gets `Disconnect { ProtocolError }` (best effort) and a close. `Ping` is answered with `Pong` by the connection

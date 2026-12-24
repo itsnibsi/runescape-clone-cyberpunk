@@ -336,6 +336,20 @@ impl TestWorld {
         self.queued.push(WorldInput::Leave(conn));
     }
 
+    /// The line of `conn` drops.
+    pub fn lose(&mut self, conn: ConnId) {
+        self.queued.push(WorldInput::Lost(conn));
+    }
+
+    /// Somebody signs in as `name`, who is in the world already. Returns the new connection's id.
+    pub fn take_over(&mut self, name: &str) -> ConnId {
+        let conn = ConnId(self.next_conn);
+        self.next_conn += 1;
+        let key = shared::names::canonical_key(name);
+        self.queued.push(WorldInput::TakeOver(conn, key));
+        conn
+    }
+
     /// Run one tick with everything queued so far.
     pub fn step_one(&mut self) -> Vec<Outbound> {
         let inputs = std::mem::take(&mut self.queued);

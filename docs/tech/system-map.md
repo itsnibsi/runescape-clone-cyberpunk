@@ -18,6 +18,8 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Network: TCP listener and handshake `server/src/net.rs`; wire messages `shared/src/protocol/`; who is logged in `server/src/online.rs`; command line `server/src/cli.rs`; a world from a content folder `server/src/setup.rs`. `protocol.md`.
 - Persistence: repositories, `CharacterSnapshot` and the persistence actor in `server/src/persist/`; migrations `server/migrations/`; what goes into a save `world::save`. `docs/design/persistence.md`, ADR 0006.
 - Servers others can join: passwords and limits `server/src/access.rs`, certificates `server/src/tls.rs`, the client's side `client-ext/src/session/wire.rs`. ADR 0036, `docs/guides/host.md`.
+- Dropped lines and taking a character over: `world::away`, the claims and the line at a full server `server/src/online.rs`, the tick runner's
+  `hand_over`; tests `away_tests.rs`, `server/tests/realm.rs`. `protocol.md`.
 - Whispers, world channel, parties, `/who`, `/ignore`: commands `shared/src/social.rs`, rules `world::social`.
 - Trading between players: `world::trade` (request, offers, the swap; tests `trade_tests.rs`), the paired save in
   `persist/actor.rs`, the window `content/ui/trade.toml` with `ui/trade_panel.gd`. `design/economy.md`.

@@ -13,7 +13,7 @@ use shared::xp::xp_for_level;
 const OTHER: u32 = 2;
 
 /// A dog of combat level 3 that goes for people within 4 tiles. It outlasts the test.
-fn hunter() -> Fight {
+pub(super) fn hunter() -> Fight {
     Fight {
         health: 100_000,
         sight: 4,
@@ -55,7 +55,7 @@ fn world(npcs: &[(Fight, TileCoord)], map: CollisionMap) -> TestWorld {
     TestWorld::with_scene(cfg, map, scene)
 }
 
-fn one(fight: Fight) -> TestWorld {
+pub(super) fn one(fight: Fight) -> TestWorld {
     world(&[(fight, t(HOME.0, HOME.1))], open_map())
 }
 
@@ -66,7 +66,7 @@ fn joined(w: &mut TestWorld) -> (ConnId, PlayerId) {
     (c, w.world.player_for(c).unwrap())
 }
 
-fn target_of(w: &TestWorld, npc: u32) -> Option<u32> {
+pub(super) fn target_of(w: &TestWorld, npc: u32) -> Option<u32> {
     w.world.npcs[&npc].creature.target
 }
 

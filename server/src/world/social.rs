@@ -75,6 +75,11 @@ impl World {
         self.social.party(id).contains(&PlayerId(other))
     }
 
+    /// Who is in the world under this canonical name.
+    pub(super) fn social_find(&self, key: &str) -> Option<PlayerId> {
+        self.social.names.get(key).copied()
+    }
+
     pub(super) fn social_joined(&mut self, id: PlayerId, name: &str) {
         self.social.names.insert(canonical_key(name), id);
     }

@@ -15,8 +15,8 @@ use shared::protocol::{ClientMessage, ServerMessage, TradeStage};
 use shared::social::INVITE_TICKS;
 use std::collections::BTreeMap;
 
-const SCRAP: u32 = 11;
-const SCRIP: u32 = 12;
+pub(super) const SCRAP: u32 = 11;
+pub(super) const SCRIP: u32 = 12;
 const KEEPSAKE: u32 = 13;
 const HAT: u32 = 14;
 const FISH: u32 = 15;
@@ -28,7 +28,7 @@ fn t(x: i32, y: i32) -> TileCoord {
     TileCoord::new(x, y, 0)
 }
 
-fn world() -> TestWorld {
+pub(super) fn world() -> TestWorld {
     let item = |name: &str, stackable, tradeable, wear, heal| ItemInfo {
         name: name.into(),
         stackable,
@@ -73,7 +73,7 @@ fn world() -> TestWorld {
 }
 
 /// Someone on row 32 at `x`, carrying `(slot, item, count)`.
-fn person(w: &mut TestWorld, name: &str, x: i32, items: &[(u8, u32, u32)]) -> ConnId {
+pub(super) fn person(w: &mut TestWorld, name: &str, x: i32, items: &[(u8, u32, u32)]) -> ConnId {
     let c = w.join_with(name, t(x, 32), |p| {
         p.inventory = items
             .iter()
@@ -88,12 +88,12 @@ fn pid(w: &TestWorld, c: ConnId) -> PlayerId {
     w.world.player_for(c).expect("has a player")
 }
 
-fn send(w: &mut TestWorld, c: ConnId, msg: ClientMessage) -> Vec<Outbound> {
+pub(super) fn send(w: &mut TestWorld, c: ConnId, msg: ClientMessage) -> Vec<Outbound> {
     w.send(c, msg);
     w.step(1)
 }
 
-fn ask(w: &mut TestWorld, from: ConnId, to: ConnId) -> Vec<Outbound> {
+pub(super) fn ask(w: &mut TestWorld, from: ConnId, to: ConnId) -> Vec<Outbound> {
     let entity = pid(w, to).0;
     send(w, from, ClientMessage::TradeRequest { entity })
 }

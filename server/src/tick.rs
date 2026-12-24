@@ -12,13 +12,13 @@ use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{Outbound, World, WorldInput};
 use shared::coords::TileCoord;
 use shared::numeric::sat_u64;
-use shared::protocol::{ClientMessage, ServerMessage};
+use shared::protocol::{ClientMessage, DisconnectReason, ServerMessage};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc as std_mpsc};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 
 /// Most network events drained per tick; the rest wait for the next tick (order is kept).
 pub const MAX_EVENTS_PER_TICK: usize = 8192;
@@ -60,8 +60,18 @@ pub enum NetEvent {
         conn: ConnId,
         msg: ClientMessage,
     },
+    /// Somebody has signed in as a character that is in the world already (canonical name `key`): give it to them. The
+    /// answer is whether it was still there; if not it has to be loaded.
+    TakeOver {
+        conn: ConnId,
+        key: String,
+        outbound: Outbox,
+        reply: oneshot::Sender<bool>,
+    },
     Disconnected {
         conn: ConnId,
+        /// They said they were going.
+        on_purpose: bool,
     },
 }
 
@@ -319,6 +329,7 @@ impl TickRunner {
             persist,
             claims: HashMap::new(),
             leaving: Vec::new(),
+            taking_over: Vec::new(),
             reloading,
             recorder,
             inputs: Vec::new(),
@@ -355,6 +366,8 @@ struct LoopState {
     /// Online claims, released once the tick that processed the connection's `Leave` has queued its save.
     claims: HashMap<ConnId, OnlineClaim>,
     leaving: Vec<ConnId>,
+    /// Asked for a character that is in the world, to be answered after the next tick.
+    taking_over: Vec<(ConnId, oneshot::Sender<bool>)>,
     /// Only a dev server tells clients how long its ticks take.
     stats: Option<TickStats>,
     reloading: Option<Reloading>,
@@ -426,7 +439,7 @@ impl LoopState {
         }
         for tx in self.conns.values() {
             let _ = tx.try_send(vec![ServerMessage::Disconnect {
-                reason: shared::protocol::DisconnectReason::ServerShutdown,
+                reason: DisconnectReason::ServerShutdown,
             }]);
         }
         // Everyone still in the world is saved where they stand; the persistence actor flushes on its own shutdown.
@@ -461,10 +474,17 @@ impl LoopState {
         if let Some(persist) = &self.persist {
             persist.try_record(log);
         }
-        // Their final saves are queued now, so a relogin can be allowed.
-        for conn in self.leaving.drain(..) {
-            self.claims.remove(&conn);
-        }
+        self.hand_over();
+        // Their final saves are queued now, so a relogin can be allowed. A character that stays without its player is
+        // still claimed.
+        let (world, claims) = (&self.world, &mut self.claims);
+        self.leaving.retain(|conn| {
+            let still_there = world.player_for(*conn).is_some();
+            if !still_there {
+                claims.remove(conn);
+            }
+            still_there
+        });
         let ticked = Instant::now();
         self.route(outbound);
         let done = Instant::now();
@@ -491,12 +511,39 @@ impl LoopState {
         }
     }
 
+    /// Characters that went to another connection this tick: the old one is cut off first, then the new one is told that
+    /// it may go on. What the world has said to it already waits in its queue.
+    fn hand_over(&mut self) {
+        for (old, new) in self.world.drain_taken_over() {
+            if let Some(tx) = self.conns.remove(&old) {
+                let _ = tx.try_send(vec![ServerMessage::Disconnect {
+                    reason: DisconnectReason::TakenOver,
+                }]);
+            }
+            // The claim on the name goes along, so it is never free in between.
+            if let Some(claim) = self.claims.remove(&old) {
+                self.claims.insert(new, claim);
+            }
+        }
+        for (conn, reply) in std::mem::take(&mut self.taking_over) {
+            let given = self.world.player_for(conn).is_some();
+            let heard = reply.send(given).is_ok();
+            if !given {
+                self.conns.remove(&conn);
+            } else if !heard {
+                // Gone again before it was answered.
+                self.conns.remove(&conn);
+                self.dropped.push(conn);
+            }
+        }
+    }
+
     /// Stage 1 input: network events join the input queue of the next tick, in arrival order. `::tick` is answered
     /// here, since a held world hears nothing.
     fn drain_events(&mut self) {
         for conn in std::mem::take(&mut self.dropped) {
             self.leaving.push(conn);
-            self.inputs.push(WorldInput::Leave(conn));
+            self.inputs.push(WorldInput::Lost(conn));
             self.resume();
             self.speed = 1;
         }
@@ -533,10 +580,24 @@ impl LoopState {
                     }
                     self.queue_intent(conn, msg);
                 }
-                NetEvent::Disconnected { conn } => {
+                NetEvent::TakeOver {
+                    conn,
+                    key,
+                    outbound,
+                    reply,
+                } => {
+                    self.conns.insert(conn, outbound);
+                    self.taking_over.push((conn, reply));
+                    self.inputs.push(WorldInput::TakeOver(conn, key));
+                }
+                NetEvent::Disconnected { conn, on_purpose } => {
                     if self.conns.remove(&conn).is_some() {
                         self.leaving.push(conn);
-                        self.inputs.push(WorldInput::Leave(conn));
+                        self.inputs.push(if on_purpose {
+                            WorldInput::Leave(conn)
+                        } else {
+                            WorldInput::Lost(conn)
+                        });
                         self.resume();
                         self.speed = 1;
                     }
@@ -829,6 +890,7 @@ mod tests {
             persist: None,
             claims: HashMap::new(),
             leaving: Vec::new(),
+            taking_over: Vec::new(),
             stats: None,
             reloading,
             recorder: None,
@@ -1262,7 +1324,10 @@ mod tests {
         let (conn, _rx) = connect(&r, 1, 64);
         eventually("player joined", || r.handle.player_count() == 1);
         r.events
-            .blocking_send(NetEvent::Disconnected { conn })
+            .blocking_send(NetEvent::Disconnected {
+                conn,
+                on_purpose: false,
+            })
             .unwrap();
         eventually("player left", || r.handle.player_count() == 0);
         r.handle.shutdown();
@@ -1304,7 +1369,7 @@ mod tests {
             saw |= matches!(
                 m,
                 ServerMessage::Disconnect {
-                    reason: shared::protocol::DisconnectReason::ServerShutdown
+                    reason: DisconnectReason::ServerShutdown
                 }
             );
         }
@@ -1533,7 +1598,10 @@ mod tests {
         command(&r, conn, "::tick pause");
         settled(&r);
         r.events
-            .blocking_send(NetEvent::Disconnected { conn })
+            .blocking_send(NetEvent::Disconnected {
+                conn,
+                on_purpose: false,
+            })
             .unwrap();
         eventually("player left", || r.handle.player_count() == 0);
         r.handle.shutdown();

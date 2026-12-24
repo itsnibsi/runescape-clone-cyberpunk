@@ -217,6 +217,8 @@ pub struct Player {
     pub ride_sent: bool,
     /// A jump announced to the client and not yet made. Not saved.
     pub jump: Option<Jump>,
+    /// Nobody is playing them just now (`away.rs`). Not saved.
+    pub away: Option<super::away::Away>,
     /// Which conditional things are there for them. Worked out from their vars, never saved.
     pub stage: Stage,
 }

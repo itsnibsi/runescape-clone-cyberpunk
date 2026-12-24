@@ -259,6 +259,8 @@ pub enum ClientMessage {
     },
     /// The client has closed the Exchange.
     ExchangeClose,
+    /// The player means to go: outside a fight the character leaves at once, instead of waiting for them to come back.
+    Goodbye,
 }
 
 /// One of the recipient's offers at the Exchange.
@@ -697,6 +699,11 @@ pub enum ServerMessage {
         limit: u32,
         bought: u32,
     },
+    /// Before the answer to `SignIn`: the server is full, and this many are to be let in up to and including the
+    /// recipient. Sent again as it changes; the client only has to stay connected.
+    Queued {
+        place: u32,
+    },
 }
 
 /// Which screen of a trade is shown. Append-only.
@@ -855,4 +862,6 @@ pub enum DisconnectReason {
     VersionMismatch,
     ProtocolError,
     ServerShutdown,
+    /// Somebody signed in as the same account and goes on with the character.
+    TakenOver,
 }

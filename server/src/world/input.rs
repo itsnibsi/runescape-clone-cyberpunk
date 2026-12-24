@@ -18,14 +18,22 @@ impl World {
             match input {
                 WorldInput::Join(conn, profile) => self.join(conn, *profile, out),
                 WorldInput::Leave(conn) => {
-                    if let Some(id) = self.by_conn.remove(&conn) {
-                        if let Some(player) = self.players.remove(&id) {
-                            self.saves.push(save_of(&player));
-                            self.social_left(id, &player.name, out);
-                            self.trade_gone(id, "The trade is off: they have left.", out);
-                        }
+                    if let Some(id) = self.line_ended(conn, true, out) {
                         orders.remove(&id);
-                        self.talks.remove(&id);
+                        presses.remove(&id);
+                    }
+                }
+                WorldInput::Lost(conn) => {
+                    if let Some(id) = self.line_ended(conn, false, out) {
+                        orders.remove(&id);
+                        presses.remove(&id);
+                    }
+                }
+                WorldInput::TakeOver(conn, key) => {
+                    if let Some(id) = self.take_over(conn, &key, out) {
+                        // Asked for by whoever had it before.
+                        orders.remove(&id);
+                        presses.remove(&id);
                     }
                 }
                 WorldInput::Intent(
@@ -197,6 +205,18 @@ impl World {
         if self.by_conn.contains_key(&conn) {
             return;
         }
+        // The claim on the name rules this out (`online.rs`); two of one character must never be, whatever fails there.
+        if self
+            .players
+            .values()
+            .any(|p| p.character_id == profile.character_id)
+        {
+            tracing::error!(
+                character = profile.character_id,
+                "already in the world: join refused"
+            );
+            return;
+        }
         let id = PlayerId(self.next_player);
         self.next_player += 1;
         // A saved tile that is now blocked or off the loaded map must not strand the character.
@@ -216,7 +236,6 @@ impl World {
         };
         let arrival = profile.arrive.then(|| self.arrival()).flatten();
         let pos = arrival.as_ref().and_then(|a| a.start()).unwrap_or(pos);
-        let layout = profile.layout.clone();
         let mut skills = self.stats.start_xp_all();
         for (index, xp) in profile.skills {
             if let Some(held) = skills.get_mut(usize::from(index)) {
@@ -308,6 +327,7 @@ impl World {
                 ride_legs: VecDeque::new(),
                 jump: None,
                 ride_sent: false,
+                away: None,
             },
         );
         self.start_health(id, &profile.pools);
@@ -315,18 +335,29 @@ impl World {
         if let Some(arrival) = arrival {
             self.board_cart(id, arrival);
         }
+        self.greet(id, out);
+    }
+
+    /// The first things a client is told: who and where it is.
+    pub(super) fn greet(&self, id: PlayerId, out: &mut Vec<Outbound>) {
+        let Some(player) = self.players.get(&id) else {
+            return;
+        };
+        let conn = player.conn;
         out.push(Outbound {
             conn,
             msg: ServerMessage::Welcome {
                 player_id: id.0,
                 tick: self.tick,
-                position: pos,
+                position: player.pos,
             },
         });
-        if !layout.is_empty() {
+        if !player.layout.is_empty() {
             out.push(Outbound {
                 conn,
-                msg: ServerMessage::Layout { layout },
+                msg: ServerMessage::Layout {
+                    layout: player.layout.clone(),
+                },
             });
         }
         self.tell_exhausted(id, out);
