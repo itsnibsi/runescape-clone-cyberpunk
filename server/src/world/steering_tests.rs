@@ -3,6 +3,7 @@
 use super::combat_tests::{DOG, HOME, attack, dog, scene, t};
 use super::demo::open_map;
 use super::player::ConnId;
+use super::scene::Fight;
 use super::*;
 use crate::harness::TestWorld;
 use shared::protocol::Stride;
@@ -222,4 +223,43 @@ fn a_fight_goes_on_while_steering_and_nobody_is_dragged_along() {
     out.extend(w.beats(8));
     let swings = |o: &Outbound| matches!(o.msg, ServerMessage::HitKinded { attacker, .. } if attacker == id.0);
     assert!(out.iter().any(swings), "swings from the corner");
+}
+
+/// How far the dog is behind someone who sets off west from beside it, or `ahead` tiles further, and runs as fast as
+/// steering goes for `ticks`; and how much health that cost.
+fn hunted(ahead: i32, ticks: u16) -> (i32, u32) {
+    let fight = Fight {
+        health: 100_000,
+        leash: 20,
+        attack: 60,
+        strength: 20,
+        ..dog()
+    };
+    let mut w = TestWorld::with_scene(WorldConfig::default(), open_map(), scene(fight));
+    let c = w.join_as("Me", t(HOME.0 - 1 - ahead, HOME.1));
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    w.world.players.get_mut(&id).unwrap().creature.health = 10_000;
+    w.world.npcs.get_mut(&DOG).unwrap().creature.target = Some(id.0);
+    let (mut x, y) = shared::steer::tiles_of(Spot::middle(w.pos(c)).unwrap());
+    for _ in 0..ticks {
+        x -= 0.5;
+        assert_eq!(put_back(&steer(&mut w, c, 0, x, y), c), None);
+    }
+    let left = w.world.players[&id].creature.health;
+    (w.world.npcs[&DOG].pos.x - w.pos(c).x, 10_000 - left)
+}
+
+#[test]
+fn a_creature_keeps_up_with_a_runner_and_bites() {
+    let (behind, hurt) = hunted(0, 50);
+    assert!(behind <= 2, "it fell {behind} behind");
+    assert!(hurt > 0, "it never got a bite in");
+}
+
+#[test]
+fn a_creature_that_starts_behind_closes_in() {
+    let (behind, hurt) = hunted(6, 50);
+    assert!(behind <= 2, "it is still {behind} behind");
+    assert!(hurt > 0, "it never got a bite in");
 }

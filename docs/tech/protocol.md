@@ -29,7 +29,7 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
 
 ## Behaviour that spans messages
 - **Movement:** `Visibility` precedes the tick's `Sync`; who is seen is in `tick-order.md`. Each `EntityMove` carries the
-  tile just started, which the client glides over 600 ms walking or 300 ms running.
+  tile just started, which the client glides over 600 ms walking, 300 ms running, 200 ms for a creature that chases and 150 ms for one that sprints (`Pace`).
 - **Containers:** `u32::MAX` as an amount means all. Where a message names both a slot and an `item`, `item` is what the
   client saw there, because banks and shelves change. `ShopOpened` lists a kept but empty line with a count of 0.
 - **Conversations:** `seq` numbers what was shown; an answer with another number is ignored, as is choosing a locked

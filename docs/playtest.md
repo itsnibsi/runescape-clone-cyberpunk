@@ -17,11 +17,11 @@ cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target
 1. **Move.** `W` `S` run, `A` `D` turn, `Q` `E` step aside. Hold the right mouse button and steer; both buttons run. Wheel right in, then right out.
 2. **Jump and dodge.** `Space`, and `V` with a direction held. Two dodges, then they come back.
 3. **Use things.** Walk up to a stall, a person or something lying about and press `F`; press it again to read on.
-4. **Fight.** `::tele arena`, `::spawn feral_dog`, `Tab`, then `1`. Keep moving round it. Then `::spawn floor_sweeper`, and dodge its marked blows.
+4. **Fight.** `::tele arena`, `::spawn feral_dog`, `Tab`, then `1`. Keep moving round it, then run: it should keep up and bite. Then `::spawn floor_sweeper`, and dodge its marked blows.
 5. **Look about.** Run through the market, a house and out into the country. Say where something blocks the view.
 
 Tell me: is it too fast, too slow, too stiff or too loose? Is the camera too near, too far, or too eager to come round? Is `V` right for the dodge?
-Clicking the ground no longer walks; Settings > Graphics brings that back. A creature cannot yet catch someone who runs from it.
+Clicking the ground no longer walks; Settings > Graphics brings that back.
 
 ## Digging, 10 minutes
 A separate character, so your own save is not touched. The question: is this its own skill now, or still salvaging?

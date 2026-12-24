@@ -5,7 +5,7 @@ use rand::rngs::StdRng;
 use rand::{RngExt, SeedableRng};
 use shared::collision::CollisionFlags;
 use shared::constants::MAX_LAYOUT_BYTES;
-use shared::protocol::{EntityMove, ServerMessage};
+use shared::protocol::{EntityMove, Pace, ServerMessage};
 
 fn t(x: i32, y: i32) -> TileCoord {
     TileCoord::new(x, y, 0)
@@ -61,7 +61,7 @@ fn walk_moves_one_tile_per_beat() {
         last_tick = s[0].0;
         assert_eq!(s[0].1.len(), 1);
         assert_eq!(s[0].1[0].steps, vec![t(32 + i, 32)]);
-        assert!(!s[0].1[0].run);
+        assert_eq!(s[0].1[0].pace, Pace::Walk);
     }
     assert!(syncs(&w.beats(3), c).is_empty(), "no sync once idle");
     assert_eq!(w.pos(c), t(41, 32));
@@ -77,7 +77,7 @@ fn running_moves_a_tile_every_half_beat() {
         let s = syncs(&w.step(3), c);
         assert_eq!(s.len(), 1, "after {i} half beats");
         assert_eq!(s[0].1[0].steps, vec![t(32 + i, 32)]);
-        assert!(s[0].1[0].run);
+        assert_eq!(s[0].1[0].pace, Pace::Run);
     }
     assert!(syncs(&w.beats(1), c).is_empty());
 }

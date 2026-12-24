@@ -22,7 +22,9 @@ Any two creatures can fight; all creatures are melee.
 - **XP:** 4 per 10 damage to the style, and a third more to Constitution. Only damage actually taken off counts.
 - **Eating:** food (`heal`) has the one option `Eat`. It heals at once, costs the item (audit `eat`) and delays the next
   swing 2 beats. It is eaten even at full health: a waste is the player's own.
-- **NPCs:** retaliate when hit, chase within `leash` tiles of home, give up past it, and heal while idle. A player who is
+- **NPCs:** retaliate when hit, and heal while idle. They chase as fast as you run (5 tiles a second) and sprint (6.7) with two
+  tiles to go or more, so running alone does not shake one off: a dodge, a door, safe ground or distance does. A player is followed to three times
+  the `leash` from home; past that, or past one `leash` for another creature, it gives up. A player who is
   working or walking away is not pulled into a fight by being hit.
 - **Death of an NPC:** its drops (the `always` table, then one pick from `main` by weight, `nothing` being a weight) fall
   where it stood, the killer's alone for 100 beats (audit `npc_drop`). It comes back at home after `respawn` beats.

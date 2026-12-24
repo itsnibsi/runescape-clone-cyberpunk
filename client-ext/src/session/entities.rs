@@ -11,9 +11,10 @@
 use super::ClientEvent;
 use crate::numeric::tile_f32;
 use shared::constants::{
-    RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, cart_step_ticks, ride_step_ticks, step_ticks,
+    RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, cart_step_ticks, ride_step_ticks,
 };
 use shared::coords::TileCoord;
+use shared::protocol::Pace;
 use shared::steer::{Spot, spot_of, tiles_of};
 use std::collections::{BTreeMap, VecDeque};
 use std::time::{Duration, Instant};
@@ -179,7 +180,7 @@ impl Entity {
         }
     }
 
-    fn queue_steps(&mut self, steps: &[TileCoord], run: bool, tick: u64, now: Instant) {
+    fn queue_steps(&mut self, steps: &[TileCoord], pace: Pace, tick: u64, now: Instant) {
         if steps.is_empty() {
             return;
         }
@@ -188,24 +189,24 @@ impl Entity {
             self.start = now;
         }
         for &s in steps {
-            let ticks = if self.riding && self.ride_total > 0 {
+            let ms = if self.riding && self.ride_total > 0 {
                 let ticks = if self.cart {
                     cart_step_ticks(self.ride_taken, self.ride_total)
                 } else {
                     ride_step_ticks(self.ride_taken, self.ride_total)
                 };
                 self.ride_taken += 1;
-                ticks
+                ticks * TICK_MS
             } else if self.riding {
-                RIDE_STEP_TICKS
+                RIDE_STEP_TICKS * TICK_MS
             } else {
-                step_ticks(run)
+                pace.tile_ms()
             };
-            let dur = Duration::from_millis(ticks * TICK_MS);
+            let dur = Duration::from_millis(ms);
             self.segs.push_back(Seg {
                 to: xy(s),
                 dur,
-                run,
+                run: pace != Pace::Walk,
                 ride: self.riding,
             });
         }
@@ -336,7 +337,7 @@ impl EntityTable {
                         && *tick > e.last_tick
                     {
                         e.facing = None;
-                        e.queue_steps(&m.steps, m.run, *tick, now);
+                        e.queue_steps(&m.steps, m.pace, *tick, now);
                     }
                 }
             }
@@ -641,6 +642,41 @@ mod tests {
     }
 
     #[test]
+    fn a_chase_and_a_sprint_are_drawn_without_a_stop_between_messages() {
+        // Tiles in each message, ticks between them: what the server sends of a creature close behind, and further off.
+        for (pace, tiles, ticks) in [(Pace::Chase, 1, 2), (Pace::Sprint, 2, 3)] {
+            let t0 = Instant::now();
+            let mut table = stepped(true, t0);
+            let mut x = 33;
+            let start = t0 + MS(300);
+            for n in 0..6 {
+                let moves = vec![EntityMove {
+                    id: 1,
+                    steps: (1..=tiles).map(|i| t(x + i, 32)).collect(),
+                    pace,
+                }];
+                let tick = 5 + n * ticks;
+                let at = start + MS(n * ticks * TICK_MS);
+                table.apply(&ClientEvent::Moved { tick, moves }, at);
+                x += tiles;
+                let half = table
+                    .position_at(1, at + MS(ticks * TICK_MS / 2))
+                    .unwrap()
+                    .0;
+                let whole = table.position_at(1, at + MS(ticks * TICK_MS)).unwrap().0;
+                assert!(
+                    (whole - xy(t(x, 32)).0).abs() < 0.01,
+                    "{pace:?} is at {whole}, not {x}"
+                );
+                assert!(
+                    (whole - half - xy(t(tiles, 0)).0 / 2.0).abs() < 0.01,
+                    "{pace:?} is not even"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn motion_follows_the_step_being_drawn() {
         let t0 = Instant::now();
         let walking = stepped(false, t0);
@@ -703,7 +739,7 @@ mod tests {
                 moves: vec![EntityMove {
                     id,
                     steps: steps.to_vec(),
-                    run,
+                    pace: Pace::of_run(run),
                 }],
             },
             at,

@@ -566,6 +566,9 @@ func snap(tile: Vector2) -> void:
 	position = TileSpace.to_world(tile)
 
 const STEER_TURN_SPEED := 20.0
+## A creature that goes faster than this, in metres a second, moves its legs to match.
+const FAST := 3.8
+var _pace := 0.0
 ## Further off than this from where it faces, someone is backing away and not stepping aside.
 const BACKING := deg_to_rad(100.0)
 
@@ -605,7 +608,9 @@ func place(tile: Vector2, delta: float, heading := NAN) -> void:
 		if _look != null:
 			_turn_to(_look)
 	elif moving:
-		_character.pass_ground(0.0)
+		# Evened out over a few frames: what is drawn hurries and lingers a little as messages come.
+		_pace = lerpf(_pace, Vector2(target.x - position.x, target.z - position.z).length() / maxf(delta, 0.001), minf(1.0, 8.0 * delta))
+		_character.pass_ground(_pace if _pace > FAST else 0.0)
 		if _stood:
 			_look = null  # setting off again
 		_turn_to(target)

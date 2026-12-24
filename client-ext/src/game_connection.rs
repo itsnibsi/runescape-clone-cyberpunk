@@ -20,7 +20,7 @@ use shared::constants::TICK_MS;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
-    Channel, Effect, EntityKind, HitKind, PASSWORD_MIN_CHARS, Password, UseTarget,
+    Channel, Effect, EntityKind, HitKind, PASSWORD_MIN_CHARS, Pace, Password, UseTarget,
 };
 use shared::stats::StatTable;
 use shared::steer;
@@ -1035,7 +1035,7 @@ impl GameConnection {
                             "x" => i64::from(last.x),
                             "y" => i64::from(last.y),
                             "steps" => usize_i64(m.steps.len()),
-                            "run" => m.run,
+                            "run" => m.pace != Pace::Walk,
                         });
                     }
                 }

@@ -45,7 +45,7 @@ impl World {
                 moves.push(EntityMove {
                     id: player.id.0,
                     steps: vec![step],
-                    run: running,
+                    pace: Pace::of_run(running),
                 });
             }
         }

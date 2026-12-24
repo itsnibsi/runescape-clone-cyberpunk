@@ -492,6 +492,8 @@ fn adrenaline_drains_once_the_fight_is_quiet() {
     let (c, id) = fighting(&mut w);
     set_adrenaline(&mut w, id, 40);
     w.walk(c, HOME.0 - 12, HOME.1, true);
+    // The dog would follow, and keep the fight going.
+    w.world.npcs.get_mut(&DOG).unwrap().creature.target = None;
     w.beats(5);
     assert_eq!(adrenaline(&w, id), 40);
     w.beats(20);

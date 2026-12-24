@@ -18,12 +18,12 @@ use shared::combat::{
     ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS, GLOBAL_COOLDOWN_BEATS,
     Levels, UNARMED_SPEED_BEATS, max_health,
 };
-use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32, step_ticks};
+use shared::constants::{CHASE_STEP_TICKS, SPRINT_STEP_TICKS, TICKS_PER_BEAT, TICKS_PER_BEAT_U32};
 use shared::coords::TileCoord;
 use shared::inventory::ItemStack;
 use shared::numeric::{sat_u8, sat_u32_from_u64};
 use shared::pathfinding::{find_path, find_path_avoiding, find_path_to};
-use shared::protocol::{Effect, EntityMove, HitKind, ServerMessage};
+use shared::protocol::{Effect, EntityMove, HitKind, Pace, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
 use shared::stats::StatId;
 
@@ -127,6 +127,8 @@ pub(super) struct Stats {
 }
 
 /// How many combat styles the client offers; `combat.luau` says what each trains.
+/// How many of its leashes from home a creature follows a player it is fighting.
+const CHASE_LEASHES: i64 = 3;
 const COMBAT_STYLES: usize = 4;
 const NO_NAILS: &str = "You have no nails.";
 const NOT_FOOD: &str = "You can't eat that.";
@@ -1024,6 +1026,12 @@ impl World {
             self.npcs.get_mut(&id)?.creature.target = None;
             return None;
         };
+        // Someone who runs is chased further than a creature looks for trouble.
+        let leash = if self.players.contains_key(&PlayerId(target)) {
+            leash * CHASE_LEASHES
+        } else {
+            leash
+        };
         if chebyshev(home, here) > leash || there.plane != here.plane {
             let way = find_path(self.map_for(id), here, home).steps;
             let npc = self.npcs.get_mut(&id)?;
@@ -1047,17 +1055,18 @@ impl World {
         let path = find_path_avoiding(self.map_for(id), here, goal, reach, crowded);
         let npc = self.npcs.get_mut(&id)?;
         let Some(&step) = path.steps.first() else {
-            npc.busy = step_ticks(true);
+            npc.busy = CHASE_STEP_TICKS;
             return Some(None);
         };
-        npc.pos = step;
+        // With two tiles to go or more it sprints.
+        let (steps, pace, busy) = match path.steps.get(1) {
+            Some(&next) => (vec![step, next], Pace::Sprint, SPRINT_STEP_TICKS),
+            _ => (vec![step], Pace::Chase, CHASE_STEP_TICKS),
+        };
+        npc.pos = steps.last().copied().unwrap_or(step);
         npc.path.clear();
-        npc.busy = step_ticks(true);
-        Some(Some(EntityMove {
-            id,
-            steps: vec![step],
-            run: true,
-        }))
+        npc.busy = busy;
+        Some(Some(EntityMove { id, steps, pace }))
     }
 
     /// An NPC with nothing to fight heals, and walks home if it is out of its place.

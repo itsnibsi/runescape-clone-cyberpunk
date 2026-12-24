@@ -576,7 +576,7 @@ fn being_knocked_out_wakes_you_at_the_clinic_with_full_health() {
 }
 
 #[test]
-fn walking_away_ends_the_fight_and_the_dog_gives_up_at_its_leash() {
+fn walking_away_ends_the_fight_and_the_dog_gives_up_three_leashes_out() {
     let mut w = world_with(
         Fight {
             health: 100_000,
@@ -590,7 +590,7 @@ fn walking_away_ends_the_fight_and_the_dog_gives_up_at_its_leash() {
     attack(&mut w, c);
     w.beats(2);
     assert_eq!(w.world.npcs[&DOG].creature.target, Some(id.0));
-    w.walk(c, 20, 32, true);
+    w.walk(c, HOME.0 - 26, HOME.1, true);
     w.beats(40);
     let dog = &w.world.npcs[&DOG];
     assert_eq!(w.world.players[&id].creature.target, None);

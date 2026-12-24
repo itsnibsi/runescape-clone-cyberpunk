@@ -34,8 +34,8 @@ All are objects with `options = ["Salvage"]`, `tool = "item.pry_bar"`, chance 65
 
 - The moat spot is `npc.fishing_spot` with one placed position, so it never drifts.
 - **Pry / Rip**: *Pry* the shutter for 1 wire a success; *Rip* gives 2 at 15 XP each. Each Rip that
-  succeeds is heard 8 tiles off by what starts fights. Ten simulated minutes (`shutters_tests.rs`), wire / damage taken: at
-  combat levels of 1, Pry 45 / 534, Rip 30 / 833; at 5, 71 / 287 and 81 / 382; at 15, 137 / 0 and 162 / 160.
+  succeeds is heard 12 tiles off by what starts fights (8 until rats learned to run, 2026-12-24). Ten simulated minutes (`shutters_tests.rs`),
+  wire / damage taken, mean of 24: at combat levels of 1, Pry 40 / 535, Rip 38 / 610; at 5, 65 / 301 and 78 / 378; at 15, 135 / 0 and 153 / 163.
 
 ## Enemies
 

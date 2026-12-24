@@ -136,7 +136,7 @@ mod tests {
             moves: vec![EntityMove {
                 id: 1,
                 steps: (1..=steps).map(|i| TileCoord::new(32 + i, 32, 0)).collect(),
-                run,
+                pace: Pace::of_run(run),
             }],
         }
     }

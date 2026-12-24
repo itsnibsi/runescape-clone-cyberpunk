@@ -14,6 +14,11 @@ pub const fn step_ticks(run: bool) -> u64 {
         TICKS_PER_BEAT
     }
 }
+/// Ticks one tile takes a creature close behind whom it chases: the speed people steer at.
+pub const CHASE_STEP_TICKS: u64 = 2;
+/// One that is further behind goes [`SPRINT_TILES`] tiles in this many ticks: a third faster than anyone runs.
+pub const SPRINT_STEP_TICKS: u64 = 3;
+pub const SPRINT_TILES: u64 = 2;
 /// Ticks one tile of a Line tram's ride takes at speed: three times as fast as running.
 pub const RIDE_STEP_TICKS: u64 = 1;
 /// Tiles at each end of a ride that take two ticks each: the tram pulling away and braking.

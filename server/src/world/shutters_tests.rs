@@ -13,7 +13,7 @@ use shared::stats::StatId;
 use std::path::PathBuf;
 
 const MINUTES: u32 = 10;
-const SEEDS: u64 = 4;
+const SEEDS: u64 = 12;
 const SHUTTERS: [(i32, i32); 6] = [
     (46, 151),
     (46, 147),

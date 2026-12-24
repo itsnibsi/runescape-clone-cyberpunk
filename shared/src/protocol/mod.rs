@@ -8,6 +8,7 @@
 pub mod codec;
 pub mod handshake;
 
+use crate::constants::{CHASE_STEP_TICKS, SPRINT_STEP_TICKS, SPRINT_TILES, TICK_MS, step_ticks};
 use crate::coords::TileCoord;
 use crate::inventory::ItemStack;
 use crate::inventory::SlotItem;
@@ -18,7 +19,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 41;
+pub const PROTOCOL_VERSION: u16 = 42;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -676,13 +677,39 @@ pub enum EntityKind {
     Npc { npc: u32 },
 }
 
-/// Tiles an entity stepped through in one tick, in order: one when walking, two when running (one if only a tile
-/// remained). The last step is the entity's new position.
+/// Tiles an entity stepped through in one tick, in order: one, or two for a creature that sprints. The last step is the entity's new position.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EntityMove {
     pub id: u32,
     pub steps: Vec<TileCoord>,
-    pub run: bool,
+    pub pace: Pace,
+}
+
+/// How fast a tile is gone through, for drawing it. The first two are where a `bool` for running was.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Pace {
+    Walk,
+    Run,
+    /// A creature on someone's heels: as fast as people steer.
+    Chase,
+    /// A creature that has fallen behind: faster than anyone runs.
+    Sprint,
+}
+
+impl Pace {
+    pub const fn of_run(run: bool) -> Self {
+        if run { Self::Run } else { Self::Walk }
+    }
+
+    /// Milliseconds one tile takes.
+    pub const fn tile_ms(self) -> u64 {
+        match self {
+            Self::Walk => step_ticks(false) * TICK_MS,
+            Self::Run => step_ticks(true) * TICK_MS,
+            Self::Chase => CHASE_STEP_TICKS * TICK_MS,
+            Self::Sprint => SPRINT_STEP_TICKS * TICK_MS / SPRINT_TILES,
+        }
+    }
 }
 
 /// Why the server is closing the connection.

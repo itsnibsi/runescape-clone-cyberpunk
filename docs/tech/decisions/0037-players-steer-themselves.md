@@ -24,7 +24,7 @@ without run energy. The world, its content, its creatures' paths and its scripts
 
 ## Consequences
 - Carried weight has no effect until something else uses it (`docs/backlog.md`).
-- Creatures close in at 3.33 tiles a second and we run at 5, so a gun can fight any of them for free. That is the next step's to mend.
+- Creatures had to become as fast as we are: they chase at 5 tiles a second and sprint at 6.7 when behind, up to three leashes from home (protocol 42, `Pace`).
 - The camera hangs low behind us. What was built to be seen from above is now seen from the street.
 
 ## Revisit if

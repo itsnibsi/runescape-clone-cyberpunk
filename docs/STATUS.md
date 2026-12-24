@@ -17,7 +17,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   game runs. **The interface editor** (`F7`, `design/ui-editor.md`) changes them all and waits for your tour. Parked: client performance.
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built; Claude played the tour (`playtest.md`, "Played by Claude"), your own is still welcome.
 - **You steer yourself now** (your ask and choices, 2026-12-24; `plans/2026-12-24-free-movement.md`, ADR 0037): classic keys, a camera behind you, F to use,
-  Tab to target, dodge on V, no run energy. Built; waits for your play. Next: creatures that keep up with a runner, and more marked blows.
+  Tab to target, dodge on V, no run energy. Built; waits for your play. Creatures run you down now. Next: more marked blows.
 - **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036): stage 1 of 6 is built. Others can join over TLS
   with a password, whisper, talk to the world and party. Next: stage 2, trade between people, then the Exchange. Friends only: nobody can be removed yet.
 - **Two new skills** (`plans/2026-12-24-excavation-bounty.md`, approved 2026-12-24): Excavation is rebuilt on Archaeology's mechanics
@@ -37,7 +37,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Draft pull request 5 (`feat/android-demo` into `main`) is older than `main` here.
 
 ## Last session
-2026-12-24: free movement, the camera and the new keys built on `feat/new-skills`, on top of the merge with `main`; not pushed. Protocol 41. Checked with tests, smokes and
+2026-12-24: free movement, the camera and the new keys built on `feat/new-skills`, on top of the merge with `main`; not pushed. Protocol 42. Checked with tests, smokes and
 a filmed run (`studio godot play-bot steering`), not over a slow connection.
 
 ## Content volume (`cargo run -q -p content-check` prints it)

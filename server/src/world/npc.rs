@@ -12,7 +12,7 @@ use shared::collision::CollisionMap;
 use shared::constants::{TICKS_PER_BEAT, step_ticks};
 use shared::coords::TileCoord;
 use shared::pathfinding::{SEARCH_SIZE, find_path, find_path_avoiding};
-use shared::protocol::EntityMove;
+use shared::protocol::{EntityMove, Pace};
 use shared::reach::Footprint;
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
@@ -362,7 +362,7 @@ impl World {
                 moves.push(EntityMove {
                     id,
                     steps: vec![step],
-                    run: false,
+                    pace: Pace::Walk,
                 });
             } else if npc.pause > 0 {
                 npc.pause -= 1;

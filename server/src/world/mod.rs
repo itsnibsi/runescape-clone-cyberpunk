@@ -170,7 +170,7 @@ use shared::implant::CHARGE_MAX;
 use shared::inventory::{Container, SlotItem};
 use shared::numeric::sat_u32;
 use shared::protocol::{
-    ClientMessage, EntityKind, EntityMove, EntityState, ServerMessage, UseTarget,
+    ClientMessage, EntityKind, EntityMove, EntityState, Pace, ServerMessage, UseTarget,
 };
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};

@@ -34,7 +34,7 @@ quests and the world stay. A player's position becomes fixed-point, and `tile()`
 2. **Movement.** *Risky: protocol and saves.* Built as ADR 0037 has it: the client moves and the server checks, instead of both running the keys.
    Jump is only for show: the map has no obstacle heights.
 3. **F to interact.** Nearest thing in front, marked and named; sends today's `InteractNpc`, `InteractObject` and pick-up. Reach becomes a distance with no wall between.
-4. **Fighting.** Built: Tab, swings while moving, dodge with charges. Left: creatures that keep up with someone who runs from them, and more creatures with `WindUp` (the floor sweeper has it).
+4. **Fighting.** Built: Tab, swings while moving, dodge with charges. Creatures keep up with a runner. Left: more creatures with `WindUp` (the floor sweeper has it).
 5. **Creatures and feel.** Closing in without flicker at tile edges, turning, landing, footsteps. Then a walk of the whole world for snags.
 
 ## Decisions
