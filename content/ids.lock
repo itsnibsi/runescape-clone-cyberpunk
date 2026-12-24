@@ -4,7 +4,7 @@ version = 1
 [next]
 item = 90
 npc = 242
-object = 1063
+object = 1064
 var = 29
 shop = 10
 recipe = 47
@@ -562,6 +562,7 @@ city_lane_mark_1 = 994
 city_lane_mark_2 = 995
 city_leg_1x1 = 894
 city_leg_3x3 = 895
+city_lit_awning = 1063
 city_luggage_mountain = 1052
 city_monorail = 896
 city_parts_stall_1x1 = 512

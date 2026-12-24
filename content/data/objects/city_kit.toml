@@ -623,3 +623,12 @@ category = "city"
 width = 8
 length = 2
 blocks_projectiles = true
+
+[object.city_lit_awning]
+model = "neon/city/city_lit_awning.tscn"
+category = "city"
+name = "Kettle awning"
+examine = "The kettle is communal. So is the argument about descaling it."
+width = 6
+length = 3
+blocks_projectiles = true
