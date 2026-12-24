@@ -264,6 +264,9 @@ func _on_wind_up(event: Dictionary) -> void:
 
 func _on_xp_gained(event: Dictionary) -> void:
 	world.xp_drops.add(event.name, event.amount)
+	# The only word of a catch the client gets: experience, while a line is out.
+	if world.views.has(world.conn.own_id()):
+		world.views[world.conn.own_id()].bite()
 
 func _on_health(event: Dictionary) -> void:
 	if world.views.has(event.id):

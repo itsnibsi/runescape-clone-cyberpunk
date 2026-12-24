@@ -12,7 +12,7 @@ const BODY_Y := 0.834  # where Idle carries the `Body` bone
 const ANKLE := Vector3(0.0, 0.08, 0.004)  # above a `Foot` bone, which lies on the floor under it
 ## Poses whose hands and head are free for a short break: a look round, a scratch.
 const BREAKS := ["look_l", "look_r", "scratch"]
-const NO_SCRATCH := ["eat", "read", "watch", "peer", "carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch", "fish", "reap", "push", "sit_doze"]
+const NO_SCRATCH := ["eat", "read", "watch", "peer", "carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch", "fish", "reap", "push", "sit_doze", "cut"]
 
 static var _libraries := {}  # build + pose + seat -> AnimationLibrary
 
@@ -204,6 +204,13 @@ static func _shape(pose: String, seat: float, t: float, gap: String) -> Dictiona
 			_feet(s, Vector3(0.15, 0.1, 0.1), Vector3(-0.15, 0.1, -0.08))
 			_hands(s, Vector3(0.03, 1.02 + 0.015 * slow, 0.3), Vector3(-0.14, 1.1 + 0.02 * slow, 0.36))
 			s.head = Vector2(0.14, 0.1 * slow)
+		"cut":  # leaning on a tool that is eating into something ahead
+			var shake := sin(t * turn * 11.0)
+			s.pitch = 0.34
+			s.body = Vector3(0.0, BODY_Y - 0.08, -0.08)
+			_feet(s, Vector3(0.17, 0.1, 0.14), Vector3(-0.17, 0.1, -0.18))
+			_hands(s, Vector3(0.07, 0.93 + 0.012 * shake, 0.4), Vector3(-0.13, 1.0 + 0.012 * shake, 0.27))
+			s.head = Vector2(0.22, 0.05 * slow)
 		"reap":  # bent to the crop: the left hand gathers, the right cuts across
 			var cut := sin(t * turn * 3.0)
 			s.pitch = 0.62

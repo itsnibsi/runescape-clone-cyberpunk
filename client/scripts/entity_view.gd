@@ -497,13 +497,18 @@ func bounds() -> AABB:
 func holding() -> String:
 	return _tools.holding() if _tools != null else ""
 
+## Something bit: the float dips, if a line is out.
+func bite() -> void:
+	if _tools != null:
+		_tools.bite()
+
 ## Work at the thing on this tile (tile indices) with `tool` (an item key, "" for none), or stop with null.
 func set_working(at: Variant, tool := "") -> void:
 	if _tools == null and not tool.is_empty():
 		_tools = WorkTools.new()
 		_tools.setup(_character)
 	if _tools != null:
-		_tools.take(tool if at != null else "")
+		_tools.take(tool if at != null else "", at if at != null else Vector2.ZERO)
 	_character.working = at != null
 	if at != null:
 		face(TileSpace.to_world(at))
