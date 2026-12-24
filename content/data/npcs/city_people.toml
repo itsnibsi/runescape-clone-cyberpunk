@@ -169,3 +169,30 @@ examine = "Holds a ticket for a window that is somewhere behind the weld."
 options = ["Talk to"]
 model = "characters/umbrella_c.tscn"
 says = ["I was told to wait here until it opens.", "If it was shut for good, the watchman would have said."]
+
+# The Ministry's impound yard, outer ring (docs/world/city-streets.md). Names are placeholders.
+[npc.city_yard_clerk]
+name = "Yard clerk"
+examine = "Walks the rows with a ledger. The entries stop half way down a page."
+options = ["Talk to"]
+model = "characters/clerk.tscn"
+says = [
+    "Everything here is entered, up to where the entries stop.",
+    "The forms are lost. We are very careful with that fact.",
+]
+
+[npc.city_yard_claimant]
+name = "Claimant"
+examine = "Holds a ticket for bay 24. The paint goes 22, 23, 23, 25."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+says = [
+    "Twenty-four. I have walked it five times.",
+    "They say my cart is safe. They don't say where.",
+    "Which twenty-three do you think is hiding it?",
+]
+
+[npc.city_yard_watchman]
+name = "Yard watchman"
+examine = "Asleep on the stool. Nothing has left the yard, so the record is perfect."
+model = "characters/guard.tscn"

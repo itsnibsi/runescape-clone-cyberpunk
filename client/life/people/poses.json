@@ -1,7 +1,8 @@
 {
 "keys": {
   "npc.grainhold_drover": {"haul": "sack"},
-  "npc.acres_mower": {"pose": "push", "haul": "mower"}
+  "npc.acres_mower": {"pose": "push", "haul": "mower"},
+  "npc.city_yard_clerk": {"pose": "read", "haul": "paper"}
 },
 "tiles": {
   "-101,32": {"who": "npc.road_scrapper", "pose": "sit_eat", "at": [-101.0, 31.06], "seat": 0.5, "face": 0},
@@ -120,10 +121,12 @@
   "942,44": {"who": "npc.city_tenant", "pose": "read", "face": 1, "at": [942.01, 43.98]},
   "943,48": {"who": "npc.city_card_player", "pose": "watch", "face": 1, "at": [943.07, 47.97]},
   "944,48": {"who": "npc.city_petitioner", "pose": "stand", "face": 1, "at": [944.1, 47.94]},
+  "945,289": {"who": "npc.city_yard_claimant", "pose": "read", "face": 0},
   "945,44": {"who": "npc.city_resident", "pose": "stand", "face": 1, "at": [945.03, 43.94]},
   "946,44": {"who": "npc.city_applicant", "pose": "stand", "face": 1, "at": [945.96, 43.95]},
   "946,48": {"who": "npc.city_commuter", "pose": "stand", "face": 1, "at": [946.02, 47.99]},
   "950,47": {"who": "npc.city_officer", "pose": "arms", "face": 3},
+  "958,299": {"who": "npc.city_yard_watchman", "pose": "sit_doze", "seat": 0.6, "at": [957.88, 299.74], "face": 0, "prop": ""},
   "985,105": {"who": "npc.city_porter", "pose": "smoke", "face": 1},
   "986,-10": {"who": "npc.city_tenant", "pose": "work", "face": 1},
   "988,-10": {"who": "npc.city_resident", "pose": "stand", "prop": "bucket", "face": 3},

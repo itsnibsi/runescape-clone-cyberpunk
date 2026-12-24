@@ -231,3 +231,6 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **The City's edges each get one use** (2026-12-24): the line ends at a welded Ministry door with a watchman still paid to guard it; the
   north ring is the Ministry's impound yard; proposed next are arrivals holding (west), dead files (east) and the old water intake, where
   people live (south). The queues at the gate stand still. **Revisit if** a side feels like a joke or a set instead of a place.
+- **The impound yard's three people** (2026-12-24): "Yard clerk", "Claimant" and "Yard watchman" are job titles, not names,
+  so they fit the queues' namelessness and cost nothing to rename. The claimant's bay is 24, the number the paint skips.
+  **Revisit if** one of them earns a quest and needs a name.

@@ -89,8 +89,8 @@ things and lost the forms; the checkpoint and the numbered doors belong to it.
   stripped tram car, stacked containers, tarped lots, heaps of seized carts and signs. One number is used twice and one
   is missing. Aisles four tiles wide, a cross aisle, two lamps. The nameless pieces are drawn in batches.
 - **The wall** has service doors `07` `08` `09` (`city_wall_door_*`, stencil numbers, a hood light, no real light).
-- **Suggested people, none placed:** a clerk with a ledger that stops half way, a claimant holding a ticket for a bay
-  that is not there, a watchman asleep in the guard post.
+- **People** (placeholders, `npc.city_yard_*`): a clerk who walks a row with a ledger that stops half way down a page; a
+  claimant holding a ticket for bay 24 who stands between 23 and 25; a watchman asleep on the stool at the guard post.
 
 ## Models
 - **Built for the service streets:** `city_kerb`, `city_bay`, `city_tap`, `city_shut_door`, `city_guard_post`, `city_road_line`, `city_trough`,

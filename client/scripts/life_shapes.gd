@@ -12,7 +12,7 @@ const BODY_Y := 0.834  # where Idle carries the `Body` bone
 const ANKLE := Vector3(0.0, 0.08, 0.004)  # above a `Foot` bone, which lies on the floor under it
 ## Poses whose hands and head are free for a short break: a look round, a scratch.
 const BREAKS := ["look_l", "look_r", "scratch"]
-const NO_SCRATCH := ["eat", "read", "watch", "peer", "carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch", "fish", "reap", "push", "doze"]
+const NO_SCRATCH := ["eat", "read", "watch", "peer", "carry", "hammer", "sweep", "stir", "sleep", "sit_eat", "sit_cards", "lean_rail", "work", "warm", "smoke", "crouch", "fish", "reap", "push", "sit_doze"]
 
 static var _libraries := {}  # build + pose + seat -> AnimationLibrary
 
@@ -33,7 +33,7 @@ static func ensure(player: AnimationPlayer, skeleton: Skeleton3D, build: String,
 
 ## Whether `pose` breaks off that way.
 static func breaks(pose: String, gap: String) -> bool:
-	return pose != "sleep" and pose != "doze" and (gap != "scratch" or not pose in NO_SCRATCH)
+	return pose != "sleep" and (gap != "scratch" or not pose in NO_SCRATCH)
 
 ## Bake the break `gap` of an ensured pose, if it was not yet.
 static func ensure_break(player: AnimationPlayer, skeleton: Skeleton3D, pose: String, seat: float, gap: String) -> void:
@@ -235,15 +235,6 @@ static func _shape(pose: String, seat: float, t: float, gap: String) -> Dictiona
 			s["knee_r"] = Vector3(-1.0, 0.9, 0.4)
 			_hands(s, Vector3(0.22, 0.42, 0.28), Vector3(-0.2, 0.4, 0.3))
 			s.head = Vector2(0.08, 0.25 * slow)
-		"doze":  # sat against something, chin on chest
-			s.pitch = -0.2
-			s.spine = 0.12
-			s.body = Vector3(0.0, 0.12, -0.08)
-			_feet(s, Vector3(0.13, 0.09, 0.62), Vector3(-0.15, 0.09, 0.56))
-			s["knee_l"] = Vector3(0.4, 1.0, 0.2)
-			s["knee_r"] = Vector3(-0.4, 1.0, 0.2)
-			_hands(s, Vector3(0.08, 0.34 + 0.01 * slow, 0.2), Vector3(-0.08, 0.33 + 0.01 * slow, 0.21))
-			s.head = Vector2(0.62 + 0.04 * slow, 0.3)
 		"sleep":
 			var rise := 0.008 * slow
 			s.pitch = -PI / 2.0
@@ -256,7 +247,7 @@ static func _shape(pose: String, seat: float, t: float, gap: String) -> Dictiona
 			s["elbow_l"] = Vector3(1.0, 0.1, 0.0)
 			s["elbow_r"] = Vector3(-1.0, 0.1, 0.0)
 			s.head = Vector2(0.12, 0.45)
-		"sit", "sit_talk", "sit_eat", "sit_cards", "sit_work":
+		"sit", "sit_talk", "sit_eat", "sit_cards", "sit_work", "sit_doze":
 			s.body = Vector3(0.0, seat, 0.0)
 			s.spine = 0.05
 			_feet(s, Vector3(0.15, 0.1, 0.4), Vector3(-0.14, 0.1, 0.35))
@@ -282,6 +273,11 @@ static func _shape(pose: String, seat: float, t: float, gap: String) -> Dictiona
 					s["hand_l"] = Vector3(0.08, seat + 0.45, 0.33)
 					s["hand_r"] = Vector3(-0.1, seat + 0.4, 0.34).lerp(Vector3(-0.02, seat + 0.34, 0.5), play)
 					s.head = Vector2(0.22, 0.3 * sin(t * turn * 2.0))
+				"sit_doze":  # against whatever is behind, chin on chest
+					s.pitch = -0.14
+					s.spine = 0.1
+					_hands(s, Vector3(0.07, seat + 0.14 + 0.01 * slow, 0.24), Vector3(-0.07, seat + 0.13 + 0.01 * slow, 0.25))
+					s.head = Vector2(0.6 + 0.04 * slow, 0.3)
 				"sit_work":
 					s.spine = 0.2
 					_hands(s, Vector3(0.1 + 0.03 * slow, seat + 0.34, 0.36), Vector3(-0.08 + 0.05 * quick, seat + 0.36 + 0.03 * quick, 0.36))
