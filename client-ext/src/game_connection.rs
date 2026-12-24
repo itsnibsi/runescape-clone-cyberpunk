@@ -7,7 +7,7 @@
 //! Positions are tile indices; the renderer adds 0.5 to centre on the tile.
 
 use crate::content_library::map_fingerprint;
-use crate::numeric::{bytes_f64, id_i32, sat_i64, usize_i64};
+use crate::numeric::{bytes_f64, id_i32, sat_i64, turn_part, usize_i64};
 use crate::session::entities::{EntityTable, Motion};
 use crate::session::launcher::{LocalServer, beside_library};
 use crate::session::meter::Meter;
@@ -16,13 +16,14 @@ use crate::session::{
 };
 use crate::ui_files::args_in;
 use godot::prelude::*;
-use shared::constants::{RUN_ENERGY_MAX, TICK_MS};
+use shared::constants::TICK_MS;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
     Channel, Effect, EntityKind, HitKind, PASSWORD_MIN_CHARS, Password, UseTarget,
 };
 use shared::stats::StatTable;
+use shared::steer;
 use shared::ui::Intent;
 use shared::xp::{MAX_LEVEL, level_for_xp, xp_for_level};
 use std::net::{SocketAddr, ToSocketAddrs};
@@ -581,12 +582,13 @@ impl GameConnection {
     /// `ground` (`added`: `id`, `x`, `y`, `item`, `count`; `removed`: ids),
     /// `skills` (`skills`: `name`, `level`, `xp`, `floor` = the XP its level began at, `next` = the XP the next one
     /// needs, 0 at the top), `xp_gained` (`name`, `amount`), `working` (`id`, `active`, `x`, `y`), `riding` (`id`, `on`),
-    /// `run_energy` (`percent`), `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
+    /// `layout` (`text`, our saved interface layout) and `disconnected` (`reason`). An `entered` entity has `kind` "player" (with `name`)
     /// or "npc" (with `npc`, its content id).
     /// Never blocks.
     #[func]
     fn poll_events(&mut self) -> Array<VarDictionary> {
         let mut out = Array::new();
+        self.tell_steering(false);
         let Some(session) = self.session.as_mut() else {
             return out;
         };
@@ -1003,12 +1005,6 @@ impl GameConnection {
                 ClientEvent::Charge(percent) => {
                     out.push(&vdict! { "type" => "charge", "percent" => i64::from(percent) });
                 }
-                ClientEvent::RunEnergy(energy) => {
-                    out.push(&vdict! {
-                        "type" => "run_energy",
-                        "percent" => f64::from(energy) * 100.0 / f64::from(RUN_ENERGY_MAX),
-                    });
-                }
                 ClientEvent::Pong { nonce, at } => {
                     if let Some((_, left)) = self.ping.filter(|&(n, _)| n == nonce) {
                         self.ping_ms = Some(at.duration_since(left).as_secs_f64() * 1000.0);
@@ -1025,6 +1021,10 @@ impl GameConnection {
                     for id in ids {
                         out.push(&vdict! { "type" => "left", "id" => i64::from(id) });
                     }
+                }
+                ClientEvent::Steered { .. } | ClientEvent::Strides(_) => {}
+                ClientEvent::PutBack { .. } => {
+                    out.push(&vdict! { "type" => "put_back" });
                 }
                 ClientEvent::Moved { moves, .. } => {
                     for m in moves {
@@ -1049,6 +1049,41 @@ impl GameConnection {
             }
         }
         out
+    }
+
+    /// Steer ourselves to `at` (as `entity_position` gives places), facing `heading` radians clockwise from north. We
+    /// are there at once; the server is told every tick and may put us back.
+    #[func]
+    fn steer_to(&mut self, at: Vector2, heading: f32) {
+        self.table.steer_own((at.x, at.y), turn_part(heading));
+    }
+
+    /// Spend one of our dodges: the steering that follows may go further for a moment.
+    #[func]
+    fn dodge(&mut self) {
+        if let Some(session) = self.ready() {
+            session.dodge();
+        }
+    }
+
+    /// What steering goes by: `run` and `back` in tiles a second, and the `dodges` there are, each back in `refill` seconds.
+    #[func]
+    fn steering_rules() -> VarDictionary {
+        vdict! {
+            "run" => steer::RUN_SPEED,
+            "back" => steer::BACK_SPEED,
+            "dodges" => i64::from(steer::DODGE_CHARGES),
+            "refill" => Duration::from_millis(steer::DODGE_REFILL_TICKS * TICK_MS).as_secs_f32(),
+        }
+    }
+
+    /// Which way entity `id` faces, in radians clockwise from north, or NAN for one that does not steer itself.
+    #[func]
+    fn entity_heading(&self, id: i64) -> f32 {
+        let facing = u32::try_from(id)
+            .ok()
+            .and_then(|id| self.table.facing_of(id));
+        facing.map_or(f32::NAN, |f| f32::from(f) / 256.0 * std::f32::consts::TAU)
     }
 
     /// Where to draw entity `id` right now, in tile indices (interpolated between server ticks).
@@ -1136,7 +1171,21 @@ impl GameConnection {
             godot_warn!("GameConnection: not connected yet");
             return None;
         }
+        // Whatever is asked for depends on where we stand.
+        self.tell_steering(true);
         self.session.as_mut()
+    }
+
+    /// Tell the server what it has not heard of our steering: once a tick, or `at_once`.
+    fn tell_steering(&mut self, at_once: bool) {
+        if !self.welcomed || self.disconnected {
+            return;
+        }
+        if let Some(session) = &mut self.session
+            && let Some(step) = self.table.steer_due(Instant::now(), at_once)
+        {
+            session.steer(&step);
+        }
     }
 
     /// Where `host` is, or `None` with `last_error` set.

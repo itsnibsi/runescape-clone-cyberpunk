@@ -50,8 +50,6 @@ mod dialogue;
 mod dialogue_tests;
 #[cfg(test)]
 mod dig_tests;
-#[cfg(test)]
-mod energy_tests;
 mod equipment;
 #[cfg(test)]
 mod equipment_tests;
@@ -91,6 +89,8 @@ mod reload_tests;
 mod ride;
 #[cfg(test)]
 mod ride_tests;
+#[cfg(test)]
+mod run_tests;
 mod runs;
 #[cfg(test)]
 mod runs_tests;
@@ -128,6 +128,9 @@ mod spawn_tests;
 mod stages;
 #[cfg(test)]
 mod stages_tests;
+mod steering;
+#[cfg(test)]
+mod steering_tests;
 mod stored;
 #[cfg(test)]
 mod street_tests;
@@ -159,8 +162,7 @@ use player::{ConnId, Jump, Player, PlayerId, PlayerProfile};
 use scene::{ObjectKey, Scene, SceneNpc, SceneObject};
 use shared::collision::{CollisionFlags, CollisionMap};
 use shared::constants::{
-    MAX_LAYOUT_BYTES, RUN_DRAIN_PER_BEAT, RUN_ENERGY_MAX, RUN_REGEN_PER_BEAT, TICKS_PER_BEAT,
-    cart_step_ticks, ride_step_ticks, step_ticks,
+    MAX_LAYOUT_BYTES, TICKS_PER_BEAT, cart_step_ticks, ride_step_ticks, step_ticks,
 };
 use shared::content::AbilityDef;
 use shared::coords::TileCoord;
@@ -481,6 +483,7 @@ impl World {
         let mut out = Vec::new();
         for player in self.players.values_mut() {
             player.busy = player.busy.saturating_sub(1);
+            player.steering.rest();
         }
         self.stage_input(inputs, &mut out);
         // Before anything can open a new conversation, or its window would be closed again.
@@ -593,13 +596,6 @@ impl World {
     /// Where the NPC with this entity id stands.
     pub fn npc_pos(&self, id: u32) -> Option<TileCoord> {
         self.npcs.get(&id).map(|n| n.pos)
-    }
-
-    /// Set a player's run energy. Admin/test helper.
-    pub fn set_run_energy(&mut self, id: PlayerId, energy: u16) {
-        if let Some(p) = self.players.get_mut(&id) {
-            p.run_energy = energy.min(RUN_ENERGY_MAX);
-        }
     }
 
     pub fn player_count(&self) -> usize {

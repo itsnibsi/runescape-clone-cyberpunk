@@ -742,10 +742,6 @@ fn talking_to_an_npc_and_running_are_reported_to_the_client() {
             speaker: Some(mara),
         })
     });
-    c.wait("energy spent on the way", |l| {
-        l.iter()
-            .any(|e| matches!(e, ClientEvent::RunEnergy(left) if *left < 10_000))
-    });
     rt.block_on(server.stop());
 }
 

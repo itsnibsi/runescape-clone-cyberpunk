@@ -470,6 +470,36 @@ func _build_input(key: Vector3i) -> Dictionary:
 			_load_def(placed.key)
 	return {"square": Vector2i(key.x, key.y), "plane": key.z, "data": data, "rows": rows, "defs": _defs.duplicate()}
 
+## How much of the way between two points is clear of walls that stand (not those cut down for the room we are in): 1 for
+## all of it.
+func clear_share(from: Vector3, to: Vector3) -> float:
+	var a := Vector2(from.x, -from.z)
+	var b := Vector2(to.x, -to.z)
+	var clear := 1.0
+	for axis in 2:
+		var span := b[axis] - a[axis]
+		if absf(span) < 0.001:
+			continue
+		for line in range(ceili(minf(a[axis], b[axis])), floori(maxf(a[axis], b[axis])) + 1):
+			var share := (line - a[axis]) / span
+			var height := lerpf(from.y, to.y, share) - TileSpace.floor_y
+			if share <= 0.0 or share >= clear or height > TileSpace.STOREY:
+				continue
+			var at := a.lerp(b, share)
+			var edge := Vector3i(line, floori(at.y), 1) if axis == 0 else Vector3i(floori(at.x), line, 0)
+			if _stands(edge):
+				clear = share
+	return clear
+
+func _stands(edge: Vector3i) -> bool:
+	var square := Vector2i(floori(edge.x / 64.0), floori(edge.y / 64.0))
+	# A wall on the edge of a square is kept with the tile it was placed on, which may be the neighbour's.
+	for key: Vector3i in [Vector3i(square.x, square.y, _plane), Vector3i(square.x - 1, square.y, _plane), Vector3i(square.x, square.y - 1, _plane)]:
+		var holder: Node3D = _walls.get(key, {}).get(edge)
+		if holder != null and is_instance_valid(holder) and holder.scale.y > 0.9 and holder.visible:
+			return true
+	return false
+
 ## Lower the walls between the camera and a player indoors on `tile`; `to_camera` is x east, y north.
 func cut_walls(tile: Vector2i, to_camera: Vector2) -> void:
 	# The camera's side only matters in coarse steps, so turning it does not redo this every frame.
@@ -509,6 +539,21 @@ func targets(from: Variant = null, along := Vector3.ZERO) -> Array:
 		for block: Array in _blocks_of(key):
 			if (block[0] as AABB).intersects_ray(from, along) != null or (block[0] as AABB).has_point(from):
 				all.append_array(block[1])
+	return all
+
+## The things within `reach` of `at`, level with it or not.
+func targets_near(at: Vector3, reach: float) -> Array:
+	var room := AABB(at - Vector3(reach, 3.0, reach), Vector3(reach * 2.0, 6.0, reach * 2.0))
+	var all := []
+	for key: Vector3i in _targets:
+		if key.z != _plane:
+			continue
+		for block: Array in _blocks_of(key):
+			if not (block[0] as AABB).intersects(room):
+				continue
+			for target: Dictionary in block[1]:
+				if (target.bounds as AABB).intersects(room):
+					all.append(target)
 	return all
 
 const BLOCK := 8.0

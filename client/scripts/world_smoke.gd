@@ -11,7 +11,7 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
-	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life"],
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering"],
 	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
 ]
@@ -36,6 +36,7 @@ func run(args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return world.rig._move == null):
 		return _fail("the camera move after the ride never finished")
 	world.rig.distance = 14.0
+	world.click_to_walk = true  # the checks walk by clicking; `steering` steers
 
 	# The world is built from the map data: the square we stand in and its eight neighbours (the town and the ground around it).
 	var home: Array = []
@@ -106,11 +107,13 @@ func run(args: PackedStringArray) -> void:
 	var size: Vector2 = world.get_viewport().get_visible_rect().size
 	var own_tile := _tile(conn.entity_position(own))
 	# The camera eases after the teleport above, so wait for it rather than assume it has arrived.
-	await _until(func() -> bool: return world.tile_at_screen(size / 2.0) == _tile(conn.entity_position(own)))
+	world.rig.set_angles(0.0, deg_to_rad(52.0))
+	var feet := func() -> Vector2: return world.rig.camera.unproject_position(world.views[own].position)
+	await _until(func() -> bool: return absf(feet.call().x - size.x / 2.0) < 2.0 and world.tile_at_screen(feet.call()) == _tile(conn.entity_position(own)))
 	own_tile = _tile(conn.entity_position(own))
-	var centre: Variant = world.tile_at_screen(size / 2.0)
-	if centre != own_tile:
-		return _fail("screen centre is %s, player stands on %s" % [centre, own_tile])
+	var centre: Variant = world.tile_at_screen(feet.call())
+	if centre != own_tile or absf(feet.call().x - size.x / 2.0) > 2.0:
+		return _fail("the tile under our feet on screen is %s, the player stands on %s" % [centre, own_tile])
 
 	world.rig.set_angles(0.0, deg_to_rad(20.0))
 	if world.tile_at_screen(Vector2(size.x / 2.0, 0.0)) != null:
@@ -131,7 +134,7 @@ func run(args: PackedStringArray) -> void:
 		var screen: Vector2 = world.rig.camera.unproject_position(point)
 		if "_flag" in world:
 			return _fail("there is still a flag in the world")
-		if leg[1].y > 0 and screen.y >= size.y / 2.0:
+		if leg[1].y > 0 and screen.y >= feet.call().y:
 			return _fail("north is not up on screen")
 		# A passer-by on that tile would take the click: let them move on.
 		await _until(func() -> bool: return world._entries_at(screen)[0].kind == "walk")
@@ -369,8 +372,6 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "the heap was not marked"
 	if not await _until(func() -> bool: return world.messages.lines().has("You need a pry bar.")):
 		return "salvaging got %s" % [world.messages.lines()]
-	if world.energy >= 100.0:
-		return "running cost no energy"
 	# Picked clean it is drawn as what is left of it, and full again as itself.
 	var thing := Vector4i(heaps[0].id, heaps[0].x, heaps[0].y, heaps[0].plane)
 	for empty: bool in [true, false]:
@@ -411,9 +412,9 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "a heap left alone stayed squashed: %s, at rest %s" % [heap.scale, rest]
 	world.run_enabled = false
 
-	# W A S D turn and tilt the camera.
+	# The page keys tilt the camera.
 	world.rig.set_angles(0.0, deg_to_rad(52.0))
-	for press: Array in [[KEY_A, Vector2(-1, 0)], [KEY_D, Vector2(1, 0)], [KEY_W, Vector2(0, 1)], [KEY_S, Vector2(0, -1)]]:
+	for press: Array in [[KEY_PAGEUP, Vector2(0, 1)], [KEY_PAGEDOWN, Vector2(0, -1)]]:
 		var from_angles := Vector2(world.rig.yaw, world.rig.pitch)
 		_hold(press[0], true)
 		for i in 5:
@@ -435,12 +436,11 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "never set off"
 	if not await _until(func() -> bool: return world.views[own].clip() == "Walk"):
 		return "walking plays %s" % world.views[own].clip()
-	var before: float = world.energy
 	var key := InputEventKey.new()
 	key.keycode = KEY_R
 	key.pressed = true
 	world.get_viewport().push_input(key, true)
-	if not await _until(func() -> bool: return world.energy < before):
+	if not await _until(func() -> bool: return conn.entity_motion(own) == 2):
 		return "pressing R on the way did not start a run"
 	if not await _until(func() -> bool: return world.views[own].clip() == "Run"):
 		return "running plays %s" % world.views[own].clip()
@@ -450,6 +450,118 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 	world.perform({"kind": "walk", "tile": from})
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == from):
 		return "never came back"
+	return ""
+
+## We steer ourselves: keys and mouse on the real client against the real server.
+func _steering(world: Node3D, conn: Node) -> Variant:
+	var own: int = conn.own_id()
+	world.menu.close()
+	world.dialogue.dismiss()
+	world.chat.submit_text("::tele 32 23")
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == Vector2i(32, 23)):
+		return "could not get to the square"
+	await _pause()
+	var here := func() -> Vector2: return conn.entity_position(own)
+	# Ahead, by the way we face, at once and at running speed; the server agrees where that is.
+	world.views[own].face(world.views[own].position + Vector3(5.0, 0.0, 0.0))
+	await _pause()
+	var from: Vector2 = here.call()
+	_hold(KEY_W, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if here.call() == from:
+		return "holding W moved nothing in two frames"
+	var began := Time.get_ticks_msec()
+	var since: Vector2 = here.call()
+	while Time.get_ticks_msec() - began < 700:
+		await get_tree().process_frame
+	var went: Vector2 = here.call() - since
+	var pace := went.length() / ((Time.get_ticks_msec() - began) / 1000.0)
+	_hold(KEY_W, false)
+	if went.x <= 0.0 or absf(went.y) > absf(went.x) * 0.2 or pace < 3.2 or pace > 5.6:
+		return "W facing east went %s at %.1f tiles a second" % [went, pace]
+	if world.views[own].clip() != "Run":
+		return "steering plays %s" % world.views[own].clip()
+	if not await _until(func() -> bool: return not world.steering.moving()):
+		return "letting go did not stop us: %s" % world.steering.velocity
+	var stopped: Vector2 = here.call()
+	await _pause()
+	if here.call() != stopped:
+		return "the server moved us from %s to %s after we stopped" % [stopped, here.call()]
+	var peer: Node = ClassDB.instantiate("GameConnection")
+	add_child(peer)
+	if not peer.connect_to("127.0.0.1", conn.server_port(), "Onlooker"):
+		return "nobody could watch: %s" % peer.last_error()
+	var seen := func() -> bool:
+		peer.poll_events()
+		return peer.has_entity(own) and peer.entity_position(own).distance_to(here.call()) < 0.02
+	if not await _until(seen):
+		return "an onlooker sees us at %s, we are at %s" % [peer.entity_position(own), here.call()]
+	peer.shutdown()
+	peer.queue_free()
+	# Turning by key takes the camera along; Q steps aside.
+	var yaw: float = world.rig.yaw
+	_hold(KEY_A, true)
+	for i in 6:
+		await get_tree().process_frame
+	_hold(KEY_A, false)
+	if world.steering.heading >= PI / 2.0 or world.rig.yaw <= yaw:
+		return "A turned us to %s and the camera from %s to %s" % [world.steering.heading, yaw, world.rig.yaw]
+	# Steering with the right button faces the camera's way; a drag is no click.
+	var middle := Vector2(900, 400)
+	for part: Array in [[MOUSE_BUTTON_RIGHT, true], [0, true], [MOUSE_BUTTON_RIGHT, false]]:
+		if part[0] == 0:
+			var move := InputEventMouseMotion.new()
+			move.position = middle + Vector2(60, 0)
+			move.global_position = move.position
+			move.relative = Vector2(60, 0)
+			world.get_viewport().push_input(move, true)
+			await get_tree().process_frame
+			if absf(wrapf(world.steering.heading + world.rig.yaw, -PI, PI)) > 0.001:
+				return "steering by mouse faces %s under a camera at %s" % [world.steering.heading, world.rig.yaw]
+			continue
+		var button := InputEventMouseButton.new()
+		button.button_index = part[0]
+		button.pressed = part[1]
+		button.position = middle
+		button.global_position = middle
+		world.get_viewport().push_input(button, true)
+	if world.menu.visible or world.mouse_look.holding():
+		return "a drag with the right button opened the menu or was not let go"
+	# Up and down again, and a dodge that spends one and is believed.
+	_key(world, KEY_SPACE)
+	if not await _until(func() -> bool: return world.steering.height > 0.3):
+		return "Space did not jump"
+	if not await _until(func() -> bool: return world.steering.height == 0.0):
+		return "never landed"
+	var before: Vector2 = here.call()
+	_key(world, KEY_V)
+	if world.steering.dodges != world.steering.most_dodges - 1:
+		return "V spent no dodge"
+	if not await _until(func() -> bool: return not world.steering.moving()):
+		return "the dodge never ended"
+	await _pause()
+	if here.call().distance_to(before) < 1.0:
+		return "a dodge went from %s to %s" % [before, here.call()]
+	# F speaks to who is before us; Tab finds nobody to fight in the square.
+	var folk: Array = world.npcs.keys().filter(func(id: int) -> bool:
+		return world.npcs[id].options.size() > 0 and world.npcs[id].options[0] == "Talk to" and world.views.has(id))
+	folk.sort_custom(func(a: int, b: int) -> bool:
+		return world.views[a].position.distance_to(world.views[own].position) < world.views[b].position.distance_to(world.views[own].position))
+	if folk.is_empty():
+		return "there is nobody to speak to"
+	var beside := _tile(conn.entity_position(folk[0]))
+	for off: Vector2i in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1)]:
+		if world._library.can_walk(beside, beside + off, 0):
+			world.chat.submit_text("::tele %d %d" % [beside.x + off.x, beside.y + off.y])
+			break
+	if not await _until(func() -> bool: return not world.near_action.best.is_empty() and world.near_action.shown().size() > 1):
+		return "nothing is offered beside %s" % world.npcs[folk[0]].name
+	var lines: PackedStringArray = world.messages.lines()
+	_key(world, KEY_F)
+	if not await _until(func() -> bool: return world.dialogue.visible or world._panel() != null or world.messages.lines() != lines):
+		return "F on %s did nothing: marked '%s', allowed %s, log %s" % [world.near_action.best.get("name", ""), world.selected_name(), world.steering.allowed(), lines.slice(-3)]
+	world.dialogue.dismiss()
 	return ""
 
 ## The minimap: its geometry, its picture, and what its clicks do. Returns what went wrong, or an empty string.

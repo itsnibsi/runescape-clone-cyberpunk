@@ -417,7 +417,6 @@ impl Run {
                 character_id: loaded.id,
                 name: loaded.name,
                 position: c.position,
-                run_energy: c.run_energy,
                 layout: c.layout,
                 inventory: c.inventory,
                 worn: c.worn,

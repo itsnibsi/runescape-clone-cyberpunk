@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 39] = [
+pub const COMMANDS: [(&str, &str, &str); 38] = [
     (
         "::tele",
         "<anchor|mark> | <x> <y> [level]",
@@ -18,11 +18,6 @@ pub const COMMANDS: [(&str, &str, &str); 39] = [
         "Ride in on the cart again, the way a new character first enters the game.",
     ),
     ("::home", "", "Jump back to where a new character starts."),
-    (
-        "::run",
-        "",
-        "Turn endless run energy on or off, until you log out.",
-    ),
     (
         "::snap",
         "",

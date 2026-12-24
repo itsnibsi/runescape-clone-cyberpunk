@@ -152,9 +152,8 @@ impl World {
                         player.name, player.pos.x, player.pos.y, player.pos.plane
                     ),
                     format!(
-                        "health {}, run energy {}, {}, busy {} ticks, path {} steps, adrenaline {}",
+                        "health {}, {}, busy {} ticks, path {} steps, adrenaline {}",
                         player.creature.health,
-                        player.run_energy,
                         if player.run { "running" } else { "walking" },
                         player.busy,
                         player.path.len(),
@@ -368,7 +367,7 @@ mod tests {
         let lines = with_dog(&format!("::inspect player {id}"));
         let all = lines.join("\n");
         assert!(lines[0].starts_with(&format!("player #{id} ")), "{all}");
-        for want in ["at 32, 32", "run energy", "idle"] {
+        for want in ["at 32, 32", "walking", "idle"] {
             assert!(all.contains(want), "missing {want:?} in {all}");
         }
     }

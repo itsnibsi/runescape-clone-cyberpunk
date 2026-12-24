@@ -282,6 +282,7 @@ func _build_abilities() -> void:
 	world.ability_bar.set_slots([])
 	world.abilities.pressed.connect(func(id: int) -> void:
 		if world._can_send():
+			world.fight_with(id)
 			world.conn.use_ability(id))
 	world.ability_bar.arranged.connect(func(keys: Array) -> void:
 		world.windows.set_bar_slots(keys)

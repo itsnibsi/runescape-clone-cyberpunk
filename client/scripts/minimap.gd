@@ -43,7 +43,6 @@ var _heaps: Array = []  # points with items lying on them
 var _goal: Variant = null  # point the quest wants you at
 var _goal_text := ""
 var _cache: Variant = null  # point of our recovery cache
-var _energy := 100.0
 var _running := false
 var _pictures := {}  # Vector3i (sx, sy, plane) -> Texture2D, or null where there is no map
 ## The level drawn: the player's.
@@ -77,7 +76,7 @@ func _init() -> void:
 	_clock.draw.connect(_draw_clock)
 	_clock.tooltip_text = "Local time"
 	add_child(_clock)
-	_orb.tooltip_text = "Run (R)"
+	_orb.tooltip_text = "Run or walk (R)"
 	_compass.tooltip_text = "Face north"
 	resized.connect(_arrange)
 
@@ -127,22 +126,10 @@ func objective_text() -> String:
 func heaps() -> Array:
 	return _heaps
 
-func show_run(percent: float, on: bool) -> void:
-	if percent != _energy or on != _running:
-		_energy = percent
+func show_run(on: bool) -> void:
+	if on != _running:
 		_running = on
 		_orb.queue_redraw()
-
-## A gauge: a dark disc, a faint full track and a ring of `share` in the stat's own colour, as on the style tile.
-func _ring(on: Control, centre: Vector2, share: float, color: Color) -> void:
-	on.draw_circle(centre, CORNER - 1.0, Color(UiTheme.OUTLINE, 0.85))
-	on.draw_arc(centre, CORNER - 4.0, 0.0, TAU, 40, Color(color, 0.22), 3.0, true)
-	if share > 0.0:
-		on.draw_arc(centre, CORNER - 4.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(share, 0.0, 1.0), 40, color, 3.0, true)
-
-## The number on the run orb: whole percent of energy.
-func orb_text() -> String:
-	return str(floori(_energy))
 
 ## The time on this computer, as the clock plate reads it.
 func clock_text() -> String:
@@ -346,12 +333,9 @@ func _draw_compass() -> void:
 
 func _draw_orb() -> void:
 	var centre := _dial(_orb)
-	# An arc that empties with the energy; amber while running is on.
-	_ring(_orb, centre, _energy / 100.0, UiTheme.RUN)
-	_runner(centre, Color(UiTheme.AMBER, 0.35) if _running else Color(SELF, 0.16))
-	_letter(_orb, centre, orb_text(), 13, UiTheme.AMBER if _running else UiTheme.TEXT)
+	_runner(centre, UiTheme.AMBER if _running else UiTheme.DIM)
 
-## A figure in mid-stride, drawn faint behind the number. Points are pixels from the orb's centre.
+## A figure in mid-stride, lit while running is on. Points are pixels from the orb's centre.
 func _runner(centre: Vector2, color: Color) -> void:
 	_orb.draw_set_transform(centre * 0.35, 0.0, Vector2(0.65, 0.65))  # shrunk about the centre
 	_orb.draw_circle(centre + Vector2(4.0, -11.0), 3.0, color)

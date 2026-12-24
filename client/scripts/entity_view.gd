@@ -125,6 +125,10 @@ func set_life(key: String) -> void:
 		_life = Life.new()
 		_life.setup(self, _character, key)
 
+## Whether it was told to face something, and so may not face the way it steers.
+func looking() -> bool:
+	return _look != null
+
 func facing() -> float:
 	return _facing
 
@@ -523,6 +527,19 @@ var riding := false
 func set_lift(height: float) -> void:
 	_character.position.y = height
 
+## Off the ground by `height`, and leaning `lean` radians (east, north).
+func set_air(height: float, lean: Vector2) -> void:
+	if height == _air and lean == _lean:
+		return
+	_air = height
+	_lean = lean
+	_character.position.y = height
+	var over := Vector3(lean.x, 0.0, -lean.y).rotated(Vector3.UP, -rotation.y)
+	_character.rotation = Vector3(over.z, 0.0, -over.x)
+
+var _air := 0.0
+var _lean := Vector2.ZERO
+
 func working() -> bool:
 	return _character.working
 
@@ -548,8 +565,27 @@ func stand_facing(quarters: int) -> void:
 func snap(tile: Vector2) -> void:
 	position = TileSpace.to_world(tile)
 
-## Move to `tile` and turn smoothly towards the direction of travel.
-func place(tile: Vector2, delta: float) -> void:
+const STEER_TURN_SPEED := 20.0
+## Further off than this from where it faces, someone is backing away and not stepping aside.
+const BACKING := deg_to_rad(100.0)
+
+## Turn the body of someone who steers and faces `heading` (radians clockwise from north): along the way they go, or with
+## their back to it if they are backing away. `by` is how far they have come, east and north.
+func _carry(heading: float, by: Vector2, delta: float) -> void:
+	var speed := by.length() / maxf(delta, 0.001)
+	if speed < 0.4:
+		_character.pass_ground(0.0)
+		if _look == null:
+			_facing = PI - heading
+		return
+	_look = null
+	var off := wrapf(atan2(by.x, by.y) - heading, -PI, PI)
+	var backing := absf(off) > BACKING
+	_facing = PI - heading - (wrapf(off + PI, -PI, PI) if backing else off)
+	_character.pass_ground(-speed if backing else speed)
+
+## Move to `tile` and turn smoothly towards the direction of travel, or as `heading` has it for someone who steers.
+func place(tile: Vector2, delta: float, heading := NAN) -> void:
 	# Looking up the ground's height is most of the work here, and most people stand where they stood last frame.
 	if tile != _placed or TileSpace.floor_y != _placed_floor or TileSpace.below != _placed_below or TileSpace.revision != _placed_revision:
 		_placed = tile
@@ -563,7 +599,13 @@ func place(tile: Vector2, delta: float) -> void:
 		_life.tick(delta, moving)
 	if _tools != null:
 		_tools.tick(moving)
-	if moving:
+	if not is_nan(heading):
+		_carry(heading, Vector2(target.x - position.x, position.z - target.z), delta)
+		_stood = _look != null
+		if _look != null:
+			_turn_to(_look)
+	elif moving:
+		_character.pass_ground(0.0)
 		if _stood:
 			_look = null  # setting off again
 		_turn_to(target)
@@ -572,7 +614,7 @@ func place(tile: Vector2, delta: float) -> void:
 		_turn_to(_look)
 	# Only when it differs: setting a transform, even to what it was, moves every mesh of the person in the renderer,
 	# and most people are standing still.
-	var turned := lerp_angle(rotation.y, _facing, minf(1.0, TURN_SPEED * delta))
+	var turned := lerp_angle(rotation.y, _facing, minf(1.0, (TURN_SPEED if is_nan(heading) else STEER_TURN_SPEED) * delta))
 	if not is_equal_approx(turned, rotation.y):
 		rotation.y = turned
 	if position != target:

@@ -278,20 +278,6 @@ fn a_ride_waits_for_the_tram_then_takes_the_eased_time_and_lets_you_out_on_the_p
 }
 
 #[test]
-fn the_ride_costs_no_run_energy() {
-    let mut l = line(false);
-    let rider = l.w.join();
-    l.w.step(1);
-    let id = l.w.world.player_for(rider).unwrap();
-    l.w.world.set_run_energy(id, 5000);
-    l.read(rider);
-    let before = l.w.world.run_energy(id);
-    l.ride(rider, "object.station_cokeworks");
-    l.w.step(ride_ticks(19) as u32);
-    assert!(l.w.world.run_energy(id) >= before);
-}
-
-#[test]
 fn onlookers_and_the_rider_are_told_what_was_called_and_when_it_ends() {
     let mut l = line(false);
     let watcher = l.w.join_as("Watcher", t(JUNCTION + 3, BOARD_Y));

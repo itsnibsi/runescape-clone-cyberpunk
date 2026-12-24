@@ -12,6 +12,10 @@ const WorldUi := preload("res://scripts/world_ui.gd")
 var ui: WorldUi  # made the interface
 var news: ServerNews  # does what the server says
 const EntityView := preload("res://scripts/entity_view.gd")
+const DodgePips := preload("res://scripts/ui/dodge_pips.gd")
+const MouseLook := preload("res://scripts/mouse_look.gd")
+const NearAction := preload("res://scripts/near_action.gd")
+const Steering := preload("res://scripts/steering.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 const MapView := preload("res://scripts/map_view.gd")
@@ -123,7 +127,6 @@ var plane := 0
 var destination := Vector2i.ZERO
 var has_destination := false
 var npcs: Dictionary = {}  # entity id -> NPC definition
-var energy := 100.0  # percent, as last told by the server
 var menu: PanelContainer
 var haul_timer: Label  # how long is left to fetch what was dropped on being knocked out
 var minimap: Control
@@ -137,6 +140,12 @@ var combat_hud: CombatHud
 var _startup_commands: Array = []  # `--cmd="::tele 476 17;::var crossing 2"`, sent once when in the world (dev builds)
 ## Whether tall things outside the City fade when they hide the player (Graphics page), and how far.
 var see_through := true
+## A click on open ground walks there (Settings; always so on a phone).
+var click_to_walk := false
+var steering: Node  # us, by keys and mouse
+var mouse_look: Node
+var near_action: Node  # the interact key
+var dodge_pips: Control
 const GHOST := 0.85
 var _quest_states := {}  # quest name -> its journal state, once the server has told us our vars
 var overlays: DevOverlays  # developer builds only draw anything
@@ -291,9 +300,18 @@ func _ready() -> void:
 	add_child(Wildlife.new(self))
 	rig = CameraRig.new()
 	add_child(rig)
+	rig.clear_share = map.clear_share
+	mouse_look = MouseLook.new(self)
+	add_child(mouse_look)
+	near_action = NearAction.new(self, _ui_layer)
+	add_child(near_action)
+	dodge_pips = DodgePips.new()
+	_ui_layer.add_child(dodge_pips)
 	notices.camera = rig.camera
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
+	steering = Steering.new(self)
+	add_child(steering)
 	chat.max_chars = conn.max_chat_chars()
 	slot_panels.skills.unlocks = _library.unlocks() if _library != null else []
 	slot_panels.skills.show_skills(conn.untrained_skills())
@@ -431,9 +449,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			and event.alt_pressed and OS.is_debug_build():
 		inspect_at(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		click_at(event.position)
+		mouse_look.press(MOUSE_BUTTON_LEFT, event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		open_menu(event.position)
+		mouse_look.press(MOUSE_BUTTON_RIGHT, event.position)
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("jump", event):
+		steering.jump()
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("dodge", event):
+		steering.dodge()
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("autorun", event):
+		steering.autorun = not steering.autorun
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("interact", event):
+		interact()
+	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("target", event):
+		target_next()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("lock", event):
 		windows.set_locked(not windows.locked())
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("run", event):
@@ -631,6 +660,8 @@ func _escape() -> void:
 		_shade_windows()
 	elif dialogue.visible:
 		dialogue.dismiss()
+	elif combat_hud.kept:
+		combat_hud.forget()
 	elif windows.editing():
 		windows.set_editing(false)
 	elif settings.visible:
@@ -694,6 +725,7 @@ func _apply_preferences() -> void:
 		if graphics[name] != usual or name.ends_with("volume"):
 			DisplayPrefs.apply(name, graphics[name], rig)
 	see_through = graphics.see_through
+	click_to_walk = graphics.click_to_walk
 	options.show_graphics(graphics)
 	var saved := {"shadows": preferences.read("graphics", "shadows", true)}
 	for effect: Dictionary in Quality.EFFECTS:
@@ -710,6 +742,8 @@ func _apply_preferences() -> void:
 	options.graphics_changed.connect(func(name: String, value: Variant) -> void:
 		if name == "see_through":
 			see_through = value
+		elif name == "click_to_walk":
+			click_to_walk = value
 		DisplayPrefs.apply(name, value, rig)
 		preferences.write("graphics", name, value))
 	Accessibility.reduced_motion = preferences.read("access", "reduced_motion", false)
@@ -967,13 +1001,24 @@ func targets_at(pos: Vector2) -> Array:
 	for id: int in npcs:
 		# Asked every frame for the hover: only those the ray goes through are worth describing.
 		var bounds: AABB = views[id].bounds()
-		if bounds.intersects_ray(from, along) == null:
-			continue
-		var def: Dictionary = npcs[id]
-		all.append({"kind": "npc", "name": def.name, "examine": def.examine, "options": def.options,
-			"level": def.level, "id": id, "node": views[id], "bounds": bounds,
-			"key": def.get("key", "")})
+		if bounds.intersects_ray(from, along) != null:
+			all.append(_npc_target(id, bounds))
 	return Interaction.along(all, from, along, MAX_CLICK_DISTANCE)
+
+func _npc_target(id: int, bounds: AABB) -> Dictionary:
+	var def: Dictionary = npcs[id]
+	return {"kind": "npc", "name": def.name, "examine": def.examine, "options": def.options,
+		"level": def.level, "id": id, "node": views[id], "bounds": bounds, "key": def.get("key", "")}
+
+## Everything within `reach` of a point that has a box to click.
+func things_near(at: Vector3, reach: float) -> Array:
+	var all: Array = map.targets_near(at, reach)
+	all.append_array(ground.targets())
+	all.append_array(cache.targets())
+	for id: int in npcs:
+		if views.has(id) and views[id].position.distance_to(at) < reach + 3.0:
+			all.append(_npc_target(id, views[id].bounds()))
+	return all
 
 ## `Alt`+click, in a debug build: ask our own dev server what it knows of the nearest thing under the pointer, else of the
 ## tile. The answer lands in Messages like any command's.
@@ -1010,6 +1055,51 @@ func click_at(pos: Vector2) -> bool:
 		return perform(first)
 	stop_using()
 	return _walk(tile_at_screen(pos))
+
+## A click of the mouse on the world. On open ground it lets go of the target; it walks there only if that is asked for.
+func click_world(pos: Vector2) -> void:
+	if click_to_walk or using.size() > 0 or Phone.touch() or _entries_at(pos)[0].kind == "option":
+		click_at(pos)
+	else:
+		combat_hud.forget()
+
+## We have set off by steering: what was being walked to is off.
+func steered_off() -> void:
+	stop_using()
+	departures.close()
+	has_destination = false
+	_selected = {}
+	_acting = {}
+
+## Pick out the next enemy in sight.
+func target_next() -> void:
+	var id: int = near_action.next_foe()
+	if id >= 0:
+		combat_hud.choose(id)
+
+## Set about whoever is picked out. Whether there is anyone.
+func attack_target() -> bool:
+	var id: int = combat_hud.target
+	if not combat_hud.kept or not npcs.has(id) or not views.has(id):
+		return false
+	var option := Array(npcs[id].options).find("Attack")
+	return option >= 0 and perform({"kind": "option", "target": _npc_target(id, views[id].bounds()), "option": option})
+
+## Before an ability that needs someone to hit: go for whoever is picked out, if we are not at them already.
+func fight_with(ability: int) -> void:
+	if abilities.by_id(ability).get("targeted", false) and combat_hud.target != _attacking:
+		attack_target()
+
+var _attacking := -1  # whom we last set about
+
+## The interact key: on with a conversation, else what is in front of us, else whoever is picked out.
+func interact() -> void:
+	if dialogue.visible:
+		dialogue.key(KEY_SPACE)
+	elif _panel() == null:
+		var foe: bool = near_action.best.is_empty() or near_action.best.options[0] == "Attack"
+		if not (foe and attack_target()):
+			near_action.act()
 
 ## What can be done at a screen position, the left click's choice first.
 func _entries_at(pos: Variant) -> Array:
@@ -1067,6 +1157,7 @@ func perform(entry: Dictionary) -> bool:
 				"item": conn.pick_up(target.id, run_enabled)
 				"cache": conn.recover_cache(run_enabled)
 				_: conn.interact_object(target.id, target.x, target.y, entry.option, run_enabled)
+			_attacking = target.id if target.kind == "npc" and target.options[entry.option] == "Attack" else -1
 			_mark(target)
 			return true
 	return false
@@ -1223,9 +1314,11 @@ func _process(delta: float) -> void:
 		if not _late.is_empty():
 			_build_named(event)
 		news.handle(event)
+	rig.keys_blocked = settings.visible or chat.active() or typing_amount() or editing_data() or editing_ui()
+	steering.update(delta)
 	for id: int in views:
-		views[id].place(conn.entity_position(id), delta)
-		views[id].set_motion(conn.entity_motion(id))
+		views[id].place(conn.entity_position(id), delta, conn.entity_heading(id))
+		views[id].set_motion(steering.motion() if id == conn.own_id() and steering.moving() else conn.entity_motion(id))
 	if editing_map():
 		editor.hide_game()  # the editor has the screen and the camera
 		return
@@ -1292,11 +1385,12 @@ func _process(delta: float) -> void:
 			_set_plane(plane)  # redraws the background and haze for the new look
 	if chat.active() and (settings.visible or windows.editing()):
 		chat.deactivate()
-	rig.keys_blocked = settings.visible or chat.active() or typing_amount() or editing_data() or editing_ui()
 	windows.set_chatting(chat.active())
 	cache.update(delta, plane)
 	dialogue.keep_clear(windows.window_rect("messages") if windows.is_shown("messages") else Rect2(), DIALOGUE_FOOT)
 	_update_hover()
+	near_action.update(delta)
+	dodge_pips.show_dodges(steering.dodges, steering.most_dodges, windows.window_rect("bar"))
 	_update_destination(own)
 	_update_selection(delta)
 	_update_minimap(own)
@@ -1469,7 +1563,7 @@ func _remove_view(id: int) -> void:
 		npcs.erase(id)
 
 func _update_hover() -> void:
-	hover_at(null if _pointer_gone else get_viewport().get_mouse_position())
+	hover_at(null if _pointer_gone or mouse_look.dragging() else get_viewport().get_mouse_position())
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
 		tooltip.hide()  # turning the camera
 
@@ -1666,7 +1760,7 @@ func _update_selection(delta: float) -> void:
 		target_marker.show_brackets(box.get_center(), box.size.x + 0.15, box.size.z + 0.15)
 
 func _update_minimap(own: int) -> void:
-	minimap.show_run(energy, run_enabled)
+	minimap.show_run(run_enabled)
 	if not views.has(own):
 		return
 	_greet(get_process_delta_time())
@@ -1752,7 +1846,6 @@ func _set_plane(to: int) -> void:
 		_env.fog_light_color = AreaLook.STUDIO_BACKGROUND
 		_env.ambient_light_color = AreaLook.STUDIO_AMBIENT
 		_env.ambient_light_energy = 1.0
-	rig.sky_look = not below
 	_weather.forget()
 	minimap.plane = to
 	for id: int in views:

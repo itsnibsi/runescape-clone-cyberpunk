@@ -38,7 +38,7 @@ CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `ca
 - **Chat line:** on a dev build `Tab` after `::` completes the command (whole name when one fits, the shared part when several do, then each further `Tab` cycles the fits).
 - **`::inspect [x y]`**, **`::inspect npc <id>`**, **`::inspect player <id>`**, **`::inspect item <id>`** (dev server): for a tile, its collision flags, who stands on it (players, NPCs with health, target, home and path
   left) and the objects that cover it; for a creature, its definition, health, leash, sight, target and timers; for a player,
-  position, work, run energy and path; for a ground item, what it is, whose it is and when it goes. `server/src/world/inspect.rs`. In a debug build `Alt`+click in the world runs it on the nearest thing under the pointer (creature, ground item, object, recovery cache), else the tile.
+  position, work and path; for a ground item, what it is, whose it is and when it goes. `server/src/world/inspect.rs`. In a debug build `Alt`+click in the world runs it on the nearest thing under the pointer (creature, ground item, object, recovery cache), else the tile.
 - **World Doctor:** `studio world-doctor [--json]` (`content-check --world`) walks the world from the start and the Line stations, up and down
   every ladder and staircase, and lists what nobody can reach, ways between levels that land on a wall, and anchors that are
   walled in. Prints a summary when clean. `studio check` runs the same checks as part of `content-check`.
@@ -48,7 +48,7 @@ CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `ca
   something usable or someone in it, buildings with no reachable side, usable things with room for fewer than 3 people, one-tile
   corridors 5+ long, lamps stacked on one tile, and with `--area` the walkable ground over 12 tiles from any lamp, plus a
   character plan sheet of the area (north up). Run it on a copy of `content/` with `--write` applied if ids are mid-edit.
-- **Load benchmark:** `cargo run --release -p server --bin bench_tick -- [--players 1,50,200,500] [--npcs 100] [--ticks 200] [--seed 1] [--area 120] [--activity 10] [--online] [--json]`
+- **Load benchmark:** `cargo run --release -p server --bin bench_tick -- [--players 1,50,200,500] [--npcs 100] [--ticks 200] [--seed 1] [--area 120] [--activity 10] [--steering 0] [--online] [--json]`
   populates the real content world with N seeded players doing walk/gather/fight/chat and prints mean, p95, p99 and max per stage group
   plus encode time; exit 1 if p99 is over 50 ms. Equal `digest` and `out` lines mean two builds behave identically. `docs/tech/performance.md`.
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,

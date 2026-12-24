@@ -26,6 +26,7 @@ pub mod shop;
 pub mod social;
 pub mod stages;
 pub mod stats;
+pub mod steer;
 pub mod ui;
 pub mod xp;
 pub mod zones;

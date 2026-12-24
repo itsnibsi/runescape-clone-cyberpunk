@@ -1,0 +1,50 @@
+# The keys and the mouse: running, turning, stepping aside, jumping, dodging, and a fight on the move.
+title Steering by keys and mouse, from the market to a dog
+ask Does the body sit well on the ground when running, stepping aside and backing away?
+ask Is the camera near enough to feel in it, and far enough to see?
+ask Does anything block the view?
+
+arrive 33,23
+look 0,17,8.5
+caption W, then W and D
+wait 1
+hold W 1.6
+shot run
+hold W,D 1
+shot turn
+caption Q and E step aside, S backs away
+hold E 0.8
+shot side
+hold S 0.8
+shot back
+caption The right button steers
+steer 500,0 0.8
+hold W 1.2
+shot steered
+caption Space and V
+key Space
+wait 0.12
+shot jump
+wait 0.6
+hold W 0.4
+key V
+wait 0.1
+shot dodge
+wait 1
+caption A dog, picked with Tab, struck with 1
+reflex fight off
+reflex dodge off
+arrive arena
+look 0,17,8.5
+cmd ::spawn feral_dog
+wait 1
+key Tab
+wait 0.4
+shot picked
+key 1
+wait 1.2
+shot struck
+hold S 0.7
+hold Q 0.7
+shot moving
+wait 1

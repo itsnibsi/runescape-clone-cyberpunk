@@ -17,7 +17,7 @@ shop charges and refuses, are scripts (`content/scripts/server/objects/bank.luau
   ground item. So far only an ingredient used on its station does anything (`skills.md`). Any other click ends the selection; `Esc` ends it and does its
   usual job.
 - Right click: the item's own options, then Use, Drop, Examine.
-- Carried weight makes running cost more: at 63 kg it would cost double, a full load of scrap about 40% more.
+- Every item has a weight. Nothing uses it since running became free (`backlog.md`).
 
 ## Equipment
 - 12 gear slots: head, body, legs, hands, feet, main hand, off hand, back, neck, ring, ammo, pocket.
@@ -134,6 +134,6 @@ From the project brief: what the game is meant to be. The rest of this file desc
   equipment data (optional) and actions.
 
 ## Stack limits
-A stack holds at most 2 147 483 647 and every add is checked. A full stack of copper wire would weigh ~43 000 tonnes, so
-weight (run cost) already stops hoarding; real limits on automation are gather rates, the audit log and, with the Exchange,
+A stack holds at most 2 147 483 647 and every add is checked. A full stack of copper wire would weigh ~43 000 tonnes, and
+nothing stops that but its use; real limits on automation are gather rates, the audit log and, with the Exchange,
 trade limits and sinks. Revisit if an item gets real monetary value.

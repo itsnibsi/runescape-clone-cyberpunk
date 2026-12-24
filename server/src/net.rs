@@ -426,7 +426,6 @@ async fn log_in(
         pools: Vec::new(),
         cache: None,
         position: login.entry.borrow().spawn,
-        run_energy: shared::constants::RUN_ENERGY_MAX,
         layout: String::new(),
     };
     match timeout(cfg.load_timeout, login.persist.load(name.clone(), spawn)).await {
@@ -549,7 +548,6 @@ pub async fn handle_connection<S>(
         character_id: loaded.id,
         name: loaded.name,
         position: loaded.snapshot.position,
-        run_energy: loaded.snapshot.run_energy,
         layout: loaded.snapshot.layout,
         arrive: loaded.is_new && cfg.arrivals,
     };
@@ -826,7 +824,6 @@ mod tests {
                 }
                 Some(
                     ServerMessage::Visibility { .. }
-                    | ServerMessage::RunEnergy { .. }
                     | ServerMessage::Health { .. }
                     | ServerMessage::Charge { .. },
                 ) => {}

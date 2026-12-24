@@ -1,4 +1,4 @@
-//! The Line trams: a ride along the rail from one stop to another at three times running speed, free of run energy.
+//! The Line trams: a ride along the rail from one stop to another at three times running speed.
 //! A departures board lists the stops; `Ride` calls a tram, which pulls in, takes the rider the whole way (slower for
 //! its first and last tiles), waits with its doors open, and lets them out on the platform. The rider takes no
 //! orders from the call until they are out.
@@ -24,10 +24,6 @@ const LINE_CUT: &str = "The board blinks at you. The line does not go that way."
 impl World {
     pub fn is_riding(&self, id: PlayerId) -> bool {
         self.players.get(&id).is_some_and(|p| p.riding)
-    }
-
-    pub fn run_energy(&self, id: PlayerId) -> u16 {
-        self.players.get(&id).map_or(0, |p| p.run_energy)
     }
 
     /// The tiles of track from one stop's rail tile to another's, or none if the line is cut between them.

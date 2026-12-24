@@ -58,12 +58,6 @@ pub const MAP_SQUARE_CHUNKS: u32 = MAP_SQUARE_TILES / CHUNK_TILES;
 pub const INTEREST_RADIUS: i32 = 40;
 /// Extra tiles beyond [`INTEREST_RADIUS`] before a known entity is dropped, so edge-walkers do not flap.
 pub const INTEREST_HYSTERESIS: i32 = 1;
-/// Full run energy. It is stored in hundredths of a percent.
-pub const RUN_ENERGY_MAX: u16 = 10_000;
-/// Cost of a beat spent running, split over its two tiles: about 150 beats from full.
-pub const RUN_DRAIN_PER_BEAT: u16 = 67;
-/// Returned by every beat spent not running, walking included.
-pub const RUN_REGEN_PER_BEAT: u16 = 45;
 /// Largest interface layout the server will keep for a character.
 pub const MAX_LAYOUT_BYTES: usize = 8192;
 

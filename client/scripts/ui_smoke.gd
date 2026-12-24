@@ -158,7 +158,7 @@ func _settings() -> Variant:
 	if binds.set_key("run", 0, KEY_ESCAPE) != "fixed" or binds.keys("run")[0] != KEY_R:
 		return "a fixed key was given away"
 	var taken: String = binds.set_key("slot_1", 0, KEY_R)
-	if taken != "Toggle run" or binds.keys("run") != [0, 0] or binds.matches("run", press.call(KEY_R)) or binds.slot_of(press.call(KEY_R)) != 0:
+	if taken != "Run or walk" or binds.keys("run") != [0, 0] or binds.matches("run", press.call(KEY_R)) or binds.slot_of(press.call(KEY_R)) != 0:
 		return "taking a key did not move it: '%s', run %s" % [taken, binds.keys("run")]
 	binds.set_key("run", 1, KEY_T)
 	var again: RefCounted = Keybinds.new(preferences.new(keys_path))
@@ -1719,9 +1719,7 @@ func _parts() -> Variant:
 
 	var minimap: Control = load("res://scripts/minimap.gd").new()
 	add_child(minimap)
-	minimap.show_run(72.6, false)
-	if minimap.orb_text() != "72":
-		return "the run orb reads '%s'" % minimap.orb_text()
+	minimap.show_run(false)
 	minimap.queue_free()
 	return ""
 

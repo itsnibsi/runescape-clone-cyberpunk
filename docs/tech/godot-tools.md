@@ -11,8 +11,8 @@ database in Godot's user data directory (`-- --db=<path>` overrides). The server
 `target/debug/server[.exe]`, content to `content/` (`-- --server=`, `-- --content=`). A second instance joins its own
 server; for two players in one world run `server` yourself and use `GameConnection.connect_to`.
 
-Controls: left click walks or does the first option, right click opens the menu, `R` toggles run, `A`/`D` or left/right
-turn the camera, `W`/`S` or up/down tilt it, middle-drag orbits, scroll zooms, `M` opens the world map (keys can be
+Controls (`docs/design/interaction.md`, Steering): `WASD` and `QE` move, right-drag steers, left-drag looks, `F` uses, `Tab` targets, `V` dodges,
+`Space` jumps, `R` runs or walks; left click does the first option, right click opens the menu, scroll zooms, `M` opens the world map (keys can be
 rebound in Settings). Minimap: click walks, scroll zooms, the compass faces north, the orb toggles run. `Enter` chats,
 `Esc` leaves chat or opens the Esc screen (Edit interface). `F1` cycles the dev view (compact, full, off); `F2`, `::help`
 or Esc > Help lists dev commands. Inventory: drag moves, left click does the first option, right click lists all.
@@ -25,7 +25,7 @@ Add `-- --cmd="::tele market"` (or other dev commands) to start them where the n
 - Typing less: `Up` and `Down` in the chat box walk through what you sent, `Tab` completes a command, and `;` chains them
   (`::tele market; ::item pry_bar; ::setlevel attack 20`). `::find dog` searches the item, creature, var and place names.
 - Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
-  `::adrenaline 100`, `::run` (endless run energy), `::snap` (clicks move you at once), `::die` (try the recovery cache).
+  `::adrenaline 100`, `::snap` (clicks move you at once), `::die` (try the recovery cache).
 - Starting over: `::reset skills`, `::reset items` (bag, gear, bank, implants, recovery cache, buy-back), `::reset quests`
   (every var), `::reset all` (a new character, at home; `::arrive` for the cart). `::setlevel all 50` does every skill.
 - Savestates: `::save prefight` keeps your whole character, position included, and `::load prefight` makes you that again;

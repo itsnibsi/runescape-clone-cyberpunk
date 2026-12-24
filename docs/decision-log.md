@@ -273,3 +273,6 @@ ones about the game and the road.
   Canteen, Back Row, shifts A, B and C: what the people there would call them, cheap to rename (`docs/world/cokeworks.md`).
 - **It rains a little on the Cokeworks now** (2026-12-24, was: soot instead of rain): heat and soot read against cold rain.
   **Revisit if** the brown air was better dry: `rain` in `client/scripts/region_air.gd`.
+- **Classic controls and free running** (the user's choice, 2026-12-24): A and D turn, Q and E step aside, F interacts, Tab targets, no run energy (ADR 0037).
+- **Dodge is `V`** (Claude, 2026-12-24): the user's answers gave dodge charges but the classic scheme no key for them. Two charges, 4 seconds each. **Revisit** after play.
+- **Carried weight does nothing for now** (Claude, 2026-12-24): it only made running dearer. The numbers stay on the items.

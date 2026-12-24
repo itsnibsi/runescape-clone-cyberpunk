@@ -6,7 +6,7 @@ use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
 use crate::world::{Outbound, World, WorldConfig, WorldInput};
 use shared::collision::CollisionMap;
-use shared::constants::{RUN_ENERGY_MAX, TICKS_PER_BEAT_U32};
+use shared::constants::TICKS_PER_BEAT_U32;
 use shared::content::Content;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
@@ -131,7 +131,6 @@ impl TestWorld {
             character_id,
             name: name.to_string(),
             position,
-            run_energy: RUN_ENERGY_MAX,
             layout: String::new(),
             inventory: Vec::new(),
             worn: Vec::new(),
@@ -232,15 +231,6 @@ impl TestWorld {
                 .iter()
                 .map(|&(slot, item, count)| SlotItem { slot, item, count });
             profile.inventory = items.collect();
-        }
-        conn
-    }
-
-    /// Queue a join of a character saved with `run_energy`.
-    pub fn join_with_energy(&mut self, run_energy: u16) -> ConnId {
-        let conn = self.join();
-        if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
-            profile.run_energy = run_energy;
         }
         conn
     }

@@ -157,7 +157,16 @@ impl World {
         self.players
             .get(&id)
             .zip(self.find(id, target))
-            .is_some_and(|(player, found)| self.reaches(self.map_of(player), player.pos, &found))
+            .is_some_and(|(player, found)| self.touches(player, &found))
+    }
+
+    /// Whether they reach it from where they stand. Someone steering themself has only to be close by, for whatever does
+    /// not fill its tile.
+    fn touches(&self, player: &Player, found: &Found<'_>) -> bool {
+        let map = self.map_of(player);
+        let open = found.standable || found.speaker.is_some();
+        self.reaches(map, player.pos, found)
+            || (player.steering.free && open && Self::close_by(map, player.pos, &found.footprint))
     }
 
     fn reaches(&self, map: &CollisionMap, tile: TileCoord, found: &Found<'_>) -> bool {
@@ -299,11 +308,19 @@ impl World {
     }
 
     /// Replace whatever the player was doing with `order`. Exactly one pathfind.
-    pub(super) fn obey(&mut self, id: PlayerId, order: Order) {
+    pub(super) fn obey(&mut self, id: PlayerId, order: Order, out: &mut Vec<Outbound>) {
         let Some(player) = self.players.get(&id) else {
             return;
         };
         let from = player.pos;
+        // On the move they are not walked anywhere: an attack is made as soon as the target is in reach.
+        if player.steering.moved == self.tick
+            && let Order::Act { action, .. } = order
+            && let Some(npc) = self.attacked_by(action)
+        {
+            self.end_work(id, "started");
+            return self.start_fight(id, npc, out);
+        }
         // Asking again for what is already being done changes nothing, so clicking cannot restart or hurry it.
         if let Order::Act { action, .. } = order
             && action.using.is_none()
@@ -325,8 +342,9 @@ impl World {
                 let near = TileCoord::new(found.footprint.x, found.footprint.y, from.plane);
                 let range = self.shooting_range(id, action);
                 let map = self.map_of(player);
+                let there = range == 0 && self.touches(player, &found);
                 let path = find_path_to(map, from, near, |tile| {
-                    self.within(map, tile, &found, range)
+                    (there && tile == from) || self.within(map, tile, &found, range)
                 });
                 (path, run, Some(action))
             }
@@ -368,7 +386,7 @@ impl World {
     /// Stage 2: act for every player who starts the tick in reach of their target, and give up for those who have
     /// walked as far as they can.
     pub(super) fn stage_actions(&mut self, out: &mut Vec<Outbound>) {
-        self.follow_movers();
+        self.follow_movers(out);
         let done: Vec<(PlayerId, Outcome)> = self
             .players
             .values()
@@ -474,7 +492,7 @@ impl World {
     }
 
     /// Find a new way for everyone whose NPC has walked off since they set out.
-    fn follow_movers(&mut self) {
+    fn follow_movers(&mut self, out: &mut Vec<Outbound>) {
         let moved: Vec<(PlayerId, Action, bool)> = self
             .players
             .values()
@@ -488,7 +506,7 @@ impl World {
             })
             .collect();
         for (id, action, run) in moved {
-            self.obey(id, Order::Act { action, run });
+            self.obey(id, Order::Act { action, run }, out);
         }
     }
 
@@ -510,7 +528,9 @@ impl World {
             };
         };
         let range = self.shooting_range(player.id, action);
-        if self.within(self.map_of(player), player.pos, &found, range) {
+        if self.within(self.map_of(player), player.pos, &found, range)
+            || (range == 0 && self.touches(player, &found))
+        {
             if let Some(slot) = action.using {
                 return match action.target {
                     Target::Object(key) if self.is_ingredient(player.id, slot, key.0) => {

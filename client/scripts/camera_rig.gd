@@ -1,36 +1,39 @@
 extends Node3D
-## Orbit camera: middle-mouse drag, W A S D or the arrow keys (as set in `keybinds.gd`) to orbit, scroll to zoom (clamped). The rig sits on the followed
-## target; the camera hangs behind it at `distance`, tilted down by `pitch`.
+## The camera round us: the mouse turns and tilts it (`mouse_look.gd`), the wheel zooms from near to far, and as we go it
+## comes round behind us (`steering.gd`). The rig sits at our shoulders; the camera hangs behind it at `distance`, tilted
+## down by `pitch`, or looking up when that is below 0. It never goes under the ground: a slope or the street brings it
+## nearer. Walls and trees in the way are cut or faded by the map (`step_aside`, `cut_walls`), not by the camera.
 
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const CameraMove := preload("res://scripts/camera_move.gd")
 
-const MIN_DISTANCE := 5.0
+const MIN_DISTANCE := 1.8
 const MAX_DISTANCE := 32.0
-const MIN_PITCH := deg_to_rad(20.0)
+const MIN_PITCH := deg_to_rad(-35.0)
 const MAX_PITCH := deg_to_rad(80.0)
-const KEY_YAW_SPEED := 1.8
 const KEY_PITCH_SPEED := 1.2
 const MOUSE_SENSITIVITY := 0.005
-const FOLLOW_SPEED := 10.0
-## How far the camera keeps above the ground, and how fast it lifts over a slope and settles back.
-const CLEARANCE := 1.6
-const LIFT_SPEED := 8.0
-## Where the sky is worth seeing (`sky_look`), zooming in drops the camera towards the street and looks up: fully at
-## `MIN_DISTANCE`, not at all from `SKY_LOOK_BY` out.
-const SKY_LOOK_BY := 18.0
-const SKY_PITCH := deg_to_rad(-22.0)
-const SKY_HEIGHT := 3.2
+## Shoulder height, which it turns round.
+const PIVOT := 1.45
+## How soon it follows: along the ground, and up and down, softer so that steps and slopes do not shake it.
+const FOLLOW_SPEED := 22.0
+const FOLLOW_RISE := 9.0
+const ZOOM_SPEED := 12.0
+const ZOOM_STEP := 1.14
+## How far it keeps above the ground, and how soon it goes back out once there is room. In it goes at once.
+const CLEARANCE := 0.35
+const OUT_SPEED := 5.0
+## What hangs right before the lens (lanterns, awnings, cables) is not drawn: this share of the way to us, and no more than
+## so many metres.
+const LENS := 0.28
+const LENS_MOST := 2.4
+## The nearest the ground brings it.
+const NEAREST := 0.6
 
-## Set wherever there is a sky: everywhere but below ground.
-var sky_look := false:
-	set(value):
-		sky_look = value
-		_apply()
 var yaw := 0.0
-var pitch := deg_to_rad(42.0)
-var distance := 14.0
+var pitch := deg_to_rad(20.0)
+var distance := 8.5
 var camera: Camera3D
 ## Set while a screen is open over the game. Mouse input is blocked by the screen itself; held keys are not.
 var keys_blocked := false
@@ -43,12 +46,17 @@ var _move: CameraMove
 ## What is followed, and how far from it a planned move has the camera looking.
 var _target := Vector3.ZERO
 var _offset := Vector3.ZERO
-## Extra tilt that keeps the camera out of a hillside, on top of the player's own `pitch`.
-var _lift := 0.0
+## `distance` as it is reached, and what the ground leaves of it.
+var _zoom := 8.5
+var _room := MAX_DISTANCE
+## Says how much of the way from one point to another walls leave clear (`map_view.gd`).
+var clear_share := Callable()
+## The camera stops this far short of a wall.
+const WALL_GAP := 0.25
 
 func _ready() -> void:
 	camera = Camera3D.new()
-	camera.fov = 60.0
+	camera.fov = 65.0
 	camera.far = 1200.0
 	add_child(camera)
 	camera.current = true
@@ -56,7 +64,9 @@ func _ready() -> void:
 
 func set_angles(new_yaw: float, new_pitch: float) -> void:
 	yaw = new_yaw
-	pitch = clampf(new_pitch, 0.0, MAX_PITCH)
+	pitch = clampf(new_pitch, MIN_PITCH, MAX_PITCH)
+	_zoom = distance
+	_room = _clear_distance()
 	_apply()
 
 ## Move the camera through `keys` (see `camera_move.gd`), starting from where it is.
@@ -68,42 +78,49 @@ func play(keys: Array) -> void:
 func _pose(to: Dictionary) -> void:
 	distance = to.distance
 	_offset = Vector3(to.east, 0.0, -to.north)
-	position = _target + _offset
+	_stand()
 	set_angles(to.yaw, to.pitch)
+
+func _stand() -> void:
+	position = _target + _offset + Vector3.UP * PIVOT
 
 func snap_to(target: Vector3) -> void:
 	_target = target
-	position = target + _offset
+	_stand()
+	_zoom = distance
+	_room = _clear_distance()
+	_apply()
 
 func follow(target: Vector3, delta: float) -> void:
-	_target = _target.lerp(target, 1.0 - exp(-FOLLOW_SPEED * delta))
-	position = _target + _offset
+	var share := 1.0 - exp(-FOLLOW_SPEED * delta)
+	_target.x = lerpf(_target.x, target.x, share)
+	_target.z = lerpf(_target.z, target.z, share)
+	_target.y = lerpf(_target.y, target.y, 1.0 - exp(-FOLLOW_RISE * delta))
+	_stand()
+	var room := _clear_distance()
+	_room = room if room < _room else lerpf(_room, room, 1.0 - exp(-OUT_SPEED * delta))
+	_apply()
 
-## The least tilt at which nothing of the ground stands between the camera and what it looks at.
-func _clear_pitch() -> float:
-	if position.y < TileSpace.surface(position.x, position.z) - 1.0:
-		return 0.0  # below ground level: there is no hillside over a cellar
-	var needed := 0.0
-	var back := Vector3(sin(yaw), 0.0, cos(yaw))
-	var steps := int(ceilf(distance / 1.5))
+## How far back the camera can hang before the ground is in the way.
+func _clear_distance() -> float:
+	if position.y < TileSpace.surface(position.x, position.z):
+		return MAX_DISTANCE  # on a level below the ground's: there is no hillside over a cellar
+	var back := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	var room := MAX_DISTANCE
+	if clear_share.is_valid():
+		var share: float = clear_share.call(position, position + back * _zoom)
+		if share < 1.0:
+			room = maxf(_zoom * share - WALL_GAP, NEAREST)
+	var steps := int(ceilf(_zoom / 0.5))
 	for i in range(1, steps + 1):
-		var along := distance * i / steps
-		var tilt := pitch + needed
-		var at := position + back * along * cos(tilt)
-		var ground := TileSpace.surface(at.x, at.z) + CLEARANCE * along / distance
-		while position.y + along * sin(tilt) < ground and tilt < MAX_PITCH:
-			tilt += deg_to_rad(3.0)
-			at = position + back * along * cos(tilt)
-			ground = TileSpace.surface(at.x, at.z) + CLEARANCE * along / distance
-		needed = maxf(needed, tilt - pitch)
-	return minf(needed, maxf(MAX_PITCH - pitch, 0.0))
+		var along := _zoom * i / steps
+		var at := position + back * along
+		if at.y < TileSpace.surface(at.x, at.z) + CLEARANCE:
+			return minf(room, maxf(_zoom * (i - 1) / steps, NEAREST))
+	return room
 
 func _process(delta: float) -> void:
-	var want := _clear_pitch()
-	var lift := lerpf(_lift, want, 1.0 - exp(-LIFT_SPEED * delta))
-	if absf(lift - _lift) > 0.0001:
-		_lift = lift
-		_apply()
+	_zoom = lerpf(_zoom, distance, 1.0 - exp(-ZOOM_SPEED * delta))
 	if _move != null:
 		_pose(_move.advance(delta))
 		if _move.done():
@@ -116,11 +133,9 @@ func _process(delta: float) -> void:
 	if keys_blocked or locked:
 		return
 	var binds: Variant = Keybinds.current
-	var turn := float(binds.held("turn_right")) - float(binds.held("turn_left"))
 	var tilt := float(binds.held("tilt_up")) - float(binds.held("tilt_down"))
-	if turn != 0.0 or tilt != 0.0:
+	if tilt != 0.0:
 		_move = null
-		yaw += turn * KEY_YAW_SPEED * speed * delta
 		pitch = clampf(pitch + tilt * KEY_PITCH_SPEED * speed * delta, MIN_PITCH, MAX_PITCH)
 		_apply()
 
@@ -130,16 +145,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_move = null
-			distance = clampf(distance * 0.9, MIN_DISTANCE, MAX_DISTANCE)
-			_apply()
+			distance = clampf(distance / ZOOM_STEP, MIN_DISTANCE, MAX_DISTANCE)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_move = null
-			distance = clampf(distance * 1.1, MIN_DISTANCE, MAX_DISTANCE)
-			_apply()
+			distance = clampf(distance * ZOOM_STEP, MIN_DISTANCE, MAX_DISTANCE)
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
 		turn_by(event.relative)
 
-## Turn and tilt by a drag this long: the middle mouse button's, or a finger's.
+## Turn and tilt by a drag this long: the mouse's, or a finger's.
 func turn_by(drag: Vector2) -> void:
 	if locked:
 		return
@@ -148,13 +161,24 @@ func turn_by(drag: Vector2) -> void:
 	pitch = clampf(pitch + drag.y * MOUSE_SENSITIVITY * speed, MIN_PITCH, MAX_PITCH)
 	_apply()
 
+## Turn with us as we turn.
+func turn_yaw(by: float) -> void:
+	if locked:
+		return
+	_move = null
+	yaw += by
+	_apply()
+
+## Come round towards `to` by this share of the way.
+func swing_to(to: float, share: float) -> void:
+	if locked or _move != null:
+		return
+	yaw = lerp_angle(yaw, to, share)
+	_apply()
+
 func _apply() -> void:
-	# The rig turns by yaw then tilts down by pitch; the camera sits `distance` behind its pivot looking at it.
-	var angle := pitch + _lift
-	var share := smoothstep(MIN_DISTANCE, SKY_LOOK_BY, distance) if sky_look else 1.0
-	angle = lerpf(SKY_PITCH, angle, share)
-	rotation = Vector3(-angle, yaw, 0.0)
+	rotation = Vector3(-pitch, yaw, 0.0)
 	if camera:
-		# The raised pivot is straight up in the world, so undo the tilt for it.
-		var raise := Basis(Vector3.RIGHT, angle) * Vector3(0.0, SKY_HEIGHT * (1.0 - share), 0.0)
-		camera.position = Vector3(0.0, 0.0, distance) + raise
+		var back := minf(_zoom, _room)
+		camera.position = Vector3(0.0, 0.0, back)
+		camera.near = clampf(back * LENS, 0.05, LENS_MOST)

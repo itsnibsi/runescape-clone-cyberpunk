@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
 			- float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
 	var tilt := float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)) \
 			- float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))
-	yaw += turn * CameraRig.KEY_YAW_SPEED * delta
+	yaw += turn * 1.8 * delta
 	pitch = clampf(pitch + tilt * CameraRig.KEY_PITCH_SPEED * delta, CameraRig.MIN_PITCH, CameraRig.MAX_PITCH)
 	_aim()
 

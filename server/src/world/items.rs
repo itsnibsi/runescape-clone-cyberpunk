@@ -5,7 +5,6 @@ use super::interest::{Change, visibility_change};
 use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use shared::constants::RUN_ENERGY_MAX;
 use shared::constants::TICKS_PER_BEAT;
 use shared::coords::TileCoord;
 use shared::inventory::{ItemStack, MAX_STACK};
@@ -18,8 +17,6 @@ pub const PRIVATE_TICKS: u64 = 100 * TICKS_PER_BEAT;
 pub const PUBLIC_TICKS: u64 = 200 * TICKS_PER_BEAT;
 /// How long after being picked up a spawned item lies there again.
 pub const RESPAWN_TICKS: u64 = 100 * TICKS_PER_BEAT;
-/// Carrying this many grams would double what running costs.
-const DOUBLING_WEIGHT_G: u64 = 63_000;
 
 pub(super) const FULL: &str = "Your inventory is full.";
 const GONE: &str = "It's gone.";
@@ -65,23 +62,6 @@ pub(super) fn tell(player: &Player, text: impl Into<String>, out: &mut Vec<Outbo
 }
 
 impl World {
-    /// What running a stretch costing `cost` empty-handed costs with this player's load.
-    pub(super) fn drain_with_load(&self, player: &Player, cost: u16) -> u16 {
-        // Worn things weigh as much as carried ones.
-        let carried: u64 = player
-            .inventory
-            .items()
-            .into_iter()
-            .chain(player.worn.items())
-            .filter_map(|s| {
-                let info = self.item_info.get(&s.item)?;
-                Some(u64::from(info.weight_g) * u64::from(s.count))
-            })
-            .sum();
-        let loaded = u64::from(cost).saturating_mul(DOUBLING_WEIGHT_G.saturating_add(carried));
-        u16::try_from(loaded / DOUBLING_WEIGHT_G).unwrap_or(u16::MAX)
-    }
-
     /// Save `id` now, with the line that says why their hands changed.
     pub(super) fn hands_changed(
         &mut self,
@@ -272,16 +252,6 @@ impl World {
             Some("::home") => {
                 self.move_player(id, self.cfg.spawn, out);
                 return;
-            }
-            Some("::run") => {
-                player.endless_run = !player.endless_run;
-                let state = if player.endless_run {
-                    player.run_energy = RUN_ENERGY_MAX;
-                    "on"
-                } else {
-                    "off"
-                };
-                return tell(player, format!("Endless run is {state}."), out);
             }
             Some("::snap") => {
                 player.instant_move = !player.instant_move;

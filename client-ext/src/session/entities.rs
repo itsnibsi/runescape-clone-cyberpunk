@@ -14,6 +14,7 @@ use shared::constants::{
     RIDE_STEP_TICKS, TICK_MS, TICKS_PER_BEAT, cart_step_ticks, ride_step_ticks, step_ticks,
 };
 use shared::coords::TileCoord;
+use shared::steer::{Spot, spot_of, tiles_of};
 use std::collections::{BTreeMap, VecDeque};
 use std::time::{Duration, Instant};
 
@@ -56,6 +57,59 @@ struct Entity {
     ride_total: u32,
     /// The ride is the slow cart a new character arrives on.
     cart: bool,
+    /// Which way they face, of someone who steers themself: 256ths of a turn from north, clockwise.
+    facing: Option<u8>,
+}
+
+/// A step of our own steering, to be told to the server.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Steer {
+    pub seq: u32,
+    pub turn: u32,
+    pub to: Spot,
+    pub facing: u8,
+}
+
+/// How often the server is told where we have steered: once a tick.
+const TELL_EVERY: Duration = Duration::from_millis(TICK_MS);
+/// Others who steer are drawn this much behind what was heard, so that a step that comes a little late is not a stop.
+const STRIDE_BUFFER: Duration = Duration::from_millis(TICK_MS / 2);
+/// More than this waiting to be drawn of them is skipped.
+const STRIDE_BACKLOG: Duration = Duration::from_millis(3 * TICK_MS);
+
+/// Our own steering: ahead of the server until it has heard all of it.
+#[derive(Default)]
+struct Helm {
+    /// `Steer` messages sent, and the newest the server says it has heard.
+    sent: u32,
+    heard: u32,
+    /// `Teleported` and `PutBack` received.
+    turn: u32,
+    /// Where we are and face, if the server has not been told.
+    untold: Option<(Spot, u8)>,
+    told: Option<(Spot, u8)>,
+    told_at: Option<Instant>,
+}
+
+impl Helm {
+    /// The server has stood us somewhere: nothing steered before that counts.
+    fn displaced(&mut self) {
+        self.turn = self.turn.wrapping_add(1);
+        self.heard = self.sent;
+        self.untold = None;
+        self.told = None;
+    }
+
+    /// Whether we are ahead of what the server has heard.
+    fn ahead(&self) -> bool {
+        self.untold.is_some() || self.heard != self.sent
+    }
+}
+
+/// A place as it is drawn: tiles, with a whole number being the middle of one.
+fn drawn(spot: Spot) -> (f32, f32) {
+    let (x, y) = tiles_of(spot);
+    (x - 0.5, y - 0.5)
 }
 
 fn xy(t: TileCoord) -> (f32, f32) {
@@ -74,6 +128,34 @@ impl Entity {
             ride_taken: 0,
             ride_total: 0,
             cart: false,
+            facing: None,
+        }
+    }
+
+    /// Glide to where someone who steers has got to.
+    fn stride(&mut self, to: (f32, f32), now: Instant) {
+        self.advance_to(now);
+        let mut dur = Duration::from_millis(TICK_MS);
+        if self.segs.is_empty() {
+            self.start = now;
+            dur += STRIDE_BUFFER;
+        }
+        let here = self.segs.back().map_or(self.pos, |s| s.to);
+        // Turning on the spot is no step.
+        if here == to {
+            return;
+        }
+        self.segs.push_back(Seg {
+            to,
+            dur,
+            run: true,
+            ride: false,
+        });
+        while self.total() > STRIDE_BACKLOG && self.segs.len() > 1 {
+            // Caught up with from where they are drawn, not from where the step skipped would have ended.
+            self.pos = self.position_at(now);
+            self.start = now;
+            self.segs.pop_front();
         }
     }
 
@@ -188,6 +270,7 @@ pub struct EntityTable {
     entities: BTreeMap<u32, Entity>,
     own: Option<u32>,
     tick: u64,
+    helm: Helm,
 }
 
 impl EntityTable {
@@ -204,13 +287,29 @@ impl EntityTable {
                 position,
             } => {
                 self.own = Some(*player_id);
+                self.helm = Helm::default();
                 self.tick = self.tick.max(*tick);
                 self.entities
                     .insert(*player_id, Entity::new(*position, *tick, now));
             }
             ClientEvent::Teleported { at } => {
+                self.helm.displaced();
                 if let Some(own) = self.own {
                     self.entities.insert(own, Entity::new(*at, self.tick, now));
+                }
+            }
+            ClientEvent::PutBack { to } => {
+                self.helm.displaced();
+                self.stand_own(*to);
+            }
+            ClientEvent::Steered { seq } => self.helm.heard = *seq,
+            ClientEvent::Strides(strides) => {
+                for s in strides {
+                    if let Some(e) = self.entities.get_mut(&s.id) {
+                        e.facing = Some(s.facing);
+                        e.tile = s.to.tile(e.tile.plane);
+                        e.stride(drawn(s.to), now);
+                    }
                 }
             }
             ClientEvent::Entered { tick, entities } => {
@@ -229,9 +328,14 @@ impl EntityTable {
             ClientEvent::Moved { tick, moves } => {
                 self.tick = self.tick.max(*tick);
                 for m in moves {
+                    // The server walked us before it heard that we steer.
+                    if Some(m.id) == self.own && self.helm.ahead() {
+                        continue;
+                    }
                     if let Some(e) = self.entities.get_mut(&m.id)
                         && *tick > e.last_tick
                     {
+                        e.facing = None;
                         e.queue_steps(&m.steps, m.run, *tick, now);
                     }
                 }
@@ -279,7 +383,6 @@ impl EntityTable {
             | ClientEvent::DialogueClosed
             | ClientEvent::Appearance { .. }
             | ClientEvent::Ground { .. }
-            | ClientEvent::RunEnergy(_)
             | ClientEvent::Implants(_)
             | ClientEvent::Charge(_)
             | ClientEvent::Stats(_)
@@ -302,6 +405,55 @@ impl EntityTable {
             | ClientEvent::TickStats { .. }
             | ClientEvent::Disconnected(_) => {}
         }
+    }
+
+    /// Put ourselves at `at` (as [`Self::position_at`] gives places), facing `facing`, at once: the server is told by
+    /// [`Self::steer_due`].
+    pub fn steer_own(&mut self, at: (f32, f32), facing: u8) {
+        // Never from a place off every map, which the server would only put back.
+        let Some(to) = spot_of((at.0 + 0.5, at.1 + 0.5)) else {
+            return;
+        };
+        self.stand_own(to);
+        if let Some(e) = self.own.and_then(|own| self.entities.get_mut(&own)) {
+            // Drawn exactly there: in parts of a tile a slow camera shows steps.
+            e.pos = at;
+            e.facing = Some(facing);
+        }
+        self.helm.untold = (self.helm.told != Some((to, facing))).then_some((to, facing));
+    }
+
+    fn stand_own(&mut self, to: Spot) {
+        if let Some(e) = self.own.and_then(|own| self.entities.get_mut(&own)) {
+            e.tile = to.tile(e.tile.plane);
+            e.pos = drawn(to);
+            e.segs.clear();
+        }
+    }
+
+    /// What of our steering the server should be told now, if anything: once a tick, or at once with `now_or_never`,
+    /// for before anything that depends on where we are.
+    pub fn steer_due(&mut self, now: Instant, now_or_never: bool) -> Option<Steer> {
+        let helm = &mut self.helm;
+        let early = (helm.told_at).is_some_and(|at| now.duration_since(at) < TELL_EVERY);
+        if early && !now_or_never {
+            return None;
+        }
+        let (to, facing) = helm.untold.take()?;
+        helm.told = Some((to, facing));
+        helm.told_at = Some(now);
+        helm.sent = helm.sent.wrapping_add(1);
+        Some(Steer {
+            seq: helm.sent,
+            turn: helm.turn,
+            to,
+            facing,
+        })
+    }
+
+    /// Which way entity `id` faces, if it steers itself.
+    pub fn facing_of(&self, id: u32) -> Option<u8> {
+        self.entities.get(&id)?.facing
     }
 
     /// Where to draw entity `id` at `now`, in tile indices.
@@ -340,7 +492,7 @@ mod tests {
     use super::*;
     use rand::rngs::StdRng;
     use rand::{RngExt, SeedableRng};
-    use shared::protocol::{EntityKind, EntityMove, EntityState};
+    use shared::protocol::{EntityKind, EntityMove, EntityState, Stride};
 
     const MS: fn(u64) -> Duration = Duration::from_millis;
 
@@ -357,6 +509,103 @@ mod tests {
             },
             t0,
         );
+    }
+
+    fn spot(x: f32, y: f32) -> Spot {
+        spot_of((x, y)).unwrap()
+    }
+
+    #[test]
+    fn our_own_steering_shows_at_once_and_is_told_once_a_tick() {
+        let t0 = Instant::now();
+        let mut table = EntityTable::new();
+        welcome(&mut table, t0);
+        table.steer_own((32.4, 32.0), 64);
+        assert_eq!(table.position_at(1, t0), Some((32.4, 32.0)));
+        let first = table.steer_due(t0, false).unwrap();
+        assert_eq!((first.seq, first.turn, first.facing), (1, 0, 64));
+        assert_eq!(first.to, spot(32.9, 32.5));
+        table.steer_own((32.5, 32.0), 64);
+        assert_eq!(table.steer_due(t0 + MS(50), false), None);
+        assert!(table.steer_due(t0 + MS(100), false).is_some());
+        // Standing still says nothing more.
+        table.steer_own((32.5, 32.0), 64);
+        assert_eq!(table.steer_due(t0 + MS(300), true), None);
+        table.steer_own((f32::NAN, 0.0), 0);
+        assert_eq!(table.steer_due(t0 + MS(500), true), None);
+    }
+
+    #[test]
+    fn a_walk_from_before_our_steering_was_heard_is_not_drawn_and_a_later_one_is() {
+        let t0 = Instant::now();
+        let mut table = EntityTable::new();
+        welcome(&mut table, t0);
+        table.steer_own((32.4, 32.0), 64);
+        let step = table.steer_due(t0, true).unwrap();
+        moved(&mut table, 2, 1, &[t(32, 33)], true, t0);
+        assert_eq!(table.position_at(1, t0 + MS(300)), Some((32.4, 32.0)));
+        table.apply(&ClientEvent::Steered { seq: step.seq }, t0);
+        moved(&mut table, 3, 1, &[t(33, 33)], true, t0);
+        assert_eq!(table.position_at(1, t0 + MS(300)), Some((33.0, 33.0)));
+        assert_eq!(table.facing_of(1), None, "walks face where they go");
+    }
+
+    #[test]
+    fn being_put_back_voids_what_was_steered() {
+        let t0 = Instant::now();
+        let mut table = EntityTable::new();
+        welcome(&mut table, t0);
+        table.steer_own((40.0, 32.0), 0);
+        table.steer_due(t0, true).unwrap();
+        table.steer_own((41.0, 32.0), 0);
+        let to = spot(32.5, 32.5);
+        table.apply(&ClientEvent::PutBack { to }, t0);
+        assert_eq!(table.position_at(1, t0), Some((32.0, 32.0)));
+        assert_eq!(table.steer_due(t0, true), None);
+        table.steer_own((32.1, 32.0), 0);
+        assert_eq!(table.steer_due(t0, true).unwrap().turn, 1);
+        table.apply(&ClientEvent::Teleported { at: t(5, 5) }, t0);
+        table.steer_own((5.1, 5.0), 0);
+        assert_eq!(table.steer_due(t0, true).unwrap().turn, 2);
+    }
+
+    /// Steps told a tick apart are drawn as one even glide, even when each comes up to 40 ms late.
+    #[test]
+    fn someone_elses_strides_are_drawn_without_stops_or_jumps() {
+        let t0 = Instant::now();
+        let mut table = EntityTable::new();
+        welcome(&mut table, t0);
+        let entities = vec![EntityState {
+            id: 2,
+            position: t(10, 10),
+            kind: EntityKind::Player { name: "B".into() },
+        }];
+        table.apply(&ClientEvent::Entered { tick: 1, entities }, t0);
+        let late = [0, 40, 10, 30, 0, 40, 20, 0, 40, 0];
+        let mut next = 0_u8;
+        let mut last = 10.0;
+        for ms in 0..1000_u64 {
+            let now = t0 + MS(ms);
+            if let Some(l) = late.get(usize::from(next))
+                && ms >= u64::from(next) * 100 + l
+            {
+                next += 1;
+                let stride = Stride {
+                    id: 2,
+                    to: spot(10.5 + f32::from(next) * 0.5, 10.5),
+                    facing: 64,
+                };
+                table.apply(&ClientEvent::Strides(vec![stride]), now);
+            }
+            let (x, _) = table.position_at(2, now).unwrap();
+            assert!(x - last < 0.03 && x >= last, "{ms} ms: {last} to {x}");
+            if ms > 0 {
+                assert_eq!(table.motion_at(2, now), Motion::Running, "{ms} ms");
+            }
+            last = x;
+        }
+        assert!(last > 14.0, "{last}");
+        assert_eq!(table.facing_of(2), Some(64));
     }
 
     #[test]

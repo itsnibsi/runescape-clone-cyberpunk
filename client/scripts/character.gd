@@ -158,6 +158,13 @@ func play(motion: int) -> void:
 	var speed: float = GROUND_SPEED[wanted] / (_stride[wanted] * _body.scale.y) if _stride.has(wanted) else 1.0
 	_player.play(wanted, BLEND_SECONDS, speed)
 
+## The ground passes under the feet at `speed` m/s, below 0 when backing away. 0 is as the clip was made.
+func pass_ground(speed: float) -> void:
+	if _player == null:
+		return
+	var usual: float = GROUND_SPEED.get(_clip, 0.0)
+	_player.speed_scale = speed / usual if usual > 0.0 and speed != 0.0 else 1.0
+
 func clip() -> String:
 	return _clip
 

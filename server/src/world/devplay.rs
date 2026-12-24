@@ -196,8 +196,6 @@ impl World {
         player.lost_told = Vec::new();
         player.charge = to.charge.min(CHARGE_MAX);
         player.charge_sent = None;
-        player.run_energy = to.run_energy.min(shared::constants::RUN_ENERGY_MAX);
-        player.sent_energy = None;
         player.known_stops = match &to.known_stops {
             Some(known) => known.iter().copied().collect(),
             None => all_stops,
@@ -269,7 +267,6 @@ impl World {
         }
         if scope == "all" {
             to.position = self.cfg.spawn;
-            to.run_energy = shared::constants::RUN_ENERGY_MAX;
             to.charge = CHARGE_MAX;
             to.known_stops = Some(Vec::new());
         }

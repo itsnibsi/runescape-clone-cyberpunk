@@ -10,13 +10,22 @@ const SECTION := "keys"
 const PER_ACTION := 2
 ## `id`, `title`, default keys. `ctrl` means the action is Ctrl plus its key.
 const ACTIONS := [
-	{"id": "run", "title": "Toggle run", "keys": [KEY_R]},
+	{"id": "forward", "title": "Run ahead", "keys": [KEY_W, KEY_UP]},
+	{"id": "back", "title": "Back away", "keys": [KEY_S, KEY_DOWN]},
+	{"id": "turn_left", "title": "Turn left (step, with right mouse held)", "keys": [KEY_A, KEY_LEFT]},
+	{"id": "turn_right", "title": "Turn right (step, with right mouse held)", "keys": [KEY_D, KEY_RIGHT]},
+	{"id": "strafe_left", "title": "Step left", "keys": [KEY_Q]},
+	{"id": "strafe_right", "title": "Step right", "keys": [KEY_E]},
+	{"id": "jump", "title": "Jump", "keys": [KEY_SPACE]},
+	{"id": "dodge", "title": "Dodge", "keys": [KEY_V]},
+	{"id": "autorun", "title": "Keep running", "keys": [KEY_NUMLOCK, KEY_HOME]},
+	{"id": "run", "title": "Run or walk", "keys": [KEY_R]},
+	{"id": "interact", "title": "Use what is in front of you", "keys": [KEY_F]},
+	{"id": "target", "title": "Next enemy", "keys": [KEY_TAB]},
 	{"id": "map", "title": "World map", "keys": [KEY_M]},
 	{"id": "lock", "title": "Lock or unlock the interface (with Ctrl)", "keys": [KEY_L], "ctrl": true},
-	{"id": "turn_left", "title": "Turn the camera left", "keys": [KEY_LEFT, KEY_A]},
-	{"id": "turn_right", "title": "Turn the camera right", "keys": [KEY_RIGHT, KEY_D]},
-	{"id": "tilt_up", "title": "Tilt the camera up", "keys": [KEY_UP, KEY_W]},
-	{"id": "tilt_down", "title": "Tilt the camera down", "keys": [KEY_DOWN, KEY_S]},
+	{"id": "tilt_up", "title": "Tilt the camera up", "keys": [KEY_PAGEUP]},
+	{"id": "tilt_down", "title": "Tilt the camera down", "keys": [KEY_PAGEDOWN]},
 	{"id": "slot_1", "title": "Ability slot 1", "keys": [KEY_1]},
 	{"id": "slot_2", "title": "Ability slot 2", "keys": [KEY_2]},
 	{"id": "slot_3", "title": "Ability slot 3", "keys": [KEY_3]},
@@ -34,7 +43,7 @@ const ACTIONS := [
 const SYMBOLS := {KEY_MINUS: "-", KEY_EQUAL: "=", KEY_PLUS: "+", KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/",
 	KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_QUOTELEFT: "`"}
 ## Keys that cannot be given to an action: they have a fixed job.
-const FIXED := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F1, KEY_F2, KEY_F10, KEY_SPACE, KEY_TAB]
+const FIXED := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F1, KEY_F2, KEY_F10]
 
 ## The keys in use by whatever is running; the camera, the menu and the ability bar read it.
 static var current = load("res://scripts/ui/keybinds.gd").new()  # not typed: a script cannot name itself

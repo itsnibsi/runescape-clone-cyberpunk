@@ -3,7 +3,7 @@ extends RefCounted
 
 const AirSound := preload("res://scripts/air_sound.gd")
 
-const DEFAULTS := {"fullscreen": false, "vsync": true, "frame_cap": 0, "camera_speed": 100, "see_through": true,
+const DEFAULTS := {"fullscreen": false, "vsync": true, "frame_cap": 0, "camera_speed": 100, "see_through": true, "click_to_walk": false,
 	"volume": 80, "air_volume": 80}
 
 ## `value` as something `name` can be set to, whatever the settings file said.

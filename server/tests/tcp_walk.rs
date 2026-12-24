@@ -143,11 +143,7 @@ impl Client {
                     self.entered.extend(entered.into_iter().map(|e| e.id));
                     self.left.extend(left);
                 }
-                Some(
-                    ServerMessage::RunEnergy { .. }
-                    | ServerMessage::Health { .. }
-                    | ServerMessage::Charge { .. },
-                ) => {}
+                Some(ServerMessage::Health { .. } | ServerMessage::Charge { .. }) => {}
                 other => panic!("after {total} of {steps} steps got {other:?}"),
             }
         }

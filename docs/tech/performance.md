@@ -42,6 +42,15 @@ With `--online` (sight shrinks in a crowd), 60 ticks:
 | 1000 | 1200 x 1200, 5544 creatures | 24.2 | 34 | 72 kB |
 | 2000 | 1200 x 1200, 5544 creatures | **54.6** | **67** | 262 kB |
 
+With people steering themselves (`--steering`, ADR 0037), 1000 of them online, 200 ticks, 2026-12-24:
+
+| Steering | Where | Mean ms | p99 ms | Bytes a tick |
+|---|---|---|---|---|
+| none | one 120 x 120 spot | 33.0 | 47 | 295 kB |
+| 70% | one 120 x 120 spot | 41.7 | 57 | 944 kB |
+| all | one 120 x 120 spot | 45.2 | 62 | 1218 kB (12 kB a second each) |
+| 70% | 1200 x 1200 | 22.0 | 30 | 205 kB |
+
 So **one process holds about 1000 players**; 2000 is over the budget however they stand. This measures the tick alone: no
 sockets, TLS or database.
 

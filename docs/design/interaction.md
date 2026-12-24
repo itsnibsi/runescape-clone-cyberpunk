@@ -1,6 +1,6 @@
 # Interaction
 
-Point-and-click: what happens between hovering something and the server doing it.
+You steer yourself (Steering, below) and act on things by click or key. What happens between hovering something and the server doing it.
 
 **Spare clicks** (the user's idea, a leaning rather than a rule): when what the player means is clear, just do it; when
 there is a real choice, ask rather than assume.
@@ -16,7 +16,7 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 - **Tooltip** beside the pointer says what a left click does, in the world and over carried items. Plain walking says
   nothing, except while using an item. Hidden under the menu, the `Esc` screen, interface editing, a drag, a camera
   turn or a pointer outside the game. It never takes the mouse.
-- **Left click** does the first menu entry if it is an option, else walks. The tooltip and highlight show
+- **Left click** does the first menu entry if it is an option, else walks if that is asked for (Steering). The tooltip and highlight show
   which. Only something with an option lights up; scenery you can merely examine does not. Hovering never marks the
   ground.
 - **Click marks** (`ground_marker.gd`): corner brackets on a walk destination until arrival, none on a tile the walk
@@ -36,8 +36,8 @@ Code: `client/scripts/minimap.gd`, `minimap_painter.gd`, `minimap_math.gd`.
   also closes on any key, right click, scroll, camera drag, the pointer wandering off or the game losing focus, and
   those still do their job.
 - The compass and orb are 32 px and quiet, in the same steel and see-through face as the window frames.
-- Round compass inside the top-left corner (red needle north; click to face north), run orb inside the top-right (percentage over
-  a faint running figure, amber while running is on; click or `R`).
+- Round compass inside the top-left corner (red needle north; click to face north), run orb inside the top-right (a running
+  figure, amber while running is on; click or `R`).
 - Under the compass a folded-map button (the world map, also `M`; `interface.md`); under the run orb a plate with the
   computer's local time, `HH:MM`.
 - Each map square is painted once, 4 pixels per tile, from the same map data as the world. Objects are drawn by shape,
@@ -69,23 +69,27 @@ Code: `server/src/world/npc.rs`; numbers are constants there.
   talking gets it, and nobody speaks unprompted (tried, and dropped as likely to grate). Scripted conversations are in
   `scripting.md`.
 
-## Run energy
-`R` switches between walking and running at once, including on the way somewhere; the destination and any pending action stay.
-Server-held, 0 to 10000 (hundredths of a percent), saved with the character. A beat of running (two tiles) costs 67, taken per tile;
-every beat spent not running returns 45. At zero the run stops until asked for again, and the client switches its toggle off. Values are
-constants in `shared::constants`. Carried weight raises the cost (`items.md`).
+## Steering
+Code: `client/scripts/steering.gd`, `mouse_look.gd`, `near_action.gd`, `camera_rig.gd`; `shared/src/steer.rs`; `server/src/world/steering.rs`. Why: ADR 0037.
+- **Keys** (all can be changed): `W` `S` ahead and back, `A` `D` turn (step aside while the right button is held), `Q` `E` step aside, `Space` jump (for show), `V` dodge,
+  `NumLock` keep running, `R` run or walk, `F` use what is in front of you, `Tab` next enemy.
+- **Mouse:** left-drag looks round, right-drag steers, both run, the wheel zooms. A press let go where it was is a click: left acts on the
+  thing under it, right opens the menu. A click on open ground lets go of the target; it walks there only with Settings > "Walk where the ground is clicked", or on a phone.
+- **`F`** does the first option of the best thing within 2.6 m in front, named beside it. In a conversation it reads on.
+- **Fighting:** `Tab` or a click picks the target; the first ability that needs one starts the fight. You strike whenever you are in reach, moving or
+  not, and are never dragged along. Two dodges, each back after 4 seconds, shown as bars over the ability bar while one is spent.
+- **Running is free.** 5 tiles a second, 2.8 backwards. Setting off ends what you were doing.
+- **Camera:** 1.8 to 32 m behind you, comes round as you go, is brought in by ground and by standing walls. Trees and buildings in the way fade, and nothing is drawn right before the lens.
 
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.
 
 ### Core loop and interaction
-- **Classic point-and-click.** Left-click = walk, or the entity's default option. Right-click = context menu
+- **Free movement, and a click acts.** Left-click = the entity's default option. Right-click = context menu
   listing every option with a colored entity name and level ("Attack **Scav Raider** (level-14)"), with
   *Walk here*, *Examine* and *Cancel* always available.
 - Clicking an entity queues the interaction: walk until in range, then perform the action on the next valid
   tick.
 - Every item, NPC and object has an **examine** text, written in-world in the region's tone.
-- **Run energy** drains while running and regenerates at rest. Weight and agility affect it.
-- **Camera:** orbit with middle-mouse drag, WASD or arrow keys, scroll to zoom (clamped), click the compass to face
-  north. No free-fly camera.
+- **Camera:** behind you, by the mouse; click the compass to face north. No free-fly camera.
 - Ability keybinds 1–0 and -/= for bar 1; modifier keys for extra bars. **All keys rebindable.**

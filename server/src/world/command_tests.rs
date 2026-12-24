@@ -83,33 +83,6 @@ fn snap_puts_you_on_the_clicked_tile_in_one_tick() {
 }
 
 #[test]
-fn endless_run_costs_nothing() {
-    let cfg = WorldConfig {
-        dev: true,
-        autosave_ticks: 0,
-        ..WorldConfig::default()
-    };
-    let mut w = TestWorld::with_map(cfg, demo::open_map());
-    let c = w.join_with_energy(10);
-    w.step(1);
-    w.send(
-        c,
-        ClientMessage::Say {
-            text: "::run".into(),
-        },
-    );
-    w.step(1);
-    let from = w.pos(c);
-    w.walk(c, from.x + 8, from.y, true);
-    let out = w.beats(6);
-    assert_ne!(w.pos(c), from);
-    let spent = out
-        .iter()
-        .any(|o| matches!(&o.msg, ServerMessage::RunEnergy { energy } if *energy < RUN_ENERGY_MAX));
-    assert!(!spent);
-}
-
-#[test]
 fn every_command_is_documented_for_the_developer() {
     let docs = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../docs/tech");
     let text = ["godot-tools.md", "commands.md"]

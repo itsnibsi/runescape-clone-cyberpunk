@@ -383,16 +383,12 @@ func _on_teleported(event: Dictionary) -> void:
 		world.views[own_id].snap(Vector2(event.x, event.y))
 		world.rig.snap_to(world.views[own_id].position)
 		world.departure.arrive(world.views[own_id])
+	world.steering.stop()
 	world.has_destination = false
 
 func _on_facing(event: Dictionary) -> void:
 	if world.views.has(event.id):
 		world.views[event.id].face(TileSpace.to_world(Vector2(event.x, event.y)))
-
-func _on_run_energy(event: Dictionary) -> void:
-	world.energy = event.percent
-	if world.energy <= 0.0:
-		world.run_enabled = false
 
 func _on_disconnected(event: Dictionary) -> void:
 	world.connection_lost.emit("Disconnected: %s" % event.reason)

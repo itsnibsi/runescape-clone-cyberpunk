@@ -213,24 +213,6 @@ fn each_change_is_saved_at_once_with_its_audit_lines() {
 }
 
 #[test]
-fn worn_things_still_weigh() {
-    let cost = |wear: bool| {
-        let mut w = world();
-        let c = joined(&mut w, 32, &["pipe"]);
-        if wear {
-            equip(&mut w, c, 0);
-        } else {
-            w.send(c, ClientMessage::DropItem { slot: 0 });
-            w.step(1);
-        }
-        w.walk(c, 42, 32, true);
-        w.beats(3);
-        RUN_ENERGY_MAX - w.world.saves_for_all()[0].snapshot.run_energy
-    };
-    assert!(cost(true) > cost(false), "{} {}", cost(true), cost(false));
-}
-
-#[test]
 fn onlookers_see_what_shows_on_arrival_and_on_change() {
     let mut w = world();
     let a = joined(&mut w, 32, &["hard_hat", "work_gloves", "pipe_wrench"]);

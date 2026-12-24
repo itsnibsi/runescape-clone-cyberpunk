@@ -25,7 +25,7 @@ A real light is `m.light(...)`, and then the model to place is the `.tscn` writt
 ## Rules
 - Metres, Z up, front facing -Y. Origin: the middle of the **south-west tile** of the footprint, so a 3 x 2 thing spans
   x -0.5..2.5 and y -0.5..1.5. A person is 1.86 m, a door 2.3 m, a storey 3.2 m.
-- **Silhouette first.** The camera looks down at 35 to 55 degrees from 14 m: roofs, tops and fronts are what is seen.
+- **Silhouette first.** The camera hangs 8 m behind the player and looks down at about 17 degrees, and can go to 32 m and 80 degrees: fronts first, then roofs and tops.
 - **Tell a story with it**: who fixed it, with what, and where its power comes from. Three materials on one repaired thing.
 - **Budget**: a prop 200 to 1500 triangles, a hero prop 3000, a building 2000 to 9000, a landmark 25000. Do not model
   what the shader draws (bricks, corrugation, rivets, planks).

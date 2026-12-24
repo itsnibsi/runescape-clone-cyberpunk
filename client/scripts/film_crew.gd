@@ -300,7 +300,6 @@ var _layers := {}  # what is drawn over the world -> whether it was showing
 
 func _show_interface(on: bool) -> void:
 	world.see_through = on
-	world.rig.sky_look = false
 	world.rig.locked = not on
 	world.rig.camera.fov = 60.0
 	world.rig.camera.transform = Transform3D.IDENTITY

@@ -134,7 +134,6 @@ impl Client {
                 }
                 Some(
                     ServerMessage::Visibility { .. }
-                    | ServerMessage::RunEnergy { .. }
                     | ServerMessage::Health { .. }
                     | ServerMessage::Charge { .. }
                     | ServerMessage::Vars { .. }

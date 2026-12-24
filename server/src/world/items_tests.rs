@@ -369,24 +369,6 @@ fn using_an_item_does_nothing_interesting_yet() {
 }
 
 #[test]
-fn a_load_makes_running_cost_more() {
-    let spent = |command: &str| {
-        let mut w = world_with(true, vec![]);
-        let c = joined(&mut w, 32, command);
-        w.walk(c, 52, 32, true);
-        let out = w.beats(10);
-        let energy = out.iter().rev().find_map(|o| match o.msg {
-            ServerMessage::RunEnergy { energy } if o.conn == c => Some(energy),
-            _ => None,
-        });
-        10_000 - u32::from(energy.unwrap())
-    };
-    let (light, heavy) = (spent(""), spent("::item scrap_steel 28"));
-    let ratio = f64::from(heavy) / f64::from(light);
-    assert!((1.35..1.45).contains(&ratio), "{light} then {heavy}");
-}
-
-#[test]
 fn dropping_and_picking_up_save_at_once_with_their_log_line() {
     let mut w = world_with(true, vec![]);
     let c = joined(&mut w, 32, "::item scrap_steel 1");

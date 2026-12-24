@@ -829,6 +829,43 @@ mod tests {
         );
     }
 
+    /// Protocol 41 appends `Steer`, and `Steered`, `PutBack` and `Strides` after `ChannelChat`.
+    #[test]
+    fn golden_bytes_steering() {
+        use crate::protocol::Stride;
+        use crate::steer::Spot;
+        let to = Spot { x: 300, y: -1 };
+        let skip = encode(&ClientMessage::SkipArrival).unwrap()[0];
+        let steer = ClientMessage::Steer {
+            seq: 5,
+            turn: 1,
+            to,
+            facing: 64,
+        };
+        assert_eq!(encode(&steer).unwrap(), [skip + 2, 5, 1, 0xD8, 4, 1, 64]);
+        assert_eq!(encode(&ClientMessage::Dodge).unwrap(), [skip + 3]);
+        let exhausted = encode(&ServerMessage::Exhausted {
+            added: Vec::new(),
+            removed: Vec::new(),
+        })
+        .unwrap()[0];
+        let steered = encode(&ServerMessage::Steered { seq: 5 }).unwrap();
+        assert_eq!(steered, [exhausted + 3, 5]);
+        let back = encode(&ServerMessage::PutBack { to }).unwrap();
+        assert_eq!(back, [exhausted + 4, 0xD8, 4, 1]);
+        let stride = Stride {
+            id: 7,
+            to,
+            facing: 64,
+        };
+        let strides = ServerMessage::Strides {
+            tick: 9,
+            strides: vec![stride],
+        };
+        let bytes = encode(&strides).unwrap();
+        assert_eq!(bytes, [exhausted + 5, 9, 1, 7, 0xD8, 4, 1, 64]);
+    }
+
     /// Protocol 39 appends `WindUp` after `Exhausted`.
     #[test]
     fn golden_bytes_wind_up() {

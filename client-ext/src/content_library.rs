@@ -18,6 +18,7 @@ use shared::map::{Condition, MapSquare, load_maps, read_squares};
 use shared::pathfinding::find_path;
 use shared::shop::{CURRENCY_KEY, buy_price, sell_price};
 use shared::stages::Stages;
+use shared::steer::slide;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::Duration;
@@ -242,6 +243,23 @@ impl ContentLibrary {
             let from = TileCoord::new(from.x, from.y, level);
             find_path(collision, from, TileCoord::new(to.x, to.y, level)).reached
         })
+    }
+
+    /// Where someone at `from` who moves by `by` ends up, sliding along what is in the way, as the server will judge it.
+    /// Places are as `GameConnection.entity_position` gives them. With no collision loaded nothing is in the way.
+    #[func]
+    fn slide(&self, from: Vector2, by: Vector2, level: i64) -> Vector2 {
+        let (Some(collision), Ok(level)) = (&self.collision, i16::try_from(level)) else {
+            return from + by;
+        };
+        let half = 0.5;
+        let to = slide(
+            collision,
+            level,
+            (from.x + half, from.y + half),
+            (by.x, by.y),
+        );
+        Vector2::new(to.0 - half, to.1 - half)
     }
 
     /// The collision flags of a tile as the bits of `shared::collision::CollisionFlags`, for the debug overlay.

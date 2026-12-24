@@ -9,14 +9,16 @@ pub mod launcher;
 pub mod meter;
 mod wire;
 
+use entities::Steer;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
     Channel, ClientMessage, DialogueOption, DisconnectReason, Effect, EntityMove, EntityState,
     FrameBuffer, GroundItem, Hello, HelloReply, HitKind, LoginRejection, LoginReply,
-    PASSWORD_MIN_CHARS, PROTOCOL_VERSION, Password, RecoveryCache, ServerMessage, Stop, UseTarget,
-    decode, encode_frame,
+    PASSWORD_MIN_CHARS, PROTOCOL_VERSION, Password, RecoveryCache, ServerMessage, Stop, Stride,
+    UseTarget, decode, encode_frame,
 };
+use shared::steer::Spot;
 use std::io::{ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::sync::Arc;
@@ -45,6 +47,16 @@ pub enum ClientEvent {
     Moved {
         tick: u64,
         moves: Vec<EntityMove>,
+    },
+    /// Where people who steer themselves have got to.
+    Strides(Vec<Stride>),
+    /// Our own steering is heard up to here.
+    Steered {
+        seq: u32,
+    },
+    /// We cannot be where we steered: we are here.
+    PutBack {
+        to: Spot,
     },
     /// A line for the message box; `speaker` is the entity it came from.
     Message {
@@ -114,8 +126,6 @@ pub enum ClientEvent {
     Implants(Vec<SlotItem>),
     /// Our implant charge, 0 to 100.
     Charge(u8),
-    /// Our own run energy, 0 to `shared::constants::RUN_ENERGY_MAX`.
-    RunEnergy(u16),
     /// Our XP in every stat, by stat number.
     Stats(Vec<u32>),
     /// Synced script variables, `(content id, value)`.
@@ -519,6 +529,21 @@ impl Session {
         });
     }
 
+    /// Say where we have steered ourselves to.
+    pub fn steer(&mut self, step: &Steer) {
+        self.send(&ClientMessage::Steer {
+            seq: step.seq,
+            turn: step.turn,
+            to: step.to,
+            facing: step.facing,
+        });
+    }
+
+    /// Spend a charge on a dodge.
+    pub fn dodge(&mut self) {
+        self.send(&ClientMessage::Dodge);
+    }
+
     /// Ask the server to answer at once, to time the round trip.
     pub fn ping(&mut self, nonce: u32) {
         self.send(&ClientMessage::Ping { nonce });
@@ -788,7 +813,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         }
         ServerMessage::Implants { items } => vec![ClientEvent::Implants(items)],
         ServerMessage::Charge { percent } => vec![ClientEvent::Charge(percent)],
-        ServerMessage::RunEnergy { energy } => vec![ClientEvent::RunEnergy(energy)],
+        ServerMessage::RunEnergy { .. } => Vec::new(),
         ServerMessage::Stats { xp } => vec![ClientEvent::Stats(xp)],
         ServerMessage::Vars { values } => vec![ClientEvent::Vars(values)],
         ServerMessage::Health {
@@ -887,6 +912,9 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             cart: true,
         }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
+        ServerMessage::Steered { seq } => vec![ClientEvent::Steered { seq }],
+        ServerMessage::PutBack { to } => vec![ClientEvent::PutBack { to }],
+        ServerMessage::Strides { strides, .. } => vec![ClientEvent::Strides(strides)],
         ServerMessage::Teleported { at } => vec![ClientEvent::Teleported { at }],
         ServerMessage::Departing { to, ticks } => vec![ClientEvent::Departing { to, ticks }],
         ServerMessage::RecoveryCache { cache } => vec![ClientEvent::Cache(cache)],

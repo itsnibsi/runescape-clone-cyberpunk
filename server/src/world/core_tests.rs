@@ -39,9 +39,8 @@ fn join_sends_welcome_at_spawn() {
         current: 100,
         max: 100,
     };
-    let energy = ServerMessage::RunEnergy { energy: 10_000 };
     let charge = ServerMessage::Charge { percent: 100 };
-    let all = [welcome, health, energy, charge];
+    let all = [welcome, health, charge];
     assert_eq!(out, all.map(|msg| Outbound { conn: c, msg }));
     assert_eq!(w.pos(c), SPAWN);
 }
@@ -350,13 +349,11 @@ fn left_ids(v: &[(Vec<EntityState>, Vec<u32>)]) -> Vec<u32> {
 fn kinds(out: &[Outbound], conn: ConnId) -> String {
     out.iter()
         .filter(|o| o.conn == conn)
-        // Run energy, health and charge have their own tests.
+        // Health and charge have their own tests.
         .filter(|o| {
             !matches!(
                 o.msg,
-                ServerMessage::RunEnergy { .. }
-                    | ServerMessage::Health { .. }
-                    | ServerMessage::Charge { .. }
+                ServerMessage::Health { .. } | ServerMessage::Charge { .. }
             )
         })
         .map(|o| match o.msg {

@@ -27,7 +27,7 @@ origin and facing of what it replaces, so placing it is a change of model path.
 - Screenshot it from the game camera before and after, same `--at` and `--view`.
 
 ## What to check in grey
-- **Silhouette from the game camera.** It mostly sees roofs and tops. The stack looked right up close and was a shipping
+- **Silhouette from the game camera.** Since 2026-12-24 it is low behind the player: fronts, undersides and tops all show. The stack looked right up close and was a shipping
   container from above until a crate came out of its top row.
 - **Proportion against a person and against its job.** The first track was tidy and read as a mine railway; it needed
   full-size rails. When something must fit beside it, stand a dummy of that on the bench (`wagon_guide`).

@@ -6,7 +6,6 @@ use super::interest::IdSet;
 use super::scene::ObjectKey;
 use super::stages::Stage;
 use serde::{Deserialize, Serialize};
-use shared::constants::RUN_ENERGY_MAX;
 use shared::coords::TileCoord;
 use shared::inventory::{Container, SlotItem};
 use shared::protocol::RecoveryCache;
@@ -28,8 +27,6 @@ pub struct PlayerProfile {
     pub name: String,
     /// Where the character was saved. The world falls back to its spawn if this tile is unusable.
     pub position: TileCoord,
-    /// Saved run energy; the world clamps it.
-    pub run_energy: u16,
     /// Saved interface layout, empty for the default.
     pub layout: String,
     pub inventory: Vec<SlotItem>,
@@ -65,7 +62,6 @@ impl PlayerProfile {
             character_id: -shared::numeric::sat_i64(conn.0),
             name: format!("Player {}", conn.0),
             position,
-            run_energy: RUN_ENERGY_MAX,
             layout: String::new(),
             inventory: Vec::new(),
             worn: Vec::new(),
@@ -94,11 +90,8 @@ pub struct Player {
     /// Tiles still to walk, nearest first, excluding `pos`.
     pub path: VecDeque<TileCoord>,
     pub run: bool,
-    pub run_energy: u16,
     /// The client's interface layout, kept only to be saved.
     pub layout: String,
-    /// The energy the client was last told.
-    pub sent_energy: Option<u16>,
     /// Entity ids (players and NPCs) this player currently sees, never itself.
     pub known: IdSet,
     /// How far they see other players: less in a crowd (`WorldConfig::crowd`).
@@ -107,21 +100,16 @@ pub struct Player {
     pub pending: Option<Action>,
     /// Where the pending NPC stood when the path to it was found; if it has moved, find another.
     pub chasing: Option<TileCoord>,
-    /// Ticks until the step under way is finished, and whether it is a running one.
+    /// Where they steer themself, off the paths.
+    pub steering: super::steering::Steering,
+    /// Ticks until the step under way is finished.
     pub busy: u64,
-    pub ran: bool,
-    /// The first of a beat's two running tiles has been paid for.
-    pub half_paid: bool,
-    /// `::run`: running costs nothing. Not saved.
-    pub endless_run: bool,
     /// `::snap`: a click puts you on the tile at once, no walking. Not saved.
     pub instant_move: bool,
     /// `::god`: blows and bleeding take nothing off. Not saved.
     pub god: bool,
     /// Ticks in the world towards the next minute of `var.playtime`.
     pub played: u64,
-    /// Ticks rested towards the next beat of returned energy.
-    pub rested: u64,
     /// The first tick on which this player may speak again.
     pub chat_ready: u64,
     pub inventory: Container,
@@ -204,7 +192,7 @@ pub struct Player {
     pub cache: Option<RecoveryCache>,
     /// The client has not been told of the latest change.
     pub cache_dirty: bool,
-    /// On a Line drone: three times running speed along the rail, free of run energy, taking no orders. Never saved:
+    /// On a Line drone: three times running speed along the rail, taking no orders. Never saved:
     /// a save made on the way is made at the station they are going to.
     pub riding: bool,
     /// The ride is the cart a new character arrives on.

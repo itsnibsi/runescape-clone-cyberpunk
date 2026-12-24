@@ -71,11 +71,11 @@ impl World {
             }
             h.u64(u64::from(p.run));
             h.u64(u64::from(p.riding));
-            h.u64(u64::from(p.run_energy));
             h.u64(p.busy);
-            h.u64(u64::from(p.ran));
-            h.u64(u64::from(p.half_paid));
-            h.u64(p.rested);
+            if let Some(at) = p.steering.free.then(|| p.spot()).flatten() {
+                h.u64(u64::from(at.x.cast_unsigned()));
+                h.u64(u64::from(at.y.cast_unsigned()));
+            }
             h.u64(p.chat_ready);
             if let Some(at) = p.animating {
                 h.tile(at);

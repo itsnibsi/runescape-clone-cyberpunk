@@ -89,13 +89,22 @@ func _init() -> void:
 	add_child(_strip)
 	add_child(own)
 
+var kept := false
+
 ## Something happened between us and `id`: it is the target from now.
 func engage(id: int) -> void:
+	kept = kept and target == id
 	target = id
 	_quiet = 0.0
 
+## The player picked `id` out: it stays the target until it is gone or another is.
+func choose(id: int) -> void:
+	engage(id)
+	kept = true
+
 func forget() -> void:
 	target = -1
+	kept = false
 	_strip.visible = false
 
 ## Each frame. `shown` is the target's `{name, level, current, max, effects}`, or empty if it is gone; health is -1
@@ -104,7 +113,7 @@ func forget() -> void:
 ## gone or the fight has gone quiet.
 func show_target(shown: Dictionary, head: Vector2, delta: float) -> void:
 	_quiet += delta
-	if target < 0 or shown.is_empty() or _quiet > QUIET_SECONDS:
+	if target < 0 or shown.is_empty() or (_quiet > QUIET_SECONDS and not kept):
 		forget()
 		return
 	_strip.visible = true

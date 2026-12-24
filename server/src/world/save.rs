@@ -54,7 +54,6 @@ pub(super) fn save_of(player: &Player) -> SaveRequest {
         snapshot: CharacterSnapshot {
             // Saved on the way, they wake at the station they were going to.
             position: player.ride_to.unwrap_or(player.pos),
-            run_energy: player.run_energy,
             layout: player.layout.clone(),
             inventory: player.inventory.items(),
             worn: player.worn.items(),

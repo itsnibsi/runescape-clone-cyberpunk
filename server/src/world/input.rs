@@ -9,6 +9,7 @@ impl World {
     /// player's latest valid order is kept, and a single pathfind per player runs afterwards.
     pub(super) fn stage_input(&mut self, inputs: Vec<WorldInput>, out: &mut Vec<Outbound>) {
         let mut handled: BTreeMap<ConnId, usize> = BTreeMap::new();
+        let mut steered: BTreeMap<ConnId, usize> = BTreeMap::new();
         let mut orders: BTreeMap<PlayerId, Order> = BTreeMap::new();
         // Heard after the orders, so that a press sent with an attack has a target.
         let mut presses: BTreeMap<PlayerId, u32> = BTreeMap::new();
@@ -23,6 +24,23 @@ impl World {
                         }
                         orders.remove(&id);
                         self.talks.remove(&id);
+                    }
+                }
+                WorldInput::Intent(
+                    conn,
+                    ClientMessage::Steer {
+                        seq,
+                        turn,
+                        to,
+                        facing,
+                    },
+                ) => {
+                    let n = steered.entry(conn).or_insert(0);
+                    *n += 1;
+                    if *n <= steering::MAX_STEERS_PER_TICK
+                        && let Some(&id) = self.by_conn.get(&conn)
+                    {
+                        self.steer(id, (seq, turn), to, facing, out);
                     }
                 }
                 WorldInput::Intent(conn, msg) => {
@@ -66,6 +84,10 @@ impl World {
                     } else if let ClientMessage::Ride { stop } = msg {
                         if self.ride(id, stop, out) {
                             self.cancel_jump(id, out);
+                        }
+                    } else if matches!(msg, ClientMessage::Dodge) {
+                        if let Some(player) = self.players.get_mut(&id) {
+                            player.steering.dodge();
                         }
                     } else if matches!(msg, ClientMessage::SkipArrival) {
                         self.skip_arrival(id);
@@ -127,7 +149,7 @@ impl World {
             } else {
                 // Walking off, or setting about something, calls a jump off.
                 self.cancel_jump(id, out);
-                self.obey(id, order);
+                self.obey(id, order, out);
             }
         }
         for (id, ability) in presses {
@@ -177,22 +199,17 @@ impl World {
                 pos,
                 path: VecDeque::new(),
                 run: false,
-                run_energy: profile.run_energy.min(RUN_ENERGY_MAX),
                 layout: profile.layout,
-                sent_energy: None,
                 known: interest::IdSet::default(),
                 crowd_radius: shared::constants::INTEREST_RADIUS,
                 stage,
                 pending: None,
                 chasing: None,
                 busy: 0,
-                ran: false,
-                half_paid: false,
-                endless_run: false,
+                steering: steering::Steering::default(),
                 instant_move: false,
                 god: false,
                 played: 0,
-                rested: 0,
                 chat_ready: 0,
                 world_ready: 0,
                 whispered_by: None,

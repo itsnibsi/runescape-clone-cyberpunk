@@ -11,13 +11,14 @@ pub mod handshake;
 use crate::coords::TileCoord;
 use crate::inventory::ItemStack;
 use crate::inventory::SlotItem;
+use crate::steer::Spot;
 use serde::{Deserialize, Serialize};
 
 pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode_frame};
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 40;
+pub const PROTOCOL_VERSION: u16 = 41;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -196,6 +197,17 @@ pub enum ClientMessage {
         password: Password,
         create: bool,
     },
+    /// Where someone steering themself has got to and which way they face (256ths of a turn from north, clockwise), told
+    /// each tick while either changes. `seq` counts up and is answered by `Steered`. `turn` counts the `Teleported` and
+    /// `PutBack` received: a step made before the client heard of one is ignored.
+    Steer {
+        seq: u32,
+        turn: u32,
+        to: Spot,
+        facing: u8,
+    },
+    /// Intent: spend a charge on a dodge, going further than running would for a moment. Where to is steered as ever.
+    Dodge,
 }
 
 /// A password on its way to the server. It never shows in a log: `Debug` prints dots.
@@ -312,7 +324,7 @@ pub enum ServerMessage {
         text: String,
         speaker: Option<u32>,
     },
-    /// The recipient's own run energy (0 to `constants::RUN_ENERGY_MAX`), after joining and whenever it changes.
+    /// Not sent since protocol 41, when running became free. It keeps its place so that what follows keeps its number.
     RunEnergy {
         energy: u16,
     },
@@ -550,6 +562,27 @@ pub enum ServerMessage {
         name: String,
         text: String,
     },
+    /// The recipient's `Steer` messages up to `seq` have been heard: a step in a later `Sync` is not older than them.
+    Steered {
+        seq: u32,
+    },
+    /// The recipient cannot be where they said: they are here.
+    PutBack {
+        to: Spot,
+    },
+    /// Where others in view who steer themselves have got to, this tick.
+    Strides {
+        tick: u64,
+        strides: Vec<Stride>,
+    },
+}
+
+/// Where someone steering themself is, and which way they face (as in `Steer`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Stride {
+    pub id: u32,
+    pub to: Spot,
+    pub facing: u8,
 }
 
 /// What sort of blow a hit was, for how it is drawn. Append-only.

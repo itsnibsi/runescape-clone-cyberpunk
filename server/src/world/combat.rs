@@ -362,7 +362,10 @@ impl World {
     fn can_hit(&self, id: u32, at: TileCoord, target: u32, there: &Footprint) -> bool {
         let map = self.map_between(id, target);
         match self.range_of(id) {
-            0 => in_reach(map, at, there, false),
+            0 => {
+                let free = (self.players.get(&PlayerId(id))).is_some_and(|p| p.steering.free);
+                in_reach(map, at, there, false) || (free && Self::close_by(map, at, there))
+            }
             range => line_of_fire(map, at, there, range),
         }
     }
@@ -687,6 +690,15 @@ impl World {
             }
             return;
         };
+        // Someone who steers is not dragged after their target; it is dropped once out of sight.
+        if player.steering.free {
+            if !player.known.contains(&target)
+                && let Some(p) = self.players.get_mut(&PlayerId(id))
+            {
+                p.creature.target = None;
+            }
+            return;
+        }
         if player.pending.is_none() && player.path.is_empty() {
             let action = Action {
                 target: Target::Npc(target),
@@ -694,7 +706,9 @@ impl World {
                 using: None,
             };
             let run = player.run;
-            self.obey(PlayerId(id), Order::Act { action, run });
+            let mut told = Vec::new();
+            self.obey(PlayerId(id), Order::Act { action, run }, &mut told);
+            self.pending_out.append(&mut told);
         }
     }
 
@@ -962,6 +976,7 @@ impl World {
         self.end_work(id, "moved");
         if let Some(player) = self.players.get_mut(&id) {
             player.busy = 0;
+            player.steering.displaced();
             player.chasing = None;
             player.creature = Creature {
                 health: Self::max_health_of(player),

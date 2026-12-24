@@ -4,20 +4,9 @@ use super::*;
 
 impl World {
     /// Stage 3, in player-id order: a player who has finished the last step takes the next tile of its path, which
-    /// takes a beat walking and half a beat running. A running tile costs run energy and every full beat spent not
-    /// running returns some. At zero the run stops until asked for again.
+    /// takes a beat walking and half a beat running.
     pub(super) fn stage_movement(&mut self) -> Vec<EntityMove> {
         let mut moves = Vec::new();
-        // What each half of a running beat costs each player with their load.
-        let half = RUN_DRAIN_PER_BEAT / 2;
-        let costs: BTreeMap<PlayerId, [u16; 2]> = self
-            .players
-            .values()
-            .map(|p| {
-                let both = [half, RUN_DRAIN_PER_BEAT - half];
-                (p.id, both.map(|c| self.drain_with_load(p, c)))
-            })
-            .collect();
         for player in self.players.values_mut() {
             // `::snap`: the whole path in one tick, seen by onlookers as a jump.
             if player.instant_move
@@ -26,6 +15,7 @@ impl World {
                 player.path.clear();
                 player.pos = last;
                 player.busy = 0;
+                player.steering.displaced();
                 self.jumped.insert(player.id.0);
                 self.pending_out.push(Outbound {
                     conn: player.conn,
@@ -36,8 +26,8 @@ impl World {
             if player.busy == 0
                 && let Some(step) = player.path.pop_front()
             {
-                // A tram always runs, and nothing pays for it.
-                let running = player.riding || (player.run && player.run_energy > 0);
+                // A tram always runs.
+                let running = player.riding || player.run;
                 player.busy = if player.riding {
                     let ticks = if player.cart {
                         cart_step_ticks(player.ride_taken, player.ride_total)
@@ -49,34 +39,14 @@ impl World {
                 } else {
                     step_ticks(running)
                 };
-                player.ran = running && !player.riding;
                 player.pos = step;
-                if player.ran {
-                    // The two tiles of a beat share its cost; the second takes the odd point.
-                    let cost = costs[&player.id][usize::from(player.half_paid)];
-                    player.half_paid = !player.half_paid;
-                    if !player.endless_run {
-                        player.run_energy = player.run_energy.saturating_sub(cost);
-                    }
-                    if player.run_energy == 0 {
-                        player.run = false;
-                    }
-                }
+                player.steering.free = false;
+                player.steering.spot = None;
                 moves.push(EntityMove {
                     id: player.id.0,
                     steps: vec![step],
                     run: running,
                 });
-            }
-            if player.busy > 0 && player.ran {
-                player.rested = 0;
-            } else {
-                player.rested += 1;
-                if player.rested == TICKS_PER_BEAT {
-                    player.rested = 0;
-                    player.run_energy =
-                        (player.run_energy + RUN_REGEN_PER_BEAT).min(RUN_ENERGY_MAX);
-                }
             }
         }
         moves
@@ -293,6 +263,7 @@ impl World {
         self.end_work(id, "moved");
         if let Some(player) = self.players.get_mut(&id) {
             player.busy = 0;
+            player.steering.displaced();
             player.chasing = None;
             out.push(Outbound {
                 conn: player.conn,

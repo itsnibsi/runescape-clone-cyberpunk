@@ -17,8 +17,6 @@ pub const CURRENT_SCHEMA: u32 = 1;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CharacterSnapshot {
     pub position: TileCoord,
-    /// 0 to `RUN_ENERGY_MAX`.
-    pub run_energy: u16,
     /// The client's interface layout, opaque to the server; empty for the default.
     pub layout: String,
     /// Filled inventory slots.
@@ -107,13 +105,11 @@ impl CharacterSnapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use shared::constants::RUN_ENERGY_MAX;
     use shared::implant::CHARGE_MAX;
 
     fn snap(x: i32) -> CharacterSnapshot {
         CharacterSnapshot {
             position: TileCoord::new(x, 7, 0),
-            run_energy: RUN_ENERGY_MAX,
             layout: String::new(),
             inventory: Vec::new(),
             worn: Vec::new(),
@@ -205,7 +201,6 @@ mod tests {
     }
     fn v2_to_v3(v: &mut Value) -> Result<(), String> {
         v["position"]["plane"] = 0.into();
-        v["run_energy"] = 0.into();
         v["layout"] = "".into();
         v["inventory"] = Value::Array(Vec::new());
         v["worn"] = Value::Array(Vec::new());

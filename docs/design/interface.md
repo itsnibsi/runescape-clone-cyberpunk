@@ -16,10 +16,9 @@ line under it saying what it does.
   word, and full screen, VSync, frame limit and the live fps. Effects and presets are tables in `scripts/quality.gd`; a new
   effect is a row in `EFFECTS` plus what its levels change. `F10` flips to Ultra and back without saving anything.
 - **Interface:** scale (75-200 %, applied on release, checked at 1080p), window opacity, click-through for the message lines.
-- **Controls:** camera turning speed, then every key under General, Camera and Abilities, two per action. Click one and
+- **Controls:** camera turning speed, then every key under Moving, General, Camera and Abilities, two per action. Click one and
   press the new key: `Esc` keeps the old, `Backspace` or `Delete` clears it, a key held by another action moves to this
-  one and the page says so. Kept on the machine (ADR 0018). Fixed and not listed: `Esc`, `Enter`, `F1`, `F2`, `F10`,
-  `Space`, `Tab`.
+  one and the page says so. Kept on the machine (ADR 0018). Fixed and not listed: `Esc`, `Enter`, `F1`, `F2`, `F10`.
 - **Accessibility:** Reduce motion and Reduce flicker (`ui/accessibility.gd`). Colour-blind palettes are not built yet.
 - **Developer** (developer builds): the `F1` figures (in a release build they are under Interface), rendering modes (View as: wireframe (solid), see-through,
   unshaded, lighting only, normals, overdraw; Show: terrain, water, scenery, characters, items on the ground;
@@ -269,7 +268,7 @@ From the project brief: what the game is meant to be. The rest of this file desc
   other windows, and grouped as tabs. A **lock interface** toggle prevents accidental moves.
 - **Layout presets** are saved to the player profile on the server, so they follow the account. Ship a sensible
   default layout.
-- **Minimap** with compass, plus an orb for run energy. Click the
+- **Minimap** with compass, plus an orb for running or walking. Click the
   minimap to walk.
 - **World overlays:** hitsplats, health bars over heads, overhead text, the destination mark, hover highlights
   and cursor changes.

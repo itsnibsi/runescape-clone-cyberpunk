@@ -15,6 +15,16 @@ pub fn tile_f32(v: i32) -> f32 {
     v as f32
 }
 
+/// An angle in radians as 256ths of a turn.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a share of a turn is below 1, so this is below 256"
+)]
+pub fn turn_part(radians: f32) -> u8 {
+    ((radians / std::f32::consts::TAU).rem_euclid(1.0) * 256.0) as u8
+}
+
 /// A small count (CPU cores) as `f32`; exact up to 2^24.
 #[expect(
     clippy::cast_precision_loss,
