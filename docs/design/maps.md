@@ -115,7 +115,8 @@ off below ground and in the studio, and set by Graphics > Wildlife (Off, Some, A
   boxes (strung lanterns and cables excepted). `-- --wildlife-stats` prints the cost and any fly-through, which the
   world smoke requires to be none.
 - The models are `tools/blender/neon/fauna.py`; each corner's UV says whether it is body, wing, head or leg, and
-  `client/wildlife/creature.gdshader` moves it. Moths, fireflies and rings on water are `glint.gdshader`.
+  `client/wildlife/creature.gdshader` moves it. Moths and fireflies are `glint.gdshader`; the rings on open water are `ring.gdshader`, thin and lit like the water so
+  that they never pass for a gathering spot.
 - Reduced motion: no pecking, walking or hopping about, a startled bird flies straight to its next place, and no moths,
   fireflies, bats or fish. Reduced flicker: fireflies glow without blinking.
 - Cost: 0.2 to 0.3 ms a frame on the development machine. `client/films/wildlife.txt` films three places.

@@ -11,6 +11,7 @@ const Models := preload("res://scripts/models.gd")
 const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const CREATURE := preload("res://wildlife/creature.gdshader")
 const GLINT := preload("res://wildlife/glint.gdshader")
+const RING := preload("res://wildlife/ring.gdshader")
 const DATA := "res://wildlife/wildlife.json"
 
 ## Tiles along a cell: the piece of the world that is peopled, or emptied, at one go.
@@ -166,7 +167,7 @@ func _ready() -> void:
 		_swarm[kind] = _many(_mesh(spec.model), _creature(spec.model, 0), 64)
 	_moths = _many(_quad(), _glint(0, Color(0.76, 0.72, 0.63, 0.95), 1.0, 0.085, Vector2(18, 24)), 64)
 	_flies = _many(_quad(), _glint(1, Color(0.8, 0.94, 0.46, 0.85), 1.5, 0.12, Vector2(24, 31)), 200)
-	_rings = _many(_quad(), _glint(2, Color(0.6, 0.74, 0.86, 0.6), 0.8, 1.0, Vector2(30, 38)), 12)
+	_rings = _many(_quad(), _ring_look(), 12)
 	var roosts: Array = _data.get("bats", [])
 	var count := 0
 	for roost: Dictionary in roosts:
@@ -225,6 +226,13 @@ func _glint(motion: int, colour: Color, glow: float, size: float, fade: Vector2)
 	material.set_shader_parameter("glow", glow)
 	material.set_shader_parameter("size", size)
 	material.set_shader_parameter("fade", fade)
+	_materials.append(material)
+	return material
+
+func _ring_look() -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = RING
+	material.set_shader_parameter("fade", Vector2(30, 38))
 	_materials.append(material)
 	return material
 
