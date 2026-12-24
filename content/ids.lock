@@ -3,7 +3,7 @@ version = 1
 
 [next]
 item = 90
-npc = 242
+npc = 252
 object = 1070
 var = 29
 shop = 10
@@ -295,6 +295,16 @@ market_trader_tools = 37
 market_watchman = 177
 model_home_hostess = 28
 outfall = 77
+ring_archivist = 242
+ring_attendant = 243
+ring_claimant = 244
+ring_drip_child = 245
+ring_grandparent = 246
+ring_parent = 247
+ring_pump_keeper = 248
+ring_waiting_child = 249
+ring_weeder_a = 250
+ring_weeder_b = 251
 road_angler = 178
 road_beekeeper = 179
 road_cat = 180

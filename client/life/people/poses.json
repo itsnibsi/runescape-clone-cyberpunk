@@ -129,6 +129,19 @@
   "988,-10": {"who": "npc.city_resident", "pose": "stand", "prop": "bucket", "face": 3},
   "988,108": {"who": "npc.city_vendor", "pose": "arms", "face": 0},
   "990,-8": {"who": "npc.city_mender", "pose": "arms", "face": 3},
-  "991,105": {"who": "npc.city_resident", "pose": "eat", "face": 3}
+  "991,105": {"who": "npc.city_resident", "pose": "eat", "face": 3},
+  "933,100": {"who": "npc.ring_attendant", "pose": "carry", "prop": "board", "face": 0},
+  "939,105": {"who": "npc.ring_parent", "pose": "sit", "seat": 0.34, "prop": "bag", "face": 0},
+  "940,105": {"who": "npc.ring_waiting_child", "pose": "wait", "face": 3},
+  "1239,107": {"who": "npc.ring_archivist", "pose": "work", "prop": "paper", "face": 1},
+  "1233,109": {"who": "npc.ring_claimant", "pose": "read", "prop": "", "face": 2},
+  "1224,109": {"who": "npc.ring_claimant", "pose": "peer", "face": 2},
+  "1115,-232": {"who": "npc.ring_pump_keeper", "pose": "crouch", "prop": "tool", "face": 0},
+  "1125,-232": {"who": "npc.ring_pump_keeper", "pose": "crouch", "prop": "tool", "face": 0},
+  "1143,-232": {"who": "npc.ring_pump_keeper", "pose": "crouch", "prop": "tool", "face": 0},
+  "1105,-232": {"who": "npc.ring_weeder_a", "pose": "crouch", "face": 0},
+  "1134,-232": {"who": "npc.ring_weeder_b", "pose": "reap", "prop": "", "face": 0},
+  "1121,-238": {"who": "npc.ring_drip_child", "pose": "look_up", "face": 2},
+  "1127,-235": {"who": "npc.ring_grandparent", "pose": "sit", "seat": 0.5, "face": 2, "at": [1127.0, -235.94]}
 }
 }

@@ -231,3 +231,4 @@ Under your leave to change any tool, layout or shortcut and to pass the plan lim
 - **The City's edges each get one use** (2026-12-24): the line ends at a welded Ministry door with a watchman still paid to guard it; the
   north ring is the Ministry's impound yard; arrivals are held in numbered pens (west), the dead files stand in the rain (east), and
   people live under the old water main (south), the one warm side. The queues at the gate stand still. **Revisit if** a side feels like a joke or a set instead of a place.
+- **The ring's people have placeholder names** (2026-12-24): jobs, not names (Number attendant, Claimant, Pump keeper, Grandparent), keys `npc.ring_*`. **Revisit** when one gets a story.

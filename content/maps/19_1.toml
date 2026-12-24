@@ -839,3 +839,14 @@ key = "object.city_kerb_one"
 x = 1256
 y = 111
 rot = 1
+
+[[npc]]
+key = "npc.ring_archivist"
+x = 1239
+y = 107
+
+[[npc]]
+key = "npc.ring_claimant"
+x = 1233
+y = 109
+route = [[1233, 109], [1224, 109]]

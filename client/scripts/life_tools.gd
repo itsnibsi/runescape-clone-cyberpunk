@@ -1,13 +1,17 @@
 extends RefCounted
 ## The working things people hold that are more than `life.gd`'s few: how each is built and where it sits.
 
-const NAMES := ["sack", "rod", "sickle", "shears", "mower"]
+const NAMES := ["sack", "rod", "sickle", "shears", "mower", "board"]
 
 static func make(thing: Node3D, name: String, part: Callable) -> void:
 	var wood := Color(0.36, 0.25, 0.15)
 	var steel := Color(0.55, 0.57, 0.6)
 	var cloth := Color(0.66, 0.55, 0.36)
 	match name:
+		"board":  # a number held to the chest, big enough to read across a pen
+			part.call(thing, _box(0.5, 0.34, 0.03), Vector3.ZERO, Color(0.86, 0.84, 0.76))
+			for x: float in [-0.12, 0.02, 0.14]:
+				part.call(thing, _box(0.06, 0.2, 0.036), Vector3(x, 0.0, 0.0), Color(0.07, 0.07, 0.08))
 		"sack":  # full, tied at the neck
 			part.call(thing, _box(0.44, 0.3, 0.28), Vector3.ZERO, cloth)
 			part.call(thing, _box(0.36, 0.38, 0.22), Vector3.ZERO, cloth.darkened(0.08))
@@ -47,6 +51,8 @@ static func hold(thing: Node3D, name: String, hand: Vector3, other: Vector3, ske
 			else:
 				var shoulder := skeleton.get_bone_global_pose(skeleton.find_bone("UpperArm.R")).origin
 				thing.position = shoulder + Vector3(0.08, 0.2, -0.04)
+		"board":
+			thing.position = (hand + other) * 0.5 + Vector3(0.0, 0.1, 0.07)
 		"rod":
 			along = Vector3(0.0, 0.55, 0.85)
 			thing.position = hand

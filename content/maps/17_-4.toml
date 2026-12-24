@@ -645,3 +645,29 @@ key = "object.city_crossing_b"
 x = 1095
 y = -228
 rot = 1
+
+[[npc]]
+key = "npc.ring_pump_keeper"
+x = 1115
+y = -232
+route = [[1115, -232], [1125, -232], [1143, -232], [1125, -232]]
+
+[[npc]]
+key = "npc.ring_weeder_a"
+x = 1105
+y = -232
+
+[[npc]]
+key = "npc.ring_weeder_b"
+x = 1134
+y = -232
+
+[[npc]]
+key = "npc.ring_drip_child"
+x = 1121
+y = -238
+
+[[npc]]
+key = "npc.ring_grandparent"
+x = 1127
+y = -235
