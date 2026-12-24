@@ -150,6 +150,8 @@ models per stop.
 
 **Indoors**, when walls stand on at least three sides of the player, the walls on the camera's side are lowered
 (`client/scripts/cutaway.gd`); in the City whole objects between camera and player are lowered (`whole_cutaway.gd`),
+and whatever still hides the player, the rows of shops and shacks that are one mesh each included, is cut open round the
+line of sight,
 and placed things over 5 m (arches, the colossus, screen masts) go transparent (`MapView.step_aside`).
 Outside the City a named thing over 5 m (most trees) that hides the player or who they fight fades to 15%, each as a whole,
 with the same `step_aside`; "Fade trees and buildings that hide you" on the Graphics page turns it off. Things without a name are

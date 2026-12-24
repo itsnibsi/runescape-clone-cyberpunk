@@ -2181,6 +2181,29 @@ func _cutaway(world: Node3D, _conn: Node) -> Variant:
 		if cut.lowered_at(inside):
 			wrong = "the empty corner of a tower's box lowers it"
 	cut.undress()
+
+	# A row of shop fronts in one mesh each: opened while one is in the sight line, never lowered.
+	var row := Node3D.new()
+	set_up.add_child(row)
+	var fronts: Array[MeshInstance3D] = []
+	for x: float in [0.0, 60.0]:
+		var front := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(13.0, 4.0, 5.0)
+		box.material = StandardMaterial3D.new()
+		front.mesh = box
+		front.position = Vector3(x, 2.0, 0.0)
+		row.add_child(front)
+		fronts.append(front)
+	cut.dress_holed(row)
+	var opened := func() -> bool: return fronts[0].get_surface_override_material(0) != null
+	cut.lower(1.0, Vector3(0.0, 5.0, 8.0), Vector3(0.0, 1.2, -5.0), true)
+	if not opened.call() or cut.lowered_at(Vector3(0.0, 3.0, 0.0)):
+		wrong = "a shop front in front of the walker is not opened, or is lowered"
+	cut.lower(1.0, Vector3(30.0, 5.0, 8.0), Vector3(30.0, 1.2, -5.0), true)
+	if opened.call():
+		wrong = "the street between two shops opens them"
+	cut.undress()
 	set_up.queue_free()
 	return wrong
 
