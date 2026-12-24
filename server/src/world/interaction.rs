@@ -372,6 +372,9 @@ impl World {
         }
         if let Some(player) = self.players.get_mut(&id) {
             player.chasing = chasing;
+            if player.path.is_empty() {
+                player.steering.set_off = player.spot();
+            }
             player.path = VecDeque::from(path.steps);
             player.run = run;
             player.pending = pending;

@@ -171,6 +171,38 @@ fn steering_off_ends_a_walk_and_an_order_takes_over_again() {
     assert_eq!(w.pos(c), t(36, 32));
 }
 
+/// Turning on the spot reaches the server after an order has begun to walk them: it is no wish to stand still.
+#[test]
+fn a_turn_that_crosses_an_order_does_not_call_it_off() {
+    let (mut w, c) = field();
+    steer(&mut w, c, 0, 32.7, 32.4);
+    w.send(
+        c,
+        ClientMessage::WalkTo {
+            x: 40,
+            y: 32,
+            run: true,
+        },
+    );
+    w.step(3);
+    assert_ne!(w.pos(c), t(32, 32), "under way");
+    // From where they stood when they asked, before they heard of the walk.
+    let out = steer(&mut w, c, 0, 32.7, 32.4);
+    assert_eq!(put_back(&out, c), None);
+    assert!(told(&out, c).contains(&ServerMessage::Steered { seq: 7 }));
+    w.step(40);
+    assert_eq!(w.pos(c), t(40, 32));
+    // Late enough to come after the walk is over, it changes nothing either.
+    steer(&mut w, c, 0, 32.7, 32.4);
+    assert_eq!(w.pos(c), t(40, 32));
+    // Steering off is heard as ever.
+    steer(&mut w, c, 0, 40.9, 32.5);
+    w.step(1);
+    let out = steer(&mut w, c, 0, 41.3, 32.5);
+    assert_eq!(put_back(&out, c), None);
+    assert_eq!(w.pos(c), t(41, 32));
+}
+
 #[test]
 fn onlookers_are_told_where_and_which_way_and_oneself_is_not() {
     let (mut w, c) = field();

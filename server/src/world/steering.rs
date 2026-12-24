@@ -19,6 +19,8 @@ pub struct Steering {
     pub free: bool,
     /// Where in their tile they stand. Read it with [`Player::spot`], which knows when it is out of date.
     pub(super) spot: Option<Spot>,
+    /// Where they stood when they were last walked off by an order. A `Steer` from there was sent before they heard of it.
+    pub(super) set_off: Option<Spot>,
     pub(super) facing: u8,
     /// `Teleported` and `PutBack` sent so far.
     pub(super) turn: u32,
@@ -40,6 +42,7 @@ impl Default for Steering {
         Self {
             free: false,
             spot: None,
+            set_off: None,
             facing: 0,
             turn: 0,
             heard: None,
@@ -82,6 +85,7 @@ impl Steering {
         self.turn = self.turn.wrapping_add(1);
         self.free = false;
         self.spot = None;
+        self.set_off = None;
     }
 }
 
@@ -135,6 +139,10 @@ impl World {
         if player.riding {
             return;
         }
+        // Turning on the spot, sent before they heard that they are being walked: no wish to stop.
+        if player.steering.set_off == Some(to) && (walking || from != Some(to)) {
+            return;
+        }
         if player.steering.facing != facing {
             player.steering.facing = facing;
             player.steering.strode = true;
@@ -142,6 +150,7 @@ impl World {
         if still {
             return;
         }
+        player.steering.set_off = None;
         player.path.clear();
         player.pending = None;
         player.chasing = None;

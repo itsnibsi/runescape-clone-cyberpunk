@@ -62,3 +62,5 @@ Tests per step, full `studio check`, Godot smokes, load test after step 2, and t
   `Tab`, dodge; run energy removed. Checked with tests, smokes and a filmed run; not yet with delay added on purpose, nor by the user.
 - 2026-12-24: step 4 was finished by `2026-12-24-active-combat.md`. Step 5: footsteps by what is underfoot, and a landing that is heard. Left: the walk of the world.
 - 2026-12-24: step 5, closing in: someone who swayed a hand's width over the edge of a tile made a creature take 49 steps in 10 seconds. Corners count for creatures too now, once their target steers; it takes two at most (`steering_tests.rs`).
+- 2026-12-24: an order given while turning on the spot was dropped without a word if the turn reached the server after the walk began
+  (likelier on a slow line). A `Steer` from where someone was walked off is now heard as only a turn.

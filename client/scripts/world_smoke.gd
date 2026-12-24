@@ -33,7 +33,8 @@ func run(args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return not world.riding and not world.rig.locked and not world.cinema.active):
 		return _fail("the arrival ride and its camera did not release after the teleport")
 	# Ending the ride starts a look-round camera move; let it finish, then start from the settled player's defaults.
-	if not await _until(func() -> bool: return world.rig._move == null):
+	# The move is as long as the usual wait, and longer when frames are slow.
+	if not await _until(func() -> bool: return world.rig._move == null, 4 * TIMEOUT_MS):
 		return _fail("the camera move after the ride never finished")
 	world.rig.distance = 14.0
 	world.click_to_walk = true  # the checks walk by clicking; `steering` steers
@@ -590,7 +591,9 @@ func _steering(world: Node3D, conn: Node) -> Variant:
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Onlooker"):
 		return "nobody could watch: %s" % peer.last_error()
 	var seen := func() -> bool:
-		peer.poll_events()
+		for event: Dictionary in peer.poll_events():
+			if event.type == "welcomed":
+				peer.say("::tele 33 23")  # a new character rides in from the tunnel, far outside our view
 		return peer.has_entity(own) and peer.entity_position(own).distance_to(here.call()) < 0.02
 	if not await _until(seen):
 		return "an onlooker sees us at %s, we are at %s" % [peer.entity_position(own), here.call()]
@@ -2785,8 +2788,8 @@ func _tile_of(at: Vector3) -> Vector2i:
 func _tile(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x), floori(p.y))
 
-func _until(cond: Callable) -> bool:
-	var deadline := Time.get_ticks_msec() + TIMEOUT_MS
+func _until(cond: Callable, patience := TIMEOUT_MS) -> bool:
+	var deadline := Time.get_ticks_msec() + patience
 	while Time.get_ticks_msec() < deadline:
 		if cond.call():
 			return true
