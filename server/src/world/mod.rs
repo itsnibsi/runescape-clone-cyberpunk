@@ -44,6 +44,9 @@ mod combat_tests;
 mod command_tests;
 #[cfg(test)]
 mod conservation_tests;
+mod credit;
+#[cfg(test)]
+mod credit_tests;
 mod crowd;
 #[cfg(test)]
 mod death_event_tests;

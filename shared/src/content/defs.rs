@@ -162,6 +162,9 @@ pub struct FightDef {
     /// It watches for creatures that start fights, not for players, and players cannot attack it.
     #[serde(default)]
     pub guard: bool,
+    /// Everyone credited with it gets a roll of its drops of their own, instead of one that goes round.
+    #[serde(default)]
+    pub each: bool,
     #[serde(default)]
     pub drops: DropsDef,
 }

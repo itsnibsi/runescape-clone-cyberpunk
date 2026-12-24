@@ -674,6 +674,11 @@
           "description": "It watches for creatures that start fights, not for players, and players cannot attack it.",
           "default": false
         },
+        "each": {
+          "type": "boolean",
+          "description": "Everyone credited with it gets a roll of its drops of their own, instead of one that goes round.",
+          "default": false
+        },
         "drops": {
           "$ref": "#/definitions/DropsDef"
         }

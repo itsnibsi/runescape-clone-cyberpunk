@@ -19,6 +19,8 @@ pub(super) struct Social {
     parties: BTreeMap<u32, Vec<PlayerId>>,
     party_of: BTreeMap<PlayerId, u32>,
     next_party: u32,
+    /// How many drops each party has had, for whose turn it is.
+    turns: BTreeMap<u32, u32>,
     /// Who was asked, by whom, and the tick it lapses.
     invites: BTreeMap<PlayerId, (PlayerId, u64)>,
 }
@@ -58,6 +60,7 @@ impl Social {
         let left = members.clone();
         if left.len() < 2 {
             self.parties.remove(&number);
+            self.turns.remove(&number);
             for m in &left {
                 self.party_of.remove(m);
             }
@@ -71,6 +74,23 @@ fn ignores(player: &Player, name: &str) -> bool {
 }
 
 impl World {
+    /// Everyone in this player's party, themselves included; empty without one.
+    pub(super) fn party_with(&self, id: PlayerId) -> &[PlayerId] {
+        self.social.party(id)
+    }
+
+    /// Who of one group a drop goes to: each in turn, as their party has had them.
+    pub(super) fn whose_turn(&mut self, group: &[u32]) -> Option<u32> {
+        let &first = group.first()?;
+        let Some(party) = self.social.party_of.get(&PlayerId(first)) else {
+            return Some(first);
+        };
+        let had = self.social.turns.entry(*party).or_default();
+        let next = *had as usize % group.len();
+        *had = had.wrapping_add(1);
+        group.get(next).copied()
+    }
+
     pub(super) fn in_party_with(&self, id: PlayerId, other: u32) -> bool {
         self.social.party(id).contains(&PlayerId(other))
     }

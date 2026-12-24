@@ -56,6 +56,11 @@ pub const FORMULAS: &[Formula] = &[
         about: "an item's value, the counter's times: what a buy-back counter asks for one",
     },
     Formula {
+        name: "kill_credit",
+        args: 3,
+        about: "damage somebody did, the creature's full health, tiles they are from where it fell: 1 if the kill counts for them",
+    },
+    Formula {
         name: "max_hit",
         args: 2,
         about: "strength level, weapon damage: the largest ordinary hit",

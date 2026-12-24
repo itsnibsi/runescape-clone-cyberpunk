@@ -40,6 +40,7 @@ pub(super) fn dog() -> Fight {
         sight: 0,
         level: 3,
         guard: false,
+        each: false,
         always: vec![Drop {
             item: BONE,
             count: [1, 1],

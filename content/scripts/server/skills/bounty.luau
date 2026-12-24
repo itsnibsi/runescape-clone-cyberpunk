@@ -1,6 +1,6 @@
 --!strict
--- Counting a contract's kills (docs/design/skills.md, "Contracts"). `fell` is raised only for the player the drops are
--- for, so a kill counts for them alone, and not when guards did most of the work.
+-- Counting a contract's kills (docs/design/skills.md, "Contracts"). `fell` is raised for everyone the kill
+-- counts for (`kill_credit`), so a party hunts together, and not when guards did most of the work.
 
 local Contracts = require("../shared/contracts")
 

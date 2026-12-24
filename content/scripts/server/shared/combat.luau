@@ -125,4 +125,13 @@ function Combat.combat_level(
     return (guard * 250 + blows * 325) // 1000
 end
 
+-- How far from where it fell a fighter may be, and how much of its health they must have taken, for a kill to be theirs too.
+local CREDIT_TILES = 32
+local CREDIT_PERCENT = 2
+
+-- Whether a kill by their group counts for somebody: 1 or 0. A tap from the doorway does not.
+function Combat.kill_credit(dealt: number, health: number, tiles: number): number
+    return if tiles <= CREDIT_TILES and dealt * 100 >= health * CREDIT_PERCENT then 1 else 0
+end
+
 return Combat
