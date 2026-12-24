@@ -11,7 +11,7 @@ the chat box.
 A separate character, so your own save is not touched. The question: is this its own skill now, or still salvaging?
 
 ```powershell
-cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/digging.db --name=Digger "--cmd=::tele 33 52"
+cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/digging2.db --name=Digger "--cmd=::tele 33 52"
 ```
 
 1. **Follow the drone.** Take the brush by the sorting table and dig a kiosk. Your drone goes up over another: dig there, and go after it when it moves.
