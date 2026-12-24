@@ -316,3 +316,6 @@ ones about the game and the road.
 - **The window is two pages** (Claude): your offers as six cards, and a form for a new one, which takes the lowest free slot.
   "Guide" beside the price sets it to the guide price.
 - **What is retired or made untradeable is called off** (Claude) when the server loads or reloads content.
+
+## 2026-12-24: Closing the rework's cuts
+- **No generic container message for now** (Claude): each container has its own tested message, and nothing is blocked by that. **Revisit when** content wants a container of its own on screen.

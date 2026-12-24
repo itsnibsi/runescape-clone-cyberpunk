@@ -5,7 +5,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Now
 - **The project is being reworked** (`plans/2026-12-21-rework.md`, approved 2026-12-21): a small engine, the rules in TOML and Luau,
   then manual editor tooling (`plans/2026-12-21-editor-suite.md`). Cuts 1 to 7 are done: combat, gathering and making, bank, shop, equipment, death,
-  abilities, implants and departures are scripts and wait for your play check. Cut 8 (generic container messages, panels as data) is left.
+  abilities, implants and departures are scripts and wait for your play check. Of cut 8 the windows are data; the generic container message is parked.
 - **Map editor, release 1, is built and merged** (`plans/2026-12-22-map-editor.md`, `design/map-editor.md`): `F4` in a
   developer build. It waits for your playtest. **`plans/2026-12-22-tower-engine.md`** steps 1 to 4 are done:
   things "appear when", and the tower's windows light with `var.footing_band` (`design/maps.md`). **Step 5, the town and floor 1, is built and
@@ -24,7 +24,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   with a password, whisper, talk to the world and party. Stage 2: trade between two people and the Exchange (offers left with Sorrel by the bank) are built and wait for your play. Friends only: nobody can be removed yet.
 - **Two new skills** (`plans/2026-12-24-excavation-bounty.md`): Excavation with its collectors, and Bounty Hunting (contracts from Halka in Brakeman's Cross),
   both to level 15. Built; wait for your play.
-- Active plan: cut 8 of the rework. Everything else waits for you or for that.
+- Active plan: online stage 3 (`plans/2026-12-24-running-a-realm.md`): operators, reconnecting, backups. Everything else waits for you or for that.
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,

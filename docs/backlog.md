@@ -197,3 +197,4 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 - Price graphs, clerks in other places, collecting into the bank, traders run by the server, Postgres.
 - **Selling from the bank**, or noted items: most materials do not stack, so an offer of them holds at most a pack's worth.
 - A search box in the window finds names only; no categories.
+- One generic container message in the protocol for bank, shop and inventory (rework, cut 8): when a script needs to show a container the engine has no message for.
