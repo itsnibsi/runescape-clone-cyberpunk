@@ -14,6 +14,9 @@ dead highway are built and wait for the user's look.
 - **Edges:** poplars and apple rows to the west, the orchard and hay meadow to the east, barns to the north.
 - **Removed:** fourteen of the sixteen greenhouses, the paired planters, the cyan bollards on the lane.
   Violet grow light is in two glasshouses by the bees, and in Seven.
+- **Inside Seven** (`tools/blender/west_kit.py`): three rows seen through real glass, lettuce in gutter racks at the front,
+  climbing beans on canes behind, tomatoes on strings at the back, a little squash; some beds dead, some dug bare, a
+  lamp in four out or hanging. Low in front so the rest shows.
 
 ## The wild road east of the junction (x 192..255, 350..439): quiet, quiet, something
 - **Purpose:** distance. It should feel like leaving.
