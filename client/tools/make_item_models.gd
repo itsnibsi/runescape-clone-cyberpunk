@@ -1,5 +1,5 @@
 extends SceneTree
-## Builds a few things that stand in the world (the water spots, a cable spool) from a few solid shapes each:
+## Builds a few things that stand in the world (a cable spool) from a few solid shapes each:
 ## `godot --headless --path client -s res://tools/make_item_models.gd`, then commit them.
 ## Items and worn things are Blender models: `tools/blender/neon/items.py`.
 
@@ -22,23 +22,6 @@ func _props() -> void:
 		["cylinder", Vector3(0.86, 0.09, 0.86), Vector3(0.0, 0.59, 0.0), Vector3(0, 0, 0), WOOD],
 		["cylinder", Vector3(0.16, 0.02, 0.16), Vector3(0.0, 0.64, 0.0), Vector3(0, 0, 0), DARK]]
 	_save("res://models/cable_spool.tscn", "cable_spool", spool)
-
-	var foam := Color(0.72, 0.80, 0.78)
-	_spot("fishing_spot", foam, 3)
-	_spot("eel_run", Color(0.64, 0.74, 0.52), 4)
-	_spot("deep_water", Color(0.46, 0.62, 0.76), 2)
-
-## Rings on the water with a few bubbles. `still` tells the character code there is nobody here to animate.
-func _spot(name: String, color: Color, count: int) -> void:
-	var root := Node3D.new()
-	root.name = name.to_pascal_case()
-	root.set_meta("still", true)
-	root.set_script(load("res://models/ripple.gd"))
-	for i in count:
-		_add(root, "Ring%d" % i, "torus", Vector3(0.84, 0.05, 0.84), Vector3(0.0, 0.03, 0.0), color)
-	for at: Vector3 in [Vector3(0.10, 0.04, -0.06), Vector3(-0.12, 0.03, 0.08), Vector3(0.02, 0.03, 0.14)]:
-		_add(root, "Bubble", "sphere", Vector3(0.09, 0.07, 0.09), at, color.lightened(0.2))
-	_write("res://models/spots/%s.tscn" % name, root)
 
 func _add(root: Node3D, name: String, shape: String, size: Vector3, at: Vector3, color: Color) -> void:
 	var node := MeshInstance3D.new()

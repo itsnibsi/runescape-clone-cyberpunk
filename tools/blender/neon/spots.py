@@ -189,6 +189,60 @@ def trench(m):
 
 
 @spot
+def outfall(m):
+    """Outfall: the pipe that feeds it, stained under its lip, on a footing of broken concrete."""
+    m.box((0, 0.78, 0.16), (0.96, 0.26, 0.36), "concrete_dark", 0.04)
+    m.cyl((0, 0.72, 0.5), 0.3, 0.42, "concrete", "y", 14)
+    m.cyl((0, 0.5, 0.5), 0.33, 0.07, "concrete_dark", "y", 14)
+    m.cyl((0, 0.49, 0.5), 0.23, 0.07, "black", "y", 14)
+    m.box((0, 0.46, 0.3), (0.3, 0.05, 0.05), "#56604A", 0)
+    # what comes out of it
+    for dx, r in ((-0.06, 0.06), (0.04, 0.075)):
+        m.rod((dx, 0.46, 0.34), (dx * 1.6, 0.3, 0.02), r, "#7F8A84", 8, r * 1.4)
+    for x, y, t in ((-0.66, 0.56, 20), (0.64, 0.62, -30), (0.82, 0.24, 55)):
+        m.box((x, y, 0.03), (0.3, 0.22, 0.14), "concrete", 0.03, turn=(8, -6, t))
+    reeds(m, (-0.72, 0.1), 7, 0.45, "leaf")
+
+
+@spot
+def tide(m):
+    """Tide gate: the foot of the sea grille between two piles, with weed and shell on them."""
+    for x in (-0.72, 0.72):
+        m.cyl((x, 0.56, 0.5), 0.12, 1.1, "wood", "z", 10)
+        m.cyl((x, 0.56, 0.16), 0.135, 0.22, "#5E6B45", "z", 10)
+        m.cyl((x, 0.56, 1.07), 0.14, 0.07, "rust", "z", 10)
+    for z in (0.24, 0.8):
+        m.box((0, 0.6, z), (1.34, 0.08, 0.09), "rust", 0.01)
+    for i in range(9):
+        x = -0.56 + i * 0.14
+        m.rod((x, 0.6, -0.05), (x, 0.6, 0.94 if i != 6 else 0.5), 0.024, "rust", 6)
+    for i in range(14):
+        x = m.rng.uniform(-0.6, 0.6)
+        m.ball((x, 0.56, m.rng.uniform(0.04, 0.3)), m.rng.uniform(0.02, 0.04), "#B9B4A2", 5, 3)
+    for x, y in ((-0.66, -0.2), (0.6, -0.42), (0.74, -0.08)):
+        for i in range(5):
+            m.rod((x, y, 0.0), (x + m.rng.uniform(-0.2, 0.2), y + m.rng.uniform(-0.2, 0.2), 0.03), 0.02, "#4F6B3A", 4, 0.004)
+
+
+@spot
+def eels(m):
+    """Eel run: two wicker traps staked in it, mouths upstream."""
+    for at, turn in (((-0.5, 0.48, 0.1), 28), ((0.56, 0.34, 0.08), -40)):
+        m.push(at, turn)
+        for y, r in ((-0.3, 0.14), (-0.1, 0.16), (0.1, 0.13), (0.28, 0.06)):
+            ring(m, (0, y, 0), r, 0.016, "#9C7B45", "y", 10, 4)
+        for k in range(7):
+            a = math.tau * k / 7
+            m.pipe([(r * math.cos(a), y, r * math.sin(a)) for y, r in ((-0.3, 0.14), (-0.1, 0.16), (0.1, 0.13), (0.3, 0.05))],
+                   0.01, "#8A6B3B", 4, False)
+        m.pop()
+        m.rod((at[0], at[1], -0.05), (at[0] + 0.06, at[1] + 0.02, 0.66), 0.024, "wood", 6)
+    m.cable((-0.44, 0.5, 0.6), (0.62, 0.36, 0.6), 0.2, 0.01, 1, "#A08F6A")
+    reeds(m, (-0.7, -0.1), 8, 0.42, "leaf")
+    reeds(m, (0.72, -0.34), 5, 0.3)
+
+
+@spot
 def deep(m):
     """Deep water: one tarred post and the float on a line off it."""
     m.rod((-0.62, 0.4, -0.05), (-0.58, 0.4, 0.82), 0.065, "wood", 8)

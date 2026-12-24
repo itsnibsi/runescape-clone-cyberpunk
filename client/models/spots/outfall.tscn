@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scripts/spot_water.gdshader" id="1"]
+[ext_resource type="PackedScene" path="res://models/neon/spots/outfall.glb" id="3"]
+[ext_resource type="Shader" path="res://scripts/spot_steam.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+render_priority = 1
+shader = ExtResource("1")
+shader_parameter/silt = Color(0.34, 0.36, 0.32, 0.9)
+shader_parameter/flow = Vector2(0.05, 0.5)
+shader_parameter/shadows = 3
+shader_parameter/fish_length = 0.3
+shader_parameter/fish_width = 0.075
+shader_parameter/bend = 0.9
+shader_parameter/bends = 5.0
+shader_parameter/churn = 0.75
+shader_parameter/orbit = 0.36
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(2.1, 2.1)
+
+[sub_resource type="ShaderMaterial" id="steam"]
+render_priority = 1
+shader = ExtResource("4")
+shader_parameter/thick = 0.22
+shader_parameter/colour = Color(0.5, 0.52, 0.48, 1)
+
+[sub_resource type="QuadMesh" id="card"]
+size = Vector2(0.9, 1.1)
+
+[node name="Outfall" type="Node3D"]
+metadata/still = true
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+material_override = SubResource("water")
+mesh = SubResource("plane")
+visibility_range_end = 70.0
+
+[node name="Steam0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.5, -0.2)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card")
+visibility_range_end = 45.0
+
+[node name="Steam1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.45, 0.25)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card")
+visibility_range_end = 45.0
+
+[node name="Gear" parent="." instance=ExtResource("3")]

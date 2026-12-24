@@ -26,7 +26,7 @@ data.gather = { stat = "stat.fishing", level = 30, xp = 51, item = "item.raw_dit
 name = "Outfall"
 examine = "Warm, grey and moving. Something has made a home in the draught."
 options = ["Fish"]
-model = "spots/eel_run.tscn"
+model = "spots/outfall.tscn"
 in_water = true
 data.gather = { stat = "stat.fishing", level = 40, xp = 57, item = "item.raw_sluice_catfish", tool = "item.cage_pot", chance = [
     80,
@@ -81,7 +81,7 @@ data.gather = { stat = "stat.fishing", level = 80, xp = 86, item = "item.raw_old
 name = "Tide gate"
 examine = "Where the sea gets in, and what it brings with it."
 options = ["Fish"]
-model = "spots/eel_run.tscn"
+model = "spots/tide_gate.tscn"
 in_water = true
 data.gather = { stat = "stat.fishing", level = 90, xp = 95, item = "item.raw_brinefin", tool = "item.drift_trawl", chance = [
     80,
