@@ -51,3 +51,4 @@ godot --audio-driver Dummy --fixed-fps 30 --disable-vsync -- --film=<repo>/clien
 38 seconds of running, being chased, fighting and working through the game's own camera, cut to a 120 beat. Film `client/films/collage.txt` as above into
 `target/film/collage`, with `--plain` (the colours the game starts with), then `python tools/trailer/collage.py picture`,
 `<python with numpy> tools/trailer/collage.py sound` and `python tools/trailer/collage.py join`: `target/film/last-neon-collage.mp4`.
+The film: https://github.com/itsnibsi/runescape-clone-cyberpunk/releases/tag/collage-1
