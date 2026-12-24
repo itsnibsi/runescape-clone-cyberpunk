@@ -3,13 +3,17 @@
 
 use super::player::{Player, PlayerId};
 use super::{Outbound, World};
+use crate::persist::moderation::Rank;
 use shared::chat::{CHAT_GAP_TICKS, clean};
-use shared::names::{NAME_MAX_LEN, canonical_key, validate_name};
+use shared::names::{canonical_key, validate_name};
 use shared::protocol::{Channel, ServerMessage};
 use shared::social::{
-    Command, HELP, IGNORED_MAX, INVITE_TICKS, PARTY_MAX, WHO_MAX, WORLD_GAP_TICKS, parse,
+    Command, HELP, HELP_MODERATOR, HELP_OPERATOR, HELP_REALM, IGNORED_MAX, INVITE_TICKS, PARTY_MAX,
+    WHO_MAX, WORLD_GAP_TICKS, longest_name, parse,
 };
 use std::collections::BTreeMap;
+
+pub(super) const NO_SUCH_COMMAND: &str = "No such command. /help lists them.";
 
 #[derive(Debug, Default)]
 pub(super) struct Social {
@@ -26,18 +30,8 @@ pub(super) struct Social {
 impl Social {
     /// The longest name at the start of `text` that is somebody online, and what follows it.
     fn person<'a>(&self, text: &'a str) -> Option<(PlayerId, &'a str)> {
-        let ends = text
-            .char_indices()
-            .filter(|(_, c)| *c == ' ')
-            .map(|(i, _)| i)
-            .chain([text.len()])
-            // Stray spaces and hyphens do not count, but nobody types many.
-            .take_while(|&end| end <= NAME_MAX_LEN * 2);
-        ends.filter_map(|end| {
-            let id = self.names.get(&canonical_key(&text[..end]))?;
-            Some((*id, text[end..].trim()))
-        })
-        .last()
+        let (name, rest) = longest_name(text, |key| self.names.contains_key(key))?;
+        Some((*self.names.get(&canonical_key(name))?, rest))
     }
 
     /// The members of this player's party, themselves included; empty without one.
@@ -91,9 +85,15 @@ impl World {
         }
         self.social.invites.remove(&id);
         self.leave_party(id, &format!("{name} has left the party."), out);
+        self.orders_left(name);
     }
 
-    fn tell_player(&self, id: PlayerId, text: impl Into<String>, out: &mut Vec<Outbound>) {
+    pub(super) fn tell_player(
+        &self,
+        id: PlayerId,
+        text: impl Into<String>,
+        out: &mut Vec<Outbound>,
+    ) {
         if let Some(player) = self.players.get(&id) {
             out.push(Outbound {
                 conn: player.conn,
@@ -146,11 +146,24 @@ impl World {
             return;
         };
         let Some(command) = parse(&line) else {
-            return self.tell_player(id, "No such command. /help lists them.", out);
+            return self.tell_player(id, NO_SUCH_COMMAND, out);
         };
         match command {
             Command::Help => {
-                for line in HELP {
+                let rank = self.players.get(&id).map_or(Rank::Player, |p| p.rank);
+                let shown = |wanted: bool, lines: &'static [&'static str]| {
+                    if wanted && self.cfg.orders {
+                        lines
+                    } else {
+                        &[]
+                    }
+                };
+                let lines = HELP
+                    .iter()
+                    .chain(shown(true, HELP_REALM))
+                    .chain(shown(rank >= Rank::Moderator, HELP_MODERATOR))
+                    .chain(shown(rank >= Rank::Operator, HELP_OPERATOR));
+                for line in lines {
                     // Angle brackets would read as formatting.
                     self.tell_player(id, line.replace('<', "[").replace('>', "]"), out);
                 }
@@ -167,6 +180,7 @@ impl World {
                 }
             }
             Command::World(text) => self.say_to_world(id, text, out),
+            Command::PartySay(_) if self.muted(id, out) => {}
             Command::PartySay(text) => {
                 let party = self.social.party(id);
                 if party.is_empty() {
@@ -246,6 +260,17 @@ impl World {
                 self.tell_player(id, text, out);
             }
             Command::Ignore(name) => self.ignore(id, name, out),
+            word @ (Command::Report(_)
+            | Command::Eject(_)
+            | Command::Mute(_)
+            | Command::Unmute(_)
+            | Command::Ban(_)
+            | Command::Unban(_)
+            | Command::Announce(_)
+            | Command::Look(_)
+            | Command::Reports
+            | Command::Close(_)
+            | Command::Save) => self.order_word(id, word, out),
             Command::Unignore(name) => {
                 let found = self
                     .players
@@ -262,6 +287,9 @@ impl World {
     }
 
     fn whisper(&mut self, from: PlayerId, to: PlayerId, text: &str, out: &mut Vec<Outbound>) {
+        if self.muted(from, out) {
+            return;
+        }
         if from == to {
             return self.tell_player(from, "You mutter to yourself.", out);
         }
@@ -269,6 +297,7 @@ impl World {
             return self.tell_player(from, "Say what? /w [name] [text]", out);
         }
         let (my_name, their_name) = (self.name_of(from), self.name_of(to));
+        self.heard(&my_name, Some(&their_name), "whisper", text);
         // Somebody ignored is not told: that would only send them to another account.
         if let Some(them) = self.players.get_mut(&to)
             && !ignores(them, &my_name)
@@ -280,6 +309,9 @@ impl World {
     }
 
     fn say_to_world(&mut self, id: PlayerId, text: &str, out: &mut Vec<Outbound>) {
+        if self.muted(id, out) {
+            return;
+        }
         let Some(player) = self.players.get_mut(&id) else {
             return;
         };
@@ -291,6 +323,7 @@ impl World {
         }
         player.world_ready = self.tick + WORLD_GAP_TICKS;
         let name = player.name.clone();
+        self.heard(&name, None, "world", text);
         for (&to, them) in &self.players {
             if !ignores(them, &name) {
                 self.on_channel(to, Channel::World, &name, text, out);

@@ -315,6 +315,14 @@ mod tests {
             reason: DisconnectReason::TakenOver,
         };
         assert_eq!(encode(&cut).unwrap(), [2, 3]);
+        let off = ServerMessage::PutOff { text: "no".into() };
+        let bytes = encode(&off).unwrap();
+        assert_eq!(bytes, [last + 2, 2, b'n', b'o']);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), off);
+        let cut = ServerMessage::Disconnect {
+            reason: DisconnectReason::PutOff,
+        };
+        assert_eq!(encode(&cut).unwrap(), [2, 4]);
     }
 
     /// Protocol 40 appends `SignIn`, `ChannelChat` (after `WindUp`) and the reasons a server with accounts refuses.

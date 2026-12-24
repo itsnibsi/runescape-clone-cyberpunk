@@ -8,7 +8,7 @@
 //! * A failing database is retried every `retry_interval`, logged at `error`, and never drops a save. A load that
 //!   would return a character with an unwritten save is refused instead of returning stale data.
 
-use super::moderation::{ModerationRepo, Standing};
+use super::moderation::{ModerationRepo, Person, Report, Sanction, Standing};
 use super::offers::{OffersSnapshot, TradeRecord};
 use super::snapshot::{CharacterSnapshot, SnapshotError};
 use super::{AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
@@ -107,6 +107,43 @@ enum Command {
     Standing {
         key: String,
         reply: oneshot::Sender<Result<Standing, PersistError>>,
+    },
+    Person {
+        key: String,
+        reply: oneshot::Sender<Result<Option<Person>, PersistError>>,
+    },
+    Sanction {
+        person: Person,
+        line: Sanction,
+        reply: oneshot::Sender<Result<(), PersistError>>,
+    },
+    RecordOf {
+        account_id: i64,
+        reply: oneshot::Sender<Result<Vec<Sanction>, PersistError>>,
+    },
+    FileReport {
+        reporter: i64,
+        reported: i64,
+        words: String,
+        said: Vec<String>,
+        most: u32,
+        reply: oneshot::Sender<Result<bool, PersistError>>,
+    },
+    OpenReports {
+        limit: u32,
+        reply: oneshot::Sender<Result<(Vec<Report>, u64), PersistError>>,
+    },
+    CloseReport {
+        id: i64,
+        by: String,
+        reply: oneshot::Sender<Result<bool, PersistError>>,
+    },
+    LogAct {
+        by: String,
+        act: &'static str,
+        target: String,
+        detail: String,
+        reply: oneshot::Sender<Result<(), PersistError>>,
     },
     Shutdown,
 }
@@ -279,6 +316,81 @@ impl PersistHandle {
         self.ask(Command::Standing { key, reply }, rx).await
     }
 
+    /// The account for `name`, if there is one.
+    pub async fn person(&self, name: &str) -> Result<Option<Person>, PersistError> {
+        let (reply, rx) = oneshot::channel();
+        let key = canonical_key(name);
+        self.ask(Command::Person { key, reply }, rx).await
+    }
+
+    /// Add a line to an account's record and the log.
+    pub async fn sanction(&self, person: Person, line: Sanction) -> Result<(), PersistError> {
+        let (reply, rx) = oneshot::channel();
+        let command = Command::Sanction {
+            person,
+            line,
+            reply,
+        };
+        self.ask(command, rx).await
+    }
+
+    /// An account's record, oldest first.
+    pub async fn record_of(&self, account_id: i64) -> Result<Vec<Sanction>, PersistError> {
+        let (reply, rx) = oneshot::channel();
+        self.ask(Command::RecordOf { account_id, reply }, rx).await
+    }
+
+    /// Keep a report, unless the reporter has `most` open already.
+    pub async fn file_report(
+        &self,
+        (reporter, reported): (i64, i64),
+        words: String,
+        said: Vec<String>,
+        most: u32,
+    ) -> Result<bool, PersistError> {
+        let (reply, rx) = oneshot::channel();
+        let command = Command::FileReport {
+            reporter,
+            reported,
+            words,
+            said,
+            most,
+            reply,
+        };
+        self.ask(command, rx).await
+    }
+
+    /// The oldest `limit` open reports, and how many are open in all.
+    pub async fn open_reports(&self, limit: u32) -> Result<(Vec<Report>, u64), PersistError> {
+        let (reply, rx) = oneshot::channel();
+        self.ask(Command::OpenReports { limit, reply }, rx).await
+    }
+
+    /// `false` if there is no open report of that number.
+    pub async fn close_report(&self, id: i64, by: String) -> Result<bool, PersistError> {
+        let (reply, rx) = oneshot::channel();
+        self.ask(Command::CloseReport { id, by, reply }, rx).await
+    }
+
+    /// A line of the operators' log for an act that changes nothing else.
+    pub async fn log_act(
+        &self,
+        by: String,
+        act: &'static str,
+        target: String,
+        detail: String,
+    ) -> Result<(), PersistError> {
+        let (reply, rx) = oneshot::channel();
+        let command = Command::LogAct {
+            by,
+            act,
+            target,
+            detail,
+            reply,
+        };
+        self.ask(command, rx).await
+    }
+
     async fn ask<T>(
         &self,
         command: Command,
@@ -447,6 +559,57 @@ impl<S: AccountRepo + CharacterRepo + ModerationRepo> Actor<S> {
             Command::Standing { key, reply } => {
                 let found = self.store.standing(&key, unix_now()).await;
                 let _ = reply.send(found.map_err(to_persist_error));
+            }
+            Command::Person { key, reply } => {
+                let found = self.store.person(&key).await;
+                let _ = reply.send(found.map_err(to_persist_error));
+            }
+            Command::Sanction {
+                person,
+                line,
+                reply,
+            } => {
+                let done = self.store.sanction(&person, &line).await;
+                let _ = reply.send(done.map_err(to_persist_error));
+            }
+            Command::RecordOf { account_id, reply } => {
+                let found = self.store.record_of(account_id).await;
+                let _ = reply.send(found.map_err(to_persist_error));
+            }
+            Command::FileReport {
+                reporter,
+                reported,
+                words,
+                said,
+                most,
+                reply,
+            } => {
+                let kept = self
+                    .store
+                    .file_report(reporter, reported, &words, &said, most, unix_now())
+                    .await;
+                let _ = reply.send(kept.map_err(to_persist_error));
+            }
+            Command::OpenReports { limit, reply } => {
+                let found = self.store.open_reports(limit).await;
+                let _ = reply.send(found.map_err(to_persist_error));
+            }
+            Command::CloseReport { id, by, reply } => {
+                let done = self.store.close_report(id, &by, unix_now()).await;
+                let _ = reply.send(done.map_err(to_persist_error));
+            }
+            Command::LogAct {
+                by,
+                act,
+                target,
+                detail,
+                reply,
+            } => {
+                let done = self
+                    .store
+                    .log_act(&by, act, &target, &detail, unix_now())
+                    .await;
+                let _ = reply.send(done.map_err(to_persist_error));
             }
             Command::Shutdown => {}
         }

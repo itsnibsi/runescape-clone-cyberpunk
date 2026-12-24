@@ -29,9 +29,15 @@ impl World {
                         presses.remove(&id);
                     }
                 }
-                WorldInput::TakeOver(conn, key) => {
-                    if let Some(id) = self.take_over(conn, &key, out) {
+                WorldInput::TakeOver(conn, key, rank, muted_until) => {
+                    if let Some(id) = self.take_over(conn, &key, (rank, muted_until), out) {
                         // Asked for by whoever had it before.
+                        orders.remove(&id);
+                        presses.remove(&id);
+                    }
+                }
+                WorldInput::Order(order) => {
+                    if let Some(id) = self.order(order, out) {
                         orders.remove(&id);
                         presses.remove(&id);
                     }
@@ -48,7 +54,7 @@ impl World {
                     let n = steered.entry(conn).or_insert(0);
                     *n += 1;
                     if *n <= steering::MAX_STEERS_PER_TICK
-                        && let Some(&id) = self.by_conn.get(&conn)
+                        && let Some(id) = self.at_the_keys(conn)
                     {
                         self.steer(id, (seq, turn), to, facing, out);
                     }
@@ -60,7 +66,7 @@ impl World {
                         tracing::debug!(?conn, "intent over per-tick cap dropped");
                         continue;
                     }
-                    let Some(&id) = self.by_conn.get(&conn) else {
+                    let Some(id) = self.at_the_keys(conn) else {
                         continue;
                     };
                     if let ClientMessage::SetLayout { layout } = msg {
@@ -201,6 +207,14 @@ impl World {
         }
     }
 
+    /// Who `conn` is playing. Nobody, for a character left standing: a message still on its way from somebody put off
+    /// must not walk it out of a fight.
+    fn at_the_keys(&self, conn: ConnId) -> Option<PlayerId> {
+        let id = *self.by_conn.get(&conn)?;
+        let away = self.players.get(&id).is_some_and(|p| p.away.is_some());
+        (!away).then_some(id)
+    }
+
     pub(super) fn join(&mut self, conn: ConnId, profile: PlayerProfile, out: &mut Vec<Outbound>) {
         if self.by_conn.contains_key(&conn) {
             return;
@@ -328,6 +342,8 @@ impl World {
                 jump: None,
                 ride_sent: false,
                 away: None,
+                rank: profile.rank,
+                muted_until: profile.muted_until,
             },
         );
         self.start_health(id, &profile.pools);
@@ -336,6 +352,7 @@ impl World {
             self.board_cart(id, arrival);
         }
         self.greet(id, out);
+        self.orders_greet(id);
     }
 
     /// The first things a client is told: who and where it is.

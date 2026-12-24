@@ -411,6 +411,7 @@ impl EntityTable {
             | ClientEvent::Layout(_)
             | ClientEvent::Pong { .. }
             | ClientEvent::TickStats { .. }
+            | ClientEvent::PutOff(_)
             | ClientEvent::Disconnected(_) => {}
         }
     }
