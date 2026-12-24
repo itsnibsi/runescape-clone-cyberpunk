@@ -59,6 +59,7 @@ mod dig_tests;
 mod equipment;
 #[cfg(test)]
 mod equipment_tests;
+pub mod exchange;
 mod exhaustion;
 #[cfg(test)]
 mod facing_tests;

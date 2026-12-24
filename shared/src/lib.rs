@@ -12,6 +12,7 @@ pub mod content;
 pub mod coords;
 pub mod data_edit;
 mod edited;
+pub mod exchange;
 pub mod implant;
 pub mod inventory;
 pub mod map;

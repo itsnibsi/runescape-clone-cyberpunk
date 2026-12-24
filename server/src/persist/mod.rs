@@ -1,6 +1,7 @@
 //! Persistence: repository traits, the snapshot format and the SQLite implementation (ADR 0006, once written).
 
 pub mod actor;
+pub mod offers;
 pub mod snapshot;
 pub mod sqlite;
 

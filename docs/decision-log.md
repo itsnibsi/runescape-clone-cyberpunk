@@ -304,3 +304,10 @@ ones about the game and the road.
 - **The trade is engine code, not a script** (Claude): moving items between two saves in one transaction is a primitive
   like the bank's, with no rule in it that content would want to change.
 
+
+## 2026-12-24: The Exchange, choices made while building
+- **Numbers in `content/exchange.toml`** (Claude), beside `zones.toml`: slots, tax, window, price history and the limit by value
+  (≤10: 1000, ≤50: 500, ≤150: 100, dearer: 10). No file means the Exchange is shut.
+- **The limit is a sliding window** (Claude): "any 4 hours" is taken literally, so each purchase counts for 4 hours, rounded up to a
+  minute. It is stored as time left, and time the server is off does not count.
+- **Tax on each trade** (Claude), rounded down, so very small trades pay none. **Revisit if** people split offers to avoid it.

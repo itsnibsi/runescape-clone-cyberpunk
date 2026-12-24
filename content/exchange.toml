@@ -1,0 +1,27 @@
+# The Exchange: offers left with a clerk, and matched whether or not anyone is there (`docs/design/economy.md`).
+
+# Offers one person may have at once.
+slots = 6
+# Taken out of what a seller gets for each trade, rounded down, and destroyed.
+tax_percent = 1
+# How long a buying limit looks back, in beats of world time: 4 hours.
+limit_window_beats = 24000
+# The guide price is the average over this many of the last trades of an item.
+price_trades = 20
+
+# The most of one item a person may buy in that time, by what it is worth: the first row whose `up_to` covers its
+# value. The last row has none and covers everything dearer.
+[[limit]]
+up_to = 10
+count = 1000
+
+[[limit]]
+up_to = 50
+count = 500
+
+[[limit]]
+up_to = 150
+count = 100
+
+[[limit]]
+count = 10
