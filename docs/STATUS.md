@@ -20,11 +20,13 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   Tab to target, dodge on V, no run energy. Built; waits for your play. Creatures run you down, and no longer dance round someone at a tile's edge. A walk of every reachable tile found nothing to catch on.
 - **Active combat** (your ask, 2026-12-24; `plans/2026-12-24-active-combat.md`): all five steps built. Creatures show heavy blows (orange: turn it with `C`; red
   stripes: get out), a good answer opens them, Shove and Sweep are new, blows and footsteps are heard. Waits for your play.
-- **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036): stage 1 of 6 is built. Others can join over TLS
-  with a password, whisper, talk to the world and party. Stage 2: trade between two people and the Exchange (offers left with Sorrel by the bank) are built and wait for your play. Friends only: nobody can be removed yet.
+- **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built and wait for your play. Others can join over TLS,
+  whisper, party, trade and use the Exchange. **Running a realm** (ADR 0038): ranks, sanctions and reports, a dropped line is picked up where it fell, a queue,
+  backups the server makes itself, numbers for a monitor. **Group play** (`plans/2026-12-25-group-play.md`, ADR 0039): a kill is the group's that did the most, loot goes
+  round, and behind the core door on floor 1 is a boss for five in a shaft each group has to itself. Next is stage 5, regions in processes of their own.
 - **Two new skills** (`plans/2026-12-24-excavation-bounty.md`): Excavation with its collectors, and Bounty Hunting (contracts from Halka in Brakeman's Cross),
   both to level 15. Built; wait for your play.
-- Active plan: online stage 3 (`plans/2026-12-24-running-a-realm.md`): operators, reconnecting, backups. Everything else waits for you or for that.
+- No plan is being built. Everything waits for you.
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,
@@ -39,22 +41,15 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Draft pull request 5 (`feat/android-demo` into `main`) is older than `main` here.
 
 ## Last session
-2026-12-24, evening: active combat, Bounty Hunting, footsteps, the tile-edge fix and the second trailer (`world/trailer.md`, "One night's work", 2:47), all on
-`feat/new-skills`. Protocol 45. Checked with tests, smokes and filmed runs, not over a slow connection.
+2026-12-25: online stages 3 and 4, on `feat/new-skills`. Protocol 46. The second trailer is published (`world/trailer.md`). Checked with tests, smokes and a soak of 300
+bots; never with real people, over a slow line, or for a week untended.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
-112 items, 256 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
+113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
 
 ## Waiting for you
-**Run about** (`docs/playtest.md`, first section, 10 minutes): does moving, looking and fighting feel right now? This comes before every playtest below.
-**Fight back** (`docs/playtest.md`, first section, 10 minutes): do the marks and the answers make a fight you want to be in?
-**Watch both trailers** (`world/trailer.md`; the new one is `target/film/last-neon-one-nights-work.mp4`, not published): which story sells the game?
-**Hunt a contract** (`docs/playtest.md`, "Bounties", 10 minutes): does one make you want another?
+**Play, in the order `docs/playtest.md` lists**: running about first, then fighting back, the caretaker in the lift shaft, losing your line, trade.
+**Watch the trailers** (`world/trailer.md`): which story sells the game?
 **Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.
-**Dig again** (`docs/playtest.md`, first section, 10 minutes): does Excavation now feel like its own skill? And do the collectors give a reason to go on?
-**Join your own server with two clients** and read the choices (`docs/playtest.md`, fourth section; `decision-log.md`, 2026-12-24).
-**Walk the town and floor 1** (`docs/playtest.md`, third section, 10 minutes), now modelled, with Pry or Rip and a sweeper you can dodge.
-**Listen to the world** and tour the quality passes (its section). **Tour the developer tools** (its section). **Walk the new world**: does it look and feel right? Then the map editor, and a play check
-of combat, gathering and making, bank and shops.
-**Review** the Dead Tower draft (`world/tower/content.md`).
-Open questions: region names (placeholders, now also Concord and the Constant Clerk).
+**Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), and **review** the Dead Tower draft (`world/tower/content.md`).
+Open questions: region names (placeholders, now also Concord, the Constant Clerk and the Superintendent).
