@@ -869,7 +869,9 @@ func step_aside(delta: float, eye: Vector3, seen: Array, on: bool, share := 1.0)
 			continue
 		var box: AABB = holder.global_transform * (holder.get_meta("tall") as AABB)
 		var edge := minf(0.9, minf(box.size.x, box.size.z) * 0.2)
-		var body := AABB(box.position + Vector3(edge, 0.0, edge), box.size - Vector3(edge, 0.0, edge) * 2.0)
+		# A front three times as long as it is deep ends in walls, not awnings: its ends are not shaved off.
+		var shave := Vector3(edge if box.size.x < box.size.z * 3.0 else 0.0, 0.0, edge if box.size.z < box.size.x * 3.0 else 0.0)
+		var body := AABB(box.position + shave, box.size - shave * 2.0)
 		if body.has_point(eye) or seen.any(func(at: Vector3) -> bool: return body.intersects_segment(at, eye) != null):
 			hiding[holder] = true
 			if not _aside.has(holder):

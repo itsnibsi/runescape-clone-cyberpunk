@@ -182,10 +182,12 @@ func _add_items() -> void:
 			_batch(holder, meshes)
 			model.free()
 			continue
-		# Only a single building can be sunk out of the way; a node that spans streets would take everything with it.
+		# Only a single building can be sunk out of the way; a row that spans streets is opened round the player instead.
 		var node := str(item.get("node", ""))
 		if not whole or node.begins_with("b_") or node.begins_with("wall_") or node.begins_with("deck_"):
 			_cut.dress(holder, walkable)
+		elif node.begins_with("shops_") or node.begins_with("shacks_"):
+			_cut.dress_holed(holder)
 		for mesh: MeshInstance3D in meshes:
 			if mesh.mesh != null and (mesh.global_transform * mesh.get_aabb()).end.y < SMALL_HIGH \
 					and mesh.get_aabb().get_longest_axis_size() < 12.0:

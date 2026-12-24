@@ -1,6 +1,6 @@
 extends RefCounted
 ## The cutaway for a dense place: whatever stands between the camera and the player is lowered to street level, one
-## whole object at a time. Used by the City in the game and by walking about on the workbench.
+## whole object at a time; what spans whole streets in one mesh is opened round the line of sight instead. Used by the City in the game and by walking about on the workbench.
 
 const Shade := preload("res://scripts/whole_cutaway.gdshader")
 
@@ -48,6 +48,26 @@ func dress(part: Node, near: Rect2) -> void:
 	var wide := box.size.x > WIDE.x and box.size.z > WIDE.y
 	if box.end.y < 1.5 or (wide and box.size.y < TALL):
 		return
+	var shrink := minf(OVERHANG, minf(box.size.x, box.size.z) * 0.2)
+	var body := AABB(box.position + Vector3(shrink, 0.0, shrink), box.size - Vector3(shrink * 2.0, 0.0, shrink * 2.0))
+	_objects.append({"box": box, "body": body, "meshes": meshes, "surfaces": _surfaces(meshes, false), "down": 0.0,
+			"worn": false, "wide": wide, "holed": false})
+
+## A node that holds a whole row of shops or shacks: lowering it would take every street's worth, and much of it is no
+## taller than what is left standing anyway. It is opened only round the line of sight, while it is in it.
+func dress_holed(part: Node) -> void:
+	var meshes := part.find_children("*", "MeshInstance3D", true, false)
+	var box := AABB()
+	for i in meshes.size():
+		var mesh := meshes[i] as MeshInstance3D
+		var own: AABB = mesh.global_transform * mesh.get_aabb()
+		box = own if i == 0 else box.merge(own)
+	if not meshes.is_empty():
+		_objects.append({"box": box, "body": box, "meshes": meshes, "surfaces": _surfaces(meshes, true), "down": 0.0,
+				"worn": false, "wide": true, "holed": true})
+
+## The cutaway material for every surface of these meshes, as [mesh, surface, material].
+func _surfaces(meshes: Array, holed: bool) -> Array:
 	var surfaces := []
 	for mesh: MeshInstance3D in meshes:
 		if mesh.mesh == null:
@@ -57,13 +77,13 @@ func dress(part: Node, near: Rect2) -> void:
 			if source == null:
 				continue
 			var key := source.resource_name if not source.resource_name.is_empty() else str(source.get_instance_id())
+			if holed:
+				key = "holed " + key
 			if not _materials.has(key):
 				_materials[key] = _cutaway_of(source)
+				_materials[key].set_shader_parameter("two_sided", holed and source.cull_mode == BaseMaterial3D.CULL_DISABLED)
 			surfaces.append([mesh, surface, _materials[key]])
-	var shrink := minf(OVERHANG, minf(box.size.x, box.size.z) * 0.2)
-	var body := AABB(box.position + Vector3(shrink, 0.0, shrink), box.size - Vector3(shrink * 2.0, 0.0, shrink * 2.0))
-	_objects.append({"box": box, "body": body, "meshes": meshes, "surfaces": surfaces, "down": 0.0, "worn": false,
-			"wide": wide})
+	return surfaces
 
 func _wear(object: Dictionary, cutaway: bool) -> void:
 	if object.worn == cutaway:
@@ -133,6 +153,11 @@ func lower(delta: float, eye: Vector3, chest: Vector3, cut: bool) -> void:
 	var beside := BESIDE if eye.y > 7.0 else 0.0
 	for object: Dictionary in _objects:
 		var body: AABB = object.body
+		if object.holed:
+			# Only what the line of sight really meets: its box takes in the streets between.
+			_wear(object, cut and aims.any(func(aim: Vector3) -> bool:
+					return body.intersects_segment(aim, eye) != null and _wall_between(object, aim, eye)))
+			continue
 		var blocks := false
 		if cut:
 			for aim: Vector3 in aims:
