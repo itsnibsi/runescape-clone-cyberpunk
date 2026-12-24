@@ -39,15 +39,19 @@ class Model:
         self.glow = bmesh.new()
         self.high = bmesh.new()  # a mesh of its own, for what overhangs the footprint well above head height
         self.high_colour = self.high.loops.layers.float_color.new("Col")
+        self.pane = bmesh.new()  # glass to see through
+        self.pane_colour = self.pane.loops.layers.float_color.new("Col")
+        self.small = bmesh.new()  # leaves and the like, too many and too fine to be worth a shadow
+        self.small_colour = self.small.loops.layers.float_color.new("Col")
         self.colour = self.solid.loops.layers.float_color.new("Col")
         self.glow_colour = self.glow.loops.layers.float_color.new("Col")
         self.grime_height = grime_height
         # Godot's own glTF material cannot shine by vertex colour; a model without the town shader names one colour.
         self.glow_tint = None
 
-    def box(self, centre, size, palette, turn=(0, 0, 0), glow=False, high=False):
-        bm = self.glow if glow else self.high if high else self.solid
-        layer = self.glow_colour if glow else self.high_colour if high else self.colour
+    def box(self, centre, size, palette, turn=(0, 0, 0), glow=False, high=False, pane=False):
+        bm = self.glow if glow else self.high if high else self.pane if pane else self.solid
+        layer = self.glow_colour if glow else self.high_colour if high else self.pane_colour if pane else self.colour
         rot = (Matrix.Rotation(turn[2], 4, "Z") @ Matrix.Rotation(turn[1], 4, "Y") @ Matrix.Rotation(turn[0], 4, "X"))
         made = bmesh.ops.create_cube(
             bm, size=1.0, matrix=Matrix.Translation(centre) @ rot @ Matrix.Diagonal((*size, 1.0))
@@ -64,7 +68,9 @@ class Model:
     def save(self, name):
         for obj in list(bpy.data.objects):
             bpy.data.objects.remove(obj, do_unlink=True)
-        for bm, suffix, glow in ((self.solid, "", False), (self.high, "_high", False), (self.glow, "_glow", True)):
+        for bm, suffix, glow in ((self.solid, "", False), (self.high, "_high", False), (self.glow, "_glow", True),
+                                 (self.pane, "_pane", False),
+                                 (self.small, "_small", False)):
             if not bm.verts:
                 continue
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)

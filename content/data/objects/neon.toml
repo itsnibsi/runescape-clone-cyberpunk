@@ -685,3 +685,62 @@ examine = "The ticker on the front has run the same bad news for a year."
 width = 9
 length = 7
 blocks_projectiles = true
+
+[object.coke_hot_car]
+model = "neon/works/coke_hot_car.tscn"
+category = "industry"
+name = "Hot car"
+examine = "Coke straight from the oven. It has somewhere to be, and so should you."
+width = 2
+length = 3
+blocks_projectiles = true
+
+[object.coke_track]
+model = "neon/works/coke_track.glb"
+category = "industry"
+width = 2
+length = 2
+blocks_walk = false
+
+[object.coke_track_run]
+model = "neon/works/coke_track_run.glb"
+category = "industry"
+width = 2
+blocks_walk = false
+
+[object.quench_tower]
+model = "neon/works/quench_tower.tscn"
+category = "industry"
+name = "Quench tower"
+examine = "Red goes in, black comes out, and the difference leaves as weather."
+width = 3
+length = 3
+blocks_projectiles = true
+
+[object.coke_wharf]
+model = "neon/works/coke_wharf.glb"
+category = "industry"
+name = "Coke wharf"
+examine = "Draining. A sign asks you not to warm your hands on it. People do."
+width = 3
+length = 2
+
+[object.coke_barrow]
+model = "neon/works/coke_barrow.glb"
+category = "industry"
+name = "Loaded barrow"
+examine = "Heaped to the point of argument."
+
+[object.works_shift_board]
+model = "neon/works/works_shift_board.glb"
+category = "industry"
+name = "Shift board"
+examine = "Days since the last burn, in chalk. The board has been wiped often."
+width = 2
+
+[object.coke_belt]
+model = "neon/works/coke_belt.glb"
+category = "industry"
+name = "Loading belt"
+examine = "Carries it up so that nobody has to. Somebody still does, when it jams."
+length = 4

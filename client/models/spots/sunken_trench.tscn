@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scripts/spot_water.gdshader" id="1"]
+[ext_resource type="PackedScene" path="res://models/neon/spots/trench.glb" id="3"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+render_priority = 1
+shader = ExtResource("1")
+shader_parameter/silt = Color(0.1, 0.2, 0.3, 0.95)
+shader_parameter/depth = 1.0
+shader_parameter/ray = true
+shader_parameter/shadows = 1
+shader_parameter/fish = Color(0.17, 0.33, 0.5, 1)
+shader_parameter/rings = 0.4
+shader_parameter/fish_length = 0.46
+shader_parameter/fish_width = 0.44
+shader_parameter/orbit = 0.2
+shader_parameter/swim = 0.035
+shader_parameter/churn = 0.0
+shader_parameter/ring_rate = 0.16
+shader_parameter/bubbles = 0.8
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(2.1, 2.1)
+
+[node name="SunkenTrench" type="Node3D"]
+metadata/still = true
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+material_override = SubResource("water")
+mesh = SubResource("plane")
+visibility_range_end = 70.0
+
+[node name="Gear" parent="." instance=ExtResource("3")]

@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://models/neon/works/quench_tower.glb" id="1"]
+[ext_resource type="Shader" path="res://scripts/spot_steam.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="steam"]
+render_priority = 1
+shader = ExtResource("2")
+shader_parameter/colour = Color(0.72, 0.62, 0.56, 1)
+shader_parameter/thick = 0.55
+
+[sub_resource type="QuadMesh" id="card0"]
+size = Vector2(1.9, 2.6)
+
+[sub_resource type="QuadMesh" id="card1"]
+size = Vector2(2.2, 3.0)
+
+[sub_resource type="QuadMesh" id="card2"]
+size = Vector2(3.0, 3.4)
+
+[sub_resource type="QuadMesh" id="card3"]
+size = Vector2(3.8, 3.8)
+
+[sub_resource type="QuadMesh" id="card4"]
+size = Vector2(1.6, 2.2)
+
+[sub_resource type="QuadMesh" id="card5"]
+size = Vector2(1.8, 2.2)
+
+[node name="QuenchTower" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Steam0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.50, 3.60, -1.30)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card0")
+visibility_range_end = 70.0
+
+[node name="Steam1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.50, 4.40, -0.80)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card1")
+visibility_range_end = 70.0
+
+[node name="Steam2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.00, 5.70, -1.00)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card2")
+visibility_range_end = 70.0
+
+[node name="Steam3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.20, 7.60, -1.10)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card3")
+visibility_range_end = 70.0
+
+[node name="Steam4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10, 1.30, -0.10)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card4")
+visibility_range_end = 70.0
+
+[node name="Steam5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.30, 1.20, 0.00)
+cast_shadow = 0
+material_override = SubResource("steam")
+mesh = SubResource("card5")
+visibility_range_end = 70.0

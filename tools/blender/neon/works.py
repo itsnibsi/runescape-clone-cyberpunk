@@ -2287,5 +2287,191 @@ def server_chunk(m):
     m.pool((-0.3, -0.8, 0), 2.0, "cyan", 0.15)
 
 
+# -- the Cokeworks: the work itself, where an arrival can see it (docs/world/cokeworks.md) -----------------------------
+def glowing_coke(m, c, rx, ry, h, n=34):
+    """Coke fresh from the oven: lumps white-orange at the heart and dull red where they have met the air."""
+    mound(m, c, rx, ry, h, "glow:red*2.2", 10, 3, 0.2)
+    r = m.rng
+    for _ in range(n):
+        a, q = r.uniform(0, TAU), math.sqrt(r.random())
+        x, y = c[0] + rx * 0.92 * q * math.cos(a), c[1] + ry * 0.92 * q * math.sin(a)
+        z = c[2] + h * (1 - q ** 1.4) * 0.9 + 0.04
+        hot = r.choice(["flicker:sodium*4.5", "flicker:sodium*3", "glow:red*2.5", "black"])
+        m.box((x, y, z), (r.uniform(0.14, 0.3), r.uniform(0.12, 0.26), r.uniform(0.09, 0.18)), hot, 0.02,
+              turn=(r.uniform(-30, 30), r.uniform(-30, 30), r.uniform(0, 180)))
+
+
+@prop(2, 3)
+def coke_hot_car(m):
+    """The quench car under an open door on its west side, the red cake still coming off the guide."""
+    for x in (-0.4, 0.4):
+        for y in (-0.85, 0.85):
+            m.cyl((x, y, 0.2), 0.2, 0.14, "gunmetal", "x", 12)
+    m.box((0.05, 0, 0.4), (1.25, 2.55, 0.18), "gunmetal", 0.03)
+    for x, lean in ((-0.55, -10), (0.68, 12)):
+        m.box((x, 0, 0.8), (0.1, 2.5, 0.68), "rust", 0.02, turn=(0, lean, 0))
+    for y in (-1.27, 1.27):
+        m.box((0.06, y, 0.82), (1.3, 0.12, 0.7), "rust", 0.02)
+        stripes(m, (0.06, y - 0.07 if y < 0 else y + 0.07, 0.6), 1.2, 0.14, "-y" if y < 0 else "+y")
+    glowing_coke(m, (0.05, 0, 0.72), 0.66, 1.22, 0.95, 58)
+    # the guide from the door, and what is still on it
+    m.box((-0.98, 0, 1.3), (0.9, 1.0, 0.08), "gunmetal", 0.02, turn=(0, 30, 0))
+    for y in (-0.52, 0.52):
+        m.box((-0.98, y, 1.45), (0.95, 0.07, 0.28), "rust", 0.02, turn=(0, 30, 0))
+    for i in range(14):
+        t = i / 13
+        m.box((-1.36 + t * 0.85, m.rng.uniform(-0.36, 0.36), 1.62 - t * 0.47 + m.rng.uniform(0, 0.12)),
+              (0.24, 0.22, 0.18), "flicker:sodium*5" if i % 3 else "glow:red*3", 0.03,
+              turn=(m.rng.uniform(-40, 40), 30, m.rng.uniform(0, 90)))
+    for x, y, z in ((-0.4, -1.45, 0.25), (0.5, -1.5, 0.12), (0.95, 0.4, 0.1), (-0.7, 0.95, 0.15), (0.85, -0.8, 0.1)):
+        m.box((x, y, z), (0.13, 0.11, 0.09), "flicker:sodium*4", 0, turn=m.rng.uniform(0, 90))
+    for p, size, power in (((-1.0, -0.3, 1.6), 2.1, 0.22), ((0.1, -0.4, 1.5), 2.6, 0.18), ((0.1, 0.7, 1.4), 2.0, 0.16)):
+        m.halo(p, size, "sodium", power)
+    m.pool((0.0, -0.3, 0.09), 5.0, "sodium", 0.34)
+    smoke(m, (0.1, 0.3, 1.9), 3, 0.8)
+    m.light((0.2, -0.6, 1.9), "sodium", 2.0, 7.0, True)
+
+
+def _rails(m, length, along_y=True):
+    """Narrow gauge, flat enough to walk over."""
+    for side in (-0.34, 0.34):
+        m.box((side, 0, 0.075) if along_y else (0, side, 0.075), (0.07, length, 0.05) if along_y else (length, 0.07, 0.05),
+              "steel", 0)
+    n = int(length / 0.45)
+    for i in range(n):
+        at = -length / 2 + (i + 0.5) * length / n
+        m.box((0, at, 0.04) if along_y else (at, 0, 0.04), (0.98, 0.17, 0.05) if along_y else (0.17, 0.98, 0.05),
+              "rubber" if i % 3 else "black", 0, turn=m.rng.uniform(-4, 4))
+
+
+@prop(2, 2)
+def coke_track(m):
+    _rails(m, 2.0)
+
+
+@prop(2, 1)
+def coke_track_run(m):
+    _rails(m, 2.0, False)
+
+
+@prop(3, 3)
+def quench_tower(m):
+    """Four legs over the track, a timber throat and a tank: the car runs in from the west and the water comes down."""
+    for x in (-1.3, 1.3):
+        for y in (-1.3, 1.3):
+            m.box((x, y, 1.25), (0.26, 0.26, 2.5), "concrete_dark", 0.03)
+            m.box((x, y, 0.2), (0.45, 0.45, 0.4), "concrete", 0.05)
+    # the back and the east side are walled low and streaked; the west and south stand open to show the car
+    m.box((1.36, 0, 1.1), (0.14, 2.5, 1.9), "brick_dark", 0.03)
+    m.box((0, 1.36, 1.1), (2.5, 0.14, 1.9), "brick_dark", 0.03)
+    m.box((0, 0, 0.06), (2.5, 2.5, 0.12), "gunmetal", 0.02)
+    # the car in the steam, its load going dull
+    for x in (-0.55, 0.55):
+        m.cyl((x, -0.4, 0.28), 0.18, 0.12, "gunmetal", "y", 10)
+        m.cyl((x, 0.28, 0.28), 0.18, 0.12, "gunmetal", "y", 10)
+    m.box((0, 0, 0.62), (1.9, 1.05, 0.45), "rust", 0.04)
+    glowing_coke(m, (0, 0, 0.82), 0.86, 0.45, 0.36, 20)
+    # the throat, boards with gaps, flaring up
+    for i in range(4):
+        z, w = 2.6 + i * 0.62, 2.9 - i * 0.24
+        for y in (-w / 2, w / 2):
+            m.box((0, y, z), (w, 0.1, 0.5), "rubber" if i % 2 else "wood", 0.02)
+        for x in (-w / 2, w / 2):
+            m.box((x, 0, z), (0.1, w, 0.5), "wood" if i % 2 else "rubber", 0.02)
+    for x in (-1.1, 1.1):
+        for y in (-1.1, 1.1):
+            m.rod((x * 1.3, y * 1.3, 2.4), (x * 0.95, y * 0.95, 4.9), 0.06, "rust", 5)
+    ring(m, (0, 0, 4.85), 1.12, 0.09, "gunmetal", "z", 16, 5)
+    # the water: a tank beside the throat, its pipe, and the spray bar with its rose heads
+    m.cyl((1.55, 1.2, 3.55), 0.55, 1.2, "galv", sides=12)
+    m.rod((1.55, 1.2, 1.9), (1.55, 1.2, 2.95), 0.09, "gunmetal", 6)
+    m.pipe([(1.55, 1.2, 4.15), (1.55, 1.2, 4.45), (0, 0.4, 2.35), (0, -0.5, 2.35)], 0.09, "rust")
+    for y in (-0.4, 0.0, 0.4):
+        m.beam((0, y, 2.3), 0.45, 1.4, "white", 0.09, 8)
+    ladder(m, 1.46, -0.6, 0.2, 2.5, "galv", 0.4, "y")
+    m.halo((0, -1.2, 1.2), 2.6, "sodium", 0.2)
+    m.pool((-0.6, -1.0, 0.13), 4.6, "sodium", 0.26)
+    stripes(m, (0, -1.46, 2.28), 2.8, 0.2)
+
+
+@prop(3, 2)
+def coke_wharf(m):
+    """The quenched load, tipped on a sloped bench to drain: black, wet, and a few lumps that missed the water."""
+    m.box((0, 0.1, 0.24), (2.95, 1.65, 0.14), "gunmetal", 0.02, turn=(14, 0, 0))
+    for x in (-1.45, 0.0, 1.45):
+        m.box((x, 0.6, 0.2), (0.16, 0.7, 0.4), "concrete_dark", 0.02)
+    mound(m, (-0.2, 0.2, 0.3), 1.2, 0.68, 0.55, "black", 12, 3, 0.25)
+    scatter(m, (0, -0.1, 0.3), 1.3, 0.75, 40, ["black", "black", "gunmetal", "concrete_dark"], (0.12, 0.26), (0.08, 0.16), 40, 0.3)
+    for x, y, z in ((-0.6, -0.15, 0.7), (0.35, 0.3, 0.72), (0.9, -0.55, 0.42)):
+        m.box((x, y, z), (0.14, 0.1, 0.07), "flicker:sodium*3.5", 0, turn=m.rng.uniform(0, 90))
+    m.box((0, -0.86, 0.14), (3.0, 0.14, 0.18), "rust", 0.02)
+    smoke(m, (-0.5, 0.2, 1.0), 2, 0.6)
+
+
+@prop(1, 4)
+def coke_belt(m):
+    """A climbing belt, loaded: what was quenched goes up and over into the open wagon."""
+    lo, hi = (-1.75, 0.45), (1.85, 2.55)
+    tilt = math.degrees(math.atan2(hi[1] - lo[1], hi[0] - lo[0]))
+    mid = (0, (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2)
+    length = math.hypot(hi[0] - lo[0], hi[1] - lo[1])
+    m.box(mid, (0.72, length, 0.1), "rubber", 0.02, turn=(tilt, 0, 0))
+    for x in (-0.42, 0.42):
+        m.box((x, mid[1], mid[2] + 0.07), (0.08, length, 0.2), "paint_orange", 0.02, turn=(tilt, 0, 0))
+    for y in (-1.3, 0.1, 1.45):
+        z = lo[1] + (y - lo[0]) / (hi[0] - lo[0]) * (hi[1] - lo[1])
+        for x in (-0.38, 0.38):
+            m.rod((x, y, 0), (x, y, z - 0.08), 0.05, "gunmetal", 5)
+    r = m.rng
+    for i in range(34):
+        t = (i + r.random()) / 34
+        y, z = lo[0] + t * (hi[0] - lo[0]), lo[1] + t * (hi[1] - lo[1]) + 0.14
+        m.box((r.uniform(-0.24, 0.24), y, z), (r.uniform(0.18, 0.3), r.uniform(0.14, 0.24), r.uniform(0.1, 0.18)),
+              "flicker:sodium*3.5" if i % 9 == 4 else r.choice(["black", "black", "gunmetal"]), 0.02,
+              turn=(tilt + r.uniform(-20, 20), r.uniform(-20, 20), r.uniform(0, 90)))
+    m.halo((0, 0.2, 2.1), 1.2, "warm", 0.14)
+    m.box((0, lo[0] - 0.1, 0.28), (0.95, 0.5, 0.5), "rust", 0.04)
+
+
+@prop(1, 1)
+def coke_barrow(m):
+    """A barrow loaded past what is sensible, its shovel stuck in."""
+    m.box((0, 0.02, 0.5), (0.62, 0.8, 0.34), "rust", 0.04, taper=1.25)
+    m.cyl((0, -0.46, 0.17), 0.17, 0.09, "black", "x", 12)
+    for x in (-0.24, 0.24):
+        m.rod((x, -0.46, 0.17), (x, 0.3, 0.34), 0.028, "gunmetal", 5)
+        m.rod((x, 0.3, 0.42), (x * 1.15, 0.82, 0.62), 0.028, "wood", 5)
+        m.rod((x, 0.3, 0.34), (x, 0.34, 0.02), 0.028, "gunmetal", 5)
+    mound(m, (0, 0.02, 0.66), 0.34, 0.44, 0.3, "black", 9, 3, 0.25)
+    scatter(m, (0, 0.02, 0.74), 0.24, 0.32, 9, ["black", "gunmetal"], (0.1, 0.17), (0.07, 0.11), 45, 0.1)
+    m.box((0.05, -0.12, 0.93), (0.09, 0.06, 0.05), "flicker:sodium*3", 0, turn=24)
+    m.rod((0.18, 0.14, 0.82), (0.42, 0.3, 1.5), 0.022, "wood", 5)
+
+
+@prop(2, 1)
+def works_shift_board(m):
+    """The one honest sign: days counted in chalk since the last burn, under its own hood lamp."""
+    for x in (-0.82, 0.82):
+        m.box((x, 0.05, 0.9), (0.09, 0.09, 1.8), "gunmetal", 0.02)
+    m.box((0, 0.02, 1.45), (1.85, 0.08, 1.05), "paint_black", 0.03)
+    stripes(m, (0, -0.04, 1.9), 1.75, 0.13)
+    r = m.rng
+    for group, x in enumerate((-0.72, -0.34, 0.04)):
+        for row, z in enumerate((1.62, 1.3)):
+            if group == 2 and row == 1:
+                continue
+            for i in range(4):
+                m.box((x + i * 0.065, -0.035, z + r.uniform(-0.01, 0.01)), (0.022, 0.012, 0.2), "paint_white", 0,
+                      turn=(0, r.uniform(-6, 6), 0))
+            m.box((x + 0.1, -0.045, z), (0.3, 0.012, 0.022), "paint_white", 0, turn=(0, 28, 0))
+    # the flame, for whoever cannot read the rest
+    for x, z, w, h, c in ((0.6, 1.4, 0.22, 0.34, "paint_orange"), (0.6, 1.36, 0.11, 0.18, "paint_yellow")):
+        m.prism([(-w / 2, 0), (w / 2, 0), (w * 0.3, h * 0.6), (0.02, h), (-w * 0.2, h * 0.55)], 0.012, c,
+                (x, -0.035, z - h / 2), axis="y")
+    m.box((0, -0.14, 2.08), (0.7, 0.24, 0.07), "rust", 0.02, turn=(-16, 0, 0))
+    m.box((0, -0.16, 2.02), (0.5, 0.08, 0.04), "glow:warm*3", 0)
+    m.halo((0, -0.18, 1.85), 0.9, "warm", 0.2)
+
+
 if __name__ == "__main__":
     nk.run("works", BUILDERS)

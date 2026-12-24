@@ -611,18 +611,6 @@ y = 41
 rot = 0
 
 [[object]]
-key = "object.city_fill_1x4"
-x = 1205
-y = 44
-rot = 0
-
-[[object]]
-key = "object.city_fill_1x1"
-x = 1206
-y = 46
-rot = 0
-
-[[object]]
 key = "object.city_sp_16x12"
 x = 1160
 y = 48
@@ -908,4 +896,40 @@ rot = 0
 key = "object.city_crossing"
 x = 1202
 y = 39
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 44
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 45
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 46
+rot = 0
+
+[[object]]
+key = "object.city_crossing_b"
+x = 1202
+y = 47
+rot = 0
+
+[[object]]
+key = "object.city_crossing"
+x = 1202
+y = 48
+rot = 0
+
+[[object]]
+key = "object.city_fill_1x1"
+x = 1206
+y = 46
 rot = 0

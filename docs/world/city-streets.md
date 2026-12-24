@@ -92,13 +92,14 @@ talked to).
 The roads cars run on are solid (`city_fill_*`); people cross only through the gaps at the junctions. Every gap is painted
 with a worn crossing (`city_crossing*`, one tile deep, as deep as the gap) and its kerb is down. One more was opened:
 straight in front of the welded door (x 1257..1266, y 43..49), the most worn of all and unlit, so the door stays the
-picture. A new gap needs the footprint split and the paint laid together.
+picture. One more, as worn, leads over the south road to the water side's homes (x 1124..1129). On the east avenue at the axis (y 44..48) the only solid tile is the signal post at 1206,46. A new gap needs the footprint
+split and the paint laid together.
 
 ## West, by the gate: arrivals holding
 Built at x 914..961, y 63..115, north of the gate square; it feeds the queues. People come off the tram, wait in one of
 three numbered pens, then walk under the wash frame (`city_decon_arch`) in the passage and follow the arrows south to
 the queue's mouth. A pen is tall mesh panels on concrete feet (`city_pen_fence`), tight rows of benches, and a shell
-(`city_pen_shell_*`: pale slab, roof over the back, the number over the gate, one real light). The pens stand clear of
+(`city_pen_shell_*`: pale slab, an open lamp frame over the back, the number painted inside the gate so nothing hides the people, one real light). The pens stand clear of
 the two shop doors behind them, with a three tile walk (y 112..114) along the fronts. Every bag stays behind in one heap
 (`city_luggage_mountain`) by the intake post. **People** are placed: see "The ring's people" below.
 

@@ -138,18 +138,6 @@ rot = 0
 
 [[object]]
 key = "object.city_fill_16x9"
-x = 1112
-y = -228
-rot = 0
-
-[[object]]
-key = "object.city_fill_16x9"
-x = 1128
-y = -228
-rot = 0
-
-[[object]]
-key = "object.city_fill_16x9"
 x = 1144
 y = -228
 rot = 0
@@ -480,12 +468,6 @@ rot = 0
 
 [[object]]
 key = "object.city_drip_garden"
-x = 1131
-y = -235
-rot = 0
-
-[[object]]
-key = "object.city_drip_garden"
 x = 1145
 y = -235
 rot = 0
@@ -617,12 +599,6 @@ y = -235
 rot = 0
 
 [[object]]
-key = "object.city_lit_awning"
-x = 1132
-y = -229
-rot = 2
-
-[[object]]
 key = "object.city_crossing"
 x = 1092
 y = -228
@@ -645,6 +621,66 @@ key = "object.city_crossing_b"
 x = 1095
 y = -228
 rot = 1
+
+[[object]]
+key = "object.city_fill_12x9"
+x = 1112
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_fill_14x9"
+x = 1130
+y = -228
+rot = 0
+
+[[object]]
+key = "object.city_crossing_door"
+x = 1124
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_door_b"
+x = 1125
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_door"
+x = 1126
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_door"
+x = 1127
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_door_b"
+x = 1128
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_crossing_door"
+x = 1129
+y = -228
+rot = 1
+
+[[object]]
+key = "object.city_drip_garden"
+x = 1131
+y = -236
+rot = 0
+
+[[object]]
+key = "object.city_lit_awning"
+x = 1132
+y = -231
+rot = 2
 
 [[npc]]
 key = "npc.ring_pump_keeper"
