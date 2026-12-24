@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scripts/spot_water.gdshader" id="1"]
+[ext_resource type="PackedScene" path="res://models/neon/spots/lock.glb" id="3"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+render_priority = 1
+shader = ExtResource("1")
+shader_parameter/silt = Color(0.1, 0.2, 0.17, 0.92)
+shader_parameter/fish = Color(0.85, 0.34, 0.1, 1)
+shader_parameter/shadows = 4
+shader_parameter/rings = 0.4
+shader_parameter/fish_length = 0.12
+shader_parameter/fish_width = 0.11
+shader_parameter/bend = 0.15
+shader_parameter/swim = 0.05
+shader_parameter/orbit = 0.34
+shader_parameter/churn = 0.0
+shader_parameter/ring_rate = 0.22
+shader_parameter/bubbles = 1.0
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(2.1, 2.1)
+
+[node name="LockPool" type="Node3D"]
+metadata/still = true
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+material_override = SubResource("water")
+mesh = SubResource("plane")
+visibility_range_end = 70.0
+
+[node name="Gear" parent="." instance=ExtResource("3")]

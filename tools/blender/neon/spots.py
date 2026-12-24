@@ -96,5 +96,108 @@ def cooling(m):
     reeds(m, (-0.72, -0.2), 7, 0.45, "leaf")
 
 
+@spot
+def lock(m):
+    """Lock pool: the head of the old gate, its chain, and a crab pot lowered off a bollard."""
+    for x in (-0.6, -0.36, -0.12, 0.12):
+        m.box((x, 0.68, 0.22 + 0.04 * (x > -0.2)), (0.22, 0.16, 0.56), "wood", 0.02)
+    m.box((-0.24, 0.62, 0.36), (1.0, 0.07, 0.08), "rust", 0.01)
+    m.box((-0.24, 0.62, 0.1), (1.0, 0.07, 0.08), "rust", 0.01)
+    m.rod((0.34, 0.68, -0.05), (0.34, 0.68, 0.78), 0.07, "wood", 8)
+    m.cable((0.34, 0.66, 0.72), (-0.1, 0.62, 0.52), 0.22, 0.022, 1, "rust")
+    m.cyl((0.7, 0.3, 0.16), 0.1, 0.36, "paint_black", "z", 10)
+    m.cyl((0.7, 0.3, 0.36), 0.13, 0.07, "paint_yellow", "z", 10)
+    # the pot, half out of the water
+    for z, r in ((0.0, 0.24), (0.14, 0.2), (0.24, 0.1)):
+        ring(m, (0.6, -0.4, z), r, 0.012, "galv", "z", 10, 4)
+    for k in range(6):
+        a = math.tau * k / 6
+        m.rod((0.6 + 0.24 * math.cos(a), -0.4 + 0.24 * math.sin(a), 0.0),
+              (0.6 + 0.1 * math.cos(a), -0.4 + 0.1 * math.sin(a), 0.24), 0.01, "galv", 4)
+    m.cable((0.6, -0.4, 0.24), (0.7, 0.28, 0.3), 0.1, 0.01, 1, "#A08F6A")
+
+
+@spot
+def underpass(m):
+    """Flooded underpass: the road sign still standing in it, the top of a kerb wall and a tyre."""
+    for x in (-0.5, 0.2):
+        m.rod((x, 0.62, -0.05), (x + 0.07, 0.64, 1.0), 0.035, "galv", 6)
+    m.box((-0.1, 0.6, 0.86), (0.98, 0.05, 0.5), "paint_blue", 0.01, turn=(0, 5, 0))
+    m.box((-0.2, 0.565, 0.86), (0.4, 0.01, 0.07), "paint_white", 0, turn=(0, 5, 0))
+    for side, tilt in ((0.06, 40), (-0.06, -40)):
+        m.box((0.02, 0.565, 0.855 + side), (0.2, 0.012, 0.06), "paint_white", 0, turn=(0, tilt, 0))
+    m.box((-0.1, 0.57, 0.66), (0.98, 0.01, 0.05), "paint_white", 0, turn=(0, 5, 0))
+    for x in (0.56, 0.86):
+        m.box((x, 0.34 - (x - 0.56), 0.04), (0.28, 0.2, 0.16), "concrete_dark", 0.03, turn=-35)
+    ring(m, (-0.66, -0.3, 0.02), 0.2, 0.07, "rubber", "z", 12, 6)
+
+
+@spot
+def basin(m):
+    """Settling basin: the concrete rim round it, a level gauge and the rake left on the edge."""
+    for k in range(7):
+        a = math.radians(20 + k * 23)
+        m.box((0.86 * math.cos(a), 0.86 * math.sin(a), 0.03), (0.16, 0.34, 0.18), "concrete", 0.03,
+              turn=math.degrees(a))
+    m.box((-0.74, 0.3, 0.4), (0.1, 0.04, 0.9), "paint_white", 0.005)
+    for i in range(8):
+        m.box((-0.74, 0.275, 0.08 + i * 0.1), (0.1 if i % 2 == 0 else 0.06, 0.01, 0.035), "paint_red", 0)
+    m.rod((0.2, 0.86, 0.14), (0.78, -0.12, 0.2), 0.018, "galv", 6)
+    m.box((0.8, -0.16, 0.2), (0.24, 0.05, 0.1), "rust", 0, turn=30)
+    for x in (-0.3, 0.1):
+        m.rod((x, 0.88, 0.1), (x, 0.88, 0.62), 0.022, "galv", 6)
+    m.rod((-0.3, 0.88, 0.62), (0.1, 0.88, 0.62), 0.022, "galv", 6)
+
+
+@spot
+def atrium(m):
+    """Flooded atrium: a broken marble column, the brass posts of a queue rope, a potted palm gone under."""
+    m.cyl((-0.55, 0.5, 0.3), 0.17, 0.66, "panels_white", "z", 12)
+    m.cyl((-0.55, 0.5, 0.02), 0.22, 0.1, "composite", "z", 12)
+    m.box((-0.55, 0.5, 0.64), (0.28, 0.26, 0.05), "composite", 0.02, turn=(14, 8, 20))
+    m.cyl((-0.66, -0.12, 0.03), 0.14, 0.5, "panels_white", "y", 12)
+    posts = ((0.2, 0.74), (0.62, 0.48), (0.82, 0.04))
+    for x, y in posts:
+        m.rod((x, y, -0.04), (x, y, 0.56), 0.028, "brass", 8)
+        m.ball((x, y, 0.6), 0.055, "brass", 8, 5)
+    for a, b in zip(posts, posts[1:]):
+        m.cable((a[0], a[1], 0.54), (b[0], b[1], 0.54), 0.14, 0.024, 1, "cloth_red")
+    m.cyl((0.66, -0.55, 0.04), 0.14, 0.16, "brass", "z", 10, top=0.17)
+    for i in range(7):
+        a = math.tau * i / 7
+        m.rod((0.66, -0.55, 0.1), (0.66 + 0.26 * math.cos(a), -0.55 + 0.26 * math.sin(a), 0.3), 0.035, "leaf", 4, 0.004)
+
+
+@spot
+def trench(m):
+    """Sunken trench: a float with the sounding line knotted off its end, and nothing else near."""
+    m.cyl((0.52, 0.5, 0.06), 0.2, 0.16, "paint_red", "z", 12)
+    m.cyl((0.52, 0.5, 0.2), 0.2, 0.14, "paint_white", "z", 12, top=0.08)
+    m.rod((0.52, 0.5, 0.26), (0.54, 0.5, 1.05), 0.018, "galv", 6)
+    m.quad((0.54, 0.5, 1.04), (0.86, 0.52, 0.96), (0.8, 0.5, 0.82), (0.53, 0.5, 0.84), "paint_orange", both=True)
+    m.ball((0.54, 0.5, 1.1), 0.05, "pulse:amber*3", 6, 4)
+    for side in (-1, 1):
+        m.rod((-0.66, 0.34 + side * 0.14, 0.0), (-0.66, 0.34, 0.5), 0.022, "wood", 6)
+    m.cyl((-0.66, 0.34, 0.5), 0.13, 0.22, "#A08F6A", "x", 10)
+    for x in (-0.79, -0.53):
+        m.cyl((x, 0.34, 0.5), 0.17, 0.025, "wood", "x", 12)
+    m.cable((-0.6, 0.34, 0.56), (0.5, 0.5, 0.2), 0.4, 0.009, 1, "#A08F6A")
+    for i in range(1, 6):
+        t = i / 6
+        m.ball((-0.6 + 1.1 * t, 0.34 + 0.16 * t, 0.56 - 0.36 * t - 0.4 * 4 * t * (1 - t)), 0.024,
+               "paint_red" if i % 2 else "paint_white", 6, 4)
+
+
+@spot
+def deep(m):
+    """Deep water: one tarred post and the float on a line off it."""
+    m.rod((-0.62, 0.4, -0.05), (-0.58, 0.4, 0.82), 0.065, "wood", 8)
+    m.cyl((-0.585, 0.4, 0.66), 0.08, 0.1, "paint_white", "z", 8)
+    m.cable((-0.6, 0.4, 0.5), (0.48, 0.52, 0.08), 0.16, 0.012, 1, "#A08F6A")
+    m.ball((0.5, 0.52, 0.09), 0.13, "paint_orange", 10, 6, 0.9)
+    m.ball((0.5, 0.52, 0.2), 0.05, "paint_white", 6, 4)
+    ring(m, (0.5, 0.52, 0.05), 0.14, 0.018, "rubber", "z", 10, 4)
+
+
 if __name__ == "__main__":
     nk.run("spots", BUILDERS)
