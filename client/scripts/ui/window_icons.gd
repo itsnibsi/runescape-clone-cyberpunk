@@ -26,9 +26,6 @@ static func draw(on: CanvasItem, id: String, at: Vector2, side: float, color: Co
 				var at_way := func(x: float, y: float) -> Vector2: return Vector2(12.0 + (x - 12.0) * way, y)
 				on.draw_line(at_way.call(4, 3), at_way.call(18, 19), color, 2.0, true)
 				on.draw_line(at_way.call(18, 13), at_way.call(12, 19), color, 2.0, true)
-		"abilities":
-			on.draw_colored_polygon([Vector2(13, 2), Vector2(6, 13), Vector2(11, 13), Vector2(9, 22),
-				Vector2(18, 9), Vector2(13, 9)], color)
 		"journal":
 			on.draw_rect(Rect2(5, 3, 14, 18), color, false, 2.0)
 			for line in 3:

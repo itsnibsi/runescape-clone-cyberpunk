@@ -66,7 +66,6 @@ pub(super) fn item(name: &str) -> ItemInfo {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     }
 }
 
@@ -97,7 +96,6 @@ pub(super) fn scene(fight: Fight) -> Scene {
     let fish = ItemInfo {
         heal: 30,
         implant: None,
-        charge: 0,
         ..item("fish")
     };
     Scene {
@@ -575,7 +573,7 @@ fn being_knocked_out_wakes_you_at_the_clinic_with_full_health() {
 }
 
 /// A dog that does nothing and cannot move, and someone beside it, fighting it.
-fn beside_a_stunned_dog() -> (TestWorld, ConnId, PlayerId) {
+fn beside_a_still_dog() -> (TestWorld, ConnId, PlayerId) {
     let mut w = world_with(
         Fight {
             health: 100_000,
@@ -585,7 +583,7 @@ fn beside_a_stunned_dog() -> (TestWorld, ConnId, PlayerId) {
     );
     let (c, id) = joined(&mut w);
     let dog = w.world.npcs.get_mut(&DOG).unwrap();
-    dog.creature.stunned_until = u64::MAX;
+    dog.creature.next_swing = u64::MAX;
     dog.busy = 1_000_000;
     w.tele(c, HOME.0 - 1, HOME.1);
     attack(&mut w, c);
@@ -598,7 +596,7 @@ fn beside_a_stunned_dog() -> (TestWorld, ConnId, PlayerId) {
 fn a_step_away_before_the_fight_has_begun_calls_it_off() {
     let mut w = world_with(dog(), 3);
     let (c, id) = joined(&mut w);
-    w.world.npcs.get_mut(&DOG).unwrap().creature.stunned_until = u64::MAX;
+    w.world.npcs.get_mut(&DOG).unwrap().creature.next_swing = u64::MAX;
     w.tele(c, HOME.0 - 6, HOME.1);
     attack(&mut w, c);
     w.step(2);
@@ -791,25 +789,6 @@ fn a_swing_that_misses_is_a_miss_and_one_that_lands_is_a_hit() {
     );
 }
 
-#[test]
-fn a_sure_hit_is_told_as_one_and_only_once() {
-    let mut w = world_with(
-        Fight {
-            health: 100_000,
-            ..dog()
-        },
-        1,
-    );
-    let (c, id) = joined(&mut w);
-    w.world.players.get_mut(&id).unwrap().creature.sure_until = u64::MAX;
-    let mine: Vec<_> = long_fight(&mut w, c)
-        .into_iter()
-        .filter(|s| s.0 == id.0)
-        .collect();
-    assert_eq!(mine[0].3, HitKind::Sure, "{mine:?}");
-    assert!(mine[1..].iter().all(|s| s.3 != HitKind::Sure), "{mine:?}");
-}
-
 pub(super) fn killer() -> Fight {
     Fight {
         attack: 99,
@@ -952,7 +931,7 @@ fn health_comes_back_slowly_away_from_a_fight() {
 
 #[test]
 fn walking_off_ends_the_fight_and_a_click_goes_back_to_it() {
-    let (mut w, c, id) = beside_a_stunned_dog();
+    let (mut w, c, id) = beside_a_still_dog();
     let to = t(HOME.0 - 5, HOME.1);
     w.walk(c, to.x, to.y, true);
     w.step(1);

@@ -96,8 +96,6 @@ value = 18
 weight_g = 180
 stackable = true
 tradeable = true
-charge = 100
-actions = ["Charge"]
 
 [item.drive_unit]
 model = "neon/items/drive_unit.glb"

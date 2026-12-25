@@ -11,7 +11,6 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 var world: Node3D
 ## A tick, in seconds (`shared::constants::TICK_MS`).
 const TICK_SECONDS := 0.1
-var _firing := 0  # the ability last queued, to be named over the player when the server starts it
 ## Entity ids whose next hit has been shown as a shot.
 var _shooters := {}
 ## How a line on each channel is led in, and its colour.
@@ -218,7 +217,6 @@ func _on_equipment(event: Dictionary) -> void:
 	world.bank.fill("equipment.slots", event.items)
 	world.slot_panels.equipment.show_items(event.items)
 	world._worn_ids = event.items.map(func(i: Dictionary) -> int: return i.item)
-	world.abilities.set_gun(world._library != null and world._worn_ids.any(func(id: int) -> bool: return world._library.item(id).get("gun", false)))
 	world._show_figures()
 	_dress_own()
 
@@ -260,7 +258,6 @@ func _on_skills(event: Dictionary) -> void:
 	for skill: Dictionary in event.skills:
 		levels[skill.name] = skill.level
 	world.making.show_levels(levels)
-	world.abilities.set_levels(levels)
 	world.slot_panels.equipment.show_constitution(levels.get("Constitution", 10))
 
 func _on_implants(event: Dictionary) -> void:
@@ -268,49 +265,6 @@ func _on_implants(event: Dictionary) -> void:
 	_fitted = [BRACE] if event.items.any(func(i: Dictionary) -> bool: return i.item == brace) else []
 	_dress_own()
 	world.slot_panels.equipment.show_implants(event.items)
-	world.abilities.set_given(event.items.map(func(i: Dictionary) -> int: return world._library.item(i.item).get("gives", 0)))
-	world._show_charge()
-
-func _on_charge(event: Dictionary) -> void:
-	world.slot_panels.equipment.show_charge(event.percent)
-	world._show_charge()
-
-func _on_adrenaline(event: Dictionary) -> void:
-	world.abilities.set_adrenaline(event.percent)
-
-func _on_cooldowns(event: Dictionary) -> void:
-	world.abilities.set_waits(event.global, event.abilities)
-	if _firing != 0 and event.global > 0.0 and world.views.has(world.conn.own_id()):
-		world.views[world.conn.own_id()].show_effect(str(world.abilities.by_id(_firing).get("name", "")), 1.2)
-		_firing = 0
-
-func _on_ability_queued(event: Dictionary) -> void:
-	world.abilities.set_queued(event.next, event.armed)
-	if event.next != 0:
-		_firing = event.next
-
-func _on_ability_refused(event: Dictionary) -> void:
-	world.abilities.refused()
-	_firing = 0
-	_refuse_ability(event.ability, event.why)
-
-func _on_effect(event: Dictionary) -> void:
-	if not world.views.has(event.id):
-		return
-	var view: Node3D = world.views[event.id]
-	if event.word == "Parrying":
-		if event.id != world.conn.own_id():  # our own was shown at the key
-			view.brace(event.seconds)
-		return
-	view.show_effect(event.word, event.seconds)
-	if event.word == "Open":
-		view.reel(event.seconds)
-		if event.seconds > 0.0:
-			world.fight_sound.play("open", view.position)
-
-func _on_parry_wait(event: Dictionary) -> void:
-	if event.seconds == 0.0 and world.views.has(world.conn.own_id()):
-		world.views[world.conn.own_id()].brace(0.0)
 
 func _on_wind_up(event: Dictionary) -> void:
 	if world.views.has(event.id):
@@ -346,19 +300,14 @@ func _on_hit(event: Dictionary) -> void:
 		world.views[event.target].show_hit(event.damage, event.kind)
 	if world.views.has(event.attacker) and world.views.has(event.target):
 		var target: Node3D = world.views[event.target]
-		var hard: bool = event.damage > 0 and (world.views[event.attacker].heavy() or target.effects().has("Open"))
+		var hard: bool = event.damage > 0 and world.views[event.attacker].heavy()
 		# A shot is already shown; only a blow lunges.
 		if not _shooters.erase(event.attacker):
 			world.views[event.attacker].attack(target.position, hard)
 		if event.damage > 0:
 			target.flinch(hard)
-		if event.kind != "over_time":
-			world.fight_sound.play("parry" if event.kind == "parried" else "miss" if event.damage == 0 else "heavy" if hard else "hit",
-					target.position)
-		var ours: bool = world.conn.own_id() in [event.attacker, event.target]
-		if ours and event.kind == "parried":
-			world.rig.kick(0.05)
-		elif ours and hard:
+		world.fight_sound.play("miss" if event.damage == 0 else "heavy" if hard else "hit", target.position)
+		if hard and world.conn.own_id() in [event.attacker, event.target]:
 			world.rig.kick(0.09 if event.target == world.conn.own_id() else 0.05)
 
 func _on_riding(event: Dictionary) -> void:
@@ -432,7 +381,6 @@ func _on_teleported(event: Dictionary) -> void:
 		world.views[own_id].snap(Vector2(event.x, event.y))
 		world.rig.snap_to(world.views[own_id].position)
 		world.departure.arrive(world.views[own_id])
-	world.steering.stop()
 	world.has_destination = false
 
 func _on_facing(event: Dictionary) -> void:
@@ -449,7 +397,3 @@ func _on_line_dropped(event: Dictionary) -> void:
 ## by the tiles a cart brakes over (`CART_BRAKE_TILES`), so that it does not.
 func _shot_seconds(steps: int) -> float:
 	return (10 + (steps - 8) * 2) * TICK_SECONDS
-
-## Why nothing came of it.
-func _refuse_ability(_id: int, why: String) -> void:
-	world.notices.show_text(why)

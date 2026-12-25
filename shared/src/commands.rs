@@ -1,7 +1,7 @@
 //! The developer chat commands a dev server answers to, listed once for the help window.
 
 /// `(name, arguments, what it does)`. The server handles each in `World::command`.
-pub const COMMANDS: [(&str, &str, &str); 38] = [
+pub const COMMANDS: [(&str, &str, &str); 36] = [
     (
         "::tele",
         "<anchor|mark> | <x> <y> [level]",
@@ -92,11 +92,6 @@ pub const COMMANDS: [(&str, &str, &str); 38] = [
         "Run the game that many times faster, until you log out. ::speed 1 is normal.",
     ),
     (
-        "::adrenaline",
-        "<0-100>",
-        "Set your adrenaline, to try the abilities that spend it.",
-    ),
-    (
         "::var",
         "<name> [value]",
         "Read or set quest state: ::var crossing 0 or ::var mara_errand 0 starts one over.",
@@ -135,7 +130,7 @@ pub const COMMANDS: [(&str, &str, &str); 38] = [
     ("::unmark", "<name>", "Remove a bookmark."),
     (
         "::hit",
-        "<hit|miss|guarded|sure|overtime> [n]",
+        "<hit|miss> [n]",
         "Show a splat of that kind on your target, or on you. No damage is done.",
     ),
     (
@@ -144,11 +139,6 @@ pub const COMMANDS: [(&str, &str, &str); 38] = [
         "Lose n health, but never the last point (::die for that).",
     ),
     ("::heal", "<n|full>", "Gain n health, or all of it."),
-    (
-        "::effect",
-        "<bleeding|stunned|guarding> [seconds]",
-        "Show an effect on your target, or on you. Only shown: nothing is applied.",
-    ),
     (
         "::clear",
         "",

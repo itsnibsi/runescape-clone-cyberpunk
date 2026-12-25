@@ -84,13 +84,6 @@ impl World {
     fn describe_entity(&self, kind: &str, entity: u32) -> Option<Vec<String>> {
         let missing = || Some(vec![format!("No {kind} #{entity}.")]);
         let tick = self.tick;
-        let until = |t: u64| {
-            if t > tick {
-                format!("for {} more ticks", t - tick)
-            } else {
-                "no".to_string()
-            }
-        };
         match kind {
             "npc" => {
                 let Some(npc) = self.npcs.get(&entity) else {
@@ -126,13 +119,7 @@ impl World {
                     None => "no target".to_string(),
                 });
                 lines.push(format!(
-                    "stunned: {}, bleeding: {}, path {} steps, busy {} ticks",
-                    until(creature.stunned_until),
-                    if creature.bleed.is_some() {
-                        "yes"
-                    } else {
-                        "no"
-                    },
+                    "path {} steps, busy {} ticks",
                     npc.path.len(),
                     npc.busy
                 ));
@@ -152,12 +139,11 @@ impl World {
                         player.name, player.pos.x, player.pos.y, player.pos.plane
                     ),
                     format!(
-                        "health {}, {}, busy {} ticks, path {} steps, adrenaline {}",
+                        "health {}, {}, busy {} ticks, path {} steps",
                         player.creature.health,
                         if player.run { "running" } else { "walking" },
                         player.busy,
-                        player.path.len(),
-                        player.adrenaline
+                        player.path.len()
                     ),
                 ])
             }

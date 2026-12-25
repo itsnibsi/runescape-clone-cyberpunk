@@ -11,16 +11,14 @@ pub mod reconnect;
 pub mod signin;
 mod wire;
 
-use entities::Steer;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
-    Channel, ClientMessage, DialogueOption, DisconnectReason, Effect, EntityMove, EntityState,
+    Channel, ClientMessage, DialogueOption, DisconnectReason, EntityMove, EntityState,
     ExchangeOffer, FrameBuffer, GroundItem, Hello, HelloReply, HitKind, LoginRejection, LoginReply,
-    PASSWORD_MIN_CHARS, PROTOCOL_VERSION, Password, RecoveryCache, ServerMessage, Stop, Stride,
-    TradeStage, UseTarget, decode, encode_frame,
+    PASSWORD_MIN_CHARS, PROTOCOL_VERSION, Password, RecoveryCache, ServerMessage, Stop, TradeStage,
+    UseTarget, decode, encode_frame,
 };
-use shared::steer::Spot;
 use std::io::{ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::sync::Arc;
@@ -49,16 +47,6 @@ pub enum ClientEvent {
     Moved {
         tick: u64,
         moves: Vec<EntityMove>,
-    },
-    /// Where people who steer themselves have got to.
-    Strides(Vec<Stride>),
-    /// Our own steering is heard up to here.
-    Steered {
-        seq: u32,
-    },
-    /// We cannot be where we steered: we are here.
-    PutBack {
-        to: Spot,
     },
     /// A line for the message box; `speaker` is the entity it came from.
     Message {
@@ -159,8 +147,6 @@ pub enum ClientEvent {
     },
     /// Our fitted implants, by implant slot.
     Implants(Vec<SlotItem>),
-    /// Our implant charge, 0 to 100.
-    Charge(u8),
     /// Our XP in every stat, by stat number.
     Stats(Vec<u32>),
     /// Synced script variables, `(content id, value)`.
@@ -181,28 +167,6 @@ pub enum ClientEvent {
     Shot {
         attacker: u32,
         target: u32,
-    },
-    /// Our adrenaline, 0 to 100.
-    Adrenaline(u8),
-    /// Waits that have just started, as ticks left: the global one, and `(ability, ticks)`.
-    Cooldowns {
-        global: u32,
-        abilities: Vec<(u32, u32)>,
-    },
-    /// The abilities waiting to be used.
-    AbilityQueued {
-        next: Option<u32>,
-        armed: Option<u32>,
-    },
-    AbilityRefused {
-        ability: u32,
-        why: String,
-    },
-    /// Something an ability put on a creature in view, or on us.
-    Effect {
-        entity: u32,
-        effect: Effect,
-        ticks: u32,
     },
     /// We gained XP.
     XpGained {
@@ -255,16 +219,12 @@ pub enum ClientEvent {
         at: TileCoord,
     },
     /// A creature in view winds up a heavy blow at a tile; 0 ticks calls it off. With `reach` it takes in that many tiles
-    /// each way too, and cannot be parried.
+    /// each way too.
     WindUp {
         entity: u32,
         at: TileCoord,
         ticks: u32,
         reach: u8,
-    },
-    /// Ticks before we can parry again.
-    ParryWait {
-        ticks: u32,
     },
     /// Placed objects, `(content id, tile)`, picked clean for now, and those full again.
     Exhausted {
@@ -815,26 +775,6 @@ impl Session {
         });
     }
 
-    /// Say where we have steered ourselves to.
-    pub fn steer(&mut self, step: &Steer) {
-        self.send(&ClientMessage::Steer {
-            seq: step.seq,
-            turn: step.turn,
-            to: step.to,
-            facing: step.facing,
-        });
-    }
-
-    /// Turn the blow that lands in the next moment.
-    pub fn parry(&mut self) {
-        self.send(&ClientMessage::Parry);
-    }
-
-    /// Spend a charge on a dodge.
-    pub fn dodge(&mut self) {
-        self.send(&ClientMessage::Dodge);
-    }
-
     /// Ask the server to answer at once, to time the round trip.
     pub fn ping(&mut self, nonce: u32) {
         self.send(&ClientMessage::Ping { nonce });
@@ -858,16 +798,6 @@ impl Session {
     /// Choose the style to fight in, by its number.
     pub fn set_combat_style(&mut self, style: u8) {
         self.send(&ClientMessage::SetCombatStyle { style });
-    }
-
-    /// Use the ability with this content id.
-    pub fn use_ability(&mut self, ability: u32) {
-        self.send(&ClientMessage::UseAbility { ability });
-    }
-
-    /// Which abilities to use when nothing pressed is ready, best first.
-    pub fn set_auto_abilities(&mut self, abilities: Vec<u32>) {
-        self.send(&ClientMessage::SetAutoAbilities { abilities });
     }
 
     /// Say something to those nearby.
@@ -1207,13 +1137,22 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             ticks,
             reach,
         }],
-        ServerMessage::ParryWait { ticks } => vec![ClientEvent::ParryWait { ticks }],
         ServerMessage::Exhausted { added, removed } => {
             vec![ClientEvent::Exhausted { added, removed }]
         }
         ServerMessage::Implants { items } => vec![ClientEvent::Implants(items)],
-        ServerMessage::Charge { percent } => vec![ClientEvent::Charge(percent)],
-        ServerMessage::RunEnergy { .. } => Vec::new(),
+        // Retired: no server sends them.
+        ServerMessage::RunEnergy { .. }
+        | ServerMessage::Adrenaline
+        | ServerMessage::Cooldowns
+        | ServerMessage::AbilityQueued
+        | ServerMessage::AbilityRefused
+        | ServerMessage::Effect
+        | ServerMessage::Charge
+        | ServerMessage::Steered
+        | ServerMessage::PutBack
+        | ServerMessage::Strides
+        | ServerMessage::ParryWait => Vec::new(),
         ServerMessage::Stats { xp } => vec![ClientEvent::Stats(xp)],
         ServerMessage::Vars { values } => vec![ClientEvent::Vars(values)],
         ServerMessage::Health {
@@ -1252,25 +1191,6 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             } else {
                 HitKind::Hit
             },
-        }],
-        ServerMessage::Adrenaline { percent } => vec![ClientEvent::Adrenaline(percent)],
-        ServerMessage::Cooldowns { global, abilities } => {
-            vec![ClientEvent::Cooldowns { global, abilities }]
-        }
-        ServerMessage::AbilityQueued { next, armed } => {
-            vec![ClientEvent::AbilityQueued { next, armed }]
-        }
-        ServerMessage::AbilityRefused { ability, why } => {
-            vec![ClientEvent::AbilityRefused { ability, why }]
-        }
-        ServerMessage::Effect {
-            entity,
-            effect,
-            ticks,
-        } => vec![ClientEvent::Effect {
-            entity,
-            effect,
-            ticks,
         }],
         ServerMessage::XpGained { skill, amount } => {
             vec![ClientEvent::XpGained { skill, amount }]
@@ -1312,9 +1232,6 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             cart: true,
         }],
         ServerMessage::Facing { entity, at } => vec![ClientEvent::Facing { entity, at }],
-        ServerMessage::Steered { seq } => vec![ClientEvent::Steered { seq }],
-        ServerMessage::PutBack { to } => vec![ClientEvent::PutBack { to }],
-        ServerMessage::Strides { strides, .. } => vec![ClientEvent::Strides(strides)],
         ServerMessage::Teleported { at } => vec![ClientEvent::Teleported { at }],
         ServerMessage::Departing { to, ticks } => vec![ClientEvent::Departing { to, ticks }],
         ServerMessage::RecoveryCache { cache } => vec![ClientEvent::Cache(cache)],

@@ -10,7 +10,7 @@ const FONT_SIZE := 14
 
 ## Notices kept on screen at once; a newer one pushes the oldest off.
 const MAX := 3
-## From the bottom edge, which leaves the ability bar's place free below.
+## From the bottom edge, clear of the health strip.
 const BOTTOM := 190.0
 const WIDTH := 560.0
 const SECONDS := 3.0

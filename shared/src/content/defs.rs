@@ -1,6 +1,5 @@
 //! The definition types. Later steps add optional fields.
 
-use crate::combat::AbilityKind;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -15,13 +14,12 @@ pub enum Kind {
     Shop,
     Recipe,
     Quest,
-    Ability,
     Stat,
     Container,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 11] = [
+    pub const ALL: [Kind; 10] = [
         Kind::Item,
         Kind::Npc,
         Kind::Object,
@@ -30,7 +28,6 @@ impl Kind {
         Kind::Shop,
         Kind::Recipe,
         Kind::Quest,
-        Kind::Ability,
         Kind::Stat,
         Kind::Container,
     ];
@@ -45,7 +42,6 @@ impl Kind {
             Kind::Shop => "shop",
             Kind::Recipe => "recipe",
             Kind::Quest => "quest",
-            Kind::Ability => "ability",
             Kind::Stat => "stat",
             Kind::Container => "container",
         }
@@ -93,9 +89,6 @@ pub struct ItemDef {
     /// Set for what can be fitted as an implant.
     #[serde(default)]
     pub implant: Option<ImplantDef>,
-    /// Implant charge restored by using it up.
-    #[serde(default)]
-    pub charge: u8,
 }
 
 /// Where an implant goes and what it does there.
@@ -111,10 +104,6 @@ pub struct ImplantDef {
     /// Percent added to the chance to hit.
     #[serde(default)]
     pub accuracy: u32,
-    /// The ability it gives while fitted.
-    #[serde(default)]
-    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "ability")))]
-    pub ability: Option<String>,
 }
 
 /// Fighting stats of a worn item. Only the main hand has a `speed`, in beats, and a `range`: a weapon with one shoots
@@ -542,70 +531,6 @@ pub struct QuestStepDef {
     pub npc: Option<String>,
 }
 
-/// Something a fighter does on purpose, from the ability bar. `kind` says what it does to adrenaline; the rest are its
-/// effects, from a fixed set.
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct AbilityDef {
-    pub name: String,
-    /// What it does, for the ability book.
-    pub description: String,
-    pub kind: AbilityKind,
-    /// The combat stat whose level opens it (`stat.attack`); none for what an implant gives.
-    #[serde(default)]
-    #[cfg_attr(feature = "schema", schemars(extend("x-names" = "stat")))]
-    pub stat: Option<String>,
-    #[serde(default = "one")]
-    pub level: u8,
-    /// Its own wait, in beats, on top of the global one.
-    #[serde(default)]
-    pub cooldown: u32,
-    /// One swing for each, as a percentage of the largest ordinary hit. Without any, it needs no target.
-    #[serde(default)]
-    pub hits: Vec<u32>,
-    /// Added to the accuracy of its swings.
-    #[serde(default)]
-    pub accuracy: u32,
-    #[serde(default)]
-    pub bleed: Option<BleedDef>,
-    /// Beats the target cannot swing for.
-    #[serde(default)]
-    pub stun: u32,
-    #[serde(default)]
-    pub guard: Option<GuardDef>,
-    /// Percentage of maximum health restored.
-    #[serde(default)]
-    pub heal: u32,
-    /// Percent of implant charge it spends.
-    #[serde(default)]
-    pub charge: u8,
-    /// Beats within which the next hit cannot miss.
-    #[serde(default)]
-    pub sure: u32,
-    /// Whether its blows fall on everything beside you that can be fought, not only the one you are at.
-    #[serde(default)]
-    pub around: bool,
-}
-
-/// Damage that follows a hit: `percent` of the largest ordinary hit, spread over `beats`.
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct BleedDef {
-    pub percent: u32,
-    pub beats: u32,
-}
-
-/// Damage taken is cut by `percent` for `beats`.
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct GuardDef {
-    pub percent: u32,
-    pub beats: u32,
-}
-
 /// A value in a definition's `data` table. Whole numbers only: no fraction can differ between machines, and ratios are
 /// written in parts per hundred or thousand.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -716,7 +641,6 @@ pub struct Defs {
     pub shops: BTreeMap<String, ShopDef>,
     pub recipes: BTreeMap<String, RecipeDef>,
     pub quests: BTreeMap<String, QuestDef>,
-    pub abilities: BTreeMap<String, AbilityDef>,
     pub stats: BTreeMap<String, StatDef>,
     pub containers: BTreeMap<String, ContainerDef>,
 }
@@ -761,8 +685,6 @@ impl Defs {
             .collect();
         let made = self.makes();
         found.extend(made.filter_map(|(_, r)| Some((r.stat.clone(), r.level, name(&r.output)?))));
-        let abilities = self.abilities.values();
-        found.extend(abilities.filter_map(|a| Some((a.stat.clone()?, a.level, a.name.clone()))));
         found.sort_by(|a, b| (a.1, &a.2).cmp(&(b.1, &b.2)));
         found.dedup();
         found
@@ -779,7 +701,6 @@ impl Defs {
             Kind::Shop => Box::new(self.shops.keys()),
             Kind::Recipe => Box::new(self.recipes.keys()),
             Kind::Quest => Box::new(self.quests.keys()),
-            Kind::Ability => Box::new(self.abilities.keys()),
             Kind::Stat => Box::new(self.stats.keys()),
             Kind::Container => Box::new(self.containers.keys()),
         }

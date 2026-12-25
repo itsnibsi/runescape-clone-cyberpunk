@@ -15,7 +15,6 @@ impl World {
                 player.path.clear();
                 player.pos = last;
                 player.busy = 0;
-                player.steering.displaced();
                 self.jumped.insert(player.id.0);
                 self.pending_out.push(Outbound {
                     conn: player.conn,
@@ -40,8 +39,6 @@ impl World {
                     step_ticks(running)
                 };
                 player.pos = step;
-                player.steering.free = false;
-                player.steering.spot = None;
                 moves.push(EntityMove {
                     id: player.id.0,
                     steps: vec![step],
@@ -264,7 +261,6 @@ impl World {
         self.end_work(id, "moved");
         if let Some(player) = self.players.get_mut(&id) {
             player.busy = 0;
-            player.steering.displaced();
             player.chasing = None;
             out.push(Outbound {
                 conn: player.conn,

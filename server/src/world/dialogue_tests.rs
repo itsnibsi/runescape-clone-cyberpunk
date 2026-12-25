@@ -526,7 +526,7 @@ fn only_a_dev_server_takes_the_reload_command() {
 }
 
 #[test]
-fn dr_lask_sells_fits_charges_and_takes_out_the_brace() {
+fn dr_lask_sells_fits_and_takes_out_the_brace() {
     let mut t = Town::new(None);
     let c = t.join();
     let medic = t.npc("Dr. Lask");
@@ -570,25 +570,10 @@ fn dr_lask_sells_fits_charges_and_takes_out_the_brace() {
     assert_eq!(fitted(&t), 1);
     assert_eq!(t.carries(c), [(scrip, 50)]);
 
-    // Spent charge is bought back.
-    let id = player(&t);
-    t.w.world.players.get_mut(&id).unwrap().charge = 40;
-    let h = talk(&mut t);
-    assert_options(
-        &h,
-        &[
-            "Charge the brace. (40 scrip)",
-            "Take it out.",
-            "Never mind.",
-        ],
-    );
-    t.pick(c, &h, 0);
-    assert_eq!(t.w.world.players[&id].charge, 100);
-    assert_eq!(t.carries(c), [(scrip, 10)]);
-
     // Out it comes, and fitting it again is free.
     let h = talk(&mut t);
-    t.pick(c, &h, 1);
+    assert_options(&h, &["Take it out.", "Never mind."]);
+    t.pick(c, &h, 0);
     assert_eq!(fitted(&t), 0);
     assert!(t.carries(c).contains(&(brace, 1)));
     let h = talk(&mut t);

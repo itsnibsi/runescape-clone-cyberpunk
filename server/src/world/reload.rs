@@ -54,7 +54,6 @@ impl World {
         self.item_titles = std::mem::take(&mut scene.titles);
         self.var_info = std::mem::take(&mut scene.vars);
         self.recipes = std::mem::take(&mut scene.recipes);
-        self.abilities = std::mem::take(&mut scene.abilities);
         self.bestiary = std::mem::take(&mut scene.bestiary);
         self.unlocks = std::mem::take(&mut scene.unlocks);
         self.buy_backs = std::mem::take(&mut scene.buy_backs);

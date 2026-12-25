@@ -64,8 +64,6 @@ value = 8
 weight_g = 55
 stackable = true
 tradeable = true
-charge = 50
-actions = ["Charge"]
 
 [item.nails]
 model = "neon/items/nails.glb"

@@ -39,7 +39,6 @@ pub(super) fn world() -> TestWorld {
         gear: None,
         heal,
         implant: None,
-        charge: 0,
     };
     let scene = Scene {
         items: [

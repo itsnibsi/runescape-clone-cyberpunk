@@ -31,8 +31,8 @@ CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `ca
   `cargo nextest run -p server` is a faster loop for server work, if installed.
 - **Scenarios:** `studio test --scenarios [--json] [--verbose] [name...]` runs `server/tests/scenarios/*.toml` on the
   tick-stepped `TestWorld`, each twice (timelines and final saves must match). A scenario is a fixture (`[start]`),
-  ordered `[[step]]`s (`talk`, `use_npc`, `interact`, `teleport`, `set_var`, `say`, `make`, `ride`, `equip`, `ability`,
-  `deposit`, `withdraw`, `recover_cache`, `relog`, `wait`; `server/src/scenario.rs`) and `[[expect]]`s (var, item, banked, worn, xp, charge, cache, pos, said; `after = N`).
+  ordered `[[step]]`s (`talk`, `use_npc`, `interact`, `teleport`, `set_var`, `say`, `make`, `ride`, `equip`,
+  `deposit`, `withdraw`, `recover_cache`, `relog`, `wait`; `server/src/scenario.rs`) and `[[expect]]`s (var, item, banked, worn, xp, cache, pos, said; `after = N`).
   Failures print the `[tick/beat]` timeline (`SAY`, `MSG`, `VARS`, `INV`, `STEP`, `SCRIPT` with script cost against
   the 100 000 budget). `cargo test` runs them too.
 - **Chat line:** on a dev build `Tab` after `::` completes the command (whole name when one fits, the shared part when several do, then each further `Tab` cycles the fits).
@@ -48,7 +48,7 @@ CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `ca
   something usable or someone in it, buildings with no reachable side, usable things with room for fewer than 3 people, one-tile
   corridors 5+ long, lamps stacked on one tile, and with `--area` the walkable ground over 12 tiles from any lamp, plus a
   character plan sheet of the area (north up). Run it on a copy of `content/` with `--write` applied if ids are mid-edit.
-- **Load benchmark:** `cargo run --release -p server --bin bench_tick -- [--players 1,50,200,500] [--npcs 100] [--ticks 200] [--seed 1] [--area 120] [--activity 10] [--steering 0] [--online] [--json]`
+- **Load benchmark:** `cargo run --release -p server --bin bench_tick -- [--players 1,50,200,500] [--npcs 100] [--ticks 200] [--seed 1] [--area 120] [--activity 10] [--online] [--json]`
   populates the real content world with N seeded players doing walk/gather/fight/chat and prints mean, p95, p99 and max per stage group
   plus encode time; exit 1 if p99 is over 50 ms. Equal `digest` and `out` lines mean two builds behave identically. `docs/tech/performance.md`.
 - **Route benchmark:** `studio bench-route [--json]` (a release build of `server/src/bin/bench_route.rs`) puts a player at Junction,
@@ -80,7 +80,7 @@ CI (`.github/workflows/ci.yml`) runs the tests with `cargo nextest run` plus `ca
 - `cargo run -p content-check` checks content and scripts, every problem with its file and line, and lists texts that still say TODO; `-- --write` after adding content (ids, typings, schemas);
   `-- --rename <old> <new>`, `-- --retire <key>`; never edit `ids.lock` by hand. `--json`, `--index`, `--quests`.
 - The data editor (`F6` in the game) does what `studio new` does with forms; `studio new` is for scripts and terminals.
-- `studio new <item|npc|object|resource|recipe|shop|ability|skill|quest> <name> [--at x y]` writes starter content that
+- `studio new <item|npc|object|resource|recipe|shop|skill|quest> <name> [--at x y]` writes starter content that
   passes `content-check` (into `content/data/`; a quest also gets a script and a scenario). `--at` also stands an npc,
   object, resource or shopkeeper on that tile of the map. A new item gets a placeholder model and icon.
 - `studio content-index`, `studio quest-graph`: JSON for the Jig Content and Quests tabs.

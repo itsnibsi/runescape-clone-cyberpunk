@@ -11,7 +11,6 @@ const STARTS := {
 	"quest": {"name": "", "stages": {"not_started": 0, "started": 1, "done": 2}, "region": "", "start": "TODO: where to take it up.", "giver": "",
 		"log": [{"at": [1], "text": "TODO: what has happened so far."}],
 		"steps": [{"at": [1], "text": "TODO: what to do next", "places": [[0, 0, 0]]}], "done": [{"at": [2], "rewards": ["TODO: what they get"]}]},
-	"ability": {"name": "", "description": "TODO: what it does.", "kind": "basic", "stat": "stat.strength", "level": 1, "cooldown": 14, "hits": [100]},
 }
 
 const QUEST_SCRIPT := """-- {title}. Stage.{quest}: {stages}.

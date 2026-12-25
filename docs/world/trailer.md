@@ -74,8 +74,9 @@ controls; it says what a player with a few hundred hours would say. Shots: `clie
 | 2:32 | LAST NEON | Skills that feed each other. Fights you can read. Nothing for sale. |
 | 2:40 | back in the yard, and there are two of them | HALKA SAID ONE. |
 
-**True and not true.** Every picture is the running game. The fights are real ones, against the real creature: the film crew's `parry`
-answers a mark as a person would, and no blow, dodge or kill is staged. But the character's levels and gear were given by developer
+**True and not true.** Every picture is the running game. The fights are real ones, against the real creature: the film crew
+answered each mark as a person would, and no blow, dodge or kill is staged. The fighting is how it was until 2026-12-25, with parries and
+abilities (ADR 0041): film it again and it looks different, and the lines about the orange mark no longer hold. But the character's levels and gear were given by developer
 command, the levels lowered so that the fight lasts; the tower's upper bands were switched on (nothing in the game earns them yet); the
 second Shunter was spawned (there is one); and Halka's lines are the game's, in another order. The market and the City are shown and have little to do in them yet.
 

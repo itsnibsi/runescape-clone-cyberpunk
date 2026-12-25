@@ -103,7 +103,7 @@ func _init(overlays: Dictionary = {}, developer := false, binds: Variant = null,
 	var sound := _page("Sound")
 	for entry: Array in [["volume", "Everything", "The whole game."],
 			["air_volume", "Weather and places", "Rain, wind, crickets and the hum of a town."],
-			["fight_volume", "Fighting", "Blows, parries and the warning before a heavy one."]]:
+			["fight_volume", "Fighting", "Blows, misses and the warning before a heavy one."]]:
 		var loud := HSlider.new()
 		var readout := Label.new()
 		sound.add_child(_heading(entry[1]))

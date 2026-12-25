@@ -40,9 +40,6 @@ func run(_args: PackedStringArray) -> void:
 	var unlived: Variant = _life()
 	if not (unlived is String and unlived.is_empty()):
 		return _fail(str(unlived))
-	var handy: Variant = _auto_bar()
-	if not (handy is String and handy.is_empty()):
-		return _fail(str(handy))
 	var ringless: Variant = _target_ring()
 	if not (ringless is String and ringless.is_empty()):
 		return _fail(str(ringless))
@@ -101,7 +98,7 @@ func run(_args: PackedStringArray) -> void:
 	var hidden: Variant = _tree_steps_aside()
 	if not (hidden is String and hidden.is_empty()):
 		return _fail(str(hidden))
-	var twice: Variant = _ability_presses()
+	var twice: Variant = _item_notes()
 	if not (twice is String and twice.is_empty()):
 		return _fail(str(twice))
 	var garbled: Variant = _counts()
@@ -331,18 +328,18 @@ func _readouts() -> Variant:
 		return "a tram stayed after its rider left view"
 	var hud: Control = load("res://scripts/ui/combat_hud.gd").new()
 	add_child(hud)
-	var dog := {"name": "Feral dog", "level": 3, "current": 12, "max": 40, "effects": "Bleeding"}
+	var dog := {"name": "Feral dog", "level": 3, "current": 12, "max": 40}
 	hud.engage(7)
 	hud.show_target(dog, Vector2(640, 300), 0.1)
 	if hud._name.get_parent() == null or hud._name.text != "Feral dog":
 		return "the strip has no name in it"
-	if hud.target_text() != "Feral dog (level-3) 12/40 Bleeding":
+	if hud.target_text() != "Feral dog (level-3) 12/40":
 		return "the enemy strip says '%s'" % hud.target_text()
 	if hud.strip_rect().size.y > 80.0 or hud.strip_rect().size.x > 260.0:
 		return "the enemy strip is too big: %s" % hud.strip_rect().size
 	if hud.strip_rect().end.y > 300.0 or absf(hud.strip_rect().get_center().x - 640.0) > 1.0:
 		return "the enemy strip is not over the target's head: %s" % hud.strip_rect()
-	var unhurt := {"name": "Feral dog", "level": 3, "current": -1, "max": -1, "effects": ""}
+	var unhurt := {"name": "Feral dog", "level": 3, "current": -1, "max": -1}
 	hud.show_target(unhurt, Vector2(640, 300), 0.1)
 	if hud.target_text() != "Feral dog (level-3)" or hud._fill != 1.0:
 		return "an unhurt target shows '%s' at %s" % [hud.target_text(), hud._fill]
@@ -353,18 +350,12 @@ func _readouts() -> Variant:
 	hud.show_target(dog, Vector2(640, 300), hud.QUIET_SECONDS + 0.1)
 	if hud.target_text() != "" or hud.target != -1:
 		return "a quiet target stayed"
-	hud.show_self({"Guarding": 4.2, "Bleeding": 1.0}, 25, 100, Vector2(600, 600), 0.1)
+	hud.show_self(25, 100, 0.1)
 	if not hud.warning():
 		return "no warning at a quarter health"
-	if not hud.own.visible or hud.own.texts() != ["Bleeding 1", "Guarding 5"]:
-		return "the effect icons read %s" % [hud.own.texts()]
-	if "Bleeding" not in hud.own._get_tooltip(Vector2(4.0, 4.0)):
-		return "the first effect icon says '%s'" % hud.own._get_tooltip(Vector2(4.0, 4.0))
-	hud.show_self({}, 26, 100, Vector2(600, 600), 0.1)
+	hud.show_self(26, 100, 0.1)
 	if hud.warning() or hud.is_low(0, 100):
 		return "a warning when not badly hurt"
-	if hud.own.visible:
-		return "effect icons stayed with nothing in effect"
 	var skills: Control = load("res://scripts/ui/skills_panel.gd").new()
 	skills.unlocks = [{"skill": "Fishing", "level": 5, "name": "carp"}, {"skill": "Fishing", "level": 15, "name": "eel"},
 		{"skill": "Cooking", "level": 6, "name": "stew"}]
@@ -377,30 +368,14 @@ func _readouts() -> Variant:
 	await get_tree().process_frame
 	return ""
 
-## A press shows at once: next if it can be used, armed if not, and pressing it again takes it back.
-func _ability_presses() -> Variant:
-	var state: RefCounted = load("res://scripts/ui/ability_state.gd").new()
-	state.list = [{"id": 1, "key": "a", "skill": "Strength", "level": 1, "cost": 0},
-		{"id": 2, "key": "b", "skill": "Strength", "level": 1, "cost": 50}]
-	state.press(2)
-	state.press(1)
-	if state.queued != 1 or state.armed != 2:
-		return "a press shows next %d, armed %d" % [state.queued, state.armed]
-	state.press(1)
-	state.press(2)
-	if state.queued != 0 or state.armed != 0:
-		return "pressing again leaves next %d, armed %d" % [state.queued, state.armed]
-	state.set_queued(1, 2)
-	state.press(1)
-	state.refused()
-	if state.queued != 1 or state.armed != 2:
-		return "a refusal does not put back what the server said"
+## What is said of an item under the pointer, and what completes a line.
+func _item_notes() -> Variant:
 	var note := _gear_note_check()
 	if note.is_empty():
 		note = _completion_check()
 	if note.is_empty():
 		note = _inspector_check()
-	return note if not note.is_empty() else _implant_presses()
+	return note
 
 ## Tab on a `::` command in the chat line: one fit completes, several go as far as they agree, none leave it be.
 func _completion_check() -> String:
@@ -487,24 +462,6 @@ func _gear_note_check() -> String:
 	if gear_note.call({"damage": 3, "speed": 3}, {"damage": 3, "speed": 4}) \
 			!= [["-1 Speed", theme.BETTER]]:
 		return "a weapon is not compared stat by stat"
-	return ""
-
-## An implant's ability needs its implant and charge: without them a press waits for nothing.
-func _implant_presses() -> String:
-	var state: RefCounted = load("res://scripts/ui/ability_state.gd").new()
-	var def := {"id": 3, "key": "c", "kind": "Implant", "skill": "", "level": 1, "cost": 0, "charge": 15}
-	state.list = [def]
-	state.press(3)
-	if state.affordable(def) or state.queued != 0 or state.armed != 0:
-		return "an ability nothing gives can be used"
-	state.set_given([3])
-	state.set_charge(10)
-	if state.affordable(def):
-		return "an implant ability needs no charge"
-	state.set_charge(15)
-	state.press(3)
-	if state.queued != 3:
-		return "a charged implant ability is not next"
 	return ""
 
 ## How many items, and how much money, are written. Shortening never rounds up.
@@ -1095,21 +1052,6 @@ func _life() -> Variant:
 		return "the life record reads %s" % [read]
 	return ""
 
-## What is sent as automatic is what is marked and on the bar, in the bar's order.
-func _auto_bar() -> Variant:
-	var state: RefCounted = load("res://scripts/ui/ability_state.gd").new()
-	state.list = [{"id": 7, "key": "a", "skill": "Strength", "level": 1, "cost": 0},
-		{"id": 8, "key": "b", "skill": "Strength", "level": 1, "cost": 0},
-		{"id": 9, "key": "c", "skill": "Strength", "level": 1, "cost": 0}]
-	var bar: Control = load("res://scripts/ui/ability_bar.gd").new(state)
-	bar.slots = ["c", "", "a", "b"]
-	bar.auto = ["a", "c", "gone"]
-	var ids: PackedInt64Array = bar.auto_ids()
-	bar.free()
-	if ids != PackedInt64Array([9, 7]):
-		return "the bar would send %s as automatic" % [ids]
-	return ""
-
 ## Whoever we are fighting has a ring under them, and only while we are.
 func _target_ring() -> Variant:
 	var view: Node3D = load("res://scripts/entity_view.gd").new()
@@ -1443,31 +1385,6 @@ XP: 14,000,000" or panel.total() != 99:
 		return "drops stayed: %s" % [drops.texts()]
 	drops.queue_free()
 
-	# The abilities book: tabs by style, a grid, the detail of the one pointed at.
-	var shared: RefCounted = load("res://scripts/ui/ability_state.gd").new()
-	var def := func(id: int, key: String, name: String, skill: String, level: int, kind := "Basic") -> Dictionary:
-		return {"id": id, "key": key, "name": name, "description": "Does it.", "kind": kind, "skill": skill,
-			"level": level, "cooldown": 3.0, "cost": 0, "targeted": false, "charge": 20}
-	shared.list = [def.call(1, "ability.jab", "Jab", "Attack", 1), def.call(2, "ability.one_two", "One-two", "Attack", 10),
-		def.call(3, "ability.brace", "Brace", "Defence", 5), def.call(4, "ability.clamp", "Clamp", "", 1, "Implant")]
-	var book: Control = load("res://scripts/ui/ability_book.gd").new(shared)
-	add_child(book)
-	book.size = Vector2(212, 328)
-	shared.set_levels({"Attack": 1, "Defence": 1})
-	await get_tree().process_frame
-	if book.tabs() != ["Attack", "Defence", "Implants"] or book.current_tab() != "Attack":
-		return "the book's tabs are %s on %s" % [book.tabs(), book.current_tab()]
-	for key: String in ["ability.jab", "ability.one_two", "ability.clamp"]:
-		if not book.keys_shown().has(key):
-			return "the book lists %s, not %s" % [book.keys_shown(), key]
-	book.show_ability("ability.clamp")
-	if book.current_tab() != "Implants":
-		return "the book is on %s after showing an implant" % book.current_tab()
-	book.select_tab("Attack")
-	var tip: String = book.tooltip("ability.one_two")
-	if not tip.begins_with("One-two") or "Needs Attack 10." not in tip:
-		return "pointing at One-two says %s" % tip
-	book.queue_free()
 	var markup_problem: String = load("res://scripts/markup.gd").check()
 	if not markup_problem.is_empty():
 		return markup_problem
@@ -1517,17 +1434,13 @@ func _fighting() -> Variant:
 		return "the bar reads %s, not 0.75" % view.health_bar()
 	view.show_hit(12)
 	view.show_hit(0, "miss")
-	view.show_hit(5, "guarded")
-	view.show_hit(9, "sure")
-	view.show_hit(3, "over_time")
-	view.show_hit(0, "parried")
-	if view.hit_count() != 6:
-		return "%d hit numbers, not 6" % view.hit_count()
+	if view.hit_count() != 2:
+		return "%d hit numbers, not 2" % view.hit_count()
 	var looks := []
-	for kind in ["hit", "miss", "guarded", "sure", "over_time", "parried"]:
+	for kind in ["hit", "miss"]:
 		looks.append(view.hit_look(7, kind))
 	var texts := looks.map(func(l: Array) -> String: return l[0])
-	if texts != ["7", "-", "7", "7", "7", "7"]:
+	if texts != ["7", "-"]:
 		return "hit kinds read as %s" % [texts]
 	var colours := looks.map(func(l: Array) -> Color: return l[1])
 	for i in colours.size():
@@ -2270,9 +2183,8 @@ func _manager() -> Variant:
 		return "a locked window alone still has a title bar"
 	manager.set_locked(false)
 
-	# Saved arrangements: kept in the layout text, bringing back where windows were and leaving the lock and the bar be.
+	# Saved arrangements: kept in the layout text, bringing back where windows were and leaving the lock be.
 	manager.apply(_arranged({"messages": Rect2(300, 300, 300, 160)}, "messages"))
-	manager.set_bar_slots(["strike"])
 	if manager.slot_saved("1") or manager.load_slot("1"):
 		return "an empty layout slot loaded"
 	manager.save_slot("1")
@@ -2281,10 +2193,8 @@ func _manager() -> Variant:
 	if at.call("messages").position == Vector2(300, 300):
 		return "the window did not move before loading the slot"
 	manager.apply(manager.serialize())
-	if not manager.slot_saved("1") or not manager.load_slot("1") or at.call("messages") != Rect2(300, 300, 300, 160) \
-			or manager.bar_slots() != ["strike"]:
-		return "layout slot 1 brought back %s, bar %s" % [at.call("messages"), manager.bar_slots()]
-	manager.set_bar_slots([])
+	if not manager.slot_saved("1") or not manager.load_slot("1") or at.call("messages") != Rect2(300, 300, 300, 160):
+		return "layout slot 1 brought back %s" % [at.call("messages")]
 	var stuck: Variant = await _ribbon(manager, sent)
 	if stuck != "":
 		return stuck

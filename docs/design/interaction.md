@@ -16,7 +16,7 @@ Code: `client/scripts/` (`world_view.gd`, `interaction.gd`, `context_menu.gd`, `
 - **Tooltip** beside the pointer says what a left click does, in the world and over carried items. Plain walking says
   nothing, except while using an item. Hidden under the menu, the `Esc` screen, interface editing, a drag, a camera
   turn or a pointer outside the game. It never takes the mouse.
-- **Left click** does the first menu entry if it is an option, else walks if that is asked for (Steering). The tooltip and highlight show
+- **Left click** does the first menu entry if it is an option, else walks. The tooltip and highlight show
   which. Only something with an option lights up; scenery you can merely examine does not. Hovering never marks the
   ground.
 - **Click marks** (`ground_marker.gd`): corner brackets on a walk destination until arrival, none on a tile the walk
@@ -70,7 +70,7 @@ Code: `server/src/world/npc.rs`; numbers are constants there.
   `scripting.md`.
 
 ## Controls
-Code: `client/scripts/mouse_look.gd`, `steering.gd` (the dodge), `near_action.gd`, `camera_rig.gd`; `shared/src/steer.rs`; `server/src/world/steering.rs`. Why: ADR 0040. All keys can be changed.
+Code: `client/scripts/mouse_look.gd`, `near_action.gd`, `camera_rig.gd`. Why: ADR 0040. All keys can be changed.
 - **Mouse:** a press acts at once. Left walks there or does the first thing on what is under it; held on the ground it goes on after the pointer, a new order at most every 0.2 s. Right
   opens the menu. The wheel zooms.
 - **Camera:** `W A S D`, the arrows or a middle-drag turn and tilt it; 5 to 32 m, 14 m at 42 degrees to begin with. It never turns by itself. The ground brings it in, and walls only when

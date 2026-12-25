@@ -150,7 +150,6 @@
         "character",
         "journal",
         "combat",
-        "abilities",
         "messages"
       ]
     },
@@ -606,7 +605,6 @@
         "equipment.slots",
         "implants.slots",
         "implants.load",
-        "implants.charge",
         "skills.health",
         "skills.total",
         "skills.tiles",
@@ -628,7 +626,6 @@
         "journal.filter",
         "journal.order",
         "journal.quests",
-        "abilities.book",
         "messages.lines",
         "bank.slots",
         "shop.slots",

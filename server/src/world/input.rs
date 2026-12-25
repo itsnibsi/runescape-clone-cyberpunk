@@ -10,53 +10,29 @@ impl World {
     /// player's latest valid order is kept, and a single pathfind per player runs afterwards.
     pub(super) fn stage_input(&mut self, inputs: Vec<WorldInput>, out: &mut Vec<Outbound>) {
         let mut handled: BTreeMap<ConnId, usize> = BTreeMap::new();
-        let mut steered: BTreeMap<ConnId, usize> = BTreeMap::new();
         let mut orders: BTreeMap<PlayerId, Order> = BTreeMap::new();
-        // Heard after the orders, so that a press sent with an attack has a target.
-        let mut presses: BTreeMap<PlayerId, u32> = BTreeMap::new();
         for input in inputs {
             match input {
                 WorldInput::Join(conn, profile) => self.join(conn, *profile, out),
                 WorldInput::Leave(conn) => {
                     if let Some(id) = self.line_ended(conn, true, out) {
                         orders.remove(&id);
-                        presses.remove(&id);
                     }
                 }
                 WorldInput::Lost(conn) => {
                     if let Some(id) = self.line_ended(conn, false, out) {
                         orders.remove(&id);
-                        presses.remove(&id);
                     }
                 }
                 WorldInput::TakeOver(conn, key, rank, muted_until) => {
                     if let Some(id) = self.take_over(conn, &key, (rank, muted_until), out) {
                         // Asked for by whoever had it before.
                         orders.remove(&id);
-                        presses.remove(&id);
                     }
                 }
                 WorldInput::Order(order) => {
                     if let Some(id) = self.order(order, out) {
                         orders.remove(&id);
-                        presses.remove(&id);
-                    }
-                }
-                WorldInput::Intent(
-                    conn,
-                    ClientMessage::Steer {
-                        seq,
-                        turn,
-                        to,
-                        facing,
-                    },
-                ) => {
-                    let n = steered.entry(conn).or_insert(0);
-                    *n += 1;
-                    if *n <= steering::MAX_STEERS_PER_TICK
-                        && let Some(id) = self.at_the_keys(conn)
-                    {
-                        self.steer(id, (seq, turn), to, facing, out);
                     }
                 }
                 WorldInput::Intent(conn, msg) => {
@@ -125,20 +101,10 @@ impl World {
                         self.equip(id, slot);
                     } else if let ClientMessage::Eat { slot } = msg {
                         self.eat(id, slot, out);
-                    } else if let ClientMessage::UseCell { slot } = msg {
-                        self.use_cell(id, slot, out);
-                    } else if let ClientMessage::UseAbility { ability } = msg {
-                        presses.insert(id, ability);
-                    } else if let ClientMessage::SetAutoAbilities { abilities } = msg {
-                        self.set_auto_abilities(id, abilities);
                     } else if let ClientMessage::Ride { stop } = msg {
                         if self.ride(id, stop, out) {
                             self.cancel_jump(id, out);
                         }
-                    } else if matches!(msg, ClientMessage::Dodge) {
-                        self.dodge(id);
-                    } else if matches!(msg, ClientMessage::Parry) {
-                        self.parry(id);
                     } else if matches!(msg, ClientMessage::SkipArrival) {
                         self.skip_arrival(id);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
@@ -201,11 +167,8 @@ impl World {
             } else {
                 // Walking off, or setting about something, calls a jump off.
                 self.cancel_jump(id, out);
-                self.obey(id, order, out);
+                self.obey(id, order);
             }
-        }
-        for (id, ability) in presses {
-            self.press_ability(id, ability);
         }
     }
 
@@ -279,7 +242,6 @@ impl World {
                 pending: None,
                 chasing: None,
                 busy: 0,
-                steering: steering::Steering::default(),
                 instant_move: false,
                 god: false,
                 played: 0,
@@ -310,28 +272,17 @@ impl World {
                 work_sent: None,
                 animating: None,
                 creature: combat::Creature::default(),
-                adrenaline: 0,
-                last_ability: 0,
-                adrenaline_sent: Some(0),
-                queued: None,
-                armed: None,
-                auto: Vec::new(),
-                queued_sent: Some((None, None)),
-                cooldowns: BTreeMap::new(),
-                waits_dirty: false,
                 implants_dirty: !profile.implants.is_empty(),
                 implants: Container::from_items(
                     self.layout.implants.slot_count(),
                     &profile.implants,
                 ),
-                charge: profile.charge.min(CHARGE_MAX),
                 lost: profile.lost.clone(),
                 lost_told: Vec::new(),
                 known_stops: match &profile.known_stops {
                     Some(known) => known.iter().copied().collect(),
                     None => self.stops.iter().map(|s| s.object).collect(),
                 },
-                charge_sent: None,
                 cache_dirty: profile.cache.is_some(),
                 cache: profile.cache,
                 riding: false,

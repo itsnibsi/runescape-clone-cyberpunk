@@ -150,7 +150,7 @@ static func quest_events(timeline: Array, quest: Dictionary) -> Array:
 					kind = "QUEST_STARTED"
 				last = value
 				out.append({"tick": event.tick, "beat": event.beat, "kind": kind, "value": value, "text": "%d  %s" % [value, label]})
-			"INV", "CHARGE":
+			"INV":
 				continue
 			_:
 				out.append(event)

@@ -1,5 +1,5 @@
 extends LineEdit
-## A line of text to type in. Enter or a click anywhere else leaves it, or the ability and camera keys would go on typing.
+## A line of text to type in. Enter or a click anywhere else leaves it, or the camera keys would go on typing.
 
 ## Another decides when it is left, as the chat does.
 var stays := false

@@ -57,28 +57,12 @@ impl World {
                 h.u64(u64::from(b));
             }
             h.tile(p.pos);
-            h.u64(u64::from(p.adrenaline));
-            h.u64(u64::from(p.charge));
             for s in p.implants.items() {
                 h.u64(u64::from(s.item));
-            }
-            h.u64(p.last_ability);
-            h.u64(u64::from(p.queued.unwrap_or(0)));
-            h.u64(u64::from(p.armed.unwrap_or(0)));
-            for &ability in &p.auto {
-                h.u64(u64::from(ability));
-            }
-            for (&ability, &ready) in &p.cooldowns {
-                h.u64(u64::from(ability));
-                h.u64(ready);
             }
             h.u64(u64::from(p.run));
             h.u64(u64::from(p.riding));
             h.u64(p.busy);
-            if let Some(at) = p.steering.free.then(|| p.spot()).flatten() {
-                h.u64(u64::from(at.x.cast_unsigned()));
-                h.u64(u64::from(at.y.cast_unsigned()));
-            }
             h.u64(p.chat_ready);
             // Only when there is one, so that a world without operators hashes as it did.
             if let Some(until) = p.muted_until {

@@ -43,7 +43,6 @@ pub(super) fn parts() -> (Scene, CollisionMap) {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     };
     for (key, id) in [
         ("item.scrap_steel", SCRAP),

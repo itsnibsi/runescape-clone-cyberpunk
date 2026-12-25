@@ -8,12 +8,11 @@ use super::player::PlayerId;
 use super::{Outbound, World};
 use shared::commands::COMMANDS;
 use shared::coords::TileCoord;
-use shared::protocol::{Effect, HitKind};
+use shared::protocol::HitKind;
 use std::collections::BTreeMap;
 use std::path::Path;
 
 /// Longest effect asked for, in seconds.
-const MOST_SECONDS: u32 = 600;
 /// Most bookmarks kept, so a typo in a loop cannot fill the disk.
 const MOST_MARKS: usize = 100;
 
@@ -70,18 +69,6 @@ fn hit_kind(word: &str) -> Option<HitKind> {
     Some(match word {
         "hit" => HitKind::Hit,
         "miss" => HitKind::Miss,
-        "guarded" => HitKind::Guarded,
-        "sure" => HitKind::Sure,
-        "overtime" => HitKind::OverTime,
-        _ => return None,
-    })
-}
-
-fn effect_named(word: &str) -> Option<Effect> {
-    Some(match word {
-        "bleeding" => Effect::Bleeding,
-        "stunned" => Effect::Stunned,
-        "guarding" => Effect::Guarding,
         _ => return None,
     })
 }
@@ -103,7 +90,7 @@ impl World {
         mut words: impl Iterator<Item = &'a str>,
         out: &mut Vec<Outbound>,
     ) {
-        let usage = "Usage: ::hit <hit|miss|guarded|sure|overtime> [n]";
+        let usage = "Usage: ::hit <hit|miss> [n]";
         let kind = words.next().and_then(hit_kind);
         let damage = match words.next().map(str::parse::<u32>) {
             None => Some(if kind == Some(HitKind::Miss) { 0 } else { 5 }),
@@ -158,37 +145,6 @@ impl World {
             now.saturating_add(amount).min(max)
         };
         self.tell_health(id.0);
-    }
-
-    /// `::effect <bleeding|stunned|guarding> [seconds]` shows an effect on your target or you. Only shown: nothing is applied.
-    pub(super) fn effect_command<'a>(
-        &mut self,
-        id: PlayerId,
-        mut words: impl Iterator<Item = &'a str>,
-        out: &mut Vec<Outbound>,
-    ) {
-        let effect = words.next().and_then(effect_named);
-        let seconds = match words.next().map(str::parse::<u32>) {
-            None => Some(6),
-            Some(Ok(n)) if (1..=MOST_SECONDS).contains(&n) => Some(n),
-            Some(_) => None,
-        };
-        let (Some(effect), Some(seconds)) = (effect, seconds) else {
-            if let Some(player) = self.players.get(&id) {
-                tell(
-                    player,
-                    "Usage: ::effect <bleeding|stunned|guarding> [seconds]",
-                    out,
-                );
-            }
-            return;
-        };
-        let entity = self.dev_subject(id);
-        self.combat_events.push(Event::Effect {
-            entity,
-            effect,
-            ticks: seconds * 10,
-        });
     }
 
     /// `::mark <name>`, `::marks`, `::unmark <name>`.

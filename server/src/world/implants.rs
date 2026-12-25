@@ -1,15 +1,12 @@
-//! Implants: moving them between the inventory and the implant slots, what a fitted one adds, and the charge its
-//! ability spends. Only Dr. Lask fits them, through scripts.
+//! Implants: moving them between the inventory and the implant slots, what a fitted one adds (its load, its accuracy).
+//! Only Dr. Lask fits them, through scripts.
 
 use super::items::FULL;
 use super::player::{Player, PlayerId};
 use super::{Outbound, World, save_of};
 use crate::persist::AuditEntry;
-use shared::implant::CHARGE_MAX;
 use shared::protocol::ServerMessage;
 use shared::stats::StatId;
-
-const CHARGED: &str = "Your charge is full.";
 
 impl World {
     fn load_of(&self, player: &Player) -> u32 {
@@ -74,69 +71,11 @@ impl World {
         true
     }
 
-    /// Whether something fitted gives this ability.
-    pub(super) fn gives_ability(&self, player: &Player, ability: u32) -> bool {
-        player.implants.items().iter().any(|s| {
-            let implant = self.item_info.get(&s.item).and_then(|i| i.implant);
-            implant.is_some_and(|i| i.ability == Some(ability))
-        })
-    }
-
     /// What the fitted implants add to the chance to hit, in percent.
     pub(super) fn implant_boost(&self, player: &Player) -> u32 {
         let fitted = player.implants.items().into_iter();
         let boosts = fitted.filter_map(|s| Some(self.item_info.get(&s.item)?.implant?.accuracy));
         boosts.sum()
-    }
-
-    /// Fill the charge. `false` if it was full already.
-    pub(super) fn recharge(&mut self, id: PlayerId) -> bool {
-        let Some(player) = self.players.get_mut(&id) else {
-            return false;
-        };
-        if player.charge >= CHARGE_MAX {
-            return false;
-        }
-        player.charge = CHARGE_MAX;
-        let save = save_of(player);
-        self.saves.push(save);
-        true
-    }
-
-    /// Spend the charge cell in an inventory slot. Never wasted on a full charge.
-    pub(super) fn use_cell(&mut self, id: PlayerId, slot: u8, out: &mut Vec<Outbound>) {
-        let tick = self.tick;
-        let Some(player) = self.players.get_mut(&id) else {
-            return;
-        };
-        let Some(stack) = player.inventory.get(usize::from(slot)) else {
-            return;
-        };
-        let restores = self.item_info.get(&stack.item).map_or(0, |i| i.charge);
-        if restores == 0 {
-            return;
-        }
-        if player.charge >= CHARGE_MAX {
-            return out.push(Outbound {
-                conn: player.conn,
-                msg: ServerMessage::GameMessage {
-                    text: CHARGED.into(),
-                    speaker: None,
-                },
-            });
-        }
-        player.inventory.remove(usize::from(slot), 1);
-        player.charge = player.charge.saturating_add(restores).min(CHARGE_MAX);
-        player.inventory_dirty = true;
-        let mut save = save_of(player);
-        save.audit.push(AuditEntry {
-            tick,
-            character_id: Some(player.character_id),
-            item: stack.item,
-            count: -1,
-            reason: "charge",
-        });
-        self.saves.push(save);
     }
 
     /// Save `id` now, with the implant that moved.
@@ -157,7 +96,7 @@ impl World {
         self.saves.push(save);
     }
 
-    /// Stage 8: what is fitted and the charge, to whom they belong, when they change.
+    /// Stage 8: what is fitted, to whom it belongs, when it changes.
     pub(super) fn stage_implant_views(&mut self, out: &mut Vec<Outbound>) {
         for player in self.players.values_mut() {
             let conn = player.conn;
@@ -166,15 +105,6 @@ impl World {
                     conn,
                     msg: ServerMessage::Implants {
                         items: player.implants.items(),
-                    },
-                });
-            }
-            if player.charge_sent != Some(player.charge) {
-                player.charge_sent = Some(player.charge);
-                out.push(Outbound {
-                    conn,
-                    msg: ServerMessage::Charge {
-                        percent: player.charge,
                     },
                 });
             }

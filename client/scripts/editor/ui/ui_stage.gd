@@ -141,7 +141,6 @@ func _fill() -> void:
 	var implants := all.filter(func(id: int) -> bool: return _library.item(id).get("load", 0) > 0)
 	built.fill("implants.slots", range(implants.size()).map(func(slot: int) -> Dictionary: return {"slot": slot, "item": implants[slot], "count": 1}))
 	built.tell("implants.load", "Load 2 / 8")
-	built.tell("implants.charge", "Charge 45%")
 	for line: Array in [["level", "34"], ["health", "72/100"], ["max_hit", "21"], ["accuracy", "+6"], ["armour", "+12"],
 			["playtime", "3 h 20 min"], ["gathered", "412"], ["made", "87"], ["felled", "33"], ["knocked_out", "2"]]:
 		built.tell("character." + line[0], line[1])
@@ -152,7 +151,6 @@ func _fill() -> void:
 	built.fill_list("skills.ladder", ["A level and what it opens", "Another"].map(_card))
 	built.fill_list("journal.quests", [["new", "Not begun yet"], ["active", "Under way"], ["done", "Finished"]].map(func(quest: Array) -> Control:
 		return JournalPanel.quest_button_for(quest[1], quest[0])))
-	built.fill_list("abilities.book", ["A style of fighting", "Its abilities", "Another style", "Its abilities"].map(_card))
 	built.fill_list("messages.lines", ["What the game says", "What a player says"].map(_card))
 	built.fill("bank.slots", some.call(60))
 	built.fill("shop.slots", some.call(30))

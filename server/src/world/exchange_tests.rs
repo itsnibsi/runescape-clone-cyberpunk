@@ -50,7 +50,6 @@ fn world_with(items: &[(u32, &str, bool, bool)], exchange: Option<Rules>) -> Tes
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     };
     let scene = Scene {
         items: (items.iter())

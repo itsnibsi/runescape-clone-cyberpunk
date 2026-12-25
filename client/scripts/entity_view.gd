@@ -66,8 +66,6 @@ var _strike: Tween
 var _bar_left := 0.0
 var _health := Vector2i(-1, -1)
 var _hits := []  # [label, age]
-var _effects := {}  # word -> seconds left
-var _effect_label: Label3D
 var _tag_height := 0.0
 var _tag: Label3D
 var _role: Label3D
@@ -125,10 +123,6 @@ func set_life(key: String) -> void:
 		_life = Life.new()
 		_life.setup(self, _character, key)
 
-## Whether it was told to face something, and so may not face the way it steers.
-func looking() -> bool:
-	return _look != null
-
 func facing() -> float:
 	return _facing
 
@@ -149,7 +143,7 @@ func settle(turned: Variant, shift: Vector3) -> void:
 	_tag_height = _character.height() + 0.3
 	var over := shift.rotated(Vector3.UP, -_facing)  # the labels turn with the entity
 	_tag.position = Vector3(over.x, _tag_height, over.z)
-	for label: Label3D in [_role, _mark, _speech, _effect_label]:
+	for label: Label3D in [_role, _mark, _speech]:
 		if label != null:
 			label.position = _tag.position
 	if _bar != null:
@@ -207,11 +201,6 @@ func _process(delta: float) -> void:
 		_bar_left -= delta
 		if _bar_left <= 0.0 and _health.x >= _health.y:
 			_show_bar(false)
-	for word: String in _effects.keys():
-		_effects[word] -= delta
-		if _effects[word] <= 0.0:
-			_effects.erase(word)
-			_write_effects()
 	for hit: Array in _hits.duplicate():
 		hit[1] += delta
 		var holder: Node3D = hit[0]
@@ -298,35 +287,10 @@ func _show_bar(on: bool) -> void:
 	var lift := BAR_CLEARANCE if on else 0.0
 	_tag.offset.y = lift
 	_speech.offset.y = 20.0 + lift
-	if _effect_label != null:
-		_effect_label.offset.y = -22.0 + lift
-
-## `word` is true of them for the next `seconds`: floated over the name until art says it better.
-func show_effect(word: String, seconds: float) -> void:
-	if _effect_label == null:
-		_effect_label = OverheadLabel.new()
-		_effect_label.font_size = SPEECH_FONT_SIZE - 8
-		_effect_label.modulate = Color(1.0, 0.72, 0.30)
-		_effect_label.position.y = _tag_height
-		_effect_label.offset = Vector2(0.0, -22.0 + (BAR_CLEARANCE if _bar != null and _bar.visible else 0.0))
-		add_child(_effect_label)
-	_effects[word] = seconds
-	_write_effects()
 
 ## `(current, max)`, or `(-1, -1)` before the server has said.
 func health() -> Vector2i:
 	return _health
-
-## What is true of this one: word -> seconds left.
-func effects() -> Dictionary:
-	return _effects.duplicate()
-
-func effects_text() -> String:
-	return _effect_label.text if _effect_label != null and _effect_label.visible else ""
-
-func _write_effects() -> void:
-	_effect_label.text = "  ".join(_effects.keys())
-	_effect_label.visible = not _effects.is_empty()
 
 ## Winding up a heavy blow at a tile: it rears back, and a mark on that tile fills until the blow lands. Zero seconds
 ## calls it off.
@@ -334,16 +298,13 @@ var _marked_tile: Node3D
 var _winding: Tween
 var wind_ups_shown := 0  # for tests
 
-## How long before it lands a parry turns an aimed blow (`PARRY_TICKS` in `shared/src/combat.rs`), when its tile flashes.
-const PARRY_SECONDS := 0.5
 const AIMED := Color(1.0, 0.42, 0.08)
-const FLASH := Color(1.0, 0.95, 0.72)
 const WIDE_SHADER := preload("res://scripts/wide_mark.gdshader")
 ## A blow told of is a heavy one if it lands within this of its time.
 const LANDS_WITHIN := 0.5
 var _heavy_until := 0
 
-## `reach` is how many tiles round the marked one it strikes: 0 is aimed, and can be parried.
+## `reach` is how many tiles round the marked one it strikes.
 func wind_up(tile: Vector2, seconds: float, reach := 0) -> void:
 	_end_wind_up()
 	if seconds <= 0.0:
@@ -364,8 +325,6 @@ func wind_up(tile: Vector2, seconds: float, reach := 0) -> void:
 		var filling := _mark_square(0.7, 0.06)
 		filling.scale = Vector3(0.05, 1.0, 0.05)
 		_winding.tween_property(filling, "scale", Vector3.ONE, seconds)
-		_winding.tween_property(filling.mesh.material, "albedo_color", Color(FLASH, 0.95), 0.06) \
-				.set_delay(maxf(seconds - PARRY_SECONDS, 0.0))
 	_winding.tween_property(_character, "rotation:x", -REAR_BACK, seconds * 0.4).set_ease(Tween.EASE_OUT)
 	_winding.chain().tween_callback(_end_wind_up)
 
@@ -422,39 +381,6 @@ func _mark_wide(reach: int) -> ShaderMaterial:
 ## Whether the blow it lands now is one it was winding up.
 func heavy() -> bool:
 	return Time.get_ticks_msec() < _heavy_until
-
-var _stance: Tween
-
-## Reeling, open to blows: thrown back and swaying until it is over.
-func reel(seconds: float) -> void:
-	_heavy_until = 0
-	_end_wind_up()
-	_take_stance()
-	if seconds <= 0.0:
-		return
-	_stance = create_tween()
-	_stance.tween_property(_character, "rotation", Vector3(-0.4, 0.0, 0.12), 0.1).set_ease(Tween.EASE_OUT)
-	var sways := maxi(int(seconds / 0.5) - 1, 1)
-	for i in sways:
-		_stance.tween_property(_character, "rotation", Vector3(-0.16, 0.0, 0.14 if i % 2 else -0.14),
-				(seconds - 0.3) / sways).set_trans(Tween.TRANS_SINE)
-	_stance.tween_property(_character, "rotation", Vector3.ZERO, 0.2)
-
-## Set against a blow: a short lean into it.
-func brace(seconds: float) -> void:
-	_take_stance()
-	if seconds <= 0.0:
-		return
-	_stance = create_tween()
-	_stance.tween_property(_character, "rotation", Vector3(0.2, 0.45, 0.0), 0.05).set_ease(Tween.EASE_OUT)
-	_stance.tween_interval(maxf(seconds - 0.15, 0.0))
-	_stance.tween_property(_character, "rotation", Vector3.ZERO, 0.1)
-
-func _take_stance() -> void:
-	if _stance != null:
-		_stance.kill()
-	_character.rotation = Vector3.ZERO
-	_stance = null
 
 ## How full the bar is (0 to 1), or -1 while it is not showing.
 func health_bar() -> float:
@@ -615,16 +541,6 @@ func on_foot() -> bool:
 
 var _feet: Variant = null  # as `on_foot` found it
 
-## Leaning `to` radians (east, north).
-func lean(to: Vector2) -> void:
-	if to == _lean:
-		return
-	_lean = to
-	var over := Vector3(to.x, 0.0, -to.y).rotated(Vector3.UP, -rotation.y)
-	_character.rotation = Vector3(over.z, 0.0, -over.x)
-
-var _lean := Vector2.ZERO
-
 func working() -> bool:
 	return _character.working
 
@@ -643,37 +559,23 @@ func _turn_to(point: Vector3) -> void:
 
 ## Stand turned this way at once: quarter turns from south, anticlockwise.
 func stand_facing(quarters: int) -> void:
-	_facing = quarters * PI / 2.0
-	rotation.y = _facing
+	turn_at_once(quarters * PI / 2.0)
+
+## Stand turned to this angle at once.
+func turn_at_once(angle: float) -> void:
+	_look = null
+	_facing = angle
+	rotation.y = angle
 
 ## Put the entity on a tile (tile indices; the body is centred on the tile) without turning it.
 func snap(tile: Vector2) -> void:
 	position = TileSpace.to_world(tile)
 
-const STEER_TURN_SPEED := 20.0
 ## A creature that goes faster than this, in metres a second, moves its legs to match.
 const FAST := 3.8
 var _pace := 0.0
-## Further off than this from where it faces, someone is backing away and not stepping aside.
-const BACKING := deg_to_rad(100.0)
-
-## Turn the body of someone who steers and faces `heading` (radians clockwise from north): along the way they go, or with
-## their back to it if they are backing away. `by` is how far they have come, east and north.
-func _carry(heading: float, by: Vector2, delta: float) -> void:
-	var speed := by.length() / maxf(delta, 0.001)
-	if speed < 0.4:
-		_character.pass_ground(0.0)
-		if _look == null:
-			_facing = PI - heading
-		return
-	_look = null
-	var off := wrapf(atan2(by.x, by.y) - heading, -PI, PI)
-	var backing := absf(off) > BACKING
-	_facing = PI - heading - (wrapf(off + PI, -PI, PI) if backing else off)
-	_character.pass_ground(-speed if backing else speed)
-
-## Move to `tile` and turn smoothly towards the direction of travel, or as `heading` has it for someone who steers.
-func place(tile: Vector2, delta: float, heading := NAN) -> void:
+## Move to `tile` and turn smoothly towards the direction of travel.
+func place(tile: Vector2, delta: float) -> void:
 	# Looking up the ground's height is most of the work here, and most people stand where they stood last frame.
 	if tile != _placed or TileSpace.floor_y != _placed_floor or TileSpace.below != _placed_below or TileSpace.revision != _placed_revision:
 		_placed = tile
@@ -687,12 +589,7 @@ func place(tile: Vector2, delta: float, heading := NAN) -> void:
 		_life.tick(delta, moving)
 	if _tools != null:
 		_tools.tick(moving)
-	if not is_nan(heading):
-		_carry(heading, Vector2(target.x - position.x, position.z - target.z), delta)
-		_stood = _look != null
-		if _look != null:
-			_turn_to(_look)
-	elif moving:
+	if moving:
 		# Evened out over a few frames: what is drawn hurries and lingers a little as messages come.
 		_pace = lerpf(_pace, Vector2(target.x - position.x, target.z - position.z).length() / maxf(delta, 0.001), minf(1.0, 8.0 * delta))
 		_character.pass_ground(_pace if _pace > FAST else 0.0)
@@ -704,7 +601,7 @@ func place(tile: Vector2, delta: float, heading := NAN) -> void:
 		_turn_to(_look)
 	# Only when it differs: setting a transform, even to what it was, moves every mesh of the person in the renderer,
 	# and most people are standing still.
-	var turned := lerp_angle(rotation.y, _facing, minf(1.0, (TURN_SPEED if is_nan(heading) else STEER_TURN_SPEED) * delta))
+	var turned := lerp_angle(rotation.y, _facing, minf(1.0, TURN_SPEED * delta))
 	if not is_equal_approx(turned, rotation.y):
 		rotation.y = turned
 	if position != target:

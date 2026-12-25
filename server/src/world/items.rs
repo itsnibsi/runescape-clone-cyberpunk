@@ -218,7 +218,6 @@ impl World {
             Some("::hit") => return self.hit_command(id, words, out),
             Some("::hurt") => return self.health_command(id, true, words, out),
             Some("::heal") => return self.health_command(id, false, words, out),
-            Some("::effect") => return self.effect_command(id, words, out),
             Some(c @ ("::mark" | "::marks" | "::unmark")) => {
                 return self.mark_command(id, c, words, out);
             }
@@ -240,16 +239,6 @@ impl World {
             Some("::trace") => return tell(player, "There is no tick loop to record here.", out),
             Some("::speed") => return tell(player, "There is no tick loop to hurry here.", out),
             Some("::var") => return self.var_command(id, words, out),
-            Some("::adrenaline") => {
-                let usage = "Usage: ::adrenaline <0-100>";
-                let Some(Ok(to)) = words.next().map(str::parse::<u8>) else {
-                    return tell(player, usage, out);
-                };
-                player.adrenaline = to.min(shared::combat::ADRENALINE_MAX);
-                // It holds for a few beats before draining, as if from a fight.
-                player.last_ability = self.tick;
-                return;
-            }
             Some("::setlevel") => return self.level_command(id, words, out),
             Some("::xp") => return self.xp_command(id, words, out),
             Some("::tele") => return self.tele_command(id, words, out),

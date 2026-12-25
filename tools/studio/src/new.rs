@@ -2,14 +2,14 @@
 //! Explorer and the command line.
 //!
 //! Definitions are appended to `data/<kind>s/unsorted.toml` (move them to a themed file when their place is clear);
-//! shops, abilities and skills go into their one file. A quest is a bundle: its data file, its script and a starter
+//! shops and skills go into their one file. A quest is a bundle: its data file, its script and a starter
 //! scenario. `--at` also stands the new thing on the map.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const KINDS: [&str; 9] = [
-    "item", "npc", "object", "resource", "recipe", "shop", "ability", "skill", "quest",
+pub const KINDS: [&str; 8] = [
+    "item", "npc", "object", "resource", "recipe", "shop", "skill", "quest",
 ];
 
 /// The kinds that stand in the world, so take `--at`.
@@ -89,7 +89,6 @@ pub fn create(
             files.extend(append(&data("npcs/unsorted.toml"), &keeper(name, &title))?);
             files
         }
-        "ability" => append(&data("abilities.toml"), &ability(name, &title))?,
         "skill" => {
             let stats = data("core/stats.toml");
             let order = next_order(&stats)?;
@@ -144,10 +143,6 @@ pub fn next_steps(kind: &str, name: &str, placed: bool) -> Vec<String> {
         "item" => lines.push(format!(
             "in game: ::item {name}. Its icon is a placeholder: docs/guides/item.md renders its own"
         )),
-        "ability" => lines.push(
-            "in game: it is in the ability book (docs/guides/ability.md has the fields)"
-                .to_string(),
-        ),
         "skill" => lines.push(format!(
             "give it something to do (docs/guides/gathering.md); in game: ::setlevel {name} 10"
         )),
@@ -218,13 +213,6 @@ fn keeper(name: &str, title: &str) -> String {
     format!(
         "[npc.{name}]\nname = \"{title}\"\nexamine = \"TODO: one dry line.\"\nmodel = \"characters/worker.tscn\"\n\
          options = [\"Trade\", \"Talk to\"]\nshop = \"shop.{name}\"\nsays = [\"TODO: what they say.\"]\n"
-    )
-}
-
-fn ability(name: &str, title: &str) -> String {
-    format!(
-        "[ability.{name}]\nname = \"{title}\"\ndescription = \"TODO: what it does.\"\nkind = \"basic\"\n\
-         stat = \"stat.strength\"\nlevel = 1\ncooldown = 14\nhits = [100]\n"
     )
 }
 

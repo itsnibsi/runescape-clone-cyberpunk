@@ -17,7 +17,7 @@ const USAGE: &str = "usage: studio [--root <project dir>] <command>
   studio bench-route [--json] [--both]       time the server tick along Junction to Acres (release build) against the 50 ms budget
   studio world-doctor [--json]                reachability across levels, broken ladders and stairs, anchors (also part of `studio check`)
   studio replay <bundle.json>                 run a `::trace capture` bundle again and check the world ends the same
-  studio new <item|npc|object|resource|recipe|shop|ability|skill|quest> <name> [--at x y]
+  studio new <item|npc|object|resource|recipe|shop|skill|quest> <name> [--at x y]
                                               starter content that passes content-check; --at also stands it on the map
                                               (npc, object, resource, shop). A quest is data + script + scenario
   studio plans [--open]                       every plan in docs/plans with its frontmatter status

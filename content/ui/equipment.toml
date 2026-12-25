@@ -12,9 +12,8 @@ root = "pages"
 pages = { type = "tabs", pages = ["worn", "fitted"], titles = ["Gear", "Implants"] }
 worn = { type = "scroll", style = "plain", children = ["gear"] }
 fitted = { type = "scroll", style = "plain", gap = 2, children = ["implants", "sums"] }
-sums = { type = "column", children = ["load", "charge"] }
+sums = { type = "column", children = ["load"] }
 load = { type = "label", style = "small", text = "Load", bind = "implants.load", align = "center", height = 19 }
-charge = { type = "label", style = "charge", text = "Charge", bind = "implants.charge", align = "center", height = 18 }
 
 [window.equipment.node.gear]
 type = "slots"

@@ -12,10 +12,9 @@ mod typings;
 mod work;
 
 pub use defs::{
-    AbilityDef, BleedDef, ContainerDef, Data, DataValue, Defs, DropDef, DropsDef, Facing, FightDef,
-    GearDef, GuardDef, ImplantDef, ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, QuestDef,
-    QuestStepDef, RecipeDef, ShopDef, Stacking, StatDef, StockDef, VarDef, VarValue, VarbitDef,
-    WearDef,
+    ContainerDef, Data, DataValue, Defs, DropDef, DropsDef, Facing, FightDef, GearDef, ImplantDef,
+    ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, QuestDef, QuestStepDef, RecipeDef, ShopDef,
+    Stacking, StatDef, StockDef, VarDef, VarValue, VarbitDef, WearDef,
 };
 pub use ids::IdLock;
 pub use load::{ContentError, ErrorKind, header_line, load_defs, load_texts, valid_name};

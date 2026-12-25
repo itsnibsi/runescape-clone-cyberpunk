@@ -66,11 +66,10 @@ repeated here.
 ## Gameplay
 - Run energy: the user is unsure it should exist (run is on by default since 2026-12-09). Keep, drop, or tie to
   something else; decide with the world map.
-- Combat, left out of part 4: a scripted special attack, incursions, the combat triangle, a ranged style choice,
-  recovering nails, creatures that shoot.
-- **Implants and their charge bar** (user, 2026-12-15): the charge bar shows only with an implant fitted, which reads as a
-  missing bar on a fresh character. The user wonders whether implants should be replaced by something else, maybe another
-  combat style (today: melee styles Attack/Strength/Defence/Controlled, plus Ranged; implants give Clamp and drain charge).
+- Combat, left out: special attacks, incursions, the combat triangle, stab, slash and crush, Firmware (Prayer's counterpart), levels needed
+  for gear, recovering nails, creatures that shoot, and more weapons: today a shiv, a pry bar, a vibro blade and a nail gun.
+- **What implants are for** (user, 2026-12-15, and ADR 0041): the one implant only adds accuracy now, with nothing to charge. The user wonders whether they should be
+  replaced by something else, maybe another combat style.
   Not decided: a design call for the user, with the combat triangle (below) in mind.
 - **Freeze before the departure on later jumps** (user, 2026-12-16, `::jump`): the first jump is smooth; on following ones the game
   freezes at the origin before the dissolve starts (the arrival dissolve shows fine). Suspects: `prepare` reading nine squares' data and
@@ -94,7 +93,7 @@ repeated here.
 - Minimap: ground textures.
 - Chat: private, crew and trade channels, filter tabs, friends and ignore, history across logins, word filtering.
 - A dev console (see the Trace Deck plan).
-- Staged new-player interface: start with minimap, chat, ability bar and a ribbon; story beats add the rest (needs a
+- Staged new-player interface: start with minimap, chat and a ribbon; story beats add the rest (needs a
   saved "unlocked windows" var). See `done/2026-12-14-interface-rs3-blend.md`.
 - Quest page header and requirements with ticks (needs the data in the quest TOML, now present); a "show me" quest
   pointer (needs the world map); card sounds once there is audio; per-region card styles after each region's tone.
@@ -140,7 +139,7 @@ repeated here.
 - Trace tab replay is a pass or fail line. Wanted: step through a replayed capture interactively, or watch it in a dummy game view (user, 2026-12-15).
 - Quest skill requirements are free text in `requires`, so the Simulation Lab parses "<Skill> <level>" out of it (2026-12-15, Sim Lab step 4). A structured `skill_requires` field the server also checks would make that exact.
 - Left out when the Jig plans were closed "for now" (2026-12-15):
-  - Simulation Lab: ability bar and adrenaline in the Combat Lab (needs seeded combat runs through `TestWorld`); the Jig `Sim`
+  - Simulation Lab: the Jig `Sim`
     tab; tools and the supplier skill's own level in material chains; rolled burns in `verify`.
   - UI Atlas: ItemSlot, ListRow and TabGroup widgets (when a second panel needs one); GdUnit4 spike and snapshot tests;
     inspector click-to-pin and per-overlay diagnostics.
@@ -208,4 +207,4 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 - One generic container message in the protocol for bank, shop and inventory (rework, cut 8): when a script needs to show a container the engine has no message for.
 
 ## Controls (2026-12-25)
-- More ability bars, one-tap menus, a free camera, a gamepad, aimed shots that can miss, larger packs of creatures.
+- One-tap menus, a free camera, a gamepad, aimed shots that can miss, larger packs of creatures.

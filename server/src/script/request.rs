@@ -1,8 +1,8 @@
 //! Turning what a script yielded into a [`Request`], refusing anything malformed.
 
 use super::{
-    AbilityField, Affliction, Choice, CombatStat, Held, Keys, MAX_AMOUNT, MAX_OPTIONS, MAX_TEXT,
-    MAX_WAIT_TICKS, Request, StrikeKind, Var,
+    Choice, CombatStat, Held, Keys, MAX_AMOUNT, MAX_OPTIONS, MAX_TEXT, MAX_WAIT_TICKS, Request,
+    StrikeKind, Var,
 };
 use mlua::{MultiValue, Table, Value};
 use shared::inventory::MAX_STACK;
@@ -111,9 +111,8 @@ fn strike_kind(value: Option<Value>) -> Result<StrikeKind, String> {
     match text(value)?.as_str() {
         "hit" => Ok(StrikeKind::Hit),
         "miss" => Ok(StrikeKind::Miss),
-        "sure" => Ok(StrikeKind::Sure),
         other => Err(format!(
-            "a blow's kind is \"hit\", \"miss\" or \"sure\", not {other:?}"
+            "a blow's kind is \"hit\" or \"miss\", not {other:?}"
         )),
     }
 }
@@ -234,37 +233,8 @@ impl Keys {
                     })?
                 },
             },
-            "take_sure" => Request::TakeSure,
             "take_shot" => Request::TakeShot {
                 target: entity(values.next())?,
-            },
-            "ability" => {
-                let id = text(values.next())?.parse::<u32>().map_err(|_| {
-                    "an ability is named by its number, as an attack's option".to_string()
-                })?;
-                let word = text(values.next())?;
-                let field = match word.as_str() {
-                    "accuracy" => AbilityField::Accuracy,
-                    "hits" => AbilityField::Hits,
-                    "hit" => AbilityField::Hit(amount(values.next(), 1)?),
-                    "bleed_percent" => AbilityField::BleedPercent,
-                    "bleed_beats" => AbilityField::BleedBeats,
-                    "stun" => AbilityField::Stun,
-                    "guard_percent" => AbilityField::GuardPercent,
-                    "guard_beats" => AbilityField::GuardBeats,
-                    "heal" => AbilityField::Heal,
-                    "sure" => AbilityField::Sure,
-                    other => {
-                        return Err(format!(
-                            "{other:?} is not an ability number (accuracy, hits, hit, bleed_percent, bleed_beats, stun, guard_percent, guard_beats, heal, sure)"
-                        ));
-                    }
-                };
-                Request::AbilityStat { id, field }
-            }
-            "guard" => Request::Guard {
-                percent: amount(values.next(), 1)?.min(100),
-                beats: amount(values.next(), 1)?,
             },
             "mark" => Request::Mark {
                 target: entity(values.next())?,
@@ -289,23 +259,6 @@ impl Keys {
             "enter_instance" => Request::EnterInstance(text(values.next())?),
             "leave_instance" => Request::LeaveInstance,
             "noise" => Request::Noise(amount(values.next(), 1)?),
-            "sure" => Request::Sure(amount(values.next(), 1)?),
-            "afflict" => {
-                let target = entity(values.next())?;
-                let kind = match text(values.next())?.as_str() {
-                    "bleed" => Affliction::Bleed {
-                        amount: amount(values.next(), 0)?,
-                        beats: amount(values.next(), 1)?,
-                    },
-                    "stun" => Affliction::Stun {
-                        beats: amount(values.next(), 1)?,
-                    },
-                    other => {
-                        return Err(format!("{other:?} is not an affliction (bleed, stun)"));
-                    }
-                };
-                Request::Afflict { target, kind }
-            }
             "hp_get" => Request::Hp(entity(values.next())?),
             "hp_max" => Request::MaxHp(entity(values.next())?),
             "hp_heal" => Request::Heal {
@@ -412,8 +365,6 @@ impl Keys {
             }
             "fit_implant" => Request::FitImplant(self.item(values.next())?),
             "remove_implant" => Request::RemoveImplant(self.item(values.next())?),
-            "recharge" => Request::Recharge,
-            "charge" => Request::Charge,
             "relocate" => Request::Relocate,
             "level_of" => Request::Level(self.stat(values.next())?),
             "move_to" => {

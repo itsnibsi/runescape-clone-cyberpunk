@@ -1,5 +1,5 @@
 //! Load benchmark for the tick: `bench_tick [--content <dir>] [--players 1,50,200,500] [--npcs 100] [--ticks 200]
-//! [--seed 1] [--area 120] [--activity 10] [--steering 0] [--online] [--json]`. Run it with `--release`; see `docs/tech/performance.md`.
+//! [--seed 1] [--area 120] [--activity 10] [--online] [--json]`. Run it with `--release`; see `docs/tech/performance.md`.
 //! Exit code 1 if any run's p99 tick is over the 50 ms budget.
 #![forbid(unsafe_code)]
 
@@ -32,7 +32,6 @@ fn main() -> ExitCode {
             seed: num("--seed", 1),
             area: i32::try_from(num("--area", 120)).unwrap_or(120),
             activity: num("--activity", 10),
-            steering: num("--steering", 0),
             online: args.iter().any(|a| a == "--online"),
             ..Load::default()
         };

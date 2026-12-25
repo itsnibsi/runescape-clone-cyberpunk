@@ -23,7 +23,6 @@ slot_edge = "#2e2a25"
 title_bar = "#24211d"
 screen = "#100e0c"
 life = "#c83a2a"
-adrenaline = "#ffb040"
 run = "#e8d060"
 charge = "#5af0d0"
 # The Line's on its maps: a rusted orange, so that amber stays for what is hovered or chosen.
@@ -137,22 +136,9 @@ line_figure = { type = "small", color = "amber" }
 quest_new = { color = "#e66152" }
 quest_active = { color = "#edc24d" }
 quest_done = { color = "#73cc6b" }
-# An ability's place, in the book and on the bar: under it, its edge, the shade while it is not ready, a press, the padlock's
-# plate (held shut, and pointed at), the colour of its skill, and the pip of a strong one.
-ability_cell = { color = "#00000059", hover = { color = "#4a443c73" } }
-ability_edge = { color = "#ffffff12" }
-ability_wait = { color = "#00000099" }
-ability_flash = { color = "#ffffff2e" }
-ability_lock = { color = "#ffffff14", hover = { color = "#ffffff0d" } }
-ability_attack = { color = "#c74538" }
-ability_strength = { color = "#d18524" }
-ability_defence = { color = "#457db8" }
-ability_constitution = { color = "#5c9e47" }
-ability_ranged = { color = "#9461bd" }
-ability_implant = { color = "#339e9e" }
-ability_pip = { color = "#ffd973" }
-# Where on the adrenaline bar a strong ability can be used.
-vital_mark = { color = "#ffffff59" }
+# The health bar: its edge, and the padlock's plate (held shut, and pointed at).
+vital_edge = { color = "#ffffff12" }
+vital_lock = { color = "#ffffff14", hover = { color = "#ffffff0d" } }
 # The rings of gained experience: behind one, and the part still to go.
 xp_ring = { color = "#0000008c" }
 xp_ring_empty = { color = "#ffffff2e" }

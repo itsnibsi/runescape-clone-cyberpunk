@@ -8,8 +8,6 @@ const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
 const CombatPanel := preload("res://scripts/ui/combat_panel.gd")
-const AbilityBook := preload("res://scripts/ui/ability_book.gd")
-const AbilityState := preload("res://scripts/ui/ability_state.gd")
 const ChatBox := preload("res://scripts/chat_box.gd")
 const MessageBox := preload("res://scripts/message_box.gd")
 const SkillsPanel := preload("res://scripts/ui/skills_panel.gd")
@@ -28,14 +26,14 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _combat, _journal, _abilities, _messages, _reload, _second_look, _watch]:
+	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _combat, _journal, _messages, _reload, _second_look, _watch]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["abilities", "bank", "character", "combat", "equipment", "exchange", "inventory", "journal", "messages", "shop", "skills", "trade"]):
+	if UiTheme.files.windows() != PackedStringArray(["bank", "character", "combat", "equipment", "exchange", "inventory", "journal", "messages", "shop", "skills", "trade"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
@@ -337,7 +335,6 @@ func _equipment() -> Variant:
 	var implant: int = Array(_library.item_ids()).filter(func(id: int) -> bool: return _library.item(id).get("load", 0) > 0)[0]
 	worn.show_items([{"slot": 0, "item": hat, "count": 1}])
 	worn.show_implants([{"slot": 5, "item": implant, "count": 1}])
-	worn.show_charge(45)
 	worn.show_constitution(10)
 	await _settled()
 	var chosen := []
@@ -350,9 +347,9 @@ func _equipment() -> Variant:
 		return "clicks on what is worn choose %s and send %s" % [chosen, said.heard]
 	if worn.entries("implants", 5).map(func(e: Dictionary) -> String: return e.kind) != ["examine", "cancel"]:
 		return "an implant offers %s" % [worn.entries("implants", 5)]
-	var sums := [worn.shown_text("implants.load"), worn.shown_text("implants.charge")]
-	if sums != ["Load %d / %d" % [_library.item(implant).load, _library.implant_capacity(10)], "Charge 45%"]:
-		return "the implants say %s" % [sums]
+	var sum: String = worn.shown_text("implants.load")
+	if sum != "Load %d / %d" % [_library.item(implant).load, _library.implant_capacity(10)]:
+		return "the implants say %s" % sum
 	var hat_at := worn.slot_rect(0).get_center()
 	var there := worn.entries_at(hat_at).size()
 	worn.show_tab(1)
@@ -435,31 +432,6 @@ func _journal() -> Variant:
 	if not said.is_empty() or set_so != ["Alpha", "Beta"] or kept != [2, "A-Z", "alp", 1] or panel.shown() != ["Alpha"]:
 		return "the journal showed %s, and made again %s %s %s" % [set_so, kept, panel.shown(), said]
 	panel.queue_free()
-	return ""
-
-## The abilities made again are all there, and still say what was clicked.
-func _abilities() -> Variant:
-	var state := AbilityState.new()
-	state.load_from(_library)
-	var book := AbilityBook.new(state)
-	_host.add_child(book)
-	state.set_levels({"Attack": 99})
-	var before := [book.tabs(), book.keys_shown()]
-	var said: String = book.reload(UiTheme.files)
-	var heard := []
-	book.clicked.connect(func(key: String) -> void: heard.append(key))
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	var first: String = book.keys_shown()[0]
-	book._cells[first].gui_input.emit(press)
-	press = press.duplicate()
-	press.pressed = false
-	book._cells[first].gui_input.emit(press)
-	var rows: int = book.parts.book.get_child_count()
-	if not said.is_empty() or before != [book.tabs(), book.keys_shown()] or rows != book.tabs().size() * 3 or heard != [first]:
-		return "the abilities were %s, and made again %s in %d rows; heard %s %s" % [before, book.tabs(), rows, heard, said]
-	book.queue_free()
 	return ""
 
 ## The messages made again keep their lines and what is typed, and Send still sends it.

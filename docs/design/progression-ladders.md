@@ -23,7 +23,7 @@ Re-measure with `studio sim progression <skill> --from 1 --to 99` (Cooking and F
 | Cooking | Fabrication | **fish oil** (Cooking 10: one raw fish makes two) goes into the torch, drive unit, servo actuator, spreader and lance |
 | Fabrication | Cooking | **fish tins** (Fabrication 10: one scrap makes four) for the tinned dishes |
 | Cooking | combat | healing, 30 up to 690 a bite, scaling with the 10 life per level a character has |
-| Fabrication | combat and implants | armour, a blade, and power packs (a full implant charge each) |
+| Fabrication | combat and implants | armour, a blade, and power packs |
 
 Loop that makes you move between skills: Salvaging 20 → panel cells → Fabrication 20 power packs → (with Cooking 10 oil) Fabrication 30
 cutting torch → Salvaging 30. Fishing 20 needs the Fabrication 20 net; Fishing 30 the Fabrication 30 pot.
@@ -112,8 +112,8 @@ apron** (logic module, field coil, sealed core) is the capstone.
 | 90 | vibro blade (accuracy 14, damage 18) | turbine blade + wire | 182 |
 | 99 | Fabricator's apron | logic module, field coil, sealed core | 120 |
 
-Dead methods, handled: **nails and charge cells** are never the best XP, and are meant to be: they are ammunition and implant
-charge. **Pipe length** is now an input of every tool, so it is wanted from 3 (the Dead Tower's town) and again at 20, 30, 50 and 70. **Eel trap** stays the best
+Dead methods, handled: **nails and charge cells** are never the best XP, and are meant to be: one is ammunition, the
+other is handed in and sold. **Pipe length** is now an input of every tool, so it is wanted from 3 (the Dead Tower's town) and again at 20, 30, 50 and 70. **Eel trap** stays the best
 XP until 14 and is also a tool. **Coke slag** is the surest scrap rather than the best XP.
 
 ## Excavation (first slice, to 15)
@@ -134,7 +134,7 @@ Every source stands on a map (`content/data/objects/salvage_tiers.toml`, `npcs/f
 
 ## What to try (playtest)
 1. `::setlevel salvaging 20`, walk west to the stacked panels, salvage: **solar cells** arrive. At level 19 they refuse you.
-2. `::setlevel fabrication 20`, workbench: **Power pack** (solar cell + wire) and **Fish net**. Use the pack from the bag: it charges an implant to full.
+2. `::setlevel fabrication 20`, workbench: **Power pack** (solar cell + wire) and **Fish net**.
 3. `::setlevel cooking 10`, cookfire: **Fish oil** from one raw canal fish. `::setlevel fabrication 30`: **Cutting torch** needs a power pack, a pipe length and one oil.
 4. `::setlevel cooking 25` and `fabrication 10`: make fish tins, then **Tinned silverfin** (needs a raw silverfin, so `::item item.raw_silverfin`).
 5. `::setlevel fabrication 40..90` with `::item` for the parts: check the armour vest, plate helm and vibro blade wear and feel right against a feral dog.

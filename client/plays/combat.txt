@@ -1,4 +1,4 @@
-# docs/playtest.md, "Combat": a fight, eating, an ability, and what a dog drops.
+# docs/playtest.md, "Combat": a fight, eating, and what a dog drops.
 title Combat: a feral dog, start to finish
 ask Do hits, misses and XP read clearly, or is it a clutter of numbers?
 ask Does the fight have a rhythm, or does it look like standing about?

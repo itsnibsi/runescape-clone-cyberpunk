@@ -80,7 +80,6 @@ fn stall_run_by(code: &str, given: &[&str]) -> Stall {
             gear: None,
             heal: 0,
             implant: None,
-            charge: 0,
         };
         (item(name), info)
     };

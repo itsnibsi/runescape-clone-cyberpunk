@@ -61,13 +61,6 @@
         "$ref": "#/definitions/QuestDef"
       }
     },
-    "ability": {
-      "type": "object",
-      "description": "`[ability.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
-      "additionalProperties": {
-        "$ref": "#/definitions/AbilityDef"
-      }
-    },
     "stat": {
       "type": "object",
       "description": "`[stat.<name>]` definitions. The name is lowercase letters, digits and _, starting with a letter.",
@@ -174,14 +167,6 @@
             }
           ],
           "description": "Set for what can be fitted as an implant."
-        },
-        "charge": {
-          "type": "integer",
-          "format": "uint8",
-          "minimum": 0,
-          "maximum": 255,
-          "description": "Implant charge restored by using it up.",
-          "default": 0
         }
       },
       "required": [
@@ -298,15 +283,6 @@
           "minimum": 0,
           "description": "Percent added to the chance to hit.",
           "default": 0
-        },
-        "ability": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "The ability it gives while fitted.",
-          "default": null,
-          "x-names": "ability"
         }
       },
       "required": [
@@ -1321,182 +1297,6 @@
       "required": [
         "at"
       ]
-    },
-    "AbilityDef": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string",
-          "description": "What it does, for the ability book."
-        },
-        "kind": {
-          "$ref": "#/definitions/AbilityKind"
-        },
-        "stat": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "The combat stat whose level opens it (`stat.attack`); none for what an implant gives.",
-          "default": null,
-          "x-names": "stat"
-        },
-        "level": {
-          "type": "integer",
-          "format": "uint8",
-          "minimum": 0,
-          "maximum": 255,
-          "default": 1
-        },
-        "cooldown": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0,
-          "description": "Its own wait, in beats, on top of the global one.",
-          "default": 0
-        },
-        "hits": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "format": "uint32",
-            "minimum": 0
-          },
-          "description": "One swing for each, as a percentage of the largest ordinary hit. Without any, it needs no target.",
-          "default": []
-        },
-        "accuracy": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0,
-          "description": "Added to the accuracy of its swings.",
-          "default": 0
-        },
-        "bleed": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/BleedDef"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "stun": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0,
-          "description": "Beats the target cannot swing for.",
-          "default": 0
-        },
-        "guard": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/GuardDef"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "heal": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0,
-          "description": "Percentage of maximum health restored.",
-          "default": 0
-        },
-        "charge": {
-          "type": "integer",
-          "format": "uint8",
-          "minimum": 0,
-          "maximum": 255,
-          "description": "Percent of implant charge it spends.",
-          "default": 0
-        },
-        "sure": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0,
-          "description": "Beats within which the next hit cannot miss.",
-          "default": 0
-        },
-        "around": {
-          "type": "boolean",
-          "description": "Whether its blows fall on everything beside you that can be fought, not only the one you are at.",
-          "default": false
-        }
-      },
-      "required": [
-        "name",
-        "description",
-        "kind"
-      ],
-      "description": "Something a fighter does on purpose, from the ability bar. `kind` says what it does to adrenaline; the rest are its\neffects, from a fixed set."
-    },
-    "AbilityKind": {
-      "oneOf": [
-        {
-          "type": "string",
-          "enum": [
-            "basic",
-            "threshold",
-            "ultimate"
-          ]
-        },
-        {
-          "type": "string",
-          "const": "implant",
-          "description": "From a fitted implant: it spends charge, and neither needs nor builds adrenaline."
-        }
-      ],
-      "description": "How an ability stands to adrenaline."
-    },
-    "BleedDef": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "percent": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
-        "beats": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        }
-      },
-      "required": [
-        "percent",
-        "beats"
-      ],
-      "description": "Damage that follows a hit: `percent` of the largest ordinary hit, spread over `beats`."
-    },
-    "GuardDef": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "percent": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
-        "beats": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        }
-      },
-      "required": [
-        "percent",
-        "beats"
-      ],
-      "description": "Damage taken is cut by `percent` for `beats`."
     },
     "StatDef": {
       "type": "object",

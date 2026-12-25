@@ -127,18 +127,6 @@ fn walking_away_during_a_wind_up_ends_it_and_says_why() {
 }
 
 #[test]
-fn being_stunned_during_a_wind_up_ends_it() {
-    let (mut w, c, id) = arena(WATCHED, 1);
-    attack(&mut w, c);
-    w.step(8);
-    let until = w.world.tick + 200;
-    w.world.players.get_mut(&id).unwrap().creature.stunned_until = until;
-    let out = w.step(100);
-    assert_eq!(game_messages(&out, c), ["ended stunned attack:player"]);
-    assert!(kinds(&out, c).iter().all(|k| k.0 != id.0));
-}
-
-#[test]
 fn the_script_rolls_from_the_worlds_seed() {
     let code = "on_event('attack:player', function(e) hp.strike(e.target, random(1, 20)) end)";
     let run = |seed| {

@@ -25,7 +25,7 @@ Add `-- --cmd="::tele market"` (or other dev commands) to start them where the n
 - Typing less: `Up` and `Down` in the chat box walk through what you sent, `Tab` completes a command, and `;` chains them
   (`::tele market; ::item pry_bar; ::setlevel attack 20`). `::find dog` searches the item, creature, var and place names.
 - Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
-  `::adrenaline 100`, `::snap` (clicks move you at once), `::die` (try the recovery cache).
+  `::snap` (clicks move you at once), `::die` (try the recovery cache).
 - Starting over: `::reset skills`, `::reset items` (bag, gear, bank, implants, recovery cache, buy-back), `::reset quests`
   (every var), `::reset all` (a new character, at home; `::arrive` for the cart). `::setlevel all 50` does every skill.
 - Savestates: `::save prefight` keeps your whole character, position included, and `::load prefight` makes you that again;
@@ -46,8 +46,8 @@ Add `-- --cmd="::tele market"` (or other dev commands) to start them where the n
   first; walking calls it off. `::tele` stays instant. Bookmarks: `::mark <name>` saves where you stand, `::marks`
   lists, `::unmark <name>` removes; kept in `dev/marks.toml` beside the database (git-ignored, dev server only). A mark wins
   over a built-in place of the same name (`::tele place:<name>` still reaches that).
-- Look at things: `::hit <hit|miss|guarded|sure|overtime> [n]` a splat with no damage behind it, `::hurt <n>` (never to 0),
-  `::heal <n|full>`, `::effect <bleeding|stunned|guarding> [seconds]` (shown only), `::clear` (what `::spawn` made),
+- Look at things: `::hit <hit|miss> [n]` a splat with no damage behind it, `::hurt <n>` (never to 0),
+  `::heal <n|full>`, `::clear` (what `::spawn` made),
   `::help [word]` (built from the one table in `shared/src/commands.rs`; a test fails if a command is missing here or
   there). `::inspect` and `::trace` are in `commands.md`.
 - Quests: `::var mara_errand 0` replays Mara's errand; `::var crossing 0` the level crossing (Marjorie, `::tele 476 17`).

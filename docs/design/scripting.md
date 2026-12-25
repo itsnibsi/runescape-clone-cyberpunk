@@ -27,7 +27,7 @@ What a handler may call depends on how it was started. Calling a verb where it i
 | Engine run | `on_event` (`attack`, `hit`, `deal`, `fell`, `eat`, `work`, `make`) | a player or a creature (the owner) | `wait_ticks` |
 | NPC timer | `on_npc_timer` | one placed NPC | no |
 | Trade | `on_event` (`buy`, `sell`) | the player asking | no |
-| At once | `on_event` (`death`, `ability`) | the player it happened to | no |
+| At once | `on_event` (`death`) | the player it happened to | no |
 | Interrupt | `on_event("interrupt", ...)` | the owner of what was stopped | no |
 | Formula | `on_formula` | nobody; the engine wants a number | no |
 
@@ -41,7 +41,7 @@ What a handler may call depends on how it was started. Calling a verb where it i
 | `animate` | no | yes (shows in `work`/`make`) | does nothing | no | no |
 | `relocate` | no | no | no | yes | no |
 
-A trade, `death` or `ability` handler may call what an interrupt handler may for a player. `trade` works only in the first,
+A trade or `death` handler may call what an interrupt handler may for a player. `trade` works only in the first,
 `drop_pack` and `bill` only in the second.
 
 `def`, `all` and plain Luau work everywhere, including at load. Formulas may use only those.
@@ -69,7 +69,7 @@ recipe option.
 
 | Key | Raised when | Event type and fields |
 |---|---|---|
-| `attack:<npc>`, `attack:player`, `attack:*` | the attacker's attack is due and in reach, or a player's ability fires | `AttackEvent`: `actor`, `target`, `option`, `nth`, `key` |
+| `attack:<npc>`, `attack:player`, `attack:*` | the attacker's attack is due and in reach | `AttackEvent`: `actor`, `target`, `nth`, `key` |
 | `hit:<npc>`, `hit:player`, `hit:*` | damage landed and the one hit is still standing | `HitEvent`: `target`, `source`, `amount`, `key` |
 | `deal:player`, `deal:*` | a player's blow took hit points off, the felling blow included | `DealEvent`: `actor`, `target`, `amount`, `tick`, `key` |
 | `fell:<npc>`, `fell:*` | a creature went down and its drops are a player's (not when guards did most of the work, nor when that player has left) | `FellEvent`: `actor` (the player), `target` (what fell), `key` |
@@ -77,7 +77,6 @@ recipe option.
 | `work:<object or npc>`, `work:*` | a player reached something with `data.gather` and picked its gathering option | `WorkEvent`: `actor`, `target`, `option`, `key` |
 | `make:<object>`, `make:*` | a player asked for a recipe at a station | `MakeEvent`: `actor`, `target`, `recipe`, `amount`, `direct`, `key` |
 | `death:player`, `death:*` | a player's hit points ran out; they are still where they fell | `DeathEvent`: `actor`, `key` |
-| `ability:player`, `ability:*` | a player used an ability with a guard, a heal or a sure hit; its adrenaline, charge and waits are spent | `AbilityEvent`: `actor`, `option` (the ability's number, as in `attack`), `key` |
 | `interrupt` | the engine stopped a waiting handler | `InterruptEvent`: `actor`, `reason`, `key` |
 | `buy:<shop>`, `buy:*` | a player with a shop open asked to buy | `TradeEvent`: `actor`, `shop`, `keeper`, `item`, `amount`, `value`, `tradeable`, `stock`, `buy_back`, `key` |
 | `sell:<shop>`, `sell:*` | a player with a shop open offered to sell | the same |
@@ -86,9 +85,8 @@ recipe option.
 and `on_object`.
 
 - The exact key beats `*`. One key takes one handler; a second is a load error.
-- `attack`: `nth` counts the attacker's attacks from 1. `option` is `""` for an ordinary attack, or the ability's number as text. The engine keeps the timer, reach and
-  adrenaline, and **for an ordinary attack has already spent the shot**; for an ability the script calls `take_shot` per
-  blow. A creature with no `attack` handler does not fight.
+- `attack`: `nth` counts the attacker's attacks from 1. The engine keeps the timer and reach, and **has already spent the shot**.
+  A creature with no `attack` handler does not fight.
 - `make`: `recipe` is a key for `def`. `amount` is `nil` for "all". `direct` means an ingredient was used on the station
   and the window is opening, so a refusal need not be spoken.
 - `work`, `make` and `fell` keys name what is worked **at** or fell, not the player.
@@ -96,7 +94,7 @@ and `on_object`.
 - `key` is `kind:who` with the real name (`work:object.slag_heap`), even when a `*` handler runs.
 - `deal` and `eat` are only ever raised for players, so `deal:npc.x` loads but never fires.
 
-- `death` and `ability` run to the end at once and are never put off. After `death` the engine wakes the player at the nearest
+- `death` runs to the end at once and is never put off. After `death` the engine wakes the player at the nearest
   clinic with full hit points, and saves that together with everything the handler moved. With no handler nothing is lost.
 
 **One run per owner and kind.** While an owner's `hit` run is waiting, further hits on it raise nothing: the new event is
@@ -116,7 +114,6 @@ One handler for the whole game. Branch on `event.key`, the key of what was stopp
 | `moved` | walked off, teleported, rode or was moved | conversations, work |
 | `started` | set off to do something else, or began a fight | conversations, work |
 | `target_lost` | what was worked at, talked to or fought is gone, moved, or out of bounds (safe zone) | work, attack runs; conversations when `::reload maps` took it away |
-| `stunned` | the attacker was stunned | attack runs |
 
 `event.actor` is the owner, which for an attack run can be a creature. A handler that finished or failed is not
 interrupted. A script reload and a logout do not run the handler.
@@ -252,7 +249,6 @@ run next waits or ends, so a turn is written together.
 | `move_to(x, y, level)` | Stands the player there at once; `false` if blocked or unmapped |
 | `enter_instance(key)`, `leave_instance()` | Into the group's own copy of a place: `"ok"`, `"full"` or `"shut"`; out by its door, `false` if in none (`maps.md`, "Instances") |
 | `fit_implant(item)`, `remove_implant(item)` | Move between pack and implant slot; return whether it worked |
-| `charge()`, `recharge()` | Implant charge (0 to 100); fill it (`false` if already full) |
 
 ### Creatures and fights
 
@@ -262,14 +258,10 @@ run next waits or ends, so a turn is written together.
 |---|---|
 | `hp.get(target)`, `hp.max(target)` | Hit points; 0 if it is gone |
 | `hp.heal(target, amount)` | Heals up to the maximum (amount at least 1); returns how much |
-| `hp.strike(target, amount, kind?)` | The owner hits it. `"hit"` (default), `"miss"` or `"sure"`. Provokes, applies guards, pays XP, fells. Returns the damage |
-| `combat_stat(target, name)` | `attack`, `strength`, `defence`, `accuracy`, `damage`, `armour`, `speed` (beats), `boost` (percent), `range` (0 is melee), `open` (1 while it reels) |
-| `ability(option, name, index?)` | A number of the ability an attack's `option` names: `accuracy`, `hits`, `hit` (percent, needs `index`), `bleed_percent`, `bleed_beats`, `stun`, `guard_percent`, `guard_beats`, `heal` (percent), `sure` (beats). 0 if none |
-| `afflict(target, "bleed", amount, beats)`, `afflict(target, "stun", beats)` | Leaves a bleed or stun |
+| `hp.strike(target, amount, kind?)` | The owner hits it. `"hit"` (default) or `"miss"`. Provokes, pays XP, fells. Returns the damage |
+| `combat_stat(target, name)` | `attack`, `strength`, `defence`, `accuracy`, `damage`, `armour`, `speed` (beats), `boost` (percent), `range` (0 is melee) |
 | `take_shot(target)` | Fires one shot if the owner has a gun; `false` if it is empty, `true` for everyone else |
-| `guard(percent, beats)` | The owner turns aside that share of what hits it |
-| `sure(beats)` | The owner's next hit within that time cannot miss |
-| `mark(target, beats, reach?)`, `on_mark(target)` | A wind-up: shows a mark on the target's tile, and `reach` tiles each way of it, and roots the owner; after `wait_ticks(beats * 6)`, whether the target is still on it. Strike on that same tick: the engine turns an aimed blow (`reach` 0) that is parried |
+| `mark(target, beats, reach?)`, `on_mark(target)` | A wind-up: shows a mark on the target's tile, and `reach` tiles each way of it, and roots the owner; after `wait_ticks(beats * 6)`, whether the target is still on it |
 | `players_near(tiles)`, `players_marked()` | Ids of the players that near the owner, nearest first; of those under the blow it is winding up (ask before `on_mark`) |
 | `go_for(target)` | The creature turns on that player; `false` if they are gone |
 | `call_in(npc, count)` | So many appear beside the creature, only in a copy of an instance and at most 8 alive; returns how many |
@@ -310,7 +302,7 @@ run next waits or ends, so a turn is written together.
 | One line, message or choice | 500 characters |
 | Choices | 5 |
 
-**Scripts per tick.** A tick resumes at most 500 scripts. After that, waiting conversations, runs and due timers are left for the next tick, an attack or ability is
+**Scripts per tick.** A tick resumes at most 500 scripts. After that, waiting conversations, runs and due timers are left for the next tick, an attack is
 tried again next tick, and the server logs `script_deferred`. The first run of any other new handler, and interrupts,
 are never put off. It is a count, not a time, so it behaves the same on any machine.
 
@@ -347,7 +339,7 @@ second, or on `::reload data`, which the data editor sends when it saves (`data-
 `luau-lsp` flags a misspelled one passed to most verbs. Files are checked in strict mode (`content/scripts/.luaurc`).
 
 Exported types: `Actor` (`Player`), `Handle`, `Placed`, `Option`, `Event`, `ObjectEvent`, `AttackEvent`, `HitEvent`,
-`DealEvent`, `FellEvent`, `EatEvent`, `WorkEvent`, `MakeEvent`, `TradeEvent`, `DeathEvent`, `AbilityEvent`, `InterruptEvent`, `Gather`, `Recipe`. `on_event` takes any function,
+`DealEvent`, `FellEvent`, `EatEvent`, `WorkEvent`, `MakeEvent`, `TradeEvent`, `DeathEvent`, `InterruptEvent`, `Gather`, `Recipe`. `on_event` takes any function,
 so annotate the event yourself. `def` returns `any` fields.
 
 ## Quest data

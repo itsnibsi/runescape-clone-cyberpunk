@@ -22,7 +22,6 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             gear: None,
             heal: 0,
             implant: None,
-            charge: 0,
             data: Default::default(),
         };
         defs.items.insert(format!("item.{name}"), def);

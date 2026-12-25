@@ -16,7 +16,6 @@ const FightSound := preload("res://scripts/fight_sound.gd")
 const StepSound := preload("res://scripts/step_sound.gd")
 const MouseLook := preload("res://scripts/mouse_look.gd")
 const NearAction := preload("res://scripts/near_action.gd")
-const Steering := preload("res://scripts/steering.gd")
 const CameraRig := preload("res://scripts/camera_rig.gd")
 const TileSpace := preload("res://scripts/tile_space.gd")
 const MapView := preload("res://scripts/map_view.gd")
@@ -79,7 +78,6 @@ const Keybinds := preload("res://scripts/ui/keybinds.gd")
 const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const Goals := preload("res://scripts/ui/goals.gd")
-const AbilityState := preload("res://scripts/ui/ability_state.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const WorkJolt := preload("res://scripts/work_jolt.gd")
 var _jolt := WorkJolt.new()
@@ -144,7 +142,6 @@ var combat_hud: CombatHud
 var _startup_commands: Array = []  # `--cmd="::tele 476 17;::var crossing 2"`, sent once when in the world (dev builds)
 ## Whether tall things outside the City fade when they hide the player (Graphics page), and how far.
 var see_through := true
-var steering: Node  # us, by keys and mouse
 var mouse_look: Node
 var near_action: Node  # the interact key
 var fight_sound: Node3D
@@ -171,7 +168,6 @@ var _cover: CanvasLayer
 var journal: Control
 var tracker: Control
 var character: Control
-var abilities := AbilityState.new()
 var fighting: Control  # the Combat window
 var vitals: Control
 var _style := 0  # the combat style in force
@@ -319,8 +315,6 @@ func _ready() -> void:
 	notices.camera = rig.camera
 	conn = ClassDB.instantiate("GameConnection")
 	add_child(conn)
-	steering = Steering.new(self)
-	add_child(steering)
 	chat.max_chars = conn.max_chat_chars()
 	slot_panels.skills.unlocks = _library.unlocks() if _library != null else []
 	slot_panels.skills.show_skills(conn.untrained_skills())
@@ -547,7 +541,6 @@ func _take_definitions(changed: PackedStringArray) -> void:
 		push_error("content: %s" % (_library.last_error() if _library != null else "no library"))
 		return
 	SkillBook.load_from(_library)
-	abilities.load_from(_library)
 	slot_panels.skills.unlocks = _library.unlocks()
 	guide.quests = _library.quests()
 	var kinds := {}
@@ -777,7 +770,7 @@ func _draw_overlays() -> void:
 	var squares: Dictionary = map.square_states() if overlays.is_on("chunks") else {}
 	overlays.update(_library, TileSpace.to_tile(views[own].position), plane, pointer, ids, squares)
 
-## The enemy strip, what is true of us and the low health rim, from what the views already know.
+## The enemy strip and the low health rim, from what the views already know.
 func _draw_combat(delta: float) -> void:
 	var shown := {}
 	var head := Vector2.ZERO
@@ -785,8 +778,7 @@ func _draw_combat(delta: float) -> void:
 		var def: Dictionary = npcs[combat_hud.target]
 		var view: Node3D = views[combat_hud.target]
 		var health: Vector2i = view.health()
-		shown = {"name": def.name, "level": def.level, "current": health.x, "max": health.y,
-			"effects": view.effects_text()}
+		shown = {"name": def.name, "level": def.level, "current": health.x, "max": health.y}
 		head = rig.camera.unproject_position(view.position + Vector3.UP * (view.bounds().size.y + 0.1))
 	combat_hud.show_target(shown, head, delta)
 	var fought: int = combat_hud.target if combat_hud.strip_rect().size != Vector2.ZERO else -1
@@ -796,10 +788,7 @@ func _draw_combat(delta: float) -> void:
 		if views.has(fought):
 			views[fought].set_targeted(true)
 		_targeted = fought
-	var own: int = conn.own_id()
-	var bar: Rect2 = windows.window_rect("bar")
-	combat_hud.show_self(views[own].effects() if views.has(own) else {}, _health.x, _health.y,
-		Vector2(bar.get_center().x, bar.position.y), delta)
+	combat_hud.show_self(_health.x, _health.y, delta)
 
 ## A blow or shot between us and a creature makes it the target. One we are hitting counts over one hitting us.
 func _engage(attacker: int, target: int) -> void:
@@ -1080,14 +1069,6 @@ func click_world(pos: Vector2) -> bool:
 func lead_to(tile: Vector2i) -> void:
 	_walk(tile)
 
-## We have thrown ourselves aside: what was being walked to is off.
-func steered_off() -> void:
-	stop_using()
-	departures.close()
-	has_destination = false
-	_selected = {}
-	_acting = {}
-
 ## Pick out the next enemy in sight.
 func target_next() -> void:
 	var id: int = near_action.next_foe()
@@ -1271,11 +1252,6 @@ func _use_on_slot(_node: String, slot: int) -> bool:
 		conn.use_item(from, "slot", slot, 0, 0, false)
 	return true
 
-## What is left in the implant.
-func _show_charge() -> void:
-	var worn: EquipmentPanel = slot_panels.equipment
-	abilities.set_charge(worn.charge)
-
 ## The models that show for these item ids.
 func _worn_models(ids: Array) -> Array:
 	var models := []
@@ -1299,6 +1275,10 @@ func _send_startup_commands() -> void:
 	_startup_commands = []
 	for command: String in commands:
 		_say(command)
+
+## Whether we are on our own feet in the world, free to do something there.
+func free_to_act() -> bool:
+	return _can_send() and not riding and not cinema.active and not rig.locked and views.has(conn.own_id()) and not editing_map()
 
 func _can_send() -> bool:
 	return conn != null and conn.is_connected_to_server() and conn.own_id() >= 0
@@ -1345,10 +1325,9 @@ func _process(delta: float) -> void:
 			_build_named(event)
 		news.handle(event)
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount() or editing_data() or editing_ui()
-	steering.update(delta)
 	for id: int in views:
-		views[id].place(conn.entity_position(id), delta, conn.entity_heading(id))
-		views[id].set_motion(steering.motion() if id == conn.own_id() and steering.moving() else conn.entity_motion(id))
+		views[id].place(conn.entity_position(id), delta)
+		views[id].set_motion(conn.entity_motion(id))
 	if editing_map():
 		editor.hide_game()  # the editor has the screen and the camera
 		return
@@ -1697,15 +1676,12 @@ func _inventory_more(pos: Vector2) -> String:
 		return ""
 	return Interaction.more_hint(bag_window.entries("bag", slot_panels.inventory.slot_under(pos)))
 
-## What eating or using up the item under the pointer would give: its full amount, and for food what of it there is
-## room for now.
+## What eating the item under the pointer would give: its full amount, and what of it there is room for now.
 func _heal_note(pos: Vector2) -> String:
 	var bag: Control = slot_panels.inventory
 	if not using.is_empty() or not _bag_tells("restores") or _inventory_words(pos).is_empty():
 		return ""
 	var def: Dictionary = bag.info(bag.slot_under(pos))
-	if def.get("charge", 0) > 0:
-		return "Restores %d%% implant charge" % def.charge
 	var heal: int = def.get("heal", 0)
 	if heal == 0:
 		return ""
@@ -1717,7 +1693,7 @@ func _gear_lines(pos: Vector2) -> Array:
 	if not using.is_empty() or not _bag_tells("gear_compare") or _inventory_words(pos).is_empty():
 		return []
 	var def: Dictionary = bag.info(bag.slot_under(pos))
-	if def.get("charge", 0) > 0 or def.get("heal", 0) > 0:
+	if def.get("heal", 0) > 0:
 		return []
 	return gear_note(def, _worn_def(def.get("wear_slot", -1)))
 

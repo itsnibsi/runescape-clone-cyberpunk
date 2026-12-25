@@ -49,7 +49,6 @@ fn world_of(code: Option<&str>) -> (TestWorld, ConnId) {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     };
     assert_eq!(id_of("object.slag_heap"), HEAP);
     let spot_of = |option: &str| WorkSpot {

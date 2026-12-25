@@ -996,7 +996,6 @@ on_event("attack:npc.mara", function(e) message("exact") end)
         nth: 1,
         attacker: &mara(),
         target: &ada,
-        option: "",
     };
     let script = host.start_event(&event).unwrap();
     assert_eq!(say_all(&host, script), ["exact"]);
@@ -1004,7 +1003,6 @@ on_event("attack:npc.mara", function(e) message("exact") end)
         nth: 1,
         attacker: &ada,
         target: &mara(),
-        option: "",
     };
     let script = host.start_event(&event).unwrap();
     assert_eq!(say_all(&host, script), ["star"]);
@@ -1042,7 +1040,7 @@ on_event("attack:npc.mara", function(event)
     local a, t = event.actor, event.target
     message(a.kind .. " " .. a.id .. " " .. a.def .. " " .. a.name .. " " .. a.x .. "," .. a.y .. "," .. a.level)
     message(t.kind .. " " .. t.id .. " " .. t.name .. " " .. tostring(t.def))
-    message(event.key .. " [" .. event.option .. "]")
+    message(event.key)
     message(tostring(a.message) .. " " .. type(t.message))
 end)
 "#;
@@ -1051,7 +1049,6 @@ end)
         nth: 1,
         attacker: &mara(),
         target: &ada(),
-        option: "slash",
     };
     let script = host.start_event(&event).unwrap();
     assert_eq!(
@@ -1059,7 +1056,7 @@ end)
         [
             "npc 7 npc.mara Mara 11,20,0",
             "player 3 Ada nil",
-            "attack:npc.mara [slash]",
+            "attack:npc.mara",
             "nil nil",
         ],
         "a creature's handle has no methods; they belong to a player's own run"
@@ -1124,14 +1121,6 @@ fn the_hit_point_verbs_take_a_handle_or_an_id() {
             target: 7,
             amount: 0,
             kind: StrikeKind::Miss
-        })
-    );
-    assert_eq!(
-        asks("hp.strike(7, 3, 'sure')"),
-        Step::Ask(Request::Strike {
-            target: 7,
-            amount: 3,
-            kind: StrikeKind::Sure
         })
     );
 }

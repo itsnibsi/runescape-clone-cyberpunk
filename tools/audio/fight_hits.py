@@ -60,18 +60,10 @@ def miss(rng):
     return burst(rng, 0.26, MID, 4, 0.09) * np.sin(np.pi * np.minimum(1, t / 0.26)) ** 2
 
 
-def parry(rng):
-    return bar(0.7, 620, 6) + 0.5 * burst(rng, 0.7, HIGH, 60) + 0.6 * thump(0.7, 210, 90, 25)
-
-
 def tell(rng):
     """A scrape of breath and grit that rises: something is coming."""
     t = clock(0.5)
     return burst(rng, 0.5, MID, 0.5, 0.35) * (t / 0.5) ** 1.5 * (1 - np.maximum(0, t - 0.44) / 0.06)
-
-
-def opened(rng):
-    return bar(0.6, 330, 7) * 0.6 + 0.8 * thump(0.6, 120, 50, 8) + 0.3 * burst(rng, 0.6, LOW, 8)
 
 
 def fall(rng):
@@ -106,8 +98,8 @@ def loose(rng):
 
 
 # name -> (maker, peak level, takes): several takes, so a fight is not one sample over and over
-SOUNDS = {"hit": (hit, 0.55, 3), "heavy": (heavy, 0.85, 2), "miss": (miss, 0.22, 2), "parry": (parry, 0.7, 2),
-          "tell": (tell, 0.3, 2), "open": (opened, 0.6, 1), "fall": (fall, 0.6, 1)}
+SOUNDS = {"hit": (hit, 0.55, 3), "heavy": (heavy, 0.85, 2), "miss": (miss, 0.22, 2),
+          "tell": (tell, 0.3, 2), "fall": (fall, 0.6, 1)}
 STEPS = {"hard": (hard, 0.3, 4), "soft": (soft, 0.26, 4), "loose": (loose, 0.3, 4)}
 
 

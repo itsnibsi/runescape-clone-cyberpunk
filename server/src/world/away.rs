@@ -2,7 +2,6 @@
 //! the same account goes on where it stands. The player keeps their entity id throughout, so what was after them still
 //! is, and there is never a second copy: nothing is loaded, only the connection changes.
 
-use super::steering::Steering;
 use super::*;
 use crate::persist::moderation::Rank;
 use shared::names::canonical_key;
@@ -78,8 +77,6 @@ impl World {
             player.shop = None;
             player.exchange_open = false;
             player.station = None;
-            player.queued = None;
-            player.armed = None;
         }
     }
 
@@ -134,11 +131,7 @@ impl World {
         player.skills_dirty = true;
         player.implants_dirty = true;
         player.cache_dirty = true;
-        player.waits_dirty = true;
         player.vars_dirty = synced;
-        player.charge_sent = None;
-        player.adrenaline_sent = None;
-        player.queued_sent = None;
         player.ride_sent = false;
         player.exchange_told = false;
         player.bank_told_open = false;
@@ -146,8 +139,6 @@ impl World {
         player.shop_told = None;
         player.station_told = None;
         player.lost_told = Vec::new();
-        player.auto = Vec::new();
-        player.steering.new_client();
         self.by_conn.remove(&old);
         self.by_conn.insert(conn, id);
         self.taken_over.push((old, conn));
@@ -177,16 +168,5 @@ impl World {
         self.social_find(&canonical_key(name))
             .and_then(|id| self.players.get(&id))
             .is_some_and(|p| p.away.is_some())
-    }
-}
-
-impl Steering {
-    /// A new client counts `Teleported` and `PutBack` from nothing and starts in the middle of its tile. What dodging
-    /// and running have used up stays used.
-    fn new_client(&mut self) {
-        self.displaced();
-        self.turn = 0;
-        self.heard = None;
-        self.strode = true;
     }
 }

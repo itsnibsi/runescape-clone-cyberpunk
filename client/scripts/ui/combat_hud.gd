@@ -1,12 +1,10 @@
 extends Control
-## What a fight needs read at a glance: who you are fighting and how they stand, what is true of you, and a warning at
-## the edges of the screen when you are badly hurt. It only shows what it is told.
+## What a fight needs read at a glance: who you are fighting and how they stand, and a warning at the edges of the screen when you are badly hurt. It only shows what it is told.
 ##
-## The enemy strip floats over the fought creature's head: its name, level, a bar with the number inside, and a second
-## row for effects only while there are any. It goes the moment the target is gone or the fight has gone quiet.
+## The enemy strip floats over the fought creature's head: its name, level, and a bar with the number inside.
+## It goes the moment the target is gone or the fight has gone quiet.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const EffectIcons := preload("res://scripts/ui/effect_icons.gd")
 
 const WIDTH := 200.0
 const BAR := 16.0
@@ -24,9 +22,6 @@ var _name := Label.new()
 var _level := Label.new()
 var _bar := Control.new()
 var _bar_label := Label.new()
-var _effects := Label.new()
-## The icons for what is true of us.
-var own := EffectIcons.new()
 var _edge := Panel.new()
 var _quiet := 0.0
 var _fill := 1.0
@@ -79,15 +74,11 @@ func _init() -> void:
 	_bar_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_bar_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.add_child(_bar_label)
-	_effects.theme_type_variation = &"Note"
-	_effects.add_theme_color_override(&"font_color", UiTheme.AMBER)
-	_effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for part: Control in [top, _bar, _effects]:
+	for part: Control in [top, _bar]:
 		rows.add_child(part)
 	_strip.add_child(rows)
 	_strip.visible = false
 	add_child(_strip)
-	add_child(own)
 
 var kept := false
 
@@ -107,7 +98,7 @@ func forget() -> void:
 	kept = false
 	_strip.visible = false
 
-## Each frame. `shown` is the target's `{name, level, current, max, effects}`, or empty if it is gone; health is -1
+## Each frame. `shown` is the target's `{name, level, current, max}`, or empty if it is gone; health is -1
 ## until the server has said it, which it does only once the creature is hurt, so until then the bar is full with no
 ## number. The strip stands over `head`, a screen point at the top of the target, and goes at once when the target is
 ## gone or the fight has gone quiet.
@@ -125,10 +116,8 @@ func show_target(shown: Dictionary, head: Vector2, delta: float) -> void:
 	_fill = clampf(float(shown.current) / float(shown.max), 0.0, 1.0) if known else 1.0
 	_bar_label.text = _bar_text
 	_bar.queue_redraw()
-	_effects.text = shown.effects
-	_effects.visible = not shown.effects.is_empty()
 	_text = " ".join([shown.name if shown.level <= 0 else "%s (level-%d)" % [shown.name, shown.level],
-		_bar_text, shown.effects]).strip_edges()
+		_bar_text]).strip_edges()
 	_strip.reset_size()
 	_strip.position = _placed(head)
 
@@ -138,11 +127,8 @@ func _placed(head: Vector2) -> Vector2:
 	var at := head - Vector2(_strip.size.x / 2.0, _strip.size.y + UiTheme.TIGHT)
 	return Vector2(clampf(at.x, 0.0, maxf(room.x, 0.0)), clampf(at.y, 0.0, maxf(room.y, 0.0))).floor()
 
-## What is true of us (`{word: seconds}`) as icons over the point `above`; and the rim while health is low.
-func show_self(effects: Dictionary, current: int, max_health: int, above: Vector2, delta: float) -> void:
-	own.show_effects(effects)
-	if own.visible:
-		own.position = (above - Vector2(own.size.x / 2.0, own.size.y + UiTheme.GAP)).floor()
+## The rim, while our own health is low.
+func show_self(current: int, max_health: int, delta: float) -> void:
 	var hurt := is_low(current, max_health)
 	_edge.visible = hurt
 	if hurt:

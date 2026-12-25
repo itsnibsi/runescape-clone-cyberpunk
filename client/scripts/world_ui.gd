@@ -279,7 +279,6 @@ func _build_windows(layer: CanvasLayer) -> void:
 	world.windows.add_window("vitals", "Health", world.vitals, Vector2(160, 34), Rect2(810, 958, 300, 34))
 	world.vitals.lock_pressed.connect(func() -> void: world.windows.set_locked(not world.windows.locked()))
 	world.windows.locked_changed.connect(world.vitals.set_locked)
-	world.abilities.load_from(world._library)
 
 ## A dock window made from its file, as it says to open it. `content` is what holds it, if not itself.
 func _add_built(built: BuiltWindow, content: Control = built) -> void:

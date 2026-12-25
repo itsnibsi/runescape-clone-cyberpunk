@@ -213,7 +213,6 @@ fn an_item_is_given_dropped_and_picked_up_again() {
             gear: None,
             heal: 0,
             implant: None,
-            charge: 0,
         },
     );
     let server = TestServer::start_with(cfg);
@@ -271,7 +270,6 @@ fn carried_items_survive_a_server_restart() {
             gear: None,
             heal: 0,
             implant: None,
-            charge: 0,
         };
         cfg.scene.items.insert(4, info);
         cfg
@@ -324,7 +322,6 @@ fn gear_is_seen_by_others_and_survives_a_server_restart() {
             gear: None,
             heal: 0,
             implant: None,
-            charge: 0,
         };
         cfg.scene.items.insert(6, info);
         cfg
@@ -771,7 +768,6 @@ fn buying_and_selling_at_a_shop() {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     };
     let scene = Scene {
         npcs: vec![SceneNpc {
@@ -844,7 +840,6 @@ fn two_clients_trade() {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     };
     let scene = Scene {
         items: [(SCRIP, item("scrip", true)), (6, item("hat", false))].into(),

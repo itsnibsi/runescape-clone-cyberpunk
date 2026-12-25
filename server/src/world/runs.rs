@@ -1,7 +1,7 @@
 //! Runs: scripts the engine starts on its own for a creature, and the verbs they share with conversations. A swing
 //! that has a handler becomes a run owned by the attacker; a blow that lands and leaves someone standing becomes a run
 //! owned by the one hit (ADR 0032, cut 4). A run may wait with `wait_ticks`; the world ends it, running the
-//! `interrupt` handler, when its owner is stunned or has lost its target.
+//! `interrupt` handler, when its owner has lost its target.
 //!
 //! One run of a kind per owner at a time. A run raised while another is executing waits until that one has asked for
 //! all it will this tick, and a chain of runs answering each other stops after `MAX_CHAIN` links.
@@ -66,7 +66,6 @@ pub(super) enum Raised {
     Attack {
         attacker: ScriptEntity,
         target: ScriptEntity,
-        option: String,
         /// Which of the attacker's swings this is, from 1.
         nth: u32,
     },
@@ -175,7 +174,7 @@ impl World {
     }
 
     /// Raise an attack. Only called with `attack_state` `Ready`.
-    pub(super) fn raise_attack(&mut self, attacker: u32, target: u32, option: &str) {
+    pub(super) fn raise_attack(&mut self, attacker: u32, target: u32) {
         let (Some(attacker), Some(target)) =
             (self.script_entity(attacker), self.script_entity(target))
         else {
@@ -189,7 +188,6 @@ impl World {
             attacker,
             target,
             nth,
-            option: option.to_string(),
         });
     }
 
@@ -419,12 +417,10 @@ impl World {
             Raised::Attack {
                 attacker,
                 target,
-                option,
                 nth,
             } => EngineEvent::Attack {
                 attacker,
                 target,
-                option,
                 nth: *nth,
             },
             Raised::Hit {
@@ -617,11 +613,6 @@ impl World {
             Request::CombatStat { target, stat } => {
                 Answer::Number(count(self.combat_stat_of(target, stat)))
             }
-            Request::TakeSure => Answer::Yes(self.take_sure(owner)),
-            Request::Guard { percent, beats } => {
-                self.guard(owner, percent, beats);
-                Answer::Go
-            }
             Request::Mark {
                 target,
                 beats,
@@ -644,21 +635,7 @@ impl World {
             }
             Request::OnMark(target) => Answer::Yes(self.on_mark(owner, target)),
             Request::Noise(tiles) => Answer::Number(count(self.noise(owner, tiles))),
-            Request::Sure(beats) => {
-                let until = self.tick + u64::from(beats) * shared::constants::TICKS_PER_BEAT;
-                if let Some(c) = self.creature_mut(owner) {
-                    c.sure_until = until;
-                }
-                Answer::Go
-            }
             Request::TakeShot { target } => Answer::Yes(self.take_shot(owner, target)),
-            Request::AbilityStat { id, field } => {
-                Answer::Number(count(self.ability_stat(id, field)))
-            }
-            Request::Afflict { target, kind } => {
-                self.afflict(owner, target, kind);
-                Answer::Go
-            }
             Request::Random { low, high } => {
                 let span = u64::try_from(i64::from(high) - i64::from(low)).unwrap_or(0);
                 let drawn = i64::try_from(self.rng.between(0, span)).unwrap_or(0);
@@ -669,7 +646,7 @@ impl World {
     }
 
     /// `attacker` hits `target` for `amount`, as a swing's blow would: it counts as fighting, the target turns on
-    /// the attacker if it was free to, and guards, XP and a fall follow. Returns the damage dealt.
+    /// the attacker if it was free to, and XP and a fall follow. Returns the damage dealt.
     fn script_strike(&mut self, attacker: u32, target: u32, amount: u32, kind: StrikeKind) -> u32 {
         if self.creature(attacker).is_none() || self.creature(target).is_none() {
             return 0;
@@ -682,7 +659,6 @@ impl World {
         let (raw, kind) = match kind {
             StrikeKind::Miss => (0, HitKind::Miss),
             StrikeKind::Hit => (amount, HitKind::Hit),
-            StrikeKind::Sure => (amount, HitKind::Sure),
         };
         self.hurt(attacker, target, raw, kind)
     }
@@ -753,9 +729,6 @@ impl World {
         }
         if kind != EventKind::Attack {
             return None;
-        }
-        if self.tick < creature.stunned_until {
-            return Some("stunned");
         }
         let at_it = creature.target == Some(run.target) && self.creature(run.target).is_some();
         let safe = self.in_safe_zone(owner) || self.in_safe_zone(run.target);

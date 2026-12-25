@@ -27,7 +27,6 @@ fn scene() -> Scene {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     };
     Scene {
         items: [

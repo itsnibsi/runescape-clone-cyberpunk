@@ -6,7 +6,7 @@ they land; everything else is played on `instruments.py`.
 from instruments import *
 
 T, BEAT, BAR = plan["times"], 0.6, 2.4
-FILES = {"tell": ["tell_1", "tell_2"], "parry": ["parry_1", "parry_2"], "hit": ["hit_1", "hit_2", "hit_3"], "hurt": ["heavy_2"],
+FILES = {"tell": ["tell_1", "tell_2"], "parry": ["heavy_1"], "hit": ["hit_1", "hit_2", "hit_3"], "hurt": ["heavy_2"],
          "heavy": ["heavy_1", "heavy_2"], "fall": ["fall_1"]}
 LOUD = {"tell": 0.35, "parry": 1.0, "hit": 0.6, "hurt": 0.6, "heavy": 0.9, "fall": 1.0}
 
@@ -168,7 +168,6 @@ for k, (at, what) in enumerate(plan["blows"]):
     names = FILES[what]
     put(game("fight/" + names[k % len(names)]), at, LOUD[what], rng.uniform(-0.2, 0.2), 0.25)
     if what == "parry":
-        put(game("fight/open_1"), at + 0.05, 0.5, room=0.3)
         clang(at, 0.16, 880, 0, 6)
     if what == "heavy":
         boom(at, 0.7, 36, 160, 5, 0.4)

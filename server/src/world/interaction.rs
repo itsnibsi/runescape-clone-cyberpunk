@@ -164,13 +164,19 @@ impl World {
             .is_some_and(|(player, found)| self.touches(player, &found))
     }
 
-    /// Whether they reach it from where they stand. Someone steering themself has only to be close by, for whatever does
-    /// not fill its tile.
+    /// Whether they reach it from where they stand.
     fn touches(&self, player: &Player, found: &Found<'_>) -> bool {
-        let map = self.map_of(player);
-        let open = found.standable || found.speaker.is_some();
-        self.reaches(map, player.pos, found)
-            || (player.steering.free && open && Self::close_by(map, player.pos, &found.footprint))
+        self.reaches(self.map_of(player), player.pos, found)
+    }
+
+    /// The NPC that carrying out `action` would start a fight with.
+    pub(super) fn attacked_by(&self, action: Action) -> Option<u32> {
+        let Target::Npc(id) = action.target else {
+            return None;
+        };
+        let npc = self.npcs.get(&id)?;
+        let option = npc.scene.options.get(usize::from(action.option))?;
+        (option == "Attack" && npc.scene.life.fight.is_some()).then_some(id)
     }
 
     fn reaches(&self, map: &CollisionMap, tile: TileCoord, found: &Found<'_>) -> bool {
@@ -315,19 +321,11 @@ impl World {
     }
 
     /// Replace whatever the player was doing with `order`. Exactly one pathfind.
-    pub(super) fn obey(&mut self, id: PlayerId, order: Order, out: &mut Vec<Outbound>) {
+    pub(super) fn obey(&mut self, id: PlayerId, order: Order) {
         let Some(player) = self.players.get(&id) else {
             return;
         };
         let from = player.pos;
-        // On the move they are not walked anywhere: an attack is made as soon as the target is in reach.
-        if player.steering.moved == self.tick
-            && let Order::Act { action, .. } = order
-            && let Some(npc) = self.attacked_by(action)
-        {
-            self.end_work(id, "started");
-            return self.start_fight(id, npc, out);
-        }
         // Asking again for what is already being done changes nothing, so clicking cannot restart or hurry it.
         if let Order::Act { action, .. } = order
             && action.using.is_none()
@@ -349,9 +347,8 @@ impl World {
                 let near = TileCoord::new(found.footprint.x, found.footprint.y, from.plane);
                 let range = self.shooting_range(id, action);
                 let map = self.map_of(player);
-                let there = range == 0 && self.touches(player, &found);
                 let path = find_path_to(map, from, near, |tile| {
-                    (there && tile == from) || self.within(map, tile, &found, range)
+                    self.within(map, tile, &found, range)
                 });
                 (path, run, Some(action))
             }
@@ -372,16 +369,8 @@ impl World {
             }) => self.npcs.get(&npc).map(|n| n.pos),
             _ => None,
         };
-        // An ability meant for a target is dropped by setting off to do anything but fight.
-        let fighting = pending.is_some_and(|a| self.attacked_by(a).is_some());
-        if !fighting {
-            self.drop_targeted_ability(id);
-        }
         if let Some(player) = self.players.get_mut(&id) {
             player.chasing = chasing;
-            if player.path.is_empty() {
-                player.steering.set_off = player.spot();
-            }
             player.path = VecDeque::from(path.steps);
             player.run = run;
             player.pending = pending;
@@ -398,7 +387,7 @@ impl World {
     /// Stage 2: act for every player who starts the tick in reach of their target, and give up for those who have
     /// walked as far as they can.
     pub(super) fn stage_actions(&mut self, out: &mut Vec<Outbound>) {
-        self.follow_movers(out);
+        self.follow_movers();
         let done: Vec<(PlayerId, Outcome)> = self
             .players
             .values()
@@ -504,7 +493,7 @@ impl World {
     }
 
     /// Find a new way for everyone whose NPC has walked off since they set out.
-    fn follow_movers(&mut self, out: &mut Vec<Outbound>) {
+    fn follow_movers(&mut self) {
         let moved: Vec<(PlayerId, Action, bool)> = self
             .players
             .values()
@@ -518,7 +507,7 @@ impl World {
             })
             .collect();
         for (id, action, run) in moved {
-            self.obey(id, Order::Act { action, run }, out);
+            self.obey(id, Order::Act { action, run });
         }
     }
 

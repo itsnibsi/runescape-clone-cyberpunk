@@ -14,7 +14,6 @@ use crate::persist::AuditEntry;
 use crate::persist::snapshot::{CURRENT_SCHEMA, CharacterSnapshot};
 use shared::collision::CollisionFlags;
 use shared::coords::TileCoord;
-use shared::implant::CHARGE_MAX;
 use shared::inventory::{Container, SlotItem};
 use shared::protocol::HitKind;
 use std::collections::{BTreeMap, BTreeSet};
@@ -196,8 +195,6 @@ impl World {
         player.cache_dirty = true;
         player.lost = to.lost.clone();
         player.lost_told = Vec::new();
-        player.charge = to.charge.min(CHARGE_MAX);
-        player.charge_sent = None;
         player.known_stops = match &to.known_stops {
             Some(known) => known.iter().copied().collect(),
             None => all_stops,
@@ -217,12 +214,6 @@ impl World {
             health: super::combat::hit_points(&to.pools).map_or(max, |h| h.clamp(1, max)),
             ..Creature::default()
         };
-        player.adrenaline = 0;
-        player.queued = None;
-        player.armed = None;
-        player.queued_sent = None;
-        player.cooldowns.clear();
-        player.waits_dirty = true;
         let mut save = save_of(player);
         save.audit = audit;
         self.saves.push(save);
@@ -269,7 +260,6 @@ impl World {
         }
         if scope == "all" {
             to.position = self.cfg.spawn;
-            to.charge = CHARGE_MAX;
             to.known_stops = Some(Vec::new());
         }
         let text = self
@@ -417,7 +407,6 @@ impl World {
         let Some(npc) = self.npcs.get_mut(&target) else {
             return;
         };
-        npc.creature.guarded_until = 0;
         let left = npc.creature.health;
         self.hurt(id.0, target, left, HitKind::Hit);
     }

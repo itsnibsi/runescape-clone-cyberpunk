@@ -3,7 +3,6 @@
 
 use shared::collision::CollisionMap;
 use shared::containers::Layout;
-use shared::content::AbilityDef;
 use shared::content::{Content, Data, FightDef, GearDef, MakeDef, NpcDef, VarValue, gather_of};
 use shared::coords::TileCoord;
 use shared::map::{Condition, WorldMap};
@@ -176,8 +175,6 @@ pub struct ItemInfo {
     /// Health restored by eating it.
     pub heal: u32,
     pub implant: Option<Implant>,
-    /// Implant charge restored by using it up.
-    pub charge: u8,
 }
 
 /// What a fitted implant is to the world.
@@ -188,8 +185,6 @@ pub struct Implant {
     pub load: u8,
     /// Percent added to the chance to hit.
     pub accuracy: u32,
-    /// By content id.
-    pub ability: Option<u32>,
 }
 
 /// What the world needs to know of a script variable.
@@ -313,7 +308,6 @@ pub struct Scene {
     /// By content id.
     pub recipes: BTreeMap<u32, Recipe>,
     /// By content id.
-    pub abilities: BTreeMap<u32, AbilityDef>,
     /// Every NPC that can stand on land, by key without `npc.`, for `::spawn`.
     pub bestiary: BTreeMap<String, SceneNpc>,
     /// What levels.
@@ -423,10 +417,8 @@ impl Scene {
                             slot: layout.implant_slot(&i.slot)?,
                             load: i.load,
                             accuracy: i.accuracy,
-                            ability: i.ability.as_ref().and_then(|key| content.ids.id(key)),
                         })
                     }),
-                    charge: def.charge,
                 };
                 Some((content.ids.id(key)?, info))
             })
@@ -477,12 +469,6 @@ impl Scene {
             .filter_map(|(key, def)| {
                 Some((content.ids.id(key)?, recipe(content, stats, key, &def)?))
             })
-            .collect();
-        let abilities: BTreeMap<u32, AbilityDef> = content
-            .defs
-            .abilities
-            .iter()
-            .filter_map(|(key, def)| Some((content.ids.id(key)?, def.clone())))
             .collect();
         let unlocks = content
             .defs
@@ -567,7 +553,6 @@ impl Scene {
             titles,
             spawns,
             recipes,
-            abilities,
             bestiary: bestiary(content, stats),
             stats: stats.clone(),
             layout,

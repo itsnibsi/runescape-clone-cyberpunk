@@ -2,8 +2,8 @@
 
 Status: steps 1 to 6 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
-`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the combat, the character, the journal, the abilities and the messages are made so. Decision: ADR 0033.
-It holds what the **bank, inventory, shop, equipment, skills, combat, character, journal, abilities and messages windows** and the **whole of today's look** need. A widget, key, data name or
+`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the combat, the character, the journal and the messages are made so. Decision: ADR 0033.
+It holds what the **bank, inventory, shop, equipment, skills, combat, character, journal and messages windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, meter, theme inheritance, ...).
 
 ## Files
@@ -102,18 +102,18 @@ window also "+ N more options"). The words are the verb, then the item's name; w
 
 ## Data names, intents, client actions (closed)
 Data: `trade.mine`, `trade.theirs` (`Trade`; items in their owner's inventory slots), `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `implants.slots` (`Implants`), `bank.slots` (`BankOpened`, `Bank`), `shop.slots` (`ShopOpened`, `Shop`).
-Words, for a `label`: `implants.load`, `implants.charge`, `skills.health`, `skills.total`, `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`, `trade.title`, `trade.their_name`, `trade.status`, `trade.warning`. Scrip, for a `price`: `shop.each`,
+Words, for a `label`: `implants.load`, `skills.health`, `skills.total`, `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`, `trade.title`, `trade.their_name`, `trade.status`, `trade.warning`. Scrip, for a `price`: `shop.each`,
 `shop.total`, `shop.money`, `trade.my_value`, `trade.their_value`, `exchange.guide`, `exchange.total`, `exchange.money`.
 The Exchange also has the words `exchange.picked`, `exchange.going`, `exchange.refusal`, the choice `exchange.side` (2) and
 the lists `exchange.offers`, `exchange.found`.
 For a `label` or a `line` also `character.level`, `.health`, `.max_hit`, `.accuracy`, `.armour`, `.playtime`, `.gathered`, `.made`, `.felled`,
-`.knocked_out`; for a `label`, `combat.weapon`. For a `choice`, `dropdown` or `cycle`: `combat.style` (4), `combat.gun_style` (3), `combat.retaliate` (2), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `abilities.book`, `messages.lines`.
+`.knocked_out`; for a `label`, `combat.weapon`. For a `choice`, `dropdown` or `cycle`: `combat.style` (4), `combat.gun_style` (3), `combat.retaliate` (2), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `messages.lines`.
 A file only names an intent; its arguments (`slot`, the `item` seen there, the picked `amount`, a drag's `from` and
 `to`, `worn`) come from where it is used and are taken **when the menu is built**, because the bank closes up.
 | Intent | Sends | Allowed as |
 |---|---|---|
 | `move_item`, `bank_move` | `MoveItem`, `BankMove` | `drag` of `inventory.slots`, `bank.slots` |
-| `item_action` | one entry per action of the item: `Eat` → `Eat`, `Charge` → `UseCell`, else `Equip` | menu of `inventory.slots` |
+| `item_action` | one entry per action of the item: `Eat` → `Eat`, else `Equip` | menu of `inventory.slots` |
 | `drop` | `DropItem` | menu of `inventory.slots` |
 | `unequip` | `Unequip` | menu of `equipment.slots` |
 | `withdraw`, `bank_equip` | `Withdraw`, `BankEquip` | menu of `bank.slots` |
@@ -166,7 +166,7 @@ hover = { color = "amber", frame = "button_hover" }
 
 **Colours:** `text` ede5d6, `dim` b3a998, `label` c8b89a, `amber` ffbe6a, `better` 86c878, `worse` e0644c, `outline`
 120f0d, `steel` 4a443c, `highlight` 6a6258, `bezel_top` 2e2a25, `bezel_mid` 262320f5, `bezel_bottom` 1d1a17, `face`
-1d1a17f0, `slot` 181411eb, `slot_edge` 2e2a25, `title_bar` 24211d, `screen` 100e0c, `life` c83a2a, `adrenaline` ffb040,
+1d1a17f0, `slot` 181411eb, `slot_edge` 2e2a25, `title_bar` 24211d, `screen` 100e0c, `life` c83a2a,
 `run` e8d060, `charge` 5af0d0, `line` c8623a, `chat_player` 9cc4e4, `chat_npc` ffe060, `chat_world` e8a878, `chat_party` 8fd6a0, `chat_whisper` d8a0e0, `chat_game` ffbe6a, `name_npc`
 ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe573, `count_100k` edf0f2, `count_10m` 85de85, `count_1b`
 80c4ff, `count_1t` cca1ff, `missing` ff00ff. **Space:** `tight` 4, `gap` 8, `pad` 14. **Faces:** `inter`,
@@ -188,7 +188,7 @@ ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe573, `count_100k`
 | `line`, `line_figure` | inter 12 text, and amber |
 | `quest_new`, `quest_active`, `quest_done` | e66152, edc24d, 73cc6b |
 | `heading` | barlow 18 amber |
-| `ability_*`, `vital_mark`, `xp_ring*` | colours only: an ability's place, its skill's plate, and the experience rings |
+| `vital_edge`, `vital_lock`, `xp_ring*` | colours only: the health strip's edge and padlock, and the experience rings |
 | `figure`; `meter`; `skill_bar_empty`, `skill_bar_full` | amber; the empty part of a bar #00000073; a skill's bar at both ends of a level, the hues between them on the way |
 | `padded`; `card` | padding 9; fill #00000047 edge #ffffff0e 1, padding 8 |
 | `inset` | fill screen edge #38332d 1, fades, padding 0 |
@@ -333,7 +333,6 @@ amounts, `when`) and `Intent::message`, the message each intent becomes.
 - **`equipment_panel.gd`** adds up the load of the implants, and keeps a left click on one from doing anything.
 - **`skills_panel.gd`** makes the tiles and the ladder (`fill_list(data, rows)`, anew on `rebuilt`) and shows the overview or the ladder.
 - **`chat_box.gd`** puts the lines (`message_box.gd`, kept when the window is made again) in the list and minds the keyboard.
-- **`ability_book.gd`** makes the headings and the abilities under them.
 - **`journal_panel.gd`** filters, sorts and searches the quests and makes their rows.
 - **`character_panel.gd`** gives the lines their words.
 - **`combat_panel.gd`** shows the styles of what is held: of its two choices, `style` or `gun_style`.

@@ -92,11 +92,6 @@ static func key_name(key: int) -> String:
 		return "None"
 	return SYMBOLS.get(key, OS.get_keycode_string(key as Key))
 
-## What an ability slot's own corner label says: its first key.
-func slot_label(slot: int) -> String:
-	var key: int = keys("slot_%d" % (slot + 1))[0]
-	return "" if key == 0 else key_name(key)
-
 ## Give `action` key `key` as its `index`th key (0 clears). A key can do one thing: if another action had it, it loses it
 ## and its title is returned, else "". Fixed keys are refused with "fixed".
 func set_key(action: String, index: int, key: int) -> String:

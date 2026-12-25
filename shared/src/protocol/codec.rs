@@ -371,17 +371,45 @@ mod tests {
         );
     }
 
-    /// Protocol 43 appends `Parry` (after `Dodge`), `WindUpWide` and `ParryWait` (after `Strides`), a kind of hit and two effects.
+    /// Protocol 48 retires what abilities, parrying and steering said. Each keeps its place, with nothing in it.
     #[test]
-    fn golden_bytes_answers() {
-        use crate::protocol::{Effect, HitKind};
-        let dodge = encode(&ClientMessage::Dodge).unwrap()[0];
-        assert_eq!(encode(&ClientMessage::Parry).unwrap(), [dodge + 1]);
-        let strides = encode(&ServerMessage::Strides {
-            tick: 0,
-            strides: Vec::new(),
+    fn golden_bytes_retired() {
+        let before = |msg: &ClientMessage| encode(msg).unwrap()[0];
+        let skip = before(&ClientMessage::SkipArrival);
+        for (msg, index) in [
+            (ClientMessage::UseAbility, skip - 4),
+            (ClientMessage::UseCell, skip - 3),
+            (ClientMessage::SetAutoAbilities, skip - 1),
+            (ClientMessage::Steer, skip + 2),
+            (ClientMessage::Dodge, skip + 3),
+            (ClientMessage::Parry, skip + 4),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), [index], "{msg:?}");
+        }
+        let cache = encode(&ServerMessage::RecoveryCache { cache: None }).unwrap()[0];
+        for (msg, after) in [
+            (ServerMessage::Adrenaline, 1),
+            (ServerMessage::Cooldowns, 2),
+            (ServerMessage::AbilityQueued, 3),
+            (ServerMessage::AbilityRefused, 4),
+            (ServerMessage::Effect, 5),
+            (ServerMessage::Charge, 7),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), [cache + after], "{msg:?}");
+        }
+        let exhausted = encode(&ServerMessage::Exhausted {
+            added: Vec::new(),
+            removed: Vec::new(),
         })
         .unwrap()[0];
+        for (msg, after) in [
+            (ServerMessage::Steered, 3),
+            (ServerMessage::PutBack, 4),
+            (ServerMessage::Strides, 5),
+            (ServerMessage::ParryWait, 7),
+        ] {
+            assert_eq!(encode(&msg).unwrap(), [exhausted + after], "{msg:?}");
+        }
         let wide = ServerMessage::WindUpWide {
             entity: 1,
             at: TileCoord::new(32, 32, 0),
@@ -389,15 +417,8 @@ mod tests {
             reach: 1,
         };
         let bytes = encode(&wide).unwrap();
-        assert_eq!(bytes, [strides + 1, 1, 64, 64, 0, 18, 1]);
+        assert_eq!(bytes, [exhausted + 6, 1, 64, 64, 0, 18, 1]);
         assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), wide);
-        assert_eq!(
-            encode(&ServerMessage::ParryWait { ticks: 30 }).unwrap(),
-            [strides + 2, 30]
-        );
-        assert_eq!(encode(&HitKind::Parried).unwrap(), [5]);
-        assert_eq!(encode(&Effect::Parrying).unwrap(), [3]);
-        assert_eq!(encode(&Effect::Open).unwrap(), [4]);
     }
 
     /// Protocol 44 appends the trade intents (after `Parry`), and `Trade` and `TradeClosed` (after `ParryWait`).
@@ -437,7 +458,7 @@ mod tests {
             assert_eq!(encode(&msg).unwrap(), bytes, "{msg:?}");
             assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), msg);
         }
-        let wait = encode(&ServerMessage::ParryWait { ticks: 0 }).unwrap()[0];
+        let wait = encode(&ServerMessage::ParryWait).unwrap()[0];
         let offered = SlotItem {
             slot: 1,
             item: 9,
@@ -1038,43 +1059,6 @@ mod tests {
         );
     }
 
-    /// Protocol 41 appends `Steer`, and `Steered`, `PutBack` and `Strides` after `ChannelChat`.
-    #[test]
-    fn golden_bytes_steering() {
-        use crate::protocol::Stride;
-        use crate::steer::Spot;
-        let to = Spot { x: 300, y: -1 };
-        let skip = encode(&ClientMessage::SkipArrival).unwrap()[0];
-        let steer = ClientMessage::Steer {
-            seq: 5,
-            turn: 1,
-            to,
-            facing: 64,
-        };
-        assert_eq!(encode(&steer).unwrap(), [skip + 2, 5, 1, 0xD8, 4, 1, 64]);
-        assert_eq!(encode(&ClientMessage::Dodge).unwrap(), [skip + 3]);
-        let exhausted = encode(&ServerMessage::Exhausted {
-            added: Vec::new(),
-            removed: Vec::new(),
-        })
-        .unwrap()[0];
-        let steered = encode(&ServerMessage::Steered { seq: 5 }).unwrap();
-        assert_eq!(steered, [exhausted + 3, 5]);
-        let back = encode(&ServerMessage::PutBack { to }).unwrap();
-        assert_eq!(back, [exhausted + 4, 0xD8, 4, 1]);
-        let stride = Stride {
-            id: 7,
-            to,
-            facing: 64,
-        };
-        let strides = ServerMessage::Strides {
-            tick: 9,
-            strides: vec![stride],
-        };
-        let bytes = encode(&strides).unwrap();
-        assert_eq!(bytes, [exhausted + 5, 9, 1, 7, 0xD8, 4, 1, 64]);
-    }
-
     /// Protocol 39 appends `WindUp` after `Exhausted`.
     #[test]
     fn golden_bytes_wind_up() {
@@ -1091,7 +1075,7 @@ mod tests {
         assert_eq!(encode(&msg).unwrap(), vec![last + 1, 7, 2, 4, 0, 18]);
     }
 
-    /// Protocol 32 appends `HitKinded` and `DialogueChoices` after `RideStarted`, and the kinds in their own order.
+    /// Protocol 32 appends `HitKinded` and `DialogueChoices` after `RideStarted`.
     #[test]
     fn golden_bytes_hit_kinds_and_choices() {
         let last = encode(&ServerMessage::RideStarted {
@@ -1106,9 +1090,9 @@ mod tests {
             attacker: 2,
             target: 7,
             damage: 12,
-            kind: HitKind::Guarded,
+            kind: HitKind::Miss,
         };
-        assert_eq!(encode(&hit).unwrap(), vec![last + 1, 2, 7, 12, 2]);
+        assert_eq!(encode(&hit).unwrap(), vec![last + 1, 2, 7, 12, 1]);
         let choices = ServerMessage::DialogueChoices {
             speaker: 1,
             seq: 2,
@@ -1127,18 +1111,6 @@ mod tests {
             encode(&choices).unwrap(),
             vec![last + 2, 1, 2, 2, 1, b'b', 0, 1, b'c', 1, 1, b'd']
         );
-        for (i, kind) in [
-            HitKind::Hit,
-            HitKind::Miss,
-            HitKind::Guarded,
-            HitKind::Sure,
-            HitKind::OverTime,
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            assert_eq!(encode(&kind).unwrap(), vec![u8::try_from(i).unwrap()]);
-        }
         for msg in [hit, choices] {
             assert_eq!(
                 decode::<ServerMessage>(&encode(&msg).unwrap()).unwrap(),
@@ -1223,48 +1195,9 @@ mod tests {
     /// Protocol 27 appends implants.
     #[test]
     fn golden_bytes_implants() {
-        let cell = ClientMessage::UseCell { slot: 2 };
-        let bytes = encode(&cell).unwrap();
-        assert_eq!(bytes[1..], [2]);
-        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), cell);
-        for msg in [
-            ServerMessage::Implants { items: Vec::new() },
-            ServerMessage::Charge { percent: 85 },
-        ] {
-            let bytes = encode(&msg).unwrap();
-            assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), msg);
-        }
-    }
-
-    /// Protocol 26 appends abilities.
-    #[test]
-    fn golden_bytes_abilities() {
-        let press = ClientMessage::UseAbility { ability: 3 };
-        let bytes = encode(&press).unwrap();
-        assert_eq!(bytes[1..], [3]);
-        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), press);
-        for msg in [
-            ServerMessage::Adrenaline { percent: 50 },
-            ServerMessage::Cooldowns {
-                global: 18,
-                abilities: vec![(2, 60)],
-            },
-            ServerMessage::AbilityQueued {
-                next: Some(4),
-                armed: None,
-            },
-            ServerMessage::AbilityRefused {
-                ability: 4,
-                why: "Not ready yet.".into(),
-            },
-            ServerMessage::Effect {
-                entity: 1,
-                effect: Effect::Stunned,
-                ticks: 30,
-            },
-        ] {
-            let bytes = encode(&msg).unwrap();
-            assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), msg);
-        }
+        let msg = ServerMessage::Implants { items: Vec::new() };
+        let bytes = encode(&msg).unwrap();
+        assert_eq!(bytes[1..], [0]);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), msg);
     }
 }

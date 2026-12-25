@@ -8,11 +8,9 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
 ## Stages, in order
 
 1. **Input** (`stage_input`, `input.rs`). `Join` / `Intent` / `Leave` / `Lost` / `TakeOver` / `Order` (from the desk, `orders.rs`) in arrival order; at most 4 messages per connection
-   (`DEFAULT_MAX_INTENTS_PER_TICK`), the rest are dropped. `Steer` is apart from that: up to 32
-   a tick are heard as they are read, so a burst after a stall counts (`steering.rs`, ADR 0037). Walks and actions are checked, the latest valid one per player is
+   (`DEFAULT_MAX_INTENTS_PER_TICK`), the rest are dropped. Walks and actions are checked, the latest valid one per player is
    kept and pathfound once after the queue. Everything else (chat, `/` and `::` commands, inventory, equipment, bank, shop,
    make and dialogue messages, `Ride`, `SetRun`, ...) takes effect as it is read. Orders from a tram rider are refused.
-   Ability presses are heard after the orders, so one sent with an attack has a target.
    Then: close conversations ended by the new orders, run `interrupt` handlers, apply reloaded scripts, send notices.
 2. **Scripts and actions.**
    - `stage_exhaustion`: objects that were picked clean and whose time is up can be worked again.
@@ -29,10 +27,8 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
    The three kinds of script share the tick's budget; deferred ones go first next tick and are logged (`script_deferred`).
 3. **Movement** (`stage_movement`, `end_rides`, `stage_stations`). A player whose last step is finished takes the next tile:
    6 ticks walking, 3 running (`step_ticks`); one at rest starts on the tick its intent arrived. Tram riders move and are let off; walking near a departures board finds that stop.
-4. **Combat** (`stage_combat`, `combat.rs`). Due bleeds, then every creature with a target, in entity-id order: a waiting
-   ability replaces the ordinary swing; otherwise, when the swing timer is up, the engine raises `attack` and the script
-   decides the blow. A player follows a target that moved away; fights end in safe zones. Once a beat, quiet players
-   lose adrenaline and heal.
+4. **Combat** (`stage_combat`, `combat.rs`). Every creature with a target, in entity-id order: when the swing timer is up, the engine raises `attack` and the script
+   decides the blow. A player follows a target that moved away; fights end in safe zones. Quiet players heal.
 5. **NPC AI** (`stage_npcs`, `npc.rs`), in entity-id order (who stands where is noted by 16-tile place when the stage starts): an NPC with sight picks a target; one with a target closes in or
    gives up past its leash; one without heals, walks home, or takes a wandering or route step.
    Then `stage_trades`: a trade whose two are no longer near, free and at peace is off, and offers shrink to what is
@@ -47,7 +43,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
 8. **Views** (`stage_progress` first: whoever's vars changed gets the world of their new stage, `stages.rs`; then
    `stage_combat_views`, `stage_views` and one `stage_*_views` per system): combat events go first, so a
    death is seen by those who watched; then each recipient's `Visibility` and `Sync`, then what changed for them
-   (their own `Steered`, others' `Strides`, inventory, ground items, cache, abilities, implants, bank, shop, trade, Exchange, make window, stats, vars), then `Chat` last, so a
+   (inventory, ground items, cache, implants, bank, shop, trade, Exchange, make window, stats, vars), then `Chat` last, so a
    speaker is announced before being heard.
 
 ## The runner

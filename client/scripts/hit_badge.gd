@@ -9,10 +9,6 @@ const EDGE := Color(0.07, 0.05, 0.04)
 const FILLS := {
 	"hit": Color(0.78, 0.16, 0.12),
 	"miss": Color(0.36, 0.46, 0.58),
-	"guarded": Color(0.18, 0.46, 0.86),
-	"sure": Color(0.86, 0.58, 0.08),
-	"over_time": Color(0.36, 0.62, 0.20),
-	"parried": Color(0.80, 0.78, 0.70),
 }
 
 static var _made := {}
@@ -20,25 +16,13 @@ static var _made := {}
 static func fill(kind: String) -> Color:
 	return FILLS.get(kind, FILLS.hit)
 
-## The outline of a kind's shape in a unit square centred on the origin: a hit is an octagon, a miss a circle, a guarded
-## blow a shield, a sure one a diamond, one over time a hexagon and a parried one a star.
+## The outline of a kind's shape in a unit square centred on the origin: a hit is an octagon, a miss a circle.
 static func shape(kind: String) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	match kind:
 		"miss":
 			for i in 24:
 				out.append(Vector2.from_angle(TAU * i / 24.0) * 0.5)
-		"guarded":
-			out = PackedVector2Array([Vector2(-0.46, -0.44), Vector2(0.46, -0.44), Vector2(0.46, 0.06),
-				Vector2(0.0, 0.5), Vector2(-0.46, 0.06)])
-		"sure":
-			out = PackedVector2Array([Vector2(0.0, -0.52), Vector2(0.52, 0.0), Vector2(0.0, 0.52), Vector2(-0.52, 0.0)])
-		"parried":
-			for i in 16:
-				out.append(Vector2.from_angle(TAU * i / 16.0) * (0.54 if i % 2 == 0 else 0.38))
-		"over_time":
-			for i in 6:
-				out.append(Vector2.from_angle(TAU * (i + 0.5) / 6.0) * 0.52)
 		_:
 			for i in 8:
 				out.append(Vector2.from_angle(TAU * (i + 0.5) / 8.0) * 0.52)

@@ -1,7 +1,6 @@
 # 0037: Players steer themselves
 
-2026-12-24. Status: replaced by ADR 0040 on 2026-12-25, except how the server checks a move the client makes at once (`Steer`, `Spot`, the budget, `turn`,
-`Strides`), which the dodge still uses, free running, and how creatures chase.
+2026-12-24. Status: replaced by ADR 0040 and ADR 0041 on 2026-12-25. Only free running is left.
 
 ## Context
 The user did not like click-to-walk and asked for free movement and a modern camera. After a browser sketch of three schemes they

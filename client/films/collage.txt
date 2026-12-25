@@ -77,15 +77,13 @@ shot gate 6
   look 0,8,6
   turn 0 0
   at 0 ahead 5.8
-shot dodge 5
+shot swerve 5
   arrive -414,76
   bare
   look 0,14,4.5
   turn 0 0
   at 0 ahead 4.8
-  at 0.9 key V
   at 2.4 turn 66 0.4
-  at 2.5 key V
 shot chase 7
   arrive -414,72
   bare
@@ -105,14 +103,10 @@ shot fight 8
   interface
   look 0,16,4.5
   turn 0 0
-  cmd ::adrenaline 100
   cmd ::spawn feral_dog
   at 0 key Tab
-  at 0.3 key 1
+  at 0.3 do Attack Feral dog
   at 1 orbit 86 3.5
-  at 1.6 key 2
-  at 3 key 4
-  at 4.6 key 5
 shot sweeper 12
   arrive 3,157,-1
   light 1.4

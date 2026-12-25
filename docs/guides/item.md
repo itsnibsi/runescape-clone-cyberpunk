@@ -28,7 +28,6 @@ Only `name` and `examine` are required. Also: `stackable`, `value` (Scrip).
   ```
   Slots are listed in `data/core/containers.toml`. `head`, `main_hand`, `off_hand` and `back` need a `wear.model`.
   A main-hand item with `gear` needs a `speed` (in beats); only it may have `speed` or `range` (a gun). Ammo stacks.
-- **Charge cell:** `actions = ["Charge"]` and `charge = 1..100`.
 
 Any other option (say "Read") is refused: a new kind of item action **needs Rust**.
 

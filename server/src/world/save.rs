@@ -75,7 +75,6 @@ pub(super) fn snapshot_of(player: &Player) -> CharacterSnapshot {
             .collect(),
         cache: player.cache.clone(),
         implants: player.implants.items(),
-        charge: player.charge,
         known_stops: Some(player.known_stops.iter().copied().collect()),
         lost: player.lost.clone(),
         ignored: player.ignored.iter().cloned().collect(),

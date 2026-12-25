@@ -56,7 +56,7 @@ func shown() -> Array:
 
 func _shown() -> bool:
 	return Keybinds.current.keys("interact")[0] != 0 and not world.settings.visible and not world.dialogue.visible \
-			and not world.menu.visible and world._panel() == null and world.steering.allowed()
+			and not world.menu.visible and world._panel() == null and world.free_to_act()
 
 func _entry() -> Dictionary:
 	return {"kind": "option", "target": best, "option": 0}
@@ -64,7 +64,7 @@ func _entry() -> Dictionary:
 ## Do it. Whether there was anything to do.
 func act() -> bool:
 	best = _look()
-	if best.is_empty() or not world.steering.allowed():
+	if best.is_empty() or not world.free_to_act():
 		return false
 	return world.perform(_entry())
 

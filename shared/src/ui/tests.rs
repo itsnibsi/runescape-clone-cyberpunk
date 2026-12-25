@@ -10,7 +10,6 @@ const SKILLS: &str = include_str!("../../../content/ui/skills.toml");
 const CHARACTER: &str = include_str!("../../../content/ui/character.toml");
 const COMBAT: &str = include_str!("../../../content/ui/combat.toml");
 const JOURNAL: &str = include_str!("../../../content/ui/journal.toml");
-const ABILITIES: &str = include_str!("../../../content/ui/abilities.toml");
 const MESSAGES: &str = include_str!("../../../content/ui/messages.toml");
 const INVENTORY: &str = include_str!("../../../content/ui/inventory.toml");
 const EQUIPMENT: &str = include_str!("../../../content/ui/equipment.toml");
@@ -45,7 +44,6 @@ fn broken(file: &str, old: &str, new: &str) -> Vec<ContentError> {
         ("ui/inventory.toml", INVENTORY),
         ("ui/shop.toml", SHOP),
         ("ui/messages.toml", MESSAGES),
-        ("ui/abilities.toml", ABILITIES),
         ("ui/journal.toml", JOURNAL),
         ("ui/character.toml", CHARACTER),
         ("ui/combat.toml", COMBAT),
@@ -289,7 +287,6 @@ fn the_order_things_are_written_in_does_not_matter() {
         ("ui/f.toml", CHARACTER),
         ("ui/l.toml", COMBAT),
         ("ui/g.toml", JOURNAL),
-        ("ui/h.toml", ABILITIES),
         ("ui/i.toml", MESSAGES),
         ("ui/j.toml", TRADE),
         ("ui/k.toml", EXCHANGE),
@@ -805,7 +802,7 @@ fn banked_gear_goes_on_first_only_while_the_gear_shows() {
 #[test]
 fn a_carried_item_offers_each_of_its_actions() {
     let ui = shipped();
-    let actions = ["Eat", "Charge", "Wear"].map(String::from);
+    let actions = ["Eat", "Wear"].map(String::from);
     let asked = Asked {
         slot: 2,
         item: 7,
@@ -828,7 +825,6 @@ fn a_carried_item_offers_each_of_its_actions() {
         sent,
         [
             "Eat Eat { slot: 2 }",
-            "Charge UseCell { slot: 2 }",
             "Wear Equip { slot: 2 }",
             "use",
             "Drop DropItem { slot: 2 }",

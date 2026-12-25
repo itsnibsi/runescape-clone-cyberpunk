@@ -5,9 +5,6 @@
 
 local Combat = {}
 
--- What a blow on one that is open does, in percent of the same blow otherwise.
-local OPEN_POWER = 150
-
 local function roll(level: number, bonus: number): number
     return (level + 8) * (bonus + 64)
 end
@@ -30,9 +27,7 @@ function Combat.max_hit(strength_level: number, weapon_damage: number): number
 end
 
 -- One blow from `attacker` at `target`: `power` percent of the largest ordinary hit, `bonus` added to its accuracy.
--- Whether it landed. A sure hit lands whatever the dice say and takes at least one off the bottom of the range.
--- One that is open (reeling after a good answer) is always hit, half as hard again; a sure hit is kept for later.
--- The chance is always rolled, so that what follows draws the same numbers either way.
+-- Whether it landed.
 function Combat.blow(attacker: any, target: any, power: number, bonus: number): boolean
     local permille = Combat.hit_chance(
         combat_stat(attacker, "attack"),
@@ -41,19 +36,12 @@ function Combat.blow(attacker: any, target: any, power: number, bonus: number): 
         combat_stat(target, "armour")
     )
     permille = math.min(1000, permille * (100 + combat_stat(attacker, "boost")) // 100)
-    local open = combat_stat(target, "open") > 0
-    local sure = not open and take_sure()
-    local landed = chance(permille) or sure or open
-    if not landed then
+    if not chance(permille) then
         hp.strike(target, 0, "miss")
         return false
     end
     local most = Combat.max_hit(combat_stat(attacker, "strength"), combat_stat(attacker, "damage")) * power // 100
-    if open then
-        most = most * OPEN_POWER // 100
-    end
-    local least = if (sure or open) and most > 0 then 1 else 0
-    hp.strike(target, random(least, most), if sure then "sure" else "hit")
+    hp.strike(target, random(0, most), "hit")
     return true
 end
 
@@ -61,31 +49,6 @@ end
 function Combat.heavy(attacker: any, target: any, power: number)
     local most = Combat.max_hit(combat_stat(attacker, "strength"), combat_stat(attacker, "damage")) * power // 100
     hp.strike(target, random((most + 1) // 2, most), "hit")
-end
-
--- An ability, named by an attack's `option`: each of its blows in turn (a gun spends a shot on each), then, if one landed
--- and left the target standing, its bleed and its stun.
-function Combat.ability(attacker: any, target: any, option: string)
-    local landed = false
-    for i = 1, ability(option, "hits") do
-        if
-            take_shot(target) and Combat.blow(attacker, target, ability(option, "hit", i), ability(option, "accuracy"))
-        then
-            landed = true
-        end
-    end
-    if not landed or hp.get(target) == 0 then
-        return
-    end
-    local percent = ability(option, "bleed_percent")
-    if percent > 0 then
-        local most = Combat.max_hit(combat_stat(attacker, "strength"), combat_stat(attacker, "damage"))
-        afflict(target, "bleed", most * percent // 100, ability(option, "bleed_beats"))
-    end
-    local stun = ability(option, "stun")
-    if stun > 0 then
-        afflict(target, "stun", stun)
-    end
 end
 
 -- XP for damage dealt, rounded to the nearest point: the share for the style, and Constitution's third more.

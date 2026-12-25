@@ -13,8 +13,7 @@ extends "res://scripts/play_bot.gd"
 ##   hide me                    the player is not in the picture
 ##   interface                  filmed as it is played: the interface shows and the game keeps its own camera (`look`)
 ##   bare                       as `interface`, with the interface put away: running about by `ahead` and `turn`
-##   evade                      a marked blow is dodged with the key, half a second after the mark
-##   parry                      an aimed blow is turned as its tile flashes, and a wide one is dodged; the body answers, not the camera
+##   evade                      whoever is marked for a heavy blow walks out from under it, as a player would
 ##   marks                      the numbers and bars over fighters stay in a picture without the interface
 ##   handheld 0.5               the camera is held by someone: how many degrees it wanders
 ##   blur 0.08                  what is nearer or further than what it looks at goes soft; more is softer
@@ -63,7 +62,7 @@ func run(args: PackedStringArray) -> void:
 		return _over("nothing to film at %s" % file)
 	process_priority = 1000  # after the game has put its camera where it wants it
 	get_tree().root.size = PICTURE
-	reflexes = {"fight": false, "eat": false, "dodge": false, "parry": false}
+	reflexes = {"fight": false, "eat": false, "dodge": false}
 	world = load("res://scripts/world_view.gd").new()
 	world.db_path = ":memory:"
 	world.player_name = "Rook"
@@ -95,14 +94,6 @@ func _on_news(event: Dictionary) -> void:
 		var ours: String = "us" if event.get("target", event.get("id", -1)) == conn.own_id() else "them"
 		print("FILM_EVENT %s %.2f %s %s %s %s" % [_scene.name, _clock, event.type, event.get("damage", event.get("current", event.get("seconds", ""))),
 				event.get("kind", event.get("reach", "-")), ours])
-	if _clock >= 0.0 and event.type == "effect":
-		print("FILM_EVENT %s %.2f %s 0 - them" % [_scene.name, _clock, event.word])
-	if _clock >= 0.0 and event.type == "wind_up" and event.seconds > 0.0 and _scene.parry and event.reach > 0:
-		await _wait(event.seconds - 0.7)
-		world.steering.dodge(-_way())
-	if _clock >= 0.0 and event.type == "wind_up" and _scene.evade:
-		await _wait(0.5)
-		world.steering.dodge(Vector2(_way().y, -_way().x))
 
 func _over(why: String) -> void:
 	if world != null:
@@ -119,7 +110,7 @@ func _read(text: String) -> Array:
 		var words := line.split(" ", false)
 		if words[0] == "shot":
 			shots.append({"name": words[1], "seconds": float(words[2]), "keys": [], "steps": [], "at": [], "lens": 40.0,
-				"roll": [0.0, 0.0], "hide": false, "light": 1.0, "ui": false, "bare": false, "evade": false, "parry": false, "marks": false, "handheld": 0.0, "blur": 0.0, "star": "", "clear": false})
+				"roll": [0.0, 0.0], "hide": false, "light": 1.0, "ui": false, "bare": false, "evade": false, "marks": false, "handheld": 0.0, "blur": 0.0, "star": "", "clear": false})
 			continue
 		var shot: Dictionary = shots[-1]
 		match words[0]:
@@ -134,7 +125,6 @@ func _read(text: String) -> Array:
 				shot.bare = true
 			"clear": shot.clear = true
 			"evade": shot.evade = true
-			"parry": shot.parry = true
 			"marks": shot.marks = true
 			"handheld": shot.handheld = float(words[1])
 			"blur": shot.blur = float(words[1])
@@ -165,6 +155,7 @@ func _roll(shot: Dictionary) -> String:
 	_scene = shot
 	_ahead = 0.0
 	_turning = {}
+	reflexes.dodge = shot.evade
 	for flying: Array in world._horizon._crossing.slice(0, world._horizon.DRONES) + world._horizon._bats:
 		(flying[0] as Node3D).visible = not shot.clear
 	for lanes: Node in world.find_children("*", "MultiMeshInstance3D", true, false):
@@ -249,14 +240,16 @@ func _step(step: String) -> String:
 var _ahead := 0.0  # seconds left to run
 var _turning := {}
 
-## The way we face, as (east, north).
-func _way() -> Vector2:
-	var facing: float = PI - world.views[conn.own_id()].facing()
-	return Vector2(sin(facing), cos(facing))
+## Which way we face and run: radians clockwise from north.
+var _heading := 0.0
+## How far on the spot is that they are told to run to, and how often they are told, in seconds.
+const LEAD_TILES := 5.0
+const LEAD_EVERY := 0.25
+var _lead_in := 0.0
 
 func _face(heading: float) -> void:
-	world.steering.heading = heading
-	conn.steer_to(conn.entity_position(conn.own_id()), heading)
+	_heading = heading
+	world.views[conn.own_id()].turn_at_once(PI - heading)
 
 func _lead(delta: float) -> void:
 	if not _turning.is_empty():
@@ -267,9 +260,15 @@ func _lead(delta: float) -> void:
 			_face(-world.rig.yaw)
 		if _turning.left <= 0.0:
 			_turning = {}
-	var heading: float = world.steering.heading
-	world.steering.led = Vector2(sin(heading), cos(heading)) * float(conn.steering_rules().run) if _ahead > 0.0 else Vector2.ZERO
+	if _ahead <= 0.0:
+		return
 	_ahead -= delta
+	_lead_in -= delta
+	if _lead_in <= 0.0 or _ahead <= 0.0:
+		_lead_in = LEAD_EVERY
+		var on := Vector2(sin(_heading), cos(_heading)) * (LEAD_TILES if _ahead > 0.0 else 0.0)
+		var to: Vector2 = conn.entity_position(conn.own_id()) + on
+		conn.walk_to(roundi(to.x), roundi(to.y), true)
 
 ## Equip, or eat, without opening the bag.
 func _bag(option: String, name: String) -> String:
@@ -397,7 +396,7 @@ var _layers := {}  # what is drawn over the world -> whether it was showing
 
 func _show_interface(on: bool) -> void:
 	world.see_through = on
-	# The player can still be steered; the camera is set after the game has had its say.
+	# The player can still be led about; the camera is set after the game has had its say.
 	world.rig.locked = false
 	world.rig.camera.attributes = null
 	world.rig.camera.fov = 60.0

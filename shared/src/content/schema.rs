@@ -30,7 +30,6 @@ fn reference(generator: &mut SchemaGenerator, kind: Kind) -> Schema {
         Kind::Shop => generator.subschema_for::<super::ShopDef>(),
         Kind::Recipe => generator.subschema_for::<super::RecipeDef>(),
         Kind::Quest => generator.subschema_for::<super::QuestDef>(),
-        Kind::Ability => generator.subschema_for::<super::AbilityDef>(),
         Kind::Stat => generator.subschema_for::<super::StatDef>(),
         Kind::Container => generator.subschema_for::<super::ContainerDef>(),
     }

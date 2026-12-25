@@ -16,7 +16,7 @@ export type Option = { text: string, locked: string? }
 export type Handle = { id: number, kind: string, def: string, name: string }
 export type Placed = { id: number, kind: string, def: string, name: string, x: number, y: number, level: number, rot: number, width: number, length: number }
 export type Event = { actor: Actor, target: Handle, option: string, key: string }
-export type AttackEvent = { actor: Handle, target: Handle, option: string, nth: number, key: string }
+export type AttackEvent = { actor: Handle, target: Handle, nth: number, key: string }
 export type HitEvent = { target: Handle, source: Handle, amount: number, key: string }
 export type DealEvent = { actor: Actor, target: Handle, amount: number, tick: number, key: string }
 export type FellEvent = { actor: Actor, target: Handle, key: string }
@@ -29,7 +29,6 @@ export type MakeEvent = { actor: Actor, target: Placed, recipe: string, amount: 
 export type ObjectEvent = { actor: Actor, target: Placed, option: string, key: string }
 export type TradeEvent = { actor: Actor, shop: ShopKey, keeper: string, item: ItemKey, amount: number?, value: number, tradeable: boolean, stock: number, buy_back: number, key: string }
 export type DeathEvent = { actor: Actor, key: string }
-export type AbilityEvent = { actor: Actor, option: string, key: string }
 export type InterruptEvent = { actor: Actor, reason: string, key: string }
 
 declare function on_npc(npc: NpcKey | "*", option: string, run: (event: Event) -> ()): ()
@@ -44,10 +43,8 @@ declare hp: {
     get: (target: Handle | number) -> number,
     max: (target: Handle | number) -> number,
     heal: (target: Handle | number, amount: number) -> number,
-    strike: (target: Handle | number, amount: number, kind: ("hit" | "miss" | "sure")?) -> number }
-declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range" | "open"): number
-declare function take_sure(): boolean
-declare function guard(percent: number, beats: number): ()
+    strike: (target: Handle | number, amount: number, kind: ("hit" | "miss")?) -> number }
+declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range"): number
 declare function mark(target: Handle | number, beats: number, reach: number?): ()
 declare function on_mark(target: Handle | number): boolean
 declare function noise(tiles: number): number
@@ -57,18 +54,13 @@ declare function go_for(target: Handle | number): boolean
 declare function call_in(npc: NpcKey, count: number): number
 declare function enter_instance(key: string): "ok" | "full" | "shut"
 declare function leave_instance(): boolean
-declare function sure(beats: number): ()
 declare function take_shot(target: Handle | number): boolean
-declare function ability(option: string, name: "accuracy" | "hits" | "hit" | "bleed_percent" | "bleed_beats" | "stun" | "guard_percent" | "guard_beats" | "heal" | "sure", index: number?): number
-declare function afflict(target: Handle | number, kind: "bleed" | "stun", first: number, second: number?): ()
 declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(stat: "stat.attack" | "stat.bounty_hunting" | "stat.constitution" | "stat.cooking" | "stat.defence" | "stat.excavation" | "stat.fabrication" | "stat.fishing" | "stat.ranged" | "stat.salvaging" | "stat.strength"): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: { number }, run: () -> ()): ()
 declare function relocate(): boolean
 declare function fit_implant(item: ItemKey): boolean
 declare function remove_implant(item: ItemKey): boolean
-declare function recharge(): boolean
-declare function charge(): number
 declare function say(text: string): ()
 declare function options(first: string | Option, ...: string | Option): number
 declare function message(text: string): ()

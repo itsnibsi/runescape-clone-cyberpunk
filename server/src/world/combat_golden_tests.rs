@@ -224,9 +224,6 @@ fn digest_of(record: &Record) -> u64 {
     let kind = |k: HitKind| match k {
         HitKind::Hit => 1,
         HitKind::Miss => 2,
-        HitKind::Guarded => 3,
-        HitKind::Sure => 4,
-        _ => 9,
     };
     fold(
         record

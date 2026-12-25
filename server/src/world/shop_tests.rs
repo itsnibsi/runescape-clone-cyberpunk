@@ -48,7 +48,6 @@ fn world_timed(lines: Vec<(u32, u32)>, times: Option<(u32, u32)>) -> TestWorld {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     };
     let scene = Scene {
         npcs: vec![SceneNpc {

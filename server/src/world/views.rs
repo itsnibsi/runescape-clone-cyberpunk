@@ -3,7 +3,6 @@
 use super::interest::{chebyshev, crowd_radius};
 use super::*;
 use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS};
-use shared::protocol::Stride;
 
 impl World {
     /// Stages 6 and 8 for each recipient, in player-id order: update who it can see, then send what changed.
@@ -169,20 +168,6 @@ impl World {
             }
             changes.push((left, entered, radius));
         }
-        // Everyone who steers themself, and whether they have moved or turned since onlookers were told.
-        let strides: Vec<(Stride, bool)> = self
-            .players
-            .values()
-            .filter(|p| p.steering.free || p.steering.strode)
-            .filter_map(|p| {
-                let stride = Stride {
-                    id: p.id.0,
-                    to: p.spot()?,
-                    facing: p.steering.facing,
-                };
-                Some((stride, p.steering.strode))
-            })
-            .collect();
         for ((_, player), (left, entered, radius)) in self.players.iter_mut().zip(changes) {
             player.crowd_radius = radius;
             let id = player.id;
@@ -279,30 +264,12 @@ impl World {
                 });
             }
             player.known.update(&[], &entered_ids);
-            let strides: Vec<Stride> = (strides.iter())
-                .filter(|(s, new)| *new && player.known.contains(&s.id))
-                .chain((strides.iter()).filter(|(s, new)| !new && entered_ids.contains(&s.id)))
-                .map(|(s, _)| *s)
-                .collect();
-            if !strides.is_empty() {
-                out.push(Outbound {
-                    conn: player.conn,
-                    msg: ServerMessage::Strides { tick, strides },
-                });
-            }
-            if let Some(seq) = player.steering.heard.take() {
-                out.push(Outbound {
-                    conn: player.conn,
-                    msg: ServerMessage::Steered { seq },
-                });
-            }
         }
         for (id, player) in &mut self.players {
             player.looks_sent.clone_from(&looks[&id.0].0);
             player.work_sent = working[&id.0].0;
             player.ride_sent = riding[&id.0].0;
             player.ride_announce = None;
-            player.steering.strode = false;
         }
         self.jumped.clear();
     }

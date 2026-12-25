@@ -223,39 +223,6 @@ fn taking_over_tells_a_client_all_that_signing_in_does() {
 }
 
 #[test]
-fn a_new_client_can_steer_at_once() {
-    let mut w = online(world());
-    let old = person(&mut w, "Ann", 30, &[]);
-    let id = pid(&w, old);
-    // The old client had been put somewhere: it counted one more than a new one does.
-    w.tele(old, 40, 32);
-    w.step(1);
-    let new = w.take_over("Ann");
-    w.step(1);
-    let (from, turn) = w.world.steers_from(id).unwrap();
-    assert_eq!(turn, 0);
-    let mut spot = from;
-    spot.x += 20;
-    let steer = ClientMessage::Steer {
-        seq: 1,
-        turn: 0,
-        to: spot,
-        facing: 0,
-    };
-    let out = send(&mut w, new, steer);
-    assert!(
-        to(&out, new)
-            .iter()
-            .any(|m| matches!(m, ServerMessage::Steered { seq: 1 }))
-    );
-    assert!(
-        !to(&out, new)
-            .iter()
-            .any(|m| matches!(m, ServerMessage::PutBack { .. }))
-    );
-}
-
-#[test]
 fn a_trade_ends_with_everything_where_it_was() {
     for again in [true, false] {
         let mut w = online(world());

@@ -11,7 +11,6 @@ One short guide per job. All of them add TOML (and sometimes Luau) under `conten
 | a skill | [skill.md](skill.md) |
 | a shop | [shop.md](shop.md) |
 | a quest | [quest.md](quest.md) |
-| a combat ability | [ability.md](ability.md) |
 | a server for others to join | [host.md](host.md) |
 
 ## The loop (same for every guide)

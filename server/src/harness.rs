@@ -137,7 +137,6 @@ impl TestWorld {
             worn: Vec::new(),
             bank: Vec::new(),
             implants: Vec::new(),
-            charge: shared::implant::CHARGE_MAX,
             known_stops: None,
             lost: Vec::new(),
             ignored: Vec::new(),
@@ -199,8 +198,8 @@ impl TestWorld {
         conn
     }
 
-    /// Queue a join of a character saved with `(implant slot, item)` pairs fitted and this charge.
-    pub fn join_with_implants(&mut self, implants: &[(u8, u32)], charge: u8) -> ConnId {
+    /// Queue a join of a character saved with `(implant slot, item)` pairs fitted.
+    pub fn join_with_implants(&mut self, implants: &[(u8, u32)]) -> ConnId {
         let conn = self.join();
         if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {
             let implants = implants.iter().map(|&(slot, item)| SlotItem {
@@ -209,7 +208,6 @@ impl TestWorld {
                 count: 1,
             });
             profile.implants = implants.collect();
-            profile.charge = charge;
         }
         conn
     }

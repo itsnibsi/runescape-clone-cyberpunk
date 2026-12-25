@@ -17,7 +17,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const RECOVERY_DIR := "user://data_recovery"
 const MODELS := "res://models/"
 ## In the order they are met when making something; what the schema has beside these comes after.
-const KINDS := ["item", "npc", "object", "recipe", "shop", "quest", "ability"]
+const KINDS := ["item", "npc", "object", "recipe", "shop", "quest"]
 const PROBLEM_DELAY := 0.25
 
 signal closed
@@ -900,4 +900,4 @@ func _find(query: String) -> Array:
 	return out
 
 static func _plural(name: String) -> String:
-	return {"npc": "people", "ability": "abilities"}.get(name, name + "s")
+	return "people" if name == "npc" else name + "s"

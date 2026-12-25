@@ -3,7 +3,6 @@
 //!
 //! Every roll comes from the world's seeded generator, in entity-id order. Content states swing speeds in beats.
 
-use super::abilities::Bleed;
 use super::interaction::{Action, Order, Target};
 use super::interest::chebyshev;
 use super::items::{PRIVATE_TICKS, PUBLIC_TICKS, tell};
@@ -14,17 +13,13 @@ use super::scene::Fight;
 use super::{Outbound, Rng, World, save_of};
 use crate::persist::AuditEntry;
 use crate::script::CombatStat;
-use shared::combat::{
-    ADRENALINE_ANSWER, ADRENALINE_AUTO, ADRENALINE_DRAIN, ADRENALINE_MAX, EAT_DELAY_BEATS,
-    GLOBAL_COOLDOWN_BEATS, LATE_DODGE_TICKS, Levels, OPEN_BEATS, PARRY_TICKS, PARRY_WAIT_TICKS,
-    UNARMED_SPEED_BEATS, max_health,
-};
+use shared::combat::{EAT_DELAY_BEATS, Levels, UNARMED_SPEED_BEATS, max_health};
 use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32, step_ticks};
 use shared::coords::TileCoord;
 use shared::inventory::ItemStack;
 use shared::numeric::{sat_u8, sat_u32_from_u64};
 use shared::pathfinding::{find_path, find_path_avoiding, find_path_to};
-use shared::protocol::{Effect, EntityMove, HitKind, Pace, ServerMessage};
+use shared::protocol::{EntityMove, HitKind, Pace, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
 use shared::stats::StatId;
 use std::collections::BTreeMap;
@@ -39,16 +34,6 @@ pub struct Creature {
     pub next_swing: u64,
     /// The last tick on which it hit or was hit; health comes back only after a quiet while.
     pub last_fight: u64,
-    /// The first tick on which an ability may be used: every swing starts the global cooldown.
-    pub ready_at: u64,
-    /// Until this tick it cannot swing.
-    pub stunned_until: u64,
-    /// Until this tick it takes `guard_percent` less damage.
-    pub guarded_until: u64,
-    pub guard_percent: u32,
-    pub bleed: Option<Bleed>,
-    /// Until this tick its next hit cannot miss.
-    pub sure_until: u64,
     /// Damage taken from each player, by entity id, and from guards since it was last whole: whose kill it is.
     pub dealt: BTreeMap<u32, u32>,
     pub from_guards: u32,
@@ -56,14 +41,6 @@ pub struct Creature {
     pub swings: u32,
     /// The blow it is winding up: it stands still for it.
     pub mark: Option<Mark>,
-    /// The tick a wound-up blow came down on, and whether it can be parried.
-    pub landing: Option<(u64, bool)>,
-    /// Until this tick it reels: it does not act, and every blow on it lands (`combat.luau`).
-    pub open_until: u64,
-    /// Until this tick it turns blows aside.
-    pub parry_until: u64,
-    /// The first tick on which it may parry again.
-    pub parry_ready: u64,
 }
 
 /// A blow being wound up.
@@ -71,12 +48,8 @@ pub struct Creature {
 pub struct Mark {
     pub at: TileCoord,
     pub until: u64,
-    /// How many tiles each way of `at` it takes in. Only a blow at one tile can be parried.
+    /// How many tiles each way of `at` it takes in.
     pub reach: u32,
-    /// Whom it is at.
-    target: u32,
-    /// They were under it and dodged at the last moment.
-    slipped: bool,
 }
 
 impl Mark {
@@ -102,11 +75,6 @@ pub(super) enum Event {
         entity: u32,
         current: u32,
         max: u32,
-    },
-    Effect {
-        entity: u32,
-        effect: Effect,
-        ticks: u32,
     },
     WindUp {
         entity: u32,
@@ -226,13 +194,7 @@ impl World {
             return;
         };
         if let Some(c) = self.creature_mut(id) {
-            c.mark = Some(Mark {
-                at,
-                until,
-                reach,
-                target,
-                slipped: false,
-            });
+            c.mark = Some(Mark { at, until, reach });
             self.combat_events.push(Event::WindUp {
                 entity: id,
                 at,
@@ -242,29 +204,11 @@ impl World {
         }
     }
 
-    /// The wind-up is over: whether `target` is still where it lands. Whoever slipped out at the last moment has opened
-    /// it.
+    /// The wind-up is over: whether `target` is still where it lands.
     pub(super) fn on_mark(&mut self, id: u32, target: u32) -> bool {
-        let tick = self.tick;
         let there = self.creature_pos(target);
-        let Some(c) = self.creature_mut(id) else {
-            return false;
-        };
-        let Some(mark) = c.mark.take() else {
-            return false;
-        };
-        if there.is_some_and(|at| mark.covers(at)) {
-            c.landing = Some((tick, mark.reach == 0));
-            return true;
-        }
-        if mark.reach > 0 {
-            // It comes down all the same, on whoever else is there.
-            c.landing = Some((tick, false));
-        }
-        if mark.slipped && mark.target == target {
-            self.open(id, target);
-        }
-        false
+        let mark = self.creature_mut(id).and_then(|c| c.mark.take());
+        mark.zip(there).is_some_and(|(mark, at)| mark.covers(at))
     }
 
     /// The players under the blow `id` is winding up, by id.
@@ -294,108 +238,6 @@ impl World {
         }
         for id in mended {
             self.tell_health(id);
-        }
-    }
-
-    /// `id` has been answered well by `by`: it reels, and they are the better for it.
-    pub(super) fn open(&mut self, id: u32, by: u32) {
-        let ticks = OPEN_BEATS * TICKS_PER_BEAT_U32;
-        let tick = self.tick;
-        let until = tick + u64::from(ticks);
-        let Some(c) = self.creature_mut(id) else {
-            return;
-        };
-        c.open_until = until;
-        self.combat_events.push(Event::Effect {
-            entity: id,
-            effect: Effect::Open,
-            ticks,
-        });
-        if let Some(player) = self.players.get_mut(&PlayerId(by)) {
-            player.adrenaline = (player.adrenaline + ADRENALINE_ANSWER).min(ADRENALINE_MAX);
-            player.last_ability = tick;
-        }
-    }
-
-    /// Stage 1: a player spends a dodge. Out from under a blow about to land, it is a late one.
-    pub(super) fn dodge(&mut self, id: PlayerId) {
-        let tick = self.tick;
-        let Some(player) = self.players.get_mut(&id) else {
-            return;
-        };
-        if !player.steering.dodge() {
-            return;
-        }
-        let at = player.pos;
-        for npc in self.npcs.values_mut() {
-            if let Some(mark) = npc.creature.mark.as_mut()
-                && mark.target == id.0
-                && mark.until.saturating_sub(tick) <= LATE_DODGE_TICKS
-                && mark.covers(at)
-            {
-                mark.slipped = true;
-            }
-        }
-    }
-
-    /// Stage 1: a player gets ready to turn a blow, unless it is too soon after the last time. Either way they are told
-    /// how long until they can again.
-    pub(super) fn parry(&mut self, id: PlayerId) {
-        let tick = self.tick;
-        let Some(player) = self.players.get_mut(&id) else {
-            return;
-        };
-        let c = &mut player.creature;
-        if player.riding || tick < c.stunned_until {
-            return;
-        }
-        if tick >= c.parry_ready {
-            c.parry_until = tick + PARRY_TICKS;
-            c.parry_ready = tick + PARRY_WAIT_TICKS;
-            self.combat_events.push(Event::Effect {
-                entity: id.0,
-                effect: Effect::Parrying,
-                ticks: sat_u32_from_u64(PARRY_TICKS),
-            });
-        }
-        self.tell_parry(id);
-    }
-
-    fn tell_parry(&mut self, id: PlayerId) {
-        if let Some(player) = self.players.get(&id) {
-            let left = player.creature.parry_ready.saturating_sub(self.tick);
-            self.pending_out.push(Outbound {
-                conn: player.conn,
-                msg: ServerMessage::ParryWait {
-                    ticks: sat_u32_from_u64(left),
-                },
-            });
-        }
-    }
-
-    /// Whether `target` turns a blow `attacker` is landing now. An aimed blow that was wound up opens the attacker and
-    /// gives the parry back; a wide one cannot be turned.
-    fn parried(&mut self, attacker: u32, target: u32) -> bool {
-        let tick = self.tick;
-        let ready = self.creature(target).is_some_and(|c| tick < c.parry_until);
-        if !ready {
-            return false;
-        }
-        let wound_up = self
-            .creature(attacker)
-            .and_then(|c| c.landing)
-            .filter(|&(at, _)| at == tick);
-        match wound_up {
-            Some((_, false)) => false,
-            Some((_, true)) => {
-                if let Some(c) = self.creature_mut(target) {
-                    c.parry_ready = tick;
-                }
-                self.tell_parry(PlayerId(target));
-                self.open(attacker, target);
-                true
-            }
-            None => true,
         }
     }
 
@@ -503,28 +345,12 @@ impl World {
             CombatStat::Speed => u32::from(s.speed),
             CombatStat::Boost => s.boost,
             CombatStat::Range => u32::from(s.range),
-            CombatStat::Open => {
-                u32::from(self.creature(id).is_some_and(|c| self.tick < c.open_until))
-            }
-        }
-    }
-
-    /// Whether `id` had a hit that cannot miss waiting; asking uses it up.
-    pub(super) fn take_sure(&mut self, id: u32) -> bool {
-        let tick = self.tick;
-        match self.creature_mut(id) {
-            Some(c) if tick < c.sure_until => {
-                c.sure_until = 0;
-                true
-            }
-            _ => false,
         }
     }
 
     /// A gun's shot: for a player with one, take the ammunition and show it; false if there is none left, or nothing
     /// there any more to shoot at. Anyone else has nothing to spend.
     pub(super) fn take_shot(&mut self, attacker: u32, target: u32) -> bool {
-        // A shot before this one in the same ability may have finished it.
         if self.creature(target).is_none() {
             return false;
         }
@@ -569,19 +395,10 @@ impl World {
         self.range_of(id) > 0 && player.worn.get(self.layout.ammo()).is_none()
     }
 
-    /// Whether `id` at `at` can lay hands on `target`. Corners count as soon as either of them steers: they sway over the
-    /// edges of tiles, and a creature would step round them at each.
-    fn within_arms(&self, id: u32, at: TileCoord, target: u32, there: &Footprint) -> bool {
-        let map = self.map_between(id, target);
-        let steers = |who: u32| (self.players.get(&PlayerId(who))).is_some_and(|p| p.steering.free);
-        in_reach(map, at, there, false)
-            || ((steers(id) || steers(target)) && Self::close_by(map, at, there))
-    }
-
     /// Whether `id` can reach `target` from where it stands, with what it holds.
     pub(super) fn can_hit(&self, id: u32, at: TileCoord, target: u32, there: &Footprint) -> bool {
         match self.range_of(id) {
-            0 => self.within_arms(id, at, target, there),
+            0 => in_reach(self.map_between(id, target), at, there, false),
             range => line_of_fire(self.map_between(id, target), at, there, range),
         }
     }
@@ -590,8 +407,6 @@ impl World {
     fn stop_for_ammo(&mut self, id: PlayerId) {
         if let Some(player) = self.players.get_mut(&id) {
             player.creature.target = None;
-            player.armed = None;
-            player.queued = None;
             tell(player, NO_NAILS, &mut self.pending_out);
         }
     }
@@ -798,8 +613,6 @@ impl World {
         player.inventory.remove(usize::from(slot), 1);
         let delay = u64::from(EAT_DELAY_BEATS) * TICKS_PER_BEAT;
         player.creature.next_swing = player.creature.next_swing.max(tick) + delay;
-        player.creature.ready_at = player.creature.ready_at.max(tick) + delay;
-        player.waits_dirty = true;
         let name = self
             .item_info
             .get(&stack.item)
@@ -814,13 +627,8 @@ impl World {
         let mut ids: Vec<u32> = self.players.keys().map(|p| p.0).collect();
         ids.extend(self.npcs.keys());
         ids.sort_unstable();
-        self.stage_bleeds(&ids);
         self.stage_mending();
         for &id in &ids {
-            self.drop_stale_abilities(id);
-            if self.use_self_ability(id) {
-                continue;
-            }
             let Some(target) = self.creature(id).and_then(|c| c.target) else {
                 continue;
             };
@@ -846,16 +654,7 @@ impl World {
                 self.keep_up(id, target);
                 continue;
             }
-            if self
-                .creature(id)
-                .is_some_and(|c| self.tick < c.stunned_until.max(c.open_until))
-            {
-                continue;
-            }
-            // What is waiting takes the place of the next ordinary swing.
-            if self.chosen_ability(PlayerId(id)).is_some() {
-                self.use_queued_ability(id, target);
-            } else if self.creature(id).is_some_and(|c| self.tick >= c.next_swing) {
+            if self.creature(id).is_some_and(|c| self.tick >= c.next_swing) {
                 self.swing(id, target);
             }
         }
@@ -877,9 +676,6 @@ impl World {
             };
             let max = Self::max_health_of(player);
             let c = &mut player.creature;
-            if c.last_fight.max(player.last_ability) <= quiet_since {
-                player.adrenaline = player.adrenaline.saturating_sub(ADRENALINE_DRAIN);
-            }
             if c.health >= max || c.last_fight > quiet_since {
                 continue;
             }
@@ -910,15 +706,6 @@ impl World {
             }
             return;
         };
-        // Someone who steers is not dragged after their target. It is dropped once out of sight.
-        if player.steering.free {
-            if !player.known.contains(&target)
-                && let Some(p) = self.players.get_mut(&PlayerId(id))
-            {
-                p.creature.target = None;
-            }
-            return;
-        }
         if player.pending.is_none() && player.path.is_empty() {
             let action = Action {
                 target: Target::Npc(target),
@@ -926,9 +713,7 @@ impl World {
                 using: None,
             };
             let run = player.run;
-            let mut told = Vec::new();
-            self.obey(PlayerId(id), Order::Act { action, run }, &mut told);
-            self.pending_out.append(&mut told);
+            self.obey(PlayerId(id), Order::Act { action, run });
         }
     }
 
@@ -946,26 +731,14 @@ impl World {
             // No rule says how this one fights, so it does not.
             AttackState::Unbound => return,
         }
-        self.commit(attacker, speed);
-        if let Some(player) = self.players.get_mut(&PlayerId(attacker)) {
-            player.adrenaline = (player.adrenaline + ADRENALINE_AUTO).min(ADRENALINE_MAX);
+        let next = self.tick + u64::from(speed) * TICKS_PER_BEAT;
+        if let Some(c) = self.creature_mut(attacker) {
+            c.next_swing = next;
         }
         if !self.take_shot(attacker, target) {
             return;
         }
-        self.raise_attack(attacker, target, "");
-    }
-
-    /// `id` has just acted: the next swing and the next ability wait from now.
-    pub(super) fn commit(&mut self, id: u32, speed: u8) {
-        let tick = self.tick;
-        if let Some(c) = self.creature_mut(id) {
-            c.next_swing = tick + u64::from(speed) * TICKS_PER_BEAT;
-            c.ready_at = tick + u64::from(GLOBAL_COOLDOWN_BEATS) * TICKS_PER_BEAT;
-        }
-        if let Some(player) = self.players.get_mut(&PlayerId(id)) {
-            player.waits_dirty = true;
-        }
+        self.raise_attack(attacker, target);
     }
 
     /// Being hit is an answer: whoever was not fighting turns on the one who hit, leaving any work they were at. Someone who
@@ -998,34 +771,15 @@ impl World {
 
     /// `raw` damage from `attacker` reaches `target`: what is taken off, the XP for it, and the end of whoever has
     /// nothing left.
-    /// `kind` is how it was dealt; a guard that took something off makes an ordinary or sure blow `Guarded`.
     /// Returns the damage dealt.
     pub(super) fn hurt(&mut self, attacker: u32, target: u32, raw: u32, kind: HitKind) -> u32 {
         let tick = self.tick;
         let spared = self.players.get(&PlayerId(target)).is_some_and(|p| p.god);
-        let (raw, kind) =
-            if matches!(kind, HitKind::Hit | HitKind::Sure) && self.parried(attacker, target) {
-                (0, HitKind::Parried)
-            } else {
-                (raw, kind)
-            };
         let Some(c) = self.creature_mut(target) else {
             return 0;
         };
         c.last_fight = tick;
-        let guarded = tick < c.guarded_until;
-        let after = if spared {
-            0
-        } else if guarded {
-            (raw * (100 - c.guard_percent)).div_ceil(100)
-        } else {
-            raw
-        };
-        let kind = match kind {
-            HitKind::Hit | HitKind::Sure if after < raw => HitKind::Guarded,
-            other => other,
-        };
-        let raw = after;
+        let raw = if spared { 0 } else { raw };
         let left = c.health;
         let damage = raw.min(left);
         c.health -= damage;
@@ -1191,18 +945,13 @@ impl World {
         self.end_work(id, "moved");
         if let Some(player) = self.players.get_mut(&id) {
             player.busy = 0;
-            player.steering.displaced();
             player.chasing = None;
             player.creature = Creature {
                 health: Self::max_health_of(player),
                 last_fight: player.creature.last_fight,
                 next_swing: player.creature.next_swing,
-                ready_at: player.creature.ready_at,
                 ..Creature::default()
             };
-            player.adrenaline = 0;
-            player.queued = None;
-            player.armed = None;
             self.pending_out.push(Outbound {
                 conn: player.conn,
                 msg: ServerMessage::Teleported { at: clinic },
@@ -1252,9 +1001,8 @@ impl World {
             npc.path = way.into();
             return Some(None);
         }
-        let rooted = npc.creature.mark.is_some_and(|m| self.tick < m.until)
-            || self.tick < npc.creature.open_until;
-        if rooted || self.within_arms(id, here, target, &there) {
+        let rooted = npc.creature.mark.is_some_and(|m| self.tick < m.until);
+        if rooted || in_reach(self.map_between(id, target), here, &there, false) {
             self.npcs.get_mut(&id)?.path.clear();
             return Some(None);
         }
@@ -1364,15 +1112,6 @@ impl World {
                         current,
                         max,
                     },
-                    Event::Effect {
-                        entity,
-                        effect,
-                        ticks,
-                    } if sees(entity) => ServerMessage::Effect {
-                        entity,
-                        effect,
-                        ticks,
-                    },
                     Event::WindUp {
                         entity,
                         at,
@@ -1421,23 +1160,15 @@ impl World {
                 u64::from(c.health),
                 u64::from(c.target.unwrap_or(0)),
                 c.next_swing,
-                c.ready_at,
-                c.stunned_until,
-                c.guarded_until,
-                c.sure_until,
                 u64::from(c.dealt_by_players()) << 32 | u64::from(c.from_guards),
                 // Whose blows they were.
                 c.dealt.iter().fold(0, |all, (&id, &dealt)| {
                     (all ^ (u64::from(id) << 32 | u64::from(dealt))).wrapping_mul(0x0100_0000_01b3)
                 }),
-                c.bleed.map_or(0, |b| u64::from(b.left) << 32 | b.next),
             ]);
             // Nothing for who has never fought, so that recordings of peaceful work keep their digests.
             if c.swings > 0 {
                 words.push(u64::from(c.swings) << 32 | c.mark.map_or(0, |m| m.until));
-            }
-            if c.open_until > 0 || c.parry_ready > 0 {
-                words.extend([c.open_until, c.parry_until, c.parry_ready]);
             }
         }
         for r in &self.respawning {

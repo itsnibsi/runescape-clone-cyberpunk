@@ -117,7 +117,7 @@ static func sort_entries(entries: Array, mode: String, index: Dictionary) -> Arr
 		return order < 0 if order != 0 else a.key < b.key)
 	return out
 
-## Entries nothing refers to. Some are fine (a quest, an ability the engine reads), so this is a hint, not a fault.
+## Entries nothing refers to. Some are fine (a quest, a var the engine reads), so this is a hint, not a fault.
 static func unreferenced(entries: Array, index: Dictionary) -> Array:
 	return entries.filter(func(e: Dictionary) -> bool: return used_by(index, e.key).is_empty())
 

@@ -2,7 +2,7 @@
 //! on the tick-stepped [`TestWorld`]. Every run yields a timeline of `[tick/beat]` events that is identical for the
 //! same scenario and seed.
 //!
-//! Format: see `server/tests/scenarios/*.toml`. Items, vars, objects and abilities are content keys; skills are
+//! Format: see `server/tests/scenarios/*.toml`. Items, vars, and objects are content keys; skills are
 //! `StatId` names. Dev commands (`::item`, `::die`, ...) work through the `say` step because scenarios run a dev world.
 
 use crate::harness::TestWorld;
@@ -146,9 +146,6 @@ pub enum Step {
     Equip {
         item: String,
     },
-    Ability {
-        ability: String,
-    },
     /// Put everything of an item into the open bank (or `amount` of it).
     Deposit {
         item: String,
@@ -201,9 +198,6 @@ pub enum Expect {
     Xp {
         skill: String,
         at_least: u32,
-    },
-    Charge {
-        charge: u8,
     },
     Cache {
         cache: bool,
@@ -422,7 +416,6 @@ impl Run {
                 worn: c.worn,
                 bank: c.bank,
                 implants: c.implants,
-                charge: c.charge,
                 known_stops: c.known_stops,
                 lost: c.lost,
                 ignored: c.ignored,
@@ -554,11 +547,6 @@ impl Run {
                 let slot = self.slot_of(self.key(item)?)?;
                 self.send_for(ClientMessage::Equip { slot }, 3);
             }
-            Step::Ability { ability } => {
-                self.log(format!("STEP ability {ability}"));
-                let ability = self.key(ability)?;
-                self.send_for(ClientMessage::UseAbility { ability }, 3);
-            }
             Step::Deposit { item, amount } => {
                 self.log(format!("STEP deposit {item}"));
                 let slot = self.slot_of(self.key(item)?)?;
@@ -646,8 +634,6 @@ impl Run {
                 (got < *at_least)
                     .then(|| format!("{skill} xp: expected at least {at_least}, got {got}"))
             }
-            Expect::Charge { charge } => (snap.charge != *charge)
-                .then(|| format!("charge: expected {charge}, got {}", snap.charge)),
             Expect::Cache { cache } => (snap.cache.is_some() != *cache)
                 .then(|| format!("recovery cache: expected {cache}, got {}", !cache)),
             Expect::Pos { pos } => {
@@ -685,7 +671,6 @@ fn describe(msg: &ServerMessage, var_keys: &BTreeMap<u32, String>) -> Option<Str
                 .collect::<Vec<_>>()
                 .join(" ")
         )),
-        ServerMessage::Charge { percent } => Some(format!("CHARGE {percent}")),
         ServerMessage::CartStarted { to, steps, .. } => {
             Some(format!("CART to {to}, {steps} tiles"))
         }

@@ -4,10 +4,8 @@
 use crate::numeric::{tile_f32, usize_i64};
 use godot::prelude::*;
 use shared::collision::CollisionMap;
-use shared::combat::{
-    AbilityKind, Levels, START_CONSTITUTION, combat_level, max_hit, style_strength,
-};
-use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS, TICK_MS, TICKS_PER_BEAT};
+use shared::combat::{Levels, START_CONSTITUTION, combat_level, max_hit, style_strength};
+use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS};
 use shared::containers::Layout;
 use shared::content::Facing;
 use shared::content::{
@@ -20,10 +18,8 @@ use shared::map::{Condition, MapSquare, load_maps, read_squares};
 use shared::pathfinding::find_path;
 use shared::shop::{CURRENCY_KEY, buy_price, sell_price};
 use shared::stages::Stages;
-use shared::steer::slide;
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::time::Duration;
 
 /// How the client shows a stat: its name, and what the free `data` of its declaration says. Empty where it says nothing.
 #[derive(Debug, PartialEq, Eq)]
@@ -247,23 +243,6 @@ impl ContentLibrary {
         })
     }
 
-    /// Where someone at `from` who moves by `by` ends up, sliding along what is in the way, as the server will judge it.
-    /// Places are as `GameConnection.entity_position` gives them. With no collision loaded nothing is in the way.
-    #[func]
-    fn slide(&self, from: Vector2, by: Vector2, level: i64) -> Vector2 {
-        let (Some(collision), Ok(level)) = (&self.collision, i16::try_from(level)) else {
-            return from + by;
-        };
-        let half = 0.5;
-        let to = slide(
-            collision,
-            level,
-            (from.x + half, from.y + half),
-            (by.x, by.y),
-        );
-        Vector2::new(to.0 - half, to.1 - half)
-    }
-
     /// The collision flags of a tile as the bits of `shared::collision::CollisionFlags`, for the debug overlay.
     /// 0 with no collision loaded.
     #[func]
@@ -356,44 +335,6 @@ impl ContentLibrary {
             .objects
             .keys()
             .map(|key| GString::from(key.as_str()))
-            .collect()
-    }
-
-    /// Every ability as `{id, key, name, description, kind, skill, level, cooldown (seconds), cost, targeted}`: the
-    /// melee ones before the ranged, then the basic ones first, each kind by level.
-    #[func]
-    fn abilities(&self) -> VarArray {
-        let mut list: Vec<_> = self.defs.abilities.iter().collect();
-        // Implant abilities come last: they are not there for everybody.
-        list.sort_by_key(|(_, a)| {
-            let implant = a.kind == AbilityKind::Implant;
-            let ranged = a.stat.as_deref() == Some("stat.ranged");
-            (implant, ranged, a.kind.cost(), a.level, a.name.clone())
-        });
-        list.into_iter()
-            .map(|(key, def)| {
-                let kind = match def.kind {
-                    AbilityKind::Basic => "Basic",
-                    AbilityKind::Threshold => "Threshold",
-                    AbilityKind::Ultimate => "Ultimate",
-                    AbilityKind::Implant => "Implant",
-                };
-                let beats = u64::from(def.cooldown) * TICKS_PER_BEAT;
-                vdict! {
-                    "id" => i64::from(self.ids.id(key).unwrap_or(0)),
-                    "key" => key.as_str(),
-                    "name" => def.name.as_str(),
-                    "description" => def.description.as_str(),
-                    "kind" => kind,
-                    "skill" => def.stat.as_deref().map_or("", |s| self.stat_name(s)),
-                    "charge" => i64::from(def.charge),
-                    "level" => i64::from(def.level),
-                    "cooldown" => Duration::from_millis(beats * TICK_MS).as_secs_f64(),
-                    "cost" => i64::from(def.kind.cost()),
-                    "targeted" => !def.hits.is_empty(),
-                }
-                .to_variant()
-            })
             .collect()
     }
 
@@ -629,15 +570,12 @@ impl ContentLibrary {
             "armour" => def.gear.map_or(0, |g| i64::from(g.armour)),
             "speed" => def.gear.map_or(0, |g| i64::from(g.speed)),
             "heal" => i64::from(def.heal),
-            "charge" => i64::from(def.charge),
             "implant_slot" => def
                 .implant
                 .as_ref()
                 .and_then(|i| self.layout().implant_slot(&i.slot))
                 .map_or(-1, usize_i64),
             "load" => def.implant.as_ref().map_or(0, |i| i64::from(i.load)),
-            "gives" => def.implant.as_ref().and_then(|i| i.ability.as_deref())
-                .and_then(|a| self.ids.id(a)).map_or(0, i64::from),
             "actions" => &strings(&def.actions),
             "worn_model" => def.wear.as_ref().map_or("", |w| w.model.as_str()),
             "wear_slot" => def

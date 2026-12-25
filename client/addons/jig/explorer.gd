@@ -99,7 +99,7 @@ func _build() -> void:
 	options.add_child(_group)
 	_unused = CheckBox.new()
 	_unused.text = "Unused"
-	_unused.tooltip_text = "Only what no definition, script or map refers to. Quests, vars and abilities the engine reads show here too."
+	_unused.tooltip_text = "Only what no definition, script or map refers to. Quests and vars the engine reads show here too."
 	_unused.toggled.connect(func(_on: bool) -> void: _refill())
 	options.add_child(_unused)
 	_count = Label.new()

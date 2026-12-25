@@ -1,6 +1,6 @@
 extends "res://scripts/ui/built_window.gd"
-## The Equipment window (`content/ui/equipment.toml`): what is worn, and a tab for implants with the load carried and the
-## charge left. It shows what the server sent; Dr. Lask does the fitting of implants. What the file cannot say is here: the sum
+## The Equipment window (`content/ui/equipment.toml`): what is worn, and a tab for implants with the load carried.
+## It shows what the server sent; Dr. Lask does the fitting of implants. What the file cannot say is here: the sum
 ## of the load.
 
 var gear: WornGrid:
@@ -12,7 +12,6 @@ var implants: WornGrid:
 var items: Dictionary:  # gear slot -> {item, count}
 	get:
 		return gear.items
-var charge := 100
 var constitution := 10
 
 ## Takes no clicks, while the bank has its own copy open.
@@ -29,7 +28,6 @@ func _init(library: RefCounted) -> void:
 	first_say = func(node: String, _slot: int) -> bool: return node == "implants"
 	rebuilt.connect(func() -> void: locked = locked)
 	_show_load()
-	show_charge(charge)
 
 func show_tab(index: int) -> void:
 	parts.pages.show_page(index)
@@ -42,10 +40,6 @@ func show_items(list: Array) -> void:
 func show_implants(list: Array) -> void:
 	fill("implants.slots", list)
 	_show_load()
-
-func show_charge(percent: int) -> void:
-	charge = percent
-	tell("implants.charge", "Charge %d%%" % charge)
 
 func show_constitution(level: int) -> void:
 	constitution = level

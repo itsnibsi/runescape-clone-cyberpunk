@@ -29,11 +29,11 @@ SCENES = [
     (0, 2, [(0, "tower", 0.2, FULL)]), (2, 4, [(2, "market", 1.2, FULL)]), (4, 5, [(4, "coke", 0.3, FULL)]), (5, 6, [(5, "acres", 1.6, FULL)]),
     (6, 7, [(6, "deer", 3.4, FULL)]), (7, 8, [(7, "fields", 2.3, FULL)]),
     (8, 12, columns([("canal", 0.2), ("gate", 0.3), ("city2", 0.3), ("coke", 1.0)], 8, 0.5)),
-    (12, 16, [(12, "chase", 1.0, FULL)]), (16, 18, [(16, "dodge", 0.5, FULL)]), (18, 22, [(18, "fight", 0.0, FULL)]),
+    (12, 16, [(12, "chase", 1.0, FULL)]), (16, 18, [(16, "swerve", 0.5, FULL)]), (18, 22, [(18, "fight", 0.0, FULL)]),
     (22, 24, [(22, "sweeper", 7.1, FULL)]), (24, 28, columns([("fish", 2.0), ("salvage", 0.4)], 24, 1.0)),
     (28, TITLE, wall(28, 0.25)),
 ]
-WORDS = [("Run anywhere", 0.5, 4), ("Any road", 8, 12), ("They keep up now", 12.5, 16), ("Jump", 17, 18), ("Fight", 18.5, 22), ("Read the blow, dodge", 22.25, 24),
+WORDS = [("Run anywhere", 0.5, 4), ("Any road", 8, 12), ("They keep up now", 12.5, 16), ("Turn", 17, 18), ("Fight", 18.5, 22), ("Read the blow, step out", 22.25, 24),
          ("Live off it", 25, 28)]
 
 

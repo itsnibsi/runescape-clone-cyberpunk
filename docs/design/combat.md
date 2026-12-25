@@ -1,9 +1,9 @@
 # Combat
 
 Code: the rules of a fight are scripts (`content/scripts/server/shared/combat.luau` and `server/combat/*.luau`;
-`scripting.md`). The engine keeps who fights whom, reach, chasing, timers, abilities' waits and adrenaline, death and the
-cache (`server/src/world/{combat,abilities,cache}.rs`). `shared::combat` holds constants and the client's display copies
-of `max_hit` and `combat_level`. Numbers: ADR 0015.
+`scripting.md`). The engine keeps who fights whom, reach, chasing, timers, death and the
+cache (`server/src/world/{combat,cache}.rs`). `shared::combat` holds constants and the client's display copies
+of `max_hit` and `combat_level`. Numbers: ADR 0015; why there are no abilities: ADR 0041.
 
 ## Fights
 Any two creatures can fight; all creatures are melee.
@@ -32,7 +32,7 @@ Any two creatures can fight; all creatures are melee.
 - **Death of a player:** wake at full health at the nearest NPC marked `clinic = true` (same level first; the spawn if
   there is none). Worn gear and implants stay on; everything carried goes into a recovery cache.
 - **Client:** a health bar over anyone hurt and hit splats drawn by kind (`HitKind`, `hit_badge.gd`): a badge shape and
-  colour of its own for hit, miss, guarded, sure and over time.
+  colour of its own for a hit and a miss.
 
 - **Combat window:** the weapon, its styles, Auto retaliate, combat level and max hit (`interface.md`).
 
@@ -47,12 +47,6 @@ Any two creatures can fight; all creatures are melee.
 ## Aggression and guards
 - A creature with `sight` goes for the nearest player it can see (a clear line, as for a shot), unless their combat level
   is more than twice its own. Only players within its `leash` of home, and never on or from safe ground.
-- **Tells and answers** (`combat.rs`: `mark`, `on_mark`, `parry`, `dodge`, `open`; numbers in `shared::combat`): a blow that is wound up can be answered.
-  An aimed one (one tile) can be stepped off, dodged, parried or broken by a stun; a wide one (`reach` tiles each way) cannot be parried.
-  - **Parry** (`C`): turns every blow for 5 ticks, then waits 30. One that turns an aimed blow is given back at once. A plain swing is turned without
-    an opening.
-  - **Opening:** 4 beats in which the creature does not act or move, and every blow on it lands and does half as much again (`Combat.blow`). Won by parrying an
-    aimed blow, by a dodge from under the mark in its last 8 ticks, or by stunning it mid-tell. Each gives 15 adrenaline. Walking off wins nothing.
 - **Heavy blows:** a creature with its own `attack` script may wind up (`mark`, `on_mark`): it stands still, the tiles round you are marked, and the blow lands there.
   Off them is a miss; on them it always lands, for at least half its most (`Combat.heavy`). Only the Superintendent has one. Getting away for good calls it off.
 - **Noise** (the script verb `noise(tiles)`) sets every such creature within that many tiles on whoever made it, if it has
@@ -94,31 +88,6 @@ One boss for five, in the lift shaft (`maps.md`, "Instances"). Everything about 
   (audit `clinic_bill`). The bill, what is dropped, for how long and what is said are `scripts/server/combat/death.luau`.
 - Cache audit reasons: `cache_store`, `cache_take`, `cache_lost`. Quest items go in too.
 
-## Abilities
-Going out: no abilities, parry or dodge after step 4 of `plans/2026-12-25-old-school-combat.md`.
-- **Bar and book:** twelve slots on keys 1 to 0, - and =, and a window listing every ability. The arrangement is saved
-  with the interface layout.
-- **A press is the swing:** it replaces the next ordinary attack and restarts the swing timer. Every swing starts the
-  **global cooldown** of 2 beats.
-- **Next:** a press during the global cooldown, or while walking up, is kept (the latest only) and used when it can be.
-- **Armed:** in a fight, pressing one that lacks adrenaline, or whose own wait is longer than the global one, arms it. It
-  goes first once it can. One at a time; press again to take it back.
-- **Automatic:** right-click an attack on the bar > Use automatically. When nothing pressed is ready, the first automatic
-  one in bar order that is ready takes the place of the plain swing. A press goes first, and while something is armed the
-  automatic ones spend no adrenaline.
-- **Refused, with the reason over the slot:** level too low, nothing to fight, or (out of a fight) not enough adrenaline or
-  not ready. Abilities that hit nothing need no target. Gun abilities need the gun; melee blows are refused with it.
-- **Adrenaline** 0 to 100: an ordinary swing builds 2, a basic ability 10 (5 when it was used automatically), a threshold needs and spends 50, an ultimate
-  100. After 6 quiet beats it drains 5 a beat. Gone on a knock-out; not saved.
-- **Effects:** extra swings, bleeds (a part every 2 beats; they pay XP), stuns, a guard and a heal. Bleeds and stuns follow
-  only if a swing landed. NPCs have no abilities yet.
-- **Shove** (Defence 1) hurts little and stuns a beat: the answer to a tell. **Sweep** (Strength 5, `around = true`) strikes everything beside you that can be
-  fought, never a guard.
-- **From an implant:** **Clamp** (the Grip Brace) costs charge, no adrenaline; the next hit within 5 beats cannot miss and
-  takes at least 1 off. It does not hold back the ordinary swing.
-- **Content:** `content/data/abilities.toml`; the numbers are first drafts to tune in play.
-- Dev: `::adrenaline 100`, `::die`, `::setlevel <skill> <level>`.
-
 ## Content
 `fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard, each, mends, drops = {
 always, main = [{ item, count, weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a worn
@@ -130,15 +99,18 @@ own way of fighting binds `attack:<npc key>` in a script.
 - Safe zones are tile rectangles in `content/zones.toml`. No fight starts in one, and any fight ends when either side is
   inside.
 
+## Developer commands
+`::die`, `::god`, `::kill`, `::setlevel <skill> <level>`; more in `tech/godot-tools.md`.
+
 ## Known gaps
 - Someone who comes into view of a hurt creature sees it unhurt until its health next changes.
 - Messages for kills and knock-outs, the dog model and the attack animations are placeholders.
 
 ## Intended (later parts)
 - Recovering ammunition, creatures that shoot.
-- **Ability bars:** several, with rebindable keys. Weapon-specific and area abilities.
+- **Special attacks:** a weapon's own strong blow, from a bar that refills.
 - **Combat triangle:** Melee > Ranged > Netrunning > Melee (affects accuracy and damage taken).
-- Crits; binds, DoTs; boss mechanics.
-- **Firmware** protection programs (Prayer analogue) drain implant charge.
+- More boss mechanics.
+- **Firmware** protection programs (Prayer analogue).
 - **Death:** no full-loot PvP in M1.
 - **NPC AI:** retreat, attack styles, and special-attack scripts. Drop tables gain tertiary and shared rare tables.

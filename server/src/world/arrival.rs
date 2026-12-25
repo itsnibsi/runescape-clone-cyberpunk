@@ -137,7 +137,6 @@ impl World {
         player.pos = at;
         // Announced again, as a ride that has just begun.
         player.ride_sent = false;
-        player.steering.displaced();
         self.jumped.insert(id.0);
         self.pending_out.push(Outbound {
             conn: player.conn,

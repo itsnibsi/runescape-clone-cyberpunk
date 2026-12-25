@@ -3,7 +3,7 @@ extends Node3D
 ## takes each. On a bus of their own, for the slider in Settings > Sound.
 
 const BUS := &"Fight"
-const TAKES := {"hit": 3, "heavy": 2, "miss": 2, "parry": 2, "tell": 2, "open": 1, "fall": 1}
+const TAKES := {"hit": 3, "heavy": 2, "miss": 2, "tell": 2, "fall": 1}
 ## More than this at once is noise: the oldest gives way.
 const VOICES := 10
 const EARSHOT := 28.0

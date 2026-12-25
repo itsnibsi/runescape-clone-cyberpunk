@@ -1,4 +1,4 @@
-//! A heavy blow is shown first, and stepping off the marked tile dodges it (`combat/superintendent.luau`).
+//! A heavy blow is shown first, and stepping off the marked tile avoids it (`combat/superintendent.luau`).
 
 use super::combat_tests::{DOG, HOME, attack, dog, scene, t};
 use super::demo::open_map;
@@ -154,11 +154,10 @@ fn walking_out_from_under_it_is_a_miss() {
 }
 
 #[test]
-fn a_stun_or_a_lost_target_calls_it_off() {
+fn a_lost_target_calls_it_off() {
     let (mut w, _, _) = arena(1);
     until_marked(&mut w);
-    let until = w.world.tick + 60;
-    w.world.npcs.get_mut(&DOG).unwrap().creature.stunned_until = until;
+    w.world.npcs.get_mut(&DOG).unwrap().creature.target = None;
     let out = w.step(WARNING);
     assert_eq!(marks(&out), [(t(HOME.0 - 1, HOME.1), 0)]);
     assert!(blows(&out).is_empty());

@@ -1,6 +1,6 @@
 # Data editor
 
-Items, people, objects, recipes, shops, quests and abilities, edited in the game (developer builds only). It writes the
+Items, people, objects, recipes, shops and quests, edited in the game (developer builds only). It writes the
 same `content/data/**/*.toml` files that are edited by hand, and either way stays open.
 
 `F6` opens it, on whatever is under the pointer, in the game or the map editor; `F6` or `Esc` goes back.

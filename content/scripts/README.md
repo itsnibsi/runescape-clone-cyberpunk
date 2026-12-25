@@ -18,7 +18,7 @@ The folders under `server/` are only for people: the loader runs every `.luau` o
 
 | File | What it does |
 |---|---|
-| `combat/attack.luau` | `attack:*`: every ordinary blow and ability, through `shared/combat` |
+| `combat/attack.luau` | `attack:*`: every ordinary blow, through `shared/combat` |
 | `combat/xp.luau` | `deal:player`: XP by combat style (Ranged for guns) plus Constitution |
 | `combat/eat.luau` | `eat:player`: heals and says so |
 | `combat/formulas.luau` | Binds `combat_level`, `hit_chance`, `max_hit` |
@@ -30,13 +30,13 @@ The folders under `server/` are only for people: the loader runs every `.luau` o
 | `quests/mara_errand.luau` | Mara's errand (`quest.errand`) |
 | `quests/model_home.luau` | The model home: Gus and the Hostess |
 | `quests/foreman_odum.luau` | Repeatable jobs at the cokeworks |
-| `npcs/lask.luau` | Dr. Lask: sells, fits, charges and removes the grip brace |
+| `npcs/lask.luau` | Dr. Lask: sells, fits and removes the grip brace |
 | `objects/climbing.luau` | Ladders, manhole, stairs |
 | `objects/street_tech.luau` | Terminals, vending machines, ad screens (what they say depends on `x`) |
 | `objects/city.luau` | The City's terminal and vending machine |
 | `objects/bank.luau` | `"Bank"` on any NPC or object: opens the bank |
 | `shops/trade.luau` | `"Trade"`, `buy:*` and `sell:*`: every shop, its money, prices and refusals |
-| `shared/combat.luau` | Fight maths, one blow, abilities, XP shares, combat level |
+| `shared/combat.luau` | Fight maths, one blow, XP shares, combat level |
 | `shared/chances.luau` | Gather and burn percentages |
 | `shared/words.luau` | "scrap_steel" to "scrap steel", "an eel" |
 | `shared/quest.luau` | `Quest.bind(var)` |

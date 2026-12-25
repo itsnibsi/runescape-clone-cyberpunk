@@ -36,8 +36,6 @@ pub struct CharacterSnapshot {
     pub cache: Option<RecoveryCache>,
     /// Fitted implants, by implant slot.
     pub implants: Vec<SlotItem>,
-    /// Implant charge, 0 to 100.
-    pub charge: u8,
     /// Line stops walked to, by the content id of their board; `None` is a save from before stops were found, which
     /// knows them all.
     pub known_stops: Option<Vec<u32>>,
@@ -105,7 +103,6 @@ impl CharacterSnapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use shared::implant::CHARGE_MAX;
 
     fn snap(x: i32) -> CharacterSnapshot {
         CharacterSnapshot {
@@ -119,7 +116,6 @@ mod tests {
             pools: Vec::new(),
             cache: None,
             implants: Vec::new(),
-            charge: CHARGE_MAX,
             known_stops: None,
             lost: Vec::new(),
             ignored: Vec::new(),
@@ -210,7 +206,6 @@ mod tests {
         v["pools"] = Value::Array(Vec::new());
         v["cache"] = Value::Null;
         v["implants"] = Value::Array(Vec::new());
-        v["charge"] = 100.into();
         v["lost"] = Value::Array(Vec::new());
         Ok(())
     }

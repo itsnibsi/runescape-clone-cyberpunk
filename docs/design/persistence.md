@@ -38,7 +38,7 @@ as it was.
 | Dropping, picking up or being given an item: at once | `World` (`items.rs`) |
 | Each turn of gathering or making, with its items, XP and vars: at once | `World` (`runs.rs`), for `skills/*.luau` |
 | Being knocked out, recovering from the cache or losing it: at once | `World` (`combat.rs`, `cache.rs`) |
-| Fitting or removing an implant, using a charge cell: at once | `World` (`implants.rs`) |
+| Fitting or removing an implant: at once | `World` (`implants.rs`) |
 | Equipping, unequipping, depositing, withdrawing, buying or selling: at once | `World` (`equipment.rs`, `stored.rs`, `shelf.rs`) |
 
 A trade between two people saves both at once in one transaction (`SaveRequest::with`), as does picking up what somebody else dropped.

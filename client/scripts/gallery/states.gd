@@ -72,8 +72,8 @@ func list() -> Array:
 		out.append(_window("Inventory: huge stacks" + size[0], size[1], _inventory.bind(_stacks(28))))
 		out.append(_window("Equipment: nothing worn" + size[0], size[1], _equipment.bind([])))
 		out.append(_window("Equipment: all worn" + size[0], size[1], _equipment.bind(_worn())))
-		out.append(_window("Equipment: no implants" + size[0], size[1], _implants.bind([], 100)))
-		out.append(_window("Equipment: implants" + size[0], size[1], _implants.bind(_fitted(), 45)))
+		out.append(_window("Equipment: no implants" + size[0], size[1], _implants.bind([])))
+		out.append(_window("Equipment: implants" + size[0], size[1], _implants.bind(_fitted())))
 		out.append(_window("Skills: level 1" + size[0], size[1], _skills.bind(1, 0, 0, 83)))
 		out.append(_window("Skills: mid-level" + size[0], size[1], _skills.bind(50, 106000, 101333, 111945)))
 		out.append(_window("Skills: level 99" + size[0], size[1], _skills.bind(99, 200000000, 13034431, 0)))
@@ -96,7 +96,7 @@ func list() -> Array:
 	out.append(_layer("Quest card: finished", TOP_MIDDLE, _quest_card))
 	out.append(_layer("Level card: with unlocks", TOP_MIDDLE, _level_card))
 	out.append(_layer("Banner: long title and line", TOP_MIDDLE, _banner))
-	out.append(_layer("Enemy plate: target with effects, badly hurt", Vector2(SCREEN_SIZE), _combat))
+	out.append(_layer("Enemy plate, badly hurt", Vector2(SCREEN_SIZE), _combat))
 	out.append(_layer("Help: every command and place", BOARD, _help))
 	out.append(_state("Departures: all visited", "middle", _departures.bind(true)))
 	out.append(_state("Departures: some not visited", "middle", _departures.bind(false)))
@@ -311,17 +311,13 @@ func _fighting(gun: bool) -> Array:
 		panel.show_retaliate(not gun)
 		return true]
 
-## The enemy strip mid-screen with every effect, and our own effects and the low-health rim.
+## The enemy strip mid-screen and the low-health rim.
 func _combat() -> Array:
 	var panel := CombatHud.new()
 	return [panel, func() -> bool:
-		var effects := {}
-		for word: String in panel.own.KNOWN:
-			effects[word] = 12.0
 		panel.engage(1)
-		panel.show_target({"name": LONG_PLAYER, "level": 99, "current": 3, "max": 990,
-			"effects": " ".join(PackedStringArray(effects.keys()))}, Vector2(SCREEN_SIZE) / 2.0, 0.0)
-		panel.show_self(effects, 2, 99, Vector2(SCREEN_SIZE) / 2.0 + Vector2(0, 220), 0.0)
+		panel.show_target({"name": LONG_PLAYER, "level": 99, "current": 3, "max": 990}, Vector2(SCREEN_SIZE) / 2.0, 0.0)
+		panel.show_self(2, 99, 0.0)
 		return panel.warning()]
 
 # ---- the rest ----
@@ -371,12 +367,11 @@ func _equipment(items: Array) -> Array:
 		panel.show_items(items)
 		return true]
 
-func _implants(items: Array, charge: int) -> Array:
+func _implants(items: Array) -> Array:
 	var panel := EquipmentPanel.new(library)
 	return [panel, func() -> bool:
 		panel.show_items(_worn())
 		panel.show_implants(items)
-		panel.show_charge(charge)
 		panel.show_tab(1)
 		return true]
 

@@ -21,7 +21,6 @@ fn item(name: &str, stackable: bool) -> ItemInfo {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     }
 }
 
@@ -235,10 +234,8 @@ fn a_reset_closes_the_bank_and_ends_the_fight() {
     let id = w.world.player_for(c).unwrap();
     let p = w.world.players.get_mut(&id).unwrap();
     p.bank_open = true;
-    p.adrenaline = 80;
     say(&mut w, c, "::reset items");
     assert!(!player(&w, c).bank_open);
-    assert_eq!(player(&w, c).adrenaline, 0);
 }
 
 #[test]

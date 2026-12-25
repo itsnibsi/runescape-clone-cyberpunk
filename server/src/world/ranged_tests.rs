@@ -11,8 +11,7 @@ use super::*;
 use crate::harness::{TestWorld, gear_slot};
 use crate::script::CombatStat;
 use shared::collision::CollisionFlags;
-use shared::combat::AbilityKind;
-use shared::content::{AbilityDef, GearDef};
+use shared::content::GearDef;
 use shared::inventory::ItemStack;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::reach::Footprint;
@@ -24,34 +23,12 @@ const NAILS: u32 = 33;
 const SCRAP: u32 = 2;
 const BENCH: u32 = 40;
 const MAKE_NAILS: u32 = 50;
-const HAYMAKER: u32 = 1;
-const DOUBLE_TAP: u32 = 2;
 
 /// A dog that outlasts the test.
 fn tough() -> Fight {
     Fight {
         health: 100_000,
         ..dog()
-    }
-}
-
-fn ability(skill: StatId, hits: &[u32]) -> AbilityDef {
-    AbilityDef {
-        name: format!("{skill:?}"),
-        description: "x".into(),
-        kind: AbilityKind::Basic,
-        stat: Some(StatTable::shipped().key(skill).unwrap().into()),
-        level: 1,
-        cooldown: 0,
-        hits: hits.to_vec(),
-        accuracy: 1_000_000,
-        bleed: None,
-        stun: 0,
-        guard: None,
-        heal: 0,
-        charge: 0,
-        sure: 0,
-        around: false,
     }
 }
 
@@ -66,7 +43,6 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     };
     let gun = ItemInfo {
         wear: Some(gear_slot("main_hand")),
@@ -86,11 +62,6 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
     scene
         .items
         .extend([(GUN, gun), (NAILS, nails), (SCRAP, item("scrap_steel"))]);
-    scene.abilities = [
-        (HAYMAKER, ability(StatId::STRENGTH, &[100])),
-        (DOUBLE_TAP, ability(StatId::RANGED, &[65, 65])),
-    ]
-    .into();
     scene.objects = [(
         (BENCH, 31, 32, 0),
         SceneObject {
@@ -279,55 +250,6 @@ fn the_dog_comes_at_you_and_you_go_on_shooting_up_close() {
 }
 
 #[test]
-fn a_melee_ability_is_refused_with_a_gun_and_a_ranged_one_without() {
-    let mut w = world(tough());
-    let (c, _) = armed(&mut w, 100);
-    attack(&mut w, c);
-    w.step(1);
-    w.send(c, ClientMessage::UseAbility { ability: HAYMAKER });
-    let out = w.step(1);
-    assert!(
-        out.iter().any(|o| matches!(&o.msg, ServerMessage::AbilityRefused { why, .. } if why == "Not with a gun.")),
-        "{out:?}"
-    );
-
-    let mut w = world(tough());
-    let c = w.join();
-    w.step(1);
-    w.send(
-        c,
-        ClientMessage::UseAbility {
-            ability: DOUBLE_TAP,
-        },
-    );
-    let out = w.step(1);
-    assert!(
-        out.iter().any(
-            |o| matches!(&o.msg, ServerMessage::AbilityRefused { why, .. } if why == "Needs a gun.")
-        ),
-        "{out:?}"
-    );
-}
-
-#[test]
-fn double_tap_fires_two_nails() {
-    let mut w = world(tough());
-    let (c, id) = armed(&mut w, 100);
-    attack(&mut w, c);
-    w.step(1);
-    let before = nails_worn(&w, id);
-    w.send(
-        c,
-        ClientMessage::UseAbility {
-            ability: DOUBLE_TAP,
-        },
-    );
-    let out = w.beats(3);
-    assert_eq!(shots(&out, c, id.0), 2);
-    assert_eq!(nails_worn(&w, id), before - 2);
-}
-
-#[test]
 fn nails_put_on_join_the_pile_and_come_off_whole() {
     let mut w = world(tough());
     let c = w.join_carrying(t(32, 32), &[(0, NAILS, 20)]);
@@ -424,37 +346,6 @@ fn a_creature_on_safe_ground_is_still_refused_with_the_reason() {
     let out = w.beats(8);
     assert_eq!(said(&out, c), ["You can't fight here."]);
     assert_eq!(shots(&out, c, id.0), 0);
-}
-
-#[test]
-fn a_second_shot_at_what_the_first_killed_costs_no_nail() {
-    let mut w = world(Fight {
-        respawn: 1000,
-        ..tough()
-    });
-    let (c, id) = armed(&mut w, 100);
-    // Good enough a shot that neither half of the double does nothing.
-    let skills = &mut w.world.players.get_mut(&id).unwrap().skills;
-    skills[StatId::RANGED.index()] = 13_000_000;
-    attack(&mut w, c);
-    let first = w.step(1);
-    assert_eq!(shots(&first, c, id.0), 1, "the swing that starts the fight");
-    w.world.npcs.get_mut(&DOG).unwrap().creature.health = 1;
-    w.send(
-        c,
-        ClientMessage::UseAbility {
-            ability: DOUBLE_TAP,
-        },
-    );
-    let out = w.beats(12);
-    assert!(
-        !w.world.npcs.contains_key(&DOG),
-        "{:?} {:?}",
-        swings(&out, c),
-        said(&out, c)
-    );
-    assert_eq!(shots(&out, c, id.0), 1);
-    assert_eq!(nails_worn(&w, id), 98);
 }
 
 #[test]

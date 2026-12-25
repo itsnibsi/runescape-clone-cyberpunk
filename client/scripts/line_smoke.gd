@@ -252,22 +252,13 @@ func _play(port: int) -> String:
 		return "the onlooker saw us as %s" % [watcher.ids_of_us.keys()]
 	await _shot("back_in")
 
-	# Walking by order, then by a dodge: the server hears both, or the onlooker would not see us move.
+	# Walking by order: the server hears it, or the onlooker would not see us move.
 	conn.walk_to(AFTER.x, AFTER.y, true)
 	if not await _until(func() -> bool:
 			_pump()
 			return _tile(conn.entity_position(own)) == AFTER \
 					and _tile(watcher.conn.entity_position(own)) == AFTER):
 		return "walking does not work after coming back (we %s, seen %s)" % [conn.entity_position(own),
-				watcher.conn.entity_position(own)]
-	var from: Vector2 = conn.entity_position(own)
-	world.pointer_put = world.rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0))
-	world.steering.dodge()
-	if not await _until(func() -> bool:
-			_pump()
-			var at: Vector2 = conn.entity_position(own)
-			return at.distance_to(from) > 1.0 and at.distance_to(watcher.conn.entity_position(own)) < 0.2):
-		return "a dodge does not work after coming back (from %s, we %s, seen %s)" % [from, conn.entity_position(own),
 				watcher.conn.entity_position(own)]
 
 	# Logging out is said, so the character goes at once, not after the half minute a dropped line gets.

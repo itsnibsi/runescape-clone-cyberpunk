@@ -135,7 +135,7 @@ impl Client {
                 Some(
                     ServerMessage::Visibility { .. }
                     | ServerMessage::Health { .. }
-                    | ServerMessage::Charge { .. }
+                    | ServerMessage::Charge
                     | ServerMessage::Vars { .. }
                     | ServerMessage::GroundItems { .. },
                 ) => {}

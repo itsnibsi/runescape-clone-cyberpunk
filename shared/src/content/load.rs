@@ -153,7 +153,6 @@ pub fn load_texts(files: &[(&str, &str)]) -> Result<Defs, Vec<ContentError>> {
 }
 
 fn check_all(loader: &mut Loader) {
-    loader.check_ability_stats();
     loader.check_varbits();
     loader.check_shops();
     loader.check_gathering();
@@ -162,7 +161,6 @@ fn check_all(loader: &mut Loader) {
     loader.check_drops();
     loader.check_recipes();
     loader.check_wearing();
-    loader.check_implants();
     loader.check_quests();
 }
 
@@ -288,7 +286,7 @@ impl Loader {
         };
         for (prefix, entries) in table {
             let Some(kind) = Kind::from_prefix(&prefix) else {
-                let message = "unknown kind (expected item, npc, object, var, varbit, shop, recipe, quest, ability, stat or container)";
+                let message = "unknown kind (expected item, npc, object, var, varbit, shop, recipe, quest, stat or container)";
                 self.error(file, Some(&prefix), message);
                 continue;
             };
@@ -384,11 +382,6 @@ impl Loader {
                     return Err("lsb must not be above msb".into());
                 }
                 self.defs.varbits.insert(key, def);
-            }
-            Kind::Ability => {
-                let def: super::AbilityDef = parse(value)?;
-                check_ability(&def)?;
-                self.defs.abilities.insert(key, def);
             }
             Kind::Stat => {
                 let def: super::StatDef = parse(value)?;
@@ -548,28 +541,6 @@ impl Loader {
     }
 
     /// What gathering gives and needs, once every file is in.
-    /// The stat that opens an ability is declared and a combat stat. (Gathering and recipes check theirs as they go.)
-    fn check_ability_stats(&mut self) {
-        let mut problems: Vec<(String, String)> = Vec::new();
-        for (key, ability) in &self.defs.abilities {
-            let Some(stat) = &ability.stat else { continue };
-            match self.defs.stats.get(stat) {
-                None => problems.push((key.clone(), format!("there is no {stat}"))),
-                Some(def) if def.group != "combat" => {
-                    problems.push((
-                        key.clone(),
-                        format!("{stat} is not a combat stat (group \"combat\")"),
-                    ));
-                }
-                Some(_) => {}
-            }
-        }
-        for (key, message) in problems {
-            let file = self.seen[&key].clone();
-            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
-        }
-    }
-
     fn check_gathering(&mut self) {
         let objects = self.defs.objects.iter();
         let objects = objects.map(|(k, d)| (k, &d.data, &d.options));
@@ -822,30 +793,6 @@ impl Loader {
         }
     }
 
-    /// The abilities implants give, once every file is in.
-    fn check_implants(&mut self) {
-        let mut problems = Vec::new();
-        for (key, item) in &self.defs.items {
-            let Some(wanted) = item.implant.as_ref().and_then(|i| i.ability.as_ref()) else {
-                continue;
-            };
-            let wrong = match self.defs.abilities.get(wanted) {
-                Some(def) if def.kind == crate::combat::AbilityKind::Implant => continue,
-                Some(_) => format!("{wanted} is not an implant's ability"),
-                // An ability that was declared but broken already has its own error.
-                None if wanted.starts_with("ability.") && self.seen.contains_key(wanted) => {
-                    continue;
-                }
-                None => format!("no such ability {wanted:?}"),
-            };
-            problems.push((key.clone(), wrong));
-        }
-        for (key, message) in problems {
-            let file = self.seen[&key].clone();
-            self.error_of(ErrorKind::Reference, &file, Some(&key), message);
-        }
-    }
-
     /// What recipes use, make and are made at, once every file is in.
     fn check_recipes(&mut self) {
         let mut problems = Vec::new();
@@ -1064,19 +1011,9 @@ fn check_item_actions(def: &super::ItemDef) -> Result<(), String> {
         if implant.load == 0 {
             return Err("an implant has a load of at least 1".into());
         }
-        if def.stackable || def.wear.is_some() || def.heal > 0 || def.charge > 0 {
+        if def.stackable || def.wear.is_some() || def.heal > 0 {
             return Err("an implant does not stack, and is neither worn nor used up".into());
         }
-    }
-    let charged = def.actions.iter().any(|a| a == "Charge");
-    if charged || def.charge > 0 {
-        let whole =
-            def.actions == ["Charge"] && (1..=crate::implant::CHARGE_MAX).contains(&def.charge);
-        return if whole && def.wear.is_none() && def.heal == 0 {
-            Ok(())
-        } else {
-            Err("a charge cell has the one option Charge and a charge of 1 to 100".into())
-        };
     }
     let eaten = def.actions.iter().any(|a| a == "Eat");
     if eaten && def.heal == 0 {
@@ -1126,52 +1063,6 @@ fn var_default(ty: &VarType, default: Option<toml::Value>) -> Result<VarValue, S
         (VarType::Bool, Some(toml::Value::Boolean(b))) => Ok(VarValue::Bool(b)),
         (_, Some(other)) => Err(format!("default {other} does not match the var's type")),
     }
-}
-
-fn check_ability(def: &super::AbilityDef) -> Result<(), String> {
-    use crate::combat::AbilityKind;
-    if def.name.trim().is_empty() || def.description.trim().is_empty() {
-        return Err("name and description must not be empty".into());
-    }
-    if def.kind == AbilityKind::Implant {
-        if def.stat.is_some() || !(1..=crate::implant::CHARGE_MAX).contains(&def.charge) {
-            return Err("an implant's ability takes 1 to 100 charge and no stat".into());
-        }
-    } else if def.charge > 0 || def.sure > 0 {
-        return Err("charge and sure belong to implant abilities".into());
-    }
-    if def.kind != AbilityKind::Implant && def.stat.is_none() {
-        return Err("an ability is opened by a combat stat".into());
-    }
-    if !(1..=MAX_LEVEL).contains(&def.level) {
-        return Err(format!("level must be 1 to {MAX_LEVEL}"));
-    }
-    if def.hits.is_empty() {
-        if def.accuracy > 0 || def.bleed.is_some() || def.stun > 0 {
-            return Err("accuracy, bleed and stun need hits".into());
-        }
-        if def.guard.is_none() && def.heal == 0 && def.sure == 0 {
-            return Err("an ability needs hits, a guard, a heal or a sure hit".into());
-        }
-    }
-    if def.hits.len() > 4 || def.hits.iter().any(|&p| !(1..=1000).contains(&p)) {
-        return Err("hits are up to four percentages, 1 to 1000".into());
-    }
-    if let Some(b) = def.bleed
-        && (!(1..=1000).contains(&b.percent)
-            || b.beats < u32::from(crate::combat::BLEED_EVERY_BEATS))
-    {
-        return Err("a bleed needs a percentage of 1 to 1000 and at least 2 beats".into());
-    }
-    if let Some(g) = def.guard
-        && (!(1..=100).contains(&g.percent) || g.beats == 0)
-    {
-        return Err("a guard needs a percentage of 1 to 100 and a length".into());
-    }
-    if def.heal > 100 {
-        return Err("a heal is at most 100 percent".into());
-    }
-    Ok(())
 }
 
 /// Shooting never reaches past what a player can see.

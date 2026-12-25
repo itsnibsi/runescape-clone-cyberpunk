@@ -32,7 +32,7 @@ macro_rules! name {
 name!(Placement { Dock = "dock", Center = "center" });
 name!(
     /// A small drawing; each client has its own.
-    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character", Journal = "journal", Combat = "combat", Abilities = "abilities", Messages = "messages" }
+    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character", Journal = "journal", Combat = "combat", Messages = "messages" }
 );
 name!(
     /// What a `picture` shows; each client has its own drawing.
@@ -107,7 +107,6 @@ name!(
         EquipmentSlots = "equipment.slots",
         ImplantsSlots = "implants.slots",
         ImplantsLoad = "implants.load",
-        ImplantsCharge = "implants.charge",
         SkillsHealth = "skills.health",
         SkillsTotal = "skills.total",
         SkillsTiles = "skills.tiles",
@@ -129,7 +128,6 @@ name!(
         JournalFilter = "journal.filter",
         JournalOrder = "journal.order",
         JournalQuests = "journal.quests",
-        AbilitiesBook = "abilities.book",
         MessagesLines = "messages.lines",
         BankSlots = "bank.slots",
         ShopSlots = "shop.slots",
@@ -232,7 +230,6 @@ impl Data {
             | Data::TradeMine
             | Data::TradeTheirs => Sort::Items,
             Data::ImplantsLoad
-            | Data::ImplantsCharge
             | Data::SkillsHealth
             | Data::SkillsTotal
             | Data::CharacterLevel
@@ -266,7 +263,6 @@ impl Data {
             Data::SkillsTiles
             | Data::SkillsLadder
             | Data::JournalQuests
-            | Data::AbilitiesBook
             | Data::MessagesLines
             | Data::ExchangeOffers
             | Data::ExchangeFound => Sort::List,

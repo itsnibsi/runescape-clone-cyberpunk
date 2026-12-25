@@ -34,7 +34,7 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
 
 ## Behaviour that spans messages
 - **Movement:** `Visibility` precedes the tick's `Sync`; who is seen is in `tick-order.md`. Each `EntityMove` carries the
-  tile just started, which the client glides over 600 ms walking, 300 ms running, 200 ms for a creature that chases and 150 ms for one that sprints (`Pace`).
+  tile just started, which the client glides over 600 ms walking, 300 ms running (`Pace`).
 - **Containers:** `u32::MAX` as an amount means all. Where a message names both a slot and an `item`, `item` is what the
   client saw there, because banks and shelves change. `ShopOpened` lists a kept but empty line with a count of 0.
 - **Conversations:** `seq` numbers what was shown; an answer with another number is ignored, as is choosing a locked
@@ -46,9 +46,9 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
 - **Picked clean:** `Exhausted` lists placed objects by content id and anchor tile. All that are empty go to someone who joins, each
   change goes to everyone, near or far. The state is the world's and is not saved.
 - **Wind-ups:** `WindUp { entity, at, ticks }` says a creature in view will strike that tile in `ticks`; `ticks == 0` calls it off. `WindUpWide` adds
-  `reach`, the tiles each way it takes in; that one cannot be parried, and a `WindUp` of 0 calls it off too.
-- **Parry:** `Parry` is answered by `ParryWait { ticks }`, the wait until the next, renewed or not. A parry that turns an aimed blow is followed by a
-  `ParryWait` of 0. Onlookers get `Effect::Parrying`; a creature that reels gets `Effect::Open`.
+  `reach`, the tiles each way it takes in; a `WindUp` of 0 calls that off too.
+- **Retired messages** (abilities, charge, steering, parry and dodge; ADR 0041) keep their name and place in the enums without fields: indexes are fixed. Nobody
+  sends them, and both sides ignore them.
 - **Jumps:** `Departing { to, ticks }` announces a move, `Teleported` performs it, `ticks == 0` calls it off.
 - **Layout:** the server stores `SetLayout` unread (at most `MAX_LAYOUT_BYTES`, ADR 0011) and sends it back after `Welcome`.
 

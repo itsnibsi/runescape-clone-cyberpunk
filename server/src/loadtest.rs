@@ -28,8 +28,6 @@ pub struct Load {
     pub area: i32,
     /// Chance in a hundred, per player per tick, of issuing a new order.
     pub activity: u64,
-    /// Share in a hundred of the players who steer themselves, on the move every tick, on top of their orders.
-    pub steering: u64,
     /// Run it as an online server does (`WorldConfig::online`).
     pub online: bool,
 }
@@ -44,7 +42,6 @@ impl Default for Load {
             seed: 1,
             area: 120,
             activity: 10,
-            steering: 0,
             online: false,
         }
     }
@@ -169,13 +166,7 @@ pub fn run(content: &Path, load: &Load) -> Result<Run, String> {
     let (mut ticks, mut encodes) = (Vec::new(), Vec::new());
     let (mut messages, mut bytes, mut pathfinds) = (0u64, 0u64, 0u64);
     let mut out_hash = 0xcbf2_9ce4_8422_2325u64;
-    let mut headings = vec![0u8; conns.len()];
     for n in 0..load.warmup + load.ticks {
-        for (i, &conn) in conns.iter().enumerate() {
-            if (i as u64 * 37) % 100 < load.steering {
-                steer(&mut w, &mut d, conn, n, &mut headings[i]);
-            }
-        }
         for &conn in &conns {
             if d.below(100) < load.activity {
                 issue(&mut w, &mut d, conn, load.area);
@@ -222,39 +213,6 @@ pub fn run(content: &Path, load: &Load) -> Result<Run, String> {
         digest: w.digest(),
         out_hash,
     })
-}
-
-/// One tick of running from `conn`: straight on, and now and then, or where the way is shut, another way.
-fn steer(w: &mut TestWorld, d: &mut Driver, conn: ConnId, seq: u32, heading: &mut u8) {
-    let Some((from, turn)) = (w.world.player_for(conn)).and_then(|id| w.world.steers_from(id))
-    else {
-        return;
-    };
-    let half = shared::steer::PARTS / 2;
-    let ways = [(half, 0), (0, half), (-half, 0), (0, -half)];
-    if d.below(20) == 0 {
-        *heading = heading.wrapping_add(1);
-    }
-    let (x, y) = ways[usize::from(*heading) % ways.len()];
-    let to = shared::steer::Spot {
-        x: from.x + x,
-        y: from.y + y,
-    };
-    let at = |s: shared::steer::Spot| s.tile(0);
-    if at(to) != at(from) && !w.world.is_open(at(to)) {
-        *heading = heading.wrapping_add(1);
-        return;
-    }
-    let facing = heading.wrapping_mul(64);
-    w.send(
-        conn,
-        ClientMessage::Steer {
-            seq,
-            turn,
-            to,
-            facing,
-        },
-    );
 }
 
 /// One realistic order from `conn`: mostly walking, then fighting, gathering and talking.

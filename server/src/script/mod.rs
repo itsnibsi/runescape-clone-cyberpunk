@@ -207,33 +207,8 @@ pub const VERBS: &[Verb] = &[
         group: "stat",
     },
     Verb {
-        name: "take_sure",
-        lua: "take_sure",
-        group: "stat",
-    },
-    Verb {
         name: "take_shot",
         lua: "take_shot",
-        group: "stat",
-    },
-    Verb {
-        name: "ability",
-        lua: "ability",
-        group: "stat",
-    },
-    Verb {
-        name: "afflict",
-        lua: "afflict",
-        group: "stat",
-    },
-    Verb {
-        name: "guard",
-        lua: "guard",
-        group: "stat",
-    },
-    Verb {
-        name: "sure",
-        lua: "sure",
         group: "stat",
     },
     Verb {
@@ -299,16 +274,6 @@ pub const VERBS: &[Verb] = &[
     Verb {
         name: "remove_implant",
         lua: "remove_implant",
-        group: "implant",
-    },
-    Verb {
-        name: "recharge",
-        lua: "recharge",
-        group: "implant",
-    },
-    Verb {
-        name: "charge",
-        lua: "charge",
         group: "implant",
     },
 ];
@@ -433,10 +398,6 @@ pub enum Request {
     FitImplant(u32),
     /// Take this fitted item out into the inventory; answered yes or no.
     RemoveImplant(u32),
-    /// Fill the implant charge; answered no if it was full.
-    Recharge,
-    /// The implant charge, answered with a number.
-    Charge,
     /// The player's level in a stat, answered with a number.
     Level(StatId),
     /// Move the NPC whose timer this is to another of its places.
@@ -449,7 +410,7 @@ pub enum Request {
         target: u32,
         amount: u32,
     },
-    /// The run's owner hits `target` for `amount` before what a guard takes off; answered with the damage dealt.
+    /// The run's owner hits `target` for `amount`; answered with the damage dealt.
     Strike {
         target: u32,
         amount: u32,
@@ -460,8 +421,6 @@ pub enum Request {
         target: u32,
         stat: CombatStat,
     },
-    /// Whether the run's owner had a sure hit waiting; it is used up by asking.
-    TakeSure,
     /// The owner winds up at the tile the target is on, and stands still for so many beats. `reach` more tiles each way are
     /// under it.
     Mark {
@@ -490,27 +449,10 @@ pub enum Request {
     LeaveInstance,
     /// Creatures that start fights, within this many tiles, come for the run's owner. Answered with how many.
     Noise(u32),
-    /// The owner turns aside a share of what hits them for some beats.
-    Guard {
-        percent: u32,
-        beats: u32,
-    },
-    /// The owner's next hit within this many beats cannot miss.
-    Sure(u32),
     /// Fire one shot if the run's owner is a player with a gun: its ammunition is taken and the shot is shown.
     /// Answered yes if the blow may go on (always, for anyone without a gun), no if the gun is empty.
     TakeShot {
         target: u32,
-    },
-    /// One number of an ability (`ability(option, "accuracy")`), 0 if there is no such ability or number.
-    AbilityStat {
-        id: u32,
-        field: AbilityField,
-    },
-    /// Put a bleed or a stun on `target`, as an ability's blow that landed does.
-    Afflict {
-        target: u32,
-        kind: Affliction,
     },
     /// A whole number in `low..=high` from the world's seeded generator.
     Random {
@@ -545,8 +487,6 @@ pub enum CombatStat {
     Boost,
     /// Tiles it shoots; 0 fights hand to hand.
     Range,
-    /// 1 while it reels, open to blows.
-    Open,
 }
 
 impl CombatStat {
@@ -561,46 +501,9 @@ impl CombatStat {
             "speed" => CombatStat::Speed,
             "boost" => CombatStat::Boost,
             "range" => CombatStat::Range,
-            "open" => CombatStat::Open,
             _ => return None,
         })
     }
-}
-
-/// A number of an ability, for `ability(option, name, index)`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum AbilityField {
-    /// Added to the accuracy of its attacks.
-    Accuracy,
-    /// How many attacks it makes.
-    Hits,
-    /// Percent of the largest ordinary hit of attack `n`, counting from 1.
-    Hit(u32),
-    /// Percent of the largest hit that bleeds, and for how many beats; 0 if it does not bleed.
-    BleedPercent,
-    BleedBeats,
-    /// Percent of a hit that a guard turns aside, and for how many beats; 0 if it does not guard.
-    GuardPercent,
-    GuardBeats,
-    /// Percent of all hit points it gives back.
-    Heal,
-    /// Beats in which one hit cannot miss.
-    Sure,
-    /// Beats the target cannot attack for.
-    Stun,
-}
-
-/// What a blow that landed leaves on its target.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Affliction {
-    /// `amount` hit points to come out over `beats`.
-    Bleed {
-        amount: u32,
-        beats: u32,
-    },
-    Stun {
-        beats: u32,
-    },
 }
 
 /// How a blow is shown to those who see it.
@@ -608,7 +511,6 @@ pub enum Affliction {
 pub enum StrikeKind {
     Hit,
     Miss,
-    Sure,
 }
 
 /// What a script is resumed with.
@@ -667,8 +569,6 @@ pub enum EventKind {
     Fell,
     /// A player's hit points ran out. Handled at once, where they fell, before they are moved.
     Death,
-    /// A player used an ability that does something for themself. Handled at once.
-    Ability,
 }
 
 impl EventKind {
@@ -684,7 +584,6 @@ impl EventKind {
             EventKind::Sell => "sell",
             EventKind::Fell => "fell",
             EventKind::Death => "death",
-            EventKind::Ability => "ability",
         }
     }
 }
@@ -695,8 +594,6 @@ pub enum EngineEvent<'a> {
     Attack {
         attacker: &'a ScriptEntity,
         target: &'a ScriptEntity,
-        /// The style or ability that is attacking; empty for an ordinary attack.
-        option: &'a str,
         /// Which of the attacker's attacks this is, from 1.
         nth: u32,
     },
@@ -761,11 +658,6 @@ pub enum EngineEvent<'a> {
     Death {
         actor: &'a ScriptEntity,
     },
-    Ability {
-        actor: &'a ScriptEntity,
-        /// The ability's number, as an attack's `option` is.
-        option: &'a str,
-    },
 }
 
 /// What a player is working at: a creature (a fishing spot), or a placed object.
@@ -788,7 +680,6 @@ impl EngineEvent<'_> {
             EngineEvent::Trade { selling: false, .. } => EventKind::Buy,
             EngineEvent::Trade { selling: true, .. } => EventKind::Sell,
             EngineEvent::Death { .. } => EventKind::Death,
-            EngineEvent::Ability { .. } => EventKind::Ability,
         }
     }
 
@@ -803,8 +694,7 @@ impl EngineEvent<'_> {
             | EngineEvent::Work { actor, .. }
             | EngineEvent::Make { actor, .. }
             | EngineEvent::Trade { actor, .. }
-            | EngineEvent::Death { actor }
-            | EngineEvent::Ability { actor, .. } => actor,
+            | EngineEvent::Death { actor } => actor,
         }
     }
 }
@@ -1370,13 +1260,11 @@ impl ScriptHost {
                 EngineEvent::Attack {
                     attacker,
                     target,
-                    option,
                     nth,
                 } => {
                     table.set("nth", nth)?;
                     table.set("actor", self.entity(lua, attacker, true)?)?;
                     table.set("target", self.entity(lua, target, false)?)?;
-                    table.set("option", option)?;
                 }
                 EngineEvent::Hit {
                     target,
@@ -1453,10 +1341,6 @@ impl ScriptHost {
                 }
                 EngineEvent::Death { actor } => {
                     table.set("actor", self.entity(lua, actor, true)?)?;
-                }
-                EngineEvent::Ability { actor, option } => {
-                    table.set("actor", self.entity(lua, actor, true)?)?;
-                    table.set("option", option)?;
                 }
             }
             Ok(vec![Value::Table(table)])
@@ -1837,7 +1721,7 @@ fn sandbox(
                 }
             } else if kind == "fell" && who == "player" {
                 return fail("fell is for npc.<key> or *, not player".into());
-            } else if kind == "death" || kind == "ability" {
+            } else if kind == "death" {
                 if who != "player" && who != "*" {
                     return fail(format!("{kind} is for player or *, not {who}"));
                 }

@@ -787,7 +787,7 @@ func _keys(world: Node3D, conn: Node) -> Variant:
 	var lines: PackedStringArray = world.messages.lines()
 	_key(world, KEY_F)
 	if not await _until(func() -> bool: return world.dialogue.visible or world._panel() != null or world.messages.lines() != lines):
-		return "F on %s did nothing: marked '%s', allowed %s, log %s" % [world.near_action.best.get("name", ""), world.selected_name(), world.steering.allowed(), lines.slice(-3)]
+		return "F on %s did nothing: marked '%s', allowed %s, log %s" % [world.near_action.best.get("name", ""), world.selected_name(), world.free_to_act(), lines.slice(-3)]
 	world.dialogue.dismiss()
 	return ""
 
@@ -2836,7 +2836,7 @@ func _shooting(world: Node3D, conn: Node) -> Variant:
 	await _pause()
 	conn.equip(slot_of.call("Nails"))
 	var ammo: int = gear.items.size()
-	if not await _until(func() -> bool: return gear.items.size() >= ammo + 1 and world.abilities.gun and slot_of.call("Nails") < 0):
+	if not await _until(func() -> bool: return gear.items.size() >= ammo + 1 and slot_of.call("Nails") < 0):
 		return "the gun and nails would not go on: %s" % [gear.items]
 	if world.fighting.shown_text("combat.weapon") != "Nail gun" or world.fighting.style_button(1).text != "Rapid":
 		return "with a gun the combat window offers %s with %s" % [world.fighting.style_button(1).text, world.fighting.shown_text("combat.weapon")]

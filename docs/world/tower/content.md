@@ -47,7 +47,7 @@ All are objects with `options = ["Salvage"]`, `tool = "item.pry_bar"`, chance 65
 - A new rat, so `npc.slag_rat` keeps its blind level 2 everywhere else (the pitch said change the rats).
 - Rat drops, main table: `item.rag` 6, `item.copper_wire` 1-2 at 2, nothing 4 (rag is 1 in 2).
 - Sweeper drops: `item.servo_motor` at 1, `item.scrap_steel` 1-2 at 1 (as built: one or the other, from the drop table).
-- Models: `creatures/slag_rat.tscn` for both until the sweeper has one. Wind-up and dodge `[waits: step 7]`.
+- Models: `creatures/slag_rat.tscn` for both until the sweeper has one. Wind-ups `[waits: step 7]`.
 
 ## Recipes
 

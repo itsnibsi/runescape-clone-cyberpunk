@@ -3,15 +3,10 @@
 //! No sockets, no tokio, no wall clock. The network layer turns messages into [`WorldInput`]s, calls
 //! [`World::tick`] once per 600 ms and routes the returned [`Outbound`] messages.
 
-mod abilities;
-#[cfg(test)]
-mod ability_tests;
 #[cfg(test)]
 mod acceptance_tests;
 #[cfg(test)]
 mod aggression_tests;
-#[cfg(test)]
-mod answer_tests;
 mod arrival;
 #[cfg(test)]
 mod arrival_tests;
@@ -154,9 +149,6 @@ mod spawn_tests;
 mod stages;
 #[cfg(test)]
 mod stages_tests;
-mod steering;
-#[cfg(test)]
-mod steering_tests;
 mod stored;
 #[cfg(test)]
 mod street_tests;
@@ -190,9 +182,7 @@ use shared::collision::{CollisionFlags, CollisionMap};
 use shared::constants::{
     MAX_LAYOUT_BYTES, TICKS_PER_BEAT, cart_step_ticks, ride_step_ticks, step_ticks,
 };
-use shared::content::AbilityDef;
 use shared::coords::TileCoord;
-use shared::implant::CHARGE_MAX;
 use shared::inventory::{Container, SlotItem};
 use shared::numeric::sat_u32;
 use shared::protocol::{
@@ -417,7 +407,6 @@ pub struct World {
     /// NPCs that died and will be back.
     respawning: Vec<combat::Respawn>,
     /// By content id.
-    abilities: BTreeMap<u32, AbilityDef>,
     /// What `::spawn` can make, by name.
     bestiary: BTreeMap<String, SceneNpc>,
     /// Entity ids of the NPCs it made.
@@ -533,7 +522,6 @@ impl World {
             combat_events: Vec::new(),
             pending_out: Vec::new(),
             respawning: Vec::new(),
-            abilities: scene.abilities,
             bestiary: scene.bestiary,
             spawned: BTreeSet::new(),
             copies,
@@ -557,7 +545,6 @@ impl World {
         let mut out = Vec::new();
         for player in self.players.values_mut() {
             player.busy = player.busy.saturating_sub(1);
-            player.steering.rest();
         }
         self.stage_input(inputs, &mut out);
         // Before anything can open a new conversation, or its window would be closed again.
@@ -604,7 +591,6 @@ impl World {
         self.stage_item_views(&mut out);
         self.stage_exhaustion_views(&mut out);
         self.stage_cache_views(&mut out);
-        self.stage_ability_views(&mut out);
         self.stage_implant_views(&mut out);
         self.stage_bank_views(&mut out);
         self.stage_shop_views(&mut out);

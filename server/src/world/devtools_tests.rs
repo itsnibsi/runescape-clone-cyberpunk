@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::harness::TestWorld;
-use shared::protocol::{ClientMessage, Effect, HitKind, ServerMessage};
+use shared::protocol::{ClientMessage, HitKind, ServerMessage};
 
 fn dev_world(marks_file: Option<std::path::PathBuf>) -> TestWorld {
     let cfg = WorldConfig {
@@ -33,12 +33,12 @@ fn hit_shows_a_splat_and_does_no_damage() {
     let mut w = dev_world(None);
     let c = w.join();
     w.step(1);
-    let out = say(&mut w, c, "::hit guarded 7");
+    let out = say(&mut w, c, "::hit hit 7");
     assert!(out.iter().any(|o| matches!(
         o.msg,
         ServerMessage::HitKinded {
             damage: 7,
-            kind: HitKind::Guarded,
+            kind: HitKind::Hit,
             ..
         }
     )));
@@ -102,24 +102,6 @@ fn hurt_never_kills_and_heal_stops_at_the_maximum() {
 }
 
 #[test]
-fn effect_is_shown_for_the_given_time() {
-    let mut w = dev_world(None);
-    let c = w.join();
-    w.step(1);
-    let out = say(&mut w, c, "::effect stunned 3");
-    assert!(out.iter().any(|o| matches!(
-        o.msg,
-        ServerMessage::Effect {
-            effect: Effect::Stunned,
-            ticks: 30,
-            ..
-        }
-    )));
-    let out = say(&mut w, c, "::effect stunned 0");
-    assert!(told(&out).iter().any(|t| t.starts_with("Usage")));
-}
-
-#[test]
 fn the_commands_are_refused_on_an_ordinary_server() {
     let mut w = TestWorld::with_map(
         WorldConfig {
@@ -130,14 +112,7 @@ fn the_commands_are_refused_on_an_ordinary_server() {
     );
     let c = w.join();
     w.step(1);
-    for text in [
-        "::hit hit",
-        "::hurt 5",
-        "::heal full",
-        "::effect stunned",
-        "::mark a",
-        "::help",
-    ] {
+    for text in ["::hit hit", "::hurt 5", "::heal full", "::mark a", "::help"] {
         let out = say(&mut w, c, text);
         assert_eq!(told(&out), ["Commands are not available here."], "{text}");
     }

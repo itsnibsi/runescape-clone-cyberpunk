@@ -90,12 +90,10 @@ The full direction is `world/art-direction.md` (2026-12-20); the short of it:
   - **Farming**: allotments and rooftop beds; a reason to come back tomorrow.
 
 ### Combat
-- Adrenaline stays. No new resource.
-- **Auto and manual on one bar, in the same fight.** *(suggested shape)* The left of the bar fires by itself, the
-  right is yours, and you drag an ability to either side.
-- Normal fights are comfortable to half-watch. **Bosses demand attention:** dodging, interrupting, timing.
-- Don't overcomplicate it, and don't make it a copy of RuneScape.
-- Work to do: better abilities (ones that belong to our world), icons that are easy to tell apart, and feel (hit
+- **As in Old School RuneScape** (the user, 2026-12-25, over the bar of abilities first written here; ADR 0041): click, and weapon, armour, style and food decide.
+- Normal fights are comfortable to half-watch. **Bosses demand attention:** moving, timing, food.
+- Don't overcomplicate it.
+- Work to do: more weapons and armour to choose between, and feel (hit
   timing, sound, enemies reacting).
 
 ### Quests
@@ -160,7 +158,7 @@ Quest journal, skill ladders, pinned goals, quest icons and name lines, the life
 **Done when:** the user logs in and can pick an evening's plan within a minute, without asking anyone.
 
 ### Phase 4: Fights and dying
-Auto and manual bar, ability and icon pass, hit feel, one boss that demands attention. Death changes (below).
+Hit feel, one boss that demands attention. Death changes (below).
 **Done when:** a normal fight is relaxing, the boss is not, and a death makes the user swear.
 
 ### Phase 5: Four new skills

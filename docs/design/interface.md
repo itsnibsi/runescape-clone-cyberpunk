@@ -27,13 +27,11 @@ line under it saying what it does.
 
 ## Reading a fight and good news
 - **Enemy strip** (`ui/combat_hud.gd`): a small plate over the fought creature's head (its own overhead name and bar step
-  aside): name, level, and a bar with the number inside; a second row for effects only while it has any. It is not
+  aside): name, level, and a bar with the number inside. It is not
   movable. Health is full with no number until the server reports it (it does so only once the creature is hurt). It goes
   at once when the creature does, and after 4 quiet seconds (the server sends no "fight over" message; a protocol
   message would make this exact).
-- **Effects on you** (Bleeding, Stunned, Guarding and so on) are small icons above the health bar, each with its
-  seconds left under it and what it does in the tooltip (`ui/effect_icons.gd`). At a quarter health or less a red rim
-  breathes slowly round the screen.
+- **Badly hurt:** at a quarter health or less a red rim breathes slowly round the screen.
 - **Banner** (`ui/banner.gd`): a quest begun, one at a time, high in the middle. The same words stay in Messages.
 - **Level-up card** (`ui/level_card.gd`): a LEVEL UP plaque with the skill's ring and the new level under it, sparks
   thrown up behind, and what the level opens listed below; about 5 s, a click dismisses. Levels of one skill gained
@@ -72,7 +70,7 @@ for panel titles, IBM Plex Mono for chat and messages (`client/assets/third_part
 RS3 blend, restyle the panels as an operating system recovered from the old civilization. Faces go from the warm
 brown gradient to cold charcoal `#20252B` at about 92% opacity; the 3 px steel frame (`#394047`) stays. Cyan
 `#00D9D0` is a 1 px inner hairline on the **active/focused panel only** — never a cyan frame on every window, and
-never every progress bar cyan: XP and health keep their own colours, cyan is reserved for implant charge and tech
+never every progress bar cyan: XP and health keep their own colours, cyan is reserved for tech
 readouts. Amber `#FF9D43` keeps its present job only (selection, hover, armed, drag targets, warnings); red stays
 health/danger.
 
@@ -272,8 +270,8 @@ From the project brief: what the game is meant to be. The rest of this file desc
 
 ### User interface
 #### Layout system
-- **Movable windows:** every panel (inventory, equipment/implants, skills, quest journal, ability book, ability
-  bars, minimap, chat, XP tracker, combat target info, buff bar) can be dragged, resized, snapped to edges and
+- **Movable windows:** every panel (inventory, equipment/implants, skills, quest journal,
+  minimap, chat, XP tracker, combat target info) can be dragged, resized, snapped to edges and
   other windows, and grouped as tabs. A **lock interface** toggle prevents accidental moves.
 - **Layout presets** are saved to the player profile on the server, so they follow the account. Ship a sensible
   default layout.

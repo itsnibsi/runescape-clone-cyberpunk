@@ -313,7 +313,6 @@ fn info(name: &str) -> scene::ItemInfo {
         gear: None,
         heal: 0,
         implant: None,
-        charge: 0,
     }
 }
 

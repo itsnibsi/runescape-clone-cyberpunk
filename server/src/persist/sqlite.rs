@@ -364,7 +364,6 @@ mod tests {
             worn: Vec::new(),
             bank: Vec::new(),
             implants: Vec::new(),
-            charge: shared::implant::CHARGE_MAX,
             known_stops: Some(Vec::new()),
             lost: Vec::new(),
             ignored: Vec::new(),

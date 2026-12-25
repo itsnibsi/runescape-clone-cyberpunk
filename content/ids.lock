@@ -9,7 +9,6 @@ var = 43
 shop = 10
 recipe = 54
 quest = 6
-ability = 14
 stat = 12
 container = 5
 
@@ -1471,21 +1470,6 @@ crossing = 1
 errand = 2
 footing = 5
 model_home = 4
-
-[ability]
-brace = 1
-clamp = 9
-double_tap = 10
-gash = 2
-haymaker = 3
-hobble = 4
-jab = 5
-one_two = 6
-pin = 11
-second_wind = 7
-shove = 12
-sledge = 8
-sweep = 13
 
 [stat]
 attack = 1

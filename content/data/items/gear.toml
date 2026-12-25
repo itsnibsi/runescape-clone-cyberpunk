@@ -67,7 +67,7 @@ examine = "Somebody else's arm wore it first. Dr. Lask cleaned it. Mostly."
 value = 100
 weight_g = 600
 tradeable = true
-implant = { slot = "arms", load = 2, accuracy = 6, ability = "ability.clamp" }
+implant = { slot = "arms", load = 2, accuracy = 6 }
 
 [item.riveted_vest]
 model = "neon/items/riveted_vest.glb"

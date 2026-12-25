@@ -531,7 +531,6 @@ async fn load_character(
         worn: Vec::new(),
         bank: Vec::new(),
         implants: Vec::new(),
-        charge: shared::implant::CHARGE_MAX,
         known_stops: Some(Vec::new()),
         lost: Vec::new(),
         ignored: Vec::new(),
@@ -686,7 +685,6 @@ fn profile_of(loaded: LoadedCharacter, cfg: &NetConfig) -> PlayerProfile {
         worn: saved.worn,
         bank: saved.bank,
         implants: saved.implants,
-        charge: saved.charge,
         known_stops: saved.known_stops,
         lost: saved.lost,
         ignored: saved.ignored,
@@ -1080,7 +1078,7 @@ mod tests {
                 Some(
                     ServerMessage::Visibility { .. }
                     | ServerMessage::Health { .. }
-                    | ServerMessage::Charge { .. },
+                    | ServerMessage::Charge,
                 ) => {}
                 other => panic!("fast client got {other:?}"),
             }

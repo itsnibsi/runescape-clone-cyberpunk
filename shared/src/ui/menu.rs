@@ -173,7 +173,6 @@ impl Intent {
                 let slot = args.slot?;
                 match args.action.as_deref()? {
                     "Eat" => ClientMessage::Eat { slot },
-                    "Charge" => ClientMessage::UseCell { slot },
                     _ => ClientMessage::Equip { slot },
                 }
             }

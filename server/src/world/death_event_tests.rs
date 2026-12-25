@@ -97,9 +97,7 @@ fn a_pack_is_dropped_only_in_a_death() {
 }
 
 #[test]
-fn death_and_ability_are_a_players() {
-    for kind in ["death", "ability"] {
-        assert!(scripts(&format!("on_event('{kind}:player', function() end)")).is_ok());
-        assert!(scripts(&format!("on_event('{kind}:npc.mara', function() end)")).is_err());
-    }
+fn death_is_a_players() {
+    assert!(scripts("on_event('death:player', function() end)").is_ok());
+    assert!(scripts("on_event('death:npc.mara', function() end)").is_err());
 }

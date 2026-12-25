@@ -101,22 +101,6 @@ func apply(text: String) -> void:
 func serialize() -> String:
 	return Layout.serialize(_layout)
 
-## The ability keys on the bar, empty if none were ever chosen.
-func bar_slots() -> Array:
-	return _layout.get("bar", [])
-
-func set_bar_slots(keys: Array) -> void:
-	_layout["bar"] = keys.duplicate()
-	changed.emit(serialize())
-
-## The ability keys set to be used automatically.
-func auto_keys() -> Array:
-	return _layout.get("auto", [])
-
-func set_auto_keys(keys: Array) -> void:
-	_layout["auto"] = keys.duplicate()
-	changed.emit(serialize())
-
 ## The quests pinned to the tracker, by name.
 func pins() -> Array:
 	return _layout.get("pins", [])
@@ -127,19 +111,13 @@ func set_pins(names: Array) -> void:
 	_layout["pins"] = names.duplicate()
 	changed.emit(serialize())
 
-## Windows go back where they started; what is on the ability bar stays, and so does the lock.
+## Windows go back where they started; the lock stays.
 func reset() -> void:
 	_drag = {}
 	var kept_pins := pins()
-	var bar := bar_slots()
-	var auto := auto_keys()
 	var was_locked := locked()
 	var slots: Dictionary = _layout.get("slots", {})
 	_layout = _defaults()
-	if not bar.is_empty():
-		_layout["bar"] = bar
-	if not auto.is_empty():
-		_layout["auto"] = auto
 	if not kept_pins.is_empty():
 		_layout["pins"] = kept_pins
 	if not slots.is_empty():
@@ -314,8 +292,7 @@ func tab_rect(id: String) -> Rect2:
 func slot_saved(name: String) -> bool:
 	return _layout.get("slots", {}).has(name)
 
-## Keep the windows as they are now in slot `name`: where they sit, which share tabs and which are put away (not the
-## ability bar's contents or the lock).
+## Keep the windows as they are now in slot `name`: where they sit, which share tabs and which are put away (not the lock).
 func save_slot(name: String) -> void:
 	if not Layout.SLOTS.has(name):
 		return

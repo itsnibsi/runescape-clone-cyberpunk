@@ -1,6 +1,6 @@
 # 0040: A click walks, the keys turn the camera
 
-2026-12-25. Status: accepted. Replaces most of ADR 0037. How it works in play: `docs/design/interaction.md`; fights: `docs/design/combat.md`.
+2026-12-25. Status: accepted, but the dodge, the server's steering and keeping a fight on a walk went with ADR 0041. Replaces most of ADR 0037. How it works in play: `docs/design/interaction.md`; fights: `docs/design/combat.md`.
 
 ## Context
 Click-to-walk was replaced on 2026-12-24 by steering with the keys (ADR 0037), and a day later a view from overhead was built beside it. The user wanted neither
@@ -16,7 +16,7 @@ and chose RuneScape 3's controls, brought up to date: "Keep click to walk". The 
 - **Running stays free**, and creatures keep the speeds they got under 0037.
 
 ## Consequences
-- The server still accepts free running from a client that sends it, though ours does not. It is legal movement at legal speed, checked as before.
+- ~~The server still accepts free running from a client that sends it.~~ It accepts only orders since ADR 0041.
 - Walking starts on the server's tick, so a click is slower off the mark than a key was; the parry and the dodge do not depend on it.
 - The jump, side steps, running backwards and autorun are gone; git has them (before the commit that adds this file).
 

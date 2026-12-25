@@ -5,7 +5,7 @@ by key (`item.scrap_steel`). The loader is `shared::content`; every field of eve
 and the generated schema (below).
 
 Layout by convention, which the loader does not check: a folder per kind with files by theme (`items/food.toml`,
-`npcs/acres.toml`, `recipes/cooking.toml`); abilities and shops are single files; `core/` holds stats, containers and
+`npcs/acres.toml`, `recipes/cooking.toml`); shops are a single file; `core/` holds stats, containers and
 engine-wide vars. A quest is one file, `quests/<name>.toml` (`[quest.*]`, its `[var.*]`, any item only it uses), with the
 script `scripts/server/quests/<name>.luau`. Quest `places` are `[x, y, level]`; list a way there from other levels after
 the goal. `done` lists, per ending, the rewards the quest-complete card shows; the scripts grant them.
@@ -23,17 +23,16 @@ weight_g = 900
 tradeable = true
 ```
 
-An item's `actions` are its own options, the first being what a left click does (`Wear`, `Equip`, `Eat`, `Charge`); Use,
+An item's `actions` are its own options, the first being what a left click does (`Wear`, `Equip`, `Eat`); Use,
 Drop and Examine come with every item and are not listed.
 
 | Kind | Required | Main optional fields (see `defs.rs` for all) |
 |---|---|---|
-| `item` | name, examine | value (in Scrip), weight_g, stackable, tradeable, actions, model, wear, gear, heal, implant, charge |
+| `item` | name, examine | value (in Scrip), weight_g, stackable, tradeable, actions, model, wear, gear, heal, implant |
 | `npc` | name, examine, model | combat_level, size, options, says, facing, shop (opened by the `Trade` option), in_water, fight, clinic, role |
 | `object` | model | name and examine (both or neither; neither is scenery), category, shape (`solid` or `wall`), width, length, blocks_walk (true), blocks_projectiles, options, reach_over, opening, cleared_by, stop, mirror_of (the object this is the left-handed form of) |
 | `var` | type: `int` or `bool` | default, sync |
 | `varbit` | var (key of an `int` var), lsb, msb | |
-| `ability` | name, description, kind | stat, level, cooldown (beats) and its effects (`combat.md`) |
 | `recipe` | a `data` table: stat, level, xp, station, inputs, output | count, burns (`skills.md`) |
 | `shop` | name | stock (item and count: tradeable, worth something, not Scrip, once each), buy_back, restock_beats (50), clear_beats (100) |
 | `quest` | name, steps | var, stages, journal fields, npc, log, done |

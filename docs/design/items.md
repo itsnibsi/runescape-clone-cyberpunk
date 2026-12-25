@@ -34,15 +34,10 @@ shop charges and refuses, are scripts (`content/scripts/server/objects/bank.luau
 ## Implants
 A second layer worn **with** gear, in eight slots of their own: neural, ocular, skeletal, arms, legs, circulatory,
 dermal and OS core. They stay in you through a death.
-- There is one so far, the **Refit Grip Brace** (arms, load 2): accuracy +6% always, and the ability **Clamp**
-  (`combat.md`). Dr. Lask sells it fitted for 250 scrip, takes it out for free and fits it again for free.
+- There is one so far, the **Refit Grip Brace** (arms, load 2): accuracy +6%. Dr. Lask sells it fitted for 250 scrip, takes it out for free and fits it again for free.
 - **Capacity** is 5 + Constitution / 3. Every implant has a load; one that would go over cannot be fitted.
-- **Charge** is 0 to 100 and saved. A **charge cell** (right click, Charge) restores 50 and is never wasted on a full
-  charge. It is made at the workbench: Fabrication 3, a spent cell and 2 copper wire. Dr. Lask recharges for 40 scrip.
-- The **Implants tab** of the Equipment window shows the slots, load and charge; a **charge orb** sits under the
-  compass while something is fitted.
-- **Content:** `implant = { slot, load, accuracy, ability }` on an item; `charge = n` and `actions = ["Charge"]` on a
-  cell. Fitting and removing save at once, with `implant_fit` and `implant_remove` audit lines (`charge` for a cell).
+- The **Implants tab** of the Equipment window shows the slots and the load.
+- **Content:** `implant = { slot, load, accuracy }` on an item. Fitting and removing save at once, with `implant_fit` and `implant_remove` audit lines.
 
 ## Bank
 - Opened by **Bank** at a banker or the ticket window. Walking or acting elsewhere closes it, as do `Esc`
@@ -121,9 +116,7 @@ From the project brief: what the game is meant to be. The rest of this file desc
   circulatory, dermal, and an OS core.
 - Implants have **level requirements** (Cybernetics to install, sometimes Constitution or other skills to use)
   and a **capacity budget** that grows with Constitution, so a player can't stack every implant.
-- Implants give passives (stat boosts, regen, resistances) and some grant **active abilities that can be
-  placed on the ability bar**.
-- Implants need **charge**, recharged at stations or with consumables. This ties into Firmware.
+- Implants give passives (stat boosts, regen, resistances).
 - Installed by clinics or ripperdoc NPCs (cost, risk) or by the player with high Cybernetics.
 
 ### Inventory, bank, items

@@ -36,7 +36,6 @@ pub struct PlayerProfile {
     pub bank: Vec<SlotItem>,
     /// By implant slot.
     pub implants: Vec<SlotItem>,
-    pub charge: u8,
     /// Line stops walked to, by board id; `None` knows them all (an old save, a guest).
     pub known_stops: Option<Vec<u32>>,
     /// What the cutters are holding for them.
@@ -74,7 +73,6 @@ impl PlayerProfile {
             worn: Vec::new(),
             bank: Vec::new(),
             implants: Vec::new(),
-            charge: shared::implant::CHARGE_MAX,
             known_stops: None,
             lost: Vec::new(),
             vars: Vec::new(),
@@ -109,13 +107,11 @@ pub struct Player {
     pub pending: Option<Action>,
     /// Where the pending NPC stood when the path to it was found; if it has moved, find another.
     pub chasing: Option<TileCoord>,
-    /// Where they steer themself, off the paths.
-    pub steering: super::steering::Steering,
     /// Ticks until the step under way is finished.
     pub busy: u64,
     /// `::snap`: a click puts you on the tile at once, no walking. Not saved.
     pub instant_move: bool,
-    /// `::god`: blows and bleeding take nothing off. Not saved.
+    /// `::god`: blows take nothing off. Not saved.
     pub god: bool,
     /// Ticks in the world towards the next minute of `var.playtime`.
     pub played: u64,
@@ -164,27 +160,7 @@ pub struct Player {
     pub animating: Option<TileCoord>,
     /// Health, and whom they are fighting.
     pub creature: Creature,
-    /// 0 to 100, built by fighting and spent by abilities. Not saved.
-    pub adrenaline: u8,
-    /// The last tick on which an ability was used: adrenaline holds for a while after it, as after a blow.
-    pub last_ability: u64,
-    /// What the client was last told.
-    pub adrenaline_sent: Option<u8>,
-    /// The ability to use as soon as it can be.
-    pub queued: Option<u32>,
-    /// One pressed before it had its adrenaline or its cooldown. Only while fighting.
-    pub armed: Option<u32>,
-    /// Abilities to use when nothing pressed is ready, best first. The client's choice, told again each session.
-    pub auto: Vec<u32>,
-    /// What the client was last told of those two; `None` to tell it again.
-    pub queued_sent: Option<(Option<u32>, Option<u32>)>,
-    /// By ability: the first tick on which it may be used again.
-    pub cooldowns: BTreeMap<u32, u64>,
-    /// A wait has started that the client has not been told of.
-    pub waits_dirty: bool,
     pub implants: Container,
-    /// Implant charge, 0 to 100.
-    pub charge: u8,
     /// When they may next speak to the whole world.
     pub world_ready: u64,
     /// Who whispered to them last, by canonical name.
@@ -199,8 +175,6 @@ pub struct Player {
     pub lost_told: Vec<SlotItem>,
     /// The client has not been told of the latest change.
     pub implants_dirty: bool,
-    /// What the client was last told.
-    pub charge_sent: Option<u8>,
     pub cache: Option<RecoveryCache>,
     /// The client has not been told of the latest change.
     pub cache_dirty: bool,

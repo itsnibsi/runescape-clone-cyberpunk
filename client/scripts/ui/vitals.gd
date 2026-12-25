@@ -70,7 +70,7 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var pad := lock_rect()
 	if _locked or _lock_hot:
-		draw_rect(pad, UiTheme.ink("ability_lock", "plain" if _locked else "hover"))
+		draw_rect(pad, UiTheme.ink("vital_lock", "plain" if _locked else "hover"))
 	WindowIcons.draw(self, "lock" if _locked else "unlock", pad.position + (pad.size - Vector2(12.0, 12.0)) / 2.0, 12.0,
 		UiTheme.TEXT if _locked or _lock_hot else Color(UiTheme.DIM, 0.8))
 	var track := bar_rect()
@@ -78,7 +78,7 @@ func _draw() -> void:
 	draw_rect(track, UiTheme.ink("meter"))
 	draw_rect(Rect2(track.position, Vector2(track.size.x * share, track.size.y)),
 		Color(UiTheme.LIFE.lightened(0.25) if share <= HURT else UiTheme.LIFE, 0.9))
-	draw_rect(track, UiTheme.ink("ability_edge"), false, 1.0)
+	draw_rect(track, UiTheme.ink("vital_edge"), false, 1.0)
 	var font := get_theme_default_font()
 	var extent := font.get_string_size(text(), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.FONT_SMALL)
 	var at := track.get_center() + Vector2(-extent.x / 2.0, font.get_ascent(UiTheme.FONT_SMALL) - extent.y / 2.0)

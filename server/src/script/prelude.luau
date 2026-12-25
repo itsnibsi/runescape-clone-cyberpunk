@@ -156,7 +156,7 @@ function hp.heal(target, amount)
     return yield("hp_heal", entity(target), amount)
 end
 
--- The run's owner hits `target`; `kind` is "hit" (the default), "miss" or "sure". Returns the damage dealt.
+-- The run's owner hits `target`; `kind` is "hit" (the default) or "miss". Returns the damage dealt.
 function hp.strike(target, amount, kind)
     return yield("hp_strike", entity(target), amount, kind or "hit")
 end
@@ -167,39 +167,10 @@ function combat_stat(target, stat)
     return yield("combat_stat", entity(target), stat)
 end
 
--- True once if the run's owner had a hit that cannot miss waiting; asking uses it up.
-function take_sure()
-    return yield("take_sure")
-end
-
 -- Fire one shot at `target` if the run's owner is a player with a gun (its ammunition goes, the shot is shown). False if
 -- the gun is empty; true for everyone else.
 function take_shot(target)
     return yield("take_shot", entity(target))
-end
-
--- One number of an ability, named by the attack's `option`: "accuracy", "hits", "hit" (with an index from 1: percent of
--- the largest hit), "bleed_percent", "bleed_beats", "stun", "guard_percent", "guard_beats", "heal" or "sure". 0 when there is none.
-function ability(option, name, index)
-    return yield("ability", option, name, index)
-end
-
--- The run's owner turns aside `percent` of what hits them for `beats`.
-function guard(percent, beats)
-    yield("guard", percent, beats)
-end
-
--- The owner's next hit cannot miss, if it comes within `beats`.
-function sure(beats)
-    yield("sure", beats)
-end
-
--- Leave a bleed ("bleed", hit points, beats) or a stun ("stun", beats) on `target`.
-function afflict(target, kind, first, second)
-    if kind == "stun" then
-        return yield("afflict", entity(target), kind, first)
-    end
-    return yield("afflict", entity(target), kind, first, second)
 end
 
 function relocate()
@@ -207,14 +178,13 @@ function relocate()
 end
 
 -- The run's owner winds up at the tile `target` is on: everyone who sees it is shown, and it stands still for `beats`.
--- With `reach` it takes in that many tiles each way too, and cannot be parried.
+-- With `reach` it takes in that many tiles each way too.
 -- Follow it with `wait_ticks(beats * 6)`, then ask `on_mark`.
 function mark(target, beats, reach)
     yield("mark", entity(target), beats, if reach == nil then 0 else reach)
 end
 
--- The wind-up is over: whether `target` is still where it lands. Strike them on the same tick: a parry is the
--- engine's to see to.
+-- The wind-up is over: whether `target` is still where it lands.
 function on_mark(target)
     return yield("on_mark", entity(target))
 end
@@ -286,14 +256,6 @@ function owns(item)
     return yield("owns", item)
 end
 
-function recharge()
-    return yield("recharge")
-end
-
-function charge()
-    return yield("charge")
-end
-
 -- Handlers bind to event keys: `npc:<def>:<option>`, `object:<def>:<option>`, `interrupt`. `on_npc` and `on_object`
 -- are the same thing spelled out.
 function on_event(key, run)
@@ -308,7 +270,7 @@ function on_event(key, run)
     end
     -- What the engine raises: `attack:<npc>`, `attack:player`, `hit:*`, `work:<object or npc>`, `make:<object>`...
     local event, who = string.match(key, "^(%a+):(.+)$")
-    if event == "attack" or event == "hit" or event == "deal" or event == "fell" or event == "eat" or event == "work" or event == "make" or event == "buy" or event == "sell" or event == "death" or event == "ability" then
+    if event == "attack" or event == "hit" or event == "deal" or event == "fell" or event == "eat" or event == "work" or event == "make" or event == "buy" or event == "sell" or event == "death" then
         return on_engine_event(event, who, run)
     end
     error("unknown event key " .. key)

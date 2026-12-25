@@ -7,7 +7,7 @@
 //! Positions are tile indices; the renderer adds 0.5 to centre on the tile.
 
 use crate::content_library::map_fingerprint;
-use crate::numeric::{bytes_f64, id_i32, sat_i64, turn_part, usize_i64};
+use crate::numeric::{bytes_f64, id_i32, sat_i64, usize_i64};
 use crate::session::entities::{EntityTable, Motion};
 use crate::session::launcher::{LocalServer, beside_library};
 use crate::session::meter::Meter;
@@ -22,11 +22,10 @@ use shared::constants::TICK_MS;
 use shared::coords::TileCoord;
 use shared::inventory::SlotItem;
 use shared::protocol::{
-    Channel, Effect, EntityKind, ExchangeOffer, HitKind, PASSWORD_MIN_CHARS, Pace, Password,
-    TradeStage, UseTarget,
+    Channel, EntityKind, ExchangeOffer, HitKind, PASSWORD_MIN_CHARS, Pace, Password, TradeStage,
+    UseTarget,
 };
 use shared::stats::StatTable;
-use shared::steer;
 use shared::ui::Intent;
 use shared::xp::{MAX_LEVEL, level_for_xp, xp_for_level};
 use std::net::{SocketAddr, ToSocketAddrs};
@@ -430,28 +429,6 @@ impl GameConnection {
         }
     }
 
-    /// Which abilities, by content id and best first, the server is to use when nothing pressed is ready.
-    #[func]
-    fn set_auto_abilities(&mut self, abilities: PackedInt64Array) {
-        let abilities = abilities.as_slice().iter();
-        let abilities = abilities.filter_map(|&a| u32::try_from(a).ok()).collect();
-        if let Some(session) = self.ready() {
-            session.set_auto_abilities(abilities);
-        }
-    }
-
-    /// Use the ability with this content id.
-    #[func]
-    fn use_ability(&mut self, ability: i64) {
-        let Ok(ability) = u32::try_from(ability) else {
-            godot_warn!("GameConnection.use_ability: out of range");
-            return;
-        };
-        if let Some(session) = self.ready() {
-            session.use_ability(ability);
-        }
-    }
-
     /// The names `::tele` knows.
     #[func]
     fn places() -> PackedStringArray {
@@ -788,7 +765,6 @@ impl GameConnection {
     #[func]
     fn poll_events(&mut self) -> Array<VarDictionary> {
         let mut out = Array::new();
-        self.tell_steering(false);
         let Some(session) = self.session.as_mut() else {
             return out;
         };
@@ -1053,10 +1029,6 @@ impl GameConnection {
                     let kind = match kind {
                         HitKind::Hit => "hit",
                         HitKind::Miss => "miss",
-                        HitKind::Guarded => "guarded",
-                        HitKind::Sure => "sure",
-                        HitKind::OverTime => "over_time",
-                        HitKind::Parried => "parried",
                     };
                     out.push(&vdict! {
                         "type" => "hit",
@@ -1064,53 +1036,6 @@ impl GameConnection {
                         "target" => i64::from(target),
                         "damage" => i64::from(damage),
                         "kind" => kind,
-                    });
-                }
-                ClientEvent::Adrenaline(percent) => {
-                    out.push(&vdict! { "type" => "adrenaline", "percent" => i64::from(percent) });
-                }
-                ClientEvent::Cooldowns { global, abilities } => {
-                    let mut waits = VarDictionary::new();
-                    for (ability, ticks) in abilities {
-                        waits.set(i64::from(ability), seconds_of(ticks));
-                    }
-                    out.push(&vdict! {
-                        "type" => "cooldowns",
-                        "global" => seconds_of(global),
-                        "abilities" => &waits,
-                    });
-                }
-                ClientEvent::AbilityQueued { next, armed } => {
-                    out.push(&vdict! {
-                        "type" => "ability_queued",
-                        "next" => next.map_or(0, i64::from),
-                        "armed" => armed.map_or(0, i64::from),
-                    });
-                }
-                ClientEvent::AbilityRefused { ability, why } => {
-                    out.push(&vdict! {
-                        "type" => "ability_refused",
-                        "ability" => i64::from(ability),
-                        "why" => why.as_str(),
-                    });
-                }
-                ClientEvent::Effect {
-                    entity,
-                    effect,
-                    ticks,
-                } => {
-                    let word = match effect {
-                        Effect::Bleeding => "Bleeding",
-                        Effect::Stunned => "Hobbled",
-                        Effect::Guarding => "Braced",
-                        Effect::Parrying => "Parrying",
-                        Effect::Open => "Open",
-                    };
-                    out.push(&vdict! {
-                        "type" => "effect",
-                        "id" => i64::from(entity),
-                        "word" => word,
-                        "seconds" => seconds_of(ticks),
                     });
                 }
                 ClientEvent::XpGained { skill, amount } => {
@@ -1122,12 +1047,6 @@ impl GameConnection {
                             "amount" => i64::from(amount),
                         });
                     }
-                }
-                ClientEvent::ParryWait { ticks } => {
-                    out.push(&vdict! {
-                        "type" => "parry_wait",
-                        "seconds" => seconds_of(ticks),
-                    });
                 }
                 ClientEvent::WindUp {
                     entity,
@@ -1277,9 +1196,6 @@ impl GameConnection {
                 ClientEvent::Implants(items) => {
                     out.push(&vdict! { "type" => "implants", "items" => &slot_list(items) });
                 }
-                ClientEvent::Charge(percent) => {
-                    out.push(&vdict! { "type" => "charge", "percent" => i64::from(percent) });
-                }
                 ClientEvent::Pong { nonce, at } => {
                     if let Some((_, left)) = self.ping.filter(|&(n, _)| n == nonce) {
                         self.ping_ms = Some(at.duration_since(left).as_secs_f64() * 1000.0);
@@ -1296,10 +1212,6 @@ impl GameConnection {
                     for id in ids {
                         out.push(&vdict! { "type" => "left", "id" => i64::from(id) });
                     }
-                }
-                ClientEvent::Steered { .. } | ClientEvent::Strides(_) => {}
-                ClientEvent::PutBack { .. } => {
-                    out.push(&vdict! { "type" => "put_back" });
                 }
                 ClientEvent::Moved { moves, .. } => {
                     for m in moves {
@@ -1322,48 +1234,6 @@ impl GameConnection {
             out.push(&self.ended(&cause));
         }
         out
-    }
-
-    /// Steer ourselves to `at` (as `entity_position` gives places), facing `heading` radians clockwise from north. We
-    /// are there at once; the server is told every tick and may put us back.
-    #[func]
-    fn steer_to(&mut self, at: Vector2, heading: f32) {
-        self.table.steer_own((at.x, at.y), turn_part(heading));
-    }
-
-    /// Turn the blow that lands in the next moment.
-    #[func]
-    fn parry(&mut self) {
-        if let Some(session) = self.ready() {
-            session.parry();
-        }
-    }
-
-    /// Spend one of our dodges: the steering that follows may go further for a moment.
-    #[func]
-    fn dodge(&mut self) {
-        if let Some(session) = self.ready() {
-            session.dodge();
-        }
-    }
-
-    /// What steering goes by: `run` in tiles a second, and the `dodges` there are, each back in `refill` seconds.
-    #[func]
-    fn steering_rules() -> VarDictionary {
-        vdict! {
-            "run" => steer::RUN_SPEED,
-            "dodges" => i64::from(steer::DODGE_CHARGES),
-            "refill" => Duration::from_millis(steer::DODGE_REFILL_TICKS * TICK_MS).as_secs_f32(),
-        }
-    }
-
-    /// Which way entity `id` faces, in radians clockwise from north, or NAN for one that does not steer itself.
-    #[func]
-    fn entity_heading(&self, id: i64) -> f32 {
-        let facing = u32::try_from(id)
-            .ok()
-            .and_then(|id| self.table.facing_of(id));
-        facing.map_or(f32::NAN, |f| f32::from(f) / 256.0 * std::f32::consts::TAU)
     }
 
     /// Where to draw entity `id` right now, in tile indices (interpolated between server ticks).
@@ -1451,21 +1321,7 @@ impl GameConnection {
             godot_warn!("GameConnection: not connected yet");
             return None;
         }
-        // Whatever is asked for depends on where we stand.
-        self.tell_steering(true);
         self.session.as_mut()
-    }
-
-    /// Tell the server what it has not heard of our steering: once a tick, or `at_once`.
-    fn tell_steering(&mut self, at_once: bool) {
-        if !self.welcomed || self.disconnected {
-            return;
-        }
-        if let Some(session) = &mut self.session
-            && let Some(step) = self.table.steer_due(Instant::now(), at_once)
-        {
-            session.steer(&step);
-        }
     }
 
     /// The connection is over: start getting it back if that makes sense, and say what became of it.

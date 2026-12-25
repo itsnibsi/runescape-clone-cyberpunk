@@ -1,25 +1,25 @@
 //! Wire protocol: messages, handshake and framing. See `docs/tech/protocol.md`.
 //!
 //! Messages are serialized with postcard 1.x, which encodes enum variants **by index**. Therefore every enum in
-//! this module is **append-only**: add new variants at the end, never reorder or remove. A change that cannot
+//! this module is **append-only**: add new variants at the end, never reorder or remove. A message nothing sends any more
+//! keeps its place under "Retired", without its fields. A change that cannot
 //! follow that rule bumps [`PROTOCOL_VERSION`]. Messages are intents (client to server) and sync data (server to
 //! client); they never let the client assert game state.
 
 pub mod codec;
 pub mod handshake;
 
-use crate::constants::{CHASE_STEP_TICKS, SPRINT_STEP_TICKS, SPRINT_TILES, TICK_MS, step_ticks};
+use crate::constants::{TICK_MS, step_ticks};
 use crate::coords::TileCoord;
 use crate::inventory::ItemStack;
 use crate::inventory::SlotItem;
-use crate::steer::Spot;
 use serde::{Deserialize, Serialize};
 
 pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode_frame};
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 47;
+pub const PROTOCOL_VERSION: u16 = 48;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -174,22 +174,16 @@ pub enum ClientMessage {
     RecoverCache {
         run: bool,
     },
-    /// Intent: use the ability with this content id, at once or as soon as it can be.
-    UseAbility {
-        ability: u32,
-    },
-    /// Intent: use up the charge cell in this inventory slot.
-    UseCell {
-        slot: u8,
-    },
+    /// Retired in protocol 48, with abilities and steering.
+    UseAbility,
+    /// Retired in protocol 48, with abilities and steering.
+    UseCell,
     /// Intent: ride the Line tram to the stop whose departures board has this content id, from the board you stand by.
     Ride {
         stop: u32,
     },
-    /// Intent: use these abilities, by content id and in this order of preference, whenever nothing pressed is ready.
-    SetAutoAbilities {
-        abilities: Vec<u32>,
-    },
+    /// Retired in protocol 48, with abilities and steering.
+    SetAutoAbilities,
     /// Intent: skip the shots a new character's ride in opens with, straight to the ride into town. Nothing otherwise.
     SkipArrival,
     /// In place of `Login` on a server with accounts: enter with a password, or with `create` claim the name first.
@@ -198,18 +192,11 @@ pub enum ClientMessage {
         password: Password,
         create: bool,
     },
-    /// Where someone steering themself has got to and which way they face (256ths of a turn from north, clockwise), told
-    /// each tick while either changes. `seq` counts up and is answered by `Steered`. `turn` counts the `Teleported` and
-    /// `PutBack` received: a step made before the client heard of one is ignored.
-    Steer {
-        seq: u32,
-        turn: u32,
-        to: Spot,
-        facing: u8,
-    },
-    /// Intent: spend a charge on a dodge, going further than running would for a moment. Where to is steered as ever.
+    /// Retired in protocol 48, with abilities and steering.
+    Steer,
+    /// Retired in protocol 48, with abilities and steering.
     Dodge,
-    /// Intent: turn whatever blow lands in the next moment.
+    /// Retired in protocol 48, with abilities and steering.
     Parry,
     /// Intent: ask the player with this entity id to trade, or accept their request.
     TradeRequest {
@@ -316,18 +303,6 @@ pub enum Channel {
     WhisperFrom,
     /// The recipient's own whisper; `name` is who it went to.
     WhisperTo,
-}
-
-/// Something lasting on a creature. Append-only.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Effect {
-    Bleeding,
-    Stunned,
-    Guarding,
-    /// Ready to turn a blow.
-    Parrying,
-    /// Reeling from a good answer: it does not act, and every blow on it lands and does more.
-    Open,
 }
 
 /// What an item is used on.
@@ -528,41 +503,22 @@ pub enum ServerMessage {
     RecoveryCache {
         cache: Option<RecoveryCache>,
     },
-    /// The recipient's adrenaline, 0 to 100, whenever it changes; it is 0 on joining.
-    Adrenaline {
-        percent: u8,
-    },
-    /// The recipient's waits, as ticks left, when one starts: the global one, and `(ability, ticks)` for those abilities
-    /// still waiting on their own. The client counts down itself.
-    Cooldowns {
-        global: u32,
-        abilities: Vec<(u32, u32)>,
-    },
-    /// What is waiting to be used, when that changes: `next` goes as soon as it can; `armed` is waiting for adrenaline
-    /// or its own cooldown, and goes first once it has them.
-    AbilityQueued {
-        next: Option<u32>,
-        armed: Option<u32>,
-    },
-    /// A press that did nothing, and why.
-    AbilityRefused {
-        ability: u32,
-        why: String,
-    },
-    /// `effect` is on a creature the recipient can see (or on the recipient) for `ticks` more.
-    Effect {
-        entity: u32,
-        effect: Effect,
-        ticks: u32,
-    },
+    /// Retired in protocol 48, with abilities and steering.
+    Adrenaline,
+    /// Retired in protocol 48, with abilities and steering.
+    Cooldowns,
+    /// Retired in protocol 48, with abilities and steering.
+    AbilityQueued,
+    /// Retired in protocol 48, with abilities and steering.
+    AbilityRefused,
+    /// Retired in protocol 48, with abilities and steering.
+    Effect,
     /// The recipient's fitted implants, by implant slot, when they change.
     Implants {
         items: Vec<SlotItem>,
     },
-    /// The recipient's implant charge, 0 to 100: on joining and whenever it changes.
-    Charge {
-        percent: u8,
-    },
+    /// Retired in protocol 48, with abilities and steering.
+    Charge,
     /// `attacker` has shot at `target`; the `Hit` that follows says what it did.
     Shot {
         attacker: u32,
@@ -641,20 +597,13 @@ pub enum ServerMessage {
         name: String,
         text: String,
     },
-    /// The recipient's `Steer` messages up to `seq` have been heard: a step in a later `Sync` is not older than them.
-    Steered {
-        seq: u32,
-    },
-    /// The recipient cannot be where they said: they are here.
-    PutBack {
-        to: Spot,
-    },
-    /// Where others in view who steer themselves have got to, this tick.
-    Strides {
-        tick: u64,
-        strides: Vec<Stride>,
-    },
-    /// Like `WindUp`, for a blow that takes in every tile within `reach` of `at` and cannot be parried. A `WindUp` of 0
+    /// Retired in protocol 48, with abilities and steering.
+    Steered,
+    /// Retired in protocol 48, with abilities and steering.
+    PutBack,
+    /// Retired in protocol 48, with abilities and steering.
+    Strides,
+    /// Like `WindUp`, for a blow that takes in every tile within `reach` of `at`. A `WindUp` of 0
     /// ticks calls it off.
     WindUpWide {
         entity: u32,
@@ -662,10 +611,8 @@ pub enum ServerMessage {
         ticks: u32,
         reach: u8,
     },
-    /// Ticks before the recipient can parry again.
-    ParryWait {
-        ticks: u32,
-    },
+    /// Retired in protocol 48, with abilities and steering.
+    ParryWait,
     /// The recipient's trade with `with`, when it opens and after every change. Offers name inventory slots of their
     /// owner. `marked` are slots of the other's offer that were taken back or changed after an acceptance.
     Trade {
@@ -723,14 +670,6 @@ pub enum TradeStage {
     Confirm,
 }
 
-/// Where someone steering themself is, and which way they face (as in `Steer`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Stride {
-    pub id: u32,
-    pub to: Spot,
-    pub facing: u8,
-}
-
 /// What sort of blow a hit was, for how it is drawn. Append-only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HitKind {
@@ -738,14 +677,6 @@ pub enum HitKind {
     Hit,
     /// The swing missed (`damage` is 0).
     Miss,
-    /// A guard took part of it off.
-    Guarded,
-    /// An ability's sure hit.
-    Sure,
-    /// Poison, bleeding and the like: damage that arrives without a swing.
-    OverTime,
-    /// Turned aside by a parry (`damage` is 0).
-    Parried,
 }
 
 /// One choice in a conversation. A locked one is shown but cannot be chosen; `locked` says why.
@@ -842,10 +773,6 @@ pub struct EntityMove {
 pub enum Pace {
     Walk,
     Run,
-    /// A creature on someone's heels: as fast as people steer.
-    Chase,
-    /// A creature that has fallen behind: faster than anyone runs.
-    Sprint,
 }
 
 impl Pace {
@@ -858,8 +785,6 @@ impl Pace {
         match self {
             Self::Walk => step_ticks(false) * TICK_MS,
             Self::Run => step_ticks(true) * TICK_MS,
-            Self::Chase => CHASE_STEP_TICKS * TICK_MS,
-            Self::Sprint => SPRINT_STEP_TICKS * TICK_MS / SPRINT_TILES,
         }
     }
 }
