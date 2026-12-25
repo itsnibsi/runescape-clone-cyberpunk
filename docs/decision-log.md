@@ -328,6 +328,13 @@ ones about the game and the road.
 - **A second sign-in takes the first one's place in the line** (Claude), and moderators and operators do not queue: they are needed most when it is full.
 - **`/eject`, not `/kick`** (Claude): `/kick` is already how a party's leader puts somebody out.
 - **Being ejected is no way out of a fight; a ban is at once** (Claude). An ejected character lingers by the same rule as a dropped line.
+- **Backups are the newest 14 days that have one**, the hour's copies above that (Claude): a server off for a month does not come back to an empty shelf.
+  Restoring takes a lock on the database, so it cannot be done under a running server.
+- **A mute or ban counts from the moment it is given** (Claude), also for somebody signing in just then. A rank given while its owner is on counts from their next sign-in.
+- **Moderators neither see nor close reports about themselves** (Claude). Somebody muted can still `/invite`.
+- **The client tries for two minutes to get back** (Claude), at once and then ever more slowly; in the queue there is no limit. It never tries again after
+  being ejected, banned or signed in elsewhere: two windows would throw each other out for ever. The password is kept in memory only, while you play.
+- **Coming back builds the world anew** (Claude): nothing old can be left over, but the Messages window starts empty. **Revisit** if that bothers you.
 
 ## 2026-12-25: Group play, choices made while building
 - **A kill is the group's that did the most** (Claude), no longer whoever struck last: with others about, the last blow is luck or theft.

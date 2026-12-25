@@ -20,6 +20,7 @@ use shared::protocol::{
 };
 use std::io::{Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::runtime::Runtime;
@@ -34,6 +35,11 @@ struct Realm {
 
 impl Realm {
     fn start(players: usize) -> Realm {
+        Realm::start_on(players, 0, ":memory:".into())
+    }
+
+    /// On a port and a database file of the caller's choosing, so that it can be started again.
+    fn start_on(players: usize, port: u16, db_path: PathBuf) -> Realm {
         let limits = Limits {
             players,
             connections_per_address: 100,
@@ -45,6 +51,8 @@ impl Realm {
             tick_interval: Duration::from_millis(5),
             access: Access::accounts(limits),
             world: WorldConfig::default().online(),
+            port,
+            db_path,
             ..ServerConfig::default()
         };
         let rt = Runtime::new().unwrap();
@@ -185,6 +193,42 @@ fn a_cut_line_is_got_back_as_the_same_character() {
     let mut again = back(&mut retry);
     assert_eq!(welcome(&mut again), id);
     assert_eq!(realm.server.player_count(), 1);
+}
+
+#[test]
+fn a_server_that_restarts_is_come_back_to() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = dir.path().join("realm.db");
+    let realm = Realm::start_on(10, 0, db.clone());
+    let port = realm.port();
+    let mut first = enter(&realm, "Ann");
+    welcome(&mut first);
+    let Realm { _rt: rt, server } = realm;
+    rt.block_on(server.stop());
+    drop(rt);
+    let cause = ended(&mut first);
+    assert!(matches!(
+        cause,
+        DisconnectCause::Server(DisconnectReason::ServerShutdown)
+    ));
+    assert!(worth_retrying(&cause));
+    drop(first);
+    let mut retry = Retry::new(
+        port,
+        account("Ann", true),
+        ConnectOptions::default(),
+        Instant::now(),
+    );
+    // Nobody answers yet: it goes on trying.
+    let still_down = Instant::now() + Duration::from_millis(500);
+    while Instant::now() < still_down {
+        assert!(matches!(retry.poll(Instant::now()), Step::Trying { .. }));
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let again = Realm::start_on(10, port, db);
+    let mut session = back(&mut retry);
+    welcome(&mut session);
+    assert_eq!(again.server.player_count(), 1);
 }
 
 #[test]

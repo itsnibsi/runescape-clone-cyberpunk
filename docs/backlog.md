@@ -193,6 +193,10 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 - A wide blow of an ordinary creature hits only whom it is meant for; only the Superintendent's strike everybody on the mark (`all` in a tell).
 - Creatures that shoot, combos, aimed weapons, the combat triangle, fights between players.
 
+## Running a realm, later (2026-12-25)
+- Password reset, appeals, a web page for operators, filters on words, spotting bots, Postgres.
+- Messages kept through a reconnect (they start empty now).
+
 ## Group play, after the first boss (2026-12-25)
 - Finding a group for you, roles and healing, harder versions, lockouts, rolling for loot, raids, more bosses.
 - Instances whose objects are their own in each copy (doors that open, things used up; ADR 0039).

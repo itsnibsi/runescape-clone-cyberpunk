@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: playtest
 milestone: m3
 depends: [2026-12-24-online.md, 2026-12-24-running-a-realm.md]
 updated: 2026-12-25
@@ -7,7 +7,7 @@ updated: 2026-12-25
 
 # Group play: stage 4 of the online road
 
-Status: being built. The user asked for the plan and the build together (2026-12-25); choices are Claude's, logged, reversible.
+Status: built, waits for the user's play. The user asked for the plan and the build together (2026-12-25); choices are Claude's, logged, reversible.
 
 ## Goal
 Five people do something together that none of them can do alone, each is paid for it, and no other group can get in the way.
@@ -52,3 +52,5 @@ Finding a group for you, roles and healing, harder versions, lockouts, need-or-g
 `studio check`, Godot smokes. Whether it is fun with five real people cannot be shown here and stays open.
 
 ## Log
+- 2026-12-25: steps 1 to 5 built. Five level-15 bots beat the Superintendent in 155 to 166 s; one alone had 99% of it left after 291 s; three standing still
+  lose. The world smoke goes in and out (`instance`). Below ground the camera now stops at big walls. Not tried by five people.
