@@ -361,3 +361,11 @@ ones about the game and the road.
 - **The old parts are deleted** (the user, 2026-12-25: "Delete them"): abilities, adrenaline, parry, dodge, bleeds, stuns and implant charge (ADR 0041).
 - **The Grip Brace is accuracy alone, at the same price** (Claude). The charge cell and the power pack are only goods: made, sold and handed in. **Revisit** when implants get a new job.
 - **The Combat window shows max hit in the chosen style** (Claude), so that a style is seen to do something.
+
+## 2026-12-25: Housekeeping decisions (the user, in chat, after the unfinished-work audit)
+- **Merge `feat/new-skills` to `main` now.** Done: fast-forward 59ae129e..42ce0544, pushed. `main` and `feat/new-skills` are the same commit again.
+- **Branch cleanup: duplicates only.** Deleted `feat/trade` (patch-equivalent duplicate), `quality/footing-full`, `quality/footing-wip`, `wip/greenhouse-stamps`, merged `worktree-agent-*` refs and merged-branch worktrees. Kept apart on purpose: `art/cutting-torch`, `art/server-stack`, `art/tower-grey`. 59 local branches and 5 worktrees remain; 56 branches are merged into `main`.
+- **Order of work.** Close the editor/UI plans first, then replace implants (below), then build the Tower Clinic; online stage 5 (region processes) after. This replaces "stage 5 next" until the UI plans close.
+- **Implants are replaced by a new combat style** (the user). Until the design lands, the Grip Brace stays accuracy-only. Needs its own plan; the combat triangle decision is part of it.
+- **Trailers: decide later** (the user). *One night's work* and the collage predate Old School combat and need a reshoot under ADR 0041 before either can sell the game; *Residents at home* is combat-agnostic.
+- **Dead Tower draft approved as drafted; build Clinic next** (after implants, per the order above). Placeholder names stay for now: Concord, the Constant Clerk, the Superintendent and the rest are renamed only when the user picks real ones.

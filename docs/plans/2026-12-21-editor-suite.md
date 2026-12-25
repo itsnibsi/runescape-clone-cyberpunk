@@ -2,7 +2,7 @@
 status: approved
 milestone: m4
 depends: []
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 # The editor suite: in-game world editor, UI editor, data editor
 
@@ -59,3 +59,4 @@ Start the game, press the editor key, move a lamp and a stall, paint terrain, sa
 
 ## Log
 - 2026-12-22 pieces 1 to 3 (map editor, world tools, data editor with scripts) are built; piece 4, the interface, is `2026-12-22-ui-from-data.md`, not started.
+- 2026-12-25 piece 4 built via the UI plans (the UI editor plan is closed, in git); the step 8 remainder is tracked in `2026-12-22-ui-from-data.md`. Piece 5 (shared editor polish) remains.

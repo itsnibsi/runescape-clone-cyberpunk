@@ -15,6 +15,7 @@ repeated here.
   Investigate only if it gets in the way.
 - Per-stage tick timing inside the world (the runner times drain, world and route only).
 - Coverage report (`cargo llvm-cov`) as an optional `studio` command, once someone will read it.
+- Dependabot PR #6 (cargo-minor, 5 updates) is CONFLICTING against `main` since the 2026-12-25 merge; regenerate/update it before merging (CI was green on its old base).
 
 ## Jig follow-ups (parked 2026-12-14/15, until M3 is done)
 - **Watch scenarios play out:** `studio watch <scenario>` and a Watch button start the dev server with the scenario's
@@ -34,10 +35,8 @@ repeated here.
 - Pathfinding beyond the slice (worst case ~0.8 ms, `docs/design/pathfinding.md`): smaller window for short targets,
   early exit or jump-point search, before tens of concurrent players.
 - Entities larger than 1x1, entity blocking, doors and dynamic collision, projectile line of sight.
-- Immediate saves for economically important events once trades and the Exchange exist (`docs/design/persistence.md`).
 - Password change and reset, several characters per account, character creation, name changes, account deletion.
-- Friends list; a party window (parties are chat commands for now); joining a server without holding the client still meanwhile.
-- Client reconnect after a dropped connection.
+- Friends list; a party window (parties are chat commands for now).
 - Client retry on `AlreadyLoggedIn` right after a logout (the server frees the name one tick later).
 - Login takes ~7 s from F5 (user playtest 2026-12-08): server start and connect 5.5 s, map build 1 s; the same start
   is ~0.1 s from the command line. Cause unknown; starting the server before Play is one option.
@@ -64,13 +63,9 @@ repeated here.
 - More Pleasant Acres quests, with XP rewards: a separate plan.
 
 ## Gameplay
-- Run energy: the user is unsure it should exist (run is on by default since 2026-12-09). Keep, drop, or tie to
-  something else; decide with the world map.
-- Combat, left out: special attacks, incursions, the combat triangle, stab, slash and crush, Firmware (Prayer's counterpart), levels needed
+- Combat, left out (special attacks decided against, ADR 0041): incursions, the combat triangle, stab, slash and crush, Firmware (Prayer's counterpart), levels needed
   for gear, recovering nails, creatures that shoot, and more weapons: today a shiv, a pry bar, a vibro blade and a nail gun.
-- **What implants are for** (user, 2026-12-15, and ADR 0041): the one implant only adds accuracy now, with nothing to charge. The user wonders whether they should be
-  replaced by something else, maybe another combat style.
-  Not decided: a design call for the user, with the combat triangle (below) in mind.
+- **Implants become a combat style** (user, 2026-12-25): the Grip Brace is accuracy-only meanwhile. Design first (its own plan), with the combat triangle in mind.
 - **Freeze before the departure on later jumps** (user, 2026-12-16, `::jump`): the first jump is smooth; on following ones the game
   freezes at the origin before the dissolve starts (the arrival dissolve shows fine). Suspects: `prepare` reading nine squares' data and
   starting jobs in the `departing` frame, first-use of the scan-line shader, or the origin's squares being freed. Profile with
@@ -91,7 +86,7 @@ repeated here.
   (`done/2026-12-11-cursors-and-dev-tools.md`).
 - Menus on other players; tighter click shapes than a box per model; doors (options on wall pieces).
 - Minimap: ground textures.
-- Chat: private, crew and trade channels, filter tabs, friends and ignore, history across logins, word filtering.
+- Chat: crew and trade channels, filter tabs, friends and ignore, history across logins, word filtering. (Whispers and world channel built, stage 1.)
 - A dev console (see the Trace Deck plan).
 - Staged new-player interface: start with minimap, chat and a ribbon; story beats add the rest (needs a
   saved "unlocked windows" var). See `done/2026-12-14-interface-rs3-blend.md`.
@@ -99,7 +94,7 @@ repeated here.
   pointer (needs the world map); card sounds once there is audio; per-region card styles after each region's tone.
 - From the 2026-12-08 playtest: shop and bank panels wider than tall (bank resizable later); ground item names centred as seen
   from the camera; the dialogue window movable (it already steps aside for Messages).
-- Not scheduled: death screen, friends and trading, accessibility, XP tracker, loading screens.
+- Not scheduled: death screen, friends, accessibility, XP tracker, loading screens. (Trading built, online stage 2.)
 
 ## Art, look and performance
 - **Art-direction phases after the pilot** (2026-12-20, git history; the market town pilot comes
@@ -125,8 +120,6 @@ repeated here.
 - Ambient chatter was built and removed on the user's call (repetitive); commit `ed800e5` has it if a rarer form is wanted.
 
 ## Noticed while placing models
-- `studio check --changed` fails on taplo while a worktree exists under `.claude/worktrees/`: taplo formats-checks the
-  files in it. Exclude that folder in `taplo.toml`.
 
 - A slumped cargo stack (east pallets rotted, stack gone down with them, tarp in strips) as a rare one at the end of a
   row. It was option A when the oldest cargo was picked.
@@ -188,9 +181,9 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 - Puzzles that open closed parts of a dig site, research, and lasting powers bought with finds. After collections, if digging is liked.
 - **A use for carried weight** (2026-12-24): it only made running cost more, and running is free now. Perhaps drones, carts or pack upgrades.
 
-## Active combat, after the first pass (2026-12-24)
+## Active combat, after the first pass (2026-12-24; superseded in part by Old School combat, ADR 0041)
 - A wide blow of an ordinary creature hits only whom it is meant for; only the Superintendent's strike everybody on the mark (`all` in a tell).
-- Creatures that shoot, combos, aimed weapons, the combat triangle, fights between players.
+- Creatures that shoot, aimed weapons, the combat triangle, fights between players.
 
 ## Running a realm, later (2026-12-25)
 - Password reset, appeals, a web page for operators, filters on words, spotting bots, Postgres.

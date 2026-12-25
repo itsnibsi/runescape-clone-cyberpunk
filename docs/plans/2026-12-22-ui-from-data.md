@@ -2,12 +2,12 @@
 status: in-progress
 milestone: m3
 depends: [2026-12-21-editor-suite.md]
-updated: 2026-12-23
+updated: 2026-12-25
 ---
 
 # The interface as data: one format, themes, a widget kit, an editor
 
-Status: approved 2026-12-22 with choices (a) and (a). Piece 4 of the editor suite, pulled forward.
+Status: steps 1–7 done; step 8's named windows done (through Messages, plus trade, exchange and combat since). Remainder: the hand-written windows the named set never covered (make, dialogue, departures, options, help, login) — audit 2026-12-25 below.
 
 ## Goal
 A window is a file that any client could draw. Looks change by editing data, live. An editor makes and changes windows.
@@ -85,3 +85,4 @@ A second renderer, a restyle, scripting in the interface, text over heads and ot
   washes of the ability bar, and the experience rings.
 - 2026-12-23: step 8, the messages, the last of the windows it named. `content/ui/messages.toml`; the lines themselves live on when the window
   is made again, and `send` is the button's `do`.
+- 2026-12-25: audit. From data now: bank, inventory, shop, equipment, skills, character, journal, messages, trade, exchange, combat. Still hand-written (not in the named set): make, dialogue, departures, options/settings, help, login, board, goals/tracker pieces, ribbon, world map and minimap (hand-drawn by design). Step 8 remainder is choosing which of those move, one at a time; the make window rework already waits in `backlog.md`.

@@ -5,10 +5,11 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Now
 - **Combat is Old School RuneScape's** (`design/combat.md`, ADR 0041): weapon, armour, style and food. Abilities, adrenaline, parry, dodge and implant charge are deleted, on your word; the plan is in git.
 - **You finished the whole playtest on 2026-12-25** with nothing sent back, so everything built until then is signed off and its plans are in git.
+- **Decisions 2026-12-25** (`decision-log.md`): all merged to `main`; sequence is close the editor/UI plans, then implant replacement (design), then the Tower Clinic; online stage 5 after. Trailers and placeholder names wait.
 - **The engine is small and the game is data and scripts** (ADR 0032): combat, gathering, making, bank, shops, equipment, death, implants and departures are TOML and Luau. Parked: a generic
   container message (`backlog.md`).
-- **Editors in the running game:** the map (`F4`), data (`F6`), windows (`F7`): `design/map-editor.md`, `data-editor.md`, `ui-editor.md`. Older plans still open: `2026-12-21-editor-suite.md`,
-  `2026-12-22-ui-from-data.md`, `2026-12-23-ui-editor.md`, `2026-12-15-client-performance.md`.
+- **Editors in the running game:** the map (`F4`), data (`F6`), windows (`F7`): `design/map-editor.md`, `data-editor.md`, `ui-editor.md`. Plans still open: `2026-12-21-editor-suite.md` (piece 5 polish),
+  `2026-12-22-ui-from-data.md` (step 8 remainder), `2026-12-15-client-performance.md` (parked). The UI editor plan is closed (git history).
 - **The Dead Tower** (`world/tower/pitch.md`): the town, floor 1 and the boss for five in the lift shaft stand; things "appear when" (`design/maps.md`).
 - **Click to walk** is the one set of controls (ADR 0040), running is free.
 - **Towards a large MMO** (`plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built: joining over TLS, whispers, parties, trade, the Exchange, running a realm (ADR 0038), group
@@ -22,18 +23,16 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   canteen and coal heap (Back Row's washing too).
 
 ## Open branches
-- **`feat/new-skills` holds everything**: `main` was merged into it on 2026-12-24, and it adds online play, Excavation and the collectors. `main` has all the rest; every `feat/*`, `fix/*`, `quality/*` and `rework/*` branch is in it or replaced by it.
-- `wip/greenhouse-stamps`: finished, measured and dropped (no cheaper, `tech/performance.md`); the branch can be deleted.
-- `art/tower-grey`, `art/cutting-torch`, `art/server-stack`: grey drafts, kept apart on purpose.
-- Draft pull request 5 (`feat/android-demo` into `main`) is older than `main` here.
+- **`main` = `feat/new-skills` = 42ce0544** (merged and pushed 2026-12-25). Of 59 local branches, 56 are merged into `main`; merged-branch worktrees removed. Only unmerged: `art/tower-grey`, `art/cutting-torch`, `art/server-stack` (grey drafts, kept apart on purpose, each in its own worktree).
+- Dependabot PR #6 is open but CONFLICTING against the new `main` (CI was green on its old base); regenerate it before merging. PR #5 is merged.
 
 ## Last session
-2026-12-25: online stages 3 and 4, click to walk (ADR 0040), the playtest signed off, Old School combat built and the old combat deleted; all on `feat/new-skills`. Never tried: real people, a slow line, a week untended.
+2026-12-25: full unfinished-work audit; `feat/new-skills` merged to `main` and pushed; duplicate branches/worktrees removed (art drafts kept); decisions recorded (sequence: UI plans, implants, Clinic, stage 5); backlog refreshed; UI editor plan closed. Never tried: real people, a slow line, a week untended.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 9 shops, 160 map squares.
 
 ## Waiting for you
-**Watch the trailers** (`world/trailer.md`): which story sells the game?
-**Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), and **review** the Dead Tower draft (`world/tower/content.md`).
-Open questions: region names (placeholders, now also Concord, the Constant Clerk and the Superintendent).
+**Watch the trailers** (`world/trailer.md`): deferred by you on 2026-12-25 ("decide later"). Note *One night's work* and the collage show the deleted parry/ability combat; a reshoot is needed either way.
+**Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), including the 2026-12-25 housekeeping entries.
+Open questions deferred: region and faction names stay placeholders (Concord, the Constant Clerk, the Superintendent, …); the Dead Tower draft is approved as drafted, Clinic next after implants.
