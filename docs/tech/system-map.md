@@ -17,6 +17,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Tick: `World::tick` in `world::mod` is a deterministic state machine; `server/src/tick.rs` paces it on its own thread and hands over `NetEvent`s (and answers `::tick`, `::trace`, `::speed`, `::reload maps`, `::reload data`: `world::reload`). `tick-order.md`, ADRs 0004, 0010.
 - Network: TCP listener and handshake `server/src/net.rs`; wire messages `shared/src/protocol/`; who is logged in `server/src/online.rs`; command line `server/src/cli.rs`; a world from a content folder `server/src/setup.rs`. `protocol.md`.
 - Persistence: repositories, `CharacterSnapshot` and the persistence actor in `server/src/persist/`; migrations `server/migrations/`; what goes into a save `world::save`. `docs/design/persistence.md`, ADR 0006.
+- Backups and `--restore`: `server/src/persist/backup.rs`, `backup_names.rs`. The numbers page (`--metrics`): `server/src/numbers.rs`, `metrics.rs`. `design/persistence.md`, `guides/host.md`.
 - Servers others can join: passwords and limits `server/src/access.rs`, certificates `server/src/tls.rs`, the client's side `client-ext/src/session/wire.rs`. ADR 0036, `docs/guides/host.md`.
 - Dropped lines and taking a character over: `world::away`, the claims and the line at a full server `server/src/online.rs`, the tick runner's
   `hand_over`; tests `away_tests.rs`, `server/tests/realm.rs`. `protocol.md`.
