@@ -43,9 +43,11 @@ pub struct Cli {
     pub restore: Option<PathBuf>,
     /// Serve `GET /metrics` on 127.0.0.1 at this port.
     pub metrics: Option<u16>,
+    /// Run as a realm (gate + one region process per `content/regions.toml`). Stage 5 skeleton.
+    pub realm: bool,
 }
 
-pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]\n       server --online --port <n> [--bind <ip> --tls-cert <pem> --tls-key <pem>] [--max-players <n>] [--db <path>] [--content <dir>]\n       server --db <path> --operator <name> | --moderator <name> | --no-operator <name>\n       server --db <path> --restore <backup file>\n       with --online also: [--metrics <port>]";
+pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]\n       server --online --port <n> [--bind <ip> --tls-cert <pem> --tls-key <pem>] [--max-players <n>] [--db <path>] [--content <dir>]\n       server --db <path> --operator <name> | --moderator <name> | --no-operator <name>\n       server --db <path> --restore <backup file>\n       with --online also: [--metrics <port>]\n       add --realm to start as a realm (stage 5 skeleton, local only)";
 
 /// Parse arguments (without the program name).
 pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String> {
@@ -63,6 +65,7 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
         grant: None,
         restore: None,
         metrics: None,
+        realm: false,
     };
     let (mut cert, mut key) = (None, None);
     let mut args = args.into_iter();
@@ -136,6 +139,7 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
                         .map_err(|_| format!("invalid port {value:?}"))?,
                 );
             }
+            "--realm" => cli.realm = true,
             other => return Err(format!("unknown argument {other:?}")),
         }
     }
@@ -146,6 +150,12 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
     };
     if cli.metrics.is_some() && !cli.online {
         return Err("--metrics is for a server others join: it needs --online".into());
+    }
+    if cli.realm && cli.online {
+        return Err("--realm is a stage 5 skeleton and does not support --online yet".into());
+    }
+    if cli.realm && cli.tls.is_some() {
+        return Err("--realm does not support --tls yet".into());
     }
     if cli.restore.is_some() && cli.grant.is_some() {
         return Err("--restore and a rank change are two runs".into());
@@ -192,6 +202,7 @@ mod tests {
                 grant: None,
                 restore: None,
                 metrics: None,
+                realm: false,
             })
         );
     }

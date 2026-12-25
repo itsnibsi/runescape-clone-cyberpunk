@@ -9,7 +9,7 @@ use crate::tick::{TickBudget, TickHandle, TickRunner};
 use shared::coords::TileCoord;
 use shared::regions::RegionMap;
 use std::net::SocketAddr;
-use std::path::Path;
+use std::path::PathBuf;
 use std::time::Duration;
 use tokio::sync::mpsc;
 
@@ -41,7 +41,7 @@ impl RunningRealm {
 
 /// Configuration for starting a local realm.
 pub struct RealmConfig {
-    pub content: std::path::PathBuf,
+    pub content: PathBuf,
     pub regions: RegionMap,
     /// Where players arrive (home region spawn).
     pub spawn: TileCoord,
@@ -51,12 +51,22 @@ pub struct RealmConfig {
     pub seed: u64,
     /// Run worlds in online mode.
     pub online: bool,
+    /// Dev mode (enables :: commands in worlds).
+    pub dev: bool,
+    /// SQLite database path; `None` uses an in-memory store.
+    pub db_path: Option<PathBuf>,
+    /// Gate listen address (default 127.0.0.1:0).
+    pub bind: SocketAddr,
 }
 
 /// Start a realm with one in-process region per configured region entry.
-/// All regions share one in-memory SQLite store owned by the gate.
+/// All regions share one SQLite store owned by the gate.
 pub async fn start_realm(cfg: RealmConfig) -> Result<RunningRealm, String> {
-    let store = SqliteStore::open(Path::new(":memory:"))
+    let db_path = cfg
+        .db_path
+        .clone()
+        .unwrap_or_else(|| PathBuf::from(":memory:"));
+    let store = SqliteStore::open(&db_path)
         .await
         .map_err(|e| format!("db: {e}"))?;
     let (persist, _persistence) = Persistence::start_with(store, PersistConfig::default());
@@ -65,7 +75,7 @@ pub async fn start_realm(cfg: RealmConfig) -> Result<RunningRealm, String> {
     let mut regions = Vec::new();
     for def in cfg.regions.regions() {
         let (events_tx, events_rx) = mpsc::channel(256);
-        let world = build_world_with(&cfg.content, cfg.seed, false, cfg.online)
+        let world = build_world_with(&cfg.content, cfg.seed, cfg.dev, cfg.online)
             .map_err(|e| format!("world {}: {e}", def.id))?;
         let bind: SocketAddr = "127.0.0.1:0"
             .parse()
@@ -98,11 +108,8 @@ pub async fn start_realm(cfg: RealmConfig) -> Result<RunningRealm, String> {
         .first()
         .map(|r| r.id.clone())
         .ok_or_else(|| "no regions configured".to_string())?;
-    let public_addr: SocketAddr = "127.0.0.1:0"
-        .parse()
-        .expect("loopback socket address is valid");
     let gate = gate::start(gate::GateConfig {
-        public_addr,
+        public_addr: cfg.bind,
         region_addrs,
         home_region,
         access: Access::Local,

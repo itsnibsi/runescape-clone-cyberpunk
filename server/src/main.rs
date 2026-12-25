@@ -111,6 +111,53 @@ async fn main() {
 
     tracing::info!(squares = map.squares, spawn = ?map.spawn, "maps loaded");
 
+    if cli.realm {
+        let regions = shared::regions::load(&cli.content).unwrap_or_else(|e| {
+            tracing::error!("{e}");
+            std::process::exit(1);
+        });
+        if regions.regions().is_empty() {
+            tracing::error!("--realm needs content/regions.toml with at least one region");
+            std::process::exit(1);
+        }
+        let seed = std::env::var("JIG_SEED")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(1);
+        let bind: std::net::SocketAddr = std::net::SocketAddr::new(cli.bind, cli.port);
+        let realm = server::realm::runner::start_realm(server::realm::runner::RealmConfig {
+            content: cli.content.clone(),
+            regions,
+            spawn: map.spawn,
+            tick: std::time::Duration::from_millis(TICK_MS),
+            seed,
+            online: false,
+            dev: cli.dev,
+            db_path: Some(cli.db.clone()),
+            bind,
+        })
+        .await
+        .unwrap_or_else(|e| {
+            tracing::error!(error = %e, "could not start realm");
+            std::process::exit(1);
+        });
+        println!("LISTENING {}", realm.gate_addr);
+        let stdin_closed = watch_stdin(cli.exit_on_stdin_close);
+        tokio::select! {
+            result = tokio::signal::ctrl_c() => {
+                if let Err(e) = result {
+                    tracing::error!(error = %e, "cannot listen for ctrl-c; running until killed");
+                    std::future::pending::<()>().await;
+                }
+            }
+            _ = stdin_closed => tracing::info!("stdin closed (parent gone)"),
+            () = told_to_stop() => tracing::info!("told to stop"),
+        }
+        tracing::info!("shutting down realm");
+        realm.stop().await;
+        return;
+    }
+
     let mut world = server::setup::world_config(&cli.content, &content, &map, cli.dev)
         .unwrap_or_else(|e| {
             eprintln!("{e}");

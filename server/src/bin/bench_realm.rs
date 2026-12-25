@@ -61,6 +61,11 @@ async fn run_main() -> ExitCode {
             tick: Duration::from_millis(100),
             seed,
             online: false,
+            dev: false,
+            db_path: None,
+            bind: "127.0.0.1:0"
+                .parse()
+                .expect("loopback socket address is valid"),
         };
         match start_realm(cfg).await {
             Ok(realm) => {
