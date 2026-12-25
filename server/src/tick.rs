@@ -4,6 +4,7 @@
 //! outbound queue the runner fills with `try_send`. The runner never awaits, so a slow socket cannot delay a tick.
 //! The wall clock is used here for pacing and diagnostics only; the world never sees it.
 
+use crate::numbers::NUMBERS;
 use crate::online::OnlineClaim;
 use crate::persist::PersistHandle;
 use crate::repro::Recorder;
@@ -473,6 +474,7 @@ impl LoopState {
         self.ticks.store(tick, Ordering::Relaxed);
         self.players
             .store(self.world.player_count(), Ordering::Relaxed);
+        NUMBERS.tick(done - started, self.budget.soft, self.world.player_count());
         report_tick(
             &TickReport {
                 tick,

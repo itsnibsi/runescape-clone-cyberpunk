@@ -12,6 +12,7 @@ use super::moderation::{ModerationRepo, Standing};
 use super::offers::{OffersSnapshot, TradeRecord};
 use super::snapshot::{CharacterSnapshot, SnapshotError};
 use super::{AccountRepo, AuditEntry, CharacterRepo, LoadedCharacter, StoreError};
+use crate::numbers::NUMBERS;
 use shared::names::canonical_key;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
@@ -315,6 +316,7 @@ impl PersistHandle {
                 entry.trades.extend(req.trades);
                 entry.audit.extend(req.audit);
             }
+            NUMBERS.set_unwritten(queued.saves.len());
         }
         self.wake();
     }
@@ -348,7 +350,7 @@ impl PersistHandle {
     }
 }
 
-pub(crate) fn unix_now() -> i64 {
+pub fn unix_now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| shared::numeric::sat_i64(d.as_secs()))
@@ -407,6 +409,7 @@ impl<S: AccountRepo + CharacterRepo + ModerationRepo> Actor<S> {
                 self.backoff_until = Some(Instant::now() + self.retry_interval);
                 return false;
             }
+            NUMBERS.set_unwritten(self.pending.lock().saves.len());
         }
     }
 

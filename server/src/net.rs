@@ -5,6 +5,7 @@
 //! so when it drops a connection (queue full, or a `Leave`) the writer ends and the socket closes.
 
 use crate::access::{Access, Gate, Pace};
+use crate::numbers::NUMBERS;
 use crate::online::{OnlineSet, Refused};
 use crate::persist::actor::unix_now;
 use crate::persist::moderation::{InForce, Standing};
@@ -282,6 +283,7 @@ async fn read_message<R: AsyncRead + Unpin, T: DeserializeOwned>(
         if n == 0 {
             return Ok(None);
         }
+        NUMBERS.received(n);
         fb.push(&buf[..n]);
     }
 }
@@ -310,9 +312,11 @@ async fn write_parcel<W: AsyncWrite + Unpin>(
     }
     // TLS keeps what the socket had no room for until it is flushed.
     match timeout(write_timeout, wr.flush()).await {
-        Ok(result) => result,
-        Err(_) => Err(io::ErrorKind::TimedOut.into()),
+        Ok(result) => result?,
+        Err(_) => return Err(io::ErrorKind::TimedOut.into()),
     }
+    NUMBERS.sent(frames.len());
+    Ok(())
 }
 
 /// Best effort: tell the peer why we are hanging up.

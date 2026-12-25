@@ -2,6 +2,8 @@
 use server::access::{Access, Limits};
 use server::cli::{USAGE, parse_args};
 use server::net::{NetConfig, ServerConfig, start_server};
+use server::numbers::NUMBERS;
+use server::persist::actor::unix_now;
 use server::script::{Reloader, ScriptHost, read_sources};
 use server::world::scene::Scene;
 use shared::content::{Content, ContentError, Kind};
@@ -138,6 +140,16 @@ async fn main() {
         fingerprint: map.fingerprint,
         ..ServerConfig::default()
     };
+    NUMBERS.started(unix_now());
+    if let Some(port) = cli.metrics {
+        match server::metrics::serve(port).await {
+            Ok(addr) => tracing::info!("numbers at http://{addr}/metrics"),
+            Err(e) => {
+                tracing::error!(error = %e, port, "cannot serve the numbers");
+                std::process::exit(1);
+            }
+        }
+    }
     let server = match start_server(cfg, map.collision).await {
         Ok(s) => s,
         Err(e) => {

@@ -23,3 +23,20 @@ For friends, not the public yet: there is no way to remove a person from a serve
 
 Chat: `/help` lists the commands. To try it alone, on one machine and without a certificate: `server --online --port 43600`, then
 join `127.0.0.1` with two clients.
+
+## Numbers
+`--metrics 9100` serves how the server is doing at `http://127.0.0.1:9100/metrics`, in Prometheus's text format
+(`curl` shows it). It listens on this machine only; to read it from elsewhere, use an SSH tunnel or a scraper that
+runs here. No names or addresses are in it.
+
+| Name (after `last_neon_`) | What it is |
+|---|---|
+| `start_time_seconds` | when the server started (unix time) |
+| `people_online` | characters in the world |
+| `login_queue` | people waiting to be let in (0 until a full server queues) |
+| `ticks_total`, `ticks_over_budget_total` | ticks run; those over 50 ms |
+| `tick_average_seconds`, `tick_worst_seconds` | over the last whole minute of ticks; absent in the first |
+| `unwritten_saves` | characters with a save not yet in the database; should stay near 0 |
+| `sent_bytes_total`, `received_bytes_total` | game messages, not counting TLS |
+
+Worth watching: `unwritten_saves` that keeps growing, and ticks over budget.
