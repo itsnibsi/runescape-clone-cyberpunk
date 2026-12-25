@@ -44,6 +44,20 @@ options = ["Talk to"]
 model = "characters/traveller.tscn"
 says = ["I've washed this twice for the joy of it.", "The tank knocks at night. Friendly, I've decided."]
 
+[npc.footing_patient_a]
+name = "Patient"
+examine = "Sitting up, which is an improvement."
+options = ["Talk to"]
+model = "characters/traveller.tscn"
+says = ["The machine says I'm fine. I'd like a second machine.", "Fish again. Bless."]
+
+[npc.footing_patient_b]
+name = "Patient"
+examine = "Wrapped in a blanket and an opinion."
+options = ["Talk to"]
+model = "characters/worker.tscn"
+says = ["Best bed I've had. Low bar. Cleared it.", "It beeped at me. Kindly, I think."]
+
 [npc.tower_rat]
 name = "Tower rat"
 examine = "Fat on forty years of pantries. It has seen you."

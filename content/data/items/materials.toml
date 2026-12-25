@@ -99,3 +99,11 @@ examine = "Three tired cells, agreeing for once."
 value = 6
 weight_g = 500
 tradeable = true
+
+[item.med_case]
+model = "neon/items/empty_tin.glb"
+name = "Med case"
+examine = "Seal unbroken. The date is a matter of opinion."
+value = 30
+weight_g = 2500
+tradeable = true

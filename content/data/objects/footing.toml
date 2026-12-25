@@ -227,6 +227,26 @@ data.gather = { stat = "stat.salvaging", level = 1, xp = 15, item = "item.scrap_
     92,
 ], runs_dry = { one_in = 6, beats = 100 } }
 
+[object.pharmacy_cabinet]
+model = "neon/footing/cell_rack.glb"
+category = "tower"
+name = "Pharmacy cabinet"
+examine = "TAKE ONLY AS DIRECTED. The director has left."
+width = 3
+options = ["Salvage"]
+data.gather = { stat = "stat.salvaging", level = 5, xp = 25, item = "item.med_case", tool = "item.pry_bar", chance = [
+    65,
+    92,
+], runs_dry = { one_in = 4, beats = 100 } }
+
+[object.pharmacy_grille]
+model = "neon/footing/cell_door.glb"
+category = "tower"
+name = "Pharmacy grille"
+examine = "Locked. Reeve has views on the key."
+width = 2
+blocks_projectiles = true
+
 # ---- Floor 1
 
 [object.tower_wall_8]

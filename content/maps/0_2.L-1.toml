@@ -1466,6 +1466,18 @@ x = 20
 y = 158
 rot = 0
 
+[[object]]
+key = "object.pharmacy_cabinet"
+x = 40
+y = 135
+rot = 0
+
+[[object]]
+key = "object.pharmacy_cabinet"
+x = 40
+y = 131
+rot = 0
+
 [[npc]]
 key = "npc.tower_rat"
 x = 41
@@ -1530,3 +1542,31 @@ route = [[6, 159], [-3, 159]]
 key = "npc.superintendent"
 x = 21
 y = 161
+
+[[npc]]
+key = "npc.footing_patient_a"
+x = 41
+y = 144
+var = "var.footing_broth"
+from = 1
+
+[[npc]]
+key = "npc.footing_patient_b"
+x = 41
+y = 147
+var = "var.footing_broth"
+from = 1
+
+[[npc]]
+key = "npc.footing_patient_a"
+x = 38
+y = 134
+var = "var.footing_broth"
+from = 1
+
+[[npc]]
+key = "npc.footing_patient_b"
+x = 38
+y = 136
+var = "var.footing_broth"
+from = 1

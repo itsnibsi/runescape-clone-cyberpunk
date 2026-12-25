@@ -65,6 +65,28 @@ Footing.LINES = {
         needs = { { item = "item.servo_motor", count = 2, so_far = "var.footing_pumps_count" } },
         result = "The pumps thump. The shut shack has a light in it, and there is washing out.",
     },
+    {
+        done = "var.footing_beds",
+        stage = 4,
+        title = "CLINIC: BEDS. Clean is a direction.",
+        needs = { { item = "item.rag", count = 4, so_far = "var.footing_beds_count" } },
+        result = "Four beds, made. The pharmacy smells like soap and rust.",
+    },
+    {
+        done = "var.footing_machine",
+        stage = 4,
+        title = "CLINIC: MACHINE. The one that works.",
+        needs = { { item = "item.med_case", count = 4, so_far = "var.footing_machine_count" } },
+        result = "The machine hums. That is the main thing.",
+    },
+    {
+        done = "var.footing_broth",
+        stage = 4,
+        title = "CLINIC: MEALS. Patients stay if fed.",
+        needs = { { item = "item.cooked_canal_fish", count = 6, so_far = "var.footing_broth_count" } },
+        result = "Two patients stay. Sutter takes the credit.",
+        xp = { ["stat.cooking"] = 30 },
+    },
 } :: { Line }
 
 return Footing

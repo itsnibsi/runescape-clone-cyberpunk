@@ -36,7 +36,19 @@ local function move_on()
     end
     if footing.get() == Stage.footing.lights and get("var.footing_tank") > 0 and get("var.footing_pumps") > 0 then
         footing.set(Stage.footing.water)
-        message("Every line under WATER is struck through. Then, after a moment, underlined.")
+        message("Every line under WATER is struck through. Then, after a moment, underlined. Clinic is next.")
+    end
+    if footing.get() >= Stage.footing.water and get("var.footing_clinic_open") == 0 then
+        set("var.footing_clinic_open", 1)
+    end
+    if
+        footing.get() == Stage.footing.water
+        and get("var.footing_beds") > 0
+        and get("var.footing_machine") > 0
+        and get("var.footing_broth") > 0
+    then
+        footing.set(Stage.footing.clinic)
+        message("Every line under CLINIC is struck through. The place smells like soap and hot fish.")
     end
 end
 
@@ -89,6 +101,7 @@ local function hand_in()
 end
 
 local function read()
+    move_on()
     local stage, open = footing.get(), 0
     if stage == Stage.footing.not_started then
         say("Lists, in chalk. Every one of them is long. Reeve would know where to start.")
@@ -105,7 +118,11 @@ local function read()
         end
     end
     if open == 0 then
-        say("LIGHTS and WATER, both struck through. CLINIC is written underneath, and nothing under that yet.")
+        if stage >= Stage.footing.clinic then
+            say("LIGHTS, WATER, CLINIC. All struck through. Reeve has started a new page and won't show it yet.")
+        else
+            say("LIGHTS and WATER, both struck through. CLINIC is written underneath, and nothing under that yet.")
+        end
     end
 end
 
@@ -188,13 +205,28 @@ local function lights()
     end
 end
 
+local function water()
+    say("There's a queue at the tap. A queue. I nearly wept. Now a clinic.")
+    local pick = options("Beds?", "The machine?", "Broth?", "I lost the bar.")
+    if pick == 1 then
+        say("Four rags. The rats have them. Try not to bring the rat.")
+    elseif pick == 2 then
+        say("Med cases, from the pharmacy cabinets behind the east arcade. Four. The seal matters less than the count.")
+    elseif pick == 3 then
+        say("Six fish, cooked. Sutter has opinions about broth.")
+    else
+        lost_the_bar()
+    end
+end
+
 footing.on_talk("npc.footing_reeve", {
     [Stage.footing.not_started] = meet,
     [Stage.footing.asked] = asked,
     [Stage.footing.lamp] = lamp,
     [Stage.footing.lights] = lights,
+    [Stage.footing.water] = water,
 }, function()
-    say("There's a queue at the tap. A queue. I nearly wept.")
+    say("Two people slept indoors and complained about it. Lovely.")
 end)
 
 on_npc("npc.footing_sutter", "Talk to", function()
@@ -208,7 +240,9 @@ on_npc("npc.footing_sutter", "Talk to", function()
         say("Fish in the basin, off the causeway. Cook on my fire. You'll burn a few. I did.")
         return
     end
-    if get("var.footing_pumps") > 0 then
+    if footing.get() >= Stage.footing.clinic then
+        say("Took broth up. One of them asked for salt. Recovering.")
+    elseif get("var.footing_pumps") > 0 then
         say("Washed my apron. It's a different colour. Who knew.")
     elseif get("var.footing_kitchen") > 0 then
         say("Sit down. No, you can't, there's one stool.")

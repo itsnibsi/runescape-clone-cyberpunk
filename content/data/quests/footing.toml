@@ -17,22 +17,27 @@ asked = 1
 lamp = 2
 lights = 3
 water = 4
+clinic = 5
 
 [[quest.footing.log]]
-at = [1, 2, 3, 4]
+at = [1, 2, 3, 4, 5]
 text = "Reeve keeps a board of what the town needs. The gate lamp needs 8 scrap steel and 6 cable coils."
 
 [[quest.footing.log]]
-at = [2, 3, 4]
+at = [2, 3, 4, 5]
 text = "The gate lamp is lit. The street, the kitchen and the tower itself are next."
 
 [[quest.footing.log]]
-at = [3, 4]
+at = [3, 4, 5]
 text = "The lights are done, and the pump hall has power. Water next: a tank and two pumps."
 
 [[quest.footing.log]]
-at = [4]
-text = "There is water in the pipes and a queue at the tap. People have moved in."
+at = [4, 5]
+text = "There is water in the pipes and a queue at the tap. People have moved in. The board now asks for a clinic."
+
+[[quest.footing.log]]
+at = [5]
+text = "Footing has a clinic. Two patients stayed."
 
 [[quest.footing.steps]]
 at = [1]
@@ -49,9 +54,14 @@ at = [3]
 text = "Hand in 6 pipe lengths and 2 servo motors"
 places = [[15, 84, 0]]
 
-[[quest.footing.done]]
+[[quest.footing.steps]]
 at = [4]
-rewards = ["Lights and water in Footing", "Salvaging, Fabrication and Cooking XP"]
+text = "Hand in 4 rags, 4 med cases and 6 canal fish"
+places = [[15, 84, 0]]
+
+[[quest.footing.done]]
+at = [5]
+rewards = ["Lights, water and a clinic in Footing", "Salvaging, Fabrication and Cooking XP"]
 
 [var.footing_stage]
 type = "int"
@@ -119,3 +129,35 @@ sync = true
 # Sutter has given you a line and something to eat.
 [var.footing_sutter]
 type = "int"
+
+# The pharmacy is open (clinic chosen/started; 0 or 1).
+[var.footing_clinic_open]
+type = "int"
+sync = true
+
+# The clinic beds are made.
+[var.footing_beds]
+type = "int"
+sync = true
+
+[var.footing_beds_count]
+type = "int"
+sync = true
+
+# The clinic machine is working.
+[var.footing_machine]
+type = "int"
+sync = true
+
+[var.footing_machine_count]
+type = "int"
+sync = true
+
+# The clinic is fed and patients stay.
+[var.footing_broth]
+type = "int"
+sync = true
+
+[var.footing_broth_count]
+type = "int"
+sync = true
