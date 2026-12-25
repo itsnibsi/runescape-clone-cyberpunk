@@ -923,7 +923,9 @@ mod crash {
             let path = dir.path().join("game.db");
             let (saves, wanted) = prepared(&path).await;
             sql(&path, trigger).await;
-            let (handle, persistence) = Persistence::start(SqliteStore::open(&path).await.unwrap());
+            let store = SqliteStore::open(&path).await.unwrap();
+            let line = store.pool().clone();
+            let (handle, persistence) = Persistence::start(store);
             handle.try_save_all(saves.clone());
             assert!(handle.flush().await.is_err(), "{what}");
             // Later, one of them is saved again by themself: the pair still goes together or not at all.
@@ -933,8 +935,9 @@ mod crash {
             handle.try_save(later);
             assert!(handle.flush().await.is_err(), "{what}");
             // The server dies with the write outstanding.
-            drop(persistence);
-            drop(handle);
+            persistence.kill().await;
+            // As the system would: a connection still closing keeps the file to itself for a moment.
+            line.close().await;
             let packs = reload(&path).await;
             assert_eq!(packs, [vec![(0, SCRIP, 100)], vec![(0, HAT, 1)]], "{what}");
             assert_eq!(totals(&packs), wanted, "{what}");

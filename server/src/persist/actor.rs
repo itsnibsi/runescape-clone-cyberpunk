@@ -228,6 +228,13 @@ impl Persistence {
         let _ = self.tx.send(Command::Shutdown).await;
         let _ = self.task.await;
     }
+
+    /// Stop where it is, writing nothing more: the process dying.
+    #[cfg(test)]
+    pub async fn kill(self) {
+        self.task.abort();
+        let _ = self.task.await;
+    }
 }
 
 impl PersistHandle {
