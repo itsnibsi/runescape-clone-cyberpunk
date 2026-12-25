@@ -276,7 +276,7 @@ ones about the game and the road.
 - **Classic controls and free running** (the user's choice, 2026-12-24): A and D turn, Q and E step aside, F interacts, Tab targets, no run energy (ADR 0037).
 - **Dodge is `V`** (Claude, 2026-12-24): the user's answers gave dodge charges but the classic scheme no key for them. Two charges, 4 seconds each. **Revisit** after play.
 - **Carried weight does nothing for now** (Claude, 2026-12-24): it only made running dearer. The numbers stay on the items.
-- **Active combat, first numbers** (Claude, 2026-12-24, `plans/2026-12-24-active-combat.md`): parry on `C` (half a second, then 3 seconds' wait), an opening of 4 beats,
+- **Active combat, first numbers** (Claude, 2026-12-24; "seems fine for now", the user, 2026-12-25): parry on `C` (half a second, then 3 seconds' wait), an opening of 4 beats,
   half as much damage again, 15 adrenaline for a good answer, a global wait of 2 beats instead of 3, half the adrenaline from an ability used automatically.
   All to be tuned in play. **Revisit if** parries feel late over a real connection, or a beginner dies more than before.
 

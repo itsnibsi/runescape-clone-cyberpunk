@@ -18,8 +18,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built; Claude played the tour (`playtest.md`, "Played by Claude"), your own is still welcome.
 - **Click to walk** is the one set of controls (your choice, 2026-12-25; ADR 0040): RuneScape 3's, with hold to walk, a dodge on `Space` and parry on `C`. Steering by keys and
   the overhead view are out. Creatures still run you down, and running is free.
-- **Active combat** (your ask, 2026-12-24; `plans/2026-12-24-active-combat.md`): all five steps built. Creatures show heavy blows (orange: turn it with `C`; red
-  stripes: get out), a good answer opens them, Shove and Sweep are new, blows and footsteps are heard. Waits for your play.
+- **Active combat** (your ask, 2026-12-24; `design/combat.md`): built, and "fine for now" in your play (2026-12-25). Creatures show heavy blows (orange: turn it with `C`; red
+  stripes: get out), a good answer opens them, Shove and Sweep are new, blows and footsteps are heard.
 - **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built and wait for your play. Others can join over TLS,
   whisper, party, trade and use the Exchange. **Running a realm** (ADR 0038): ranks, sanctions and reports, a dropped line is picked up where it fell, a queue,
   backups the server makes itself, numbers for a monitor. **Group play** (`plans/2026-12-25-group-play.md`, ADR 0039): a kill is the group's that did the most, loot goes
@@ -47,7 +47,7 @@ bots; never with real people, over a slow line, or for a week untended.
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
 
 ## Waiting for you
-**Play, in the order `docs/playtest.md` lists**: fighting back first, the caretaker in the lift shaft, losing your line, trade.
+**Play, in the order `docs/playtest.md` lists**: the caretaker in the lift shaft, losing your line, trade.
 **Watch the trailers** (`world/trailer.md`): which story sells the game?
 **Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.
 **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), and **review** the Dead Tower draft (`world/tower/content.md`).

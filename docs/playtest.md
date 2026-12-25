@@ -1,13 +1,12 @@
 # Playtest
 
-In this order; each is a section below. The first two decide what is built next, so if you do only one thing, do the first.
+In this order; each is a section below. The first decides what is built next, so if you do only one thing, do the first.
 
-1. **Fighting back** (10 minutes): do the marks and the answers make a fight you want to be in?
-2. **The caretaker in the lift shaft** (10 minutes): is this a fight worth calling four friends for?
-3. **Losing your line** (5 minutes, two windows): do you trust the server with your character?
-4. **Trading** and **the Exchange** (10 minutes): is it plain what you give and get?
-5. **Bounties** and **Digging** (20 minutes): does one make you want another?
-6. **The Dead Tower's town** (10 minutes): walk it.
+1. **The caretaker in the lift shaft** (10 minutes): is this a fight worth calling four friends for?
+2. **Losing your line** (5 minutes, two windows): do you trust the server with your character?
+3. **Trading** and **the Exchange** (10 minutes): is it plain what you give and get?
+4. **Bounties** and **Digging** (20 minutes): does one make you want another?
+5. **The Dead Tower's town** (10 minutes): walk it.
 
 When you have an evening: the quality passes (sound above all), the developer tools, the new look of the world, the map editor, and the old systems
 whose rules are scripts now (combat, gathering and making, bank and shops): tests hold their numbers, only you can say whether they feel the same.
@@ -61,16 +60,6 @@ Two clients on one server ("Joining a server" below), both characters carrying s
 5. Start another and walk away, or open a bank: it closes and nothing moves.
 
 Judge: is it plain what you give and what you get? Is the ring round a removed item loud enough? Is 5 tiles right?
-
-## Fighting back, 10 minutes
-Creatures now show their heavy blows, and you can answer them. A filmed example: `studio godot play-bot answers`.
-1. Find a feral dog on the Line. An orange tile under you is an aimed blow: press `C` as it flashes pale. Does the parry feel like your doing?
-2. Do the same with `Space`, the pointer to one side, at the last moment, then with *Shove* (on the bar). Each should leave the dog reeling: hit it then.
-3. East of the Cokeworks, fight a scavenger. The striped red square cannot be parried. Did you see the difference in time?
-4. Down the manhole, the yard shunter. It gets worse at half health. Too hard, too easy, or about right with food?
-5. Three dogs at once, with *Sweep* (Strength 5).
-- Are the sounds, the short hang of a heavy blow and the camera kick enough, or too much? (Settings > Sound, and Graphics)
-- Is walking away still the easy way out?
 
 ## Digging, 10 minutes
 A separate character, so your own save is not touched. The question: is this its own skill now, or still salvaging?
