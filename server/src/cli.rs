@@ -1,7 +1,7 @@
 //! Command line: `server [--port <n>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]`,
 //! and for a server others can join `--online [--bind <ip>] [--tls-cert <pem> --tls-key <pem>] [--max-players <n>]`.
 //! `--operator <name>`, `--moderator <name>` and `--no-operator <name>` change an account's rank in `--db` and exit;
-//! there is no other way to give one.
+//! there is no other way to give one. `--restore <file>` puts a backup in place of `--db` and exits.
 //! `--metrics <port>` serves the server's numbers to this machine, with `--online` only.
 
 use crate::persist::moderation::Rank;
@@ -39,11 +39,13 @@ pub struct Cli {
     pub max_players: Option<usize>,
     /// Give this account this rank, then exit.
     pub grant: Option<(String, Rank)>,
+    /// Put this backup in place of the database, then exit.
+    pub restore: Option<PathBuf>,
     /// Serve `GET /metrics` on 127.0.0.1 at this port.
     pub metrics: Option<u16>,
 }
 
-pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]\n       server --online --port <n> [--bind <ip> --tls-cert <pem> --tls-key <pem>] [--max-players <n>] [--db <path>] [--content <dir>]\n       server --db <path> --operator <name> | --moderator <name> | --no-operator <name>\n       with --online also: [--metrics <port>]";
+pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]\n       server --online --port <n> [--bind <ip> --tls-cert <pem> --tls-key <pem>] [--max-players <n>] [--db <path>] [--content <dir>]\n       server --db <path> --operator <name> | --moderator <name> | --no-operator <name>\n       server --db <path> --restore <backup file>\n       with --online also: [--metrics <port>]";
 
 /// Parse arguments (without the program name).
 pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String> {
@@ -59,6 +61,7 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
         tls: None,
         max_players: None,
         grant: None,
+        restore: None,
         metrics: None,
     };
     let (mut cert, mut key) = (None, None);
@@ -121,6 +124,10 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
                     return Err("one rank change at a time".into());
                 }
             }
+            "--restore" => {
+                let value = args.next().filter(|v| !v.is_empty());
+                cli.restore = Some(value.ok_or("--restore needs a backup file")?.into());
+            }
             "--metrics" => {
                 let value = args.next().ok_or("--metrics needs a port")?;
                 cli.metrics = Some(
@@ -139,6 +146,9 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
     };
     if cli.metrics.is_some() && !cli.online {
         return Err("--metrics is for a server others join: it needs --online".into());
+    }
+    if cli.restore.is_some() && cli.grant.is_some() {
+        return Err("--restore and a rank change are two runs".into());
     }
     if cli.online && cli.dev {
         return Err("--dev gives everyone every command: not with --online".into());
@@ -180,6 +190,7 @@ mod tests {
                 tls: None,
                 max_players: None,
                 grant: None,
+                restore: None,
                 metrics: None,
             })
         );
@@ -265,6 +276,15 @@ mod tests {
         assert!(parse(&["--metrics", "9100"]).is_err());
         assert!(parse(&["--online", "--metrics"]).is_err());
         assert!(parse(&["--online", "--metrics", "x"]).is_err());
+    }
+
+    #[test]
+    fn a_restore_names_its_backup() {
+        let cli = parse(&["--db", "r.db", "--restore", "backups/r.db"]).unwrap();
+        assert_eq!(cli.restore, Some("backups/r.db".into()));
+        assert!(parse(&["--restore"]).is_err());
+        assert!(parse(&["--restore", ""]).is_err());
+        assert!(parse(&["--restore", "b.db", "--operator", "Jon"]).is_err());
     }
 
     #[test]
