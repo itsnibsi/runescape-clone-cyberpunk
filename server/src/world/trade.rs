@@ -626,7 +626,7 @@ impl World {
             };
             player.inventory = pack;
             player.inventory_dirty = true;
-            let line = |item: u32, count: i64, reason| AuditEntry {
+            let line = |item: u32, count: i64, reason: &'static str| AuditEntry {
                 tick,
                 character_id: Some(characters[side]),
                 item,

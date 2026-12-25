@@ -13,7 +13,7 @@ processes with no visible seam inside one. ADR 0038 requires a name claim owner 
   (`server/src/realm/`, versioned). The client keeps one connection to the gate.
 - A border crossing is a handover: source region freezes the player, sends a snapshot + session token to target via gate,
   target spawns the player, gate retargets the proxy. Idempotent token prevents dupes.
-- Saves are routed through the gate to one realm store; a claim is released only after the save ack (ADR 0038 invariant).
+- Saves are routed through the gate to one realm store; a claim is released only after the save ack (ADR 0038 invariant). Step 3 skeleton: regions use a forwarding `PersistHandle` that emits `Save`/`Record` realm messages; the gate applies them to its persist actor and releases the name claim on `ClaimRelease` (sent by the region after the final save was forwarded on the same ordered channel).
 - Cross-region whisper/party/world/who/ignore are routed by the gate; local say/combat/items remain region-local.
 
 ## Consequences

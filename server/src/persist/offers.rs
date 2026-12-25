@@ -63,7 +63,7 @@ pub struct OffersSnapshot {
 }
 
 /// One trade the Exchange made, as it is logged.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TradeRecord {
     pub tick: u64,
     pub item: u32,

@@ -13,7 +13,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **The Dead Tower** (`world/tower/pitch.md`): the town, floor 1 and the boss for five in the lift shaft stand; things "appear when" (`design/maps.md`).
 - **Click to walk** is the one set of controls (ADR 0040), running is free.
 - **Towards a large MMO** (`plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built: joining over TLS, whispers, parties, trade, the Exchange, running a realm (ADR 0038), group
-  play (ADR 0039). Stage 5 in progress (`plans/2026-12-25-online-stage-5.md`): step 1 done; step 2 skeleton done (gate+region realm channel, login/move/logout integration test passes; not wired to CLI/main).
+  play (ADR 0039). Stage 5 in progress (`plans/2026-12-25-online-stage-5.md`): steps 1-3 done (skeleton) - regions config, gate+region channel, save routing through gate + claim release on ordered channel. Not wired to CLI/main.
 - **Skills:** the gathering and making skills, Excavation with its collectors, and Bounty Hunting (`design/skills.md`).
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
@@ -33,7 +33,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 9 shops, 160 map squares.
 
 ## Waiting for you
-- **Stage 5 direction check** (`plans/2026-12-25-online-stage-5.md`, in progress): step 1 landed (region config/validation). Before step 2 (risky: internal realm protocol + gate), confirm the gate-proxied-handover choice and the west/mid/east split are right.
+- **Stage 5 direction check** (`plans/2026-12-25-online-stage-5.md`, in progress): steps 1-3 landed (skeleton). Before step 4 (risky: border handover + saves/position), confirm the gate-proxied-handover choice and the west/mid/east split are still right.
 **Watch the trailers** (`world/trailer.md`): deferred by you on 2026-12-25 ("decide later"). Note *One night's work* and the collage show the deleted parry/ability combat; a reshoot is needed either way.
 **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), including the 2026-12-25 housekeeping entries.
 Open questions deferred: region and faction names stay placeholders (Concord, the Constant Clerk, the Superintendent, …); the Dead Tower draft is approved as drafted, Clinic next after implants.

@@ -438,7 +438,7 @@ fn every_deposit_and_withdrawal_saves_at_once_with_its_audit_line() {
     assert_eq!(saves.len(), 1);
     assert_eq!(list(saves[0].snapshot().bank.clone()), [(0, SCRIP, 3)]);
     assert_eq!(list(saves[0].snapshot().inventory.clone()), [(0, SCRIP, 2)]);
-    let lines = |s: &SaveRequest| -> Vec<(u32, i64, &str)> {
+    let lines = |s: &SaveRequest| -> Vec<(u32, i64, &'static str)> {
         s.audit
             .iter()
             .map(|a| (a.item, a.count, a.reason))

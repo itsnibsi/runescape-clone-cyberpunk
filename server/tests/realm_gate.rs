@@ -96,19 +96,18 @@ async fn login_move_logout_through_gate() {
     let (events_tx, events_rx) = mpsc::channel(256);
     let world =
         server::world::World::with_scene(WorldConfig::default(), map.clone(), Scene::default());
+    let (bridge, region_persist) = region::listen("127.0.0.1:0".parse().unwrap(), events_tx)
+        .await
+        .unwrap();
     let _tick = TickRunner::spawn_full(
         world,
         events_rx,
         Duration::from_millis(10),
         TickBudget::default(),
-        Some(persist.clone()),
+        Some(region_persist),
         None,
         None,
     );
-
-    let bridge = region::listen("127.0.0.1:0".parse().unwrap(), events_tx)
-        .await
-        .unwrap();
 
     let gate = gate::start(gate::GateConfig {
         public_addr: "127.0.0.1:0".parse().unwrap(),
@@ -144,6 +143,159 @@ async fn login_move_logout_through_gate() {
     }
     assert!(saw_sync, "expected a sync/visibility after walking");
     c.send(&ClientMessage::Goodbye).await;
+    drop(c);
     // Give the server a moment to process goodbye.
     tokio::time::sleep(Duration::from_millis(100)).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn logout_saves_through_gate_and_releases_claim() {
+    let map = demo_map();
+    let store = SqliteStore::open(std::path::Path::new(":memory:"))
+        .await
+        .unwrap();
+    let (persist, _persistence) = Persistence::start_with(store, PersistConfig::default());
+    let (events_tx, events_rx) = mpsc::channel(256);
+    let world =
+        server::world::World::with_scene(WorldConfig::default(), map.clone(), Scene::default());
+    let (bridge, region_persist) = region::listen("127.0.0.1:0".parse().unwrap(), events_tx)
+        .await
+        .unwrap();
+    let _tick = TickRunner::spawn_full(
+        world,
+        events_rx,
+        Duration::from_millis(10),
+        TickBudget::default(),
+        Some(region_persist),
+        None,
+        None,
+    );
+
+    let gate = gate::start(gate::GateConfig {
+        public_addr: "127.0.0.1:0".parse().unwrap(),
+        region_addr: bridge.addr,
+        access: Access::Local,
+        persist: persist.clone(),
+        spawn: shared::coords::TileCoord::new(10, 10, 0),
+        arrivals: false,
+        load_timeout: Duration::from_secs(5),
+        fingerprint: 0,
+    })
+    .await
+    .unwrap();
+
+    let mut c = Client::enter(gate.addr, "Bryn").await;
+    c.send(&ClientMessage::WalkTo {
+        x: 12,
+        y: 10,
+        run: false,
+    })
+    .await;
+    // let movement be processed and saved on tick
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    c.send(&ClientMessage::Goodbye).await;
+    drop(c);
+    // wait for disconnect -> tick save -> forward -> gate persist -> claim release
+    tokio::time::sleep(Duration::from_millis(800)).await;
+
+    // The save was routed through the gate's persist actor.
+    let loaded = persist
+        .load(
+            "Bryn".to_owned(),
+            server::persist::snapshot::CharacterSnapshot {
+                inventory: Vec::new(),
+                worn: Vec::new(),
+                bank: Vec::new(),
+                implants: Vec::new(),
+                known_stops: Some(Vec::new()),
+                lost: Vec::new(),
+                ignored: Vec::new(),
+                vars: Vec::new(),
+                skills: Vec::new(),
+                pools: Vec::new(),
+                cache: None,
+                position: shared::coords::TileCoord::new(10, 10, 0),
+                layout: String::new(),
+            },
+        )
+        .await
+        .unwrap();
+    assert!(
+        !loaded.is_new,
+        "character should have been saved through gate"
+    );
+
+    // Claim was released after the save, so login works again.
+    let mut c2 = Client::enter(gate.addr, "Bryn").await;
+    c2.send(&ClientMessage::Goodbye).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn region_kill_after_logout_does_not_lose_save() {
+    let map = demo_map();
+    let store = SqliteStore::open(std::path::Path::new(":memory:"))
+        .await
+        .unwrap();
+    let (persist, _persistence) = Persistence::start_with(store, PersistConfig::default());
+    let (events_tx, events_rx) = mpsc::channel(256);
+    let world =
+        server::world::World::with_scene(WorldConfig::default(), map.clone(), Scene::default());
+    let (bridge, region_persist) = region::listen("127.0.0.1:0".parse().unwrap(), events_tx)
+        .await
+        .unwrap();
+    let _tick = TickRunner::spawn_full(
+        world,
+        events_rx,
+        Duration::from_millis(10),
+        TickBudget::default(),
+        Some(region_persist),
+        None,
+        None,
+    );
+
+    let _gate = gate::start(gate::GateConfig {
+        public_addr: "127.0.0.1:0".parse().unwrap(),
+        region_addr: bridge.addr,
+        access: Access::Local,
+        persist: persist.clone(),
+        spawn: shared::coords::TileCoord::new(10, 10, 0),
+        arrivals: false,
+        load_timeout: Duration::from_secs(5),
+        fingerprint: 0,
+    })
+    .await
+    .unwrap();
+
+    let mut c = Client::enter(_gate.addr, "Cara").await;
+    c.send(&ClientMessage::Goodbye).await;
+    drop(c);
+    // Let the tick produce and forward the final save, but kill before the delayed claim release.
+    tokio::time::sleep(Duration::from_millis(120)).await;
+    bridge.stop().await;
+
+    let loaded = persist
+        .load(
+            "Cara".to_owned(),
+            server::persist::snapshot::CharacterSnapshot {
+                inventory: Vec::new(),
+                worn: Vec::new(),
+                bank: Vec::new(),
+                implants: Vec::new(),
+                known_stops: Some(Vec::new()),
+                lost: Vec::new(),
+                ignored: Vec::new(),
+                vars: Vec::new(),
+                skills: Vec::new(),
+                pools: Vec::new(),
+                cache: None,
+                position: shared::coords::TileCoord::new(10, 10, 0),
+                layout: String::new(),
+            },
+        )
+        .await
+        .unwrap();
+    assert!(
+        !loaded.is_new,
+        "save must not be lost when region dies after forwarding it"
+    );
 }

@@ -55,4 +55,19 @@ pub enum RealmMsg {
         session: u64,
         key: String,
     },
+    /// Region forwards saves to the gate, which owns persistence (ADR 0043).
+    /// `requests` is JSON-encoded `Vec<SaveRequest>`.
+    Save {
+        requests: Vec<u8>,
+    },
+    /// Region forwards audit/log lines to the gate.
+    /// `audit` is JSON-encoded `Vec<AuditEntry>`.
+    Record {
+        audit: Vec<u8>,
+    },
+    /// Region tells the gate the player's final save was forwarded and the claim may be released.
+    ClaimRelease {
+        session: u64,
+        key: String,
+    },
 }

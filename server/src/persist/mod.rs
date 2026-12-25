@@ -14,12 +14,12 @@ use snapshot::{CharacterSnapshot, SnapshotError};
 use std::future::Future;
 use std::path::PathBuf;
 
-pub use actor::{PersistConfig, PersistError, PersistHandle, Persistence, SaveRequest};
+pub use actor::{ForwardMsg, PersistConfig, PersistError, PersistHandle, Persistence, SaveRequest};
 pub use snapshot::CURRENT_SCHEMA;
 pub use sqlite::SqliteStore;
 
 /// One line of the item audit log.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AuditEntry {
     pub tick: u64,
     /// Whose hands it entered or left; none for what happens on the ground.
@@ -28,7 +28,12 @@ pub struct AuditEntry {
     pub item: u32,
     /// Positive into hands, negative out of them or out of the world.
     pub count: i64,
+    #[serde(skip_deserializing, default = "default_reason")]
     pub reason: &'static str,
+}
+
+fn default_reason() -> &'static str {
+    "unknown"
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

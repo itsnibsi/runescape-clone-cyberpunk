@@ -1,7 +1,7 @@
 use super::proto::RealmMsg;
 use super::wire;
 use crate::access::Access;
-use crate::online::OnlineSet;
+use crate::online::{OnlineClaim, OnlineSet};
 use crate::persist::actor::unix_now;
 use crate::persist::moderation::Rank;
 use crate::persist::snapshot::CharacterSnapshot;
@@ -52,11 +52,37 @@ struct RegionLink {
     routes: Arc<Mutex<HashMap<u64, mpsc::Sender<Vec<u8>>>>>,
 }
 
+#[derive(Default)]
+struct Claims {
+    inner: Mutex<HashMap<u64, (String, OnlineClaim)>>,
+}
+
+impl Claims {
+    async fn insert(&self, session: u64, key: String, claim: OnlineClaim) {
+        self.inner.lock().await.insert(session, (key, claim));
+    }
+
+    async fn release(&self, session: u64, key: &str) {
+        let mut inner = self.inner.lock().await;
+        let matches = inner
+            .get(&session)
+            .is_some_and(|(k, _)| k == key || key.is_empty());
+        if matches {
+            inner.remove(&session); // drops the OnlineClaim
+        }
+    }
+
+    async fn release_session(&self, session: u64) {
+        self.inner.lock().await.remove(&session);
+    }
+}
+
 pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
     let listener = TcpListener::bind(cfg.public_addr).await?;
     let addr = listener.local_addr()?;
     let online = OnlineSet::default();
-    let region = connect_region(cfg.region_addr).await?;
+    let claims = Arc::new(Claims::default());
+    let region = connect_region(cfg.region_addr, cfg.persist.clone(), claims.clone()).await?;
     let cfg = Arc::new(cfg);
     let task = tokio::spawn(async move {
         let mut next_session = 1u64;
@@ -72,15 +98,20 @@ pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
                 tx: region.tx.clone(),
                 routes: region.routes.clone(),
             };
+            let claims = claims.clone();
             tokio::spawn(async move {
-                let _ = handle_client(stream, peer, session, cfg, online, region).await;
+                let _ = handle_client(stream, peer, session, cfg, online, region, claims).await;
             });
         }
     });
     Ok(RunningGate { addr, task })
 }
 
-async fn connect_region(addr: SocketAddr) -> io::Result<RegionLink> {
+async fn connect_region(
+    addr: SocketAddr,
+    persist: PersistHandle,
+    claims: Arc<Claims>,
+) -> io::Result<RegionLink> {
     let stream = TcpStream::connect(addr).await?;
     let (mut read, mut write) = stream.into_split();
     let (tx, mut rx) = mpsc::channel::<RealmMsg>(256);
@@ -131,6 +162,25 @@ async fn connect_region(addr: SocketAddr) -> io::Result<RegionLink> {
                     }
                     RealmMsg::Disconnect { session, .. } => {
                         routes_in.lock().await.remove(&session);
+                        claims.release_session(session).await;
+                    }
+                    RealmMsg::Save { requests } => {
+                        match serde_json::from_slice::<Vec<crate::persist::SaveRequest>>(&requests)
+                        {
+                            Ok(saves) => persist.try_save_all(saves),
+                            Err(e) => tracing::warn!(error = %e, "bad save payload from region"),
+                        }
+                    }
+                    RealmMsg::Record { audit } => {
+                        match serde_json::from_slice::<Vec<crate::persist::AuditEntry>>(&audit) {
+                            Ok(lines) => persist.try_record(lines),
+                            Err(e) => tracing::warn!(error = %e, "bad audit payload from region"),
+                        }
+                    }
+                    RealmMsg::ClaimRelease { session, key } => {
+                        // Save was forwarded on this same ordered channel before this message,
+                        // so it is already queued in the persist actor (ADR 0038 invariant).
+                        claims.release(session, &key).await;
                     }
                     _ => {}
                 }
@@ -148,6 +198,7 @@ async fn handle_client(
     cfg: Arc<GateConfig>,
     online: OnlineSet,
     region: RegionLink,
+    claims: Arc<Claims>,
 ) -> io::Result<()> {
     let (mut read, mut write) = stream.into_split();
     let mut fb = FrameBuffer::new();
@@ -262,6 +313,7 @@ async fn handle_client(
 
     let (out_tx, mut out_rx) = mpsc::channel::<Vec<u8>>(256);
     region.routes.lock().await.insert(session, out_tx);
+    claims.insert(session, key.clone(), claim).await;
     region
         .tx
         .send(RealmMsg::Admit {
@@ -313,7 +365,7 @@ async fn handle_client(
             reason: "disconnect".into(),
         })
         .await;
-    drop(claim);
+    // Do NOT release the claim here: the region will forward the final save and then send ClaimRelease.
     writer.abort();
     Ok(())
 }

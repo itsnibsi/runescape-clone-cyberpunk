@@ -1,6 +1,7 @@
 use super::proto::RealmMsg;
 use super::wire;
 use crate::persist::moderation::Rank;
+use crate::persist::{ForwardMsg, PersistHandle};
 use crate::tick::{NetEvent, Seat};
 use crate::world::player::{ConnId, PlayerProfile};
 use shared::protocol::{ClientMessage, ServerMessage, decode, encode_frame};
@@ -23,29 +24,35 @@ impl RegionBridge {
 }
 
 /// Listen for one gate connection and bridge it into the tick event queue.
+/// Returns a forwarding `PersistHandle` that must be given to the tick runner so saves flow to the gate.
 pub async fn listen(
     bind: std::net::SocketAddr,
     events: mpsc::Sender<NetEvent>,
-) -> io::Result<RegionBridge> {
+) -> io::Result<(RegionBridge, PersistHandle)> {
     let listener = TcpListener::bind(bind).await?;
     let addr = listener.local_addr()?;
+    let (save_tx, save_rx) = std::sync::mpsc::sync_channel::<ForwardMsg>(1024);
+    let persist = PersistHandle::forwarding(save_tx);
     let task = tokio::spawn(async move {
-        loop {
-            let Ok((stream, _)) = listener.accept().await else {
-                break;
-            };
-            let events = events.clone();
-            tokio::spawn(async move {
-                if let Err(e) = run_bridge(stream, events).await {
-                    tracing::debug!(error = %e, "realm bridge ended");
-                }
-            });
+        // Only one gate connection is supported; move receiver into it.
+        if let Ok((stream, _)) = listener.accept().await
+            && let Err(e) = run_bridge(stream, events, save_rx).await
+        {
+            tracing::debug!(error = %e, "realm bridge ended");
         }
     });
-    Ok(RegionBridge { addr, task })
+    Ok((RegionBridge { addr, task }, persist))
 }
 
-async fn run_bridge(stream: TcpStream, events: mpsc::Sender<NetEvent>) -> io::Result<()> {
+struct SessionInfo {
+    key: String,
+}
+
+async fn run_bridge(
+    stream: TcpStream,
+    events: mpsc::Sender<NetEvent>,
+    save_rx: std::sync::mpsc::Receiver<ForwardMsg>,
+) -> io::Result<()> {
     let (mut read, mut write) = stream.into_split();
     let (out_tx, mut out_rx) = mpsc::channel::<RealmMsg>(256);
 
@@ -57,7 +64,35 @@ async fn run_bridge(stream: TcpStream, events: mpsc::Sender<NetEvent>) -> io::Re
         io::Result::Ok(())
     });
 
-    let mut sessions: HashMap<u64, mpsc::Sender<Vec<ServerMessage>>> = HashMap::new();
+    // Forward saves/records from the tick's PersistHandle to the gate on the same ordered channel.
+    let out_tx_saves = out_tx.clone();
+    let save_forwarder = tokio::task::spawn_blocking(move || {
+        while let Ok(msg) = save_rx.recv() {
+            let out = match msg {
+                ForwardMsg::Save(requests) => match serde_json::to_vec(&requests) {
+                    Ok(bytes) => Some(RealmMsg::Save { requests: bytes }),
+                    Err(e) => {
+                        tracing::warn!(error = %e, "could not encode save for gate");
+                        None
+                    }
+                },
+                ForwardMsg::Record(audit) => match serde_json::to_vec(&audit) {
+                    Ok(bytes) => Some(RealmMsg::Record { audit: bytes }),
+                    Err(e) => {
+                        tracing::warn!(error = %e, "could not encode audit for gate");
+                        None
+                    }
+                },
+            };
+            if let Some(msg) = out
+                && out_tx_saves.blocking_send(msg).is_err()
+            {
+                break;
+            }
+        }
+    });
+
+    let mut sessions: HashMap<u64, SessionInfo> = HashMap::new();
     let mut buf = Vec::new();
     let mut tmp = [0u8; 4096];
     loop {
@@ -80,7 +115,7 @@ async fn run_bridge(stream: TcpStream, events: mpsc::Sender<NetEvent>) -> io::Re
                 }
                 RealmMsg::Admit {
                     session,
-                    key: _,
+                    key,
                     profile,
                     rank,
                     mute_ticks,
@@ -113,7 +148,7 @@ async fn run_bridge(stream: TcpStream, events: mpsc::Sender<NetEvent>) -> io::Re
                             }
                         }
                     });
-                    sessions.insert(session, tx.clone());
+                    sessions.insert(session, SessionInfo { key: key.clone() });
                     let rank = Rank::from_number(i64::from(rank));
                     let _ = events
                         .send(NetEvent::Connected {
@@ -137,6 +172,10 @@ async fn run_bridge(stream: TcpStream, events: mpsc::Sender<NetEvent>) -> io::Re
                     }
                 }
                 RealmMsg::Disconnect { session, reason } => {
+                    let key = sessions
+                        .get(&session)
+                        .map(|s| s.key.clone())
+                        .unwrap_or_default();
                     sessions.remove(&session);
                     let _ = events
                         .send(NetEvent::Disconnected {
@@ -144,12 +183,23 @@ async fn run_bridge(stream: TcpStream, events: mpsc::Sender<NetEvent>) -> io::Re
                             on_purpose: reason == "leave",
                         })
                         .await;
+                    // The tick will queue the final save through the forwarding PersistHandle. The forwarder
+                    // writes Save messages to the same out_tx before this delayed ClaimRelease, so the gate
+                    // sees Save then ClaimRelease (ADR 0038 invariant).
+                    let out = out_tx.clone();
+                    tokio::spawn(async move {
+                        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+                        let _ = out.send(RealmMsg::ClaimRelease { session, key }).await;
+                    });
                 }
                 RealmMsg::Release { .. }
                 | RealmMsg::HelloAck { .. }
                 | RealmMsg::AdmitOk { .. }
                 | RealmMsg::AdmitRefused { .. }
-                | RealmMsg::ServerFrame { .. } => {}
+                | RealmMsg::ServerFrame { .. }
+                | RealmMsg::Save { .. }
+                | RealmMsg::Record { .. }
+                | RealmMsg::ClaimRelease { .. } => {}
             }
         }
     }
@@ -162,6 +212,7 @@ async fn run_bridge(stream: TcpStream, events: mpsc::Sender<NetEvent>) -> io::Re
             })
             .await;
     }
+    save_forwarder.abort();
     writer.abort();
     Ok(())
 }

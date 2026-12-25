@@ -23,7 +23,7 @@ use tracing::{error, warn};
 
 /// What is to be written about one character. Offers go with or without the character itself, since they fill while
 /// their owner is away.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct SaveRequest {
     pub character_id: i64,
     pub snapshot: Option<CharacterSnapshot>,
@@ -222,11 +222,28 @@ impl Pending {
     }
 }
 
+/// A save/record batch forwarded instead of written locally (used by realm regions).
+#[derive(Clone, Debug)]
+pub enum ForwardMsg {
+    Save(Vec<SaveRequest>),
+    Record(Vec<AuditEntry>),
+}
+
 /// Cheap to clone; shared by the tick thread and the connection tasks.
 #[derive(Clone)]
 pub struct PersistHandle {
-    tx: mpsc::Sender<Command>,
-    pending: Arc<Pending>,
+    inner: PersistInner,
+}
+
+#[derive(Clone)]
+enum PersistInner {
+    Local {
+        tx: mpsc::Sender<Command>,
+        pending: Arc<Pending>,
+    },
+    Forward {
+        tx: std::sync::mpsc::SyncSender<ForwardMsg>,
+    },
 }
 
 /// Owns the actor task. Keep it until shutdown.
@@ -253,8 +270,10 @@ impl Persistence {
         let task = tokio::spawn(run(store, pending.clone(), rx, cfg));
         (
             PersistHandle {
-                tx: tx.clone(),
-                pending,
+                inner: PersistInner::Local {
+                    tx: tx.clone(),
+                    pending,
+                },
             },
             Persistence { tx, task },
         )
@@ -276,6 +295,20 @@ impl Persistence {
 }
 
 impl PersistHandle {
+    /// A handle that forwards saves/records to another process (realm region mode).
+    pub fn forwarding(tx: std::sync::mpsc::SyncSender<ForwardMsg>) -> Self {
+        Self {
+            inner: PersistInner::Forward { tx },
+        }
+    }
+
+    fn local(&self) -> Result<(&mpsc::Sender<Command>, &Arc<Pending>), PersistError> {
+        match &self.inner {
+            PersistInner::Local { tx, pending } => Ok((tx, pending)),
+            PersistInner::Forward { .. } => Err(PersistError::Unavailable),
+        }
+    }
+
     /// Log in: find or create the account and character for `name` (already validated), returning the saved state,
     /// or `spawn` for a new character. Sees every `try_save` made before this call.
     pub async fn load(
@@ -284,14 +317,14 @@ impl PersistHandle {
         spawn: CharacterSnapshot,
     ) -> Result<LoadedCharacter, PersistError> {
         let (reply, rx) = oneshot::channel();
-        self.tx
-            .send(Command::Load {
-                name,
-                spawn: Box::new(spawn),
-                reply,
-            })
-            .await
-            .map_err(|_| PersistError::Unavailable)?;
+        let (tx, _) = self.local()?;
+        tx.send(Command::Load {
+            name,
+            spawn: Box::new(spawn),
+            reply,
+        })
+        .await
+        .map_err(|_| PersistError::Unavailable)?;
         rx.await.map_err(|_| PersistError::Unavailable)?
     }
 
@@ -404,8 +437,8 @@ impl PersistHandle {
         command: Command,
         rx: oneshot::Receiver<Result<T, PersistError>>,
     ) -> Result<T, PersistError> {
-        self.tx
-            .send(command)
+        let (tx, _) = self.local()?;
+        tx.send(command)
             .await
             .map_err(|_| PersistError::Unavailable)?;
         rx.await.map_err(|_| PersistError::Unavailable)?
@@ -423,34 +456,66 @@ impl PersistHandle {
         if saves.is_empty() {
             return;
         }
-        {
-            let mut queued = self.pending.lock();
-            for req in saves {
-                if let Some(other) = req.with {
-                    queued.bind(req.character_id, other);
+        match &self.inner {
+            PersistInner::Forward { tx } => {
+                match tx.try_send(ForwardMsg::Save(saves)) {
+                    Ok(()) => {}
+                    Err(std::sync::mpsc::TrySendError::Full(msg)) => {
+                        // Block rather than lose a save.
+                        if tx.send(msg).is_err() {
+                            warn!("save forwarded after the realm channel stopped");
+                        }
+                    }
+                    Err(std::sync::mpsc::TrySendError::Disconnected(_)) => {
+                        warn!("save forwarded after the realm channel stopped");
+                    }
                 }
-                let entry = queued.saves.entry(req.character_id).or_default();
-                entry.snapshot = req.snapshot.or(entry.snapshot.take());
-                entry.offers = req.offers.or(entry.offers.take());
-                entry.trades.extend(req.trades);
-                entry.audit.extend(req.audit);
             }
-            NUMBERS.set_unwritten(queued.saves.len());
+            PersistInner::Local { tx: _, pending } => {
+                {
+                    let mut queued = pending.lock();
+                    for req in saves {
+                        if let Some(other) = req.with {
+                            queued.bind(req.character_id, other);
+                        }
+                        let entry = queued.saves.entry(req.character_id).or_default();
+                        entry.snapshot = req.snapshot.or(entry.snapshot.take());
+                        entry.offers = req.offers.or(entry.offers.take());
+                        entry.trades.extend(req.trades);
+                        entry.audit.extend(req.audit);
+                    }
+                    NUMBERS.set_unwritten(queued.saves.len());
+                }
+                self.wake();
+            }
         }
-        self.wake();
     }
 
     /// Queue log lines that belong to no save. Never blocks.
     pub fn try_record(&self, audit: Vec<AuditEntry>) {
         if !audit.is_empty() {
-            self.pending.lock().log.extend(audit);
-            self.wake();
+            match &self.inner {
+                PersistInner::Forward { tx } => match tx.try_send(ForwardMsg::Record(audit)) {
+                    Ok(()) => {}
+                    Err(std::sync::mpsc::TrySendError::Full(msg)) => {
+                        let _ = tx.send(msg);
+                    }
+                    Err(std::sync::mpsc::TrySendError::Disconnected(_)) => {}
+                },
+                PersistInner::Local { pending, .. } => {
+                    pending.lock().log.extend(audit);
+                    self.wake();
+                }
+            }
         }
     }
 
     fn wake(&self) {
+        let PersistInner::Local { tx, .. } = &self.inner else {
+            return;
+        };
         // If the queue is full the actor has plenty to do and will write pending saves before each command.
-        match self.tx.try_send(Command::Wake) {
+        match tx.try_send(Command::Wake) {
             Ok(()) | Err(mpsc::error::TrySendError::Full(_)) => {}
             Err(mpsc::error::TrySendError::Closed(_)) => {
                 warn!("save queued after the persistence actor stopped");
@@ -461,11 +526,19 @@ impl PersistHandle {
     /// Wait until every save made so far has been written. `Err` if the database is failing.
     pub async fn flush(&self) -> Result<(), PersistError> {
         let (reply, rx) = oneshot::channel();
-        self.tx
-            .send(Command::Flush(reply))
+        let (tx, _) = self.local()?;
+        tx.send(Command::Flush(reply))
             .await
             .map_err(|_| PersistError::Unavailable)?;
         rx.await.map_err(|_| PersistError::Unavailable)?
+    }
+
+    #[cfg(test)]
+    pub(crate) fn pending_save_count(&self) -> usize {
+        match &self.inner {
+            PersistInner::Local { pending, .. } => pending.lock().saves.len(),
+            PersistInner::Forward { .. } => 0,
+        }
     }
 }
 
@@ -922,7 +995,7 @@ mod tests {
                 ..SaveRequest::default()
             });
         }
-        assert!(h.pending.lock().saves.len() <= 1, "bounded memory");
+        assert!(h.pending_save_count() <= 1, "bounded memory");
         store.blocked.store(false, Ordering::SeqCst);
         h.flush().await.unwrap();
         assert!(

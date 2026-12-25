@@ -324,6 +324,59 @@ fn anchor_problems(
     out
 }
 
+/// Every map square belongs to exactly one region, and neighbouring regions actually meet.
+pub fn regions(root: &std::path::Path, map: &WorldMap) -> Vec<Diagnostic> {
+    let regions = match shared::regions::load(root) {
+        Ok(r) => r,
+        Err(e) => return vec![Diagnostic::new(Category::Reference, e)],
+    };
+    if regions.regions().is_empty() {
+        return Vec::new();
+    }
+    let mut squares: Vec<(i32, i32)> = match shared::map::read_squares(root) {
+        Ok(maps) => maps.into_iter().map(|m| m.square).collect(),
+        Err(errors) => return crate::diag::from_errors(errors),
+    };
+    squares.sort();
+    squares.dedup();
+
+    let mut out: Vec<Diagnostic> = regions
+        .coverage_problems(&squares)
+        .into_iter()
+        .map(|m| Diagnostic::new(Category::Reference, m).in_file(shared::regions::REGIONS_FILE))
+        .collect();
+
+    if regions.regions().len() > 1 {
+        let mut has_border = std::collections::BTreeSet::<&str>::new();
+        for &(sx, sy) in &squares {
+            let Some(here) = regions.region_of(sx, sy) else {
+                continue;
+            };
+            for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                if let Some(other) = regions.region_of(sx + dx, sy + dy)
+                    && other != here
+                {
+                    has_border.insert(here);
+                    has_border.insert(other);
+                }
+            }
+        }
+        for r in regions.regions() {
+            if !has_border.contains(r.id.as_str()) {
+                out.push(
+                    Diagnostic::new(
+                        Category::Reference,
+                        format!("region {:?} has no border with any other region", r.id),
+                    )
+                    .in_file(shared::regions::REGIONS_FILE),
+                );
+            }
+        }
+    }
+    let _ = map; // regions are about square ownership, not walkability
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -534,57 +587,4 @@ mod tests {
         let found = instance_problems(&map, &defs(), &list);
         assert_eq!(keys(&found), ["instance.t"]);
     }
-}
-
-/// Every map square belongs to exactly one region, and neighbouring regions actually meet.
-pub fn regions(root: &std::path::Path, map: &WorldMap) -> Vec<Diagnostic> {
-    let regions = match shared::regions::load(root) {
-        Ok(r) => r,
-        Err(e) => return vec![Diagnostic::new(Category::Reference, e)],
-    };
-    if regions.regions().is_empty() {
-        return Vec::new();
-    }
-    let mut squares: Vec<(i32, i32)> = match shared::map::read_squares(root) {
-        Ok(maps) => maps.into_iter().map(|m| m.square).collect(),
-        Err(errors) => return crate::diag::from_errors(errors),
-    };
-    squares.sort();
-    squares.dedup();
-
-    let mut out: Vec<Diagnostic> = regions
-        .coverage_problems(&squares)
-        .into_iter()
-        .map(|m| Diagnostic::new(Category::Reference, m).in_file(shared::regions::REGIONS_FILE))
-        .collect();
-
-    if regions.regions().len() > 1 {
-        let mut has_border = std::collections::BTreeSet::<&str>::new();
-        for &(sx, sy) in &squares {
-            let Some(here) = regions.region_of(sx, sy) else {
-                continue;
-            };
-            for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-                if let Some(other) = regions.region_of(sx + dx, sy + dy)
-                    && other != here
-                {
-                    has_border.insert(here);
-                    has_border.insert(other);
-                }
-            }
-        }
-        for r in regions.regions() {
-            if !has_border.contains(r.id.as_str()) {
-                out.push(
-                    Diagnostic::new(
-                        Category::Reference,
-                        format!("region {:?} has no border with any other region", r.id),
-                    )
-                    .in_file(shared::regions::REGIONS_FILE),
-                );
-            }
-        }
-    }
-    let _ = map; // regions are about square ownership, not walkability
-    out
 }
