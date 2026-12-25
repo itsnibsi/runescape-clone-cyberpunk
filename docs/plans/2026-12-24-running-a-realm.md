@@ -48,6 +48,6 @@ word), appeals, a web page for operators, filters on words, automatic detection 
 Full `studio check` and Godot smokes; two real clients over TLS; the soak. "A week untended" cannot be shown here and stays open.
 
 ## Log
-- 2026-12-25: steps 1 to 6 built (protocol 46). `server/tests/soak.rs`: 300 bots sign in, trade, are cut off, taken over and leave, and the money in the
+- 2026-12-25: steps 1 to 6 built (protocol 46). `server/tests/soak.rs`, run for ten minutes: 300 bots sign in, trade, are cut off, taken over and leave, and the money in the
   database is the same afterwards. `client-ext/tests/realm.rs`: a cut line and a restarted server are come back to. Not tried: real people, a slow
   line, a week untended, and `systemctl stop` on a Linux machine (compiled only).
