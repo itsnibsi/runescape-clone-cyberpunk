@@ -47,6 +47,7 @@ bots; never with real people, over a slow line, or for a week untended.
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
 
 ## Waiting for you
+**Approve or change the plan** `plans/2026-12-25-old-school-combat.md`: no abilities, combat as in Old School RuneScape; five choices in it.
 **Play, in the order `docs/playtest.md` lists**: the caretaker in the lift shaft, losing your line, trade.
 **Watch the trailers** (`world/trailer.md`): which story sells the game?
 **Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.
