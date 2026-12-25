@@ -186,6 +186,7 @@ mod tests {
         assert!(!said(DisconnectReason::TakenOver));
         assert!(!said(DisconnectReason::ProtocolError));
         assert!(!said(DisconnectReason::VersionMismatch));
+        assert!(!said(DisconnectReason::PutOff));
         assert!(!worth_retrying(&DisconnectCause::Protocol("junk".into())));
     }
 

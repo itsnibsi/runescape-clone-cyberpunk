@@ -283,6 +283,8 @@ pub enum ClientEvent {
         avg_us: u32,
         max_us: u32,
     },
+    /// An operator is putting us off the server, in words for the player.
+    PutOff(String),
     /// The connection ended. Always the last event, and sent exactly once.
     Disconnected(DisconnectCause),
 }
@@ -322,6 +324,9 @@ pub enum SessionError {
     Disconnected(DisconnectReason),
     #[error("called off")]
     CalledOff,
+    /// An operator would not have us, in words for the player.
+    #[error("{0}")]
+    PutOff(String),
 }
 
 impl SessionError {
@@ -342,6 +347,7 @@ impl SessionError {
             }
             SessionError::CalledOff => "You stopped waiting.".into(),
             SessionError::LoginRejected(_)
+            | SessionError::PutOff(_)
             | SessionError::Banned { .. }
             | SessionError::Disconnected(_) => self.to_string(),
         }
@@ -353,6 +359,7 @@ pub fn describe_reason(reason: DisconnectReason) -> String {
     let text = match reason {
         DisconnectReason::TakenOver => "Somebody has signed in as this character somewhere else.",
         DisconnectReason::ServerShutdown => "The server has shut down.",
+        DisconnectReason::PutOff => "An operator has put you off the server.",
         DisconnectReason::VersionMismatch => {
             "The server runs another version of the game. Update so that both are the same."
         }
@@ -763,6 +770,7 @@ impl Session {
                     (watch.queued)(place);
                 }
                 ServerMessage::Pong { .. } if in_line => {}
+                ServerMessage::PutOff { text } => return Err(SessionError::PutOff(text)),
                 ServerMessage::Disconnect { reason } => {
                     return Err(SessionError::Disconnected(reason));
                 }
@@ -1310,6 +1318,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             *reason = Some(r);
             Vec::new()
         }
+        ServerMessage::PutOff { text } => vec![ClientEvent::PutOff(text)],
         ServerMessage::Pong { nonce } => vec![ClientEvent::Pong {
             nonce,
             at: Instant::now(),

@@ -64,6 +64,13 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
   `ExchangeAsk { item }` is answered by `ExchangePrices`. An offer's `items` and `scrip` are what waits to be collected.
 - **Channels:** `Chat` carries everything typed, and a line starting with `/` is a command (`shared/src/social.rs`). `ChannelChat` is
   what the world, a party or a whisper says; `WhisperTo` is the echo to the one who sent it. Answers come as `Notice`s.
+- **Keeping order** (only `--online`): there are no messages for the commands, which are lines in `Say` like the other `/` words.
+  `world/orders.rs` checks the words and the asker's rank and queues an act; `desk.rs` reads the ranks again from the database,
+  writes the sanction and its line of the log, and only then sends an order back as an input of the world. Answers are
+  `GameMessage`s. Somebody put off gets `PutOff { text }`, a full sentence with the operator's words, then
+  `Disconnect { PutOff }`; a client does not try again by itself. A ban written after a sign-in read the account's standing is
+  still obeyed: the tick runner remembers it and refuses at the door of the world (`LoginReply::Accepted` may then be followed
+  by `PutOff`), and the standing is read again after a wait in the queue.
 - **Parcels:** everything the server has for a connection in one tick is written at once, still as separate frames.
 
 ## Changing the protocol

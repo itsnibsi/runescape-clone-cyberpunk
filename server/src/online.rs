@@ -2,6 +2,7 @@
 //! only after the tick thread has handed the character's final save to persistence (see `tick.rs`), so a quick
 //! relogin always loads the fresh save.
 
+use crate::numbers::NUMBERS;
 use std::collections::{HashSet, VecDeque};
 use std::sync::{Arc, Mutex};
 
@@ -78,6 +79,7 @@ impl OnlineSet {
             Some(place) => place.0 = ticket,
             None => names.waiting.push_back((ticket, key.to_string())),
         }
+        NUMBERS.set_queue(names.waiting.len());
         Place {
             set: self.clone(),
             ticket,
@@ -121,6 +123,7 @@ impl Place {
         let Some((_, key)) = names.waiting.remove(at) else {
             return Err(Refused::Full);
         };
+        NUMBERS.set_queue(names.waiting.len());
         names.online.insert(key.clone());
         Ok(self.set.claimed(&key))
     }
@@ -130,6 +133,7 @@ impl Drop for Place {
     fn drop(&mut self) {
         let mut names = self.set.lock();
         names.waiting.retain(|(t, _)| *t != self.ticket);
+        NUMBERS.set_queue(names.waiting.len());
     }
 }
 

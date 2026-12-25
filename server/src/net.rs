@@ -5,6 +5,7 @@
 //! so when it drops a connection (queue full, or a `Leave`) the writer ends and the socket closes.
 
 use crate::access::{Access, Gate, Pace};
+use crate::numbers::NUMBERS;
 use crate::online::{OnlineClaim, OnlineSet, Place, Refused};
 use crate::persist::actor::unix_now;
 use crate::persist::moderation::{InForce, Rank, Standing};
@@ -14,7 +15,7 @@ use crate::persist::{
     SqliteStore,
 };
 use crate::script::{Reloader, ScriptHost};
-use crate::tick::{Entry, NetEvent, Reloading, TickBudget, TickHandle, TickRunner};
+use crate::tick::{Entry, NetEvent, Reloading, Seat, TickBudget, TickHandle, TickRunner};
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
 use crate::world::{World, WorldConfig};
@@ -131,6 +132,7 @@ pub struct RunningServer {
     handle: TickHandle,
     shutdown: watch::Sender<bool>,
     persistence: Persistence,
+    desk: Option<tokio::task::JoinHandle<()>>,
 }
 
 impl RunningServer {
@@ -149,6 +151,10 @@ impl RunningServer {
         let handle = self.handle;
         // The tick thread queues a final save for everyone still online, then the actor writes them all.
         let _ = tokio::task::spawn_blocking(move || handle.shutdown()).await;
+        // With the tick thread gone the desk finishes what it holds; it needs the database for that.
+        if let Some(desk) = self.desk {
+            let _ = desk.await;
+        }
         self.persistence.shutdown().await;
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
@@ -179,18 +185,21 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
         access: cfg.access,
         peer: cfg.bind,
     };
+    let desk = (cfg.world.orders).then(|| crate::desk::start(persist.clone(), events_tx.clone()));
+    let (acts, desk) = desk.unzip();
     let mut world = World::with_scene(cfg.world, collision, cfg.scene);
     if let Some(scripts) = cfg.scripts {
         world.set_scripts(scripts);
     }
     world.load_exchange(&exchange);
-    let handle = TickRunner::spawn_reloading(
+    let handle = TickRunner::spawn_full(
         world,
         events_rx,
         cfg.tick_interval,
         cfg.budget,
         Some(persist),
         cfg.reload.map(|reloader| Reloading { reloader, entry }),
+        acts,
     );
     let (shutdown, shutdown_rx) = watch::channel(false);
     tokio::spawn(accept_loop(
@@ -206,6 +215,7 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
         handle,
         shutdown,
         persistence,
+        desk,
     })
 }
 
@@ -283,6 +293,7 @@ async fn read_message<R: AsyncRead + Unpin, T: DeserializeOwned>(
         if n == 0 {
             return Ok(None);
         }
+        NUMBERS.received(n);
         fb.push(&buf[..n]);
     }
 }
@@ -311,9 +322,11 @@ async fn write_parcel<W: AsyncWrite + Unpin>(
     }
     // TLS keeps what the socket had no room for until it is flushed.
     match timeout(write_timeout, wr.flush()).await {
-        Ok(result) => result,
-        Err(_) => Err(io::ErrorKind::TimedOut.into()),
+        Ok(result) => result?,
+        Err(_) => return Err(io::ErrorKind::TimedOut.into()),
     }
+    NUMBERS.sent(frames.len());
+    Ok(())
 }
 
 /// Best effort: tell the peer why we are hanging up.
@@ -436,6 +449,7 @@ struct Admitted {
     most: usize,
     /// They have shown that they own the name, so a character already in the world is theirs to go on with.
     owner: bool,
+    standing: Standing,
 }
 
 /// Validate the name and check the password.
@@ -446,6 +460,7 @@ async fn admit(entrant: Entrant, login: &LoginContext) -> Result<Admitted, Refus
             name,
             most: usize::MAX,
             owner: false,
+            standing: Standing::default(),
         }),
         (None, Some(_)) => Err(LoginRejection::NoAccounts.into()),
         (Some(_), None) => Err(LoginRejection::PasswordNeeded.into()),
@@ -460,6 +475,7 @@ async fn admit(entrant: Entrant, login: &LoginContext) -> Result<Admitted, Refus
                 name,
                 most,
                 owner: true,
+                standing,
             })
         }
     }
@@ -560,6 +576,7 @@ enum End {
 async fn take_over(
     conn: ConnId,
     name: &str,
+    seat: Seat,
     events: &mpsc::Sender<NetEvent>,
     cfg: &NetConfig,
 ) -> Option<(
@@ -573,6 +590,7 @@ async fn take_over(
         key: canonical_key(name),
         outbound: tx.clone(),
         reply,
+        seat,
     };
     events.send(asked).await.ok()?;
     answer.await.ok()?.then_some((tx, rx))
@@ -581,7 +599,7 @@ async fn take_over(
 /// How somebody comes into the world.
 enum Entrance {
     /// Loaded from the database.
-    Fresh(OnlineClaim, Box<LoadedCharacter>),
+    Fresh(OnlineClaim, Box<LoadedCharacter>, Seat),
     /// Theirs again, where it stood.
     Resumed(
         mpsc::Sender<Vec<ServerMessage>>,
@@ -591,6 +609,16 @@ enum Entrance {
 
 /// Between two tries at a character that is on its way into the world or out of it.
 const ENTER_AGAIN: Duration = Duration::from_millis(100);
+
+/// The part of an account's standing the world is told. Seconds become ticks of game time.
+fn seat_of(standing: &Standing) -> Seat {
+    let now = unix_now();
+    Seat {
+        rank: standing.rank,
+        mute_ticks: (standing.mute.as_ref())
+            .map(|mute| crate::world::orders::until_tick(0, mute.left(now))),
+    }
+}
 
 /// Claim the name, or take over the character that has it, or wait for a place. `Ok(None)` if they went away.
 async fn enter<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
@@ -603,11 +631,14 @@ async fn enter<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
     cfg: &NetConfig,
 ) -> Result<Option<Entrance>, Refusal> {
     let key = canonical_key(&who.name);
+    let mut seat = seat_of(&who.standing);
+    let mut waited = false;
     let until = Instant::now() + cfg.load_timeout;
     let claim = loop {
         match login.online.claim_one_of(&key, who.most) {
             Ok(claim) => break claim,
             Err(Refused::Full) => {
+                waited = true;
                 let place = login.online.wait(&key);
                 match wait_in_line((&mut *rd, &mut *wr), fb, cfg, place, who.most).await {
                     Ok(Some(Ok(claim))) => break claim,
@@ -621,7 +652,7 @@ async fn enter<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
                 return Err(LoginRejection::AlreadyLoggedIn.into());
             }
             Err(Refused::Already) => {
-                if let Some((tx, rx)) = take_over(conn, &who.name, events, cfg).await {
+                if let Some((tx, rx)) = take_over(conn, &who.name, seat, events, cfg).await {
                     return Ok(Some(Entrance::Resumed(tx, rx)));
                 }
                 // Not in the world: just leaving it, or not there yet.
@@ -632,8 +663,19 @@ async fn enter<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
             }
         }
     };
+    // The wait may have been long: a ban or a mute given during it holds. A player's own server has neither.
+    if waited && who.owner {
+        let standing = login.persist.standing(&who.name).await.map_err(|e| {
+            tracing::error!(name = %who.name, error = %e, "sign-in failed after the queue");
+            LoginRejection::ServerBusy
+        })?;
+        if let Some(ban) = standing.ban {
+            return Err(Refusal::Banned(ban));
+        }
+        seat = seat_of(&standing);
+    }
     let loaded = load_character(who.name, login, cfg).await?;
-    Ok(Some(Entrance::Fresh(claim, Box::new(loaded))))
+    Ok(Some(Entrance::Fresh(claim, Box::new(loaded), seat)))
 }
 
 /// What the world has to know of a character that was loaded.
@@ -657,6 +699,9 @@ fn profile_of(loaded: LoadedCharacter, cfg: &NetConfig) -> PlayerProfile {
         position: saved.position,
         layout: saved.layout,
         arrive: loaded.is_new && cfg.arrivals,
+        // The tick runner fills these in from the sign-in's seat.
+        rank: Rank::Player,
+        muted_until: None,
     }
 }
 
@@ -750,7 +795,7 @@ pub async fn handle_connection<S>(
     let (tx, mut rx) = match entrance {
         // Theirs already, so from here the tick thread has to hear of it if the line drops.
         Entrance::Resumed(tx, rx) => (tx, rx),
-        Entrance::Fresh(claim, loaded) => {
+        Entrance::Fresh(claim, loaded, seat) => {
             if told.is_err() {
                 return;
             }
@@ -760,6 +805,7 @@ pub async fn handle_connection<S>(
                 outbound: tx.clone(),
                 profile: profile_of(*loaded, &cfg),
                 claim: Some(claim),
+                seat,
             };
             if events.send(joined).await.is_err() {
                 return;

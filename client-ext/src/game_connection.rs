@@ -52,6 +52,8 @@ pub struct GameConnection {
     last_error: String,
     welcomed: bool,
     disconnected: bool,
+    /// What the server said when it put us off; the reason shown when the line then closes.
+    put_off: Option<String>,
     /// Of our own maps; `None` (a plain `connect_to`) does not compare.
     fingerprint: Option<u64>,
     /// Start the local server with `::` commands allowed.
@@ -94,6 +96,7 @@ impl INode for GameConnection {
             last_error: String::new(),
             welcomed: false,
             disconnected: false,
+            put_off: None,
             fingerprint: None,
             dev: false,
             ping: None,
@@ -1303,6 +1306,7 @@ impl GameConnection {
                         });
                     }
                 }
+                ClientEvent::PutOff(text) => self.put_off = Some(text),
                 ClientEvent::Disconnected(cause) => out.push(&self.ended(&cause)),
             }
         }
@@ -1461,6 +1465,11 @@ impl GameConnection {
     fn ended(&mut self, cause: &DisconnectCause) -> VarDictionary {
         self.disconnected = true;
         self.pulse = None;
+        // Put off by an operator: never tried again, and what they said is the reason shown.
+        if let Some(text) = self.put_off.take() {
+            self.home = None;
+            return vdict! { "type" => "disconnected", "reason" => text };
+        }
         if let Some(home) = &self.home
             && worth_retrying(cause)
         {
@@ -1537,6 +1546,7 @@ impl GameConnection {
                 self.disconnected = false;
                 self.ping = None;
                 self.pulse = None;
+                self.put_off = None;
                 self.last_error.clear();
                 true
             }

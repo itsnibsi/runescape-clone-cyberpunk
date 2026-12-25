@@ -431,6 +431,8 @@ impl Run {
                 pools: c.pools,
                 cache: c.cache,
                 arrive: false,
+                rank: Default::default(),
+                muted_until: None,
             };
         }
         self.conn = conn;
