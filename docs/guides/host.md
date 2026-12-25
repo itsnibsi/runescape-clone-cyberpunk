@@ -19,6 +19,8 @@ For friends, not the public yet: there is no way to remove a person from a serve
    certificate is read at the next start.
 4. **Join:** tick "Join a server" on the login screen, type the address (the port only if it is not 43600), a password, and
    the first time tick "Make a new account". With a certificate of your own, start the client with `-- --server-ca=<path to cert.pem>`.
+   If the server is full the screen shows the place in line and goes in by itself. A player whose line drops, or whose
+   server restarts, gets back in by themselves for two minutes; the character waits half a minute, longer in a fight.
 5. **Back up** `realm.db` with `sqlite3 realm.db ".backup copy.db"`; copying the file while the server runs can miss the newest saves.
 
 Chat: `/help` lists the commands. To try it alone, on one machine and without a certificate: `server --online --port 43600`, then

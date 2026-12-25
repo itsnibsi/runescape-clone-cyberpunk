@@ -11,8 +11,10 @@ use crate::numeric::{bytes_f64, id_i32, sat_i64, turn_part, usize_i64};
 use crate::session::entities::{EntityTable, Motion};
 use crate::session::launcher::{LocalServer, beside_library};
 use crate::session::meter::Meter;
+use crate::session::reconnect::{Beat, Pulse, Retry, Step, worth_retrying};
+use crate::session::signin::{Progress, SigningIn};
 use crate::session::{
-    Account, ClientEvent, ConnectOptions, DisconnectCause, Session, SessionError,
+    Account, ClientEvent, ConnectOptions, DisconnectCause, Session, SessionError, describe_reason,
 };
 use crate::ui_files::args_in;
 use godot::prelude::*;
@@ -61,7 +63,24 @@ pub struct GameConnection {
     ping_ms: Option<f64>,
     tick_ms: Option<(f64, f64)>,
     meter: Option<Meter>,
+    /// The account of a server we signed in to, password and all, for as long as the session lasts.
+    home: Option<Home>,
+    signing: Option<SigningIn>,
+    /// Trying to get a dropped line back.
+    retry: Option<Retry>,
+    pulse: Option<Pulse>,
 }
+
+/// Where we signed in, and as whom.
+#[derive(Clone)]
+struct Home {
+    port: u16,
+    account: Account,
+    options: ConnectOptions,
+}
+
+/// The nonce of the pings that only ask whether the line is alive; the dev view counts up from 1.
+const ALIVE_NONCE: u32 = u32::MAX;
 
 #[godot_api]
 impl INode for GameConnection {
@@ -82,6 +101,10 @@ impl INode for GameConnection {
             ping_ms: None,
             tick_ms: None,
             meter: None,
+            home: None,
+            signing: None,
+            retry: None,
+            pulse: None,
         }
     }
 
@@ -233,14 +256,15 @@ impl GameConnection {
         usize_i64(PASSWORD_MIN_CHARS)
     }
 
-    /// Join a server with accounts at `host`, with the content folder `content_path` to compare maps with. `create` makes
-    /// the account first. `authority` is a certificate file to trust besides the public ones, or "".
+    /// Start joining a server with accounts at `host`, with the content folder `content_path` to compare maps with.
+    /// `create` makes the account first. `authority` is a certificate file to trust besides the public ones, or "".
+    /// Never blocks: ask `sign_in_progress` how it goes. `false` with `last_error` set if it could not be started.
     #[expect(
         clippy::too_many_arguments,
         reason = "GDScript calls it, and a dictionary would lose the types"
     )]
     #[func]
-    fn sign_in(
+    fn begin_sign_in(
         &mut self,
         host: GString,
         port: i64,
@@ -250,8 +274,8 @@ impl GameConnection {
         content_path: GString,
         authority: GString,
     ) -> bool {
-        if self.session.is_some() {
-            godot_warn!("GameConnection.sign_in: already connected");
+        if self.session.is_some() || self.signing.is_some() {
+            godot_warn!("GameConnection.begin_sign_in: already connected");
             return false;
         }
         self.fingerprint = match map_fingerprint(Path::new(&content_path.to_string())) {
@@ -261,7 +285,8 @@ impl GameConnection {
                 return false;
             }
         };
-        let Some(addrs) = self.look_up(&host.to_string(), port) else {
+        let Ok(port) = u16::try_from(port) else {
+            self.last_error = format!("invalid port {port}");
             return false;
         };
         let authority = authority.to_string();
@@ -272,12 +297,94 @@ impl GameConnection {
             create,
             extra_authority: (!authority.is_empty()).then(|| authority.into()),
         };
-        let opts = ConnectOptions {
+        let options = ConnectOptions {
             fingerprint: self.fingerprint,
             ..ConnectOptions::default()
         };
-        let opened = Session::sign_in(&addrs, &account, opts);
-        self.took(u16::try_from(port).ok(), opened)
+        self.signing = Some(SigningIn::start(port, account.clone(), options));
+        self.home = Some(Home {
+            port,
+            account,
+            options,
+        });
+        true
+    }
+
+    /// How `begin_sign_in` stands: `{state: "connecting"}`, `{state: "queued", place}`, `{state: "in"}` once (the
+    /// connection is then ours to play with), `{state: "failed", error}` once, or `{state: "idle"}`.
+    #[func]
+    fn sign_in_progress(&mut self) -> VarDictionary {
+        let Some(signing) = &mut self.signing else {
+            return vdict! { "state" => "idle" };
+        };
+        match signing.poll() {
+            Progress::Connecting => vdict! { "state" => "connecting" },
+            Progress::InLine(place) => {
+                vdict! { "state" => "queued", "place" => i64::from(place) }
+            }
+            Progress::In(session) => {
+                self.signing = None;
+                let port = self.home.as_ref().map(|home| home.port);
+                self.took(port, Ok(*session));
+                vdict! { "state" => "in" }
+            }
+            Progress::Failed(why) => {
+                self.signing = None;
+                self.home = None;
+                self.last_error = why.sentence();
+                vdict! { "state" => "failed", "error" => self.last_error.as_str() }
+            }
+        }
+    }
+
+    /// After a `line_dropped` event, call this every frame: it does the trying. `{state: "trying", seconds_left,
+    /// restart}`, `{state: "queued", place}`, `{state: "back"}` once (the new session's events wait for
+    /// `poll_events`), `{state: "over", error}` once, or `{state: "idle"}`.
+    #[func]
+    fn line_progress(&mut self) -> VarDictionary {
+        let Some(retry) = &mut self.retry else {
+            return vdict! { "state" => "idle" };
+        };
+        match retry.poll(Instant::now()) {
+            Step::Trying { left } => vdict! {
+                "state" => "trying",
+                "seconds_left" => sat_i64(left.as_millis().div_ceil(1000).try_into().unwrap_or(u64::MAX)),
+            },
+            Step::InLine { place } => {
+                vdict! { "state" => "queued", "place" => i64::from(place) }
+            }
+            Step::Back(session) => {
+                self.retry = None;
+                let port = self.home.as_ref().map(|home| home.port);
+                self.took(port, Ok(*session));
+                vdict! { "state" => "back" }
+            }
+            Step::Over(why) => {
+                self.retry = None;
+                self.home = None;
+                self.last_error = why;
+                vdict! { "state" => "over", "error" => self.last_error.as_str() }
+            }
+        }
+    }
+
+    /// Take over the connection `from` holds, for a new world to be built on: its session with everything not yet
+    /// polled, its local server and its account. `from` is left with nothing.
+    #[func]
+    fn take_over(&mut self, mut from: Gd<GameConnection>) {
+        if from == self.to_gd() {
+            return;
+        }
+        self.shutdown_inner();
+        let mut from = from.bind_mut();
+        self.server = from.server.take();
+        self.home = from.home.take();
+        self.fingerprint = from.fingerprint;
+        self.dev = from.dev;
+        if let Some(session) = from.session.take() {
+            let port = from.port.take();
+            self.took(port, Ok(session));
+        }
     }
 
     /// Ask the server to walk (or run) to a tile. Ignored, with a warning, until the server has welcomed us.
@@ -1196,14 +1303,11 @@ impl GameConnection {
                         });
                     }
                 }
-                ClientEvent::Disconnected(cause) => {
-                    self.disconnected = true;
-                    out.push(&vdict! {
-                        "type" => "disconnected",
-                        "reason" => describe(&cause),
-                    });
-                }
+                ClientEvent::Disconnected(cause) => out.push(&self.ended(&cause)),
             }
+        }
+        if let Some(cause) = self.check_line(now) {
+            out.push(&self.ended(&cause));
         }
         out
     }
@@ -1353,6 +1457,50 @@ impl GameConnection {
         }
     }
 
+    /// The connection is over: start getting it back if that makes sense, and say what became of it.
+    fn ended(&mut self, cause: &DisconnectCause) -> VarDictionary {
+        self.disconnected = true;
+        self.pulse = None;
+        if let Some(home) = &self.home
+            && worth_retrying(cause)
+        {
+            self.session = None; // without a goodbye: the server is to keep the character for us
+            self.retry = Some(Retry::new(
+                home.port,
+                home.account.clone(),
+                home.options,
+                Instant::now(),
+            ));
+            let restart = matches!(cause, DisconnectCause::Server(_));
+            return vdict! { "type" => "line_dropped", "restart" => restart };
+        }
+        self.home = None;
+        if let DisconnectCause::Protocol(e) = cause {
+            godot_warn!("GameConnection: protocol error: {e}");
+        }
+        vdict! { "type" => "disconnected", "reason" => describe(cause) }
+    }
+
+    /// On a server with accounts a line can die without either end being told: ask now and then, and notice silence.
+    fn check_line(&mut self, now: Instant) -> Option<DisconnectCause> {
+        if self.disconnected || self.home.is_none() {
+            return None;
+        }
+        let session = self.session.as_mut()?;
+        let received = session.traffic().1;
+        let pulse = self.pulse.get_or_insert_with(|| Pulse::new(now));
+        match pulse.beat(received, now) {
+            Beat::Quiet => None,
+            Beat::Ping => {
+                session.ping(ALIVE_NONCE);
+                None
+            }
+            Beat::Dead => Some(DisconnectCause::Io(
+                "nothing has been heard from the server".into(),
+            )),
+        }
+    }
+
     /// Where `host` is, or `None` with `last_error` set.
     fn look_up(&mut self, host: &str, port: i64) -> Option<Vec<SocketAddr>> {
         let Ok(port) = u16::try_from(port) else {
@@ -1387,6 +1535,8 @@ impl GameConnection {
                 self.table = EntityTable::new();
                 self.welcomed = false;
                 self.disconnected = false;
+                self.ping = None;
+                self.pulse = None;
                 self.last_error.clear();
                 true
             }
@@ -1399,7 +1549,16 @@ impl GameConnection {
 
     fn shutdown_inner(&mut self) {
         self.port = None;
-        self.session = None; // closes the socket first, so the server sees a normal disconnect
+        self.signing = None; // calls it off, with a goodbye
+        self.retry = None;
+        self.home = None;
+        self.pulse = None;
+        // Leaving on purpose is said, and the socket closed first, so the server sees a normal disconnect.
+        if let Some(session) = self.session.take()
+            && !self.disconnected
+        {
+            session.leave();
+        }
         self.server = None; // then asks the child to exit (and kills it after the grace period)
         self.welcomed = false;
     }
@@ -1439,10 +1598,12 @@ fn offer_list(offers: Vec<ExchangeOffer>) -> Array<VarDictionary> {
 
 fn describe(cause: &DisconnectCause) -> String {
     match cause {
-        DisconnectCause::Server(reason) => format!("the server closed the connection ({reason:?})"),
-        DisconnectCause::Closed => "the connection was closed".to_owned(),
-        DisconnectCause::Io(e) => format!("network error: {e}"),
-        DisconnectCause::Protocol(e) => format!("protocol error: {e}"),
+        DisconnectCause::Server(reason) => describe_reason(*reason),
+        DisconnectCause::Closed => "The connection was closed.".to_owned(),
+        DisconnectCause::Io(e) => format!("The line was lost: {e}."),
+        DisconnectCause::Protocol(_) => {
+            "The server sent something this version of the game does not understand.".to_owned()
+        }
     }
 }
 

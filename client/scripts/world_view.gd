@@ -104,12 +104,14 @@ signal start_failed(message: String)
 signal logged_out
 ## The server went away mid-play: the player is sent back to the login screen with the reason.
 signal connection_lost(message: String)
+## The line to a server with accounts is gone and `conn` is getting it back: see `GameConnection.line_progress`.
+signal line_dropped(restart: bool)
 
 ## Who to log in as, and which database file the local server uses. Set before adding the node to the tree; the
 ## defaults come from `--name=` / `--db=` and then from the user data directory.
 var player_name := ""
-## Join this server instead of starting our own: `{host, port, password, create, authority}`; empty plays on this computer.
-var remote := {}
+## A connection already signed in to a server, to be taken over; without one we start our own server.
+var link: Node
 var db_path := ""
 
 var conn: Node
@@ -359,13 +361,12 @@ func _ready() -> void:
 	var link := get_node_or_null("/root/JigLink")
 	if link != null and OS.is_debug_build():
 		link.say_requested.connect(_say)
-	var joined: bool
-	if remote.is_empty():
-		joined = conn.start_local(_server_path(), content_path(), _db_path(), _player_name())
+	var joined := true
+	if link != null:
+		conn.take_over(link)  # signed in already
+		link = null
 	else:
-		joined = conn.sign_in(remote.host, remote.port, _player_name(), remote.password, remote.create, content_path(),
-			remote.get("authority", ""))
-		remote.password = ""  # not needed again, so not kept
+		joined = conn.start_local(_server_path(), content_path(), _db_path(), _player_name())
 	if not joined:
 		_show_banner(conn.last_error())
 		start_failed.emit.call_deferred(conn.last_error())
@@ -956,7 +957,7 @@ func _notification(what: int) -> void:
 		_pointer_gone = true
 	elif what == NOTIFICATION_WM_MOUSE_ENTER:
 		_pointer_gone = false
-	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Android's back button
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and can_process():  # Android's back button
 		skip_cinema() if cinema != null and cinema.active else _escape()
 
 func _log_out() -> void:
