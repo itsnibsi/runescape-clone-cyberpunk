@@ -183,6 +183,9 @@ func _play(port: int) -> String:
 
 	var world: Node3D = main.world
 	var conn: Node = world.conn
+	var elsewhere := await _not_on_the_server(world, through)
+	if not elsewhere.is_empty():
+		return "after signing in, " + elsewhere
 	var own: int = conn.own_id()
 	conn.walk_to(COUNTER.x, COUNTER.y, true)
 	watcher.conn.walk_to(COUNTER.x - 2, COUNTER.y, true)
@@ -221,14 +224,19 @@ func _play(port: int) -> String:
 		return "the panel says '%s'" % panel.heading.text
 	await _shot("line_dropped")
 	relay.refusing = false
+	var before := world.get_instance_id()  # the world itself is about to be freed
 	if not await _until(func() -> bool:
 			_pump()
-			return main.line_panel == null and main.world != null and main.world != world and _standing(main.world)):
+			return main.line_panel == null and main.world != null and main.world.get_instance_id() != before \
+					and _standing(main.world)):
 		return "did not get back in"
 	await get_tree().create_timer(1.0).timeout
 	_pump()
 	world = main.world
 	conn = world.conn
+	elsewhere = await _not_on_the_server(world, through)
+	if not elsewhere.is_empty():
+		return "after coming back, " + elsewhere
 	if conn.own_id() != own:
 		return "came back as entity %d, was %d" % [conn.own_id(), own]
 	if main.get_children().filter(func(c: Node) -> bool: return c.has_method("open_editor")).size() != 1:
@@ -248,7 +256,7 @@ func _play(port: int) -> String:
 	conn.walk_to(AFTER.x, AFTER.y, true)
 	if not await _until(func() -> bool:
 			_pump()
-			return _tile(conn.entity_position(own)) == AFTER
+			return _tile(conn.entity_position(own)) == AFTER \
 					and _tile(watcher.conn.entity_position(own)) == AFTER):
 		return "walking does not work after coming back (we %s, seen %s)" % [conn.entity_position(own),
 				watcher.conn.entity_position(own)]
@@ -271,6 +279,20 @@ func _play(port: int) -> String:
 			_pump()
 			return watcher.in_view.is_empty(), 5000):
 		return "the character stayed after logging out"
+	return ""
+
+## "" if `world` plays on the server behind port `through` and started none of its own. A server of its own would have
+## another port, be a child process, and have no onlooker in it.
+func _not_on_the_server(world: Node3D, through: int) -> String:
+	var conn: Node = world.conn
+	if conn.server_port() != through:
+		return "the world is on port %d, not %d" % [conn.server_port(), through]
+	if conn.process_stats().server_mb >= 0.0:
+		return "a local server was started"
+	if not await _until(func() -> bool:
+			_pump()
+			return "Onlooker" in world.others.values()):
+		return "the onlooker is not there: %s" % [world.others]
 	return ""
 
 func _standing(world: Node3D) -> bool:

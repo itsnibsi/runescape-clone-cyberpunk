@@ -358,9 +358,9 @@ func _ready() -> void:
 	exchange.conn = conn
 	making.conn = conn
 	conn.set_dev(OS.is_debug_build())  # `::item` and friends, on our own server only
-	var link := get_node_or_null("/root/JigLink")
-	if link != null and OS.is_debug_build():
-		link.say_requested.connect(_say)
+	var jig := get_node_or_null("/root/JigLink")  # not `link`: that is the connection we were handed
+	if jig != null and OS.is_debug_build():
+		jig.say_requested.connect(_say)
 	var joined := true
 	if link != null:
 		conn.take_over(link)  # signed in already
