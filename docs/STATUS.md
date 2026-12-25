@@ -26,7 +26,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   round, and behind the core door on floor 1 is a boss for five in a shaft each group has to itself. Next is stage 5, regions in processes of their own.
 - **Two new skills** (`plans/2026-12-24-excavation-bounty.md`): Excavation with its collectors, and Bounty Hunting (contracts from Halka in Brakeman's Cross),
   both to level 15. Built; wait for your play.
-- No plan is being built. Everything waits for you.
+- **Being built: overhead mode** (`plans/2026-12-25-overhead-mode.md`, approved 2026-12-25): Diablo 4's camera and controls as a trial beside the present ones. The rest waits for you.
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,
