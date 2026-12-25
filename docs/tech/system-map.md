@@ -22,6 +22,9 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
   `hand_over`; tests `away_tests.rs`, `server/tests/realm.rs`. `protocol.md`.
 - Copies of a place for one group: `content/instances.toml`, `shared/src/instances.rs`, `world::copies`; tests `copies_tests.rs`. ADR 0039.
 - Whose kill and whose loot: `world::credit`; the rule is `kill_credit` in Luau. `combat.md`.
+- Keeping order (operators' commands, `/report`): words `shared/src/social.rs`, the world's side `world::orders` (tests
+  `orders_tests.rs`), the database's side `server/src/desk.rs`, bans that overtake a sign-in `server/src/tick.rs`; ranks,
+  sanctions, reports and the log `persist/moderation.rs`; tests over sockets `server/tests/orders.rs`. `docs/guides/host.md`.
 - Whispers, world channel, parties, `/who`, `/ignore`: commands `shared/src/social.rs`, rules `world::social`.
 - Trading between players: `world::trade` (request, offers, the swap; tests `trade_tests.rs`), the paired save in
   `persist/actor.rs`, the window `content/ui/trade.toml` with `ui/trade_panel.gd`. `design/economy.md`.

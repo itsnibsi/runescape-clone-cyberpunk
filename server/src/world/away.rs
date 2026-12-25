@@ -4,6 +4,7 @@
 
 use super::steering::Steering;
 use super::*;
+use crate::persist::moderation::Rank;
 use shared::names::canonical_key;
 
 /// How long a character waits for its player after the line drops (30 s).
@@ -37,7 +38,8 @@ impl World {
         self.let_go(id, out);
         if let Some(player) = self.players.get_mut(&id) {
             player.away = Some(Away {
-                since: self.tick,
+                // Put off while already away: the longest wait is not started over.
+                since: player.away.map_or(self.tick, |a| a.since),
                 on_purpose,
             });
             // Kept in case the server never gets to a clean end.
@@ -106,6 +108,7 @@ impl World {
         &mut self,
         conn: ConnId,
         key: &str,
+        (rank, muted_until): (Rank, Option<u64>),
         out: &mut Vec<Outbound>,
     ) -> Option<PlayerId> {
         if self.by_conn.contains_key(&conn) {
@@ -120,6 +123,9 @@ impl World {
         let player = self.players.get_mut(&id)?;
         player.conn = conn;
         player.away = None;
+        // As this sign-in found them: either may have changed.
+        player.rank = rank;
+        player.muted_until = muted_until;
         // Everything the last client was told is untold.
         player.known = interest::IdSet::default();
         player.ground_known.clear();
@@ -157,6 +163,7 @@ impl World {
                 },
             });
         }
+        self.orders_greet(id);
         Some(id)
     }
 

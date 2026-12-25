@@ -96,6 +96,9 @@ mod noise_tests;
 pub mod npc;
 #[cfg(test)]
 mod npc_tests;
+pub mod orders;
+#[cfg(test)]
+mod orders_tests;
 pub mod player;
 #[cfg(test)]
 mod quest_tests;
@@ -223,6 +226,8 @@ pub struct WorldConfig {
     pub crowd: Option<usize>,
     /// A character stays a while when its player's line drops, and as long as it is in a fight.
     pub linger: bool,
+    /// Operators' commands and `/report` (`orders.rs`).
+    pub orders: bool,
     /// Where `::mark` keeps developer bookmarks (a dev server only); `None` keeps them in memory.
     pub marks_file: Option<std::path::PathBuf>,
 }
@@ -240,6 +245,7 @@ impl WorldConfig {
     pub fn online(mut self) -> Self {
         self.crowd = Some(ONLINE_CROWD);
         self.linger = true;
+        self.orders = true;
         self
     }
 }
@@ -258,6 +264,7 @@ impl Default for WorldConfig {
             dev: false,
             crowd: None,
             linger: false,
+            orders: false,
             marks_file: None,
         }
     }
@@ -272,8 +279,16 @@ pub enum WorldInput {
     Leave(ConnId),
     /// The line dropped, or they were cut off.
     Lost(ConnId),
-    /// Somebody has signed in as the character of this canonical name, which is in the world already.
-    TakeOver(ConnId, String),
+    /// Somebody has signed in as the character of this canonical name, which is in the world already, with the rank and
+    /// mute that sign-in found.
+    TakeOver(
+        ConnId,
+        String,
+        crate::persist::moderation::Rank,
+        Option<u64>,
+    ),
+    /// From the desk: written down already.
+    Order(orders::Order),
 }
 
 /// A message the world wants delivered to one connection.
@@ -312,6 +327,8 @@ pub struct World {
     saves: Vec<SaveRequest>,
     /// Names online, parties and invitations.
     social: social::Social,
+    /// What waits for the desk, and what was said lately.
+    orders: orders::Orders,
     /// Connections whose character another has taken over, old and new, for the tick runner.
     taken_over: Vec<(ConnId, ConnId)>,
     /// Requests to trade and trades under way.
@@ -467,6 +484,7 @@ impl World {
             clock: clock::StageClock::default(),
             saves: Vec::new(),
             social: social::Social::default(),
+            orders: Default::default(),
             taken_over: Vec::new(),
             trades: trade::Trades::default(),
             exchange: exchange::Market::default(),
@@ -568,6 +586,7 @@ impl World {
         self.stage_items();
         // After the fights, before the saves.
         self.stage_away(&mut out);
+        self.stage_forget();
         self.stage_caches();
         self.stage_respawns();
         self.stage_copies();
