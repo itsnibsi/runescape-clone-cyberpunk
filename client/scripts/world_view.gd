@@ -1438,7 +1438,7 @@ func _process(delta: float) -> void:
 		var seen := [at + Vector3.UP * 1.2]
 		if views.has(combat_hud.target) and combat_hud.strip_rect().size != Vector2.ZERO:
 			seen.append(views[combat_hud.target].position + Vector3.UP * 0.6)
-		map.step_aside(delta, rig.camera.global_position, seen, night or (see_through and plane >= 0), 1.0 if night else GHOST)
+		map.step_aside(delta, rig.camera.global_position, seen, night or see_through, 1.0 if night else GHOST)
 		if night != _night:
 			_night = night
 			_set_plane(plane)

@@ -51,6 +51,7 @@ var _ground: Material  # the blending ground material every square copies, or nu
 var _flat_ground: Material  # what is used then
 var _targets := {}  # Vector3i -> Array of targets (see interaction.gd), for squares in the tree
 var _centre: Variant = null  # Vector3i (sx, sy, plane)
+var _solids := {}  # Vector3i square key -> the footprints (Rect2, in tiles) of wide things as solid as a wall, below ground
 var _walls := {}  # Vector3i square key -> {edge (see cutaway.gd) -> holder node}, for squares in the tree
 var _cut_for: Array = []  # what the walls were last lowered for
 var _plane := 0
@@ -155,6 +156,7 @@ func show_around(tile: Vector2i, plane := 0) -> void:
 			_shown.erase(key)
 			_targets.erase(key)
 			_walls.erase(key)
+			_solids.erase(key)
 	for key: Vector3i in _built.keys():
 		if not keep.has(key) and not _shown.has(key):
 			_stale.append(_built[key])
@@ -191,6 +193,7 @@ func _attach(key: Vector3i) -> void:
 			walls[holder.get_meta("edge")] = holder
 			holder.scale.y = 1.0
 	_walls[key] = walls
+	_solids[key] = root.get_meta("solids", [])
 	if children.size() > ATTACH_CHUNK:
 		var later := children.slice(ATTACH_CHUNK)
 		for i in range(later.size() - 1, -1, -1):
@@ -497,7 +500,28 @@ func clear_share(from: Vector3, to: Vector3) -> float:
 			var edge := Vector3i(line, floori(at.y), 1) if axis == 0 else Vector3i(floori(at.x), line, 0)
 			if _stands(edge):
 				clear = share
+	for key: Vector3i in _solids:
+		if key.z != _plane:
+			continue
+		for solid: Rect2 in _solids[key]:
+			clear = minf(clear, _share_before(solid, a, b))
 	return clear
+
+## How much of the way from `a` to `b` is outside `solid`: all of it from inside.
+static func _share_before(solid: Rect2, a: Vector2, b: Vector2) -> float:
+	var enter := 0.0
+	var leave := 1.0
+	for axis in 2:
+		var span := b[axis] - a[axis]
+		var near: float = solid.position[axis] - a[axis]
+		var far: float = solid.end[axis] - a[axis]
+		if absf(span) < 0.001:
+			if near > 0.0 or far < 0.0:
+				return 1.0
+			continue
+		enter = maxf(enter, minf(near / span, far / span))
+		leave = minf(leave, maxf(near / span, far / span))
+	return enter if enter > 0.0 and enter < leave else 1.0
 
 func _stands(edge: Vector3i) -> bool:
 	var square := Vector2i(floori(edge.x / 64.0), floori(edge.y / 64.0))
@@ -657,6 +681,7 @@ func _partition(job: Dictionary) -> void:
 ## The pieces of building a square, in order: `[kind, Callable]`, the ground and water in slices, then the props.
 func _plan(job: Dictionary) -> Array:
 	var pieces := []
+	job.root.set_meta("solids", _solid_footprints(job.input))
 	if job.input.plane >= 0 and _slopes(job.input.square):
 		pieces.append(["land", _hills_heights.bind(job)])
 		pieces.append(["land", _hills_vertices.bind(job)])
@@ -671,6 +696,19 @@ func _plan(job: Dictionary) -> Array:
 	for first in range(0, job.singles.size(), 8):
 		pieces.append(["objects", _add_objects.bind(job, first)])
 	return pieces
+
+## Where, on a square below ground, stands what the camera takes for a wall. Not what comes and goes.
+func _solid_footprints(input: Dictionary) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if input.plane >= 0:
+		return found
+	for placed: Dictionary in input.data.objects:
+		var def: Dictionary = input.defs[placed.key]
+		if def.get("wall", false) or not def.get("blocks_projectiles", false) or maxi(def.width, def.length) < SOLID_WIDE or placed.has("var"):
+			continue
+		var size := Vector2(def.width, def.length)
+		found.append(Rect2(Vector2(placed.x, placed.y), Vector2(size.y, size.x) if placed.rot % 2 == 1 else size))
+	return found
 
 ## Where a placed model is drawn: on its tile, give or take what the map says about nudge, turn and size.
 static func standing(placed: Dictionary, lift: float) -> Transform3D:
@@ -894,6 +932,8 @@ func _follow_stage(holder: Node3D) -> bool:
 		_aside.erase(holder)
 	return true
 
+## Below ground, the camera stops short of what is as solid as a wall and this many tiles across; it goes round a pillar.
+const SOLID_WIDE := 4
 ## Things this tall (metres) can fill the screen when they stand between the camera and the player; thin ones never do,
 ## unless they are boards at least `BOARD` across.
 const TALL := 5.0

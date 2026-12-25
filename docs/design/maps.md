@@ -154,7 +154,8 @@ models per stop.
 and whatever still hides the player, the rows of shops and shacks that are one mesh each included, is cut open round the
 line of sight,
 and placed things over 5 m (arches, the colossus, screen masts) go transparent (`MapView.step_aside`).
-Outside the City a named thing over 5 m (most trees) that hides the player or who they fight fades to 15%, each as a whole,
+Below ground the camera also stops short of anything as solid as a wall and 4 tiles across (`blocks_projectiles`), however tall.
+Outside the City, and below ground, a named thing over 5 m (most trees) that hides the player or who they fight fades to 15%, each as a whole,
 with the same `step_aside`; "Fade trees and buildings that hide you" on the Graphics page turns it off. Things without a name are
 drawn in batches and do not fade. Trees and town pieces also dissolve close to the lens (`client/models/near_fade.gdshaderinc`).
 

@@ -2499,6 +2499,10 @@ func _instance(world: Node3D, conn: Node) -> Variant:
 		return "the door did not open; %s" % [world.messages.lines().slice(-2)]
 	if not await _until(boss):
 		return "nobody is in the shaft"
+	# With the core door at our back, the camera stays on our side of it.
+	world.rig.set_angles(0.0, deg_to_rad(20.0))
+	if world.rig.camera.global_position.z > -153.0:
+		return "the camera is behind the core door, at %s" % world.rig.camera.global_position
 	await _pause()
 	conn.interact_object(door, 18, 152, 0, true)
 	if not await _until(func() -> bool: return conn.entity_position(own).y < 152.0 and not boss.call()):
