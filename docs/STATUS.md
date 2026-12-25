@@ -13,7 +13,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **The Dead Tower** (`world/tower/pitch.md`): the town, floor 1 and the boss for five in the lift shaft stand; things "appear when" (`design/maps.md`).
 - **Click to walk** is the one set of controls (ADR 0040), running is free.
 - **Towards a large MMO** (`plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built: joining over TLS, whispers, parties, trade, the Exchange, running a realm (ADR 0038), group
-  play (ADR 0039). Stage 5 in progress (`plans/2026-12-25-online-stage-5.md`): steps 1-5 done (skeleton) - regions config, gate+region channel, save routing through gate, border handover/retarget, cross-region whisper relay + social command broadcast. Party not realm-global yet. Not wired to CLI/main.
+  play (ADR 0039). Stage 5 in progress (`plans/2026-12-25-online-stage-5.md`): steps 1-6 done (skeleton) - regions config, gate+region channel, save routing through gate, border handover/retarget, cross-region whisper relay + social command broadcast, realm runner + `bench_realm`. Not wired to CLI/main; party not realm-global; 3000-bot release p99 still unrecorded.
 - **Skills:** the gathering and making skills, Excavation with its collectors, and Bounty Hunting (`design/skills.md`).
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
@@ -33,7 +33,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 9 shops, 160 map squares.
 
 ## Waiting for you
-- **Stage 5 continues** (`plans/2026-12-25-online-stage-5.md`, in progress): steps 1-5 landed (skeleton). Step 6 next (bot load/realm runner, p99 proof) - not wired to CLI/main; party membership still not realm-global.
+- **Stage 5 continues** (`plans/2026-12-25-online-stage-5.md`, in progress): steps 1-6 landed (skeleton). Still to do before it is real: wire to CLI/main, make party realm-global, record 3000-bot release p99 on target hardware, and fold in take-over/queue/linger/TLS/metrics parity (noted in plan).
 **Watch the trailers** (`world/trailer.md`): deferred by you on 2026-12-25 ("decide later"). Note *One night's work* and the collage show the deleted parry/ability combat; a reshoot is needed either way.
 **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), including the 2026-12-25 housekeeping entries.
 Open questions deferred: region and faction names stay placeholders (Concord, the Constant Clerk, the Superintendent, …); the Dead Tower draft is approved as drafted, Clinic next after implants.

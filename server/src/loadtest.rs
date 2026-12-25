@@ -24,12 +24,14 @@ pub struct Load {
     pub ticks: u32,
     pub warmup: u32,
     pub seed: u64,
-    /// Players and added creatures are scattered over a square this many tiles on a side, around the Junction.
+    /// Players and added creatures are scattered over a square this many tiles on a side, around `centre`.
     pub area: i32,
     /// Chance in a hundred, per player per tick, of issuing a new order.
     pub activity: u64,
     /// Run it as an online server does (`WorldConfig::online`).
     pub online: bool,
+    /// Centre tile; defaults to the Junction anchor.
+    pub centre: Option<TileCoord>,
 }
 
 impl Default for Load {
@@ -43,6 +45,7 @@ impl Default for Load {
             area: 120,
             activity: 10,
             online: false,
+            centre: None,
         }
     }
 }
@@ -141,9 +144,12 @@ fn open_tile(w: &TestWorld, d: &mut Driver, centre: TileCoord, area: i32) -> Opt
 /// Build the world, populate it, and drive `load.ticks` measured ticks.
 pub fn run(content: &Path, load: &Load) -> Result<Run, String> {
     let mut w = TestWorld::from_world(build_world_with(content, load.seed, true, load.online)?);
-    let centre = shared::anchors::find("junction")
-        .ok_or("no anchor junction")?
-        .tile();
+    let centre = match load.centre {
+        Some(c) => c,
+        None => shared::anchors::find("junction")
+            .ok_or("no anchor junction")?
+            .tile(),
+    };
     let mut d = Driver(load.seed ^ 0xd1ce_5eed);
     let keys = w.world.bestiary_keys();
     let mut placed = 0;

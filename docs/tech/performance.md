@@ -14,6 +14,15 @@ each report ends with a `digest` (world hash) and `out` (hash of every encoded o
 they differ, two builds do not do the same thing and their times are not comparable. Times are reported per stage group
 (`tick-order.md`), for the whole tick and for encoding. Exit code 1 if any p99 tick is over 50 ms.
 
+Realm (stage 5, gate + one region process per `content/regions.toml` entry, in-process over loopback):
+```
+cargo run --release -p server --bin bench_realm -- [--players 3000] [--npcs 100] [--ticks 200] [--seed 1] [--activity 10] [--smoke] [--json]
+```
+`bench_realm` splits `--players` evenly across configured regions, runs a per-region tick benchmark (same load model as
+`bench_tick`, each region centred in its square range) and reports per-region p99. `--smoke` also boots the realm runner
+(gate + region bridges) to confirm the gate/bridge wiring starts and stops cleanly. The runner is not wired into the
+server CLI yet.
+
 Other measures:
 - `server/src/loadtest_tests.rs` (in `cargo test`): the same load gives the same hashes, a 100-player crowd stays far
   inside the budget, and the views stage does not grow quadratically with spread-out players. The limits are loose on
@@ -48,6 +57,11 @@ sockets, TLS or database.
 What made the difference: neighbours noted in a bitmap instead of sorted lists, who a player knows as a sorted list instead of a
 tree, creatures looked up by place, and distance checked before the scripted combat level. Tried and taken out: creatures resting
 while nobody is near (ADR 0036).
+
+Realm stage 5 skeleton (2026-12-25, debug, this machine, 3 regions west/mid/east, 50 players + 30 NPCs per region, 30 ticks,
+`--smoke`): gate + 3 region bridges started and stopped cleanly; per-region p99 tick 6.7-6.9 ms (debug, not budget-comparable).
+The 3000-bot / 50 ms release goal is not measured here yet; run `bench_realm --players 3000` under `--release` on the target
+machine to record it. The single-region `bench_tick` path still runs (confirmed with a small debug run after the realm changes).
 
 One player beside 644 creatures, with the rules in Luau (2026-12-23, the user's PC, release, area 120): mean 1.4 ms, p99 5.7 ms;
 50 players 2.4 ms, 200 players 6.9 ms. Before a walker asked about one tile instead of listing everybody's, the same run took
