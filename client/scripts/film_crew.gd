@@ -76,6 +76,7 @@ func run(args: PackedStringArray) -> void:
 			and world.rig._move == null, 30.0)
 	world.quality.choose(LOOK.merged({"film": 0, "lamp_shadows": 0, "ao": 1, "aa": 1}, true) if "--plain" in args else LOOK)
 	_exposure = world._env.tonemap_exposure
+	world.rig.controls = world.rig.BEHIND  # the scenes steer by heading
 	world.rig.locked = true
 	_put_away()
 	for shot: Dictionary in shots:

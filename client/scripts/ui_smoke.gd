@@ -1222,19 +1222,19 @@ func _quality() -> Variant:
 ## The Graphics page shows what it is told and says what is picked, and a settings file cannot set nonsense.
 func _graphics_page() -> Variant:
 	var prefs: GDScript = load("res://scripts/ui/display_prefs.gd")
-	if [prefs.clean("frame_cap", -5), prefs.clean("camera_speed", 9000), prefs.clean("vsync", 0)] != [0, 300, false]:
+	if [prefs.clean("frame_cap", -5), prefs.clean("camera_speed", 9000), prefs.clean("vsync", 0), prefs.clean("controls", 9)] != [0, 300, false, 2]:
 		return "a settings file got past the limits"
 	var panel: Control = load("res://scripts/ui/options_panel.gd").new()
 	var heard := []
 	panel.graphics_changed.connect(func(name: String, value: Variant) -> void: heard.append([name, value]))
-	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "camera_speed": 150, "see_through": true, "overhead": true,
+	panel.show_graphics({"fullscreen": false, "vsync": false, "frame_cap": 120, "camera_speed": 150, "see_through": true, "controls": 2,
 		"volume": 40, "air_volume": 0, "fight_volume": 60})
 	if panel.graphics_control("volume").value != 40 or panel.graphics_control("air_volume").value != 0 or not heard.is_empty():
 		return "the sound sliders show %s and %s, and said %s" % [panel.graphics_control("volume").value, panel.graphics_control("air_volume").value, heard]
 	var shown := [panel.graphics_control("vsync").button_pressed, panel.graphics_control("frame_cap").selected,
 		panel.graphics_control("camera_speed").value]
-	if not panel.graphics_control("overhead").button_pressed:
-		return "the overhead setting is not shown"
+	if panel.graphics_control("controls").selected != 2:
+		return "the controls setting is not shown"
 	var quiet := heard.is_empty()
 	panel.graphics_control("vsync").button_pressed = true
 	var picked := []

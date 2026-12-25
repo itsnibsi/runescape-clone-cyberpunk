@@ -84,7 +84,7 @@ func dodge() -> void:
 	dodges -= 1
 	_dodging = DODGE_SECONDS
 	var held := _held()
-	if held == Vector2.ZERO and world.rig.overhead:
+	if held == Vector2.ZERO and world.rig.controls != world.rig.BEHIND:
 		_dodge_way = _to_cursor()
 	else:
 		# With nothing held it is a step back.
@@ -124,8 +124,10 @@ func stop() -> void:
 func _ahead() -> float:
 	return -world.rig.yaw if world.rig.overhead else heading
 
-## What is held, as (right, forward) of `_ahead`.
+## What is held, as (right, forward) of `_ahead`. With the click controls the keys turn the camera, not us.
 func _held() -> Vector2:
+	if world.rig.clicks:
+		return Vector2.ZERO
 	if world.rig.keys_blocked:
 		return Vector2(0, 1) if autorun else Vector2.ZERO
 	var binds: Variant = Keybinds.current
@@ -179,6 +181,8 @@ func update(delta: float) -> void:
 		world.rig.swing_to(-heading, 1.0 - exp(-SWING * delta))
 	if moving() and not _under_way:
 		world.steered_off()
+	if world.rig.clicks and _under_way and not moving():
+		_lost = true  # the dodge is over: whoever walks us or turns us next is the server
 	_under_way = moving()
 
 func _turn_body(held: Vector2, delta: float) -> void:
@@ -189,7 +193,7 @@ func _turn_body(held: Vector2, delta: float) -> void:
 	heading = _strike_way if _striking > 0.0 else lerp_angle(heading, atan2(way.x, way.y), 1.0 - exp(-TURN_GRIP * delta))
 
 func _turn_held() -> float:
-	if world.rig.keys_blocked or world.mouse_look.steering() or world.rig.overhead:
+	if world.rig.keys_blocked or world.mouse_look.steering() or world.rig.controls != world.rig.BEHIND:
 		return 0.0
 	return float(Keybinds.current.held("turn_right")) - float(Keybinds.current.held("turn_left"))
 

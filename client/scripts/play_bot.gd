@@ -101,7 +101,6 @@ func run(args: PackedStringArray) -> void:
 	await _until(func() -> bool: return not world.riding and not world.rig.locked and not world.cinema.active \
 			and world.rig._move == null, 20.0)
 	world.dev_view.visible = false
-	world.click_to_walk = true  # `walk` clicks the ground
 	_draw_over()
 	await _wait(1.0)
 	_began = Time.get_ticks_msec()

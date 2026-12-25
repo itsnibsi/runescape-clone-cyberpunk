@@ -133,7 +133,7 @@ func _by_pointer(reach: float, at: Vector2) -> Array:
 
 ## Who can be fought within `reach` and before us, as [how far out of the way, id], the likeliest first.
 func _foes(reach: float) -> Array:
-	if world.rig.overhead:
+	if world.rig.controls != world.rig.BEHIND:
 		return _by_pointer(reach, world.pointer())
 	var own: int = world.conn.own_id()
 	if not world.views.has(own):

@@ -12,7 +12,7 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
-	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering"],
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "clicking", "steering"],
 	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange", "overhead"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "instance", "logging_out",
 			"dropped_line"],
@@ -39,7 +39,6 @@ func run(args: PackedStringArray) -> void:
 	if not await _until(func() -> bool: return world.rig._move == null, 4 * TIMEOUT_MS):
 		return _fail("the camera move after the ride never finished")
 	world.rig.distance = 14.0
-	world.click_to_walk = true  # the checks walk by clicking; `steering` steers
 
 	# The world is built from the map data: the square we stand in and its eight neighbours (the town and the ground around it).
 	var home: Array = []
@@ -688,8 +687,106 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "never came back"
 	return ""
 
+## The click controls: a click on the ground walks, held it goes on after the pointer, and the keys turn the camera.
+func _clicking(world: Node3D, conn: Node) -> Variant:
+	var own: int = conn.own_id()
+	var rig: Node3D = world.rig
+	world.menu.close()
+	world.dialogue.dismiss()
+	world.chat.submit_text("::tele 32 23")
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == Vector2i(32, 23)):
+		return "could not get to the square"
+	rig.set_angles(0.0, deg_to_rad(42.0))
+	await _pause()
+	var stood: Vector2 = conn.entity_position(own)
+	for part: Array in [[KEY_D, "yaw", 1.0], [KEY_A, "yaw", -1.0], [KEY_W, "pitch", 1.0], [KEY_S, "pitch", -1.0]]:
+		var was: float = rig.get(part[1])
+		_hold(part[0], true)
+		for i in 6:
+			await get_tree().process_frame
+		_hold(part[0], false)
+		if (rig.get(part[1]) - was) * part[2] <= 0.0:
+			return "%s took the camera's %s from %s to %s" % [OS.get_keycode_string(part[0]), part[1], was, rig.get(part[1])]
+	await _pause()
+	if conn.entity_position(own) != stood:
+		return "the camera's keys walked us to %s" % conn.entity_position(own)
+	rig.set_angles(0.0, deg_to_rad(42.0))
+	await _pause()
+	# Bare ground beside us, as the click would find it.
+	var bare := func(from: Vector3) -> Variant:
+		for off: Vector3 in [Vector3(3, 0, 0), Vector3(-3, 0, 0), Vector3(0, 0, 3), Vector3(0, 0, -3), Vector3(3, 0, 3), Vector3(-3, 0, 3)]:
+			var at: Vector2 = rig.camera.unproject_position(from + off)
+			var tile: Variant = world.tile_at_screen(at)
+			if world.pointer_in_world(at) and world._entries_at(at)[0].kind == "walk" and tile != null \
+					and world._library.can_walk(TileSpaceOf.to_tile(from), tile, 0):
+				return at
+		return null
+	var spot: Variant = bare.call(world.views[own].position)
+	if spot == null:
+		return "no bare ground to click"
+	var wanted: Vector2i = world.tile_at_screen(spot)
+	_press(world, spot, MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == wanted):
+		return "a click on %s left us at %s" % [wanted, conn.entity_position(own)]
+	if world.mouse_look.leading():
+		return "a click let go is still held"
+	await _pause()
+	# Held: the pointer moves on and we go after it, with no other click.
+	spot = bare.call(world.views[own].position)
+	if spot == null:
+		return "no bare ground to hold on"
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = spot
+	press.global_position = spot
+	world.pointer_put = spot
+	world.get_viewport().push_input(press, true)
+	await get_tree().create_timer(0.5).timeout
+	if not world.mouse_look.leading():
+		return "holding the button does not lead us"
+	world.pointer_put = rig.camera.unproject_position(TileSpaceOf.to_world(Vector2(32, 23)))
+	var led := await _until(func() -> bool: return world.destination == world.tile_at_screen(world.pointer()))
+	press = press.duplicate()
+	press.pressed = false
+	world.get_viewport().push_input(press, true)
+	if not led:
+		return "we were not led after the pointer: going to %s" % world.destination
+	if world.mouse_look.leading():
+		return "letting go did not end the hold"
+	var last: Vector2i = world.destination
+	world.pointer_put = spot
+	await get_tree().create_timer(0.5).timeout
+	if world.destination != last:
+		return "after letting go we were sent on to %s" % world.destination
+	# Space throws us towards the pointer, and a click walks on from there.
+	if not await _until(func() -> bool: return conn.entity_motion(own) == 0 and world.steering.dodges > 0):
+		return "never came to rest"
+	world.pointer_put = rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0))
+	var before: Vector2 = conn.entity_position(own)
+	_key(world, KEY_SPACE)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await _until(func() -> bool: return not world.steering.moving())
+	if conn.entity_position(own).x > before.x - 1.0:
+		return "a dodge to the west went from %s to %s" % [before, conn.entity_position(own)]
+	world.pointer_put = null
+	await _pause()
+	spot = bare.call(world.views[own].position)
+	wanted = world.tile_at_screen(spot)
+	_press(world, spot, MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == wanted):
+		return "after a dodge, a click on %s left us at %s" % [wanted, conn.entity_position(own)]
+	return ""
+
 ## We steer ourselves: keys and mouse on the real client against the real server.
 func _steering(world: Node3D, conn: Node) -> Variant:
+	world.options.graphics_changed.emit("controls", world.rig.BEHIND)
+	var problem: Variant = await _steered(world, conn)
+	world.options.graphics_changed.emit("controls", world.rig.CLICK)
+	return problem
+
+func _steered(world: Node3D, conn: Node) -> Variant:
 	var own: int = conn.own_id()
 	world.menu.close()
 	world.dialogue.dismiss()
@@ -811,13 +908,12 @@ func _steering(world: Node3D, conn: Node) -> Variant:
 func _overhead(world: Node3D, conn: Node) -> Variant:
 	world.menu.close()
 	world.dialogue.dismiss()
-	world.options.graphics_changed.emit("overhead", true)
+	world.options.graphics_changed.emit("controls", world.rig.OVERHEAD)
 	var wrong: String = await _from_above(world, conn)
 	world.pointer_put = null
-	world.options.graphics_changed.emit("overhead", false)
-	if wrong.is_empty() and (world.rig.overhead or world.rig.distance != 8.5):
-		return "the camera did not come back down behind us"
-	world.rig.distance = 14.0
+	world.options.graphics_changed.emit("controls", world.rig.CLICK)
+	if wrong.is_empty() and (world.rig.overhead or world.rig.distance != 14.0):
+		return "the camera did not come back down"
 	return wrong
 
 func _from_above(world: Node3D, conn: Node) -> String:

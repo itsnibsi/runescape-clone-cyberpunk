@@ -296,9 +296,7 @@ func _build_graphics() -> void:
 	page.add_child(_heading("Screen"))
 	for entry: Array in [["fullscreen", "Full screen"], ["vsync", "Wait for the screen (VSync)"],
 			["see_through", "Fade trees and buildings that hide you"],
-			["camera_kick", "Shake the camera a little on heavy blows"],
-			["click_to_walk", "Walk where the ground is clicked"],
-			["overhead", "Play from overhead (a trial)"]]:
+			["camera_kick", "Shake the camera a little on heavy blows"]]:
 		var box := CheckBox.new()
 		box.text = entry[1]
 		box.focus_mode = Control.FOCUS_NONE
@@ -306,6 +304,20 @@ func _build_graphics() -> void:
 		box.toggled.connect(func(on: bool) -> void: graphics_changed.emit(entry[0], on))
 		page.add_child(box)
 		_graphics[entry[0]] = box
+	var ways_row := HBoxContainer.new()
+	var ways_title := Label.new()
+	ways_title.text = "Controls"
+	ways_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ways_row.add_child(ways_title)
+	var ways := OptionButton.new()
+	for way: String in ["Click to walk", "Behind you", "Overhead"]:
+		ways.add_item(way)
+	ways.focus_mode = Control.FOCUS_NONE
+	ways.custom_minimum_size.x = 108.0
+	ways.item_selected.connect(func(index: int) -> void: graphics_changed.emit("controls", index))
+	ways_row.add_child(ways)
+	page.add_child(ways_row)
+	_graphics.controls = ways
 	var cap_row := HBoxContainer.new()
 	var cap_title := Label.new()
 	cap_title.text = "Frame limit"
@@ -344,9 +356,10 @@ func _process(_delta: float) -> void:
 
 ## Show the Graphics page as `values` has it, without saying that anything was picked.
 func show_graphics(values: Dictionary) -> void:
-	for name: String in ["fullscreen", "vsync", "see_through", "camera_kick", "click_to_walk", "overhead"]:
+	for name: String in ["fullscreen", "vsync", "see_through", "camera_kick"]:
 		(_graphics[name] as CheckBox).set_pressed_no_signal(values.get(name, false))
 	(_graphics.frame_cap as OptionButton).select(maxi(FRAME_CAPS.find(values.frame_cap), 0))
+	(_graphics.controls as OptionButton).select(values.get("controls", 0))
 	(_graphics.camera_speed as HSlider).set_value_no_signal(values.camera_speed)
 	_speed_label.text = "%d%%" % values.camera_speed
 	for name: String in _readouts:

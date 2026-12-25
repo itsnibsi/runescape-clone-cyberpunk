@@ -147,8 +147,6 @@ var combat_hud: CombatHud
 var _startup_commands: Array = []  # `--cmd="::tele 476 17;::var crossing 2"`, sent once when in the world (dev builds)
 ## Whether tall things outside the City fade when they hide the player (Graphics page), and how far.
 var see_through := true
-## A click on open ground walks there (Settings; always so on a phone).
-var click_to_walk := false
 var steering: Node  # us, by keys and mouse
 var mouse_look: Node
 var near_action: Node  # the interact key
@@ -472,8 +470,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		mouse_look.press(MOUSE_BUTTON_RIGHT, event.position)
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("jump", event):
-		if rig.overhead:
-			steering.dodge()  # there is no jump from overhead: it is only for show
+		if rig.controls != rig.BEHIND:
+			steering.dodge()  # the jump is only for show, and only behind us
 		else:
 			steering.jump()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("dodge", event):
@@ -747,13 +745,12 @@ func _apply_preferences() -> void:
 	for name: String in DisplayPrefs.DEFAULTS:
 		var usual: Variant = DisplayPrefs.DEFAULTS[name]
 		graphics[name] = DisplayPrefs.clean(name, preferences.read("graphics", name, usual))
-		if name == "overhead" and "--overhead" in OS.get_cmdline_user_args():
-			graphics[name] = true  # to try it, or take its picture, without keeping it
+		if name == "controls" and "--overhead" in OS.get_cmdline_user_args():
+			graphics[name] = rig.OVERHEAD  # to try it, or take its picture, without keeping it
 		# Of the display only what was changed is applied: the window is otherwise left as it was opened.
 		if graphics[name] != usual or name.ends_with("volume"):
 			DisplayPrefs.apply(name, graphics[name], rig)
 	see_through = graphics.see_through
-	click_to_walk = graphics.click_to_walk
 	options.show_graphics(graphics)
 	var saved := {"shadows": preferences.read("graphics", "shadows", true)}
 	for effect: Dictionary in Quality.EFFECTS:
@@ -770,8 +767,6 @@ func _apply_preferences() -> void:
 	options.graphics_changed.connect(func(name: String, value: Variant) -> void:
 		if name == "see_through":
 			see_through = value
-		elif name == "click_to_walk":
-			click_to_walk = value
 		DisplayPrefs.apply(name, value, rig)
 		preferences.write("graphics", name, value))
 	Accessibility.reduced_motion = preferences.read("access", "reduced_motion", false)
@@ -1098,18 +1093,25 @@ func click_at(pos: Vector2) -> bool:
 	stop_using()
 	return _walk(tile_at_screen(pos))
 
-## A click of the mouse on the world. On open ground it lets go of the target; it walks there only if that is asked for.
-func click_world(pos: Vector2) -> void:
+## A click of the mouse on the world. On open ground it walks there, or with the controls that do not, lets go of the
+## target. Returns "walk" if it set us walking to a spot.
+func click_world(pos: Vector2) -> String:
 	if rig.overhead:
 		var first: Dictionary = _pointed(pos)[0]
 		if first.kind == "option" and perform(first):
 			if first.target.kind == "npc" and _attacking == first.target.id:
 				steering.strike(views[first.target.id].position)
-			return
-	if click_to_walk or using.size() > 0 or Phone.touch() or _entries_at(pos)[0].kind == "option":
-		click_at(pos)
-	else:
-		combat_hud.forget()
+			return ""
+	var kind: String = _entries_at(pos)[0].kind
+	if rig.clicks or using.size() > 0 or Phone.touch() or kind == "option":
+		var went := click_at(pos)
+		return "walk" if went and kind == "walk" else ""
+	combat_hud.forget()
+	return ""
+
+## Go on towards the pointer: the left button is held on the ground.
+func lead_to(tile: Vector2i) -> void:
+	_walk(tile)
 
 ## We have set off by steering: what was being walked to is off.
 func steered_off() -> void:

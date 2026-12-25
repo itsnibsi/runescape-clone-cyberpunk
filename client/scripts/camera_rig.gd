@@ -34,8 +34,8 @@ const LENS_MOST := 2.4
 const NEAREST := 0.6
 
 var yaw := 0.0
-var pitch := deg_to_rad(20.0)
-var distance := 8.5
+var pitch := deg_to_rad(42.0)
+var distance := 14.0
 var camera: Camera3D
 ## Set while a screen is open over the game. Mouse input is blocked by the screen itself; held keys are not.
 var keys_blocked := false
@@ -49,29 +49,43 @@ var _move: CameraMove
 var _target := Vector3.ZERO
 var _offset := Vector3.ZERO
 ## `distance` as it is reached, and what the ground leaves of it.
-var _zoom := 8.5
+var _zoom := 14.0
 var _room := MAX_DISTANCE
 ## Says how much of the way from one point to another walls leave clear (`map_view.gd`).
 var clear_share := Callable()
-## Seen from overhead (Settings > Graphics): how near and far the wheel goes, and how steep it looks down at each.
+## The three sets of controls while the user chooses (`docs/plans/2026-12-25-click-controls.md`): a click walks and the keys
+## turn the camera; the keys steer us with the camera behind; or they go by the screen, seen from overhead.
+enum { CLICK, BEHIND, OVERHEAD }
+var controls := CLICK:
+	set(to):
+		if to == controls:
+			return
+		controls = to
+		_move = null
+		distance = START[to].distance
+		pitch = deg_to_rad(START[to].pitch)
+		if camera:
+			camera.fov = START[to].fov
+		_apply()
+const START := {CLICK: {"distance": 14.0, "pitch": 42.0, "fov": 60.0}, BEHIND: {"distance": 8.5, "pitch": 20.0, "fov": 65.0},
+	OVERHEAD: {"distance": 16.0, "pitch": 50.0, "fov": 48.0}}
+var overhead: bool:
+	get:
+		return controls == OVERHEAD
+var clicks: bool:
+	get:
+		return controls == CLICK
+## The nearest the wheel goes in with the click controls, and how fast their keys turn it.
+const CLICK_NEAREST := 5.0
+const KEY_YAW_SPEED := 1.8
+## With the click controls walls only bring it in when it hangs lower than this: from above they are cut or fade.
+const LOW := deg_to_rad(25.0)
+
+## Seen from overhead: how near and far the wheel goes, and how steep it looks down at each.
 const HIGH_NEAR := 6.0
 const HIGH_FAR := 16.0
 const HIGH_TILT_NEAR := deg_to_rad(25.0)
 const HIGH_TILT_FAR := deg_to_rad(50.0)
-## The lens is longer from up there, or we are a speck in the crowd.
-const FOV := 65.0
-const HIGH_FOV := 48.0
-var overhead := false:
-	set(on):
-		if on == overhead:
-			return
-		overhead = on
-		_move = null
-		distance = HIGH_FAR if on else 8.5
-		pitch = high_tilt(distance) if on else deg_to_rad(20.0)
-		if camera:
-			camera.fov = HIGH_FOV if on else FOV
-		_apply()
 
 ## How steep the overhead camera looks down from this far.
 static func high_tilt(from: float) -> float:
@@ -82,7 +96,7 @@ const WALL_GAP := 0.25
 
 func _ready() -> void:
 	camera = Camera3D.new()
-	camera.fov = HIGH_FOV if overhead else FOV
+	camera.fov = START[controls].fov
 	camera.far = 1200.0
 	add_child(camera)
 	camera.current = true
@@ -133,7 +147,7 @@ func _clear_distance() -> float:
 		return MAX_DISTANCE  # on a level below the ground's: there is no hillside over a cellar
 	var back := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	var room := MAX_DISTANCE
-	if clear_share.is_valid() and not overhead:
+	if clear_share.is_valid() and not overhead and not (clicks and pitch > LOW):
 		var share: float = clear_share.call(position, position + back * _zoom)
 		if share < 1.0:
 			room = maxf(_zoom * share - WALL_GAP, NEAREST)
@@ -167,8 +181,13 @@ func _process(delta: float) -> void:
 		return
 	var binds: Variant = Keybinds.current
 	var tilt := float(binds.held("tilt_up")) - float(binds.held("tilt_down"))
-	if tilt != 0.0:
+	var turn := 0.0
+	if clicks:
+		tilt = clampf(tilt + float(binds.held("forward")) - float(binds.held("back")), -1.0, 1.0)
+		turn = float(binds.held("turn_right")) - float(binds.held("turn_left"))
+	if tilt != 0.0 or turn != 0.0:
 		_move = null
+		yaw += turn * KEY_YAW_SPEED * speed * delta
 		pitch = clampf(pitch + tilt * KEY_PITCH_SPEED * speed * delta, MIN_PITCH, MAX_PITCH)
 		_apply()
 
@@ -178,7 +197,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_move = null
-			distance = clampf(distance / ZOOM_STEP, MIN_DISTANCE, MAX_DISTANCE)
+			distance = clampf(distance / ZOOM_STEP, CLICK_NEAREST if clicks else MIN_DISTANCE, MAX_DISTANCE)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_move = null
 			distance = clampf(distance * ZOOM_STEP, MIN_DISTANCE, MAX_DISTANCE)
@@ -197,7 +216,7 @@ func turn_by(drag: Vector2) -> void:
 
 ## Turn with us as we turn.
 func turn_yaw(by: float) -> void:
-	if locked or overhead:
+	if locked or controls != BEHIND:
 		return
 	_move = null
 	yaw += by
@@ -225,7 +244,7 @@ func _shake(delta: float) -> void:
 	camera.v_offset = _kick_way.y * _kick
 
 func swing_to(to: float, share: float) -> void:
-	if locked or overhead or _move != null:
+	if locked or controls != BEHIND or _move != null:
 		return
 	yaw = lerp_angle(yaw, to, share)
 	_apply()

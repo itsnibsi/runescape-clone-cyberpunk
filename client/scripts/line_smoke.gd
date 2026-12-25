@@ -261,6 +261,7 @@ func _play(port: int) -> String:
 		return "walking does not work after coming back (we %s, seen %s)" % [conn.entity_position(own),
 				watcher.conn.entity_position(own)]
 	var from: Vector2 = conn.entity_position(own)
+	world.rig.controls = world.rig.BEHIND  # the keys steer
 	_hold(KEY_W, true)
 	await get_tree().create_timer(0.8).timeout
 	_hold(KEY_W, false)
