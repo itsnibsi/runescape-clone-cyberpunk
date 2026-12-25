@@ -224,7 +224,7 @@ async fn told_to_stop() {
         }
         Err(e) => {
             tracing::error!(error = %e, "cannot listen for SIGTERM; ctrl-c still stops cleanly");
-            std::future::pending().await
+            std::future::pending::<()>().await;
         }
     }
 }
@@ -232,7 +232,7 @@ async fn told_to_stop() {
 /// Windows has no such signal.
 #[cfg(not(unix))]
 async fn told_to_stop() {
-    std::future::pending().await
+    std::future::pending::<()>().await;
 }
 
 /// Resolves when stdin hits EOF, if `enabled`; otherwise never resolves.
