@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-24-free-movement.md, 2026-12-24-active-combat.md]
 updated: 2026-12-25
 ---
 # Overhead mode: a trial of Diablo 4's camera and controls
 
-Status: asked for by the user, 2026-12-25, ahead of the 15 plans that wait for play (they were told, and lifted the limit). Approved 2026-12-25 with the first of each choice.
+Status: asked for by the user, 2026-12-25, ahead of the 15 plans that wait for play (they were told, and lifted the limit). Approved 2026-12-25 with the first of each choice. Steps 1 to 4 are built and wait for the user's play; step 5 follows their verdict.
 
 ## Goal
 The user: "Maybe the wow-style movement was a mistake. What about something like diablo 2, 3 or 4 instead?" Build the Diablo 4 way as a setting beside
@@ -58,3 +58,8 @@ The user plays one fight and one mining trip in each mode, about 20 minutes: whi
 ## Log
 - 2026-12-25: written from the client's camera, steering and targeting code. The server takes any facing and full speed in any direction, and turning on the spot
   does not end work, so the trial is client only. Not tried in the game yet.
+- 2026-12-25: steps 1 to 3 built, client only as expected. A left or right press acts at once from overhead, since there is no drag to wait for.
+- 2026-12-25: step 4, from pictures (`client/tours/overhead.txt`): the market, the City's streets, the Cokeworks, Footing and floor 1 read well, and what hides us
+  fades. Nothing in `step_aside` or `cut_walls` had to change. We were a speck in a crowd, so the lens went from 65 to 48 degrees. No house was looked at: floor 1 stood in for
+  indoors. Overhead is no dearer to draw: market 9.7 ms a frame against 11.5, City street 7.6 against 9.9, undercroft 11.5 against 13.4, Footing 6.5 against 6.6.
+- 2026-12-25: the parry check of the world smoke failed once, with the machine busy, and passed the five times it was run again. Not explained.
