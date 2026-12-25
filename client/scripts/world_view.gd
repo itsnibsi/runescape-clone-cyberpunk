@@ -472,7 +472,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		mouse_look.press(MOUSE_BUTTON_RIGHT, event.position)
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("jump", event):
-		steering.jump()
+		if rig.overhead:
+			steering.dodge()  # there is no jump from overhead: it is only for show
+		else:
+			steering.jump()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("dodge", event):
 		steering.dodge()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("parry", event):
@@ -983,6 +986,12 @@ func toggle_run() -> void:
 	run_enabled = not run_enabled
 	if _can_send():
 		conn.set_run(run_enabled)
+
+## Where the pointer is on the screen. Without a screen there is none, so checks put one down.
+var pointer_put: Variant = null
+
+func pointer() -> Vector2:
+	return get_viewport().get_mouse_position() if pointer_put == null else pointer_put
 
 ## Where a ray from the camera meets the ground the player stands on, or null.
 func _ground_hit(from: Vector3, along: Vector3) -> Variant:

@@ -12,8 +12,8 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
-	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering", "overhead"],
-	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange"],
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering"],
+	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange", "overhead"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "instance", "logging_out",
 			"dropped_line"],
 ]
@@ -813,6 +813,7 @@ func _overhead(world: Node3D, conn: Node) -> Variant:
 	world.dialogue.dismiss()
 	world.options.graphics_changed.emit("overhead", true)
 	var wrong: String = await _from_above(world, conn)
+	world.pointer_put = null
 	world.options.graphics_changed.emit("overhead", false)
 	if wrong.is_empty() and (world.rig.overhead or world.rig.distance != 8.5):
 		return "the camera did not come back down behind us"
@@ -833,11 +834,56 @@ func _from_above(world: Node3D, conn: Node) -> String:
 	if not await _until(func() -> bool: return rig.pitch < deg_to_rad(26.0)):
 		return "zooming in did not lower the camera: %s" % rad_to_deg(rig.pitch)
 	rig.distance = rig.HIGH_FAR
-	_hold(KEY_D, true)
+	# Each of eight ways by the screen, under two camera angles, at full speed and never put back.
+	for yaw: float in [0.0, 1.0]:
+		rig.set_angles(yaw, rig.pitch)
+		for way: Array in [[[KEY_W], 0.0], [[KEY_W, KEY_D], 0.25], [[KEY_D], 0.5], [[KEY_S, KEY_D], 0.75], [[KEY_S], 1.0],
+				[[KEY_S, KEY_A], -0.75], [[KEY_A], -0.5], [[KEY_W, KEY_A], -0.25]]:
+			world.chat.submit_text("::tele 32 23")
+			if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == Vector2i(32, 23) and not world.steering.moving()):
+				return "could not get back to the square"
+			await _pause()
+			for key: Key in way[0]:
+				_hold(key, true)
+			await get_tree().create_timer(0.15).timeout
+			var from: Vector2 = conn.entity_position(own)
+			var began := Time.get_ticks_msec()
+			await get_tree().create_timer(0.25).timeout
+			var went: Vector2 = conn.entity_position(own) - from
+			var pace := went.length() / ((Time.get_ticks_msec() - began) / 1000.0)
+			var heading: float = world.steering.heading
+			for key: Key in way[0]:
+				_hold(key, false)
+			var wanted: float = way[1] * PI - yaw
+			if absf(wrapf(atan2(went.x, went.y) - wanted, -PI, PI)) > 0.1 or pace < 3.2 or pace > 5.6:
+				return "%s with the camera at %s went %s at %.1f tiles a second" % [way[0], yaw, went, pace]
+			if absf(wrapf(heading - wanted, -PI, PI)) > 0.2:
+				return "%s with the camera at %s faces %s, not %s" % [way[0], yaw, heading, wanted]
+			if rig.yaw != yaw:
+				return "running turned the overhead camera to %s" % rig.yaw
+			await _until(func() -> bool: return not world.steering.moving())
+			var stopped: Vector2 = conn.entity_position(own)
+			await _pause()
+			if conn.entity_position(own) != stopped:
+				return "the server put us back from %s to %s" % [stopped, conn.entity_position(own)]
+	# Space dodges towards the cursor when nothing is held, and nothing jumps.
+	world.chat.submit_text("::tele 32 23")
 	await _pause()
-	_hold(KEY_D, false)
-	if rig.yaw != 0.0:
-		return "running turned the overhead camera to %s" % rig.yaw
+	rig.set_angles(0.0, rig.pitch)
+	await _pause()
+	world.pointer_put = rig.camera.unproject_position(world.views[own].position + Vector3(3.0, 0.0, 0.0))
+	var stood: Vector2 = conn.entity_position(own)
+	var left: int = world.steering.dodges
+	_key(world, KEY_SPACE)
+	if world.steering.dodges != left - 1 or world.steering.height > 0.0:
+		return "Space from overhead left %d dodges of %d, %s up" % [world.steering.dodges, left, world.steering.height]
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not await _until(func() -> bool: return not world.steering.moving()):
+		return "the dodge never ended"
+	var thrown: Vector2 = conn.entity_position(own) - stood
+	if thrown.x < 1.0 or absf(thrown.y) > 0.4:
+		return "a dodge towards a cursor to the east went %s" % thrown
 	return ""
 
 ## The minimap: its geometry, its picture, and what its clicks do. Returns what went wrong, or an empty string.
