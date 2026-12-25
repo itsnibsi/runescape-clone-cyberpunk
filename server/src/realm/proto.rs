@@ -20,9 +20,13 @@ pub enum RealmMsg {
     /// Gate tells a region an authenticated player is arriving.
     Admit {
         session: u64,
-        name: String,
         key: String,
-        ip: String,
+        /// JSON-encoded `PlayerProfile`.
+        profile: Vec<u8>,
+        /// Account rank (see `ranks`).
+        rank: u8,
+        /// Remaining mute in ticks, `u64::MAX` for ever.
+        mute_ticks: Option<u64>,
     },
     AdmitOk {
         session: u64,
