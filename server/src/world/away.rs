@@ -129,7 +129,6 @@ impl World {
         player.inventory_dirty = true;
         player.worn_dirty = true;
         player.skills_dirty = true;
-        player.implants_dirty = true;
         player.cache_dirty = true;
         player.vars_dirty = synced;
         player.ride_sent = false;

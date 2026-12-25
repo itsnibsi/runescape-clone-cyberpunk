@@ -12,7 +12,7 @@ const TileSpaceOf := preload("res://scripts/tile_space.gd")
 ## `--make` (with `--at=` beside the workbench) takes some salvage to it and shows the make window.
 ## `--journal` shows the quest journal. `--map` opens the world map. `--commands` opens the help window. `--dev` opens the dev view in full. `--talk` shows Mara's first choices, `--line` their first line.
 ## `--gear` puts on one of everything wearable and shows the Equipment window.
-## `--implant` (with `--at=` beside Dr. Lask) buys the brace, uses Clamp and shows the Implants tab.
+## `--implant` (with `--at=` beside Dr. Lask) buys the brace, wears it and shows the Equipment window.
 ## `--shop` (with `--at=` near a stall) sells the nearest keeper a few things and shows the shop; `--sell` too shows its Sell tab.
 ## `--bank` (with `--at=` beside the ticket window) banks a few things and shows the bank on its equipment tab.
 ## `--skills` (with `--at=` beside a fishing spot) sets a few levels, fishes and shows the Skills window.
@@ -194,16 +194,19 @@ func run(args: PackedStringArray) -> void:
 		for id: int in world.npcs:
 			if world.npcs[id].name == "Dr. Lask":
 				conn.interact_npc(id, 0, false)
-		# Through what they say to the choice, and take the first.
-		var page: Control = world.slot_panels.equipment.implants
+		# Through what they say to the choice, and take the first (buy).
 		var give_up := Time.get_ticks_msec() + 30000
-		while Time.get_ticks_msec() < give_up and page.items.is_empty():
+		while Time.get_ticks_msec() < give_up and world.dialogue.visible:
 			await get_tree().create_timer(0.4).timeout
 			if world.dialogue.visible:
 				world.dialogue.key(KEY_1)
 				world.dialogue.key(KEY_SPACE)
+		var bag: Control = world.slot_panels.inventory
+		var brace: int = world._library.id_of("item.grip_brace")
+		for slot: int in bag.items:
+			if bag.items[slot].item == brace:
+				conn.equip(slot)
 		world.windows.show_window("equipment")
-		world.slot_panels.equipment.show_tab(1)
 		await get_tree().create_timer(2.0).timeout
 	if "--cache" in args:
 		for name: String in ["scrap_steel", "scrip 400", "copper_wire 12", "::die"]:

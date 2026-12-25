@@ -54,7 +54,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Contracts (Bounty Hunting): `shared/contracts.luau` (the table), `npcs/fixer.luau` (given, paid, dropped, markers), `skills/bounty.luau` (kills counted on `fell`); tests `server/src/world/bounty_tests.rs`.
 - Containers and items: rows declared in `content/data/core/containers.toml` (`shared/src/containers.rs`, `inventory.rs`); carried and ground items and the audit log `world::items`; `ui/inventory_panel.gd`, `scripts/ground_items.gd`. `docs/design/items.md`, `economy.md`.
 - Equipment: `world::equipment`; `content/ui/equipment.toml` with `ui/equipment_panel.gd`; worn gear drawn by `scripts/character.gd` from `client/models/neon/items/worn_*.tscn`.
-- Implants: `shared/src/implant.rs`, `world::implants`, script `content/scripts/server/npcs/lask.luau`, `ui/equipment_panel.gd`.
+- Combat legs and the triangle: `leg` on gear and fights (`shared/src/content/defs.rs`), `CombatStat::Leg`, `Combat.triangle` in `content/scripts/server/shared/combat.luau`. Implants were deleted (ADR 0042); Dr. Lask sells the brace as gear (`npcs/lask.luau`).
 - Bank: `world::stored`, `scripts/server/objects/bank.luau`, `ui/bank_panel.gd`. ADR 0012.
 - Shops: `content/data/shops.toml`, `scripts/server/shops/trade.luau` and `shared/prices.luau` (client copy `shared/src/shop.rs`),
   `world::shelf`, `ui/shop_panel.gd`.

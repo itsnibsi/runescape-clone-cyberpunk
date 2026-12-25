@@ -1,0 +1,33 @@
+# What a station can make (docs/design/ui-format.md), as the game shows it. `client/scripts/ui/make_panel.gd` makes
+# the lines and says what each takes and whether it can be made now.
+
+[window.make]
+place = "center"
+root = "frame"
+opens = "make"
+on_close = "make_close"
+
+[window.make.node]
+head = { type = "row", gap = "tight", children = ["heading", "shut"] }
+heading = { type = "label", style = "title", text = "Make", bind = "make.title", width = "fill" }
+shut = { type = "button", icon = "close", do = "close" }
+more = { type = "button", text = "Show more", do = "more" }
+rule = { type = "separator" }
+picks = { type = "amount", text = "Make", choices = [1, 5, 10, "all"] }
+
+[window.make.node.frame]
+type = "panel"
+style = "board"
+gap = "gap"
+width = 330
+children = ["head", "body", "more", "rule", "picks"]
+
+[window.make.node.body]
+type = "scroll"
+gap = "tight"
+children = ["lines"]
+
+[window.make.node.lines]
+type = "list"
+bind = "make.lines"
+gap = "tight"

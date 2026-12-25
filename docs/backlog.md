@@ -63,9 +63,9 @@ repeated here.
 - More Pleasant Acres quests, with XP rewards: a separate plan.
 
 ## Gameplay
-- Combat, left out (special attacks decided against, ADR 0041): incursions, the combat triangle, stab, slash and crush, Firmware (Prayer's counterpart), levels needed
-  for gear, recovering nails, creatures that shoot, and more weapons: today a shiv, a pry bar, a vibro blade and a nail gun.
-- **Implants become a combat style** (user, 2026-12-25): the Grip Brace is accuracy-only meanwhile. Design first (its own plan), with the combat triangle in mind.
+- Combat, left out (special attacks decided against, ADR 0041): incursions, stab, slash and crush, Firmware (Prayer's counterpart), levels needed
+  for gear, recovering nails, creatures that shoot, a Netrunning skill with ammo and quickhacks, and more weapons: today a shiv, a pry bar, a vibro blade, a nail gun and a signal jack.
+- **Weapon modifications** fitted to a weapon at a workbench (the customization implants used to be): needs item-on-item fitting, above. Cybernetics in `skills.md` is the intended maker skill.
 - **Freeze before the departure on later jumps** (user, 2026-12-16, `::jump`): the first jump is smooth; on following ones the game
   freezes at the origin before the dissolve starts (the arrival dissolve shows fine). Suspects: `prepare` reading nine squares' data and
   starting jobs in the `departing` frame, first-use of the scan-line shader, or the origin's squares being freed. Profile with

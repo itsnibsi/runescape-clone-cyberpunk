@@ -57,9 +57,6 @@ impl World {
                 h.u64(u64::from(b));
             }
             h.tile(p.pos);
-            for s in p.implants.items() {
-                h.u64(u64::from(s.item));
-            }
             h.u64(u64::from(p.run));
             h.u64(u64::from(p.riding));
             h.u64(p.busy);

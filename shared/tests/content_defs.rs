@@ -649,12 +649,10 @@ fn gear_must_be_worn_and_a_speed_belongs_to_a_weapon() {
 }
 
 #[test]
-fn implants_are_whole() {
-    let implant = |rest: &str| format!("[item.arm]\n{NAMED}{rest}\n");
-    let weightless = implant("implant = { slot = \"arms\", load = 0 }");
-    assert_one_error(&weightless, "item.arm", "load");
-    let stacked = implant("stackable = true\nimplant = { slot = \"arms\", load = 1 }");
-    assert_one_error(&stacked, "item.arm", "stack");
+fn a_leg_belongs_to_a_weapon() {
+    let hat = "[item.hat]\nname = \"C\"\nexamine = \"E\"\nactions = [\"Wear\"]\nwear = { slot = \"head\", model = \"w.tscn\" }\n\
+        gear = { armour = 3, leg = \"runner\" }\n";
+    assert_one_error(hat, "item.hat", "leg");
 }
 
 #[test]

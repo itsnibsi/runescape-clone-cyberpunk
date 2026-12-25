@@ -4,7 +4,7 @@ Every item has its own model and icon (`tools/blender/neon/items.py`). Still mis
 
 | What | Today | Wants |
 |---|---|---|
-| grip brace | shows on your own player only (implants are not told of others') | other players' braces, once a second human plays |
+| grip brace | shows on your own player when worn (the hands slot is not a shown slot) | other players' braces, once worn slots show to others |
 | hydraulic spreader | the substation cabinet's open door hides its jaws from the west | a stand that clears the door |
 | the Superintendent (npc) | the Shunter, half as big again | a body of its own: Concord's caretaker, with a desk's worth of tickets on it |
 | inspection gloves | the work gloves | white ones |

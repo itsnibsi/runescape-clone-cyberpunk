@@ -145,8 +145,6 @@ pub enum ClientEvent {
         added: Vec<GroundItem>,
         removed: Vec<u32>,
     },
-    /// Our fitted implants, by implant slot.
-    Implants(Vec<SlotItem>),
     /// Our XP in every stat, by stat number.
     Stats(Vec<u32>),
     /// Synced script variables, `(content id, value)`.
@@ -1140,9 +1138,9 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
         ServerMessage::Exhausted { added, removed } => {
             vec![ClientEvent::Exhausted { added, removed }]
         }
-        ServerMessage::Implants { items } => vec![ClientEvent::Implants(items)],
         // Retired: no server sends them.
-        ServerMessage::RunEnergy { .. }
+        ServerMessage::Implants { .. }
+        | ServerMessage::RunEnergy { .. }
         | ServerMessage::Adrenaline
         | ServerMessage::Cooldowns
         | ServerMessage::AbilityQueued

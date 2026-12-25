@@ -156,17 +156,6 @@
           "minimum": 0,
           "description": "Health restored by eating it; 0 for what cannot be eaten.",
           "default": 0
-        },
-        "implant": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/ImplantDef"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Set for what can be fitted as an implant."
         }
       },
       "required": [
@@ -257,39 +246,29 @@
           "minimum": 0,
           "maximum": 255,
           "default": 0
+        },
+        "leg": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Leg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The triangle leg of a weapon; left out, a shot is a lancer's and anything else a striker's."
         }
       },
       "description": "Fighting stats of a worn item. Only the main hand has a `speed`, in beats, and a `range`: a weapon with one shoots\nwhat is worn in the ammo slot, that many tiles."
     },
-    "ImplantDef": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "slot": {
-          "type": "string",
-          "description": "Name of a slot of `container.implants`.",
-          "x-slot": "container.implants"
-        },
-        "load": {
-          "type": "integer",
-          "format": "uint8",
-          "minimum": 0,
-          "maximum": 255,
-          "description": "What it takes of the capacity."
-        },
-        "accuracy": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0,
-          "description": "Percent added to the chance to hit.",
-          "default": 0
-        }
-      },
-      "required": [
-        "slot",
-        "load"
+    "Leg": {
+      "type": "string",
+      "enum": [
+        "striker",
+        "lancer",
+        "runner"
       ],
-      "description": "Where an implant goes and what it does there."
+      "description": "Which leg of the combat triangle a weapon or a creature stands on: striker (melee) beats lancer (ranged),\nlancer beats runner (netrunning), runner beats striker. As `combat_stat(target, \"leg\")` numbers it; 3 is none."
     },
     "NpcDef": {
       "type": "object",
@@ -661,6 +640,17 @@
           "minimum": 0,
           "description": "Health it gets back every beat, even in the middle of a fight.",
           "default": 0
+        },
+        "leg": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Leg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Its triangle leg, if it has one; unlegged creatures are neutral to the triangle."
         },
         "drops": {
           "$ref": "#/definitions/DropsDef"

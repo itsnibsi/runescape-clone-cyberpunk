@@ -23,7 +23,7 @@ Re-measure with `studio sim progression <skill> --from 1 --to 99` (Cooking and F
 | Cooking | Fabrication | **fish oil** (Cooking 10: one raw fish makes two) goes into the torch, drive unit, servo actuator, spreader and lance |
 | Fabrication | Cooking | **fish tins** (Fabrication 10: one scrap makes four) for the tinned dishes |
 | Cooking | combat | healing, 30 up to 690 a bite, scaling with the 10 life per level a character has |
-| Fabrication | combat and implants | armour, a blade, and power packs |
+| Fabrication | combat gear | armour, a blade, and power packs |
 
 Loop that makes you move between skills: Salvaging 20 → panel cells → Fabrication 20 power packs → (with Cooking 10 oil) Fabrication 30
 cutting torch → Salvaging 30. Fishing 20 needs the Fabrication 20 net; Fishing 30 the Fabrication 30 pot.

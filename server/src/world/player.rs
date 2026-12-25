@@ -34,7 +34,8 @@ pub struct PlayerProfile {
     /// By gear slot.
     pub worn: Vec<SlotItem>,
     pub bank: Vec<SlotItem>,
-    /// By implant slot.
+    /// Fitted implants in an old save, by the old implant slot: worn gear now, so joining puts each in its worn
+    /// slot if free, else carried. Always saved empty.
     pub implants: Vec<SlotItem>,
     /// Line stops walked to, by board id; `None` knows them all (an old save, a guest).
     pub known_stops: Option<Vec<u32>>,
@@ -160,7 +161,6 @@ pub struct Player {
     pub animating: Option<TileCoord>,
     /// Health, and whom they are fighting.
     pub creature: Creature,
-    pub implants: Container,
     /// When they may next speak to the whole world.
     pub world_ready: u64,
     /// Who whispered to them last, by canonical name.
@@ -173,8 +173,6 @@ pub struct Player {
     pub lost: Vec<shared::protocol::LostStack>,
     /// What they were last shown of it at a buy-back counter.
     pub lost_told: Vec<SlotItem>,
-    /// The client has not been told of the latest change.
-    pub implants_dirty: bool,
     pub cache: Option<RecoveryCache>,
     /// The client has not been told of the latest change.
     pub cache_dirty: bool,

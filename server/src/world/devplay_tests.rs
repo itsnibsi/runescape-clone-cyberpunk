@@ -20,7 +20,6 @@ fn item(name: &str, stackable: bool) -> ItemInfo {
         tradeable: true,
         gear: None,
         heal: 0,
-        implant: None,
     }
 }
 
@@ -114,7 +113,6 @@ fn kitted(dir: Option<&std::path::Path>) -> (TestWorld, ConnId) {
     let p = w.world.players.get_mut(&id).unwrap();
     p.bank.add(SCRIP, 900, true);
     p.worn.add(BAR, 1, false);
-    p.implants.add(BAR, 1, false);
     p.lost.push(shared::protocol::LostStack {
         item: SCRIP,
         count: 7,
@@ -184,7 +182,7 @@ fn reset_items_empties_every_holding_and_audits_each_item() {
     let saves = saved(&mut w, c, "::reset items");
     let p = player(&w, c);
     assert!(p.inventory.items().is_empty() && p.worn.items().is_empty());
-    assert!(p.bank.items().is_empty() && p.implants.items().is_empty());
+    assert!(p.bank.items().is_empty());
     assert!(p.cache.is_none() && p.lost.is_empty());
     assert!(fishing(&w, c) > 0);
     assert_eq!(p.vars.get(&QUEST), Some(&4));
@@ -193,7 +191,7 @@ fn reset_items_empties_every_holding_and_audits_each_item() {
         .flat_map(|s| &s.audit)
         .map(|a| (a.item, a.count, a.reason))
         .collect();
-    assert_eq!(lines, [(SCRIP, -957, "command"), (BAR, -5, "command")]);
+    assert_eq!(lines, [(SCRIP, -957, "command"), (BAR, -4, "command")]);
     assert!(saves.last().unwrap().snapshot().inventory.is_empty());
 }
 
@@ -262,7 +260,7 @@ fn a_savestate_brings_everything_back() {
         .flat_map(|s| &s.audit)
         .map(|a| (a.item, a.count))
         .collect();
-    assert_eq!(gained, [(SCRIP, 957), (BAR, 5)]);
+    assert_eq!(gained, [(SCRIP, 957), (BAR, 4)]);
 }
 
 #[test]
@@ -351,6 +349,7 @@ fn dog() -> SceneNpc {
                 guard: false,
                 each: false,
                 mends: 0,
+                leg: None,
                 always: vec![Drop {
                     item: BAR,
                     count: [1, 1],

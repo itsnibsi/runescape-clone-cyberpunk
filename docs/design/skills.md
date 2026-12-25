@@ -13,7 +13,7 @@ Strength, Defence, Constitution and Ranged (`combat.md`), levels 1 to 99 on the 
 |---|---|---|---|
 | Salvaging | pry bar, then cutting torch, hydraulic spreader, thermal lance | scrap, wire, spring steel, then one part per tier (solar cell to sealed core) | Fabrication |
 | Fishing | hand line, eel trap, fish net, cage pot, longline rig, drift trawl | raw fish, twelve kinds | Cooking |
-| Fabrication | the metals and parts; fish oil | the tools above, parts, armour, a blade, power packs, fish tins | Salvaging and Fishing (tools), Cooking (tins), combat and implants |
+| Fabrication | the metals and parts; fish oil | the tools above, parts, armour, a blade, power packs, fish tins | Salvaging and Fishing (tools), Cooking (tins), combat gear |
 | Excavation | site brush, then site pick; scrap steel, wire, spring steel | restored finds, to sell | takes from Salvaging and Fabrication |
 | Bounty Hunting | combat | scrip; markers for gauntlets, jerky, a mask | takes the combat skills and food |
 | Cooking | raw fish; fish tins | cooked and tinned fish, fish oil | healing in a fight; Fabrication (oil) |
@@ -192,8 +192,8 @@ combat level are shown. Virtual levels above 99 are out of scope for now.
 | Combat | Attack, Strength, Defence | same | melee |
 | Combat | Ranged | Ranged | firearms, bows, thrown |
 | Combat | **Netrunning** | Magic | quickhacks: damage, debuffs, utility, teleports via net relays |
-| Combat | Constitution | Constitution | life points, implant capacity |
-| Combat | **Firmware** | Prayer | protection and boost programs run off implant charge; trained by installing scavenged firmware |
+| Combat | Constitution | Constitution | life points |
+| Combat | **Firmware** | Prayer | protection and boost programs; trained by installing scavenged firmware |
 | Combat | **Drones** | Summoning | combat and utility drone companions |
 | Gathering | **Salvaging** | Mining | scrap metal, ore, components from wrecks and slag heaps |
 | Gathering | Woodcutting | same | the forests still exist; wood is valuable |
@@ -207,7 +207,7 @@ combat level are shown. Virtual levels above 99 are out of scope for now.
 | Artisan | Cooking | same | food (healing) |
 | Artisan | **Chemistry** | Herblore | stims, antitoxins, combat boosts |
 | Artisan | **Coding** | Runecrafting | writes quickhack chips that Netrunning consumes |
-| Artisan | **Cybernetics** | (new) | builds and installs implants |
+| Artisan | **Cybernetics** | (new) | builds weapon modifications and rigs (later work) |
 | Artisan | Construction | same | player hideout (later milestone) |
 | Support | **Parkour** | Agility | courses across rooftops and ruins, shortcuts |
 | Support | **Infiltration** | Thieving | pickpocketing, lockboxes, terminals, stalls |

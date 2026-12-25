@@ -192,6 +192,14 @@ station = "object.workbench"
 inputs = { "item.logic_board" = 1, "item.copper_wire" = 1 }
 output = "item.logic_module"
 
+[recipe.signal_jack.data]
+stat = "stat.fabrication"
+level = 15
+xp = 80
+station = "object.workbench"
+inputs = { "item.scrap_steel" = 2, "item.copper_wire" = 2, "item.servo_motor" = 1 }
+output = "item.signal_jack"
+
 [recipe.vibro_blade.data]
 stat = "stat.fabrication"
 level = 90

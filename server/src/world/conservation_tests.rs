@@ -25,7 +25,6 @@ fn item(stackable: bool, wear: Option<usize>) -> ItemInfo {
         tradeable: true,
         gear: None,
         heal: 0,
-        implant: None,
     }
 }
 

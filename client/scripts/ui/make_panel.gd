@@ -1,16 +1,13 @@
-extends PanelContainer
-## What a station can make, over the middle of the screen: a line for each thing with what it takes. A left click makes
-## the chosen amount, one at a time; right click offers the others. A line is dimmed until it can be made. What is far
-## above the player's level stays behind "Show all", so the window is no bigger than what matters now. The server
-## decides what happens; this asks through `conn`.
+extends "res://scripts/ui/built_window.gd"
+## What a station can make, over the middle of the screen, made from `content/ui/make.toml`: a line for each thing
+## with what it takes. A left click makes the chosen amount, one at a time; right click offers the others. A line is
+## dimmed until it can be made. What is far above the player's level stays behind "Show all", so the window is no
+## bigger than what matters now. The server decides what happens; this asks through `conn`. What the file cannot
+## say is here: the lines, what each takes, and how tall the window stands.
 
-const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const CloseButton := preload("res://scripts/ui/close_button.gd")
-const AmountRow := preload("res://scripts/ui/amount_row.gd")
 const ItemIcons := preload("res://scripts/ui/item_icons.gd")
 const ICON := 28.0
 const LINE := ICON + 8.0
-const WIDTH := 330.0
 ## Lines seen at once, the rest scroll; and how many of the next levels' things are shown before "Show all".
 const LINES := 6
 const NEXT := 2
@@ -18,54 +15,52 @@ const NEXT := 2
 const AROUND := 200.0
 const DIMMED := Color(1.0, 1.0, 1.0, 0.45)
 
-signal menu_requested(entries: Array, at: Vector2)
-## Something to carry out: making.
-signal chosen(entry: Dictionary)
+## The lines, and the scroll round them; kept up to date when the window is made again.
+var _list: Control
+var _scroll: ScrollContainer
+## How many a left click makes.
+var picks: AmountRow:
+	get:
+		return parts.picks
+var close_button: Button:
+	get:
+		return parts.shut
+var title_label: Label:
+	get:
+		return parts.heading
 
-## The `GameConnection`.
-var conn: Node
-
-var close_button := CloseButton.new()
-var title_label := Label.new()
-var picks := AmountRow.new("Make")
-
-var _library: RefCounted
-var _list := VBoxContainer.new()
-var _scroll := ScrollContainer.new()
-var _more := Button.new()  # shows what is still far off, or hides it again
+var _station := -1
 var _all_shown := false
 var _lines := {}  # name -> {button, note label, recipe}
 var _levels := {}  # skill name -> level
 var _held := {}  # item id -> how many are carried
 
 func _init(library: RefCounted) -> void:
-	_library = library
-	theme = UiTheme.theme()
-	theme_type_variation = &"BoardPanel"
+	super("make", library)
+	needs = {"frame": "panel", "heading": "label", "shut": "button", "body": "scroll",
+		"lines": "list", "more": "button", "picks": "amount"}
 	visible = false
-	var all := VBoxContainer.new()
-	all.custom_minimum_size.x = WIDTH
-	all.add_theme_constant_override(&"separation", UiTheme.GAP)
-	add_child(all)
-	all.add_child(UiTheme.header(title_label, close_button))
-	_list.add_theme_constant_override(&"separation", UiTheme.TIGHT)
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.add_child(_list)
-	all.add_child(_scroll)
-	_more.flat = true
-	_more.focus_mode = Control.FOCUS_NONE
-	_more.add_theme_color_override(&"font_color", UiTheme.DIM)
-	_more.pressed.connect(func() -> void:
-		_all_shown = not _all_shown
-		_refresh())
-	all.add_child(_more)
-	all.add_child(HSeparator.new())
-	all.add_child(picks)
-	close_button.pressed.connect(dismiss)
+	acted.connect(func(action: String) -> void:
+		if action == "more":
+			_all_shown = not _all_shown
+			_refresh())
+	rebuilt.connect(_wire)
+	_wire()
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
+
+## What the new controls need from here: the lines again, as they were.
+func _wire() -> void:
+	_list = parts.lines
+	_scroll = parts.body
+	if _station >= 0:
+		var was := visible
+		var all := _all_shown
+		_show_station(_station, false)
+		_all_shown = all
+		visible = was
+		_refresh()
 
 ## As tall as its lines, up to `LINES` of them or what the screen allows: the rest scrolls.
 func _fit() -> void:
@@ -76,40 +71,32 @@ func _fit() -> void:
 	_scroll.custom_minimum_size.y = minf(_list.get_combined_minimum_size().y, room)
 	reset_size()
 
-## No click or scroll on the panel reaches the world behind it.
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		accept_event()
-
 ## The server says the station with content id `station` is open.
 func open(station: int) -> void:
+	_show_station(station, true)
+
+func _show_station(station: int, ready_first: bool) -> void:
+	_station = station
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
 	_lines.clear()
+	var rows := []
 	var recipes: Array = _library.recipes(station) if _library != null else []
 	for recipe: Dictionary in recipes:
-		title_label.text = recipe.station_name
-		_add(recipe)
+		tell("make.title", recipe.station_name)
+		rows.append(_row(recipe))
+	fill_list("make.lines", rows)
 	picks.stop_typing()
 	visible = true
 	_all_shown = false
 	_scroll.scroll_vertical = 0
 	_refresh()
-	# What can be made now comes first. Only on opening: lines do not jump about while things are made.
-	var ready := _lines.keys().filter(func(name: String) -> bool: return not is_dimmed(name))
-	for i in ready.size():
-		_list.move_child(_lines[ready[i]].button, i)
-
-func close() -> void:
-	picks.stop_typing()
-	visible = false
-
-## Closed by the player, so the server is told.
-func dismiss() -> void:
-	close()
-	if conn != null:
-		conn.make_close()
+	if ready_first:
+		# What can be made now comes first. Only on opening: lines do not jump about while things are made.
+		var ready := _lines.keys().filter(func(name: String) -> bool: return not is_dimmed(name))
+		for i in ready.size():
+			_list.move_child(_lines[ready[i]].button, i)
 
 func show_carried(items: Array) -> void:
 	_held.clear()
@@ -122,7 +109,7 @@ func show_levels(levels: Dictionary) -> void:
 	_refresh()
 
 func title() -> String:
-	return title_label.text
+	return parts.heading.text
 
 func names() -> Array:
 	return _lines.keys()
@@ -142,16 +129,16 @@ func is_listed(name: String) -> bool:
 
 ## The button that shows the rest, for tests.
 func more_button() -> Button:
-	return _more
+	return parts.more
 
 ## The right-click menu of a line.
-func entries(name: String) -> Array:
+func line_entries(name: String) -> Array:
 	var recipe: Dictionary = _lines[name].recipe
 	var made: Dictionary = _library.item(recipe.output)
 	var target := {"kind": "item", "name": made.name, "examine": made.examine, "level": 0}
-	return picks.entries("Make", target, _make.bind(recipe.id))
+	return picks.entries("Make", target, _craft.bind(recipe.id))
 
-func _add(recipe: Dictionary) -> void:
+func _row(recipe: Dictionary) -> Button:
 	var made: Dictionary = _library.item(recipe.output)
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
@@ -177,15 +164,15 @@ func _add(recipe: Dictionary) -> void:
 	for part: Control in [icon, name_label, note]:
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(part)
-	button.pressed.connect(func() -> void: _make(picks.amount, recipe.id))
+	button.pressed.connect(func() -> void: _craft(picks.amount, recipe.id))
 	button.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 			button.accept_event()
-			menu_requested.emit(entries(made.name), button.get_global_mouse_position()))
-	_list.add_child(button)
+			menu_requested.emit(line_entries(made.name), button.get_global_mouse_position()))
 	_lines[made.name] = {"button": button, "note": note, "recipe": recipe}
+	return button
 
-func _make(amount: int, recipe: int) -> void:
+func _craft(amount: int, recipe: int) -> void:
 	chosen.emit({"kind": "panel", "run": func() -> void: conn.make(recipe, amount)})
 
 ## What each line says it takes, and whether it can be made now.
@@ -210,6 +197,6 @@ func _show_near() -> void:
 	var hidden := later.slice(NEXT)
 	for name: String in _lines:
 		_lines[name].button.visible = _all_shown or name not in hidden
-	_more.visible = not hidden.is_empty()
-	_more.text = "Show fewer" if _all_shown else "Show %d more, at higher levels" % hidden.size()
+	parts.more.visible = not hidden.is_empty()
+	parts.more.text = "Show fewer" if _all_shown else "Show %d more, at higher levels" % hidden.size()
 	_fit()

@@ -16,6 +16,7 @@ const EQUIPMENT: &str = include_str!("../../../content/ui/equipment.toml");
 const SHOP: &str = include_str!("../../../content/ui/shop.toml");
 const TRADE: &str = include_str!("../../../content/ui/trade.toml");
 const EXCHANGE: &str = include_str!("../../../content/ui/exchange.toml");
+const MAKE: &str = include_str!("../../../content/ui/make.toml");
 const BASE_THEME: &str = include_str!("../../../content/ui/base.toml");
 
 fn root() -> std::path::PathBuf {
@@ -290,6 +291,7 @@ fn the_order_things_are_written_in_does_not_matter() {
         ("ui/i.toml", MESSAGES),
         ("ui/j.toml", TRADE),
         ("ui/k.toml", EXCHANGE),
+        ("ui/m.toml", MAKE),
         ("ui/a.toml", BASE_THEME),
     ]);
     assert_eq!(again.unwrap(), ui);

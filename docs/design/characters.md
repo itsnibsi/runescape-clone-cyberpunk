@@ -67,4 +67,4 @@ The faction palette shows in signage, paint and one or two worn items, not in re
 ## Cybernetics
 Ordinary people wear ordinary modifications: a repaired hand, a lens, a jaw plate, a spine port, a breathing rig, a
 socket. High-end augmentation is the exception, not the default. Gear attachment points already exist (above), so a
-visible mod is a worn model like any other piece of gear; the implant *system* is in `items.md`. What is built today has no augmented models: this is a direction for the character pass.
+visible mod is a worn model like any other piece of gear; there is no implant system (ADR 0042), so what is built today has no augmented models: this is a direction for the character pass.

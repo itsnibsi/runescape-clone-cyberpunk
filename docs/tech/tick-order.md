@@ -43,7 +43,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
 8. **Views** (`stage_progress` first: whoever's vars changed gets the world of their new stage, `stages.rs`; then
    `stage_combat_views`, `stage_views` and one `stage_*_views` per system): combat events go first, so a
    death is seen by those who watched; then each recipient's `Visibility` and `Sync`, then what changed for them
-   (inventory, ground items, cache, implants, bank, shop, trade, Exchange, make window, stats, vars), then `Chat` last, so a
+   (inventory, ground items, cache, bank, shop, trade, Exchange, make window, stats, vars), then `Chat` last, so a
    speaker is announced before being heard.
 
 ## The runner

@@ -513,7 +513,7 @@ pub enum ServerMessage {
     AbilityRefused,
     /// Retired in protocol 48, with abilities and steering.
     Effect,
-    /// The recipient's fitted implants, by implant slot, when they change.
+    /// Retired (ADR 0042): fitted implants, by implant slot, when they change. No server sends it.
     Implants {
         items: Vec<SlotItem>,
     },

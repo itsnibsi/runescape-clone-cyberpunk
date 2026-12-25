@@ -222,6 +222,7 @@ const BUTTONS_DO: &[Action] = &[
     Action::Back,
     Action::Send,
     Action::Accept,
+    Action::More,
 ];
 
 const COMMON: &[&str] = &["type", "width", "height", "style", "tip"];
@@ -714,9 +715,9 @@ fn read_button(raw: RawNode, report: &mut Report<'_>) -> Option<Widget> {
         }
         (None, Some(action)) => {
             if !BUTTONS_DO.contains(&action) {
-                report
-                    .at("do")
-                    .wrong("a button can only do `close`, `trade` or `back`");
+                report.at("do").wrong(
+                    "a button can only do `close`, `trade`, `back`, `send`, `accept` or `more`",
+                );
                 return None;
             }
             if worn_when_shown.is_some() {

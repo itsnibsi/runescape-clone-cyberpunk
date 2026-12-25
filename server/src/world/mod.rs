@@ -71,9 +71,6 @@ mod exhaustion;
 mod facing_tests;
 #[cfg(test)]
 mod gather_tests;
-#[cfg(test)]
-mod implant_tests;
-mod implants;
 mod inspect;
 pub mod interaction;
 pub mod interest;
@@ -82,6 +79,8 @@ mod items;
 mod items_tests;
 #[cfg(test)]
 mod jump_tests;
+#[cfg(test)]
+mod leg_tests;
 #[cfg(test)]
 mod make_script_tests;
 #[cfg(test)]
@@ -591,7 +590,6 @@ impl World {
         self.stage_item_views(&mut out);
         self.stage_exhaustion_views(&mut out);
         self.stage_cache_views(&mut out);
-        self.stage_implant_views(&mut out);
         self.stage_bank_views(&mut out);
         self.stage_shop_views(&mut out);
         self.stage_trade_views(&mut out);

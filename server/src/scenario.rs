@@ -617,8 +617,8 @@ impl Run {
             }
             Expect::Worn { worn } => {
                 let id = self.key(worn)?;
-                let on = held(&snap.worn, id) + held(&snap.implants, id);
-                (on == 0).then(|| format!("{worn} is not worn or fitted"))
+                let on = held(&snap.worn, id);
+                (on == 0).then(|| format!("{worn} is not worn"))
             }
             Expect::Xp { skill, at_least } => {
                 let stats = StatTable::new(&self.content.defs).unwrap_or_default();

@@ -244,14 +244,6 @@ function move_to(x, y, level)
     return yield("move_to", x, y, level)
 end
 
-function fit_implant(item)
-    return yield("fit_implant", item)
-end
-
-function remove_implant(item)
-    return yield("remove_implant", item)
-end
-
 function owns(item)
     return yield("owns", item)
 end

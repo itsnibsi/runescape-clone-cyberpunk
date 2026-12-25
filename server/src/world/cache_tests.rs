@@ -38,7 +38,6 @@ fn item(name: &str, stackable: bool) -> ItemInfo {
         tradeable: true,
         gear: None,
         heal: 0,
-        implant: None,
     }
 }
 

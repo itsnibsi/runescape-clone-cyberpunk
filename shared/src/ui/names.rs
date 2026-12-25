@@ -1,6 +1,6 @@
 //! The names a file may use. Each list grows with the first window that needs more.
 
-use crate::containers::{BANK, EQUIPMENT, IMPLANTS, INVENTORY};
+use crate::containers::{BANK, EQUIPMENT, INVENTORY};
 use crate::content::ContainerDef;
 use crate::shop::SHOP_SLOTS;
 use serde::Deserialize;
@@ -40,11 +40,12 @@ name!(
 );
 name!(
     /// Something the server sends that opens and closes a window.
-    Event { Bank = "bank", Shop = "shop", Trade = "trade", Exchange = "exchange" }
+    Event { Bank = "bank", Shop = "shop", Trade = "trade", Exchange = "exchange", Make = "make" }
 );
 name!(
     /// What the client does by itself. `Trade` buys or sells what is picked in a shop or makes an Exchange offer, `Back` leaves a
-    /// skill's ladder, `Send` says what is typed, `Accept` accepts a trade with another player.
+    /// skill's ladder, `Send` says what is typed, `Accept` accepts a trade with another player, `More` shows or hides
+    /// what is far off in the make window.
     Action {
         Use = "use",
         Examine = "examine",
@@ -54,6 +55,7 @@ name!(
         Back = "back",
         Send = "send",
         Accept = "accept",
+        More = "more",
     }
 );
 name!(
@@ -98,6 +100,7 @@ name!(
         TradeWithdraw = "trade_withdraw",
         TradeDecline = "trade_decline",
         ExchangeClose = "exchange_close",
+        MakeClose = "make_close",
     }
 );
 name!(
@@ -105,8 +108,6 @@ name!(
     Data {
         InventorySlots = "inventory.slots",
         EquipmentSlots = "equipment.slots",
-        ImplantsSlots = "implants.slots",
-        ImplantsLoad = "implants.load",
         SkillsHealth = "skills.health",
         SkillsTotal = "skills.total",
         SkillsTiles = "skills.tiles",
@@ -155,6 +156,8 @@ name!(
         ExchangeGuide = "exchange.guide",
         ExchangeTotal = "exchange.total",
         ExchangeMoney = "exchange.money",
+        MakeTitle = "make.title",
+        MakeLines = "make.lines",
     }
 );
 
@@ -197,7 +200,8 @@ impl Intent {
             Intent::BankClose
             | Intent::ShopClose
             | Intent::TradeDecline
-            | Intent::ExchangeClose => Role::OnClose,
+            | Intent::ExchangeClose
+            | Intent::MakeClose => Role::OnClose,
         }
     }
 
@@ -224,13 +228,11 @@ impl Data {
         match self {
             Data::InventorySlots
             | Data::EquipmentSlots
-            | Data::ImplantsSlots
             | Data::BankSlots
             | Data::ShopSlots
             | Data::TradeMine
             | Data::TradeTheirs => Sort::Items,
-            Data::ImplantsLoad
-            | Data::SkillsHealth
+            Data::SkillsHealth
             | Data::SkillsTotal
             | Data::CharacterLevel
             | Data::CharacterHealth
@@ -253,7 +255,8 @@ impl Data {
             | Data::TradeWarning
             | Data::ExchangePicked
             | Data::ExchangeGoing
-            | Data::ExchangeRefusal => Sort::Words,
+            | Data::ExchangeRefusal
+            | Data::MakeTitle => Sort::Words,
             Data::CombatStyle
             | Data::CombatGunStyle
             | Data::CombatRetaliate
@@ -265,7 +268,8 @@ impl Data {
             | Data::JournalQuests
             | Data::MessagesLines
             | Data::ExchangeOffers
-            | Data::ExchangeFound => Sort::List,
+            | Data::ExchangeFound
+            | Data::MakeLines => Sort::List,
             Data::ShopEach
             | Data::ShopTotal
             | Data::ShopMoney
@@ -293,7 +297,6 @@ impl Data {
             // What is offered in a trade shows where it sits in its owner's inventory.
             Data::InventorySlots | Data::TradeMine | Data::TradeTheirs => Some(INVENTORY),
             Data::EquipmentSlots => Some(EQUIPMENT),
-            Data::ImplantsSlots => Some(IMPLANTS),
             Data::BankSlots => Some(BANK),
             _ => None,
         }

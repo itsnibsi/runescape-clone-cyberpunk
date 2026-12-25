@@ -14,6 +14,3 @@ closes_gaps = true
 slots = ["head", "body", "legs", "hands", "feet", "main_hand", "off_hand", "back", "neck", "ring", "ammo", "pocket"]
 shown = ["head", "main_hand", "off_hand", "back"]
 piles = ["ammo"]
-
-[container.implants]
-slots = ["neural", "ocular", "skeletal", "arms", "legs", "circulatory", "dermal", "os_core"]

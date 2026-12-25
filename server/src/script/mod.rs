@@ -266,16 +266,6 @@ pub const VERBS: &[Verb] = &[
         lua: "relocate",
         group: "entity",
     },
-    Verb {
-        name: "fit_implant",
-        lua: "fit_implant",
-        group: "implant",
-    },
-    Verb {
-        name: "remove_implant",
-        lua: "remove_implant",
-        group: "implant",
-    },
 ];
 
 pub struct ScriptSource {
@@ -394,10 +384,6 @@ pub enum Request {
         value: i32,
         default: i32,
     },
-    /// Fit one of this item from the inventory; answered yes or no.
-    FitImplant(u32),
-    /// Take this fitted item out into the inventory; answered yes or no.
-    RemoveImplant(u32),
     /// The player's level in a stat, answered with a number.
     Level(StatId),
     /// Move the NPC whose timer this is to another of its places.
@@ -487,6 +473,8 @@ pub enum CombatStat {
     Boost,
     /// Tiles it shoots; 0 fights hand to hand.
     Range,
+    /// Its triangle leg: 0 striker, 1 lancer, 2 runner, 3 none.
+    Leg,
 }
 
 impl CombatStat {
@@ -501,6 +489,7 @@ impl CombatStat {
             "speed" => CombatStat::Speed,
             "boost" => CombatStat::Boost,
             "range" => CombatStat::Range,
+            "leg" => CombatStat::Leg,
             _ => return None,
         })
     }
@@ -744,7 +733,6 @@ pub enum Held {
     Inventory,
     Bank,
     Equipment,
-    Implants,
 }
 
 impl Held {
@@ -754,7 +742,6 @@ impl Held {
             shared::containers::INVENTORY => Held::Inventory,
             shared::containers::BANK => Held::Bank,
             shared::containers::EQUIPMENT => Held::Equipment,
-            shared::containers::IMPLANTS => Held::Implants,
             _ => return None,
         })
     }

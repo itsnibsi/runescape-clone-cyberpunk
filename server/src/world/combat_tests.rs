@@ -45,6 +45,7 @@ pub(super) fn dog() -> Fight {
         guard: false,
         each: false,
         mends: 0,
+        leg: None,
         always: vec![Drop {
             item: BONE,
             count: [1, 1],
@@ -65,7 +66,6 @@ pub(super) fn item(name: &str) -> ItemInfo {
         tradeable: true,
         gear: None,
         heal: 0,
-        implant: None,
     }
 }
 
@@ -90,12 +90,12 @@ pub(super) fn scene(fight: Fight) -> Scene {
             armour: 0,
             speed: 3,
             range: 0,
+            leg: None,
         }),
         ..item("club")
     };
     let fish = ItemInfo {
         heal: 30,
-        implant: None,
         ..item("fish")
     };
     Scene {

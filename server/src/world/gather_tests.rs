@@ -42,7 +42,6 @@ pub(super) fn parts() -> (Scene, CollisionMap) {
         tradeable: true,
         gear: None,
         heal: 0,
-        implant: None,
     };
     for (key, id) in [
         ("item.scrap_steel", SCRAP),

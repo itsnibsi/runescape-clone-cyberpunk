@@ -24,18 +24,6 @@ pub fn gear_slot(name: &str) -> usize {
         .unwrap()
 }
 
-/// The place of an implant slot in the shipped layout.
-///
-/// # Panics
-/// On a name that is not a slot.
-#[must_use]
-#[expect(clippy::unwrap_used, reason = "a typo in a test is the failure report")]
-pub fn implant_slot(name: &str) -> usize {
-    shared::containers::Layout::shipped()
-        .implant_slot(name)
-        .unwrap()
-}
-
 /// The shipped scripts of the game's rules (fighting, shops, banks, trams), and the content they are checked against, read
 /// once.
 fn combat_scripts() -> Option<(ScriptHost, Option<u32>)> {
@@ -198,7 +186,8 @@ impl TestWorld {
         conn
     }
 
-    /// Queue a join of a character saved with `(implant slot, item)` pairs fitted.
+    /// Queue a join of a character from an old save, with `(old implant slot, item)` pairs fitted: joining
+    /// puts each in its worn slot if free, else carried.
     pub fn join_with_implants(&mut self, implants: &[(u8, u32)]) -> ConnId {
         let conn = self.join();
         if let Some(WorldInput::Join(_, profile)) = self.queued.last_mut() {

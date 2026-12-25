@@ -74,7 +74,8 @@ pub(super) fn snapshot_of(player: &Player) -> CharacterSnapshot {
             .into_iter()
             .collect(),
         cache: player.cache.clone(),
-        implants: player.implants.items(),
+        // Always empty now: fitted implants of old saves became worn gear when their owner last joined.
+        implants: Vec::new(),
         known_stops: Some(player.known_stops.iter().copied().collect()),
         lost: player.lost.clone(),
         ignored: player.ignored.iter().cloned().collect(),

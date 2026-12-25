@@ -15,6 +15,11 @@ Any two creatures can fight; all creatures are melee.
 - **Style:** says what a fight trains and adds levels while it is chosen (`STYLES` in `combat.luau`; Constitution gains either way). By hand: Accurate (Attack, +3),
   Aggressive (Strength, +3), Defensive (Defence, +3), Controlled (a third each, +1 each). With a gun: Accurate (Ranged, +3), Rapid (Ranged, shoots a beat sooner),
   Long range (Ranged and Defence by halves, +3 Defence, 2 tiles further). As in Old School RuneScape.
+- **Legs and the triangle:** a weapon stands on a leg (`leg` in its `gear`: striker, lancer or runner; left out, a
+  shot is a lancer's and anything else a striker's), and a creature may have one in `fight.leg` (the Superintendent
+  is a striker). Striker beats lancer beats runner beats striker: an attacker's chance gains or loses 10%
+  (`Combat.triangle`) only where both fighters have a leg; unlegged creatures are neutral both ways. The signal
+  jack is a runner at melee reach, training with the melee styles until a Netrunning skill exists (ADR 0042).
 - **Swings:** every `speed` beats: unarmed 4, otherwise the weapon's. Changing target keeps the timer. Acting on
   anything else ends the fight.
 - **Walking off** ends the fight; click the enemy to go back.
@@ -30,7 +35,7 @@ Any two creatures can fight; all creatures are melee.
 - **Death of an NPC:** its drops (the `always` table, then one pick from `main` by weight, `nothing` being a weight) fall
   where it stood, one player's alone for 100 beats (audit `npc_drop`; whose: "Credit and loot"). It comes back at home after `respawn` beats.
 - **Death of a player:** wake at full health at the nearest NPC marked `clinic = true` (same level first; the spawn if
-  there is none). Worn gear and implants stay on; everything carried goes into a recovery cache.
+  there is none). Worn gear stays on; everything carried goes into a recovery cache.
 - **Client:** a health bar over anyone hurt and hit splats drawn by kind (`HitKind`, `hit_badge.gd`): a badge shape and
   colour of its own for a hit and a miss.
 
@@ -89,8 +94,8 @@ One boss for five, in the lift shaft (`maps.md`, "Instances"). Everything about 
 - Cache audit reasons: `cache_store`, `cache_take`, `cache_lost`. Quest items go in too.
 
 ## Content
-`fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard, each, mends, drops = {
-always, main = [{ item, count, weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a worn
+`fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard, each, mends, leg, drops = {
+always, main = [{ item, count, weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed, leg }` on a worn
 item (`speed` only on a main-hand weapon, and required there); `heal` and `actions = ["Eat"]` on food. A creature with its
 own way of fighting binds `attack:<npc key>` in a script.
 
@@ -109,7 +114,7 @@ own way of fighting binds `attack:<npc key>` in a script.
 ## Intended (later parts)
 - Recovering ammunition, creatures that shoot.
 - **Special attacks:** a weapon's own strong blow, from a bar that refills.
-- **Combat triangle:** Melee > Ranged > Netrunning > Melee (affects accuracy and damage taken).
+- **Netrunning proper:** a skill, quickhacks and ammo, with more legged creatures for the triangle to bite on.
 - More boss mechanics.
 - **Firmware** protection programs (Prayer analogue).
 - **Death:** no full-loot PvP in M1.

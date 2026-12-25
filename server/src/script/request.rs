@@ -363,8 +363,6 @@ impl Keys {
                     default: var.default,
                 }
             }
-            "fit_implant" => Request::FitImplant(self.item(values.next())?),
-            "remove_implant" => Request::RemoveImplant(self.item(values.next())?),
             "relocate" => Request::Relocate,
             "level_of" => Request::Level(self.stat(values.next())?),
             "move_to" => {

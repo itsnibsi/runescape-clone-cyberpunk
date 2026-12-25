@@ -491,8 +491,6 @@ impl World {
                 Answer::Go
             }
             Request::Level(skill) => Answer::Number(i32::from(self.level(id, skill))),
-            Request::FitImplant(item) => Answer::Yes(self.fit_implant(id, item)),
-            Request::RemoveImplant(item) => Answer::Yes(self.remove_implant(id, item)),
             Request::MoveTo { x, y, level } => {
                 Answer::Yes(self.move_by_script(id, TileCoord::new(x, y, level), out))
             }
@@ -663,7 +661,6 @@ fn row(player: &Player, held: Held) -> &Container {
         Held::Inventory => &player.inventory,
         Held::Bank => &player.bank,
         Held::Equipment => &player.worn,
-        Held::Implants => &player.implants,
     }
 }
 
@@ -672,7 +669,6 @@ fn row_mut(player: &mut Player, held: Held) -> &mut Container {
         Held::Inventory => &mut player.inventory,
         Held::Bank => &mut player.bank,
         Held::Equipment => &mut player.worn,
-        Held::Implants => &mut player.implants,
     }
 }
 

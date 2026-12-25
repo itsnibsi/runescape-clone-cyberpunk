@@ -26,6 +26,21 @@ function Combat.max_hit(strength_level: number, weapon_damage: number): number
     return math.max(1, (strength_level + 8) * (weapon_damage + 64) // 64)
 end
 
+-- The triangle: striker (0) beats lancer (1) beats runner (2) beats striker. Percent added to the attacker's
+-- chance to hit: TRIANGLE when its leg beats the defender's, -TRIANGLE when it loses, 0 between equal legs or
+-- where either fighter has none (3).
+local TRIANGLE = 10
+function Combat.triangle(attack_leg: number, defence_leg: number): number
+    if attack_leg > 2 or defence_leg > 2 or attack_leg == defence_leg then
+        return 0
+    end
+    -- The legs run in a ring, each beating the next one round from striker.
+    if (defence_leg - attack_leg) % 3 == 1 then
+        return TRIANGLE
+    end
+    return -TRIANGLE
+end
+
 -- One blow from `attacker` at `target`: `power` percent of the largest ordinary hit, `bonus` added to its accuracy.
 -- Whether it landed.
 function Combat.blow(attacker: any, target: any, power: number, bonus: number): boolean
@@ -35,7 +50,8 @@ function Combat.blow(attacker: any, target: any, power: number, bonus: number): 
         combat_stat(target, "defence"),
         combat_stat(target, "armour")
     )
-    permille = math.min(1000, permille * (100 + combat_stat(attacker, "boost")) // 100)
+    local edge = Combat.triangle(combat_stat(attacker, "leg"), combat_stat(target, "leg"))
+    permille = math.clamp(permille * (100 + combat_stat(attacker, "boost") + edge) // 100, 0, 1000)
     if not chance(permille) then
         hp.strike(target, 0, "miss")
         return false

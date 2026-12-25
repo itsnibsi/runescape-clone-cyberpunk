@@ -109,8 +109,6 @@ static func _npc_category(def: Dictionary) -> String:
 	return "people" if str(def.get("model", "")).begins_with("characters/") else "creatures"
 
 static func _item_category(def: Dictionary) -> String:
-	if int(def.get("implant_slot", -1)) >= 0:
-		return "implants"
 	if int(def.get("wear_slot", -1)) >= 0:
 		return "gear"
 	if int(def.get("heal", 0)) > 0:

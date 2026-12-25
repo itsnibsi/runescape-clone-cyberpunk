@@ -712,8 +712,8 @@ fn has_and_exchange_may_name_a_container() {
         has(Held::Bank)
     );
     assert_eq!(
-        first("has('item.plank', 2, 'container.implants')"),
-        has(Held::Implants)
+        first("has('item.plank', 2, 'container.equipment')"),
+        has(Held::Equipment)
     );
     assert_eq!(
         first("exchange{ give = { ['item.plank'] = 1 }, container = 'container.bank' }"),

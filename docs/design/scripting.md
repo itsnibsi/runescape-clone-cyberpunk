@@ -35,7 +35,7 @@ What a handler may call depends on how it was started. Calling a verb where it i
 |---|---|---|---|---|---|
 | `say`, `options` | yes | no | no | no | no |
 | `wait_ticks`, `wait_until` | yes | yes | yes | no | no |
-| Player verbs (messages, items, vars, XP, implants, `move_to`) | yes | yes | no | no | player's only |
+| Player verbs (messages, items, vars, XP, `move_to`) | yes | yes | no | no | player's only |
 | Creature verbs (`hp.*`, `combat_stat`, `random`, `chance`...) | yes | yes | yes | no | yes |
 | `open_bank`, `open_shop` | yes | yes | no | no | player's only |
 | `animate` | no | yes (shows in `work`/`make`) | does nothing | no | no |
@@ -171,15 +171,14 @@ out. It cannot call a verb, and answers are cached by name and arguments, so it 
 | `hit_chance` | attack level, accuracy, defence level, armour | thousandths |
 | `max_hit` | strength level, weapon damage | hit points |
 | `buy_price`, `sell_price` | an item's value | Scrip for one |
-| `implant_capacity` | Constitution level | the most implant load that fits |
 | `style_bonus` | style, how far the weapon shoots, what is asked (0 Attack or Ranged, 1 Strength, 2 Defence, 3 beats faster, 4 tiles further) | what the style adds |
+| `triangle` | attacker's leg, defender's leg (0 striker, 1 lancer, 2 runner, 3 none) | percent added to the attacker's chance to hit |
 | `kill_credit` | damage somebody did, the creature's health, tiles from where it fell | 1 if the kill counts for them |
 | `buy_back_price` | value, the counter's `buy_back` | Scrip for one |
 
 The names are fixed in `FORMULAS` (`shared/src/content/typings.rs`); shipped scripts must bind all of them or a server test fails.
 Scripts do not call formulas: they call the same plain function from `shared/`. `shared::combat` keeps client display
-copies of `max_hit`, `combat_level` and the three prices, `shared::implant` one of `implant_capacity`; tests compare the prices
-and the capacity.
+copies of `max_hit`, `combat_level` and the three prices; tests compare them.
 
 ## Event tables and handles
 
@@ -215,7 +214,7 @@ In `on_npc` the NPC speaks `say`; in `on_object` the lines are the player's own.
 
 ### Items
 
-`container` is `container.inventory` (default), `container.bank`, `container.equipment` or `container.implants`.
+`container` is `container.inventory` (default), `container.bank` or `container.equipment`.
 
 | Call | Does |
 |---|---|
@@ -248,7 +247,6 @@ run next waits or ends, so a turn is written together.
 | `add_xp(stat, amount)` | 1 to 1,000,000 |
 | `move_to(x, y, level)` | Stands the player there at once; `false` if blocked or unmapped |
 | `enter_instance(key)`, `leave_instance()` | Into the group's own copy of a place: `"ok"`, `"full"` or `"shut"`; out by its door, `false` if in none (`maps.md`, "Instances") |
-| `fit_implant(item)`, `remove_implant(item)` | Move between pack and implant slot; return whether it worked |
 
 ### Creatures and fights
 

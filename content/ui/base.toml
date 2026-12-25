@@ -171,10 +171,6 @@ gear_slot_count = { type = "gear_count" }
 gear_slot_name = { type = "tiny", color = "#b3a998bf" }
 # The box of one that holds something.
 gear_slot_filled = { frame = "sunk" }
-implant_slot = { frame = "sunk" }
-implant_slot_count = { type = "gear_count" }
-implant_slot_name = { type = "minute", color = "#b3a998bf" }
-implant_slot_filled = { frame = "sunk_charge" }
 slot_selected = { frame = "amber_ring" }
 slot_flagged = { frame = "flag_ring" }
 drag_source = { frame = "drag_source" }

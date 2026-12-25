@@ -54,7 +54,6 @@ fn world(burn: u8) -> TestWorld {
             tradeable: true,
             gear: None,
             heal: 0,
-            implant: None,
         };
         (id_of(key), info)
     });

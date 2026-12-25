@@ -217,6 +217,7 @@ impl Intent {
             },
             Intent::TradeDecline => ClientMessage::TradeDecline,
             Intent::ExchangeClose => ClientMessage::ExchangeClose,
+            Intent::MakeClose => ClientMessage::MakeClose,
         })
     }
 }

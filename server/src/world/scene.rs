@@ -3,7 +3,9 @@
 
 use shared::collision::CollisionMap;
 use shared::containers::Layout;
-use shared::content::{Content, Data, FightDef, GearDef, MakeDef, NpcDef, VarValue, gather_of};
+use shared::content::{
+    Content, Data, FightDef, GearDef, Leg, MakeDef, NpcDef, VarValue, gather_of,
+};
 use shared::coords::TileCoord;
 use shared::map::{Condition, WorldMap};
 use shared::reach::Footprint;
@@ -95,6 +97,8 @@ pub struct Fight {
     pub each: bool,
     /// Health it gets back every beat of a fight.
     pub mends: u32,
+    /// Its triangle leg, if it has one.
+    pub leg: Option<Leg>,
     pub always: Vec<Drop>,
     pub main: Vec<Drop>,
     /// Weight of the main table's "nothing".
@@ -174,17 +178,6 @@ pub struct ItemInfo {
     pub gear: Option<GearDef>,
     /// Health restored by eating it.
     pub heal: u32,
-    pub implant: Option<Implant>,
-}
-
-/// What a fitted implant is to the world.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Implant {
-    /// The place in the implant container.
-    pub slot: usize,
-    pub load: u8,
-    /// Percent added to the chance to hit.
-    pub accuracy: u32,
 }
 
 /// What the world needs to know of a script variable.
@@ -412,13 +405,6 @@ impl Scene {
                     tradeable: def.tradeable,
                     gear: def.gear,
                     heal: def.heal,
-                    implant: def.implant.as_ref().and_then(|i| {
-                        Some(Implant {
-                            slot: layout.implant_slot(&i.slot)?,
-                            load: i.load,
-                            accuracy: i.accuracy,
-                        })
-                    }),
                 };
                 Some((content.ids.id(key)?, info))
             })
@@ -648,6 +634,7 @@ fn fight(content: &Content, def: &FightDef, level: u32) -> Fight {
         guard: def.guard,
         each: def.each,
         mends: def.mends,
+        leg: def.leg,
         always: lines(&def.drops.always),
         main: lines(&def.drops.main),
         nothing: def.drops.nothing,

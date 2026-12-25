@@ -270,7 +270,7 @@ From the project brief: what the game is meant to be. The rest of this file desc
 
 ### User interface
 #### Layout system
-- **Movable windows:** every panel (inventory, equipment/implants, skills, quest journal,
+- **Movable windows:** every panel (inventory, equipment, skills, quest journal,
   minimap, chat, XP tracker, combat target info) can be dragged, resized, snapped to edges and
   other windows, and grouped as tabs. A **lock interface** toggle prevents accidental moves.
 - **Layout presets** are saved to the player profile on the server, so they follow the account. Ship a sensible
@@ -287,7 +287,7 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - Dark, slightly see-through faces; muted amber only for what is selected, hovered or being edited.
 - **Recovered-OS framing** (2026-12-20, `../world/art-direction.md`): the interface is technology from the old
   civilization, still running, not a clean modern app. Cold charcoal faces; cyan `#00D9D0` only as a 1 px hairline
-  on the active/focused panel and for implant/tech readouts, never on every bar; mono data labels as micro-labels
+  on the active/focused panel and for tech readouts, never on every bar; mono data labels as micro-labels
   under the familiar title; amber stays for selection, hover and editing. Readability first (detail in > Look).
 - Typography must be legible first: Inter; the condensed and monospaced faces only for titles and screen text.
 - One theme (`content/ui/base.toml`) plus 9-slice textures, so every panel shares one look.

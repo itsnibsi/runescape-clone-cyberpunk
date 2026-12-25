@@ -88,9 +88,7 @@ impl Document {
             }
         });
         let items = defs.items.iter().map(|(key, d)| {
-            let category = if d.implant.is_some() {
-                "implants"
-            } else if d.wear.is_some() {
+            let category = if d.wear.is_some() {
                 "gear"
             } else if d.heal > 0 {
                 "food"

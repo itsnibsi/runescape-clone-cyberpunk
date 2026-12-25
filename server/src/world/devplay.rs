@@ -137,7 +137,21 @@ impl World {
         holds("inventory", &to.inventory, self.layout.inventory)?;
         holds("gear", &to.worn, self.layout.equipment.slot_count())?;
         holds("bank", &to.bank, self.layout.bank)?;
-        holds("implants", &to.implants, self.layout.implants.slot_count())?;
+        // What an old savestate had fitted is worn gear now (see joining): where each would go, worked out
+        // before the player is borrowed.
+        let fitted: Vec<(u32, u32, Option<usize>, bool)> = to
+            .implants
+            .iter()
+            .map(|s| {
+                let info = self.item_info.get(&s.item);
+                (
+                    s.item,
+                    s.count,
+                    info.and_then(|i| i.wear),
+                    info.is_some_and(|i| i.stackable),
+                )
+            })
+            .collect();
         let was = snapshot_of(player);
         let (had, has) = (owned(&was), owned(to));
         if let Some(item) = has.keys().find(|i| !self.item_info.contains_key(i)) {
@@ -186,11 +200,27 @@ impl World {
         player.inventory = Container::from_items(self.layout.inventory, &to.inventory);
         player.worn = Container::from_items(self.layout.equipment.slot_count(), &to.worn);
         player.bank = Container::from_items(self.layout.bank, &to.bank);
-        player.implants = Container::from_items(self.layout.implants.slot_count(), &to.implants);
+        for (item, count, slot, stackable) in fitted {
+            let free = slot.filter(|s| player.worn.get(*s).is_none());
+            let placed = match free {
+                Some(s) => player
+                    .worn
+                    .put(s, shared::inventory::ItemStack { item, count }),
+                None => {
+                    player.inventory.add(item, count, stackable)
+                        || player.bank.add(item, count, true)
+                }
+            };
+            if !placed {
+                tracing::warn!(
+                    item,
+                    "a fitted implant from an old savestate had nowhere to go"
+                );
+            }
+        }
         player.inventory_dirty = true;
         player.worn_dirty = true;
         player.bank_dirty = true;
-        player.implants_dirty = true;
         player.cache = to.cache.clone();
         player.cache_dirty = true;
         player.lost = to.lost.clone();

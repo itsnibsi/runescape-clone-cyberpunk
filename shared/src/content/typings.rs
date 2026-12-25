@@ -31,11 +31,6 @@ pub const FORMULAS: &[Formula] = &[
         about: "attack, strength, defence, constitution, ranged levels: one number for how dangerous a fighter is",
     },
     Formula {
-        name: "implant_capacity",
-        args: 1,
-        about: "a Constitution level: the most implant load that can be fitted",
-    },
-    Formula {
         name: "hit_chance",
         args: 4,
         about: "attack level, accuracy, defence level, armour: the chance in thousandths that an attack lands",
@@ -69,6 +64,11 @@ pub const FORMULAS: &[Formula] = &[
         name: "style_bonus",
         args: 3,
         about: "a combat style, how far the weapon shoots (0 for melee), what is asked (0 Attack or Ranged, 1 Strength, 2 Defence, 3 beats faster, 4 tiles further): what the style adds",
+    },
+    Formula {
+        name: "triangle",
+        args: 2,
+        about: "attacker's leg, defender's leg (0 striker, 1 lancer, 2 runner, 3 none): percent added to the attacker's chance to hit",
     },
 ];
 
@@ -198,7 +198,7 @@ declare hp: {{
     max: (target: Handle | number) -> number,
     heal: (target: Handle | number, amount: number) -> number,
     strike: (target: Handle | number, amount: number, kind: ("hit" | "miss")?) -> number }}
-declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range"): number
+declare function combat_stat(target: Handle | number, stat: "attack" | "strength" | "defence" | "accuracy" | "damage" | "armour" | "speed" | "boost" | "range" | "leg"): number
 declare function mark(target: Handle | number, beats: number, reach: number?): ()
 declare function on_mark(target: Handle | number): boolean
 declare function noise(tiles: number): number
@@ -213,15 +213,13 @@ declare function move_to(x: number, y: number, level: number): boolean
 declare function level_of(stat: {stats}): number
 declare function on_npc_timer(npc: NpcKey, name: string, beats: {{ number }}, run: () -> ()): ()
 declare function relocate(): boolean
-declare function fit_implant(item: ItemKey): boolean
-declare function remove_implant(item: ItemKey): boolean
 declare function say(text: string): ()
 declare function options(first: string | Option, ...: string | Option): number
 declare function message(text: string): ()
 declare function wait_ticks(ticks: number): ()
 declare function def(key: string): {{ key: string, name: string?, [string]: any }}
 declare function all(kind: string): {{ string }}
-declare function has(item: ItemKey, count: number?, container: "container.inventory" | "container.bank" | "container.equipment" | "container.implants"?): boolean
+declare function has(item: ItemKey, count: number?, container: "container.inventory" | "container.bank" | "container.equipment"?): boolean
 declare function owns(item: ItemKey): boolean
 declare function room(item: ItemKey): boolean
 declare function tool(item: ItemKey): boolean

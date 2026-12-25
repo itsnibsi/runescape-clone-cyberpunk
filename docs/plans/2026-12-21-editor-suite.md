@@ -59,4 +59,4 @@ Start the game, press the editor key, move a lamp and a stall, paint terrain, sa
 
 ## Log
 - 2026-12-22 pieces 1 to 3 (map editor, world tools, data editor with scripts) are built; piece 4, the interface, is `2026-12-22-ui-from-data.md`, not started.
-- 2026-12-25 piece 4 built via the UI plans (the UI editor plan is closed, in git); the step 8 remainder is tracked in `2026-12-22-ui-from-data.md`. Piece 5 (shared editor polish) remains.
+- 2026-12-25 piece 4 built via the UI plans (the UI editor plan is closed, in git). The UI-from-data remainder is closed the same day: the make window moved to `content/ui/make.toml`, and dialogue, departures, options, help, login, the `Esc` screen, ribbon and tracker stay hand-written by decision (custom drawing or client-local controls; `ui-format.md`, "What stays hand-written"). Piece 5 (shared editor polish) remains.

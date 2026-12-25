@@ -42,7 +42,6 @@ fn world_on(fight: Fight, map: CollisionMap) -> TestWorld {
         tradeable: true,
         gear: None,
         heal: 0,
-        implant: None,
     };
     let gun = ItemInfo {
         wear: Some(gear_slot("main_hand")),

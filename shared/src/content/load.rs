@@ -776,15 +776,10 @@ impl Loader {
                         problems
                             .push((key.clone(), "a range belongs to a main-hand weapon".into()));
                     }
+                    if gear.leg.is_some() && !weapon {
+                        problems.push((key.clone(), "a leg belongs to a main-hand weapon".into()));
+                    }
                 }
-            }
-            if let Some(implant) = &item.implant
-                && layout.implants.slot_named(&implant.slot).is_none()
-            {
-                problems.push((
-                    key.clone(),
-                    format!("no implant slot called {:?}", implant.slot),
-                ));
             }
         }
         for (key, message) in problems {
@@ -1007,14 +1002,6 @@ const STANDARD_ITEM_OPTIONS: [&str; 2] = ["Use", "Drop"];
 const WEAR_OPTIONS: [&str; 2] = ["Wear", "Equip"];
 
 fn check_item_actions(def: &super::ItemDef) -> Result<(), String> {
-    if let Some(implant) = &def.implant {
-        if implant.load == 0 {
-            return Err("an implant has a load of at least 1".into());
-        }
-        if def.stackable || def.wear.is_some() || def.heal > 0 {
-            return Err("an implant does not stack, and is neither worn nor used up".into());
-        }
-    }
     let eaten = def.actions.iter().any(|a| a == "Eat");
     if eaten && def.heal == 0 {
         return Err("something eaten needs a heal".into());

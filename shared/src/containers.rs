@@ -1,5 +1,5 @@
-//! The rows of item slots a character has, declared in `content/data/core/containers.toml`: the pack, the bank, what is
-//! worn and what is fitted. [`Layout`] is what the engine reads from them. A slot is a place in its container; items
+//! The rows of item slots a character has, declared in `content/data/core/containers.toml`: the pack, the bank and
+//! what is worn. [`Layout`] is what the engine reads from them. A slot is a place in its container; items
 //! name the slot they fit (`wear.slot = "main_hand"`).
 //!
 //! The rules that are still Rust name two worn slots, [`MAIN_HAND`] (it holds the weapon) and [`AMMO`] (it holds a
@@ -10,7 +10,6 @@ use crate::content::{ContainerDef, Defs};
 pub const INVENTORY: &str = "container.inventory";
 pub const BANK: &str = "container.bank";
 pub const EQUIPMENT: &str = "container.equipment";
-pub const IMPLANTS: &str = "container.implants";
 
 /// The worn slot that holds the weapon.
 pub const MAIN_HAND: &str = "main_hand";
@@ -25,7 +24,6 @@ pub struct Layout {
     /// Whether the bank has no gaps.
     pub bank_closes_gaps: bool,
     pub equipment: ContainerDef,
-    pub implants: ContainerDef,
 }
 
 /// The shipped layout.
@@ -36,7 +34,7 @@ impl Default for Layout {
 }
 
 impl Layout {
-    /// The four containers of `defs`. Fails when one is missing or the engine's two named slots are not worn slots.
+    /// The three containers of `defs`. Fails when one is missing or the engine's two named slots are not worn slots.
     pub fn new(defs: &Defs) -> Result<Layout, String> {
         let get = |key: &str| {
             defs.containers
@@ -49,16 +47,14 @@ impl Layout {
                 return Err(format!("{EQUIPMENT} must have a slot called {slot}"));
             }
         }
-        let implants = get(IMPLANTS)?.clone();
-        if equipment.slots.is_empty() || implants.slots.is_empty() {
-            return Err(format!("{EQUIPMENT} and {IMPLANTS} have named slots"));
+        if equipment.slots.is_empty() {
+            return Err(format!("{EQUIPMENT} has named slots"));
         }
         Ok(Layout {
             inventory: get(INVENTORY)?.slot_count(),
             bank: get(BANK)?.slot_count(),
             bank_closes_gaps: get(BANK)?.closes_gaps,
             equipment,
-            implants,
         })
     }
 
@@ -86,18 +82,12 @@ impl Layout {
             bank: 240,
             bank_closes_gaps: true,
             equipment: ContainerDef::default(),
-            implants: ContainerDef::default(),
         })
     }
 
     /// The place of a worn slot by name.
     pub fn gear_slot(&self, name: &str) -> Option<usize> {
         self.equipment.slot_named(name)
-    }
-
-    /// The place of an implant slot by name.
-    pub fn implant_slot(&self, name: &str) -> Option<usize> {
-        self.implants.slot_named(name)
     }
 
     /// Where the weapon is worn.
@@ -116,7 +106,7 @@ impl Layout {
         name.is_some_and(|name| self.equipment.piles.contains(name))
     }
 
-    /// A slot's name as the player reads it: `main_hand` is "Main hand", `os_core` is "Os core".
+    /// A slot's name as the player reads it: `main_hand` is "Main hand".
     pub fn label(container: &ContainerDef, slot: usize) -> String {
         let name = container.slots.get(slot).map_or("", String::as_str);
         let mut words = name.split('_');
@@ -140,11 +130,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_shipped_layout_is_the_pack_the_bank_what_is_worn_and_what_is_fitted() {
+    fn the_shipped_layout_is_the_pack_the_bank_and_what_is_worn() {
         let layout = Layout::shipped();
         assert_eq!((layout.inventory, layout.bank), (28, 240));
         assert_eq!(layout.equipment.slot_count(), 12);
-        assert_eq!(layout.implants.slot_count(), 8);
         assert_eq!(layout.main_hand(), 5);
         assert_eq!(layout.ammo(), 10);
         assert!(layout.bank_closes_gaps);
@@ -153,7 +142,6 @@ mod tests {
             (true, false)
         );
         assert_eq!(layout.gear_slot("head"), Some(0));
-        assert_eq!(layout.implant_slot("os_core"), Some(7));
         assert_eq!(layout.gear_slot("tail"), None);
     }
 
@@ -161,8 +149,7 @@ mod tests {
     fn slots_read_as_words() {
         let layout = Layout::shipped();
         assert_eq!(Layout::label(&layout.equipment, 5), "Main hand");
-        assert_eq!(Layout::label(&layout.implants, 7), "Os core");
-        assert_eq!(Layout::label(&layout.implants, 99), "");
+        assert_eq!(Layout::label(&layout.equipment, 99), "");
     }
 
     #[test]
@@ -187,13 +174,6 @@ mod tests {
                 EQUIPMENT,
                 ContainerDef {
                     slots: vec!["head".into(), "ammo".into()],
-                    ..Default::default()
-                },
-            ),
-            (
-                IMPLANTS,
-                ContainerDef {
-                    slots: vec!["neural".into()],
                     ..Default::default()
                 },
             ),

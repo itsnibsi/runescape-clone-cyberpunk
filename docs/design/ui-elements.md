@@ -36,7 +36,7 @@ Status: **Built** (in the game), **Planned** (decided, not built), **Backlog** (
 |---|---|---|
 | Minimap | compass, run orb, click to walk, scroll to zoom | Built: world map button under the compass, local-time clock under the run orb |
 | Vitals | health as a bar at the bottom; run as an orb on the minimap | Built; effect icons with timers above the bar |
-| Effects strip | helpful, harmful, implant, with time left | Built; icons with timers Planned |
+| Effects strip | helpful, harmful, with time left | Built; icons with timers Planned |
 | Enemy strip | name, level, health bar with number, effects | Built |
 | Hits over heads | damage, critical, blocked, heal, bleed, miss | Built |
 | Low life warning | off, red rim breathing | Built |
@@ -49,7 +49,7 @@ Status: **Built** (in the game), **Planned** (decided, not built), **Backlog** (
 ## Panels
 | Element | States | Status |
 |---|---|---|
-| Inventory, equipment (gear and implants), skills, combat, character | normal, scrolling when small | Built |
+| Inventory, equipment (gear), skills, combat, character | normal, scrolling when small | Built |
 | Quest journal and quest book | not started, under way, finished | Built |
 | Dialogue | line, up to five options, locked options in grey | Built |
 | Bank | normal, search; tabs, placeholders | Built; tabs and placeholders Backlog |

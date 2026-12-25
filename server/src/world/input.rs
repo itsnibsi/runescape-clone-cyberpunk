@@ -225,6 +225,36 @@ impl World {
             }
         }
         self.social_joined(id, &profile.name);
+        // Implants are worn gear now: what an old save had fitted is worn in its slot if that is free, else
+        // carried, else banked, so nothing is lost in the change.
+        let mut worn = Container::from_items(self.layout.equipment.slot_count(), &profile.worn);
+        let mut inventory = Container::from_items(self.layout.inventory, &profile.inventory);
+        let mut bank = Container::from_items(self.layout.bank, &profile.bank);
+        for fitted in &profile.implants {
+            let info = self.item_info.get(&fitted.item);
+            let slot = info.and_then(|i| i.wear).filter(|s| worn.get(*s).is_none());
+            let stackable = info.is_some_and(|i| i.stackable);
+            let placed = match slot {
+                Some(s) => worn.put(
+                    s,
+                    shared::inventory::ItemStack {
+                        item: fitted.item,
+                        count: fitted.count,
+                    },
+                ),
+                None => {
+                    inventory.add(fitted.item, fitted.count, stackable)
+                        || bank.add(fitted.item, fitted.count, true)
+                }
+            };
+            if !placed {
+                tracing::warn!(
+                    character = profile.character_id,
+                    item = fitted.item,
+                    "a fitted implant from an old save had nowhere to go"
+                );
+            }
+        }
         self.players.insert(
             id,
             Player {
@@ -249,13 +279,13 @@ impl World {
                 world_ready: 0,
                 whispered_by: None,
                 ignored: profile.ignored.into_iter().collect(),
-                inventory_dirty: !profile.inventory.is_empty(),
-                inventory: Container::from_items(self.layout.inventory, &profile.inventory),
+                inventory_dirty: !profile.inventory.is_empty() || !profile.implants.is_empty(),
+                inventory,
                 ground_known: BTreeMap::new(),
-                worn_dirty: !profile.worn.is_empty(),
-                worn: Container::from_items(self.layout.equipment.slot_count(), &profile.worn),
+                worn_dirty: !profile.worn.is_empty() || !profile.implants.is_empty(),
+                worn,
                 looks_sent: Vec::new(),
-                bank: Container::from_items(self.layout.bank, &profile.bank),
+                bank,
                 exchange_open: false,
                 exchange_told: false,
                 bank_open: false,
@@ -272,11 +302,6 @@ impl World {
                 work_sent: None,
                 animating: None,
                 creature: combat::Creature::default(),
-                implants_dirty: !profile.implants.is_empty(),
-                implants: Container::from_items(
-                    self.layout.implants.slot_count(),
-                    &profile.implants,
-                ),
                 lost: profile.lost.clone(),
                 lost_told: Vec::new(),
                 known_stops: match &profile.known_stops {

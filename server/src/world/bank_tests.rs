@@ -44,7 +44,6 @@ fn world() -> TestWorld {
         tradeable: true,
         gear: None,
         heal: 0,
-        implant: None,
     };
     let window = SceneObject {
         when: None,

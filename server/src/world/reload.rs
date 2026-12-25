@@ -31,7 +31,7 @@ impl World {
             let Some(new) = scene.items.get(id) else {
                 return Some(format!("item.{} is gone", old.name));
             };
-            let place = |i: &ItemInfo| (i.stackable, i.wear, i.implant.map(|m| m.slot));
+            let place = |i: &ItemInfo| (i.stackable, i.wear);
             if place(old) != place(new) {
                 let name = &new.name;
                 return Some(format!("item.{name} stacks or is worn differently"));

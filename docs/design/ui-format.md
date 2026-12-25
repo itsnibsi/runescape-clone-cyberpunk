@@ -2,8 +2,8 @@
 
 Status: steps 1 to 6 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
-`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the combat, the character, the journal and the messages are made so. Decision: ADR 0033.
-It holds what the **bank, inventory, shop, equipment, skills, combat, character, journal and messages windows** and the **whole of today's look** need. A widget, key, data name or
+`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the combat, the character, the journal, the messages and the make window are made so. Decision: ADR 0033.
+It holds what the **bank, inventory, shop, equipment, skills, combat, character, journal, messages and make windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, meter, theme inheritance, ...).
 
 ## Files
@@ -101,13 +101,13 @@ window also "+ N more options"). The words are the verb, then the item's name; w
 | `first_when_shown` | a page of a `tabs` node: while it is shown the entry moves to the top |
 
 ## Data names, intents, client actions (closed)
-Data: `trade.mine`, `trade.theirs` (`Trade`; items in their owner's inventory slots), `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `implants.slots` (`Implants`), `bank.slots` (`BankOpened`, `Bank`), `shop.slots` (`ShopOpened`, `Shop`).
-Words, for a `label`: `implants.load`, `skills.health`, `skills.total`, `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`, `trade.title`, `trade.their_name`, `trade.status`, `trade.warning`. Scrip, for a `price`: `shop.each`,
+Data: `trade.mine`, `trade.theirs` (`Trade`; items in their owner's inventory slots), `inventory.slots` (`Inventory`), `equipment.slots` (`Equipment`), `bank.slots` (`BankOpened`, `Bank`), `shop.slots` (`ShopOpened`, `Shop`).
+Words, for a `label`: `skills.health`, `skills.total`, `shop.name`, `shop.picked`, `shop.examine`, `shop.refusal`, `trade.title`, `trade.their_name`, `trade.status`, `trade.warning`. Scrip, for a `price`: `shop.each`,
 `shop.total`, `shop.money`, `trade.my_value`, `trade.their_value`, `exchange.guide`, `exchange.total`, `exchange.money`.
 The Exchange also has the words `exchange.picked`, `exchange.going`, `exchange.refusal`, the choice `exchange.side` (2) and
 the lists `exchange.offers`, `exchange.found`.
 For a `label` or a `line` also `character.level`, `.health`, `.max_hit`, `.accuracy`, `.armour`, `.playtime`, `.gathered`, `.made`, `.felled`,
-`.knocked_out`; for a `label`, `combat.weapon`. For a `choice`, `dropdown` or `cycle`: `combat.style` (4), `combat.gun_style` (3), `combat.retaliate` (2), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `messages.lines`.
+`.knocked_out`; for a `label`, `combat.weapon`. For a `choice`, `dropdown` or `cycle`: `combat.style` (4), `combat.gun_style` (3), `combat.retaliate` (2), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `messages.lines`. The make window has the word `make.title` and the rows `make.lines`.
 A file only names an intent; its arguments (`slot`, the `item` seen there, the picked `amount`, a drag's `from` and
 `to`, `worn`) come from where it is used and are taken **when the menu is built**, because the bank closes up.
 | Intent | Sends | Allowed as |
@@ -123,10 +123,11 @@ A file only names an intent; its arguments (`slot`, the `item` seen there, the p
 | `trade_offer`, `trade_withdraw` | `TradeOffer`, `TradeWithdraw` | menu of `inventory.slots`, `trade.mine` |
 | `trade_decline` | `TradeDecline` | `on_close` |
 | `exchange_close` | `ExchangeClose` | `on_close` |
+| `make_close` | `MakeClose` | `on_close` |
 | `buy`, `sell` | `Buy`, `Sell` | menu of `shop.slots`, `inventory.slots`; the button that does `trade` |
 
 Client actions (`do`): `use` (select a carried item; only on `inventory.slots`), `examine`, `cancel`, `close`,
-`trade` (a button of the shop: buy or sell what is picked; of the Exchange: make the offer), `accept` (a button of the trade window: accept the screen shown), `back` (a button of the skills: from one skill's ladder to all), `send` (a button of the messages: say what is typed).
+`trade` (a button of the shop: buy or sell what is picked; of the Exchange: make the offer), `accept` (a button of the trade window: accept the screen shown), `back` (a button of the skills: from one skill's ladder to all), `send` (a button of the messages: say what is typed), `more` (a button of the make window: show or hide what is far off).
 
 ## Themes
 A theme replaces the colours and `_build` of `ui_theme.gd`; hand-written panels read its colours by name. The game uses
@@ -204,7 +205,6 @@ ffe060, `name_object` 6ad8e0, `name_item` ffa04a, `count_1` ffe573, `count_100k`
 | `shade` | fill #050608e6; lock dim, keyhole outline; status `note` |
 | `slot` | fill slot edge slot_edge 1 radius 3, fades; count inter 11 outlined black 4 |
 | `gear_slot` | fill #00000047 edge #ffffff0e 1, no fade; count inter 12; name 9 #b3a998bf |
-| `implant_slot` | as `gear_slot`, name 8; filled, its edge is `charge` at 80 % |
 | `slot_selected`; `drag_source`, `drag_target` | edge amber 2; dash 4 width 1, dim and amber |
 | `unavailable` | disc #120f0de6, ring and slash dim |
 
@@ -306,6 +306,13 @@ menu = [
 - Ribbon order, which windows may share a frame, the shop's pick, sums, reasons for refusing and dim, and that its shelf writes every count.
 
 **Not expressible:** other conditions, sums, new verbs or messages, custom drawing, animation, translation.
+
+**What stays hand-written (2026-12-25, closing step 8):** the dialogue (a 3D portrait, a wrapping line, pinned to the
+bottom and stepping aside for the messages), the departures board (its transit map is drawn), options and the login
+and help and the `Esc` screen (client-local sliders, checks, dropdowns and key capture the format has no widgets
+for; the login is also before the world), the ribbon and the tracker's cards (drawn chrome and made rows), the
+quest book and `board.gd` under them, and the world map and minimap, hand-drawn by design. Each stays code until a
+window that needs its widget arrives.
 **One difference from before:** the bank offered banked food "Eat", wired to `BankEquip`, which the server refused; `wearable` drops it.
 
 ## `shared::ui` and the Godot bridge
@@ -330,7 +337,9 @@ amounts, `when`) and `Intent::message`, the message each intent becomes.
 - `UiTheme.files` holds the parsed files for the whole client.
 - **`shop_panel.gd`** holds what a file cannot say: which thing is picked, the sums and why not. It needs six nodes by name and
   gives the rest their words with `tell(data, words)` and `tell_price(data, count, after, known)`.
-- **`equipment_panel.gd`** adds up the load of the implants, and keeps a left click on one from doing anything.
+- **`equipment_panel.gd`** shows what is worn; a left click unequips.
+- **`make_panel.gd`** makes the lines (`fill_list`), says what each takes and whether it can be made, holds back what
+  is far off behind `more`, and fits the window's height to the lines seen.
 - **`skills_panel.gd`** makes the tiles and the ladder (`fill_list(data, rows)`, anew on `rebuilt`) and shows the overview or the ladder.
 - **`chat_box.gd`** puts the lines (`message_box.gd`, kept when the window is made again) in the list and minds the keyboard.
 - **`journal_panel.gd`** filters, sorts and searches the quests and makes their rows.

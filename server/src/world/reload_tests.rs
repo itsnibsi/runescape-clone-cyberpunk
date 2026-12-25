@@ -312,7 +312,6 @@ fn info(name: &str) -> scene::ItemInfo {
         tradeable: true,
         gear: None,
         heal: 0,
-        implant: None,
     }
 }
 

@@ -723,7 +723,7 @@ func _making() -> Variant:
 	panel.line("Shiv").pressed.emit()
 	if asked.size() != 1:
 		return "a click asked %d times" % asked.size()
-	var entries: Array = panel.entries("Shiv")
+	var entries: Array = panel.line_entries("Shiv")
 	if entries[0].verb != "Make 5" or entries.back().kind != "cancel":
 		return "the menu is %s" % [entries.map(func(e: Dictionary) -> String: return e.get("verb", e.kind))]
 	# What is far off waits behind a button, and the window stays small with all of it shown.

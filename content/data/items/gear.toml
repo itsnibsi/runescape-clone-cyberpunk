@@ -67,7 +67,21 @@ examine = "Somebody else's arm wore it first. Dr. Lask cleaned it. Mostly."
 value = 100
 weight_g = 600
 tradeable = true
-implant = { slot = "arms", load = 2, accuracy = 6 }
+actions = ["Wear"]
+wear = { slot = "hands", model = "neon/items/worn_grip_brace.tscn" }
+gear = { accuracy = 6 }
+
+# A netrunning weapon: slow, hard, and on the runner leg of the triangle. It trains with the melee styles.
+[item.signal_jack]
+model = "neon/items/thermal_lance.glb"
+name = "Signal jack"
+examine = "Plugs into whatever is listening. Most things are, if you push hard enough."
+value = 220
+weight_g = 1400
+tradeable = true
+actions = ["Equip"]
+wear = { slot = "main_hand", model = "neon/items/worn_nail_gun.tscn" }
+gear = { accuracy = 8, damage = 9, speed = 5, leg = "runner" }
 
 [item.riveted_vest]
 model = "neon/items/riveted_vest.glb"

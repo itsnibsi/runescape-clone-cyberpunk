@@ -3,13 +3,13 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **Combat is Old School RuneScape's** (`design/combat.md`, ADR 0041): weapon, armour, style and food. Abilities, adrenaline, parry, dodge and implant charge are deleted, on your word; the plan is in git.
+- **Combat is Old School RuneScape's** (`design/combat.md`, ADR 0041/0042): weapon, armour, style and food. Abilities, adrenaline, parry, dodge and implant charge are deleted, on your word; implants themselves are deleted too — the Grip Brace is hands gear and netrunning is a weapon leg (the signal jack), with the triangle live between legged fighters.
 - **You finished the whole playtest on 2026-12-25** with nothing sent back, so everything built until then is signed off and its plans are in git.
 - **Decisions 2026-12-25** (`decision-log.md`): all merged to `main`; sequence is close the editor/UI plans, then implant replacement (design), then the Tower Clinic; online stage 5 after. Trailers and placeholder names wait.
-- **The engine is small and the game is data and scripts** (ADR 0032): combat, gathering, making, bank, shops, equipment, death, implants and departures are TOML and Luau. Parked: a generic
+- **The engine is small and the game is data and scripts** (ADR 0032): combat, gathering, making, bank, shops, equipment, death and departures are TOML and Luau. Parked: a generic
   container message (`backlog.md`).
-- **Editors in the running game:** the map (`F4`), data (`F6`), windows (`F7`): `design/map-editor.md`, `data-editor.md`, `ui-editor.md`. Plans still open: `2026-12-21-editor-suite.md` (piece 5 polish),
-  `2026-12-22-ui-from-data.md` (step 8 remainder), `2026-12-15-client-performance.md` (parked). The UI editor plan is closed (git history).
+- **Editors in the running game:** the map (`F4`), data (`F6`), windows (`F7`): `design/map-editor.md`, `data-editor.md`, `ui-editor.md`. Plan still open: `2026-12-21-editor-suite.md` (piece 5 polish);
+  `2026-12-15-client-performance.md` (parked). The UI editor and UI-from-data plans are closed (git history): the make window is from data, and dialogue, departures, options, help, login, the `Esc` screen, ribbon and tracker stay hand-written by decision (`design/ui-format.md`).
 - **The Dead Tower** (`world/tower/pitch.md`): the town, floor 1 and the boss for five in the lift shaft stand; things "appear when" (`design/maps.md`).
 - **Click to walk** is the one set of controls (ADR 0040), running is free.
 - **Towards a large MMO** (`plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built: joining over TLS, whispers, parties, trade, the Exchange, running a realm (ADR 0038), group

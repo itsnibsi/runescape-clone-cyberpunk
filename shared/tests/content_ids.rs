@@ -21,7 +21,6 @@ fn defs(items: &[&str], npcs: &[&str]) -> Defs {
             model: String::new(),
             gear: None,
             heal: 0,
-            implant: None,
             data: Default::default(),
         };
         defs.items.insert(format!("item.{name}"), def);

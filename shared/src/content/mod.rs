@@ -12,8 +12,8 @@ mod typings;
 mod work;
 
 pub use defs::{
-    ContainerDef, Data, DataValue, Defs, DropDef, DropsDef, Facing, FightDef, GearDef, ImplantDef,
-    ItemDef, Kind, NpcDef, ObjectDef, ObjectShape, QuestDef, QuestStepDef, RecipeDef, ShopDef,
+    ContainerDef, Data, DataValue, Defs, DropDef, DropsDef, Facing, FightDef, GearDef, ItemDef,
+    Kind, Leg, NpcDef, ObjectDef, ObjectShape, QuestDef, QuestStepDef, RecipeDef, ShopDef,
     Stacking, StatDef, StockDef, VarDef, VarValue, VarbitDef, WearDef,
 };
 pub use ids::IdLock;

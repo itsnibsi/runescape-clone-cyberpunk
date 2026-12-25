@@ -526,7 +526,7 @@ fn only_a_dev_server_takes_the_reload_command() {
 }
 
 #[test]
-fn dr_lask_sells_fits_and_takes_out_the_brace() {
+fn dr_lask_sells_the_brace() {
     let mut t = Town::new(None);
     let c = t.join();
     let medic = t.npc("Dr. Lask");
@@ -549,17 +549,16 @@ fn dr_lask_sells_fits_and_takes_out_the_brace() {
     };
     let brace = t.id("item.grip_brace");
     let scrip = t.id("item.scrip");
-    let player = |t: &Town| t.w.world.player_for(c).unwrap();
-    let fitted = |t: &Town| t.w.world.players[&player(t)].implants.items().len();
 
     // Not enough money: nothing changes.
     let h = talk(&mut t);
     let h = t.on(c, &h);
-    assert_options(&h, &["Fit me. (250 scrip)", "Not today."]);
+    assert_options(&h, &["Buy it. (250 scrip)", "Not today."]);
     let h = t.pick(c, &h, 0);
     t.on(c, &h);
-    assert_eq!((fitted(&t), t.carries(c)), (0, Vec::new()));
+    assert_eq!(t.carries(c), Vec::new());
 
+    // Bought outright: the scrip is gone and the brace is carried, to be worn like any gear.
     t.command(c, "::item scrip 300");
     let h = talk(&mut t);
     let h = t.on(c, &h);
@@ -567,19 +566,16 @@ fn dr_lask_sells_fits_and_takes_out_the_brace() {
     while h != [Heard::Closed] {
         h = t.on(c, &h);
     }
-    assert_eq!(fitted(&t), 1);
-    assert_eq!(t.carries(c), [(scrip, 50)]);
+    assert!(t.carries(c).contains(&(brace, 1)), "{:?}", t.carries(c));
+    assert!(t.carries(c).contains(&(scrip, 50)), "{:?}", t.carries(c));
 
-    // Out it comes, and fitting it again is free.
-    let h = talk(&mut t);
-    assert_options(&h, &["Take it out.", "Never mind."]);
-    t.pick(c, &h, 0);
-    assert_eq!(fitted(&t), 0);
-    assert!(t.carries(c).contains(&(brace, 1)));
-    let h = talk(&mut t);
-    assert_options(&h, &["Fit the brace.", "Never mind."]);
-    t.pick(c, &h, 0);
-    assert_eq!(fitted(&t), 1);
+    // With the brace in hand he has nothing more to sell.
+    let mut h = talk(&mut t);
+    while h != [Heard::Closed] {
+        h = t.on(c, &h);
+    }
+    assert!(t.carries(c).contains(&(brace, 1)), "{:?}", t.carries(c));
+    assert!(t.carries(c).contains(&(scrip, 50)), "{:?}", t.carries(c));
 }
 
 const LOCKED_SCRIPT: &str = r#"on_npc('npc.dockhand_mara', 'Talk to', function()

@@ -1193,9 +1193,6 @@ impl GameConnection {
                         "removed" => &list(removed),
                     });
                 }
-                ClientEvent::Implants(items) => {
-                    out.push(&vdict! { "type" => "implants", "items" => &slot_list(items) });
-                }
                 ClientEvent::Pong { nonce, at } => {
                     if let Some((_, left)) = self.ping.filter(|&(n, _)| n == nonce) {
                         self.ping_ms = Some(at.duration_since(left).as_secs_f64() * 1000.0);

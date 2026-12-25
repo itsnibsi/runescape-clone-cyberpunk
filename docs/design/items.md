@@ -31,13 +31,13 @@ shop charges and refuses, are scripts (`content/scripts/server/objects/bank.luau
 - Slots listed under `shown` (head, main hand, off hand, back) show on the character, to others too (`characters.md`).
 - Equipping and unequipping save the character at once, with `equip` and `unequip` audit lines.
 
-## Implants
-A second layer worn **with** gear, in eight slots of their own: neural, ocular, skeletal, arms, legs, circulatory,
-dermal and OS core. They stay in you through a death.
-- There is one so far, the **Refit Grip Brace** (arms, load 2): accuracy +6%. Dr. Lask sells it fitted for 250 scrip, takes it out for free and fits it again for free.
-- **Capacity** is 5 + Constitution / 3. Every implant has a load; one that would go over cannot be fitted.
-- The **Implants tab** of the Equipment window shows the slots and the load.
-- **Content:** `implant = { slot, load, accuracy }` on an item. Fitting and removing save at once, with `implant_fit` and `implant_remove` audit lines.
+## Body gear, and the jack
+There is no implant system (ADR 0042): what was fitted is worn gear now.
+- The **Refit Grip Brace** is hands gear with `gear = { accuracy = 6 }`, worn and taken off like any gear. Dr. Lask
+  sells it outright for 250 scrip. An old save that had one fitted finds it worn in the hands slot on joining
+  (carried if that slot is taken).
+- The **Signal jack** is the first netrunning weapon (`leg = "runner"`): slow and hard-hitting at melee reach,
+  made with Fabrication at the workbench. Legs are in `combat.md`.
 
 ## Bank
 - Opened by **Bank** at a banker or the ticket window. Walking or acting elsewhere closes it, as do `Esc`
@@ -110,14 +110,9 @@ Bank tabs and placeholders, using items on other things, noted items, gear requi
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.
 
-### Equipment and implants
+### Equipment
 - **Gear slots:** head, body, legs, hands, feet, main hand, off hand, back, neck, ring, ammo, pocket.
-- **Implant slots** (a second layer worn *with* gear, not instead of it): neural, ocular, skeletal, arms, legs,
-  circulatory, dermal, and an OS core.
-- Implants have **level requirements** (Cybernetics to install, sometimes Constitution or other skills to use)
-  and a **capacity budget** that grows with Constitution, so a player can't stack every implant.
-- Implants give passives (stat boosts, regen, resistances).
-- Installed by clinics or ripperdoc NPCs (cost, risk) or by the player with high Cybernetics.
+- Weapon modifications fitted to a weapon (not to a body) are later work, with item-on-item uses (`backlog.md`).
 
 ### Inventory, bank, items
 - 28-slot inventory, stackable items, noted (certificate) items for bulk storage.

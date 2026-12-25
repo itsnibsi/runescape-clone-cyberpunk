@@ -1734,7 +1734,7 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 	if hair == 0:
 		return "a bare head has no hair"
 
-	var wanted := ["pipe_wrench", "hard_hat", "bin_lid", "canvas_pack", "work_gloves"]
+	var wanted := ["pipe_wrench", "hard_hat", "bin_lid", "canvas_pack", "work_gloves", "grip_brace"]
 	var had: int = bag.items.size()
 	for name: String in wanted:
 		await _pause()
@@ -1763,18 +1763,19 @@ func _dressing(world: Node3D, conn: Node) -> Variant:
 		_press(world, bag.slot_rect(slot_of.call(label)).get_center(), MOUSE_BUTTON_LEFT)
 		if not await _until(func() -> bool: return gear.items.size() == count + 1):
 			return "left click did not put on the %s: %s" % [label, gear.items]
+	# The brace goes on last, into the hands slot the gloves are in: the count stays, the gloves come off.
+	await _pause()
+	var brace_id: int = world._library.id_of("item.grip_brace")
+	var hands: int = world._library.item(brace_id).wear_slot
+	_press(world, bag.slot_rect(slot_of.call("Refit Grip Brace")).get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return gear.items.get(hands, {}).get("item", -1) == brace_id):
+		return "left click did not put on the Refit Grip Brace: %s" % [gear.items]
 	if not world.using.is_empty():
 		return "putting gear on left it selected for use"
 	await get_tree().process_frame
-	if me.worn_pieces() != ["BinLid", "HardHat", "PipeWrench", "WorkGloves", "WorkGloves"]:  # gloves on both hands
+	# The brace went on last, in the hands slot the gloves were in, and it shows on the arm.
+	if me.worn_pieces() != ["BinLid", "GripBrace", "HardHat", "PipeWrench"]:
 		return "on the character: %s" % [me.worn_pieces()]
-	# A fitted brace shows on the arm.
-	world.news.handle({"type": "implants", "items": [{"slot": 0, "item": world._library.id_of("item.grip_brace"), "count": 1}]})
-	if me.worn_pieces().count("GripBrace") != 1:
-		return "the brace does not show: %s" % [me.worn_pieces()]
-	world.news.handle({"type": "implants", "items": []})
-	if me.worn_pieces().has("GripBrace"):
-		return "the brace stayed after it was taken out"
 	if not me.shows_part("Backpack"):
 		return "the pack does not show"
 	var trimmed: int = me.hair_triangles()

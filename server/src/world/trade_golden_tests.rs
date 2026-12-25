@@ -46,7 +46,6 @@ fn world() -> TestWorld {
             tradeable,
             gear: None,
             heal: 0,
-            implant: None,
         };
         (item(name), info)
     };

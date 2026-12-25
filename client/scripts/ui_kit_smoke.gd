@@ -33,7 +33,7 @@ func check(host: Node) -> Variant:
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["bank", "character", "combat", "equipment", "exchange", "inventory", "journal", "messages", "shop", "skills", "trade"]):
+	if UiTheme.files.windows() != PackedStringArray(["bank", "character", "combat", "equipment", "exchange", "inventory", "journal", "make", "messages", "shop", "skills", "trade"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
@@ -324,7 +324,7 @@ func _inventory() -> Variant:
 	said.free()
 	return ""
 
-## What is worn comes off with a click, an implant only has a menu, and what is scrolled away cannot be pointed at.
+## What is worn comes off with a click, and what is scrolled away cannot be pointed at.
 func _equipment() -> Variant:
 	var worn := EquipmentPanel.new(_library)
 	var said := Heard.new()
@@ -332,30 +332,18 @@ func _equipment() -> Variant:
 	_host.add_child(worn)
 	worn.size = Vector2(202, 339)
 	var hat: int = _library.id_of("item.hard_hat")
-	var implant: int = Array(_library.item_ids()).filter(func(id: int) -> bool: return _library.item(id).get("load", 0) > 0)[0]
 	worn.show_items([{"slot": 0, "item": hat, "count": 1}])
-	worn.show_implants([{"slot": 5, "item": implant, "count": 1}])
-	worn.show_constitution(10)
 	await _settled()
 	var chosen := []
 	worn.chosen.connect(func(entry: Dictionary) -> void:
 		chosen.append(entry.get("verb", entry.kind))
 		entry.run.call())
 	worn.gear.clicked.emit(0)
-	worn.implants.clicked.emit(5)
 	if chosen != ["Unequip"] or said.heard.map(func(h: Array) -> Array: return [h[0], h[1].slot]) != [["unequip", 0]]:
 		return "clicks on what is worn choose %s and send %s" % [chosen, said.heard]
-	if worn.entries("implants", 5).map(func(e: Dictionary) -> String: return e.kind) != ["examine", "cancel"]:
-		return "an implant offers %s" % [worn.entries("implants", 5)]
-	var sum: String = worn.shown_text("implants.load")
-	if sum != "Load %d / %d" % [_library.item(implant).load, _library.implant_capacity(10)]:
-		return "the implants say %s" % sum
 	var hat_at := worn.slot_rect(0).get_center()
-	var there := worn.entries_at(hat_at).size()
-	worn.show_tab(1)
-	if there != 3 or not worn.entries_at(hat_at).is_empty():
-		return "the hat offers %d things, and %d behind the other tab" % [there, worn.entries_at(hat_at).size()]
-	worn.show_tab(0)
+	if worn.entries_at(hat_at).size() != 3:
+		return "the hat offers %d things" % worn.entries_at(hat_at).size()
 	worn.size = Vector2(202, 90)
 	await _settled()
 	var feet: Vector2 = worn.slot_rect(4).get_center()

@@ -86,24 +86,31 @@ pub struct ItemDef {
     /// Health restored by eating it; 0 for what cannot be eaten.
     #[serde(default)]
     pub heal: u32,
-    /// Set for what can be fitted as an implant.
-    #[serde(default)]
-    pub implant: Option<ImplantDef>,
 }
 
-/// Where an implant goes and what it does there.
+/// Which leg of the combat triangle a weapon or a creature stands on: striker (melee) beats lancer (ranged),
+/// lancer beats runner (netrunning), runner beats striker. As `combat_stat(target, "leg")` numbers it; 3 is none.
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ImplantDef {
-    /// Name of a slot of `container.implants`.
-    #[cfg_attr(feature = "schema", schemars(extend("x-slot" = "container.implants")))]
-    pub slot: String,
-    /// What it takes of the capacity.
-    pub load: u8,
-    /// Percent added to the chance to hit.
-    #[serde(default)]
-    pub accuracy: u32,
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Leg {
+    Striker,
+    Lancer,
+    Runner,
+}
+
+impl Leg {
+    /// This leg as `combat_stat(target, "leg")` says it, or [`Leg::NONE`] for a fighter with no leg.
+    pub fn number(self) -> i32 {
+        match self {
+            Leg::Striker => 0,
+            Leg::Lancer => 1,
+            Leg::Runner => 2,
+        }
+    }
+
+    /// No leg: unlegged fighters neither gain nor lose by the triangle.
+    pub const NONE: i32 = 3;
 }
 
 /// Fighting stats of a worn item. Only the main hand has a `speed`, in beats, and a `range`: a weapon with one shoots
@@ -122,6 +129,9 @@ pub struct GearDef {
     pub speed: u8,
     #[serde(default)]
     pub range: u8,
+    /// The triangle leg of a weapon; left out, a shot is a lancer's and anything else a striker's.
+    #[serde(default)]
+    pub leg: Option<Leg>,
 }
 
 /// How an NPC fights, and what it leaves behind.
@@ -157,6 +167,9 @@ pub struct FightDef {
     /// Health it gets back every beat, even in the middle of a fight.
     #[serde(default)]
     pub mends: u32,
+    /// Its triangle leg, if it has one; unlegged creatures are neutral to the triangle.
+    #[serde(default)]
+    pub leg: Option<Leg>,
     #[serde(default)]
     pub drops: DropsDef,
 }

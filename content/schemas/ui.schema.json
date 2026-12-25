@@ -160,7 +160,8 @@
         "bank",
         "shop",
         "trade",
-        "exchange"
+        "exchange",
+        "make"
       ]
     },
     "Intent": {
@@ -184,7 +185,8 @@
         "trade_offer",
         "trade_withdraw",
         "trade_decline",
-        "exchange_close"
+        "exchange_close",
+        "make_close"
       ]
     },
     "RawNode": {
@@ -566,7 +568,7 @@
       ]
     },
     "Action": {
-      "description": "What the client does by itself. `Trade` buys or sells what is picked in a shop or makes an Exchange offer, `Back` leaves a\nskill's ladder, `Send` says what is typed, `Accept` accepts a trade with another player.",
+      "description": "What the client does by itself. `Trade` buys or sells what is picked in a shop or makes an Exchange offer, `Back` leaves a\nskill's ladder, `Send` says what is typed, `Accept` accepts a trade with another player, `More` shows or hides\nwhat is far off in the make window.",
       "type": "string",
       "enum": [
         "use",
@@ -576,7 +578,8 @@
         "trade",
         "back",
         "send",
-        "accept"
+        "accept",
+        "more"
       ]
     },
     "RawChoice": {
@@ -603,8 +606,6 @@
       "enum": [
         "inventory.slots",
         "equipment.slots",
-        "implants.slots",
-        "implants.load",
         "skills.health",
         "skills.total",
         "skills.tiles",
@@ -652,7 +653,9 @@
         "exchange.refusal",
         "exchange.guide",
         "exchange.total",
-        "exchange.money"
+        "exchange.money",
+        "make.title",
+        "make.lines"
       ]
     },
     "RawAcross": {

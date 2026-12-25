@@ -286,7 +286,6 @@ impl EntityTable {
             | ClientEvent::DialogueClosed
             | ClientEvent::Appearance { .. }
             | ClientEvent::Ground { .. }
-            | ClientEvent::Implants(_)
             | ClientEvent::Stats(_)
             | ClientEvent::Vars(_)
             | ClientEvent::Health { .. }

@@ -12,7 +12,6 @@ use shared::content::{
     ContentError, DataValue, Defs, IdLock, LOCK_FILE, ObjectShape, VarValue, load_defs,
 };
 use shared::coords::TileCoord;
-use shared::implant::capacity;
 use shared::map::HEIGHT_STEP_METRES;
 use shared::map::{Condition, MapSquare, load_maps, read_squares};
 use shared::pathfinding::find_path;
@@ -529,21 +528,6 @@ impl ContentLibrary {
             .collect()
     }
 
-    /// The implant slots' names, in the order implants are stored by.
-    #[func]
-    fn implant_slots(&self) -> PackedStringArray {
-        let slots = &self.layout().implants;
-        (0..slots.slot_count())
-            .map(|slot| GString::from(Layout::label(slots, slot).as_str()))
-            .collect()
-    }
-
-    /// The load of implants a Constitution level can carry.
-    #[func]
-    fn implant_capacity(&self, constitution: i64) -> i64 {
-        i64::from(capacity(u8::try_from(constitution).unwrap_or(0)))
-    }
-
     /// `{key, name, examine, model, stackable, actions, worn_model, wear_slot, accuracy, damage, armour, speed,
     /// buy_price, sell_price}` of the item with content
     /// id `id`, or empty. `wear_slot` is its place in `gear_slots`, or -1. The prices are a shop's: what it asks, and
@@ -570,12 +554,6 @@ impl ContentLibrary {
             "armour" => def.gear.map_or(0, |g| i64::from(g.armour)),
             "speed" => def.gear.map_or(0, |g| i64::from(g.speed)),
             "heal" => i64::from(def.heal),
-            "implant_slot" => def
-                .implant
-                .as_ref()
-                .and_then(|i| self.layout().implant_slot(&i.slot))
-                .map_or(-1, usize_i64),
-            "load" => def.implant.as_ref().map_or(0, |i| i64::from(i.load)),
             "actions" => &strings(&def.actions),
             "worn_model" => def.wear.as_ref().map_or("", |w| w.model.as_str()),
             "wear_slot" => def

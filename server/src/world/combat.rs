@@ -120,6 +120,8 @@ pub(super) struct Stats {
     pub(super) boost: u32,
     /// How far it shoots; 0 fights hand to hand.
     pub(super) range: u8,
+    /// Its triangle leg as `combat_stat(target, "leg")` says it: 0 striker, 1 lancer, 2 runner, 3 none.
+    pub(super) leg: i32,
 }
 
 /// How many of its leashes from home a creature follows a player it is fighting.
@@ -279,8 +281,9 @@ impl World {
                 damage: 0,
                 armour: 0,
                 speed: UNARMED_SPEED_BEATS,
-                boost: self.implant_boost(player),
+                boost: 0,
                 range: 0,
+                leg: shared::content::Leg::Striker.number(),
             };
             for slot in 0..self.layout.equipment.slot_count() {
                 let worn = player.worn.get(slot);
@@ -292,6 +295,15 @@ impl World {
                 if slot == self.layout.main_hand() && gear.speed > 0 {
                     stats.speed = gear.speed;
                     stats.range = gear.range;
+                    // A weapon's leg: what it names, else a shot's is lancer and anything else striker.
+                    stats.leg = gear
+                        .leg
+                        .unwrap_or(if gear.range > 0 {
+                            shared::content::Leg::Lancer
+                        } else {
+                            shared::content::Leg::Striker
+                        })
+                        .number();
                 }
             }
             // What the style adds. With a gun, one skill decides both how often and how hard.
@@ -320,6 +332,7 @@ impl World {
             speed: fight.speed,
             boost: 0,
             range: 0,
+            leg: fight.leg.map_or(shared::content::Leg::NONE, |l| l.number()),
         })
     }
 
@@ -345,6 +358,7 @@ impl World {
             CombatStat::Speed => u32::from(s.speed),
             CombatStat::Boost => s.boost,
             CombatStat::Range => u32::from(s.range),
+            CombatStat::Leg => u32::try_from(s.leg).unwrap_or(3),
         }
     }
 

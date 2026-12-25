@@ -34,7 +34,8 @@ pub struct CharacterSnapshot {
     pub pools: Vec<(u8, u32)>,
     /// What waits where the character was knocked out.
     pub cache: Option<RecoveryCache>,
-    /// Fitted implants, by implant slot.
+    /// Fitted implants of an old save, by the old implant slot: worn gear now, so joining puts each in its worn
+    /// slot if free, else carried. Always saved empty.
     pub implants: Vec<SlotItem>,
     /// Line stops walked to, by the content id of their board; `None` is a save from before stops were found, which
     /// knows them all.

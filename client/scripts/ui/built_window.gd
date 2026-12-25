@@ -432,9 +432,6 @@ func _slots(name_of: String, node: Dictionary) -> Control:
 		grid = bag
 	else:
 		grid = WornGrid.new(node.cell, node.places)
-		if node.bind == "implants.slots":
-			grid.names_of = "implant_slots"
-			grid.one_line = true
 	grid.style = node.style
 	grid.library = _library
 	grid.clicked.connect(func(slot: int) -> void:

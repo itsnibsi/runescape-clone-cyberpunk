@@ -50,7 +50,6 @@ pub(super) fn world(burn: u8) -> TestWorld {
         tradeable: true,
         gear: None,
         heal: 0,
-        implant: None,
     };
     for (key, id) in [
         ("item.scrap_steel", SCRAP),

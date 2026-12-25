@@ -26,7 +26,7 @@ Add `-- --cmd="::tele market"` (or other dev commands) to start them where the n
   (`::tele market; ::item pry_bar; ::setlevel attack 20`). `::find dog` searches the item, creature, var and place names.
 - Items and stats: `::item scrip 100`, `::item nail_gun`, `::setlevel fishing 15` (`constitution` also heals), `::xp`,
   `::snap` (clicks move you at once), `::die` (try the recovery cache).
-- Starting over: `::reset skills`, `::reset items` (bag, gear, bank, implants, recovery cache, buy-back), `::reset quests`
+- Starting over: `::reset skills`, `::reset items` (bag, gear, bank, recovery cache, buy-back), `::reset quests`
   (every var), `::reset all` (a new character, at home; `::arrive` for the cart). `::setlevel all 50` does every skill.
 - Savestates: `::save prefight` keeps your whole character, position included, and `::load prefight` makes you that again;
   `::saves` lists them. Every `::reset` and `::load` first leaves `undo`, so `::load undo` takes it back. Kept in

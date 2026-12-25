@@ -28,7 +28,7 @@ Drop and Examine come with every item and are not listed.
 
 | Kind | Required | Main optional fields (see `defs.rs` for all) |
 |---|---|---|
-| `item` | name, examine | value (in Scrip), weight_g, stackable, tradeable, actions, model, wear, gear, heal, implant |
+| `item` | name, examine | value (in Scrip), weight_g, stackable, tradeable, actions, model, wear, gear (with its `leg`), heal |
 | `npc` | name, examine, model | combat_level, size, options, says, facing, shop (opened by the `Trade` option), in_water, fight, clinic, role |
 | `object` | model | name and examine (both or neither; neither is scenery), category, shape (`solid` or `wall`), width, length, blocks_walk (true), blocks_projectiles, options, reach_over, opening, cleared_by, stop, mirror_of (the object this is the left-handed form of) |
 | `var` | type: `int` or `bool` | default, sync |
