@@ -19,6 +19,23 @@ has where it opens, so feed figures are the slow case.
 | Fabrication (50 h) | Salvaging | 133 h (2.65) |
 | | Cooking, Fishing (oil) | under 1 h |
 
+## What a creature costs
+Fought by hand at its own combat level with a pry bar and no armour, 40 fights each (`server/src/world/combat_balance_tests.rs`, which fails when one leaves
+its bounds). A canal fish gives back 30.
+
+| Creature (combat level) | Attack, Strength, Defence | To win | Health lost | Canal fish |
+|---|---|---|---|---|
+| Slag rat (2) | 1 | 22 s | 26 of 100 | 0.8 |
+| Feral dog (3) | 1 | 23 s | 25 of 100 | 0.8 |
+| Tower rat (6) | 4 | 12 s | 12 of 100 | 0.4 |
+| Scavenger (9) | 8 | 37 s | 69 of 100 | 2.3 |
+| Floor sweeper (10) | 9 | 13 s | 12 of 100 | 0.4 |
+| Yard shunter (15) | 14 | 51 s | 72 of 140 | 2.4 |
+| Superintendent (28), five at 15, armoured | 15 | 193-214 s | not measured | 0-6 between them |
+
+- One alone cannot beat the Superintendent, nor can three who never walk out of its slam (`superintendent_tests.rs`).
+- The tower rat and the sweeper are softer than their number says: they come several at a time.
+
 ## Caveats
 - Gathering 99 at 118 h is deliberate: XP per turn climbs from 38 to 105 up the tiers. If it feels short, raise the XP
   column of the tiers (or lower the chances); every 10% of XP is 10% of time.

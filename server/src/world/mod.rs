@@ -35,6 +35,8 @@ mod climb_tests;
 pub mod clock;
 mod combat;
 #[cfg(test)]
+mod combat_balance_tests;
+#[cfg(test)]
 mod combat_golden_tests;
 #[cfg(test)]
 mod combat_tests;
