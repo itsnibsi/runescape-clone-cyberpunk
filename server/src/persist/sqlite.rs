@@ -47,6 +47,10 @@ impl SqliteStore {
         if memory {
             // A dropped connection would take the database with it.
             pool = pool.idle_timeout(None).max_lifetime(None);
+        } else {
+            // Never without its connection for long: that is what shows a restore that the database is in use
+            // (`backup::restore`).
+            pool = pool.min_connections(1);
         }
         let pool = pool.connect_with(options).await.map_err(open_err)?;
         sqlx::migrate!("./migrations")
