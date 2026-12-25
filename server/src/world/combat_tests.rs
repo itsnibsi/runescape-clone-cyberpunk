@@ -601,6 +601,127 @@ fn walking_away_ends_the_fight_and_the_dog_gives_up_three_leashes_out() {
     assert_eq!(w.world.npcs[&DOG].pos, t(HOME.0, HOME.1));
 }
 
+/// A dog that does nothing and cannot move, and someone beside it, fighting it.
+fn beside_a_stunned_dog() -> (TestWorld, ConnId, PlayerId) {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        3,
+    );
+    let (c, id) = joined(&mut w);
+    let dog = w.world.npcs.get_mut(&DOG).unwrap();
+    dog.creature.stunned_until = u64::MAX;
+    dog.busy = 1_000_000;
+    w.tele(c, HOME.0 - 1, HOME.1);
+    attack(&mut w, c);
+    w.beats(2);
+    assert_eq!(w.world.players[&id].creature.target, Some(DOG));
+    (w, c, id)
+}
+
+#[test]
+fn a_step_away_in_a_fight_keeps_it_and_stays_where_it_was_sent() {
+    let (mut w, c, id) = beside_a_stunned_dog();
+    let to = t(HOME.0 - 5, HOME.1);
+    w.walk(c, to.x, to.y, true);
+    w.beats(4);
+    assert_eq!(w.pos(c), to);
+    let out = w.beats(8);
+    assert_eq!(w.pos(c), to, "walked back to it");
+    assert_eq!(w.world.players[&id].creature.target, Some(DOG));
+    assert!(swings(&out, c).is_empty(), "struck from five tiles off");
+    // It comes to us: we strike, unasked.
+    w.world.npcs.get_mut(&DOG).unwrap().pos = t(to.x + 1, to.y);
+    let out = w.beats(8);
+    assert!(swings(&out, c).iter().any(|s| s.0 == id.0), "never struck");
+    assert_eq!(w.pos(c), to);
+}
+
+#[test]
+fn attacking_again_after_a_step_away_goes_after_it() {
+    let (mut w, c, id) = beside_a_stunned_dog();
+    w.walk(c, HOME.0 - 5, HOME.1, true);
+    w.beats(4);
+    attack(&mut w, c);
+    w.beats(8);
+    assert_eq!(w.pos(c), t(HOME.0 - 1, HOME.1));
+    // And after it from then on, as before.
+    w.world.npcs.get_mut(&DOG).unwrap().pos = t(HOME.0 + 3, HOME.1);
+    w.beats(8);
+    assert_eq!(w.pos(c), t(HOME.0 + 2, HOME.1));
+    assert_eq!(w.world.players[&id].creature.target, Some(DOG));
+}
+
+#[test]
+fn a_step_away_before_the_fight_has_begun_calls_it_off() {
+    let mut w = world_with(dog(), 3);
+    let (c, id) = joined(&mut w);
+    w.world.npcs.get_mut(&DOG).unwrap().creature.stunned_until = u64::MAX;
+    w.tele(c, HOME.0 - 6, HOME.1);
+    attack(&mut w, c);
+    w.step(2);
+    w.walk(c, HOME.0 - 8, HOME.1, false);
+    w.beats(8);
+    assert_eq!(w.pos(c), t(HOME.0 - 8, HOME.1));
+    assert_eq!(w.world.players[&id].creature.target, None);
+}
+
+#[test]
+fn setting_off_to_do_something_else_ends_the_fight() {
+    let (mut w, c, id) = beside_a_stunned_dog();
+    let options = &mut w.world.npcs.get_mut(&DOG).unwrap().scene.options;
+    options.push("Talk to".into());
+    w.walk(c, HOME.0 - 3, HOME.1, false);
+    w.step(1);
+    assert_eq!(w.world.players[&id].creature.target, Some(DOG));
+    w.send(
+        c,
+        ClientMessage::InteractNpc {
+            entity: DOG,
+            option: 1,
+            run: false,
+        },
+    );
+    w.step(1);
+    assert_eq!(w.world.players[&id].creature.target, None);
+}
+
+/// Bitten afresh after a step away, someone turns on the biter and goes after it as they always did.
+#[test]
+fn holding_ground_ends_with_the_fight_it_was_for() {
+    let (mut w, c, id) = beside_a_stunned_dog();
+    w.walk(c, HOME.0 - 3, HOME.1, true);
+    w.beats(4);
+    w.world.players.get_mut(&id).unwrap().creature.target = None;
+    w.world.provoke(DOG, id.0);
+    w.beats(6);
+    assert_eq!(w.pos(c), t(HOME.0 - 1, HOME.1));
+}
+
+#[test]
+fn stepping_about_in_a_fight_replays_the_same() {
+    let play = || {
+        let mut w = world_with(
+            Fight {
+                health: 60,
+                ..dog()
+            },
+            9,
+        );
+        let (c, _) = joined(&mut w);
+        attack(&mut w, c);
+        for n in 0..10 {
+            w.beats(3);
+            w.walk(c, HOME.0 - 2 - n % 3, HOME.1 + n % 2, true);
+        }
+        w.beats(5);
+        w.digest()
+    };
+    assert_eq!(play(), play());
+}
+
 #[test]
 fn a_creature_that_gave_up_heals_while_idle() {
     let mut w = world_with(dog(), 1);

@@ -68,6 +68,35 @@ fn until_told(w: &mut TestWorld) {
     panic!("no tell in 400 ticks");
 }
 
+/// A click out of a wide mark is a step out of the way: once the blow has landed they go back in and strike, unasked.
+#[test]
+fn whoever_steps_out_of_a_blow_goes_back_in() {
+    let (mut w, c, id) = arena(3, 1);
+    until_told(&mut w);
+    w.world.npcs.get_mut(&DOG).unwrap().busy = 1_000_000; // it does not come after them
+    w.walk(c, HOME.0 - 4, HOME.1, true);
+    let out = w.step(u32::try_from(TELL).unwrap());
+    assert_eq!(w.pos(c), t(HOME.0 - 4, HOME.1), "back too soon");
+    assert!(blows(&out, c).iter().all(|b| b.0 == 0), "it struck them");
+    let out = w.step(40);
+    assert_eq!(w.pos(c), t(HOME.0 - 1, HOME.1));
+    assert!(kinds(&out, c).iter().any(|k| k.0 == id.0), "never struck");
+}
+
+/// The same with the way out clicked in two goes.
+#[test]
+fn two_clicks_out_of_a_blow_are_one_step_away() {
+    let (mut w, c, id) = arena(3, 1);
+    until_told(&mut w);
+    w.world.npcs.get_mut(&DOG).unwrap().busy = 1_000_000;
+    w.walk(c, HOME.0 - 3, HOME.1, true);
+    w.step(3);
+    w.walk(c, HOME.0 - 5, HOME.1, true);
+    w.step(1);
+    let until = w.world.players[&id].steering.holds_until;
+    assert!(until < u64::MAX && until > w.world.tick);
+}
+
 fn parry(w: &mut TestWorld, c: ConnId) {
     w.send(c, ClientMessage::Parry);
 }

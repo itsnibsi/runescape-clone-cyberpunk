@@ -14,8 +14,10 @@ Any two creatures can fight; all creatures are melee.
   they arrive. Melee reach is orthogonal, like every action.
 - **Style:** chosen in the Character window. Attack, Strength or Defence gets the XP, or Controlled shares it between the
   three; Constitution gains either way.
-- **Swings:** every `speed` beats: unarmed 4, otherwise the weapon's. Changing target keeps the timer. Walking away or
-  acting on anything else ends the fight.
+- **Swings:** every `speed` beats: unarmed 4, otherwise the weapon's. Changing target keeps the timer. Acting on
+  anything else ends the fight.
+- **Stepping away** (a walk ordered in a fight; `Steering::holds_until`): the fight goes on. Out of a blow being wound up it is a sidestep: they go back in by themselves once it
+  has landed. At any other time they stay where they went and strike whoever comes in reach. It ends when the creature gives up or is out of sight.
 - **Hit chance and damage** (`combat.luau`): the attacker's level and accuracy against the defender's level and armour,
   about even odds when matched; a hit rolls from 0 to a maximum set by Strength and weapon damage (9 at level 1
   bare-handed). Accuracy, damage and armour are summed over what is worn.

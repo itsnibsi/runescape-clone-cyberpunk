@@ -874,6 +874,18 @@ impl World {
         }
     }
 
+    /// How long someone who walks off from fighting `foe` stays where they go: until its blow has landed if it is winding
+    /// one up, since that is a step out of the way, else for good.
+    pub(super) fn holds_until(&self, id: PlayerId, foe: u32) -> u64 {
+        let before = (self.players.get(&id)).map_or(0, |p| p.steering.holds_until);
+        match self.npcs.get(&foe).and_then(|n| n.creature.mark) {
+            Some(mark) => mark.until + 1,
+            // A second step on the way out of the same blow.
+            None if before >= self.tick && before != u64::MAX => before,
+            None => u64::MAX,
+        }
+    }
+
     /// A player whose target has moved off goes after it again; an NPC does so in its own stage.
     fn keep_up(&mut self, id: u32, target: u32) {
         let Some(player) = self.players.get(&PlayerId(id)) else {
@@ -889,9 +901,13 @@ impl World {
             }
             return;
         };
-        // Someone who steers is not dragged after their target; it is dropped once out of sight.
-        if player.steering.free {
-            if !player.known.contains(&target)
+        // Someone who steers, or has stepped away, is not dragged after their target. It is dropped once out of sight, and
+        // by one who stepped away also once it has given up.
+        let holds = self.tick <= player.steering.holds_until;
+        if player.steering.free || holds {
+            let gave_up =
+                holds && (self.npcs.get(&target)).is_some_and(|n| n.creature.target.is_none());
+            if (gave_up || !player.known.contains(&target))
                 && let Some(p) = self.players.get_mut(&PlayerId(id))
             {
                 p.creature.target = None;
@@ -961,6 +977,10 @@ impl World {
             && free
         {
             c.target = Some(attacker);
+            // A new fight, with no ground chosen in it.
+            if let Some(player) = self.players.get_mut(&PlayerId(target)) {
+                player.steering.holds_until = 0;
+            }
         }
     }
 

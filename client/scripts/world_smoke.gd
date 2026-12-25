@@ -777,6 +777,44 @@ func _clicking(world: Node3D, conn: Node) -> Variant:
 	_press(world, spot, MOUSE_BUTTON_LEFT)
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == wanted):
 		return "after a dodge, a click on %s left us at %s" % [wanted, conn.entity_position(own)]
+	# A dodge out of a fight goes back in; a click away stays away until an ability is pressed.
+	await _stand_at(world, conn, Vector2i(48, 50))
+	var before_dog: Array = world.npcs.keys()
+	conn.say("::god")
+	conn.say("::spawn floor_sweeper")
+	var foes := func() -> Array:
+		return world.npcs.keys().filter(func(id: int) -> bool:
+			return not id in before_dog and world.npcs[id].name == "Floor sweeper" and world.views.has(id))
+	if not await _until(func() -> bool: return not foes.call().is_empty()):
+		return "no sweeper was made"
+	var foe: int = foes.call()[0]
+	world.perform({"kind": "option", "target": world._npc_target(foe, world.views[foe].bounds()), "option": 0})
+	await _pause()
+	if not await _until(func() -> bool: return world.steering.dodges > 0):
+		return "no dodge came back"
+	world.pointer_put = rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0))
+	_key(world, KEY_SPACE)
+	if world._go_back_to != foe:
+		return "a dodge out of a fight forgot whom it was with"
+	if not await _until(func() -> bool: return not world.views.has(foe) or (world._go_back_to < 0 and world._attacking == foe)):
+		return "after the dodge we did not go back in"
+	world.pointer_put = null
+	if world.views.has(foe):
+		world.perform({"kind": "walk", "tile": Vector2i(46, 50)})
+		if world._attacking >= 0:
+			return "a click away did not let go"
+		var heavy: Dictionary = world.abilities.list.filter(func(a: Dictionary) -> bool: return a.get("targeted", false))[0]
+		world.combat_hud.choose(foe)
+		world.fight_with(heavy.id)
+		if world._attacking != foe:
+			return "an ability after a click away did not go back in"
+	await _pause()  # what is said too soon after the last is not heard
+	conn.say("::spawn clear")
+	await _pause()
+	conn.say("::god")
+	await _pause()
+	if not await _until(func() -> bool: return world.steering.dodges == world.steering.most_dodges, 2 * TIMEOUT_MS):
+		return "the dodges never came back"
 	return ""
 
 ## We steer ourselves: keys and mouse on the real client against the real server.

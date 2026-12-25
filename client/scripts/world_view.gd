@@ -471,11 +471,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		mouse_look.press(MOUSE_BUTTON_RIGHT, event.position)
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("jump", event):
 		if rig.controls != rig.BEHIND:
-			steering.dodge()  # the jump is only for show, and only behind us
+			dodge()  # the jump is only for show, and only behind us
 		else:
 			steering.jump()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("dodge", event):
-		steering.dodge()
+		dodge()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("parry", event):
 		parry()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("autorun", event):
@@ -1161,6 +1161,26 @@ func parry() -> void:
 	conn.parry()
 
 var _attacking := -1  # whom we last set about
+## With the click controls a dodge out of a fight goes back in once the blow has landed: to whom, or -1.
+var _go_back_to := -1
+
+func dodge() -> void:
+	var left: int = steering.dodges
+	steering.dodge()
+	if rig.clicks and steering.dodges < left and npcs.has(_attacking):
+		_go_back_to = _attacking
+
+func _go_back() -> void:
+	if _go_back_to < 0 or steering.moving():
+		return
+	var foe := _go_back_to
+	if not npcs.has(foe) or not views.has(foe) or views[conn.own_id()].position.distance_to(views[foe].position) > NearAction.SIGHT:
+		_go_back_to = -1
+	elif not views[foe].winding_up():
+		_go_back_to = -1
+		var option := Array(npcs[foe].options).find("Attack")
+		if option >= 0:
+			perform({"kind": "option", "target": _npc_target(foe, views[foe].bounds()), "option": option})
 
 ## The interact key: on with a conversation, else what is in front of us, else whoever is picked out.
 func interact() -> void:
@@ -1240,6 +1260,7 @@ func perform(entry: Dictionary) -> bool:
 				"item": conn.pick_up(target.id, run_enabled)
 				"cache": conn.recover_cache(run_enabled)
 				_: conn.interact_object(target.id, target.x, target.y, entry.option, run_enabled)
+			_go_back_to = -1
 			_attacking = target.id if target.kind == "npc" and target.options[entry.option] == "Attack" else -1
 			_mark(target)
 			return true
@@ -1394,6 +1415,8 @@ func _walk(tile: Variant) -> bool:
 		return false
 	departures.close()
 	conn.walk_to(tile.x, tile.y, run_enabled)
+	_attacking = -1  # a fight goes on from there, but the next ability goes back in
+	_go_back_to = -1
 	destination = tile
 	var own: int = conn.own_id()
 	has_destination = _library == null or _library.can_walk(TileSpace.to_tile(views[own].position), tile, plane) 		if views.has(own) else true
@@ -1418,6 +1441,7 @@ func _process(delta: float) -> void:
 		news.handle(event)
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount() or editing_data() or editing_ui()
 	steering.update(delta)
+	_go_back()
 	for id: int in views:
 		views[id].place(conn.entity_position(id), delta, conn.entity_heading(id))
 		views[id].set_motion(steering.motion() if id == conn.own_id() and steering.moving() else conn.entity_motion(id))

@@ -1,9 +1,9 @@
 # Playtest
 
-In this order; each is a section below. The first three decide what is built next, so if you do only one thing, do the first.
+In this order; each is a section below. The first and the third decide what is built next, so if you do only one thing, do the first.
 
-0. **From overhead, or behind you?** (20 minutes): which would you rather play for an hour? The other one is deleted.
-1. **Running about** (10 minutes): is it a pleasure just to move? Everything else stands on this.
+0. **Click to walk again** (15 minutes): is this the set to keep? The other two are deleted once you say so.
+1. **Running about** (10 minutes): only if you want the camera behind you after all. Pick it in Settings > Graphics > Controls first.
 2. **Fighting back** (10 minutes): do the marks and the answers make a fight you want to be in?
 3. **The caretaker in the lift shaft** (10 minutes): is this a fight worth calling four friends for?
 4. **Losing your line** (5 minutes, two windows): do you trust the server with your character?
@@ -17,21 +17,20 @@ whose rules are scripts now (combat, gathering and making, bank and shops): test
 Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/new-skills`. Dev commands go in
 the chat box.
 
-## From overhead, or behind you? 20 minutes
-Diablo 4's camera and controls, beside the ones you have. Do the same two trips in each. A separate character, so your own save is not touched.
+## Click to walk again, 15 minutes
+RuneScape 3's controls, with dodge and parry kept. A separate character, so your own save is not touched.
 
 ```powershell
-cargo run -q -p studio -- play --overhead --db=D:/Projects/runescape-clone-cyberpunk/target/overhead.db --name=Overhead "--cmd=::tele salvage"
+cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/click.db --name=Clicker "--cmd=::tele salvage"
 ```
 
-`--overhead` starts you up there. To change over while playing: `Esc` > Settings > Graphics > "Play from overhead".
-1. **Move.** `W A S D` go by the screen. `Space` dodges, towards the pointer if you hold no key. Wheel in and out; drag with the middle button to turn the camera.
+1. **Move.** Click the ground; then hold the button and lead yourself about. `W A S D`, the arrows or a middle-drag turn the camera, the wheel zooms.
 2. **A working trip.** Take the pry bar, work a slag heap, take the scrap to the workbench.
-3. **A fight.** `::tele dog`. Click on or just beside a dog, `1` for an ability, `C` as an orange tile flashes, `Space` out of a striped red square.
-4. **The City.** `::tele city`: does a building ever hide you?
-5. Change over and do 2 and 3 again from behind.
+3. **A fight.** `::tele dog`. Click a dog, `1` for an ability. As a blow is shown, click a tile away: you should step out and go back in by yourself. Then the same with `Space`, and `C`.
+4. **Leaving.** Click away with no blow coming: you should stay there. An ability takes you back in.
 
-Judge: which would you rather play for an hour? Are you too small, or is the camera too high? Do you miss the skyline?
+Judge: is this the set to keep? Does holding to walk feel right? When you step out of a blow, is going back in by yourself what you want?
+The Controls page still names `W A S D` after the old set. The other two sets are in Settings > Graphics > Controls.
 
 ## The caretaker in the lift shaft, 10 minutes
 A boss for five. Alone you can look at it and lose; whether it is fun for five nobody has tried: bots of level 15 beat it in under three
@@ -91,7 +90,7 @@ Creatures now show their heavy blows, and you can answer them. A filmed example:
 - Is walking away still the easy way out?
 
 ## Running about, 10 minutes
-The new controls. A separate character, so your own save is not touched. The question: is it a pleasure just to move?
+The controls with the camera behind you: pick them in Settings > Graphics > Controls. A separate character, so your own save is not touched.
 
 ```powershell
 cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/running.db --name=Runner "--cmd=::tele 33 23"

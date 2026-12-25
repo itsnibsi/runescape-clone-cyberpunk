@@ -371,6 +371,14 @@ fn what_is_ready_can_be_used_without_losing_what_is_armed() {
     assert_eq!(w.world.players[&id].queued, Some(HAYMAKER));
 }
 
+/// Off to the west, with the fight over on both sides.
+fn let_go(w: &mut TestWorld, c: ConnId, id: PlayerId) {
+    w.walk(c, HOME.0 - 8, HOME.1, true);
+    w.step(1);
+    w.world.players.get_mut(&id).unwrap().creature.target = None;
+    w.world.npcs.get_mut(&DOG).unwrap().creature.target = None;
+}
+
 #[test]
 fn the_end_of_a_fight_disarms() {
     let mut w = world(tough(), 1);
@@ -378,7 +386,7 @@ fn the_end_of_a_fight_disarms() {
     press(&mut w, c, WIND);
     w.step(1);
     assert_eq!(w.world.players[&id].armed, Some(WIND));
-    w.walk(c, HOME.0 - 8, HOME.1, false);
+    let_go(&mut w, c, id);
     w.step(2);
     assert_eq!(w.world.players[&id].armed, None);
 }
@@ -403,12 +411,15 @@ fn a_press_on_the_way_there_lands_on_arrival() {
 }
 
 #[test]
-fn walking_away_drops_what_was_waiting() {
+fn stepping_away_keeps_what_was_waiting_and_the_end_drops_it() {
     let mut w = world(tough(), 1);
     let (c, id) = fighting(&mut w);
     press(&mut w, c, HAYMAKER);
     w.step(1);
     w.walk(c, HOME.0 - 6, HOME.1, false);
+    w.step(1);
+    assert_eq!(w.world.players[&id].queued, Some(HAYMAKER));
+    let_go(&mut w, c, id);
     w.step(1);
     assert_eq!(w.world.players[&id].queued, None);
 }
@@ -464,8 +475,8 @@ fn a_bleed_goes_on_for_its_length_and_no_further() {
             ..
         }
     )));
-    // Walk off, so that only the bleed is left.
-    w.walk(c, HOME.0 - 8, HOME.1, true);
+    // Walk off and let go of it, so that only the bleed is left.
+    let_go(&mut w, c, id);
     let out = w.beats(20);
     let parts = hits(&out, c, id.0);
     // Five parts, one every two beats, adding up to the largest ordinary hit of a level 99.
@@ -607,7 +618,7 @@ fn bleeding_is_told_as_damage_over_time() {
     w.step(GCD);
     press(&mut w, c, GASH);
     w.step(1);
-    w.walk(c, HOME.0 - 8, HOME.1, true);
+    let_go(&mut w, c, id);
     let parts: Vec<_> = kinds(&w.beats(20), c)
         .into_iter()
         .filter(|s| s.0 == id.0)
