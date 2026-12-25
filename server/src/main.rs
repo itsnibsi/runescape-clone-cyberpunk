@@ -187,6 +187,7 @@ async fn main() {
             }
         }
         _ = stdin_closed => tracing::info!("stdin closed (parent gone)"),
+        () = told_to_stop() => tracing::info!("told to stop"),
     }
     tracing::info!("shutting down");
     server.stop().await;
@@ -210,6 +211,28 @@ fn lock_database(db: &Path) -> DbLock {
             std::process::exit(1);
         }
     }
+}
+
+/// Resolves when the system asks the process to end: `systemctl stop`, `docker stop`, a plain `kill`. Without this it
+/// would end at once, and with it everything since the last autosave.
+#[cfg(unix)]
+async fn told_to_stop() {
+    use tokio::signal::unix::{SignalKind, signal};
+    match signal(SignalKind::terminate()) {
+        Ok(mut asked) => {
+            asked.recv().await;
+        }
+        Err(e) => {
+            tracing::error!(error = %e, "cannot listen for SIGTERM; ctrl-c still stops cleanly");
+            std::future::pending().await
+        }
+    }
+}
+
+/// Windows has no such signal.
+#[cfg(not(unix))]
+async fn told_to_stop() {
+    std::future::pending().await
 }
 
 /// Resolves when stdin hits EOF, if `enabled`; otherwise never resolves.

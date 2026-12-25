@@ -1,6 +1,10 @@
 # Hosting a server others can join
 
-For friends first: the rest of what running a server for strangers needs is being built (`docs/plans/2026-12-24-running-a-realm.md`).
+One program, one machine, about a thousand people (`docs/tech/performance.md`). It has been tested with bots and has never yet run for
+strangers or for a week: start with people you know, and look at its log and its numbers (below) while you do.
+
+**Before you let strangers in:** make yourself an operator, copy the backups to another disk, and try restoring one. There is no way yet to
+reset a forgotten password, and nobody can appeal a ban but by writing to you: tell people where.
 
 1. **Build:** `cargo build --release -p server`. Take `target/release/server` and the `content/` folder. Every player needs a
    client built from the same version, with the same maps.
@@ -20,6 +24,12 @@ For friends first: the rest of what running a server for strangers needs is bein
 4. **Join:** tick "Join a server" on the login screen, type the address (the port only if it is not 43600), a password, and
    the first time tick "Make a new account". With a certificate of your own, start the client with `-- --server-ca=<path to cert.pem>`.
 5. **Back up:** the server does it itself (below).
+
+6. **Stop it** with ctrl-c, or `systemctl stop` and the like on Linux: everybody is saved and a last backup made. Killing it outright loses up to a minute.
+
+**When a line drops,** the character stands where it was for 30 seconds, longer in a fight, and the client goes on trying for two minutes. A
+restart of the server shorter than that is only a pause to those who play. **When the server is full,** people wait in a line and are told
+their place; moderators and operators do not.
 
 Chat: `/help` lists the commands. To try it alone, on one machine and without a certificate: `server --online --port 43600`, then
 join `127.0.0.1` with two clients.
@@ -58,7 +68,7 @@ Every command of a moderator or operator is in the `operator_log` table of the d
 is also in `sanctions`. Nothing there is deleted.
 
 ## Backups
-An online server copies its database into a `backups` folder beside it every hour and when it stops cleanly (ctrl-c),
+An online server copies its database into a `backups` folder beside it every hour and when it stops cleanly (see 6 above),
 and checks each copy. It keeps the last 24 and one a day for 14 days. **They are on the same disk as the database:**
 copy the folder somewhere else now and then, or a dead disk takes both. Files there are whole and can be copied while
 the server runs. A failed backup is an error in the log and is tried again after five minutes.
