@@ -8,7 +8,7 @@ use shared::protocol::{ClientMessage, ServerMessage, decode, encode_frame};
 use std::collections::HashMap;
 use std::io;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpListener, TcpStream};
+use tokio::net::TcpStream;
 use tokio::sync::mpsc;
 
 pub struct RegionBridge {
@@ -29,19 +29,35 @@ pub async fn listen(
     bind: std::net::SocketAddr,
     events: mpsc::Sender<NetEvent>,
 ) -> io::Result<(RegionBridge, PersistHandle)> {
-    let listener = TcpListener::bind(bind).await?;
+    let (bridge, persist, _handover_tx) = listen_named(bind, "region".into(), events).await?;
+    Ok((bridge, persist))
+}
+
+/// Like `listen`, but names the region and returns a channel for world handovers.
+pub async fn listen_named(
+    bind: std::net::SocketAddr,
+    region_id: String,
+    events: mpsc::Sender<NetEvent>,
+) -> io::Result<(
+    RegionBridge,
+    PersistHandle,
+    std::sync::mpsc::SyncSender<crate::world::HandoverRequest>,
+)> {
+    let listener = tokio::net::TcpListener::bind(bind).await?;
     let addr = listener.local_addr()?;
     let (save_tx, save_rx) = std::sync::mpsc::sync_channel::<ForwardMsg>(1024);
     let persist = PersistHandle::forwarding(save_tx);
+    let (handover_tx, handover_rx) =
+        std::sync::mpsc::sync_channel::<crate::world::HandoverRequest>(256);
     let task = tokio::spawn(async move {
         // Only one gate connection is supported; move receiver into it.
         if let Ok((stream, _)) = listener.accept().await
-            && let Err(e) = run_bridge(stream, events, save_rx).await
+            && let Err(e) = run_bridge(stream, region_id, events, save_rx, handover_rx).await
         {
             tracing::debug!(error = %e, "realm bridge ended");
         }
     });
-    Ok((RegionBridge { addr, task }, persist))
+    Ok((RegionBridge { addr, task }, persist, handover_tx))
 }
 
 struct SessionInfo {
@@ -50,8 +66,10 @@ struct SessionInfo {
 
 async fn run_bridge(
     stream: TcpStream,
+    region_id: String,
     events: mpsc::Sender<NetEvent>,
     save_rx: std::sync::mpsc::Receiver<ForwardMsg>,
+    handover_rx: std::sync::mpsc::Receiver<crate::world::HandoverRequest>,
 ) -> io::Result<()> {
     let (mut read, mut write) = stream.into_split();
     let (out_tx, mut out_rx) = mpsc::channel::<RealmMsg>(256);
@@ -92,6 +110,28 @@ async fn run_bridge(
         }
     });
 
+    // Forward world handover requests to the gate.
+    let out_tx_h = out_tx.clone();
+    let handover_forwarder = tokio::task::spawn_blocking(move || {
+        while let Ok(req) = handover_rx.recv() {
+            let Ok(profile) = serde_json::to_vec(&req.profile) else {
+                continue;
+            };
+            let msg = RealmMsg::HandoverOffer {
+                token: req.token,
+                to_region: req.to_region,
+                session: req.session,
+                key: req.key,
+                rank: req.rank,
+                mute_ticks: req.mute_ticks,
+                profile,
+            };
+            if out_tx_h.blocking_send(msg).is_err() {
+                break;
+            }
+        }
+    });
+
     let mut sessions: HashMap<u64, SessionInfo> = HashMap::new();
     let mut buf = Vec::new();
     let mut tmp = [0u8; 4096];
@@ -104,7 +144,7 @@ async fn run_bridge(
         while let Some((msg, used)) = wire::decode(&buf)? {
             buf.drain(..used);
             match msg {
-                RealmMsg::Hello { region_id, .. } => {
+                RealmMsg::Hello { .. } => {
                     tracing::info!(region = %region_id, "realm gate connected");
                     let _ = out_tx
                         .send(RealmMsg::HelloAck {
@@ -120,46 +160,17 @@ async fn run_bridge(
                     rank,
                     mute_ticks,
                 } => {
-                    let Ok(profile) = serde_json::from_slice::<PlayerProfile>(&profile) else {
-                        let _ = out_tx
-                            .send(RealmMsg::AdmitRefused {
-                                session,
-                                reason: "bad profile".into(),
-                            })
-                            .await;
-                        continue;
-                    };
-                    let (tx, mut rx) = mpsc::channel::<Vec<ServerMessage>>(256);
-                    let conn = ConnId(session);
-                    let out = out_tx.clone();
-                    tokio::spawn(async move {
-                        while let Some(parcel) = rx.recv().await {
-                            for msg in parcel {
-                                let Ok(bytes) = encode_frame(&msg) else {
-                                    return;
-                                };
-                                if out
-                                    .send(RealmMsg::ServerFrame { session, bytes })
-                                    .await
-                                    .is_err()
-                                {
-                                    return;
-                                }
-                            }
-                        }
-                    });
-                    sessions.insert(session, SessionInfo { key: key.clone() });
-                    let rank = Rank::from_number(i64::from(rank));
-                    let _ = events
-                        .send(NetEvent::Connected {
-                            conn,
-                            outbound: tx,
-                            profile,
-                            claim: None,
-                            seat: Seat { rank, mute_ticks },
-                        })
-                        .await;
-                    let _ = out_tx.send(RealmMsg::AdmitOk { session }).await;
+                    admit_session(
+                        &events,
+                        &out_tx,
+                        &mut sessions,
+                        session,
+                        key,
+                        profile,
+                        rank,
+                        mute_ticks,
+                    )
+                    .await;
                 }
                 RealmMsg::ClientFrame { session, bytes } => {
                     if let Ok(msg) = decode::<ClientMessage>(&bytes) {
@@ -192,6 +203,47 @@ async fn run_bridge(
                         let _ = out.send(RealmMsg::ClaimRelease { session, key }).await;
                     });
                 }
+                RealmMsg::HandoverDeliver {
+                    token,
+                    from_region: _,
+                    session,
+                    key,
+                    rank,
+                    mute_ticks,
+                    profile,
+                } => {
+                    if sessions.contains_key(&session) {
+                        let _ = out_tx
+                            .send(RealmMsg::HandoverAccept { token, session })
+                            .await;
+                        continue;
+                    }
+                    admit_session(
+                        &events,
+                        &out_tx,
+                        &mut sessions,
+                        session,
+                        key,
+                        profile,
+                        rank,
+                        mute_ticks,
+                    )
+                    .await;
+                    let _ = out_tx
+                        .send(RealmMsg::HandoverAccept { token, session })
+                        .await;
+                }
+                RealmMsg::HandoverCommit { session, .. } => {
+                    // Source world already removed the player when it emitted the handover.
+                    // Drop session mapping without sending ClaimRelease.
+                    sessions.remove(&session);
+                }
+                RealmMsg::HandoverAbort {
+                    session, reason, ..
+                } => {
+                    tracing::warn!(session, %reason, "handover aborted");
+                    // Skeleton: player was already removed on source; a full restore is follow-up work.
+                }
                 RealmMsg::Release { .. }
                 | RealmMsg::HelloAck { .. }
                 | RealmMsg::AdmitOk { .. }
@@ -199,7 +251,10 @@ async fn run_bridge(
                 | RealmMsg::ServerFrame { .. }
                 | RealmMsg::Save { .. }
                 | RealmMsg::Record { .. }
-                | RealmMsg::ClaimRelease { .. } => {}
+                | RealmMsg::ClaimRelease { .. }
+                | RealmMsg::HandoverOffer { .. }
+                | RealmMsg::HandoverAccept { .. }
+                | RealmMsg::HandoverRefuse { .. } => {}
             }
         }
     }
@@ -213,6 +268,60 @@ async fn run_bridge(
             .await;
     }
     save_forwarder.abort();
+    handover_forwarder.abort();
     writer.abort();
     Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn admit_session(
+    events: &mpsc::Sender<NetEvent>,
+    out_tx: &mpsc::Sender<RealmMsg>,
+    sessions: &mut HashMap<u64, SessionInfo>,
+    session: u64,
+    key: String,
+    profile: Vec<u8>,
+    rank: u8,
+    mute_ticks: Option<u64>,
+) {
+    let Ok(profile) = serde_json::from_slice::<PlayerProfile>(&profile) else {
+        let _ = out_tx
+            .send(RealmMsg::AdmitRefused {
+                session,
+                reason: "bad profile".into(),
+            })
+            .await;
+        return;
+    };
+    let (tx, mut rx) = mpsc::channel::<Vec<ServerMessage>>(256);
+    let conn = ConnId(session);
+    let out = out_tx.clone();
+    tokio::spawn(async move {
+        while let Some(parcel) = rx.recv().await {
+            for msg in parcel {
+                let Ok(bytes) = encode_frame(&msg) else {
+                    return;
+                };
+                if out
+                    .send(RealmMsg::ServerFrame { session, bytes })
+                    .await
+                    .is_err()
+                {
+                    return;
+                }
+            }
+        }
+    });
+    sessions.insert(session, SessionInfo { key: key.clone() });
+    let rank = Rank::from_number(i64::from(rank));
+    let _ = events
+        .send(NetEvent::Connected {
+            conn,
+            outbound: tx,
+            profile,
+            claim: None,
+            seat: Seat { rank, mute_ticks },
+        })
+        .await;
+    let _ = out_tx.send(RealmMsg::AdmitOk { session }).await;
 }

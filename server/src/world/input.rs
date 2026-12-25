@@ -24,6 +24,12 @@ impl World {
                         orders.remove(&id);
                     }
                 }
+                WorldInput::HandoverAway(conn) => {
+                    if let Some(id) = self.by_conn.get(&conn).copied() {
+                        self.handover_take_out(id, out);
+                        orders.remove(&id);
+                    }
+                }
                 WorldInput::TakeOver(conn, key, rank, muted_until) => {
                     if let Some(id) = self.take_over(conn, &key, (rank, muted_until), out) {
                         // Asked for by whoever had it before.

@@ -59,6 +59,17 @@ impl World {
         self.talks.remove(&id);
     }
 
+    /// Out of this region because the session was handed over; no save, no claim release.
+    pub(super) fn handover_take_out(&mut self, id: PlayerId, out: &mut Vec<Outbound>) {
+        let Some(player) = self.players.remove(&id) else {
+            return;
+        };
+        self.by_conn.remove(&player.conn);
+        self.social_left(id, &player.name, out);
+        self.trade_gone(id, "The trade is off: they have left.", out);
+        self.talks.remove(&id);
+    }
+
     /// End whatever needs somebody at the keys. A fight goes on.
     fn let_go(&mut self, id: PlayerId, out: &mut Vec<Outbound>) {
         self.trade_gone(id, "The trade is off: somebody's line has dropped.", out);

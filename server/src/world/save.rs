@@ -36,6 +36,11 @@ impl World {
     pub fn drain_audit(&mut self) -> Vec<AuditEntry> {
         std::mem::take(&mut self.audit)
     }
+
+    /// Border crossings waiting to be handed to another region.
+    pub fn drain_handovers(&mut self) -> Vec<HandoverRequest> {
+        std::mem::take(&mut self.handovers)
+    }
 }
 
 pub(super) fn vars_of(player: &Player) -> Vec<(u32, i32)> {
@@ -79,5 +84,32 @@ pub(super) fn snapshot_of(player: &Player) -> CharacterSnapshot {
         known_stops: Some(player.known_stops.iter().copied().collect()),
         lost: player.lost.clone(),
         ignored: player.ignored.iter().cloned().collect(),
+    }
+}
+
+/// Full profile for a region handover (position is the live position).
+pub(super) fn profile_of(player: &Player) -> PlayerProfile {
+    PlayerProfile {
+        character_id: player.character_id,
+        name: player.name.clone(),
+        position: player.pos,
+        layout: player.layout.clone(),
+        inventory: player.inventory.items(),
+        worn: player.worn.items(),
+        bank: player.bank.items(),
+        implants: Vec::new(),
+        known_stops: Some(player.known_stops.iter().copied().collect()),
+        lost: player.lost.clone(),
+        ignored: player.ignored.iter().cloned().collect(),
+        vars: vars_of(player),
+        skills: skills_of(player),
+        pools: (player.creature.health < World::max_health_of(player))
+            .then(|| (sat_u8(StatId::CONSTITUTION.index()), player.creature.health))
+            .into_iter()
+            .collect(),
+        cache: player.cache.clone(),
+        arrive: false,
+        rank: player.rank,
+        muted_until: player.muted_until,
     }
 }

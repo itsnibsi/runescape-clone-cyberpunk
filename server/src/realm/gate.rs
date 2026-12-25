@@ -26,7 +26,8 @@ use tokio::time::timeout;
 #[derive(Clone)]
 pub struct GateConfig {
     pub public_addr: SocketAddr,
-    pub region_addr: SocketAddr,
+    pub region_addrs: Vec<(String, SocketAddr)>,
+    pub home_region: String,
     pub access: Access,
     pub persist: PersistHandle,
     pub spawn: TileCoord,
@@ -47,9 +48,47 @@ impl RunningGate {
     }
 }
 
-struct RegionLink {
-    tx: mpsc::Sender<RealmMsg>,
-    routes: Arc<Mutex<HashMap<u64, mpsc::Sender<Vec<u8>>>>>,
+struct SessionRoute {
+    region: String,
+    out: mpsc::Sender<Vec<u8>>,
+}
+
+#[derive(Default)]
+struct Directory {
+    regions: Mutex<HashMap<String, mpsc::Sender<RealmMsg>>>,
+    sessions: Mutex<HashMap<u64, SessionRoute>>, // session -> current region + client out
+    pending_handover: Mutex<HashMap<u64, String>>, // token -> from_region
+}
+
+impl Directory {
+    async fn region_tx(&self, region: &str) -> Option<mpsc::Sender<RealmMsg>> {
+        self.regions.lock().await.get(region).cloned()
+    }
+    async fn session_region_tx(&self, session: u64) -> Option<mpsc::Sender<RealmMsg>> {
+        let region = self.sessions.lock().await.get(&session)?.region.clone();
+        self.region_tx(&region).await
+    }
+    async fn set_session(&self, session: u64, region: String, out: mpsc::Sender<Vec<u8>>) {
+        self.sessions
+            .lock()
+            .await
+            .insert(session, SessionRoute { region, out });
+    }
+    async fn retarget(&self, session: u64, region: String) {
+        if let Some(s) = self.sessions.lock().await.get_mut(&session) {
+            s.region = region;
+        }
+    }
+    async fn remove_session(&self, session: u64) {
+        self.sessions.lock().await.remove(&session);
+    }
+    async fn client_out(&self, session: u64) -> Option<mpsc::Sender<Vec<u8>>> {
+        self.sessions
+            .lock()
+            .await
+            .get(&session)
+            .map(|s| s.out.clone())
+    }
 }
 
 #[derive(Default)]
@@ -61,17 +100,15 @@ impl Claims {
     async fn insert(&self, session: u64, key: String, claim: OnlineClaim) {
         self.inner.lock().await.insert(session, (key, claim));
     }
-
     async fn release(&self, session: u64, key: &str) {
         let mut inner = self.inner.lock().await;
         let matches = inner
             .get(&session)
             .is_some_and(|(k, _)| k == key || key.is_empty());
         if matches {
-            inner.remove(&session); // drops the OnlineClaim
+            inner.remove(&session);
         }
     }
-
     async fn release_session(&self, session: u64) {
         self.inner.lock().await.remove(&session);
     }
@@ -82,7 +119,17 @@ pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
     let addr = listener.local_addr()?;
     let online = OnlineSet::default();
     let claims = Arc::new(Claims::default());
-    let region = connect_region(cfg.region_addr, cfg.persist.clone(), claims.clone()).await?;
+    let dir = Arc::new(Directory::default());
+    for (id, region_addr) in &cfg.region_addrs {
+        connect_region(
+            id.clone(),
+            *region_addr,
+            cfg.persist.clone(),
+            claims.clone(),
+            dir.clone(),
+        )
+        .await?;
+    }
     let cfg = Arc::new(cfg);
     let task = tokio::spawn(async move {
         let mut next_session = 1u64;
@@ -94,13 +141,10 @@ pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
             next_session += 1;
             let cfg = cfg.clone();
             let online = online.clone();
-            let region = RegionLink {
-                tx: region.tx.clone(),
-                routes: region.routes.clone(),
-            };
+            let dir = dir.clone();
             let claims = claims.clone();
             tokio::spawn(async move {
-                let _ = handle_client(stream, peer, session, cfg, online, region, claims).await;
+                let _ = handle_client(stream, peer, session, cfg, online, dir, claims).await;
             });
         }
     });
@@ -108,16 +152,19 @@ pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
 }
 
 async fn connect_region(
+    region_id: String,
     addr: SocketAddr,
     persist: PersistHandle,
     claims: Arc<Claims>,
-) -> io::Result<RegionLink> {
+    dir: Arc<Directory>,
+) -> io::Result<()> {
     let stream = TcpStream::connect(addr).await?;
     let (mut read, mut write) = stream.into_split();
     let (tx, mut rx) = mpsc::channel::<RealmMsg>(256);
-    let routes: Arc<Mutex<HashMap<u64, mpsc::Sender<Vec<u8>>>>> =
-        Arc::new(Mutex::new(HashMap::new()));
-    let routes_in = routes.clone();
+    dir.regions
+        .lock()
+        .await
+        .insert(region_id.clone(), tx.clone());
 
     tokio::spawn(async move {
         while let Some(msg) = rx.recv().await {
@@ -129,12 +176,14 @@ async fn connect_region(
 
     tx.send(RealmMsg::Hello {
         proto: super::proto::REALM_PROTO,
-        region_id: "gate".into(),
+        region_id: region_id.clone(),
         squares: Vec::new(),
     })
     .await
     .map_err(|_| io::Error::new(io::ErrorKind::BrokenPipe, "realm channel closed"))?;
 
+    let dir_in = dir.clone();
+    let region_id_in = region_id.clone();
     tokio::spawn(async move {
         let mut buf = Vec::new();
         let mut tmp = [0u8; 4096];
@@ -155,13 +204,12 @@ async fn connect_region(
                 };
                 match msg {
                     RealmMsg::ServerFrame { session, bytes } => {
-                        let tx = routes_in.lock().await.get(&session).cloned();
-                        if let Some(tx) = tx {
-                            let _ = tx.send(bytes).await;
+                        if let Some(out) = dir_in.client_out(session).await {
+                            let _ = out.send(bytes).await;
                         }
                     }
                     RealmMsg::Disconnect { session, .. } => {
-                        routes_in.lock().await.remove(&session);
+                        dir_in.remove_session(session).await;
                         claims.release_session(session).await;
                     }
                     RealmMsg::Save { requests } => {
@@ -182,13 +230,83 @@ async fn connect_region(
                         // so it is already queued in the persist actor (ADR 0038 invariant).
                         claims.release(session, &key).await;
                     }
+                    RealmMsg::HandoverOffer {
+                        token,
+                        to_region,
+                        session,
+                        key,
+                        rank,
+                        mute_ticks,
+                        profile,
+                    } => {
+                        dir_in
+                            .pending_handover
+                            .lock()
+                            .await
+                            .insert(token, region_id_in.clone());
+                        if let Some(target_tx) = dir_in.region_tx(&to_region).await {
+                            let _ = target_tx
+                                .send(RealmMsg::HandoverDeliver {
+                                    token,
+                                    from_region: region_id_in.clone(),
+                                    session,
+                                    key,
+                                    rank,
+                                    mute_ticks,
+                                    profile,
+                                })
+                                .await;
+                        } else if let Some(source_tx) = dir_in.region_tx(&region_id_in).await {
+                            let _ = source_tx
+                                .send(RealmMsg::HandoverAbort {
+                                    token,
+                                    session,
+                                    reason: "unknown region".into(),
+                                })
+                                .await;
+                        }
+                    }
+                    RealmMsg::HandoverAccept { token, session } => {
+                        let from = dir_in.pending_handover.lock().await.remove(&token);
+                        if let Some(from_region) = from {
+                            // Retarget to the region that sent the accept (current handler is target region context? no)
+                            // Accept comes from target region. We don't know target id here except by looking up who sent?
+                            // Easier: gate remembers target too; for now retarget by scanning - but we don't have target id.
+                            // Store pending as (from_region, to_region) would be better. Instead: accept means keep current target.
+                            // We'll retarget in accept handler by using the region_id_in? No, this handler runs on the connection that received the msg.
+                            // So region_id_in is the sender region (target).
+                            dir_in.retarget(session, region_id_in.clone()).await;
+                            if let Some(source_tx) = dir_in.region_tx(&from_region).await {
+                                let _ = source_tx
+                                    .send(RealmMsg::HandoverCommit { token, session })
+                                    .await;
+                            }
+                        }
+                    }
+                    RealmMsg::HandoverRefuse {
+                        token,
+                        session,
+                        reason,
+                    } => {
+                        let from = dir_in.pending_handover.lock().await.remove(&token);
+                        if let Some(from_region) = from
+                            && let Some(source_tx) = dir_in.region_tx(&from_region).await
+                        {
+                            let _ = source_tx
+                                .send(RealmMsg::HandoverAbort {
+                                    token,
+                                    session,
+                                    reason,
+                                })
+                                .await;
+                        }
+                    }
                     _ => {}
                 }
             }
         }
     });
-
-    Ok(RegionLink { tx, routes })
+    Ok(())
 }
 
 async fn handle_client(
@@ -197,7 +315,7 @@ async fn handle_client(
     session: u64,
     cfg: Arc<GateConfig>,
     online: OnlineSet,
-    region: RegionLink,
+    dir: Arc<Directory>,
     claims: Arc<Claims>,
 ) -> io::Result<()> {
     let (mut read, mut write) = stream.into_split();
@@ -312,10 +430,16 @@ async fn handle_client(
     let profile_bytes = serde_json::to_vec(&profile).map_err(io::Error::other)?;
 
     let (out_tx, mut out_rx) = mpsc::channel::<Vec<u8>>(256);
-    region.routes.lock().await.insert(session, out_tx);
+    let home = cfg.home_region.clone();
+    let Some(home_tx) = dir.region_tx(&home).await else {
+        return Err(io::Error::new(
+            io::ErrorKind::NotConnected,
+            "home region missing",
+        ));
+    };
+    dir.set_session(session, home.clone(), out_tx).await;
     claims.insert(session, key.clone(), claim).await;
-    region
-        .tx
+    home_tx
         .send(RealmMsg::Admit {
             session,
             key: key.clone(),
@@ -350,21 +474,27 @@ async fn handle_client(
                 let n = match r { Ok(0) | Err(_) => break, Ok(n) => n };
                 fb.push(&tmp[..n]);
                 while let Some(frame) = fb.next_frame().map_err(io::Error::other)? {
-                    if region.tx.send(RealmMsg::ClientFrame { session, bytes: frame.clone() }).await.is_err() { break; }
+                    let Some(region_tx) = dir.session_region_tx(session).await else { break; };
+                    if region_tx.send(RealmMsg::ClientFrame { session, bytes: frame.clone() }).await.is_err() { break; }
                     if let Ok(ClientMessage::Goodbye) = decode::<ClientMessage>(&frame) { /* region handles */ }
                 }
             }
         }
     }
 
-    region.routes.lock().await.remove(&session);
-    let _ = region
-        .tx
-        .send(RealmMsg::Disconnect {
-            session,
-            reason: "disconnect".into(),
-        })
-        .await;
+    let region_tx = dir
+        .session_region_tx(session)
+        .await
+        .or(dir.region_tx(&home).await);
+    dir.remove_session(session).await;
+    if let Some(region_tx) = region_tx {
+        let _ = region_tx
+            .send(RealmMsg::Disconnect {
+                session,
+                reason: "disconnect".into(),
+            })
+            .await;
+    }
     // Do NOT release the claim here: the region will forward the final save and then send ClaimRelease.
     writer.abort();
     Ok(())

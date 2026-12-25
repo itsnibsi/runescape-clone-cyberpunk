@@ -70,4 +70,47 @@ pub enum RealmMsg {
         session: u64,
         key: String,
     },
+    /// Source region asks the gate to hand a live session to another region.
+    /// `profile` is JSON-encoded `PlayerProfile` (already saved state at the border).
+    HandoverOffer {
+        token: u64,
+        to_region: String,
+        session: u64,
+        key: String,
+        rank: u8,
+        mute_ticks: Option<u64>,
+        profile: Vec<u8>,
+    },
+    /// Gate delivers a handover to the target region.
+    HandoverDeliver {
+        token: u64,
+        from_region: String,
+        session: u64,
+        key: String,
+        rank: u8,
+        mute_ticks: Option<u64>,
+        profile: Vec<u8>,
+    },
+    /// Target region accepted the handover and spawned the player.
+    HandoverAccept {
+        token: u64,
+        session: u64,
+    },
+    /// Target region refused the handover.
+    HandoverRefuse {
+        token: u64,
+        session: u64,
+        reason: String,
+    },
+    /// Gate tells source region the handover committed; drop player without releasing claim.
+    HandoverCommit {
+        token: u64,
+        session: u64,
+    },
+    /// Gate tells source region the handover failed; unfreeze the player.
+    HandoverAbort {
+        token: u64,
+        session: u64,
+        reason: String,
+    },
 }

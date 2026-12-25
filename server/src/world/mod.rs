@@ -278,6 +278,8 @@ pub enum WorldInput {
     ),
     /// From the desk: written down already.
     Order(orders::Order),
+    /// Session moved to another region; drop local state without releasing the claim.
+    HandoverAway(ConnId),
 }
 
 /// A message the world wants delivered to one connection.
@@ -285,6 +287,18 @@ pub enum WorldInput {
 pub struct Outbound {
     pub conn: ConnId,
     pub msg: ServerMessage,
+}
+
+/// A player crossing a region border, ready to be handed to another region process.
+#[derive(Clone, Debug)]
+pub struct HandoverRequest {
+    pub token: u64,
+    pub session: u64,
+    pub key: String,
+    pub to_region: String,
+    pub profile: PlayerProfile,
+    pub rank: u8,
+    pub mute_ticks: Option<u64>,
 }
 
 pub struct World {
@@ -415,11 +429,29 @@ pub struct World {
     marks: BTreeMap<String, TileCoord>,
     /// `::save` savestates when there is no folder to keep them in, by name.
     dev_states: BTreeMap<String, String>,
+    /// Region this world process owns (None = single-process/local mode).
+    region_id: Option<String>,
+    regions: Option<shared::regions::RegionMap>,
+    handovers: Vec<HandoverRequest>,
+    handover_seen: BTreeSet<u64>,
+    next_handover_token: u64,
+    handover_tx: Option<std::sync::mpsc::SyncSender<HandoverRequest>>,
 }
 
 impl World {
     pub fn new(cfg: WorldConfig, collision: CollisionMap) -> World {
         World::with_scene(cfg, collision, Scene::default())
+    }
+
+    /// Mark this world as owning one region (online stage 5). Border crossings become handovers.
+    pub fn set_region(&mut self, id: String, regions: shared::regions::RegionMap) {
+        self.region_id = Some(id);
+        self.regions = Some(regions);
+    }
+
+    /// Where to send border handovers (online stage 5).
+    pub fn set_handover_tx(&mut self, tx: std::sync::mpsc::SyncSender<HandoverRequest>) {
+        self.handover_tx = Some(tx);
     }
 
     pub fn with_scene(cfg: WorldConfig, collision: CollisionMap, mut scene: Scene) -> World {
@@ -526,6 +558,12 @@ impl World {
             copies,
             marks,
             dev_states: BTreeMap::new(),
+            region_id: None,
+            regions: None,
+            handovers: Vec::new(),
+            handover_seen: BTreeSet::new(),
+            next_handover_token: 1,
+            handover_tx: None,
         };
         for index in 0..world.spawns.len() {
             world.lay_spawn(index);

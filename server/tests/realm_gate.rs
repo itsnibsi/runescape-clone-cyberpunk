@@ -111,7 +111,8 @@ async fn login_move_logout_through_gate() {
 
     let gate = gate::start(gate::GateConfig {
         public_addr: "127.0.0.1:0".parse().unwrap(),
-        region_addr: bridge.addr,
+        region_addrs: vec![("west".into(), bridge.addr)],
+        home_region: "west".into(),
         access: Access::Local,
         persist,
         spawn: shared::coords::TileCoord::new(10, 10, 0),
@@ -173,7 +174,8 @@ async fn logout_saves_through_gate_and_releases_claim() {
 
     let gate = gate::start(gate::GateConfig {
         public_addr: "127.0.0.1:0".parse().unwrap(),
-        region_addr: bridge.addr,
+        region_addrs: vec![("west".into(), bridge.addr)],
+        home_region: "west".into(),
         access: Access::Local,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(10, 10, 0),
@@ -255,7 +257,8 @@ async fn region_kill_after_logout_does_not_lose_save() {
 
     let _gate = gate::start(gate::GateConfig {
         public_addr: "127.0.0.1:0".parse().unwrap(),
-        region_addr: bridge.addr,
+        region_addrs: vec![("west".into(), bridge.addr)],
+        home_region: "west".into(),
         access: Access::Local,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(10, 10, 0),
@@ -297,5 +300,288 @@ async fn region_kill_after_logout_does_not_lose_save() {
     assert!(
         !loaded.is_new,
         "save must not be lost when region dies after forwarding it"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cross_border_handover_preserves_state() {
+    // Flat map spanning the west/mid border (sx 2 -> 3, tile x 191 -> 192).
+    let mut map = shared::collision::CollisionMap::new();
+    for sx in 0..=4 {
+        for sy in 0..=1 {
+            map.load_square(sx, sy, 0);
+        }
+    }
+    let regions = shared::regions::RegionMap::new(vec![
+        shared::regions::Region {
+            id: "west".into(),
+            min: [-99, -99],
+            max: [2, 99],
+        },
+        shared::regions::Region {
+            id: "mid".into(),
+            min: [3, -99],
+            max: [12, 99],
+        },
+    ])
+    .unwrap();
+
+    let store = SqliteStore::open(std::path::Path::new(":memory:"))
+        .await
+        .unwrap();
+    let (persist, _persistence) = Persistence::start_with(store, PersistConfig::default());
+
+    let (events_w, events_rx_w) = mpsc::channel(256);
+    let mut world_w =
+        server::world::World::with_scene(WorldConfig::default(), map.clone(), Scene::default());
+    world_w.set_region("west".into(), regions.clone());
+    let (bridge_w, persist_w, handover_w) =
+        region::listen_named("127.0.0.1:0".parse().unwrap(), "west".into(), events_w)
+            .await
+            .unwrap();
+    world_w.set_handover_tx(handover_w);
+    let _tick_w = TickRunner::spawn_full(
+        world_w,
+        events_rx_w,
+        Duration::from_millis(10),
+        TickBudget::default(),
+        Some(persist_w),
+        None,
+        None,
+    );
+
+    let (events_m, events_rx_m) = mpsc::channel(256);
+    let mut world_m =
+        server::world::World::with_scene(WorldConfig::default(), map.clone(), Scene::default());
+    world_m.set_region("mid".into(), regions.clone());
+    let (bridge_m, persist_m, handover_m) =
+        region::listen_named("127.0.0.1:0".parse().unwrap(), "mid".into(), events_m)
+            .await
+            .unwrap();
+    world_m.set_handover_tx(handover_m);
+    let _tick_m = TickRunner::spawn_full(
+        world_m,
+        events_rx_m,
+        Duration::from_millis(10),
+        TickBudget::default(),
+        Some(persist_m),
+        None,
+        None,
+    );
+
+    let gate = gate::start(gate::GateConfig {
+        public_addr: "127.0.0.1:0".parse().unwrap(),
+        region_addrs: vec![
+            ("west".into(), bridge_w.addr),
+            ("mid".into(), bridge_m.addr),
+        ],
+        home_region: "west".into(),
+        access: Access::Local,
+        persist: persist.clone(),
+        spawn: shared::coords::TileCoord::new(190, 10, 0),
+        arrivals: false,
+        load_timeout: Duration::from_secs(5),
+        fingerprint: 0,
+    })
+    .await
+    .unwrap();
+
+    let mut c = Client::enter(gate.addr, "Bryn").await;
+    // Walk east across the west->mid border (191->192 crosses square 2->3).
+    c.send(&ClientMessage::WalkTo {
+        x: 195,
+        y: 10,
+        run: true,
+    })
+    .await;
+    // Drain while giving the world time to cross and hand over.
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(2);
+    while tokio::time::Instant::now() < deadline {
+        match timeout(Duration::from_millis(200), c.recv()).await {
+            Ok(Some(_)) => {}
+            _ => break,
+        }
+    }
+    // Walk on target region to prove it's live.
+    c.send(&ClientMessage::WalkTo {
+        x: 200,
+        y: 10,
+        run: true,
+    })
+    .await;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(1);
+    while tokio::time::Instant::now() < deadline {
+        match timeout(Duration::from_millis(200), c.recv()).await {
+            Ok(Some(_)) => {}
+            _ => break,
+        }
+    }
+    c.send(&ClientMessage::Goodbye).await;
+    drop(c);
+    tokio::time::sleep(Duration::from_millis(800)).await;
+
+    let loaded = persist
+        .load(
+            "Bryn".to_owned(),
+            server::persist::snapshot::CharacterSnapshot {
+                inventory: Vec::new(),
+                worn: Vec::new(),
+                bank: Vec::new(),
+                implants: Vec::new(),
+                known_stops: Some(Vec::new()),
+                lost: Vec::new(),
+                ignored: Vec::new(),
+                vars: Vec::new(),
+                skills: Vec::new(),
+                pools: Vec::new(),
+                cache: None,
+                position: shared::coords::TileCoord::new(190, 10, 0),
+                layout: String::new(),
+            },
+        )
+        .await
+        .unwrap();
+    assert!(
+        !loaded.is_new,
+        "character should be saved after cross-region logout"
+    );
+    assert!(
+        loaded.snapshot.position.x >= 192,
+        "saved position should be in mid region, got {}",
+        loaded.snapshot.position.x
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn crash_during_handover_keeps_save() {
+    // Flat map spanning the west/mid border (sx 2 -> 3, tile x 191 -> 192).
+    let mut map = shared::collision::CollisionMap::new();
+    for sx in 0..=4 {
+        for sy in 0..=1 {
+            map.load_square(sx, sy, 0);
+        }
+    }
+    let regions = shared::regions::RegionMap::new(vec![
+        shared::regions::Region {
+            id: "west".into(),
+            min: [-99, -99],
+            max: [2, 99],
+        },
+        shared::regions::Region {
+            id: "mid".into(),
+            min: [3, -99],
+            max: [12, 99],
+        },
+    ])
+    .unwrap();
+
+    let store = SqliteStore::open(std::path::Path::new(":memory:"))
+        .await
+        .unwrap();
+    let (persist, _persistence) = Persistence::start_with(store, PersistConfig::default());
+
+    let (events_w, events_rx_w) = mpsc::channel(256);
+    let mut world_w =
+        server::world::World::with_scene(WorldConfig::default(), map.clone(), Scene::default());
+    world_w.set_region("west".into(), regions.clone());
+    let (bridge_w, persist_w, handover_w) =
+        region::listen_named("127.0.0.1:0".parse().unwrap(), "west".into(), events_w)
+            .await
+            .unwrap();
+    world_w.set_handover_tx(handover_w);
+    let _tick_w = TickRunner::spawn_full(
+        world_w,
+        events_rx_w,
+        Duration::from_millis(10),
+        TickBudget::default(),
+        Some(persist_w),
+        None,
+        None,
+    );
+
+    let (events_m, events_rx_m) = mpsc::channel(256);
+    let mut world_m =
+        server::world::World::with_scene(WorldConfig::default(), map.clone(), Scene::default());
+    world_m.set_region("mid".into(), regions.clone());
+    let (bridge_m, persist_m, handover_m) =
+        region::listen_named("127.0.0.1:0".parse().unwrap(), "mid".into(), events_m)
+            .await
+            .unwrap();
+    world_m.set_handover_tx(handover_m);
+    let _tick_m = TickRunner::spawn_full(
+        world_m,
+        events_rx_m,
+        Duration::from_millis(10),
+        TickBudget::default(),
+        Some(persist_m),
+        None,
+        None,
+    );
+
+    let gate = gate::start(gate::GateConfig {
+        public_addr: "127.0.0.1:0".parse().unwrap(),
+        region_addrs: vec![
+            ("west".into(), bridge_w.addr),
+            ("mid".into(), bridge_m.addr),
+        ],
+        home_region: "west".into(),
+        access: Access::Local,
+        persist: persist.clone(),
+        spawn: shared::coords::TileCoord::new(190, 10, 0),
+        arrivals: false,
+        load_timeout: Duration::from_secs(5),
+        fingerprint: 0,
+    })
+    .await
+    .unwrap();
+
+    let mut c = Client::enter(gate.addr, "Cara").await;
+    c.send(&ClientMessage::WalkTo {
+        x: 195,
+        y: 10,
+        run: true,
+    })
+    .await;
+    // Give it just enough time to start crossing, then kill source.
+    tokio::time::sleep(Duration::from_millis(250)).await;
+    bridge_w.stop().await;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(1);
+    while tokio::time::Instant::now() < deadline {
+        match timeout(Duration::from_millis(200), c.recv()).await {
+            Ok(Some(_)) => {}
+            _ => break,
+        }
+    }
+    drop(c);
+    tokio::time::sleep(Duration::from_millis(800)).await;
+
+    let loaded = persist
+        .load(
+            "Cara".to_owned(),
+            server::persist::snapshot::CharacterSnapshot {
+                inventory: Vec::new(),
+                worn: Vec::new(),
+                bank: Vec::new(),
+                implants: Vec::new(),
+                known_stops: Some(Vec::new()),
+                lost: Vec::new(),
+                ignored: Vec::new(),
+                vars: Vec::new(),
+                skills: Vec::new(),
+                pools: Vec::new(),
+                cache: None,
+                position: shared::coords::TileCoord::new(190, 10, 0),
+                layout: String::new(),
+            },
+        )
+        .await
+        .unwrap();
+    assert!(
+        !loaded.is_new,
+        "save must not be lost during handover crash"
+    );
+    assert!(
+        loaded.snapshot.position.x >= 190,
+        "position must not regress behind spawn"
     );
 }

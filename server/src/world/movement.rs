@@ -7,6 +7,7 @@ impl World {
     /// takes a beat walking and half a beat running.
     pub(super) fn stage_movement(&mut self) -> Vec<EntityMove> {
         let mut moves = Vec::new();
+        let mut handover_ids: Vec<(PlayerId, HandoverRequest, SaveRequest)> = Vec::new();
         for player in self.players.values_mut() {
             // `::snap`: the whole path in one tick, seen by onlookers as a jump.
             if player.instant_move
@@ -25,6 +26,38 @@ impl World {
             if player.busy == 0
                 && let Some(step) = player.path.pop_front()
             {
+                if let (Some(_rid), Some(regions)) = (&self.region_id, &self.regions) {
+                    let from = player.pos.map_square();
+                    let to = step.map_square();
+                    if let Some((_, to_region)) = regions.crossing(from.0, from.1, to.0, to.1) {
+                        let to_region = to_region.to_owned();
+                        let token = self.next_handover_token;
+                        self.next_handover_token += 1;
+                        if self.handover_seen.insert(token) {
+                            let mut profile = save::profile_of(player);
+                            // Land on the crossing tile in the target region.
+                            profile.position = step;
+                            profile.arrive = false;
+                            let save = save_of(player);
+                            handover_ids.push((
+                                player.id,
+                                HandoverRequest {
+                                    token,
+                                    session: player.conn.0,
+                                    key: shared::names::canonical_key(&player.name),
+                                    to_region,
+                                    profile,
+                                    rank: player.rank as u8,
+                                    mute_ticks: player.muted_until,
+                                },
+                                save,
+                            ));
+                            player.path.clear();
+                            player.pending = None;
+                            continue;
+                        }
+                    }
+                }
                 // A tram always runs.
                 let running = player.riding || player.run;
                 player.busy = if player.riding {
@@ -45,6 +78,29 @@ impl World {
                     pace: Pace::of_run(running),
                 });
             }
+        }
+        if !handover_ids.is_empty() {
+            let mut out = std::mem::take(&mut self.pending_out);
+            for (id, req, save) in handover_ids {
+                let name = self
+                    .players
+                    .get(&id)
+                    .map(|p| p.name.clone())
+                    .unwrap_or_default();
+                if let Some(player) = self.players.remove(&id) {
+                    self.by_conn.remove(&player.conn);
+                }
+                self.social_left(id, &name, &mut out);
+                self.trade_gone(id, "The trade is off: they have left.", &mut out);
+                self.talks.remove(&id);
+                // Belt-and-suspenders: persist snapshot before handover travels.
+                self.saves.push(save);
+                if let Some(tx) = &self.handover_tx {
+                    let _ = tx.try_send(req.clone());
+                }
+                self.handovers.push(req);
+            }
+            self.pending_out = out;
         }
         moves
     }
