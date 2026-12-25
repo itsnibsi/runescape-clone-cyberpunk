@@ -5,7 +5,7 @@ const AirSound := preload("res://scripts/air_sound.gd")
 const FightSound := preload("res://scripts/fight_sound.gd")
 
 const DEFAULTS := {"fullscreen": false, "vsync": true, "frame_cap": 0, "camera_speed": 100, "see_through": true, "click_to_walk": false,
-	"volume": 80, "air_volume": 80, "fight_volume": 80, "camera_kick": true}
+	"volume": 80, "air_volume": 80, "fight_volume": 80, "camera_kick": true, "overhead": false}
 
 ## `value` as something `name` can be set to, whatever the settings file said.
 static func clean(name: String, value: Variant) -> Variant:
@@ -37,3 +37,5 @@ static func apply(name: String, value: Variant, rig: Node3D) -> void:
 			AirSound.set_loudness(FightSound.BUS, value)
 		"camera_kick":
 			rig.kicks = value
+		"overhead":
+			rig.overhead = value

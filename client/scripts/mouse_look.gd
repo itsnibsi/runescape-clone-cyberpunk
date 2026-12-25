@@ -1,7 +1,7 @@
 extends Node
 ## The mouse over the world. A click is a press let go where it was: left does the first thing there is to do, right opens
 ## the menu. Dragged, the left button takes the camera round us and the right one steers us with it; both run. While it
-## drags the pointer is held, and is put back where it was.
+## drags the pointer is held, and is put back where it was. Seen from overhead there is no drag: a press acts at once.
 
 ## How far the mouse goes before a press is a drag.
 const SLOP := 5.0
@@ -34,6 +34,12 @@ func both() -> bool:
 
 ## A button went down over the world.
 func press(button: MouseButton, at: Vector2) -> void:
+	if world.rig.overhead:
+		if button == MOUSE_BUTTON_LEFT:
+			world.click_world(at)
+		else:
+			world.open_menu(at)
+		return
 	if _down.is_empty():
 		_travel = 0.0
 		_home = at

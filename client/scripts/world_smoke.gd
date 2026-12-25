@@ -12,7 +12,7 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
-	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering"],
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering", "overhead"],
 	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "instance", "logging_out",
 			"dropped_line"],
@@ -805,6 +805,39 @@ func _steering(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return world.dialogue.visible or world._panel() != null or world.messages.lines() != lines):
 		return "F on %s did nothing: marked '%s', allowed %s, log %s" % [world.near_action.best.get("name", ""), world.selected_name(), world.steering.allowed(), lines.slice(-3)]
 	world.dialogue.dismiss()
+	return ""
+
+## Seen from overhead: the camera stays put as we run, comes lower as it comes nearer, and the keys go by the screen.
+func _overhead(world: Node3D, conn: Node) -> Variant:
+	world.menu.close()
+	world.dialogue.dismiss()
+	world.options.graphics_changed.emit("overhead", true)
+	var wrong: String = await _from_above(world, conn)
+	world.options.graphics_changed.emit("overhead", false)
+	if wrong.is_empty() and (world.rig.overhead or world.rig.distance != 8.5):
+		return "the camera did not come back down behind us"
+	world.rig.distance = 14.0
+	return wrong
+
+func _from_above(world: Node3D, conn: Node) -> String:
+	var own: int = conn.own_id()
+	var rig: Node3D = world.rig
+	world.chat.submit_text("::tele 32 23")
+	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == Vector2i(32, 23)):
+		return "could not get to the square"
+	await _pause()
+	rig.set_angles(0.0, rig.pitch)
+	if rig.distance != rig.HIGH_FAR or rig.pitch < deg_to_rad(45.0):
+		return "the overhead camera hangs at %s, tilted %s" % [rig.distance, rad_to_deg(rig.pitch)]
+	rig.distance = rig.HIGH_NEAR
+	if not await _until(func() -> bool: return rig.pitch < deg_to_rad(26.0)):
+		return "zooming in did not lower the camera: %s" % rad_to_deg(rig.pitch)
+	rig.distance = rig.HIGH_FAR
+	_hold(KEY_D, true)
+	await _pause()
+	_hold(KEY_D, false)
+	if rig.yaw != 0.0:
+		return "running turned the overhead camera to %s" % rig.yaw
 	return ""
 
 ## The minimap: its geometry, its picture, and what its clicks do. Returns what went wrong, or an empty string.

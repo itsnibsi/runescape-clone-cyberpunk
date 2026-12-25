@@ -297,7 +297,8 @@ func _build_graphics() -> void:
 	for entry: Array in [["fullscreen", "Full screen"], ["vsync", "Wait for the screen (VSync)"],
 			["see_through", "Fade trees and buildings that hide you"],
 			["camera_kick", "Shake the camera a little on heavy blows"],
-			["click_to_walk", "Walk where the ground is clicked"]]:
+			["click_to_walk", "Walk where the ground is clicked"],
+			["overhead", "Play from overhead (a trial)"]]:
 		var box := CheckBox.new()
 		box.text = entry[1]
 		box.focus_mode = Control.FOCUS_NONE
@@ -343,7 +344,7 @@ func _process(_delta: float) -> void:
 
 ## Show the Graphics page as `values` has it, without saying that anything was picked.
 func show_graphics(values: Dictionary) -> void:
-	for name: String in ["fullscreen", "vsync", "see_through", "camera_kick", "click_to_walk"]:
+	for name: String in ["fullscreen", "vsync", "see_through", "camera_kick", "click_to_walk", "overhead"]:
 		(_graphics[name] as CheckBox).set_pressed_no_signal(values.get(name, false))
 	(_graphics.frame_cap as OptionButton).select(maxi(FRAME_CAPS.find(values.frame_cap), 0))
 	(_graphics.camera_speed as HSlider).set_value_no_signal(values.camera_speed)

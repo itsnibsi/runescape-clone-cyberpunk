@@ -3,6 +3,7 @@ extends Node3D
 ## comes round behind us (`steering.gd`). The rig sits at our shoulders; the camera hangs behind it at `distance`, tilted
 ## down by `pitch`, or looking up when that is below 0. It never goes under the ground: a slope or the street brings it
 ## nearer. Walls and trees in the way are cut or faded by the map (`step_aside`, `cut_walls`), not by the camera.
+## `overhead` is the other way to play: it hangs high, never turns by itself, and tilts lower as it comes nearer.
 
 const TileSpace := preload("res://scripts/tile_space.gd")
 const Keybinds := preload("res://scripts/ui/keybinds.gd")
@@ -52,6 +53,25 @@ var _zoom := 8.5
 var _room := MAX_DISTANCE
 ## Says how much of the way from one point to another walls leave clear (`map_view.gd`).
 var clear_share := Callable()
+## Seen from overhead (Settings > Graphics): how near and far the wheel goes, and how steep it looks down at each.
+const HIGH_NEAR := 6.0
+const HIGH_FAR := 16.0
+const HIGH_TILT_NEAR := deg_to_rad(25.0)
+const HIGH_TILT_FAR := deg_to_rad(50.0)
+var overhead := false:
+	set(on):
+		if on == overhead:
+			return
+		overhead = on
+		_move = null
+		distance = HIGH_FAR if on else 8.5
+		pitch = high_tilt(distance) if on else deg_to_rad(20.0)
+		_apply()
+
+## How steep the overhead camera looks down from this far.
+static func high_tilt(from: float) -> float:
+	return lerpf(HIGH_TILT_NEAR, HIGH_TILT_FAR, clampf(inverse_lerp(HIGH_NEAR, HIGH_FAR, from), 0.0, 1.0))
+
 ## The camera stops this far short of a wall.
 const WALL_GAP := 0.25
 
@@ -108,7 +128,7 @@ func _clear_distance() -> float:
 		return MAX_DISTANCE  # on a level below the ground's: there is no hillside over a cellar
 	var back := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	var room := MAX_DISTANCE
-	if clear_share.is_valid():
+	if clear_share.is_valid() and not overhead:
 		var share: float = clear_share.call(position, position + back * _zoom)
 		if share < 1.0:
 			room = maxf(_zoom * share - WALL_GAP, NEAREST)
@@ -132,6 +152,12 @@ func _process(delta: float) -> void:
 		_offset = _offset.lerp(Vector3.ZERO, 1.0 - exp(-4.0 * delta))
 		if _offset.length() < 0.01:
 			_offset = Vector3.ZERO
+	if overhead:
+		if _move == null and not locked:
+			distance = clampf(distance, HIGH_NEAR, HIGH_FAR)
+			pitch = lerpf(pitch, high_tilt(distance), 1.0 - exp(-ZOOM_SPEED * delta))
+			_apply()
+		return
 	if keys_blocked or locked:
 		return
 	var binds: Variant = Keybinds.current
@@ -160,12 +186,13 @@ func turn_by(drag: Vector2) -> void:
 		return
 	_move = null
 	yaw -= drag.x * MOUSE_SENSITIVITY * speed
-	pitch = clampf(pitch + drag.y * MOUSE_SENSITIVITY * speed, MIN_PITCH, MAX_PITCH)
+	if not overhead:
+		pitch = clampf(pitch + drag.y * MOUSE_SENSITIVITY * speed, MIN_PITCH, MAX_PITCH)
 	_apply()
 
 ## Turn with us as we turn.
 func turn_yaw(by: float) -> void:
-	if locked:
+	if locked or overhead:
 		return
 	_move = null
 	yaw += by
@@ -193,7 +220,7 @@ func _shake(delta: float) -> void:
 	camera.v_offset = _kick_way.y * _kick
 
 func swing_to(to: float, share: float) -> void:
-	if locked or _move != null:
+	if locked or overhead or _move != null:
 		return
 	yaw = lerp_angle(yaw, to, share)
 	_apply()
