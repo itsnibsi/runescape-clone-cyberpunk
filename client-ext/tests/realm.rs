@@ -228,7 +228,8 @@ fn a_server_that_restarts_is_come_back_to() {
     let again = Realm::start_on(10, port, db);
     let mut session = back(&mut retry);
     welcome(&mut session);
-    assert_eq!(again.server.player_count(), 1);
+    // Counted once the tick that let her in is over, which may be after she hears of it.
+    until("Ann back", || again.server.player_count() == 1);
 }
 
 #[test]
