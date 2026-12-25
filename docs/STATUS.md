@@ -33,7 +33,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 9 shops, 160 map squares.
 
 ## Waiting for you
-- **Stage 5 continues** (`plans/2026-12-25-online-stage-5.md`, in progress): steps 1-6 landed (skeleton) + minimal `--realm` CLI (local). Still to do: online/TLS/takeover/linger/queue/metrics parity on gate path, make party realm-global, record 3000-bot release p99 on target hardware.
+- **Stage 5 continues** (`plans/2026-12-25-online-stage-5.md`, in progress): steps 1-6 landed (skeleton) + minimal `--realm` CLI (local, `--metrics` ok). Still to do: online/TLS/takeover/linger/queue parity on gate path; make party membership truly realm-global (gate currently keeps party/invite local to owning region and only broadcasts world chat); record 3000-bot release p99 on target hardware.
 **Watch the trailers** (`world/trailer.md`): deferred by you on 2026-12-25 ("decide later"). Note *One night's work* and the collage show the deleted parry/ability combat; a reshoot is needed either way.
 **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), including the 2026-12-25 housekeeping entries.
 Open questions deferred: region and faction names stay placeholders (Concord, the Constant Clerk, the Superintendent, …); the Dead Tower draft is approved as drafted, Clinic next after implants.
