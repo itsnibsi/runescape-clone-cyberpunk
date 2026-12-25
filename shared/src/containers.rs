@@ -3,7 +3,7 @@
 //! name the slot they fit (`wear.slot = "main_hand"`).
 //!
 //! The rules that are still Rust name two worn slots, [`MAIN_HAND`] (it holds the weapon) and [`AMMO`] (it holds a
-//! pile that is shot); they go when combat becomes script (`docs/plans/2026-12-21-rework.md`, cut 4).
+//! pile that is shot); they go when combat becomes script (ADR 0032).
 
 use crate::content::{ContainerDef, Defs};
 

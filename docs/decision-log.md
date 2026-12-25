@@ -351,3 +351,8 @@ ones about the game and the road.
   controls of 2026-12-24; running stays free (ADR 0040).
 - **A step out of a blow goes back in by itself, any other step stays** (Claude): the user chose to keep the fight on a click away; staying put after every sidestep lost the boss fight.
 - **`Space` dodges**, `V` too (Claude). **Revisit** if a dodge goes off by accident while reading a conversation.
+
+## 2026-12-25: The playtest
+- **Everything on the list is accepted** (the user: "I finished the whole playtest"), with no change asked for. Where the list asked a question, its default or what is built stands.
+- **Combat becomes Old School RuneScape's** (the user), with the first of each choice in `plans/2026-12-25-old-school-combat.md`: the boss keeps its slam, no special attacks, creatures walk,
+  slow healing, hits in tens.

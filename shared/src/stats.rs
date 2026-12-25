@@ -3,7 +3,7 @@
 //! field, so it is the same in the table, the save and the protocol.
 //!
 //! The associated constants below name the stats that Rust combat and skill code still reads. They go when those rules
-//! become scripts (`docs/plans/2026-12-21-rework.md`, cuts 4 and 5); until then [`StatTable::new`] refuses content that
+//! become scripts (ADR 0032); until then [`StatTable::new`] refuses content that
 //! does not declare each of them where the constant says.
 
 use crate::content::{DataValue, Defs, StatDef};

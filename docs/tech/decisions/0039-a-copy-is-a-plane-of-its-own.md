@@ -1,6 +1,6 @@
 # 0039: A copy of a place is a plane of its own
 
-2026-12-25. Status: accepted. Plan: `docs/plans/2026-12-25-group-play.md`. In play: `docs/design/maps.md` > Instances.
+2026-12-25. Status: accepted. In play: `docs/design/maps.md` > Instances.
 
 ## Context
 A group needs a place nobody else can walk into: its own creatures, drops and fights. The world has one map, everything in it is

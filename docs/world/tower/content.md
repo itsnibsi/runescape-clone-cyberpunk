@@ -3,7 +3,7 @@
 Companion to `pitch.md`. **Built in grey 2026-12-23** (`plan_grey.png`, `content/data/quests/footing.toml`), **modelled the same day**
 (`tools/blender/neon/footing.py`, `client/models/neon/footing/`; grey files kept): Lights, then Water, with their items,
 sources, enemies, recipes, stall and board. Not built: Clinic, the choice between projects, Ibby, announcements, notices and hints. Where the two
-differ, `content/` is right. All names and numbers are proposals. `[waits]` marks what needs `docs/plans/2026-12-22-tower-engine.md` or more; the rest should work today.
+differ, `content/` is right. All names and numbers are proposals. `[waits]` marks what needs more engine work; the rest should work today.
 
 ## Items
 Reused unchanged (they keep their examine lines): `item.pry_bar`, `item.hand_line`, `item.ration_bar`,

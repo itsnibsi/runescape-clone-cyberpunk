@@ -3,29 +3,17 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **The project is being reworked** (`plans/2026-12-21-rework.md`, approved 2026-12-21): a small engine, the rules in TOML and Luau,
-  then manual editor tooling (`plans/2026-12-21-editor-suite.md`). Cuts 1 to 7 are done: combat, gathering and making, bank, shop, equipment, death,
-  abilities, implants and departures are scripts and wait for your play check. Of cut 8 the windows are data; the generic container message is parked.
-- **Map editor, release 1, is built and merged** (`plans/2026-12-22-map-editor.md`, `design/map-editor.md`): `F4` in a
-  developer build. It waits for your playtest. **`plans/2026-12-22-tower-engine.md`** steps 1 to 4 are done:
-  things "appear when", and the tower's windows light with `var.footing_band` (`design/maps.md`). **Step 5, the town and floor 1, is built and
-  modelled** (look approved 2026-12-23) and waits for your walk; the layout can still change.
-- New direction 2026-12-22: **the Dead Tower** (`world/tower/pitch.md`, draft content in `world/tower/content.md`);
-  engine work in `plans/2026-12-22-tower-engine.md`.
-- **The interface as data** (`plans/2026-12-22-ui-from-data.md`): steps 1 to 7 built, and of step 8 the seven windows it was started for. The look, the bank, the inventory, the shop, the
-  equipment, the skills, the character, the journal, the abilities and the messages are made from `content/ui` and follow it while the
-  game runs. **The interface editor** (`F7`, `design/ui-editor.md`) changes them all and waits for your tour. Parked: client performance.
-- **Developer tools** (`plans/2026-12-22-dev-tools.md`): built; Claude played the tour (`playtest.md`, "Played by Claude"), your own is still welcome.
-- **Click to walk** is the one set of controls (your choice, 2026-12-25; ADR 0040): RuneScape 3's, with hold to walk, a dodge on `Space` and parry on `C`. Steering by keys and
-  the overhead view are out. Creatures still run you down, and running is free.
-- **Active combat** (your ask, 2026-12-24; `design/combat.md`): built, and "fine for now" in your play (2026-12-25). Creatures show heavy blows (orange: turn it with `C`; red
-  stripes: get out), a good answer opens them, Shove and Sweep are new, blows and footsteps are heard.
-- **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built and wait for your play. Others can join over TLS,
-  whisper, party, trade and use the Exchange. **Running a realm** (ADR 0038): ranks, sanctions and reports, a dropped line is picked up where it fell, a queue,
-  backups the server makes itself, numbers for a monitor. **Group play** (`plans/2026-12-25-group-play.md`, ADR 0039): a kill is the group's that did the most, loot goes
-  round, and behind the core door on floor 1 is a boss for five in a shaft each group has to itself. Next is stage 5, regions in processes of their own.
-- **Two new skills** (`plans/2026-12-24-excavation-bounty.md`): Excavation with its collectors, and Bounty Hunting (contracts from Halka in Brakeman's Cross),
-  both to level 15. Built; wait for your play.
+- **Being built: Old School combat** (`plans/2026-12-25-old-school-combat.md`, approved 2026-12-25): no abilities, parry or dodge; weapon, style and food decide. You play it before step 4 deletes the old system.
+- **You finished the whole playtest on 2026-12-25** with nothing sent back, so everything built until then is signed off and its plans are in git.
+- **The engine is small and the game is data and scripts** (ADR 0032): combat, gathering, making, bank, shops, equipment, death, implants and departures are TOML and Luau. Parked: a generic
+  container message (`backlog.md`).
+- **Editors in the running game:** the map (`F4`), data (`F6`), windows (`F7`): `design/map-editor.md`, `data-editor.md`, `ui-editor.md`. Older plans still open: `2026-12-21-editor-suite.md`,
+  `2026-12-22-ui-from-data.md`, `2026-12-23-ui-editor.md`, `2026-12-15-client-performance.md`.
+- **The Dead Tower** (`world/tower/pitch.md`): the town, floor 1 and the boss for five in the lift shaft stand; things "appear when" (`design/maps.md`).
+- **Click to walk** is the one set of controls (ADR 0040), running is free.
+- **Towards a large MMO** (`plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built: joining over TLS, whispers, parties, trade, the Exchange, running a realm (ADR 0038), group
+  play (ADR 0039). Next is stage 5, regions in processes of their own.
+- **Skills:** the gathering and making skills, Excavation with its collectors, and Bounty Hunting (`design/skills.md`).
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,
@@ -40,16 +28,12 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Draft pull request 5 (`feat/android-demo` into `main`) is older than `main` here.
 
 ## Last session
-2026-12-25: online stages 3 and 4, on `feat/new-skills`. Protocol 46. The second trailer is published (`world/trailer.md`). Checked with tests, smokes and a soak of 300
-bots; never with real people, over a slow line, or for a week untended.
+2026-12-25: online stages 3 and 4, click to walk (ADR 0040), the playtest signed off, Old School combat begun; all on `feat/new-skills`. Never tried: real people, a slow line, a week untended.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
 
 ## Waiting for you
-**Approve or change the plan** `plans/2026-12-25-old-school-combat.md`: no abilities, combat as in Old School RuneScape; five choices in it.
-**Play, in the order `docs/playtest.md` lists**: the caretaker in the lift shaft, losing your line, trade.
 **Watch the trailers** (`world/trailer.md`): which story sells the game?
-**Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.
 **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), and **review** the Dead Tower draft (`world/tower/content.md`).
 Open questions: region names (placeholders, now also Concord, the Constant Clerk and the Superintendent).

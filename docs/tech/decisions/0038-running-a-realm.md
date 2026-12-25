@@ -1,6 +1,6 @@
 # 0038: Running a realm for strangers
 
-2026-12-25. Status: accepted. Plan: `docs/plans/2026-12-24-running-a-realm.md` (in git once it is done).
+2026-12-25. Status: accepted. Its plan is in git.
 
 ## Context
 ADR 0036 let others join a server, but nobody could be removed from one, a dropped line lost your place, and the only copy of the

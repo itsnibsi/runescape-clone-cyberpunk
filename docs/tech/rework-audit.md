@@ -1,6 +1,6 @@
 # Rework audit: what stays engine, what becomes script, what goes
 
-Step 1 of `plans/2026-12-21-rework.md`. Line counts are from 2026-12-21 (non-test unless said). The call is mine; the
+Step 1 of the rework plan (in git). Line counts are from 2026-12-21 (non-test unless said). The call is mine; the
 user overrules by editing a row. Test for the **engine**: it must not know the words combat, bank, shop, quest, skill, tram
 or implant. Test for **content**: a new instance ships as TOML + Luau with no Rust change.
 

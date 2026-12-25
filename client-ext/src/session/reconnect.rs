@@ -1,5 +1,5 @@
 //! A dropped line to a server with accounts: what is worth trying again, how long to wait between tries, and how a
-//! silent line is noticed. The server keeps the character meanwhile (`docs/plans/2026-12-24-running-a-realm.md`).
+//! silent line is noticed. The server keeps the character meanwhile (ADR 0038).
 
 use super::signin::{Progress, SigningIn};
 use super::{Account, ConnectOptions, DisconnectCause, PING_EVERY, SILENCE, Session, SessionError};

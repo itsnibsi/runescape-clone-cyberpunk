@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: in-progress
 milestone: m4
 depends: []
 updated: 2026-12-25
 ---
 # Old School combat: no abilities, weapon and style decide
 
-Status: asked for by the user, 2026-12-25 ("remove all the abilities and change the combat to be like it is in oldschool runescape instead"). Waits for approval.
+Status: asked for by the user, 2026-12-25 ("remove all the abilities and change the combat to be like it is in oldschool runescape instead"). Approved 2026-12-25 with the first of each choice.
 
 ## Goal
 Click an enemy and you trade blows by yourself, on the weapon's timer, until one falls or you walk off. What you decide is the weapon, the armour, the style, when to eat and

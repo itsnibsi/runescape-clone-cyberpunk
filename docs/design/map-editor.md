@@ -1,6 +1,6 @@
 # Map editor
 
-The spec for the in-game editor. Plan and build order: `../plans/2026-12-22-map-editor.md`. Map format: `maps.md`.
+The spec for the in-game editor. Map format: `maps.md`.
 
 Shape: a client mode in debug builds against the local child server. It edits an in-memory **document** (Rust), saves
 `content/maps/*.toml`, then sends `::reload maps`. No per-edit network protocol.
