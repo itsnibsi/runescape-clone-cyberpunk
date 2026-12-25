@@ -1,0 +1,37 @@
+---
+status: in-progress
+milestone: m3
+depends: [2026-12-24-online]
+updated: 2026-12-25
+---
+
+# Online stage 5: regions in their own processes
+
+Goal: one realm, several region processes, players cross borders without a new login. Done when: 3000 bots spread over a realm, p99 tick under 50 ms (`performance.md` method). Plan: `2026-12-24-online.md` stage 5. Sequence note: STATUS sequences this after editor/UI plans, implants, Tower Clinic; this plan is written now at the user's request.
+
+## Choices (documented, not asked)
+- **Region = a fixed rectangle of map squares** in `content/regions.toml` (static; no rebalancing). Each region process owns its squares' World/tick. Borders are whole-square edges; no split square.
+- **A gate process** owns auth, the name claim (answers ADR 0038), the login queue, realm metrics, and routes each connection to its region. Regions never accept players directly from the public internet.
+- **Handover = snapshot + connection retarget.** On a border step the source region freezes the player, ships a character snapshot + session token to the target over an internal authenticated channel, target spawns the player, gate retargets the live socket. Client keeps the same connection to the gate; gate proxies to the active region. (Option A, recommended: gate-proxied connection, simplest client/no reconnect. Option B: client reconnects to target region - rejected, exposes topology and breaks on NAT.)
+- **Cross-region social** (whisper/party/world/who/ignore) routed through the gate; local say/combat/items stay region-local. Exchange stays on its home region in stage 5 (global market is a later stage-6/economy problem).
+- **Persistence** remains one realm store (SQLite now) owned by the gate; regions send save snapshots to it over the internal channel (extends the existing persistence-actor shape). Risky.
+- **Internal channel**: TCP + TLS with a shared realm token, length-prefixed frames, a small versioned message set (separate from client protocol). Risky.
+
+## Steps (each = one commit; risky marked)
+1. **Region map + config (no behaviour change).** Add `content/regions.toml` + `shared/src/regions.rs` (square->region lookup, border detection). Validate in `content-check` (coverage, no overlaps, borders touch). Docs: `docs/design/maps.md`, `system-map.md`, `content/ids.lock` if needed. Tests: unit tests for lookup/border; `content-check` pass.
+2. **Internal realm protocol + gate skeleton.** New `shared` (or `server::realm`) message types for hello/claim/route/handover/save; gate process that owns `OnlineSet`/auth/queue and forwards client frames to a single region (parity with today). Risky (protocol). Docs: `docs/tech/protocol.md`, new ADR 0043. Tests: integration test gate+one-region login/move/logout over loopback.
+3. **Save routing through the gate.** Regions emit save snapshots to gate; gate writes via existing persist actor; claim release only after ack (keeps ADR 0038 invariant). Risky (saves). Docs: `persistence.md`, ADR 0043. Tests: persist test + crash test (kill region mid-handover, no item/XP loss).
+4. **Border handover.** Detect border crossing in movement; freeze+handoff+spawn+retarget; idempotent token so a retry doesn't dupe. Risky (saves/items/position). Docs: `protocol.md`, `maps.md`. Tests: integration test walks a bot across a border (position, inventory, vars preserved); crash-during-handover test.
+5. **Cross-region social routing.** Gate routes whisper/party/world/who/ignore to the right region(s); party membership is realm-global. Docs: `system-map.md`. Tests: two bots on different regions whisper/party.
+6. **Bot load + realm runner.** `bench_tick`/load harness that spawns N region processes + gate and spreads 3000 bots; measure p99. Docs: `performance.md`. Tests: the bench run (not CI-gating, but recorded); confirm single-region path unchanged.
+
+## Rejected / later
+- Dynamic rebalancing / seamless same-square split (needs spatial ownership). 
+- Cross-region combat/aggro and global Exchange (needs distributed transactions or a home-region authority).
+- Client reconnect-on-handover.
+
+## Docs updated per step
+`system-map.md`, `protocol.md`, `persistence.md`, `performance.md`, `docs/tech/decisions/0043-*.md`, `docs/guides/host.md` (realm run).
+
+## Log
+- 2026-12-25: step 1 done — `content/regions.toml` (west/mid/east split by x), `shared/src/regions.rs` (lookup/borders/coverage validation), schema + `content-check` validation; no behaviour change.

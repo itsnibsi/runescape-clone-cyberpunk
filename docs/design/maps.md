@@ -207,6 +207,12 @@ A placed object or NPC may carry `var`, `from` and `until`: it is there, **for e
 - `content-check` counts a room behind a conditional door as reachable: it asks what can be walked to with nothing conditional in the way.
 - Try it: `::var crossing 1`, or the Dead Tower's town: `::tele footing`, then `::var footing_street 1`.
 
+## Regions (online stage 5)
+For a realm spread over several processes, `content/regions.toml` assigns every map square `(sx, sy)` to exactly one named
+region (an axis-aligned rectangle of squares, whole-square edges; levels share their square's region). `content-check`
+refuses a map with an uncovered, overlapping or borderless region. The live handover between region processes is built in
+stages (plan `2026-12-25-online-stage-5.md`); the file is the source of which squares belong together.
+
 ## Instances
 A place each group has to itself (ADR 0039). `content/instances.toml` gives its rectangle on one level, where you stand going in, the door you
 come out at, and how many it takes. Place its creatures on the map as usual: they stand only in the copies, and do not come back in

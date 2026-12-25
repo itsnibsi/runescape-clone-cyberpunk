@@ -1,0 +1,17 @@
+# Which map squares each region process owns (online stage 5). Rectangles of square coords (sx, sy), both included.
+# Every map square must belong to exactly one region. Borders are where regions meet.
+
+[[region]]
+id = "west"
+min = [-99, -99]
+max = [2, 99]
+
+[[region]]
+id = "mid"
+min = [3, -99]
+max = [12, 99]
+
+[[region]]
+id = "east"
+min = [13, -99]
+max = [99, 99]

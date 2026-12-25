@@ -2,16 +2,20 @@
 
 use crate::diag::{Category, Diagnostic};
 use shared::content::schema::{
-    DATA_SCHEMA_FILE, SCHEMA_DIR, UI_SCHEMA_FILE, ZONES_SCHEMA_FILE, data_schema, ui_schema,
-    zones_schema,
+    DATA_SCHEMA_FILE, REGIONS_SCHEMA_FILE, SCHEMA_DIR, UI_SCHEMA_FILE, ZONES_SCHEMA_FILE,
+    data_schema, regions_schema, ui_schema, zones_schema,
 };
 use std::fs;
 use std::path::Path;
 
-fn files() -> [(String, String); 3] {
+fn files() -> [(String, String); 4] {
     [
         (format!("{SCHEMA_DIR}/{DATA_SCHEMA_FILE}"), data_schema()),
         (format!("{SCHEMA_DIR}/{ZONES_SCHEMA_FILE}"), zones_schema()),
+        (
+            format!("{SCHEMA_DIR}/{REGIONS_SCHEMA_FILE}"),
+            regions_schema(),
+        ),
         (format!("{SCHEMA_DIR}/{UI_SCHEMA_FILE}"), ui_schema()),
     ]
 }

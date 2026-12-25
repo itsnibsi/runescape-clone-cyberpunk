@@ -23,6 +23,7 @@ pub mod numeric;
 pub mod pathfinding;
 pub mod protocol;
 pub mod reach;
+pub mod regions;
 pub mod shop;
 pub mod social;
 pub mod stages;

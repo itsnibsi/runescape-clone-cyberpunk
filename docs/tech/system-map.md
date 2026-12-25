@@ -10,7 +10,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 | `server/` | headless server; the authority on all rules | `tick-order.md` |
 | `client-ext/` | Rust GDExtension: `session` (pure-Rust client: `Session`, `EntityTable` interpolation, `LocalServer` child process), the `GameConnection`, `ContentLibrary` and `NameRules` nodes | ADR 0005 |
 | `client/` | Godot project: `main.gd` (start and smoke modes), `scripts/world_view.gd` (the world scene: input, camera, each frame), `scripts/server_news.gd` (what the server says, one function an event), `scripts/world_ui.gd` (makes the windows), `scripts/tile_space.gd` (tiles to world, north is -z), `scripts/ui/` | `docs/design/interface.md` |
-| `content/` | `data/` (TOML definitions), `scripts/server/` (Luau rules), `maps/` (one file per map square), `zones.toml`, `anchors.toml`, `ids.lock`, `schemas/` | `docs/design/content.md` |
+| `content/` | `data/` (TOML definitions), `scripts/server/` (Luau rules), `maps/` (one file per map square), `zones.toml`, `regions.toml`, `anchors.toml`, `ids.lock`, `schemas/` | `docs/design/content.md` |
 | `tools/` | `studio` (the CLI, ADR 0021), `content-check`, `sim` (balance labs), `blender/` and `audio/` (asset generators) | `commands.md` |
 
 ## Server core
@@ -43,6 +43,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Vars (quest state, varbits): `content/data/core/vars.toml`, `world::vars`.
 - Quests: data `content/data/quests/`, script `content/scripts/server/quests/`; client `ui/journal_panel.gd`, `quest_book.gd`, `tracker_panel.gd`, `quest_card.gd`, `goals.gd`.
 - Zones (safe rectangles): `content/zones.toml`, `shared/src/zones.rs`. ADR 0016.
+- Regions (online stage 5, which map squares a region process owns): `content/regions.toml`, `shared/src/regions.rs`; validated by `content-check`. `plans/2026-12-25-online-stage-5.md`.
 - Developer commands: the list is `shared/src/commands.rs`; handled in `world::devtools`, `world::devplay`, `world::spawn`, `world::inspect`. `godot-tools.md`.
 
 ## Game systems

@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RegionFile",
+  "type": "object",
+  "properties": {
+    "region": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Region"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "Region": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "min",
+        "max"
+      ]
+    }
+  }
+}

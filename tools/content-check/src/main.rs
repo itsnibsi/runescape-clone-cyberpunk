@@ -251,6 +251,7 @@ fn run(
             problems.extend(world::instances(root, &map, &content.defs));
             problems.extend(world::broken_climbs(&map, &content.defs));
             problems.extend(world::anchors(root, &map, &content.defs));
+            problems.extend(world::regions(root, &map));
             if !problems.is_empty() {
                 return Err(problems);
             }
@@ -279,6 +280,7 @@ fn run(
             let mut problems = world::instances(root, &map, &content.defs);
             problems.extend(world::broken_climbs(&map, &content.defs));
             problems.extend(world::anchors(root, &map, &content.defs));
+            problems.extend(world::regions(root, &map));
             if !problems.is_empty() {
                 return Err(problems);
             }
