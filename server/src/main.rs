@@ -125,6 +125,15 @@ async fn main() {
             .and_then(|s| s.parse().ok())
             .unwrap_or(1);
         let bind: std::net::SocketAddr = std::net::SocketAddr::new(cli.bind, cli.port);
+        if let Some(port) = cli.metrics {
+            match server::metrics::serve(port).await {
+                Ok(addr) => tracing::info!("numbers at http://{addr}/metrics"),
+                Err(e) => {
+                    tracing::error!(error = %e, port, "cannot serve the numbers");
+                    std::process::exit(1);
+                }
+            }
+        }
         let realm = server::realm::runner::start_realm(server::realm::runner::RealmConfig {
             content: cli.content.clone(),
             regions,

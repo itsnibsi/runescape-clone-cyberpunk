@@ -148,8 +148,8 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
         (Some(cert), Some(key)) => Some((cert.into(), key.into())),
         _ => return Err("--tls-cert and --tls-key go together".into()),
     };
-    if cli.metrics.is_some() && !cli.online {
-        return Err("--metrics is for a server others join: it needs --online".into());
+    if cli.metrics.is_some() && !cli.online && !cli.realm {
+        return Err("--metrics is for a server others join: it needs --online (or --realm)".into());
     }
     if cli.realm && cli.online {
         return Err("--realm is a stage 5 skeleton and does not support --online yet".into());

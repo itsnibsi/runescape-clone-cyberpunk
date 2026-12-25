@@ -490,10 +490,15 @@ async fn handle_client(
                         {
                             continue;
                         }
-                        if text.starts_with('/') || text.starts_with('!') {
+                        if is_world_chat(&text) {
                             let regions = dir.regions.lock().await;
                             for tx in regions.values() {
-                                let _ = tx.send(RealmMsg::ClientFrame { session, bytes: frame.clone() }).await;
+                                let _ = tx
+                                    .send(RealmMsg::ClientFrame {
+                                        session,
+                                        bytes: frame.clone(),
+                                    })
+                                    .await;
                             }
                             continue;
                         }
@@ -614,6 +619,14 @@ async fn write_login_banned(
     write
         .write_all(&encode_frame(&msg).map_err(io::Error::other)?)
         .await
+}
+
+fn is_world_chat(text: &str) -> bool {
+    let lower = text.trim_start();
+    lower.starts_with("/world")
+        || lower.starts_with("/g ")
+        || lower == "/g"
+        || lower.starts_with('!')
 }
 
 fn parse_whisper(text: &str) -> Option<(String, String)> {
