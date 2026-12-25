@@ -50,6 +50,8 @@ pub struct GameConnection {
     last_error: String,
     welcomed: bool,
     disconnected: bool,
+    /// What the server said when it put us off; the reason shown when the line then closes.
+    put_off: Option<String>,
     /// Of our own maps; `None` (a plain `connect_to`) does not compare.
     fingerprint: Option<u64>,
     /// Start the local server with `::` commands allowed.
@@ -75,6 +77,7 @@ impl INode for GameConnection {
             last_error: String::new(),
             welcomed: false,
             disconnected: false,
+            put_off: None,
             fingerprint: None,
             dev: false,
             ping: None,
@@ -1196,11 +1199,12 @@ impl GameConnection {
                         });
                     }
                 }
+                ClientEvent::PutOff(text) => self.put_off = Some(text),
                 ClientEvent::Disconnected(cause) => {
                     self.disconnected = true;
                     out.push(&vdict! {
                         "type" => "disconnected",
-                        "reason" => describe(&cause),
+                        "reason" => self.put_off.take().unwrap_or_else(|| describe(&cause)),
                     });
                 }
             }
@@ -1387,6 +1391,7 @@ impl GameConnection {
                 self.table = EntityTable::new();
                 self.welcomed = false;
                 self.disconnected = false;
+                self.put_off = None;
                 self.last_error.clear();
                 true
             }

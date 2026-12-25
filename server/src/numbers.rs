@@ -94,7 +94,7 @@ impl Numbers {
         self.counted.store(0, Relaxed);
     }
 
-    /// How many wait to be let in. For the login queue of a full server.
+    /// How many wait in line for a place on a full server.
     pub fn set_queue(&self, waiting: usize) {
         self.queue.store(count(waiting), Relaxed);
     }

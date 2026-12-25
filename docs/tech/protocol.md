@@ -20,8 +20,13 @@ slowly, not dropped. Too many connections from an address are closed before a wo
 2. `Login { name }`, within a further 5 s, or `SignIn { name, password, create }` on a server started with `--online`; the
    other one is refused with `PasswordNeeded` or `NoAccounts`. Names follow `shared::names`; `canonical_key` decides uniqueness. The server
    answers `LoginReply::Accepted { fingerprint }` (a client whose maps give another fingerprint leaves), then `Welcome`
-   through the tick, or `Rejected(reason)` and closes. `AlreadyLoggedIn` can briefly follow a logout: the name is
-   released once the final save is handed to persistence, so a client may retry.
+   through the tick, or `Rejected(reason)` and closes, or `Banned`. `AlreadyLoggedIn` can briefly follow a logout on a server without
+   accounts: the name is released once the final save is handed to persistence, so a client may retry.
+3. On a server with accounts: a full one answers `SignIn` with `Queued { place }`, again whenever the place changes, until `Accepted`;
+   the client may only `Ping` or go meanwhile. Moderators do not wait. If the character is in the world already, the new connection goes on
+   with it (same entity id) and the old one gets `Disconnect { TakenOver }`. Everything is told again, as after any login.
+4. `Goodbye` says that leaving is meant. Without it the character stays 30 s for its player; in a fight it stays either way
+   (`world/away.rs`). On a player's own server every end of the connection is a leave.
 
 Any other message out of turn (before `Hello` or `Login`, or a second one after), an undecodable frame or an oversize
 prefix gets `Disconnect { ProtocolError }` (best effort) and a close. `Ping` is answered with `Pong` by the connection
@@ -59,6 +64,13 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
   `ExchangeAsk { item }` is answered by `ExchangePrices`. An offer's `items` and `scrip` are what waits to be collected.
 - **Channels:** `Chat` carries everything typed, and a line starting with `/` is a command (`shared/src/social.rs`). `ChannelChat` is
   what the world, a party or a whisper says; `WhisperTo` is the echo to the one who sent it. Answers come as `Notice`s.
+- **Keeping order** (only `--online`): there are no messages for the commands, which are lines in `Say` like the other `/` words.
+  `world/orders.rs` checks the words and the asker's rank and queues an act; `desk.rs` reads the ranks again from the database,
+  writes the sanction and its line of the log, and only then sends an order back as an input of the world. Answers are
+  `GameMessage`s. Somebody put off gets `PutOff { text }`, a full sentence with the operator's words, then
+  `Disconnect { PutOff }`; a client does not try again by itself. A ban written after a sign-in read the account's standing is
+  still obeyed: the tick runner remembers it and refuses at the door of the world (`LoginReply::Accepted` may then be followed
+  by `PutOff`), and the standing is read again after a wait in the queue.
 - **Parcels:** everything the server has for a connection in one tick is written at once, still as separate frames.
 
 ## Changing the protocol

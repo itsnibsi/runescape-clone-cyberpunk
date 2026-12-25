@@ -33,9 +33,14 @@ impl World {
             return;
         }
         player.chat_ready = self.tick + CHAT_GAP_TICKS;
+        let name = player.name.clone();
+        if self.muted(id, out) {
+            return;
+        }
+        self.heard(&name, None, "say", &text);
         self.said.push(Said {
             speaker: id.0,
-            name: player.name.clone(),
+            name,
             text,
         });
     }

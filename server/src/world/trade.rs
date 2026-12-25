@@ -171,7 +171,7 @@ impl World {
     }
 
     /// Those whom a creature is after.
-    fn hunted(&self) -> BTreeSet<u32> {
+    pub(super) fn hunted(&self) -> BTreeSet<u32> {
         self.npcs
             .values()
             .filter_map(|n| n.creature.target)
@@ -180,10 +180,17 @@ impl World {
 
     /// Fighting, or so lately that it still counts, or being hunted.
     fn fighting(&self, player: &Player, hunted: &BTreeSet<u32>) -> bool {
-        let c = &player.creature;
-        c.target.is_some()
-            || hunted.contains(&player.id.0)
-            || c.last_fight > self.tick.saturating_sub(QUIET_TICKS)
+        player.creature.target.is_some() || self.under_attack(player, hunted)
+    }
+
+    /// Hunted, or in a fight a moment ago, whatever they are after themself.
+    pub(super) fn under_attack(&self, player: &Player, hunted: &BTreeSet<u32>) -> bool {
+        hunted.contains(&player.id.0)
+            || player.creature.last_fight > self.tick.saturating_sub(QUIET_TICKS)
+    }
+
+    pub(super) fn in_a_fight(&self, player: &Player) -> bool {
+        self.fighting(player, &self.hunted())
     }
 
     /// Whether `player` is on their feet, at peace, off the trams and not trading: fit for the Exchange.

@@ -7,7 +7,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
 
 ## Stages, in order
 
-1. **Input** (`stage_input`, `input.rs`). `Join` / `Intent` / `Leave` in arrival order; at most 4 messages per connection
+1. **Input** (`stage_input`, `input.rs`). `Join` / `Intent` / `Leave` / `Lost` / `TakeOver` / `Order` (from the desk, `orders.rs`) in arrival order; at most 4 messages per connection
    (`DEFAULT_MAX_INTENTS_PER_TICK`), the rest are dropped. `Steer` is apart from that: up to 32
    a tick are heard as they are read, so a burst after a stall counts (`steering.rs`, ADR 0037). Walks and actions are checked, the latest valid one per player is
    kept and pathfound once after the queue. Everything else (chat, `/` and `::` commands, inventory, equipment, bank, shop,
@@ -37,7 +37,7 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
    gives up past its leash; one without heals, walks home, or takes a wandering or route step.
    Then `stage_trades`: a trade whose two are no longer near, free and at peace is off, and offers shrink to what is
    still carried. A swap itself happens in stage 1, on the last `TradeAccept`, which checks the same things first.
-6. **Upkeep:** ground items (`stage_items`), recovery caches, respawns, shop restock and clearing (`stage_shops`), then once a minute the
+6. **Upkeep:** ground items (`stage_items`), absent players whose time is up leave (`stage_away`), once a minute old lines kept for `/report` are dropped (`stage_forget`), recovery caches, respawns, shop restock and clearing (`stage_shops`), then once a minute the
    Exchange forgets purchases that no longer count against a buying limit and matches again (`stage_exchange`), playtime.
    Offers placed by players match in stage 1, as the intent is handled.
 7. **Autosave** (`stage_autosave`): one save per player every 600 ticks, staggered by connection id; leaves queue one too.
@@ -60,8 +60,11 @@ order. The script budget is a count of resumes (500 a tick), so it does not depe
 - Before each tick it takes up to `MAX_EVENTS_PER_TICK` (8192) `NetEvent`s without blocking.
 - On a dev server `::tick pause | step [n] | resume` is answered by the runner and never reaches the world. While held,
   nothing ticks, each connection keeps its newest 4 messages, and anyone leaving ends the pause.
-- All a connection gets in a tick is one entry of its queue, sent with `try_send`; a full or closed queue drops that connection (the world gets a `Leave` next
+- After the tick: whoever the world put off is told and then cut, and what operators asked for goes to the desk with `try_send`.
+- All a connection gets in a tick is one entry of its queue, sent with `try_send`; a full or closed queue drops that connection (the world gets a `Lost` next
   tick).
+- After the tick, before anything is sent: a connection whose character was taken over is cut off, the claim on the name moves to the new
+  one, and that one is answered (`hand_over`). A claim is let go once its character is out of the world and its save is queued.
 - A tick over 50 ms is logged as `warn`, over 100 ms as `error`. A `dev` server also sends `DevStats` once a second.
 - Shutdown stops after the current tick and disconnects everyone with `ServerShutdown`.
 

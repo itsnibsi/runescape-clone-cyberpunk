@@ -19,6 +19,11 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Persistence: repositories, `CharacterSnapshot` and the persistence actor in `server/src/persist/`; migrations `server/migrations/`; what goes into a save `world::save`. `docs/design/persistence.md`, ADR 0006.
 - Backups and `--restore`: `server/src/persist/backup.rs`, `backup_names.rs`. The numbers page (`--metrics`): `server/src/numbers.rs`, `metrics.rs`. `design/persistence.md`, `guides/host.md`.
 - Servers others can join: passwords and limits `server/src/access.rs`, certificates `server/src/tls.rs`, the client's side `client-ext/src/session/wire.rs`. ADR 0036, `docs/guides/host.md`.
+- Dropped lines and taking a character over: `world::away`, the claims and the line at a full server `server/src/online.rs`, the tick runner's
+  `hand_over`; tests `away_tests.rs`, `server/tests/realm.rs`. `protocol.md`.
+- Keeping order (operators' commands, `/report`): words `shared/src/social.rs`, the world's side `world::orders` (tests
+  `orders_tests.rs`), the database's side `server/src/desk.rs`, bans that overtake a sign-in `server/src/tick.rs`; ranks,
+  sanctions, reports and the log `persist/moderation.rs`; tests over sockets `server/tests/orders.rs`. `docs/guides/host.md`.
 - Whispers, world channel, parties, `/who`, `/ignore`: commands `shared/src/social.rs`, rules `world::social`.
 - Trading between players: `world::trade` (request, offers, the swap; tests `trade_tests.rs`), the paired save in
   `persist/actor.rs`, the window `content/ui/trade.toml` with `ui/trade_panel.gd`. `design/economy.md`.

@@ -17,6 +17,9 @@ mod answer_tests;
 mod arrival;
 #[cfg(test)]
 mod arrival_tests;
+pub(crate) mod away;
+#[cfg(test)]
+mod away_tests;
 #[cfg(test)]
 mod bank_tests;
 #[cfg(test)]
@@ -87,6 +90,9 @@ mod noise_tests;
 pub mod npc;
 #[cfg(test)]
 mod npc_tests;
+pub mod orders;
+#[cfg(test)]
+mod orders_tests;
 pub mod player;
 #[cfg(test)]
 mod quest_tests;
@@ -208,6 +214,10 @@ pub struct WorldConfig {
     pub dev: bool,
     /// Most other players shown to one: in a bigger crowd they see less far, and only the nearest. `None` is no limit.
     pub crowd: Option<usize>,
+    /// A character stays a while when its player's line drops, and as long as it is in a fight.
+    pub linger: bool,
+    /// Operators' commands and `/report` (`orders.rs`).
+    pub orders: bool,
     /// Where `::mark` keeps developer bookmarks (a dev server only); `None` keeps them in memory.
     pub marks_file: Option<std::path::PathBuf>,
 }
@@ -224,6 +234,8 @@ impl WorldConfig {
     /// The same world for many: see `crowd`.
     pub fn online(mut self) -> Self {
         self.crowd = Some(ONLINE_CROWD);
+        self.linger = true;
+        self.orders = true;
         self
     }
 }
@@ -240,6 +252,8 @@ impl Default for WorldConfig {
             seed: 1,
             dev: false,
             crowd: None,
+            linger: false,
+            orders: false,
             marks_file: None,
         }
     }
@@ -250,7 +264,20 @@ impl Default for WorldConfig {
 pub enum WorldInput {
     Join(ConnId, Box<PlayerProfile>),
     Intent(ConnId, ClientMessage),
+    /// They meant to go.
     Leave(ConnId),
+    /// The line dropped, or they were cut off.
+    Lost(ConnId),
+    /// Somebody has signed in as the character of this canonical name, which is in the world already, with the rank and
+    /// mute that sign-in found.
+    TakeOver(
+        ConnId,
+        String,
+        crate::persist::moderation::Rank,
+        Option<u64>,
+    ),
+    /// From the desk: written down already.
+    Order(orders::Order),
 }
 
 /// A message the world wants delivered to one connection.
@@ -289,6 +316,10 @@ pub struct World {
     saves: Vec<SaveRequest>,
     /// Names online, parties and invitations.
     social: social::Social,
+    /// What waits for the desk, and what was said lately.
+    orders: orders::Orders,
+    /// Connections whose character another has taken over, old and new, for the tick runner.
+    taken_over: Vec<(ConnId, ConnId)>,
     /// Requests to trade and trades under way.
     trades: trade::Trades,
     /// Everyone's offers and what things have gone for.
@@ -439,6 +470,8 @@ impl World {
             clock: clock::StageClock::default(),
             saves: Vec::new(),
             social: social::Social::default(),
+            orders: Default::default(),
+            taken_over: Vec::new(),
             trades: trade::Trades::default(),
             exchange: exchange::Market::default(),
             said: Vec::new(),
@@ -536,6 +569,9 @@ impl World {
         // After fights and feet, so that what happened this tick ends a trade this tick.
         self.stage_trades(&mut out);
         self.stage_items();
+        // After the fights, before the saves.
+        self.stage_away(&mut out);
+        self.stage_forget();
         self.stage_caches();
         self.stage_respawns();
         self.stage_shops();

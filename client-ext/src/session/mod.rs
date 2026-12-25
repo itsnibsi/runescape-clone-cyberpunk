@@ -281,6 +281,8 @@ pub enum ClientEvent {
         avg_us: u32,
         max_us: u32,
     },
+    /// An operator is putting us off the server, in words for the player.
+    PutOff(String),
     /// The connection ended. Always the last event, and sent exactly once.
     Disconnected(DisconnectCause),
 }
@@ -1106,6 +1108,9 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             *reason = Some(r);
             Vec::new()
         }
+        // Only said before the sign-in is answered; showing the place in line comes with the client's queue screen.
+        ServerMessage::Queued { .. } => Vec::new(),
+        ServerMessage::PutOff { text } => vec![ClientEvent::PutOff(text)],
         ServerMessage::Pong { nonce } => vec![ClientEvent::Pong {
             nonce,
             at: Instant::now(),

@@ -32,6 +32,7 @@ as it was.
 | Trigger | Where |
 |---|---|
 | Player leaves (logout, disconnect, dropped connection) | `World` stage 1 |
+| A line drops on a server for others: at once, and again when the character goes | `World` (`away.rs`) |
 | Every 600 ticks (a minute) per player, offset by connection id so players spread out | `World::stage_autosave`, stage 7 |
 | Server shutdown, for everyone still in the world | tick runner, then the actor drains |
 | Dropping, picking up or being given an item: at once | `World` (`items.rs`) |
@@ -59,7 +60,8 @@ shows the change; if several saves are merged while the database is slow, every 
 ## Ordering guarantee
 `try_save` records the snapshot in a shared map first; the actor writes that map before handling any command, including a
 `Load`. The online claim of a leaving player is released only after its final save was recorded. So once a relogin is accepted,
-it loads at least everything the previous session had saved.
+it loads at least everything the previous session had saved. A character that is still in the world is never loaded: whoever signs in takes over
+the living one (`world/away.rs`), decided in the tick thread, and `World::join` refuses a character id that is there already.
 
 ## Passwords
 Only a server started with `--online` uses them (ADR 0036). `password_hash` holds an Argon2id string with its own salt and

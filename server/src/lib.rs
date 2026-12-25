@@ -2,6 +2,7 @@
 pub mod access;
 pub mod cli;
 pub mod db;
+pub mod desk;
 pub mod find;
 pub mod harness;
 pub mod loadtest;

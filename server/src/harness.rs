@@ -147,6 +147,8 @@ impl TestWorld {
             pools: Vec::new(),
             cache: None,
             arrive: false,
+            rank: crate::persist::moderation::Rank::Player,
+            muted_until: None,
         };
         self.queued.push(WorldInput::Join(conn, Box::new(profile)));
         conn
@@ -334,6 +336,32 @@ impl TestWorld {
 
     pub fn leave(&mut self, conn: ConnId) {
         self.queued.push(WorldInput::Leave(conn));
+    }
+
+    /// The line of `conn` drops.
+    pub fn lose(&mut self, conn: ConnId) {
+        self.queued.push(WorldInput::Lost(conn));
+    }
+
+    /// Somebody signs in as `name`, who is in the world already. Returns the new connection's id.
+    pub fn take_over(&mut self, name: &str) -> ConnId {
+        let conn = ConnId(self.next_conn);
+        self.next_conn += 1;
+        let key = shared::names::canonical_key(name);
+        let rank = crate::persist::moderation::Rank::Player;
+        self.queued
+            .push(WorldInput::TakeOver(conn, key, rank, None));
+        conn
+    }
+
+    /// Queue what the desk has decided.
+    pub fn order(&mut self, order: crate::world::orders::Order) {
+        self.queued.push(WorldInput::Order(order));
+    }
+
+    /// Queue any input as it is.
+    pub fn queue(&mut self, input: WorldInput) {
+        self.queued.push(input);
     }
 
     /// Run one tick with everything queued so far.
