@@ -58,6 +58,8 @@ struct Directory {
     regions: Mutex<HashMap<String, mpsc::Sender<RealmMsg>>>,
     sessions: Mutex<HashMap<u64, SessionRoute>>, // session -> current region + client out
     pending_handover: Mutex<HashMap<u64, String>>, // token -> from_region
+    name_to_session: Mutex<HashMap<String, u64>>, // canonical -> session
+    session_to_name: Mutex<HashMap<u64, (String, String)>>, // session -> (display, canonical)
 }
 
 impl Directory {
@@ -438,6 +440,14 @@ async fn handle_client(
         ));
     };
     dir.set_session(session, home.clone(), out_tx).await;
+    dir.name_to_session
+        .lock()
+        .await
+        .insert(key.clone(), session);
+    dir.session_to_name
+        .lock()
+        .await
+        .insert(session, (name.clone(), key.clone()));
     claims.insert(session, key.clone(), claim).await;
     home_tx
         .send(RealmMsg::Admit {
@@ -474,9 +484,23 @@ async fn handle_client(
                 let n = match r { Ok(0) | Err(_) => break, Ok(n) => n };
                 fb.push(&tmp[..n]);
                 while let Some(frame) = fb.next_frame().map_err(io::Error::other)? {
+                    if let Ok(ClientMessage::Say { text }) = decode::<ClientMessage>(&frame) {
+                        if let Some((target, body)) = parse_whisper(&text)
+                            && try_cross_region_whisper(session, &dir, &target, &body).await
+                        {
+                            continue;
+                        }
+                        if text.starts_with('/') || text.starts_with('!') {
+                            let regions = dir.regions.lock().await;
+                            for tx in regions.values() {
+                                let _ = tx.send(RealmMsg::ClientFrame { session, bytes: frame.clone() }).await;
+                            }
+                            continue;
+                        }
+                    }
                     let Some(region_tx) = dir.session_region_tx(session).await else { break; };
                     if region_tx.send(RealmMsg::ClientFrame { session, bytes: frame.clone() }).await.is_err() { break; }
-                    if let Ok(ClientMessage::Goodbye) = decode::<ClientMessage>(&frame) { /* region handles */ }
+                    // Goodbye handled by region.
                 }
             }
         }
@@ -487,6 +511,9 @@ async fn handle_client(
         .await
         .or(dir.region_tx(&home).await);
     dir.remove_session(session).await;
+    if let Some((_, canon)) = dir.session_to_name.lock().await.remove(&session) {
+        dir.name_to_session.lock().await.remove(&canon);
+    }
     if let Some(region_tx) = region_tx {
         let _ = region_tx
             .send(RealmMsg::Disconnect {
@@ -587,4 +614,74 @@ async fn write_login_banned(
     write
         .write_all(&encode_frame(&msg).map_err(io::Error::other)?)
         .await
+}
+
+fn parse_whisper(text: &str) -> Option<(String, String)> {
+    let rest = text
+        .strip_prefix("/tell ")
+        .or_else(|| text.strip_prefix("/w "))?;
+    let mut parts = rest.splitn(2, ' ');
+    let target = parts.next()?.trim();
+    let body = parts.next()?.trim();
+    if target.is_empty() || body.is_empty() {
+        return None;
+    }
+    Some((target.to_string(), body.to_string()))
+}
+
+async fn try_cross_region_whisper(session: u64, dir: &Directory, target: &str, body: &str) -> bool {
+    let target_key = canonical_key(target);
+    let Some(target_session) = dir.name_to_session.lock().await.get(&target_key).copied() else {
+        return false;
+    };
+    if target_session == session {
+        return false;
+    }
+    let (sender_region, sender_name) = {
+        let sessions = dir.sessions.lock().await;
+        let names = dir.session_to_name.lock().await;
+        let Some(sr) = sessions.get(&session) else {
+            return false;
+        };
+        let Some((n, _)) = names.get(&session) else {
+            return false;
+        };
+        (sr.region.clone(), n.clone())
+    };
+    let (target_region, target_name, target_out) = {
+        let sessions = dir.sessions.lock().await;
+        let names = dir.session_to_name.lock().await;
+        let Some(tr) = sessions.get(&target_session) else {
+            return false;
+        };
+        let Some((n, _)) = names.get(&target_session) else {
+            return false;
+        };
+        (tr.region.clone(), n.clone(), tr.out.clone())
+    };
+    if sender_region == target_region {
+        return false;
+    }
+    let Some(sender_out) = dir.client_out(session).await else {
+        return false;
+    };
+    let to_sender = ServerMessage::ChannelChat {
+        channel: shared::protocol::Channel::WhisperTo,
+        name: target_name,
+        text: body.to_string(),
+    };
+    let to_target = ServerMessage::ChannelChat {
+        channel: shared::protocol::Channel::WhisperFrom,
+        name: sender_name,
+        text: body.to_string(),
+    };
+    let Ok(a) = encode_frame(&to_sender) else {
+        return false;
+    };
+    let Ok(b) = encode_frame(&to_target) else {
+        return false;
+    };
+    let _ = sender_out.send(a).await;
+    let _ = target_out.send(b).await;
+    true
 }

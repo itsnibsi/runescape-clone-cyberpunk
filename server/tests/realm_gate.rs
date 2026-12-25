@@ -585,3 +585,161 @@ async fn crash_during_handover_keeps_save() {
         "position must not regress behind spawn"
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cross_region_whisper_routes_through_gate() {
+    let mut map = shared::collision::CollisionMap::new();
+    for sx in 0..=4 {
+        for sy in 0..=1 {
+            map.load_square(sx, sy, 0);
+        }
+    }
+    let regions = shared::regions::RegionMap::new(vec![
+        shared::regions::Region {
+            id: "west".into(),
+            min: [-99, -99],
+            max: [2, 99],
+        },
+        shared::regions::Region {
+            id: "mid".into(),
+            min: [3, -99],
+            max: [12, 99],
+        },
+    ])
+    .unwrap();
+    let store = SqliteStore::open(std::path::Path::new(":memory:"))
+        .await
+        .unwrap();
+    let (persist, _persistence) = Persistence::start_with(store, PersistConfig::default());
+
+    let (events_w, events_rx_w) = mpsc::channel(256);
+    let mut world_w =
+        server::world::World::with_scene(WorldConfig::default(), map.clone(), Scene::default());
+    world_w.set_region("west".into(), regions.clone());
+    let (bridge_w, persist_w, handover_w) =
+        region::listen_named("127.0.0.1:0".parse().unwrap(), "west".into(), events_w)
+            .await
+            .unwrap();
+    world_w.set_handover_tx(handover_w);
+    let _tick_w = TickRunner::spawn_full(
+        world_w,
+        events_rx_w,
+        Duration::from_millis(10),
+        TickBudget::default(),
+        Some(persist_w),
+        None,
+        None,
+    );
+
+    let (events_m, events_rx_m) = mpsc::channel(256);
+    let mut world_m =
+        server::world::World::with_scene(WorldConfig::default(), map.clone(), Scene::default());
+    world_m.set_region("mid".into(), regions.clone());
+    let (bridge_m, persist_m, handover_m) =
+        region::listen_named("127.0.0.1:0".parse().unwrap(), "mid".into(), events_m)
+            .await
+            .unwrap();
+    world_m.set_handover_tx(handover_m);
+    let _tick_m = TickRunner::spawn_full(
+        world_m,
+        events_rx_m,
+        Duration::from_millis(10),
+        TickBudget::default(),
+        Some(persist_m),
+        None,
+        None,
+    );
+
+    let gate = gate::start(gate::GateConfig {
+        public_addr: "127.0.0.1:0".parse().unwrap(),
+        region_addrs: vec![
+            ("west".into(), bridge_w.addr),
+            ("mid".into(), bridge_m.addr),
+        ],
+        home_region: "west".into(),
+        access: Access::Local,
+        persist: persist.clone(),
+        spawn: shared::coords::TileCoord::new(190, 10, 0),
+        arrivals: false,
+        load_timeout: Duration::from_secs(5),
+        fingerprint: 0,
+    })
+    .await
+    .unwrap();
+
+    // Bryn logs in (west) and crosses to mid.
+    let mut bryn = Client::enter(gate.addr, "Bryn").await;
+    bryn.send(&ClientMessage::WalkTo {
+        x: 195,
+        y: 10,
+        run: true,
+    })
+    .await;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(2);
+    while tokio::time::Instant::now() < deadline {
+        match timeout(Duration::from_millis(200), bryn.recv()).await {
+            Ok(Some(_)) => {}
+            _ => break,
+        }
+    }
+
+    // Cara logs in (west) and whispers Bryn (now on mid).
+    let mut cara = Client::enter(gate.addr, "Cara").await;
+    // drain welcome
+    let deadline = tokio::time::Instant::now() + Duration::from_millis(300);
+    while tokio::time::Instant::now() < deadline {
+        match timeout(Duration::from_millis(100), cara.recv()).await {
+            Ok(Some(_)) => {}
+            _ => break,
+        }
+    }
+    cara.send(&ClientMessage::Say {
+        text: "/tell Bryn hello across".into(),
+    })
+    .await;
+
+    let mut cara_saw = false;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(2);
+    while tokio::time::Instant::now() < deadline {
+        match timeout(Duration::from_millis(200), cara.recv()).await {
+            Ok(Some(ServerMessage::ChannelChat {
+                channel,
+                name,
+                text,
+            })) => {
+                if matches!(channel, shared::protocol::Channel::WhisperTo)
+                    && name == "Bryn"
+                    && text == "hello across"
+                {
+                    cara_saw = true;
+                    break;
+                }
+            }
+            Ok(Some(_)) => {}
+            _ => {}
+        }
+    }
+    let mut bryn_saw = false;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(2);
+    while tokio::time::Instant::now() < deadline {
+        match timeout(Duration::from_millis(200), bryn.recv()).await {
+            Ok(Some(ServerMessage::ChannelChat {
+                channel,
+                name,
+                text,
+            })) => {
+                if matches!(channel, shared::protocol::Channel::WhisperFrom)
+                    && name == "Cara"
+                    && text == "hello across"
+                {
+                    bryn_saw = true;
+                    break;
+                }
+            }
+            Ok(Some(_)) => {}
+            _ => {}
+        }
+    }
+    assert!(cara_saw, "sender should see whisper-to confirmation");
+    assert!(bryn_saw, "target on other region should receive whisper");
+}
