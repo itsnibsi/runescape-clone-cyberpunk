@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: []
 updated: 2026-12-25
@@ -59,3 +59,4 @@ Prayer's counterpart (Firmware), stab, slash and crush, the combat triangle, mag
   not out-hit the boss's mending: it has 2000 health and mends 3 (from 4500 and 10); five of level 15 take about 200 s. Rip now pays a new fighter too, for more health lost.
 - 2026-12-25: step 2 built. Health and the padlock are a small bar of their own where the ability bar was. Ability files stay until step 4 but nothing shows them; the plays of the
   parry and the sweeper's heavy blow are replaced by `slam.txt`.
+- 2026-12-25: step 3 built: no creature needed new numbers (table in `grind.md`). Steps 1 to 3 wait for the play in `playtest.md`.

@@ -3,7 +3,7 @@
 Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); history lives in git.
 
 ## Now
-- **Being built: Old School combat** (`plans/2026-12-25-old-school-combat.md`, approved 2026-12-25): no abilities, parry or dodge; weapon, style and food decide. You play it before step 4 deletes the old system.
+- **Old School combat waits for your play** (`plans/2026-12-25-old-school-combat.md`): steps 1 to 3 are built (rules, Combat window, balance). Step 4 deletes abilities, adrenaline, parry and dodge once you say so.
 - **You finished the whole playtest on 2026-12-25** with nothing sent back, so everything built until then is signed off and its plans are in git.
 - **The engine is small and the game is data and scripts** (ADR 0032): combat, gathering, making, bank, shops, equipment, death, implants and departures are TOML and Luau. Parked: a generic
   container message (`backlog.md`).
@@ -28,12 +28,13 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - Draft pull request 5 (`feat/android-demo` into `main`) is older than `main` here.
 
 ## Last session
-2026-12-25: online stages 3 and 4, click to walk (ADR 0040), the playtest signed off, Old School combat begun; all on `feat/new-skills`. Never tried: real people, a slow line, a week untended.
+2026-12-25: online stages 3 and 4, click to walk (ADR 0040), the playtest signed off, Old School combat built up to your play; all on `feat/new-skills`. Never tried: real people, a slow line, a week untended.
 
 ## Content volume (`cargo run -q -p content-check` prints it)
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
 
 ## Waiting for you
+**Play the new combat**, 10 minutes: `playtest.md`.
 **Watch the trailers** (`world/trailer.md`): which story sells the game?
 **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), and **review** the Dead Tower draft (`world/tower/content.md`).
 Open questions: region names (placeholders, now also Concord, the Constant Clerk and the Superintendent).
