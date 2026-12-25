@@ -28,7 +28,7 @@ static func run(world: Node3D, sheet_path: String, places: Array) -> void:
 	for i: int in places.size():
 		var stop: Dictionary = places[i]
 		var tile := Vector2(stop.at[0], stop.at[1])
-		world.conn.say("::tele %d %d" % [int(tile.x), int(tile.y)])
+		world.conn.say("::tele %d %d %d" % [int(tile.x), int(tile.y), int(stop.at[2]) if stop.at.size() > 2 else 0])
 		var give_up := Time.get_ticks_msec() + 6000
 		while Time.get_ticks_msec() < give_up and Vector2(world.conn.entity_position(world.conn.own_id())).distance_to(tile) > 1.5:
 			await tree.process_frame

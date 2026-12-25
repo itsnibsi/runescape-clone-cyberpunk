@@ -84,6 +84,13 @@ Code: `client/scripts/steering.gd`, `mouse_look.gd`, `near_action.gd`, `camera_r
 - **Running is free.** 5 tiles a second, 2.8 backwards. Setting off ends what you were doing.
 - **Camera:** 1.8 to 32 m behind you, comes round as you go, is brought in by ground and by standing walls. Trees and buildings in the way fade, and nothing is drawn right before the lens.
 
+## Overhead (a trial)
+Settings > Graphics > "Play from overhead", or `--overhead` for one run. Same code, by `rig.overhead`; plan: `docs/plans/2026-12-25-overhead-mode.md`. Client only.
+- **Camera:** 6 to 16 m, tilted 25 to 50 degrees by how far it is. Never turns by itself; middle-drag turns it. Walls do not bring it in.
+- **Running:** `W A S D` go by the screen, at full speed every way, and the body turns the way it runs. `Space` or `V` dodges: the way held, else towards the pointer. No jump.
+- **Pointer:** a press acts at once. What is right under it comes first; else an enemy within 7% of the screen's height is meant. A targeted ability takes the enemy by the
+  pointer, else keeps its target, else the nearest to the pointer within 8 m. `Tab` goes by the pointer too. We turn to whom we strike for a third of a second.
+
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.
 

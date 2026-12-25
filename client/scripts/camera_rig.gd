@@ -58,6 +58,9 @@ const HIGH_NEAR := 6.0
 const HIGH_FAR := 16.0
 const HIGH_TILT_NEAR := deg_to_rad(25.0)
 const HIGH_TILT_FAR := deg_to_rad(50.0)
+## The lens is longer from up there, or we are a speck in the crowd.
+const FOV := 65.0
+const HIGH_FOV := 48.0
 var overhead := false:
 	set(on):
 		if on == overhead:
@@ -66,6 +69,8 @@ var overhead := false:
 		_move = null
 		distance = HIGH_FAR if on else 8.5
 		pitch = high_tilt(distance) if on else deg_to_rad(20.0)
+		if camera:
+			camera.fov = HIGH_FOV if on else FOV
 		_apply()
 
 ## How steep the overhead camera looks down from this far.
@@ -77,7 +82,7 @@ const WALL_GAP := 0.25
 
 func _ready() -> void:
 	camera = Camera3D.new()
-	camera.fov = 65.0
+	camera.fov = HIGH_FOV if overhead else FOV
 	camera.far = 1200.0
 	add_child(camera)
 	camera.current = true
