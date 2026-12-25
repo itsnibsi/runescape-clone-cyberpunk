@@ -88,8 +88,8 @@ const PANELS := {
 	"Quest card": "res://scripts/ui/quest_card.gd",
 	"Level card": "res://scripts/ui/level_card.gd",
 	"Banner": "res://scripts/ui/banner.gd",
-	"Abilities": "res://scripts/ui/ability_book.gd",
-	"Combat": "res://scripts/ui/combat_hud.gd",
+	"Combat": "res://scripts/ui/combat_panel.gd",
+	"Enemy plate": "res://scripts/ui/combat_hud.gd",
 	"Departures": "res://scripts/ui/departures_panel.gd",
 	"Help": "res://scripts/ui/help_panel.gd",
 }

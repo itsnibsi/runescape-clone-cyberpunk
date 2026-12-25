@@ -57,3 +57,5 @@ Prayer's counterpart (Firmware), stab, slash and crush, the combat triangle, mag
 - 2026-12-25: written from `combat.md`, the fight scripts and the Old School RuneScape wiki (maximum hit, special attacks, food). The +3 and +1 for styles are from memory, to be checked in step 1.
 - 2026-12-25: step 1 built, protocol 47. The bonuses are the wiki's; Long range is also +3 Defence and 2 tiles, and shares its XP. Without the old openings and automatic Haymaker five people could
   not out-hit the boss's mending: it has 2000 health and mends 3 (from 4500 and 10); five of level 15 take about 200 s. Rip now pays a new fighter too, for more health lost.
+- 2026-12-25: step 2 built. Health and the padlock are a small bar of their own where the ability bar was. Ability files stay until step 4 but nothing shows them; the plays of the
+  parry and the sweeper's heavy blow are replaced by `slam.txt`.

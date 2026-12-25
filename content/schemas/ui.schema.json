@@ -149,6 +149,7 @@
         "skills",
         "character",
         "journal",
+        "combat",
         "abilities",
         "messages"
       ]
@@ -616,11 +617,14 @@
         "character.accuracy",
         "character.armour",
         "character.playtime",
-        "character.style",
         "character.gathered",
         "character.made",
         "character.felled",
         "character.knocked_out",
+        "combat.weapon",
+        "combat.style",
+        "combat.gun_style",
+        "combat.retaliate",
         "journal.filter",
         "journal.order",
         "journal.quests",

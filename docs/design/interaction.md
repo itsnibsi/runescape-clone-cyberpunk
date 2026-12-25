@@ -77,11 +77,9 @@ Code: `client/scripts/mouse_look.gd`, `steering.gd` (the dodge), `near_action.gd
   it hangs below 25 degrees. Trees and buildings in the way fade, and nothing is drawn right before the lens.
 - **`F`** does the first option of the best thing within 2.6 m in front, named beside it. In a conversation it reads on. `R` runs or walks.
 - **Running is free**, 5 tiles a second.
-- **Fighting:** a click or `Tab` (the nearest to the pointer) picks the target. An ability with nobody picked out takes the enemy nearest the pointer within 8 m. `Space` or `V` dodges
-  towards the pointer, and goes back in once the blow has landed. After a click away the next ability goes back in. Two dodges, each back after 4 seconds, shown as bars over the ability
-  bar while one is spent. What the server does with a step away: `combat.md`.
-- **Reading a blow:** an aimed one is an orange tile that fills, and flashes pale for the half second in which `C` turns it. A wide one is a striped red
-  square with a border: get out of it. A good answer leaves the creature reeling, with "Open" over it. Heavy blows hang for a moment and kick the camera (Settings > Graphics).
+- **Fighting:** a click or `Tab` (the nearest to the pointer) picks the target. You trade blows by yourself from then on. A click away ends
+  the fight. How you fight is chosen in the Combat window (`combat.md`).
+- **The Superintendent's slam** is a striped red square with a border: walk out of it. Heavy blows hang for a moment and kick the camera (Settings > Graphics).
 
 ## Intended
 From the project brief: what the game is meant to be. The rest of this file describes what exists.
@@ -94,4 +92,4 @@ From the project brief: what the game is meant to be. The rest of this file desc
   tick.
 - Every item, NPC and object has an **examine** text, written in-world in the region's tone.
 - **Camera:** round you, by the keys or a middle-drag; click the compass to face north. No free-fly camera.
-- Ability keybinds 1–0 and -/= for bar 1; modifier keys for extra bars. **All keys rebindable.**
+- **All keys rebindable.**

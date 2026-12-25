@@ -14,7 +14,6 @@ var news: ServerNews  # does what the server says
 const EntityView := preload("res://scripts/entity_view.gd")
 const FightSound := preload("res://scripts/fight_sound.gd")
 const StepSound := preload("res://scripts/step_sound.gd")
-const DodgePips := preload("res://scripts/ui/dodge_pips.gd")
 const MouseLook := preload("res://scripts/mouse_look.gd")
 const NearAction := preload("res://scripts/near_action.gd")
 const Steering := preload("res://scripts/steering.gd")
@@ -81,8 +80,6 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const Goals := preload("res://scripts/ui/goals.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
-const AbilityBar := preload("res://scripts/ui/ability_bar.gd")
-const AbilityBook := preload("res://scripts/ui/ability_book.gd")
 const GroundItems := preload("res://scripts/ground_items.gd")
 const WorkJolt := preload("res://scripts/work_jolt.gd")
 var _jolt := WorkJolt.new()
@@ -150,12 +147,8 @@ var see_through := true
 var steering: Node  # us, by keys and mouse
 var mouse_look: Node
 var near_action: Node  # the interact key
-var dodge_pips: Control
 var fight_sound: Node3D
 var step_sound: Node3D
-## Seconds until we can parry again. Ours to guess at the key, the server's to correct.
-const PARRY_WAIT := 3.0
-var parry_left := 0.0
 const GHOST := 0.85
 var _quest_states := {}  # quest name -> its journal state, once the server has told us our vars
 var overlays: DevOverlays  # developer builds only draw anything
@@ -179,8 +172,10 @@ var journal: Control
 var tracker: Control
 var character: Control
 var abilities := AbilityState.new()
-var ability_bar: AbilityBar
-var ability_book: AbilityBook
+var fighting: Control  # the Combat window
+var vitals: Control
+var _style := 0  # the combat style in force
+const MAIN_HAND := 5  # its place among the gear slots (`containers.toml`)
 var _levels := {}  # skill name -> level
 var _worn_ids: Array = []
 var help: Control
@@ -220,7 +215,7 @@ var trade: TradePanel
 var exchange: ExchangePanel
 var making: MakePanel
 var dialogue: DialoguePanel
-## The dialogue sits this far from the screen's foot: over the ability bar's default place (82 high, 8 up) and a gap.
+## The dialogue sits this far from the screen's foot: over the health bar's default place and a gap.
 const DIALOGUE_FOOT := 98
 var xp_drops: XpDrops
 var notices: Notice
@@ -317,8 +312,6 @@ func _ready() -> void:
 	add_child(mouse_look)
 	near_action = NearAction.new(self, _ui_layer)
 	add_child(near_action)
-	dodge_pips = DodgePips.new()
-	_ui_layer.add_child(dodge_pips)
 	fight_sound = FightSound.new()
 	add_child(fight_sound)
 	step_sound = StepSound.new()
@@ -469,10 +462,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		mouse_look.press(MOUSE_BUTTON_LEFT, event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		mouse_look.press(MOUSE_BUTTON_RIGHT, event.position)
-	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("dodge", event):
-		dodge()
-	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("parry", event):
-		parry()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("interact", event):
 		interact()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("target", event):
@@ -484,8 +473,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_run()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("map", event):
 		_toggle_map()
-	elif event is InputEventKey and event.pressed and not event.echo and binds.slot_of(event) >= 0:
-		ability_bar.press_slot(binds.slot_of(event))
 
 # ---- the data editor ----
 
@@ -1115,47 +1102,6 @@ func attack_target() -> bool:
 	var option := Array(npcs[id].options).find("Attack")
 	return option >= 0 and perform({"kind": "option", "target": _npc_target(id, views[id].bounds()), "option": option})
 
-## Before an ability that needs someone to hit: go for whoever is picked out, if we are not at them already.
-func fight_with(ability: int) -> void:
-	if not abilities.by_id(ability).get("targeted", false):
-		return
-	if combat_hud.target < 0:
-		var foe: int = near_action.nearest_foe()
-		if foe >= 0:
-			combat_hud.choose(foe)
-	if combat_hud.target != _attacking:
-		attack_target()
-
-## Set against a blow. Shown at once; the server says whether it turned one.
-func parry() -> void:
-	if parry_left > 0.0 or not steering.allowed():
-		return
-	parry_left = PARRY_WAIT
-	views[conn.own_id()].brace(0.5)
-	conn.parry()
-
-var _attacking := -1  # whom we last set about
-## A dodge out of a fight goes back in once the blow has landed: to whom, or -1.
-var _go_back_to := -1
-
-func dodge() -> void:
-	var left: int = steering.dodges
-	steering.dodge()
-	if steering.dodges < left and npcs.has(_attacking):
-		_go_back_to = _attacking
-
-func _go_back() -> void:
-	if _go_back_to < 0 or steering.moving():
-		return
-	var foe := _go_back_to
-	if not npcs.has(foe) or not views.has(foe) or views[conn.own_id()].position.distance_to(views[foe].position) > NearAction.SIGHT:
-		_go_back_to = -1
-	elif not views[foe].winding_up():
-		_go_back_to = -1
-		var option := Array(npcs[foe].options).find("Attack")
-		if option >= 0:
-			perform({"kind": "option", "target": _npc_target(foe, views[foe].bounds()), "option": option})
-
 ## The interact key: on with a conversation, else what is in front of us, else whoever is picked out.
 func interact() -> void:
 	if dialogue.visible:
@@ -1224,8 +1170,6 @@ func perform(entry: Dictionary) -> bool:
 				"item": conn.pick_up(target.id, run_enabled)
 				"cache": conn.recover_cache(run_enabled)
 				_: conn.interact_object(target.id, target.x, target.y, entry.option, run_enabled)
-			_go_back_to = -1
-			_attacking = target.id if target.kind == "npc" and target.options[entry.option] == "Attack" else -1
 			_mark(target)
 			return true
 	return false
@@ -1327,10 +1271,9 @@ func _use_on_slot(_node: String, slot: int) -> bool:
 		conn.use_item(from, "slot", slot, 0, 0, false)
 	return true
 
-## The charge orb and the ability bar follow what is fitted and what is left in it.
+## What is left in the implant.
 func _show_charge() -> void:
 	var worn: EquipmentPanel = slot_panels.equipment
-	ability_bar.set_fitted(not worn.implants.items.is_empty())
 	abilities.set_charge(worn.charge)
 
 ## The models that show for these item ids.
@@ -1379,8 +1322,6 @@ func _walk(tile: Variant) -> bool:
 		return false
 	departures.close()
 	conn.walk_to(tile.x, tile.y, run_enabled)
-	_attacking = -1  # a fight goes on from there, but the next ability goes back in
-	_go_back_to = -1
 	destination = tile
 	var own: int = conn.own_id()
 	has_destination = _library == null or _library.can_walk(TileSpace.to_tile(views[own].position), tile, plane) 		if views.has(own) else true
@@ -1405,7 +1346,6 @@ func _process(delta: float) -> void:
 		news.handle(event)
 	rig.keys_blocked = settings.visible or chat.active() or typing_amount() or editing_data() or editing_ui()
 	steering.update(delta)
-	_go_back()
 	for id: int in views:
 		views[id].place(conn.entity_position(id), delta, conn.entity_heading(id))
 		views[id].set_motion(steering.motion() if id == conn.own_id() and steering.moving() else conn.entity_motion(id))
@@ -1481,8 +1421,6 @@ func _process(delta: float) -> void:
 	dialogue.keep_clear(windows.window_rect("messages") if windows.is_shown("messages") else Rect2(), DIALOGUE_FOOT)
 	_update_hover()
 	near_action.update(delta)
-	parry_left = maxf(parry_left - delta, 0.0)
-	dodge_pips.show_dodges(steering.dodges, steering.most_dodges, windows.window_rect("bar"), 1.0 - parry_left / PARRY_WAIT)
 	_update_destination(own)
 	_update_selection(delta)
 	_update_minimap(own)
@@ -1527,11 +1465,16 @@ func _build_named(event: Dictionary) -> void:
 				break
 
 func _show_figures() -> void:
-	if _library == null or _levels.is_empty():
+	if _library == null:
 		return
-	character.show_figures(_library.combat_figures(_levels.get("Attack", 1), _levels.get("Strength", 1),
-		_levels.get("Defence", 1), _levels.get("Constitution", 1), _levels.get("Ranged", 1),
-		PackedInt64Array(_worn_ids)))
+	var figures: Dictionary = _library.combat_figures(_levels, PackedInt64Array(_worn_ids), _style)
+	character.show_figures(figures)
+	fighting.show_figures(_worn_def(MAIN_HAND).get("name", ""), figures)
+
+func show_style(style: int) -> void:
+	_style = style
+	fighting.show_style(style)
+	_show_figures()
 
 func _show_journal() -> void:
 	var entries: Array = guide.journal()
@@ -1715,7 +1658,7 @@ func hover_at(pos: Variant) -> void:
 	elif pos != null and not in_world:
 		var window_tip: Array = [] if menu.visible else windows.tip_at(pos)
 		if window_tip.is_empty() and not menu.visible:
-			window_tip = ability_bar.tip_at(pos)
+			window_tip = vitals.tip_at(pos)
 		if not window_tip.is_empty():
 			words = window_tip
 		elif _over_panel(pos):

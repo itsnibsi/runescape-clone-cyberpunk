@@ -11,12 +11,12 @@ database in Godot's user data directory (`-- --db=<path>` overrides). The server
 `target/debug/server[.exe]`, content to `content/` (`-- --server=`, `-- --content=`). A second instance joins its own
 server; for two players in one world run `server` yourself and use `GameConnection.connect_to`.
 
-Controls (`docs/design/interaction.md`): `WASD`, the arrows or a middle-drag turn the camera, `F` uses, `Tab` targets, `Space` dodges, `C` parries,
+Controls (`docs/design/interaction.md`): `WASD`, the arrows or a middle-drag turn the camera, `F` uses, `Tab` targets,
 `R` runs or walks; left click walks or does the first option, right click opens the menu, scroll zooms, `M` opens the world map (keys can be
 rebound in Settings). Minimap: click walks, scroll zooms, the compass faces north, the orb toggles run. `Enter` chats,
 `Esc` leaves chat or opens the Esc screen (Edit interface). `F1` cycles the dev view (compact, full, off); `F2`, `::help`
 or Esc > Help lists dev commands. Inventory: drag moves, left click does the first option, right click lists all.
-Equipment: left click takes off. Keys `1` to `0`, `-`, `=` use the ability bar.
+Equipment: left click takes off.
 
 Launching it for the user to test (Claude): build as above, then run `& $env:GODOT --path client` in the background.
 Add `-- --cmd="::tele market"` (or other dev commands) to start them where the new thing is.
@@ -86,7 +86,7 @@ For a run of its own, prefer the cropped kind (cheaper to look at): `studio godo
 - Scene flags: `--menu`/`--hover` (aim at Mara), `--view=yaw,pitch,distance`, `--walk=x,y`, `--run`, `--edit`, `--esc`,
   `--chat`, `--items`, `--gear`, `--bank`, `--shop` (`--sell`), `--talk`/`--line`, `--skills` (`--at=41,12`), `--make`
   (`--at=22,22`), `--cache`, `--journal`, `--commands`, `--settings` (`--page=Display`), `--opacity=0.5`,
-  `--show=grid,ids`, `--dev`, `--tram`, `--departures`, `--map`, `--fight`, `--abilities`, `--implant`, `--say="::cmd"`,
+  `--show=grid,ids`, `--dev`, `--tram`, `--departures`, `--map`, `--fight`, `--combat`, `--implant`, `--say="::cmd"`,
   `--select=<name>`. The full list heads `client/scripts/dev_screenshot.gd`. Also prints frame and hover cost; `--costs` says what each part of the picture costs (`dev_costs.gd`).
 - Raw: `... --path client --resolution 1920x1080 -- --screenshot=<file.png> --server=../target/debug/server.exe [flags]`.
 - Give an **absolute path** (relative ones are saved from the launch directory; `../target/...` silently wrote

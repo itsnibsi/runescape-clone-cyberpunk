@@ -159,20 +159,20 @@ func _settings() -> Variant:
 		event.ctrl_pressed = ctrl
 		return event
 	if not binds.matches("run", press.call(KEY_R)) or binds.matches("lock", press.call(KEY_L)) \
-			or not binds.matches("lock", press.call(KEY_L, true)) or binds.slot_of(press.call(KEY_MINUS)) != 10:
+			or not binds.matches("lock", press.call(KEY_L, true)):
 		return "the default keys are wrong"
 	if binds.set_key("run", 0, KEY_ESCAPE) != "fixed" or binds.keys("run")[0] != KEY_R:
 		return "a fixed key was given away"
-	var taken: String = binds.set_key("slot_1", 0, KEY_R)
-	if taken != "Run or walk" or binds.keys("run") != [0, 0] or binds.matches("run", press.call(KEY_R)) or binds.slot_of(press.call(KEY_R)) != 0:
+	var taken: String = binds.set_key("map", 0, KEY_R)
+	if taken != "Run or walk" or binds.keys("run") != [0, 0] or binds.matches("run", press.call(KEY_R)) or not binds.matches("map", press.call(KEY_R)):
 		return "taking a key did not move it: '%s', run %s" % [taken, binds.keys("run")]
 	binds.set_key("run", 1, KEY_T)
 	var again: RefCounted = Keybinds.new(preferences.new(keys_path))
 	DirAccess.remove_absolute(keys_path)
-	if again.keys("slot_1") != [KEY_R, 0] or again.keys("run") != [0, KEY_T]:
-		return "the keys were not remembered: %s, %s" % [again.keys("slot_1"), again.keys("run")]
+	if again.keys("map") != [KEY_R, 0] or again.keys("run") != [0, KEY_T]:
+		return "the keys were not remembered: %s, %s" % [again.keys("map"), again.keys("run")]
 	binds.reset()
-	if binds.keys("run") != [KEY_R, 0] or binds.keys("slot_1") != [KEY_1, 0]:
+	if binds.keys("run") != [KEY_R, 0] or binds.keys("map") != [KEY_M, 0]:
 		return "reset did not bring the keys back"
 	var controls: Control = load("res://scripts/ui/options_panel.gd").new({}, false, binds)
 	add_child(controls)
@@ -184,8 +184,8 @@ func _settings() -> Variant:
 	if binds.keys("run")[0] != KEY_G or controls.key_button("run", 0).text != "G":
 		return "the next key was not taken: %s, '%s'" % [binds.keys("run"), controls.key_button("run", 0).text]
 	controls.key_button("run", 0).pressed.emit()
-	get_viewport().push_input(press.call(KEY_1), true)
-	if binds.keys("run")[0] != KEY_1 or binds.keys("slot_1")[0] != 0 or not "Ability slot 1" in controls.notice_text():
+	get_viewport().push_input(press.call(KEY_M), true)
+	if binds.keys("run")[0] != KEY_M or binds.keys("map")[0] != 0 or not "World map" in controls.notice_text():
 		return "a key taken from another was not said: '%s'" % controls.notice_text()
 	controls.key_button("run", 1).pressed.emit()
 	get_viewport().push_input(press.call(KEY_ESCAPE), true)
@@ -786,27 +786,37 @@ func _making() -> Variant:
 	panel.queue_free()
 	return ""
 
-## The character window: its figures, and the choice of what fights train.
+## The character window's figures, and the combat window: its weapon, its styles and hitting back.
 func _character() -> Variant:
-	var panel: Control = load("res://scripts/ui/character_panel.gd").new()
-	add_child(panel)
-	panel.show_figures({"level": 3, "max_hit": 9, "accuracy": 2, "armour": 0})
-	panel.show_playtime(61)
-	var shown := [panel.figure("Combat level"), panel.figure("Accuracy"), panel.figure("Time played")]
+	var sheet: Control = load("res://scripts/ui/character_panel.gd").new()
+	add_child(sheet)
+	sheet.show_figures({"level": 3, "max_hit": 9, "accuracy": 2, "armour": 0})
+	sheet.show_playtime(61)
+	var shown := [sheet.figure("Combat level"), sheet.figure("Accuracy"), sheet.figure("Time played")]
 	if shown != ["3", "+2", "1 h 1 min"]:
 		return "the character window reads %s" % [shown]
+	sheet.queue_free()
+	var panel: Control = load("res://scripts/ui/combat_panel.gd").new()
+	add_child(panel)
+	panel.show_figures("", {"level": 3, "max_hit": 9, "gun": false})
+	if panel.shown_text("combat.weapon") != "Unarmed" or panel.chosen_style() != 0 or not panel.retaliates():
+		return "the combat window starts with %s, style %d" % [panel.shown_text("combat.weapon"), panel.chosen_style()]
 	var picked := []
 	panel.style_chosen.connect(func(style: int) -> void: picked.append(style))
-	if panel.chosen_style() != 0:
-		return "the style starts at %d" % panel.chosen_style()
-	var controlled: Button = panel.style_button(3)
-	controlled.button_pressed = true
-	controlled.pressed.emit()
+	panel.retaliate_chosen.connect(func(on: bool) -> void: picked.append(on))
+	panel.style_button(3).pressed.emit()
 	if picked != [3] or panel.chosen_style() != 3:
 		return "picking Controlled said %s and holds %d" % [picked, panel.chosen_style()]
 	panel.show_style(2)
 	if panel.chosen_style() != 2 or picked != [3]:
-		return "being told Defence gave %d and said %s" % [panel.chosen_style(), picked]
+		return "being told Defensive gave %d and said %s" % [panel.chosen_style(), picked]
+	panel.show_style(3)
+	panel.show_figures("Nail gun", {"level": 3, "max_hit": 9, "gun": true})
+	if panel.style_button(1).text != "Rapid" or panel.parts.style.visible or panel.chosen_style() != 0:
+		return "a gun offers %s, style %d" % [panel.style_button(1).text, panel.chosen_style()]
+	panel.retaliate_button(false).pressed.emit()
+	if picked != [3, false] or panel.retaliates():
+		return "turning hitting back off said %s" % [picked]
 	panel.queue_free()
 	return ""
 
@@ -1461,44 +1471,26 @@ XP: 14,000,000" or panel.total() != 99:
 	var markup_problem: String = load("res://scripts/markup.gd").check()
 	if not markup_problem.is_empty():
 		return markup_problem
-	var vitals: Control = load("res://scripts/ui/ability_bar.gd").new(load("res://scripts/ui/ability_state.gd").new())
-	vitals.size = Vector2(500.0, 76.0)
+	var vitals: Control = load("res://scripts/ui/vitals.gd").new()
+	vitals.size = Vector2(280.0, 28.0)
 	add_child(vitals)
-	vitals._arrange()
 	vitals.set_health(62, 100)
-	if vitals.vitals_text() != "62 0%":
-		return "the vitals read '%s'" % vitals.vitals_text()
-	vitals.set_fitted(true)
-	if vitals.vitals_text() != "62 0% 100%" or "62 / 100" not in vitals._get_tooltip(vitals.vitals()[0][1].get_center()):
-		return "with an implant the vitals read '%s'" % vitals.vitals_text()
-	# The same gap above the bars as below the slots.
-	var last_cell: Control = vitals._cells[11]
-	var below: float = vitals.size.y - (last_cell.position.y + last_cell.size.y - vitals.BOX_MARGIN)
-	if absf(vitals.vitals()[0][1].position.y - below) > 1.0 or vitals.vitals()[0][1].position.y != vitals.INSET + floorf((vitals.size.y - vitals.INSET * 2.0 - vitals.VITALS - 4.0 + vitals.BOX_MARGIN * 2.0 - last_cell.size.y) / 2.0):
-		return "the bar's gaps differ: %s above, %s below" % [vitals.vitals()[0][1].position.y, below]
-	# The padlock ends the strip: clear of the bars, it reports a click and says what it would do.
+	if vitals.text() != "62 / 100" or "62 / 100" not in vitals._get_tooltip(vitals.bar_rect().get_center()):
+		return "the health bar reads '%s'" % vitals.text()
+	# The padlock ends the strip: clear of the bar, it reports a click and says what it would do.
 	var pad: Rect2 = vitals.lock_global_rect()
-	if pad.size.x <= 0.0 or vitals.vitals().any(func(bar: Array) -> bool: return bar[1].intersects(vitals.lock_rect())):
-		return "the padlock is %s, among the bars %s" % [pad, vitals.vitals()]
+	if vitals.bar_rect().intersects(vitals.lock_rect()) or not Rect2(Vector2.ZERO, vitals.size).encloses(vitals.lock_rect()):
+		return "the padlock is %s, the bar %s" % [vitals.lock_rect(), vitals.bar_rect()]
 	var presses := [0]
 	vitals.lock_pressed.connect(func() -> void: presses[0] += 1)
 	_button(pad.get_center(), true)
 	_button(pad.get_center(), false)
 	var says := func() -> Array: return vitals.tip_at(pad.get_center()).map(func(part: Array) -> String: return part[0])
-	if presses[0] != 1 or says.call() != ["Lock ", "interface and bar (Ctrl+L)"]:
+	if presses[0] != 1 or says.call() != ["Lock ", "interface (Ctrl+L)"]:
 		return "the padlock: %d presses, says %s" % [presses[0], says.call()]
 	vitals.set_locked(true)
-	if says.call() != ["Unlock ", "interface and bar (Ctrl+L)"]:
+	if says.call() != ["Unlock ", "interface (Ctrl+L)"]:
 		return "the shut padlock says %s" % [says.call()]
-	# Locked, the abilities stay where they are.
-	vitals.slots[0] = "strike"
-	vitals.remove(0)
-	vitals.place("dash", 1)
-	if vitals.slots[0] != "strike" or vitals.slots[1] != "" or vitals._can_drop(Vector2.ZERO, {"ability": "dash"}):
-		return "a locked bar changed: %s" % [vitals.slots]
-	vitals.set_locked(false)
-	if not vitals._can_drop(Vector2.ZERO, {"ability": "dash"}):
-		return "an unlocked bar will not take a drop"
 	vitals.queue_free()
 	var dial: Control = load("res://scripts/minimap.gd").new()
 	dial.size = Vector2(200.0, 200.0)

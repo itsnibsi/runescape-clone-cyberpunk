@@ -190,7 +190,10 @@ func _on_vars(event: Dictionary) -> void:
 	world._announce_quests()
 	var style_var: int = world._library.id_of("var.combat_style")
 	if event.values.has(style_var):
-		world.character.show_style(event.values[style_var])
+		world.show_style(event.values[style_var])
+	var retaliate_var: int = world._library.id_of("var.auto_retaliate")
+	if event.values.has(retaliate_var):
+		world.fighting.show_retaliate(event.values[retaliate_var] != 0)
 	world.character.show_record(event.values, world._library.id_of)
 	var played_var: int = world._library.id_of("var.playtime")
 	if event.values.has(played_var):
@@ -236,10 +239,7 @@ func _on_cache(event: Dictionary) -> void:
 
 func _on_layout(event: Dictionary) -> void:
 	world.windows.apply(event.text)
-	world.ability_bar.set_slots(world.windows.bar_slots())
-	world.ability_bar.set_auto(world.windows.auto_keys())
-	world.ui.send_auto()
-	world.ability_bar.set_locked(world.windows.locked())
+	world.vitals.set_locked(world.windows.locked())
 	world._show_pins()
 
 func _on_skills(event: Dictionary) -> void:
@@ -309,7 +309,6 @@ func _on_effect(event: Dictionary) -> void:
 			world.fight_sound.play("open", view.position)
 
 func _on_parry_wait(event: Dictionary) -> void:
-	world.parry_left = event.seconds
 	if event.seconds == 0.0 and world.views.has(world.conn.own_id()):
 		world.views[world.conn.own_id()].brace(0.0)
 
@@ -334,7 +333,7 @@ func _on_health(event: Dictionary) -> void:
 		world._health = Vector2i(event.current, event.max)
 		world.slot_panels.skills.show_health(event.current, event.max)
 		world.character.show_health(event.current, event.max)
-		world.ability_bar.set_health(event.current, event.max)
+		world.vitals.set_health(event.current, event.max)
 
 func _on_shot(event: Dictionary) -> void:
 	if world.views.has(event.attacker) and world.views.has(event.target):
@@ -451,12 +450,6 @@ func _on_line_dropped(event: Dictionary) -> void:
 func _shot_seconds(steps: int) -> float:
 	return (10 + (steps - 8) * 2) * TICK_SECONDS
 
-## Why a press did nothing, said over the slot it was made on.
-func _refuse_ability(id: int, why: String) -> void:
-	var slot: int = world.ability_bar.slots.find(world.abilities.by_id(id).get("key", ""))
-	if slot < 0:
-		world.notices.show_text(why)
-		return
-	var rect: Rect2 = world.ability_bar.cell_rect(slot)
-	var over := Vector2(rect.get_center().x, rect.position.y)
-	world.notices.show_text(why, false, func() -> Variant: return over)
+## Why nothing came of it.
+func _refuse_ability(_id: int, why: String) -> void:
+	world.notices.show_text(why)

@@ -8,8 +8,7 @@ const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
 const Quality := preload("res://scripts/quality.gd")
 const COST_WORDS := {"light": "Light on the frame rate.", "medium": "Some cost.", "heavy": "Heavy."}
 ## Which keys go under which heading on the Controls page, by the start of the action's id.
-const KEY_GROUPS := [["Moving and fighting", ["run", "dodge", "parry"]],
-	["General", ["interact", "target", "map", "lock"]], ["Camera", ["camera_"]], ["Abilities", ["slot_"]]]
+const KEY_GROUPS := [["General", ["run", "interact", "target", "map", "lock"]], ["Camera", ["camera_"]]]
 const FRAME_CAPS := [0, 30, 60, 120, 144, 240]
 
 ## A quality level or preset was picked; `levels` is the whole set, effect id -> level.

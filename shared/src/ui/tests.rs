@@ -8,6 +8,7 @@ use std::path::Path;
 const BANK: &str = include_str!("../../../content/ui/bank.toml");
 const SKILLS: &str = include_str!("../../../content/ui/skills.toml");
 const CHARACTER: &str = include_str!("../../../content/ui/character.toml");
+const COMBAT: &str = include_str!("../../../content/ui/combat.toml");
 const JOURNAL: &str = include_str!("../../../content/ui/journal.toml");
 const ABILITIES: &str = include_str!("../../../content/ui/abilities.toml");
 const MESSAGES: &str = include_str!("../../../content/ui/messages.toml");
@@ -47,6 +48,7 @@ fn broken(file: &str, old: &str, new: &str) -> Vec<ContentError> {
         ("ui/abilities.toml", ABILITIES),
         ("ui/journal.toml", JOURNAL),
         ("ui/character.toml", CHARACTER),
+        ("ui/combat.toml", COMBAT),
         ("ui/skills.toml", SKILLS),
     ]
     .map(|(name, text)| {
@@ -78,6 +80,7 @@ fn refused(file: &str, old: &str, new: &str, on: &str, says: &str) {
         "ui/base.toml" => BASE_THEME,
         "ui/shop.toml" => SHOP,
         "ui/character.toml" => CHARACTER,
+        "ui/combat.toml" => COMBAT,
         _ => INVENTORY,
     };
     let text = text.replace("\r\n", "\n").replace(old, new);
@@ -227,6 +230,7 @@ fn every_widget_reads() {
     let ui = shipped();
     let mut seen: Vec<&str> = [
         "bank",
+        "combat",
         "shop",
         "equipment",
         "skills",
@@ -283,6 +287,7 @@ fn the_order_things_are_written_in_does_not_matter() {
         ("ui/d.toml", EQUIPMENT),
         ("ui/e.toml", SKILLS),
         ("ui/f.toml", CHARACTER),
+        ("ui/l.toml", COMBAT),
         ("ui/g.toml", JOURNAL),
         ("ui/h.toml", ABILITIES),
         ("ui/i.toml", MESSAGES),
@@ -596,17 +601,17 @@ fn intents_stay_where_they_make_sense() {
 
 #[test]
 fn a_choice_has_as_many_titles_as_the_game_has() {
-    let short = "titles = [\"Attack\", \"Strength\", \"Defence\"]";
+    let short = "titles = [\"Accurate\", \"Aggressive\", \"Defensive\"]";
     refused(
-        "ui/character.toml",
-        "titles = [\"Attack\", \"Strength\", \"Defence\", \"Controlled\"]",
+        "ui/combat.toml",
+        "titles = [\"Accurate\", \"Aggressive\", \"Defensive\", \"Controlled\"]",
         short,
         "titles",
         "a choice of 4",
     );
     refused(
-        "ui/character.toml",
-        "bind = \"character.style\"",
+        "ui/combat.toml",
+        "bind = \"combat.style\"",
         "bind = \"character.level\"",
         "bind",
         "is not a choice",

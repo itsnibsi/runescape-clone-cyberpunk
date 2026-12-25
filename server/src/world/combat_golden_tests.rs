@@ -9,7 +9,7 @@ use super::combat_tests::{
 use super::scene::Fight;
 use super::*;
 use crate::script::{ScriptHost, read_sources};
-use shared::combat::{Levels, combat_level, max_hit};
+use shared::combat::{Levels, combat_level, max_hit, style_strength};
 use shared::content::Content;
 use shared::protocol::HitKind;
 use shared::stats::StatId;
@@ -91,6 +91,18 @@ fn the_clients_display_copy_agrees_with_the_scripts() {
                 i64::from(max_hit(strength, damage)),
                 script,
                 "{strength} {damage}"
+            );
+        }
+    }
+    for style in 0..=5u8 {
+        for (gun, range, what) in [(false, 0, 1), (true, 7, 0)] {
+            let script = host
+                .formula("style_bonus", &[style.into(), range, what])
+                .unwrap();
+            assert_eq!(
+                i64::from(style_strength(style, gun)),
+                script,
+                "{style} {gun}"
             );
         }
     }

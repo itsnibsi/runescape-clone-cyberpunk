@@ -9,7 +9,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const DELAY := 0.35
 ## None that fills the screen (the dialogue, a level gained): each would take the room of all the others.
 const SHOWN := ["Kit: every widget", "Bank: all slots", "Shop: full shelf", "Inventory: full", "Equipment: all worn", "Skills: mid-level",
-	"Character: level 99, all worn", "Journal: one in hand", "Abilities: level 99", "Tracker: every quest pinned",
+	"Character: level 99, all worn", "Journal: one in hand", "Combat: a gun", "Tracker: every quest pinned",
 	"Messages: full log"]
 
 var broken := PackedStringArray()

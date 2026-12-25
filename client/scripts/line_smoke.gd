@@ -262,7 +262,7 @@ func _play(port: int) -> String:
 				watcher.conn.entity_position(own)]
 	var from: Vector2 = conn.entity_position(own)
 	world.pointer_put = world.rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0))
-	world.dodge()
+	world.steering.dodge()
 	if not await _until(func() -> bool:
 			_pump()
 			var at: Vector2 = conn.entity_position(own)

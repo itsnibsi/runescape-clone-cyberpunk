@@ -97,12 +97,9 @@ func _on_news(event: Dictionary) -> void:
 				event.get("kind", event.get("reach", "-")), ours])
 	if _clock >= 0.0 and event.type == "effect":
 		print("FILM_EVENT %s %.2f %s 0 - them" % [_scene.name, _clock, event.word])
-	if _clock >= 0.0 and event.type == "wind_up" and event.seconds > 0.0 and _scene.parry:
-		if event.reach == 0:
-			_parry(event.id)
-		else:
-			await _wait(event.seconds - 0.7)
-			world.steering.dodge(-_way())
+	if _clock >= 0.0 and event.type == "wind_up" and event.seconds > 0.0 and _scene.parry and event.reach > 0:
+		await _wait(event.seconds - 0.7)
+		world.steering.dodge(-_way())
 	if _clock >= 0.0 and event.type == "wind_up" and _scene.evade:
 		await _wait(0.5)
 		world.steering.dodge(Vector2(_way().y, -_way().x))

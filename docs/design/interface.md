@@ -16,7 +16,7 @@ line under it saying what it does.
   word, and full screen, VSync, frame limit and the live fps. Effects and presets are tables in `scripts/quality.gd`; a new
   effect is a row in `EFFECTS` plus what its levels change. `F10` flips to Ultra and back without saving anything.
 - **Interface:** scale (75-200 %, applied on release, checked at 1080p), window opacity, click-through for the message lines.
-- **Controls:** camera turning speed, then every key under Moving, General, Camera and Abilities, two per action. Click one and
+- **Controls:** camera turning speed, then every key under General and Camera, two per action. Click one and
   press the new key: `Esc` keeps the old, `Backspace` or `Delete` clears it, a key held by another action moves to this
   one and the page says so. Kept on the machine (ADR 0018). Fixed and not listed: `Esc`, `Enter`, `F1`, `F2`, `F10`.
 - **Accessibility:** Reduce motion and Reduce flicker (`ui/accessibility.gd`). Colour-blind palettes are not built yet.
@@ -31,7 +31,7 @@ line under it saying what it does.
   movable. Health is full with no number until the server reports it (it does so only once the creature is hurt). It goes
   at once when the creature does, and after 4 quiet seconds (the server sends no "fight over" message; a protocol
   message would make this exact).
-- **Effects on you** (Bleeding, Stunned, Guarding and so on) are small icons above the ability bar, each with its
+- **Effects on you** (Bleeding, Stunned, Guarding and so on) are small icons above the health bar, each with its
   seconds left under it and what it does in the tooltip (`ui/effect_icons.gd`). At a quarter health or less a red rim
   breathes slowly round the screen.
 - **Banner** (`ui/banner.gd`): a quest begun, one at a time, high in the middle. The same words stay in Messages.
@@ -54,7 +54,7 @@ Quiet, worn steel, after the plain panels of RuneScape 3 with our own art: a thi
 few nicks and tiny corner screws, a soft drop shadow, a warm brown-grey face that darkens from top (#2e2a25) to bottom
 (#1d1a17) with darker rounded slots set into it (sampled from the style tile), and muted amber only for what is selected, hovered or being edited. Each window has a 20 px **title
 bar** (`ui_window.gd`): a window alone in its frame shows its name in small mono capitals between two screws, and a
-frame of several windows shows its tabs there (the front one bright with an amber line under it). The minimap and ability
+frame of several windows shows its tabs there (the front one bright with an amber line under it). The minimap and health
 bar (`Layout.SOLO`) have no bar. Chat, text fields and the search boxes are **insets**: near black with a thin edge
 (`Inset`, `LineEdit`, `ChatInput` in `ui_theme.gd`). While dragging an item the slot it left is outlined dashed in
 grey and the slot it would land on dashed in amber. No stickers,
@@ -85,17 +85,17 @@ tape or flicker unless the user asks; respect Reduce flicker. Parked until the w
 (`../backlog.md`).
 
 The right-click menu opens with a small "CHOOSE OPTION" caption. The minimap's run orb is a ring on a dark disc in its token colour from `ui_theme.gd`, with the figure inside and its name in
-the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
+the tooltip. Health is the bar at the bottom of the screen.
 
 ## Playing and editing
 - Windows have title bars and, while playing, no controls (yet). Tabs show whenever windows share a frame: an icon and the
   name where every tab has room, else icons alone with the name on hover.
 - **Ribbon** (`ui/ribbon.gd`, owned by the window manager): a slim framed row of buttons by the bottom right corner,
-  below the side group: Messages, Inventory, Equipment, Skills, Character, Abilities, Journal, Tracker, then the game menu (the
+  below the side group: Messages, Inventory, Equipment, Skills, Combat, Character, Journal, Tracker, then the game menu (the
   `Esc` screen), which is always there. A button opens its window, brings it forward if it is a tab behind, or puts it
   away if it is in front (lit with an amber line when in front, dim when put away). Hovering a ribbon button or a
-  title bar's cross shows what a click does ("Close inventory") at the pointer, at once. The minimap and ability bar are fixed and have no button or cross.
-- **Lock:** the padlock at the right-hand end of the ability bar's vitals strip (lit when locked) or `Ctrl+L`. Locked, a window alone in its frame loses its
+  title bar's cross shows what a click does ("Close inventory") at the pointer, at once. The minimap and health bar are fixed and have no button or cross.
+- **Lock:** the padlock at the right-hand end of the health bar (lit when locked) or `Ctrl+L`. Locked, a window alone in its frame loses its
   title bar and every cross goes; tabbed frames keep their tab row. Nothing can be dragged, and the ribbon only opens
   windows and brings tabs forward (it will not put one away). Editing the interface unlocks. Saved in the layout
   (`locked`); Reset layout keeps it.
@@ -109,7 +109,7 @@ the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
   or corner resizes it, and a tab dragged off its row pulls its window out. Locked, none of that works.
 - **Editing** (Esc screen, Edit interface) adds a handle on each window (move, or drop on another handle to share a
   frame), shows the grips, and shows Reset layout, Layouts 1 to 3 and Done at the top of the screen. A layout slot
-  holds where windows are, which share tabs and which are put away (not the ability bar or the lock): click an empty
+  holds where windows are, which share tabs and which are put away (not the lock): click an empty
   one to save into it, click a full one to bring it back, right click to save over it. They travel in the layout text.
 - While a window is dragged, amber lines show where its sides lie on the screen's edge or another window's, and a
   readout above it gives its place and size.
@@ -185,7 +185,7 @@ Code: `client/scripts/chat_box.gd` (the input row), `message_box.gd` (the lines)
 ## Windows
 Default places are drawn for a 1080p screen with the game window maximized: 1920 x 1000 (`WindowManager.REFERENCE`, the screen less
 about 80 px for the task bar and title bar), each kept to its corner on other sizes: minimap 260 x 260 top right, messages
-620 x 252 bottom left, the ability bar 588 x 82 bottom centre, the bag and its tabs 212 x 328 bottom right above the ribbon.
+620 x 252 bottom left, the health bar 300 x 34 bottom centre, the bag and its tabs 212 x 328 bottom right above the ribbon.
 
 | id | default | smallest | notes |
 |---|---|---|---|
@@ -194,9 +194,9 @@ about 80 px for the task bar and title bar), each kept to its corner on other si
 | `inventory` | bottom right, above the ribbon | 160 x 100 | 28 slots of 40 px (`docs/design/items.md`) |
 | `equipment` | tabbed with inventory | 160 x 100 | gear slots laid out like a body; Gear and Implants tabs (`items.md`) |
 | `skills` | tabbed with inventory | 160 x 100 | a tile per skill and the total (`skills.md`) |
-| `character` | tabbed with inventory | 160 x 100 | combat level, health, max hit, accuracy, armour, time played; fighting style |
-| `abilities` | tabbed with inventory | 160 x 100 | tabs by style (one per skill the abilities train, then Implants), a grid of icons, locked ones dimmed with the level that opens them in the corner, and a strip below with the detail (cost, cooldown, effect, what it needs) of the one under the pointer (`combat.md`); cells drag to the bar, click uses, right click lists options |
-| `bar` | bottom, right of messages | 220 x 60 | 12 ability slots and the adrenaline meter; wraps to fit; never tabbed |
+| `character` | tabbed with inventory | 160 x 100 | combat level, health, max hit, accuracy, armour, time played, the life record |
+| `combat` | tabbed with inventory | 160 x 100 | what is held and how you fight with it (`combat.md`) |
+| `vitals` | bottom, right of messages | 160 x 34 | health and the padlock; never tabbed |
 | `journal` | tabbed with inventory | 160 x 100 | every quest by name: red not started, yellow under way, green finished, with a filter (All, Not started, Active, Done), a sort (status or A-Z), a search, the next step under each quest under way and a pin toggle. Pressing one opens the quest book, a window in the middle of the screen with who asked, what has happened (`log`) and what is next. From the quest files in `content/data/quests/` and the synced vars |
 | `tracker` | own frame under the minimap | 160 x 100 | as tall as its cards, up to the height it is set to; a card for each pinned quest (coloured stripe, number badge); one card open (title, next step, bar through the steps, who it is for), the rest one line. Press a card to open it, press the open one for the quest book, the cross unpins. The open card's quest is the one the minimap diamond and the world marker point at. A quest is pinned when begun; the journal list and the quest book have a pin toggle; no cap. Pins are saved in the layout text (`pins`). It is put away while nothing is pinned and comes back with the next pin (closed by hand, it stays closed until then); the ribbon's Tracker button opens and closes it any time |
 
@@ -224,14 +224,14 @@ layouts that predate the window it joins a window it shares tabs with by default
 
 ## Layout and saving
 A layout is a list of frames (tabs, front tab, the nearest screen corner, distance from it, size), the windows put away
-(`closed`), and which ability is in each slot of the bar (`bar`, which Reset layout leaves alone).
+(`closed`), the pins and the lock.
 A smaller screen pushes windows inside it without changing what is saved. The client sends the layout after each change
 and the server keeps it with the character without reading it (ADR 0011). Whatever comes back is repaired or replaced by
 defaults, never trusted.
 
 ## Dialogue
 Code: `client/scripts/ui/dialogue_panel.gd`; what drives it is in `scripting.md`.
-- Fixed at the bottom centre, 98 px up, over the ability bar's default place (it does not follow the bar if it is moved), not one of the movable windows: the speaker's face (their own model, drawn live), name,
+- Fixed at the bottom centre, 98 px up, over the health bar's default place (it does not follow the bar if it is moved), not one of the movable windows: the speaker's face (their own model, drawn live), name,
   and either a line or up to five choices.
 - Click or `Space` reads on; click or `1`-`5` chooses. `Esc`, the cross or walking away ends it.
 - NPC lines are also written to Messages.
@@ -308,16 +308,13 @@ From the project brief: what the game is meant to be. The rest of this file desc
 - **Skills window:** health, which skill fights train, a 4-column grid of tiles (`skill_icon.gd` picture, level, thin bar
   to the next level; tooltip has XP), then the total level (`skills.md`).
 - **Character window:** `ui/character_panel.gd`; time played is `var.playtime`, a minute at a time, saved with the
-  character. The style buttons are Attack, Strength, Defence and Controlled.
+  character.
+- **Combat window:** `ui/combat_panel.gd`: what is held, combat level, max hit in the chosen style, the styles (four by hand, three with a gun) and Auto
+  retaliate, On or Off (`combat.md`).
 - **XP:** `client/scripts/ui/xp_drops.gd`: one pill per skill at the top centre of the game view (the skill's icon and "+120"); the total
   grows with each gain and the pill fades 3 s after the last. Each gain also shows as "+36 xp", gliding up 90 px from a
   quarter of the way down the view while it fades.
-- **Adrenaline:** a bar in the strip along the top of the ability bar, marked at 50%.
-- **Ability bar** (`ui/ability_bar.gd`, its own window, never tabbed) and **Abilities** window (`ui/ability_book.gd`,
-  in the side group), both showing `ui/ability_state.gd`. A slot shows its key, the level that opens it if locked, a
-  shade that sinks as a wait runs out (with seconds when long), an amber edge when hovered or next, and amber corners when armed.
-- **Health:** a bar at the left of the ability bar's strip, red and brighter when low; tooltip "Health 62 / 100". Implant
-  charge is a teal bar at its right end, shown only while an implant is fitted.
+- **Health:** `ui/vitals.gd`, a bar at the bottom of the screen with "62 / 100" on it, red and brighter when low.
 - **Over heads:** names 17 px white; speech 24 px amber, a colour no name has; no plates. A line starting with a colour tag
   takes that colour.
 - **Markup** (all game text): `<col=ff0000>`, `<b>`, `<i>` (`shared/src/markup.rs`, `client/scripts/markup.gd`). Chat, notices and

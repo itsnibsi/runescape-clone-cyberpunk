@@ -4,7 +4,6 @@ extends Node
 ## and entity views for a second player joining and leaving. Prints `WORLD_OK` or `WORLD_FAIL:<reason>`.
 
 const TIMEOUT_MS := 10000
-const FELLED := "the sweeper went before "
 const UiThemeOf := preload("res://scripts/ui/ui_theme.gd")
 const GroundItemsOf := preload("res://scripts/ground_items.gd")
 const TileSpaceOf := preload("res://scripts/tile_space.gd")
@@ -14,7 +13,7 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const GROUPS := [
 	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "clicking", "keys"],
 	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange"],
-	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "instance", "logging_out",
+	["gathering", "click_through", "fighting", "dying", "guarded", "slam", "shooting", "jumping", "instance", "logging_out",
 			"dropped_line"],
 ]
 
@@ -759,65 +758,10 @@ func _clicking(world: Node3D, conn: Node) -> Variant:
 	await get_tree().create_timer(0.5).timeout
 	if world.destination != last:
 		return "after letting go we were sent on to %s" % world.destination
-	# Space throws us towards the pointer, and a click walks on from there.
-	if not await _until(func() -> bool: return conn.entity_motion(own) == 0 and world.steering.dodges > 0):
-		return "never came to rest"
-	world.pointer_put = rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0))
-	var before: Vector2 = conn.entity_position(own)
-	_key(world, KEY_SPACE)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	await _until(func() -> bool: return not world.steering.moving())
-	if conn.entity_position(own).x > before.x - 1.0:
-		return "a dodge to the west went from %s to %s" % [before, conn.entity_position(own)]
 	world.pointer_put = null
-	await _pause()
-	spot = bare.call(world.views[own].position)
-	wanted = world.tile_at_screen(spot)
-	_press(world, spot, MOUSE_BUTTON_LEFT)
-	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == wanted):
-		return "after a dodge, a click on %s left us at %s" % [wanted, conn.entity_position(own)]
-	# A dodge out of a fight goes back in; a click away stays away until an ability is pressed.
-	await _stand_at(world, conn, Vector2i(48, 50))
-	var before_dog: Array = world.npcs.keys()
-	conn.say("::god")
-	conn.say("::spawn floor_sweeper")
-	var foes := func() -> Array:
-		return world.npcs.keys().filter(func(id: int) -> bool:
-			return not id in before_dog and world.npcs[id].name == "Floor sweeper" and world.views.has(id))
-	if not await _until(func() -> bool: return not foes.call().is_empty()):
-		return "no sweeper was made"
-	var foe: int = foes.call()[0]
-	world.perform({"kind": "option", "target": world._npc_target(foe, world.views[foe].bounds()), "option": 0})
-	await _pause()
-	if not await _until(func() -> bool: return world.steering.dodges > 0):
-		return "no dodge came back"
-	world.pointer_put = rig.camera.unproject_position(world.views[own].position + Vector3(-3.0, 0.0, 0.0))
-	_key(world, KEY_SPACE)
-	if world._go_back_to != foe:
-		return "a dodge out of a fight forgot whom it was with"
-	if not await _until(func() -> bool: return not world.views.has(foe) or (world._go_back_to < 0 and world._attacking == foe)):
-		return "after the dodge we did not go back in"
-	world.pointer_put = null
-	if world.views.has(foe):
-		world.perform({"kind": "walk", "tile": Vector2i(46, 50)})
-		if world._attacking >= 0:
-			return "a click away did not let go"
-		var heavy: Dictionary = world.abilities.list.filter(func(a: Dictionary) -> bool: return a.get("targeted", false))[0]
-		world.combat_hud.choose(foe)
-		world.fight_with(heavy.id)
-		if world._attacking != foe:
-			return "an ability after a click away did not go back in"
-	await _pause()  # what is said too soon after the last is not heard
-	conn.say("::spawn clear")
-	await _pause()
-	conn.say("::god")
-	await _pause()
-	if not await _until(func() -> bool: return world.steering.dodges == world.steering.most_dodges, 2 * TIMEOUT_MS):
-		return "the dodges never came back"
 	return ""
 
-## What the keys do: a dodge is spent, believed by the server and seen by others; F uses what is before us.
+## What the keys do: F uses what is before us.
 func _keys(world: Node3D, conn: Node) -> Variant:
 	var own: int = conn.own_id()
 	world.menu.close()
@@ -826,42 +770,6 @@ func _keys(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == Vector2i(32, 23)):
 		return "could not get to the square"
 	await _pause()
-	world.rig.set_angles(0.0, deg_to_rad(42.0))
-	var peer: Node = ClassDB.instantiate("GameConnection")
-	add_child(peer)
-	if not peer.connect_to("127.0.0.1", conn.server_port(), "Onlooker"):
-		return "nobody could watch: %s" % peer.last_error()
-	var seen := func() -> bool:
-		for event: Dictionary in peer.poll_events():
-			if event.type == "welcomed":
-				peer.say("::tele 33 23")  # a new character rides in from the tunnel, far outside our view
-		return peer.has_entity(own) and peer.entity_position(own).distance_to(conn.entity_position(own)) < 0.02
-	if not await _until(seen):
-		return "an onlooker sees us at %s, we are at %s" % [peer.entity_position(own), conn.entity_position(own)]
-	if not await _until(func() -> bool: return world.steering.dodges == world.steering.most_dodges, 2 * TIMEOUT_MS):
-		return "the dodges never came back"
-	var before: Vector2 = conn.entity_position(own)
-	world.pointer_put = world.rig.camera.unproject_position(world.views[own].position + Vector3(3.0, 0.0, 0.0))
-	_key(world, KEY_V)
-	if world.steering.dodges != world.steering.most_dodges - 1:
-		return "V spent no dodge"
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if conn.entity_position(own) == before:
-		return "a dodge moved nothing in two frames"
-	if not await _until(func() -> bool: return not world.steering.moving()):
-		return "the dodge never ended"
-	world.pointer_put = null
-	var stopped: Vector2 = conn.entity_position(own)
-	await _pause()
-	if conn.entity_position(own) != stopped:
-		return "the server moved us from %s to %s after a dodge" % [stopped, conn.entity_position(own)]
-	if stopped.x < before.x + 1.0 or absf(stopped.y - before.y) > 0.4:
-		return "a dodge to the east went from %s to %s" % [before, stopped]
-	if not await _until(seen):
-		return "after a dodge an onlooker sees us at %s, we are at %s" % [peer.entity_position(own), stopped]
-	peer.shutdown()
-	peer.queue_free()
 	# F speaks to who is before us; Tab finds nobody to fight in the square.
 	var folk: Array = world.npcs.keys().filter(func(id: int) -> bool:
 		return world.npcs[id].options.size() > 0 and world.npcs[id].options[0] == "Talk to" and world.views.has(id))
@@ -2795,51 +2703,55 @@ func _click_through(world: Node3D, _conn: Node) -> Variant:
 		return "turning click-through off left the lines see-through"
 	return ""
 
-## The bar fills from the book, a drag rearranges it and is saved, and a press is answered.
-func _abilities(world: Node3D, conn: Node) -> Variant:
+## The Combat window: a style is the server's to keep, and hitting back can be turned off and on.
+func _fighting(world: Node3D, conn: Node) -> Variant:
 	var windows: Control = world.windows
-	var bar: Control = world.ability_bar
+	var panel: Control = world.fighting
 	windows.reset()
-	windows.show_window("abilities")
+	windows.show_window("combat")
 	for i in 3:
 		await get_tree().process_frame
-	if world.abilities.list.size() != 13 or bar.slots[0] != "ability.haymaker" or bar.slots[10] != "ability.double_tap" or bar.slots[11] != "ability.pin":
-		return "the bar starts with %s" % [bar.slots]
-	if not get_viewport().get_visible_rect().encloses(windows.window_rect("bar")):
-		return "the ability bar is at %s" % windows.window_rect("bar")
-	world.ability_book.show_ability("ability.brace")
-	await get_tree().process_frame
-	_drag(world, world.ability_book.cell_rect("ability.brace").get_center(), bar.cell_rect(11).get_center())
-	await get_tree().process_frame
-	if bar.slots[11] != "ability.brace" or windows.bar_slots() != bar.slots:
-		return "dragging Brace to the last slot gave %s, saved %s" % [bar.slots, windows.bar_slots()]
-	if world.last_layout_sent != windows.serialize():
-		return "the bar's arrangement was not sent"
-	await _stand_at(world, conn, Vector2i(25, 17))
+	if not get_viewport().get_visible_rect().encloses(windows.window_rect("vitals")):
+		return "the health bar is at %s" % windows.window_rect("vitals")
+	if not await _until(func() -> bool: return panel.is_visible_in_tree() and panel.shown_text("character.level").to_int() > 0):
+		return "the combat window reads level '%s'" % panel.shown_text("character.level")
+	var kept := func(key: String) -> int: return world.guide._vars.get(world._library.id_of(key), -1)
+	var most: int = panel.shown_text("character.max_hit").to_int()
+	_press(world, panel.style_button(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return kept.call("var.combat_style") == 1):
+		return "a click on Aggressive left the style at %d" % kept.call("var.combat_style")
+	if panel.shown_text("character.max_hit").to_int() <= most:
+		return "Aggressive leaves the most we hit for at %s" % panel.shown_text("character.max_hit")
 	await _pause()
-	_key(world, KEY_1)  # Haymaker, with nothing to hit
-	if not await _until(func() -> bool: return world.notices.texts().has("You are not fighting anything.")):
-		return "an ability with no target was not refused: %s" % [world.notices.texts()]
+	_press(world, panel.retaliate_button(false).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return kept.call("var.auto_retaliate") == 0):
+		return "a click on Off left hitting back at %d" % kept.call("var.auto_retaliate")
+	await _stand_at(world, conn, Vector2i(48, 50))
+	conn.say("::god")
+	var before: Array = world.npcs.keys()
 	await _pause()
-	conn.say("::setlevel defence 5")
-	if not await _until(func() -> bool: return not world.abilities.locked(world.abilities.by_key("ability.brace"))):
-		return "level 5 does not open Brace"
-	await _pause()
-	_key(world, KEY_EQUAL)
+	conn.say("::spawn feral_dog")
+	var foes := func() -> Array:
+		return world.npcs.keys().filter(func(id: int) -> bool:
+			return not id in before and world.npcs[id].name == "Feral dog" and world.views.has(id))
+	if not await _until(func() -> bool: return not foes.call().is_empty()):
+		return "no dog was made"
+	var foe: int = foes.call()[0]
 	var me: Node3D = world.views[conn.own_id()]
-	if not await _until(func() -> bool: return world.abilities.adrenaline == 10):
-		return "Brace gave %d adrenaline; %s" % [world.abilities.adrenaline, world.notices.texts()]
-	if not bar.vitals_text().contains(" 10%"):
-		return "the vitals read '%s'" % bar.vitals_text()
-	if not await _until(func() -> bool: return me.effects_text() == "Braced"):
-		return "bracing shows '%s'" % me.effects_text()
-	var id: int = world.abilities.by_key("ability.brace").id
-	# The server says so in a message of its own, which may come after the effect.
-	if not await _until(func() -> bool: return world.abilities.wait(id).x > 3.0 and world.abilities.queued == 0):
-		return "after Brace: wait %s, waiting %d" % [world.abilities.wait(id), world.abilities.queued]
-	windows.reset()
-	if bar.slots[11] != "ability.brace" or windows.bar_slots() != bar.slots:
-		return "resetting the layout lost the bar"
+	var bitten := func() -> bool: return world.views.has(foe) and world.views[foe]._strike != null
+	if not await _until(bitten, 3 * TIMEOUT_MS):
+		return "the dog never bit"
+	await get_tree().create_timer(3.0).timeout
+	if me._strike != null and me._strike.is_running():
+		return "we hit back with hitting back off"
+	_press(world, panel.retaliate_button(true).get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	if not await _until(func() -> bool: return me._strike != null and me._strike.is_running(), 2 * TIMEOUT_MS):
+		return "we do not hit back with hitting back on"
+	await _pause()
+	conn.say("::spawn clear")
+	await _pause()
+	conn.say("::god")
+	await _pause()
 	return ""
 
 ## A dog starts a fight by the forest edge, in sight of a Yard Guard, and the guard ends it.
@@ -2872,58 +2784,39 @@ func _guarded(world: Node3D, conn: Node) -> Variant:
 		await get_tree().process_frame
 	return "dog bit %s, guard struck %s, dog still there %s" % [bitten, guarded, world.views.has(dog)]
 
-## A gun and nails, a dog at range: a nail is drawn flying, the pile goes down, and the bar knows what is held.
-func _dodging(world: Node3D, conn: Node) -> Variant:
-	var problem: Variant = ""
-	# Our own blows can fell it before it has shown all it does; then another is sent for.
-	for go in 3:
-		problem = await _swept(world, conn)
-		if not (problem is String and problem.begins_with(FELLED)):
-			return problem
-	return problem
-
-func _swept(world: Node3D, conn: Node) -> Variant:
+## The Superintendent's slam is shown on the floor first, and walking out from under it costs nothing.
+func _slam(world: Node3D, conn: Node) -> Variant:
 	await _stand_at(world, conn, Vector2i(48, 50))
-	conn.say("::spawn floor_sweeper")
-	var made := func() -> Array:
-		return world.npcs.keys().filter(func(id: int) -> bool: return world.npcs[id].name == "Floor sweeper" and world.views.has(id))
-	if not await _until(func() -> bool: return not made.call().is_empty()):
-		return "no sweeper was made"
-	var sweeper: int = made.call()[0]
+	conn.say("::setlevel constitution 90")
 	await _pause()
-	conn.interact_npc(sweeper, 0, false)
-	var deadline := Time.get_ticks_msec() + 4 * TIMEOUT_MS
-	while Time.get_ticks_msec() < deadline:
-		if not world.views.has(sweeper):
-			return FELLED + "its third swing"
-		if world.views[sweeper].winding_up():
-			if not await _until(func() -> bool: return not world.views.has(sweeper) or not world.views[sweeper].winding_up()):
-				return "the mark stayed"
-			return await _parrying(world, conn, sweeper)
-		await get_tree().process_frame
-	return "no wind-up was seen"
+	conn.say("::spawn superintendent")
+	var made := func() -> Array:
+		return world.npcs.keys().filter(func(id: int) -> bool: return world.npcs[id].name == "Superintendent" and world.views.has(id))
+	if not await _until(func() -> bool: return not made.call().is_empty()):
+		return "no Superintendent was made"
+	var boss: int = made.call()[0]
+	await _pause()
+	conn.interact_npc(boss, 0, false)
+	if not await _until(func() -> bool: return world.views[boss].winding_up(), 4 * TIMEOUT_MS):
+		return "no slam was shown"
+	var here := _tile(conn.entity_position(conn.own_id()))
+	var there: Array = [Vector2i(5, 0), Vector2i(-5, 0), Vector2i(0, 5), Vector2i(0, -5)].filter(func(by: Vector2i) -> bool:
+		return world._library.can_walk(here, here + by, 0) \
+				and Vector2(by).dot(conn.entity_position(boss) - Vector2(here)) <= 0.5)
+	if there.is_empty():
+		return "nowhere to walk to from %s" % here
+	world.perform({"kind": "walk", "tile": here + there[0]})
+	var held: int = world._health.x
+	if not await _until(func() -> bool: return not world.views[boss].winding_up()):
+		return "the mark stayed"
+	await get_tree().process_frame
+	if world._health.x < held:
+		return "walking out from under the slam cost %d, at %s from %s" % [held - world._health.x, conn.entity_position(conn.own_id()), here]
+	conn.say("::spawn clear")
+	await _pause()
+	return ""
 
-## C in the last of an aimed blow's tell turns it, and the one who swung reels.
-func _parrying(world: Node3D, _conn: Node, foe: int) -> Variant:
-	var tried: Array[String] = []  # each press: how long before the blow, and how long the frame was
-	var deadline := Time.get_ticks_msec() + 4 * TIMEOUT_MS
-	while Time.get_ticks_msec() < deadline:
-		if not world.views.has(foe):
-			return FELLED + "a parry"
-		var left: float = world.views[foe].lands_in()
-		if left > 0.0 and left < 0.3 and world.parry_left == 0.0:
-			tried.append("%.2f s ahead in a %.0f ms frame" % [left, 1000.0 * get_process_delta_time()])
-			_key(world, KEY_C)
-			if world.parry_left <= 0.0:
-				return "C did not parry"
-			if await _until(func() -> bool: return not world.views.has(foe) or world.views[foe].effects().has("Open")):
-				if world.fight_sound.played.get("parry", 0) < 1 or world.fight_sound.played.get("tell", 0) < 1:
-					return "a parry made no sound: %s" % world.fight_sound.played
-				return ""
-		await get_tree().process_frame
-	return "no parry turned a blow: tried %s, foe at %s, we at %s with %s, log %s" % [tried, world.views[foe].position,
-		world.views[_conn.own_id()].position, world.views[_conn.own_id()].effects(), world.messages.lines().slice(-4)]
-
+## A gun and nails, a dog at range: a nail is drawn flying, the pile goes down, and the Combat window knows what is held.
 func _shooting(world: Node3D, conn: Node) -> Variant:
 	var bag: Control = world.slot_panels.inventory
 	var gear: Control = world.slot_panels.equipment
@@ -2945,9 +2838,8 @@ func _shooting(world: Node3D, conn: Node) -> Variant:
 	var ammo: int = gear.items.size()
 	if not await _until(func() -> bool: return gear.items.size() >= ammo + 1 and world.abilities.gun and slot_of.call("Nails") < 0):
 		return "the gun and nails would not go on: %s" % [gear.items]
-	var abilities: RefCounted = world.abilities
-	if not abilities.suits(abilities.by_key("ability.double_tap")) or abilities.suits(abilities.by_key("ability.haymaker")):
-		return "with a gun the bar still offers blows"
+	if world.fighting.shown_text("combat.weapon") != "Nail gun" or world.fighting.style_button(1).text != "Rapid":
+		return "with a gun the combat window offers %s with %s" % [world.fighting.style_button(1).text, world.fighting.shown_text("combat.weapon")]
 	var dog := [-1]
 	if not await _until(func() -> bool:
 			for id: int in world.npcs:

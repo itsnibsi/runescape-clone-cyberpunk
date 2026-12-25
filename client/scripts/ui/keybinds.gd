@@ -10,8 +10,6 @@ const SECTION := "keys"
 const PER_ACTION := 2
 ## `id`, `title`, default keys. `ctrl` means the action is Ctrl plus its key.
 const ACTIONS := [
-	{"id": "dodge", "title": "Dodge towards the pointer", "keys": [KEY_SPACE, KEY_V]},
-	{"id": "parry", "title": "Parry", "keys": [KEY_C]},
 	{"id": "run", "title": "Run or walk", "keys": [KEY_R]},
 	{"id": "interact", "title": "Use what is in front of you", "keys": [KEY_F]},
 	{"id": "target", "title": "Next enemy", "keys": [KEY_TAB]},
@@ -21,18 +19,6 @@ const ACTIONS := [
 	{"id": "camera_right", "title": "Turn the camera right", "keys": [KEY_D, KEY_RIGHT]},
 	{"id": "camera_up", "title": "Tilt the camera up", "keys": [KEY_W, KEY_UP]},
 	{"id": "camera_down", "title": "Tilt the camera down", "keys": [KEY_S, KEY_DOWN]},
-	{"id": "slot_1", "title": "Ability slot 1", "keys": [KEY_1]},
-	{"id": "slot_2", "title": "Ability slot 2", "keys": [KEY_2]},
-	{"id": "slot_3", "title": "Ability slot 3", "keys": [KEY_3]},
-	{"id": "slot_4", "title": "Ability slot 4", "keys": [KEY_4]},
-	{"id": "slot_5", "title": "Ability slot 5", "keys": [KEY_5]},
-	{"id": "slot_6", "title": "Ability slot 6", "keys": [KEY_6]},
-	{"id": "slot_7", "title": "Ability slot 7", "keys": [KEY_7]},
-	{"id": "slot_8", "title": "Ability slot 8", "keys": [KEY_8]},
-	{"id": "slot_9", "title": "Ability slot 9", "keys": [KEY_9]},
-	{"id": "slot_10", "title": "Ability slot 10", "keys": [KEY_0]},
-	{"id": "slot_11", "title": "Ability slot 11", "keys": [KEY_MINUS]},
-	{"id": "slot_12", "title": "Ability slot 12", "keys": [KEY_EQUAL]},
 ]
 ## Names for keys whose own are spelled out.
 const SYMBOLS := {KEY_MINUS: "-", KEY_EQUAL: "=", KEY_PLUS: "+", KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/",
@@ -40,7 +26,7 @@ const SYMBOLS := {KEY_MINUS: "-", KEY_EQUAL: "=", KEY_PLUS: "+", KEY_COMMA: ",",
 ## Keys that cannot be given to an action: they have a fixed job.
 const FIXED := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F1, KEY_F2, KEY_F10]
 
-## The keys in use by whatever is running; the camera, the menu and the ability bar read it.
+## The keys in use by whatever is running; the camera and the menu read it.
 static var current = load("res://scripts/ui/keybinds.gd").new()  # not typed: a script cannot name itself
 
 signal changed
@@ -88,11 +74,6 @@ func action_of(event: InputEventKey) -> String:
 		if matches(action.id, event):
 			return action.id
 	return ""
-
-## The ability slot (from 0) a key press is, or -1.
-func slot_of(event: InputEventKey) -> int:
-	var action := action_of(event)
-	return int(action.substr(5)) - 1 if action.begins_with("slot_") else -1
 
 ## Whether `action` is being held down now.
 func held(action: String) -> bool:

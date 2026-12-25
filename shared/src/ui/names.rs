@@ -32,7 +32,7 @@ macro_rules! name {
 name!(Placement { Dock = "dock", Center = "center" });
 name!(
     /// A small drawing; each client has its own.
-    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character", Journal = "journal", Abilities = "abilities", Messages = "messages" }
+    Icon { Close = "close", Inventory = "inventory", Equipment = "equipment", Skills = "skills", Character = "character", Journal = "journal", Combat = "combat", Abilities = "abilities", Messages = "messages" }
 );
 name!(
     /// What a `picture` shows; each client has its own drawing.
@@ -118,11 +118,14 @@ name!(
         CharacterAccuracy = "character.accuracy",
         CharacterArmour = "character.armour",
         CharacterPlaytime = "character.playtime",
-        CharacterStyle = "character.style",
         CharacterGathered = "character.gathered",
         CharacterMade = "character.made",
         CharacterFelled = "character.felled",
         CharacterKnockedOut = "character.knocked_out",
+        CombatWeapon = "combat.weapon",
+        CombatStyle = "combat.style",
+        CombatGunStyle = "combat.gun_style",
+        CombatRetaliate = "combat.retaliate",
         JournalFilter = "journal.filter",
         JournalOrder = "journal.order",
         JournalQuests = "journal.quests",
@@ -242,6 +245,7 @@ impl Data {
             | Data::CharacterMade
             | Data::CharacterFelled
             | Data::CharacterKnockedOut
+            | Data::CombatWeapon
             | Data::ShopName
             | Data::ShopPicked
             | Data::ShopExamine
@@ -253,7 +257,9 @@ impl Data {
             | Data::ExchangePicked
             | Data::ExchangeGoing
             | Data::ExchangeRefusal => Sort::Words,
-            Data::CharacterStyle
+            Data::CombatStyle
+            | Data::CombatGunStyle
+            | Data::CombatRetaliate
             | Data::JournalFilter
             | Data::JournalOrder
             | Data::ExchangeSide => Sort::Choice,
@@ -278,8 +284,9 @@ impl Data {
     /// How many there are to choose from, in the game's order.
     pub fn choices(self) -> usize {
         match self {
-            Data::CharacterStyle | Data::JournalFilter => 4,
-            Data::JournalOrder | Data::ExchangeSide => 2,
+            Data::CombatStyle | Data::JournalFilter => 4,
+            Data::CombatGunStyle => 3,
+            Data::CombatRetaliate | Data::JournalOrder | Data::ExchangeSide => 2,
             _ => 0,
         }
     }

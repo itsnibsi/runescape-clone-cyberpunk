@@ -4,7 +4,9 @@
 use crate::numeric::{tile_f32, usize_i64};
 use godot::prelude::*;
 use shared::collision::CollisionMap;
-use shared::combat::{AbilityKind, Levels, combat_level, max_hit};
+use shared::combat::{
+    AbilityKind, Levels, START_CONSTITUTION, combat_level, max_hit, style_strength,
+};
 use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS, TICK_MS, TICKS_PER_BEAT};
 use shared::containers::Layout;
 use shared::content::Facing;
@@ -458,25 +460,26 @@ impl ContentLibrary {
 
     /// Every quest as `{name, giver, log, done: [{at, rewards}], var (content id), steps: [{at, having (item id, 0 for none), text, places: [Vector3i
     /// (x, y, level)]}]}`.
-    /// What the character window says about fighting with these levels and worn items:
-    /// `{level, max_hit, accuracy, armour}`.
+    /// What the character and combat windows say about fighting with these levels (by skill name; one that is not there is
+    /// where everybody starts), worn items and style:
+    /// `{level, max_hit, gun, accuracy, armour}`.
     #[func]
     fn combat_figures(
         &self,
-        attack: i64,
-        strength: i64,
-        defence: i64,
-        constitution: i64,
-        ranged: i64,
+        levels: VarDictionary,
         worn: PackedInt64Array,
+        style: i64,
     ) -> VarDictionary {
-        let level = |n: i64| u8::try_from(n).unwrap_or(1);
+        let level = |skill: &str, start: u8| {
+            let told = levels.get(skill).and_then(|n| n.try_to::<i64>().ok());
+            told.and_then(|n| u8::try_from(n).ok()).unwrap_or(start)
+        };
         let levels = Levels {
-            attack: level(attack),
-            strength: level(strength),
-            defence: level(defence),
-            constitution: level(constitution),
-            ranged: level(ranged),
+            attack: level("Attack", 1),
+            strength: level("Strength", 1),
+            defence: level("Defence", 1),
+            constitution: level("Constitution", START_CONSTITUTION),
+            ranged: level("Ranged", 1),
         };
         let (mut accuracy, mut damage, mut armour, mut gun) = (0, 0, 0, false);
         for &id in worn.as_slice() {
@@ -493,9 +496,11 @@ impl ContentLibrary {
                 gun |= gear.range > 0;
             }
         }
+        let strength = if gun { levels.ranged } else { levels.strength }
+            .saturating_add(style_strength(u8::try_from(style).unwrap_or(0), gun));
         vdict! {
             "level" => i64::from(combat_level(levels)),
-            "max_hit" => i64::from(max_hit(if gun { levels.ranged } else { levels.strength }, damage)),
+            "max_hit" => i64::from(max_hit(strength, damage)),
             "gun" => gun,
             "accuracy" => i64::from(accuracy),
             "armour" => i64::from(armour),

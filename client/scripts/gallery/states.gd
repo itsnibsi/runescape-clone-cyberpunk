@@ -23,8 +23,7 @@ const QuestCard := preload("res://scripts/ui/quest_card.gd")
 const QuestGuide := preload("res://scripts/quest_guide.gd")
 const LevelCard := preload("res://scripts/ui/level_card.gd")
 const Banner := preload("res://scripts/ui/banner.gd")
-const AbilityState := preload("res://scripts/ui/ability_state.gd")
-const AbilityBook := preload("res://scripts/ui/ability_book.gd")
+const CombatPanel := preload("res://scripts/ui/combat_panel.gd")
 const CombatHud := preload("res://scripts/ui/combat_hud.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const DeparturesPanel := preload("res://scripts/ui/departures_panel.gd")
@@ -79,14 +78,14 @@ func list() -> Array:
 		out.append(_window("Skills: mid-level" + size[0], size[1], _skills.bind(50, 106000, 101333, 111945)))
 		out.append(_window("Skills: level 99" + size[0], size[1], _skills.bind(99, 200000000, 13034431, 0)))
 		out.append(_window("Skills: a ladder" + size[0], size[1], _ladder))
-		out.append(_window("Character: starting levels" + size[0], size[1], _character.bind(1, 0)))
-		out.append(_window("Character: level 99, all worn" + size[0], size[1], _character.bind(99, 2)))
+		out.append(_window("Character: starting levels" + size[0], size[1], _character.bind(1)))
+		out.append(_window("Character: level 99, all worn" + size[0], size[1], _character.bind(99)))
 		out.append(_window("Journal: nothing started" + size[0], size[1], _journal.bind(QUEST_NEW, "")))
 		out.append(_window("Journal: one in hand" + size[0], size[1], _journal.bind(QUEST_FIRST_IN_HAND, "")))
 		out.append(_window("Journal: all done" + size[0], size[1], _journal.bind(QUEST_ALL_DONE, "")))
 		out.append(_window("Journal: search finds nothing" + size[0], size[1], _journal.bind(QUEST_NEW, "zzzz")))
-		out.append(_window("Abilities: level 1" + size[0], size[1], _abilities.bind(1)))
-		out.append(_window("Abilities: level 99" + size[0], size[1], _abilities.bind(99)))
+		out.append(_window("Combat: bare hands" + size[0], size[1], _fighting.bind(false)))
+		out.append(_window("Combat: a gun" + size[0], size[1], _fighting.bind(true)))
 
 	out.append({"name": "Tracker: nothing pinned", "place": "side", "size": TRACKER, "tabs": ["tracker"],
 		"make": _tracker.bind(QUEST_FIRST_IN_HAND, false)})
@@ -97,7 +96,7 @@ func list() -> Array:
 	out.append(_layer("Quest card: finished", TOP_MIDDLE, _quest_card))
 	out.append(_layer("Level card: with unlocks", TOP_MIDDLE, _level_card))
 	out.append(_layer("Banner: long title and line", TOP_MIDDLE, _banner))
-	out.append(_layer("Combat: target with effects, badly hurt", Vector2(SCREEN_SIZE), _combat))
+	out.append(_layer("Enemy plate: target with effects, badly hurt", Vector2(SCREEN_SIZE), _combat))
 	out.append(_layer("Help: every command and place", BOARD, _help))
 	out.append(_state("Departures: all visited", "middle", _departures.bind(true)))
 	out.append(_state("Departures: some not visited", "middle", _departures.bind(false)))
@@ -304,16 +303,13 @@ func _banner() -> Array:
 		panel.announce(LONG_CHOICE, LONG_TEXT)
 		return true]
 
-func _abilities(level: int) -> Array:
-	var state := AbilityState.new()
-	state.load_from(library)
-	var panel := AbilityBook.new(state)
+func _fighting(gun: bool) -> Array:
+	var panel := CombatPanel.new()
 	return [panel, func() -> bool:
-		var levels := {}
-		for skill: Dictionary in ClassDB.class_call_static("GameConnection", "untrained_skills"):
-			levels[skill.name] = level
-		state.set_levels(levels)
-		return not state.list.is_empty()]
+		panel.show_figures(LONG_CHOICE if gun else "", {"level": 99 if gun else 3, "max_hit": 390 if gun else 9, "gun": gun})
+		panel.show_style(2)
+		panel.show_retaliate(not gun)
+		return true]
 
 ## The enemy strip mid-screen with every effect, and our own effects and the low-health rim.
 func _combat() -> Array:
@@ -330,15 +326,15 @@ func _combat() -> Array:
 
 # ---- the rest ----
 
-## `style` is the chosen combat style; at 99 everything worn counts towards the figures.
-func _character(level: int, style: int) -> Array:
+## At 99 everything worn counts towards the figures.
+func _character(level: int) -> Array:
 	var panel := CharacterPanel.new()
 	return [panel, func() -> bool:
 		var worn: Array = _worn().map(func(e: Dictionary) -> int: return e.item) if level >= 99 else []
-		panel.show_figures(library.combat_figures(level, level, level, maxi(level, 10), level, PackedInt64Array(worn)))
+		panel.show_figures(library.combat_figures({"Attack": level, "Strength": level, "Defence": level, "Constitution": maxi(level, 10), "Ranged": level},
+			PackedInt64Array(worn), 0))
 		panel.show_health(level * 10, level * 10)
 		panel.show_playtime(HUGE / 60)
-		panel.show_style(style)
 		return true]
 
 ## Every stop with a long name; `visited` false leaves every other one unknown.

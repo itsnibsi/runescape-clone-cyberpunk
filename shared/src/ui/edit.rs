@@ -199,7 +199,7 @@ fn starter(kind: RawType) -> &'static str {
         RawType::Picture => "picture = \"health\"",
         RawType::Line => "text = \"Combat level\", bind = \"character.level\"",
         RawType::Choice => {
-            "bind = \"character.style\", titles = [\"Attack\", \"Strength\", \"Defence\", \"Controlled\"]"
+            "bind = \"combat.style\", titles = [\"Accurate\", \"Aggressive\", \"Defensive\", \"Controlled\"]"
         }
         RawType::Dropdown => {
             "bind = \"journal.filter\", titles = [\"All\", \"Not started\", \"Active\", \"Done\"]"

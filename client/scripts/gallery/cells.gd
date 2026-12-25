@@ -5,7 +5,7 @@ const States := preload("res://scripts/gallery/states.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const UiWindow := preload("res://scripts/ui/ui_window.gd")
 ## What the side windows share a frame with, and so have tabs for (as `world_view.gd` adds them).
-const SIDE_TABS := ["inventory", "equipment", "skills", "character", "journal", "abilities"]
+const SIDE_TABS := ["inventory", "equipment", "skills", "combat", "character", "journal"]
 
 ## A titled cell per state in `flow`; `connect_panel.call(panel)` for each. Names the states that did not build.
 static func fill(flow: Container, states: Array, connect_panel := Callable()) -> PackedStringArray:

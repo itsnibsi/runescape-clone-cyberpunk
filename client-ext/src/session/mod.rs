@@ -850,7 +850,12 @@ impl Session {
         self.send(&ClientMessage::SetRun { run });
     }
 
-    /// Choose which skill hits train (`combat::STYLES`).
+    /// Hit back when attacked, or stand there.
+    pub fn set_auto_retaliate(&mut self, on: bool) {
+        self.send(&ClientMessage::SetAutoRetaliate { on });
+    }
+
+    /// Choose the style to fight in, by its number.
     pub fn set_combat_style(&mut self, style: u8) {
         self.send(&ClientMessage::SetCombatStyle { style });
     }

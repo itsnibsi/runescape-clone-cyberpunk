@@ -34,6 +34,8 @@ Any two creatures can fight; all creatures are melee.
 - **Client:** a health bar over anyone hurt and hit splats drawn by kind (`HitKind`, `hit_badge.gd`): a badge shape and
   colour of its own for hit, miss, guarded, sure and over time.
 
+- **Combat window:** the weapon, its styles, Auto retaliate, combat level and max hit (`interface.md`).
+
 ## Ranged
 - **Nail gun** (main hand, speed 4, range 7) and **Nails** (ammo slot). Both are made at the workbench and sold by Bel.
 - With the gun, the Ranged level decides both how often and how hard, and damage pays Ranged and Constitution. Combat

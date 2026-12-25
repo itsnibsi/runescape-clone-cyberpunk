@@ -1,0 +1,23 @@
+# The Superintendent's slam, the one blow in the game that is shown first: taken, then walked out of.
+title The Superintendent's slam: taken, then walked out of
+ask Is there time enough to walk out of it? The bot takes 0.3 to 0.6 s to react.
+ask Is it clear what the square means, and that walking off saved you?
+
+arrive 32,544
+cmd ::item ration_bar 6
+cmd ::setlevel defence 30
+cmd ::setlevel constitution 60
+look -60,50,12
+
+caption Standing still on the mark
+cmd ::spawn superintendent
+reflex dodge off
+keep Attack Superintendent | struck 1 | 60
+shot struck
+caption Walking out of it
+reflex dodge on
+keep Attack Superintendent | dodged 1 | 60
+shot dodged
+wait 2
+cmd ::spawn clear
+wait 1

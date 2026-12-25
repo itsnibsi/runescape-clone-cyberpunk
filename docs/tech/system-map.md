@@ -48,8 +48,8 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 ## Game systems
 - Walking and interaction: paths `shared/src/pathfinding.rs`, movement `world::movement`, controls `client/scripts/mouse_look.gd` and `camera_rig.gd` (ADR 0040), the dodge `shared/src/steer.rs`, `world::steering` and `client/scripts/steering.gd`; walk-then-act `world::interaction`, `world::scene`, rule `shared/src/reach.rs`; client `scripts/interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`. `docs/design/interaction.md`.
 - NPCs: wandering, routes, spoken lines `world::npc`; client `scripts/entity_view.gd`.
-- Combat: rules in `content/scripts/server/combat/` and `shared/combat.luau`; engine `world::combat`; display copies and constants `shared/src/combat.rs`; client `ui/combat_hud.gd`, `scripts/hit_badge.gd`. `docs/design/combat.md`, ADR 0015.
-- Abilities: `content/data/abilities.toml`, `world::abilities`; client `ui/ability_bar.gd`, `ability_book.gd`.
+- Combat: rules in `content/scripts/server/combat/` and `shared/combat.luau`; engine `world::combat`; display copies and constants `shared/src/combat.rs`; client `ui/combat_panel.gd` (style, Auto retaliate), `ui/vitals.gd`, `ui/combat_hud.gd`, `scripts/hit_badge.gd`. `docs/design/combat.md`, ADR 0015.
+- Abilities: `content/data/abilities.toml`, `world::abilities`; nothing in the client uses them any more; they go with step 4 of `plans/2026-12-25-old-school-combat.md`.
 - Stats and skills: declared in `content/data/core/stats.toml` (`shared/src/stats.rs`); XP and levels `world::skills`. `docs/design/skills.md`.
 - Gathering and making: scripts in `content/scripts/server/skills/` read `data.gather` and `[recipe.*.data]`, digging also `data.dig` (`dig.luau`) (engine side `shared/src/content/work.rs`); Make window `world::station`, `ui/make_panel.gd`, `ui/skills_panel.gd`.
 - Contracts (Bounty Hunting): `shared/contracts.luau` (the table), `npcs/fixer.luau` (given, paid, dropped, markers), `skills/bounty.luau` (kills counted on `fell`); tests `server/src/world/bounty_tests.rs`.

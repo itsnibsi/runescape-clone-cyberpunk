@@ -114,6 +114,18 @@ pub fn max_hit(strength_level: u8, weapon_damage: u32) -> u32 {
     ((u32::from(strength_level) + 8) * (weapon_damage + 64) / 64).max(1)
 }
 
+/// Levels the chosen style adds to what `max_hit` takes: Strength for Aggressive and Controlled, or with a gun Ranged for
+/// Accurate.
+pub fn style_strength(style: u8, gun: bool) -> u8 {
+    match (gun, style) {
+        (true, 0) | (false, 1) => 3,
+        (false, 3) => 1,
+        // A number that is no style of a gun's is its first.
+        (true, 3..) => 3,
+        _ => 0,
+    }
+}
+
 /// One number for how dangerous a fighter is.
 pub fn combat_level(levels: Levels) -> u32 {
     let guard = u32::from(levels.defence) + u32::from(levels.constitution);

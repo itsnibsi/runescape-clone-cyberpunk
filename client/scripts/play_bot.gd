@@ -17,8 +17,8 @@ extends Node
 ##   hold W,D 1.5                                  keys held down for so long
 ##   key V                                         a key pressed once
 ##   speed 4                shot name              film that much faster from here; a still for the report
-##   reflex dodge off       (also `eat`, `fight`; `parry on` turns an aimed blow in place of stepping off it)
-## A condition: `heard words`, `has 3 Copper wire`, `without Scrap steel`, `felled 1 Tower rat`, `dodged 1`, `parried 1`, `struck 1` (by a heavy blow),
+##   reflex dodge off       (also `eat`, `fight`)
+## A condition: `heard words`, `has 3 Copper wire`, `without Scrap steel`, `felled 1 Tower rat`, `dodged 1`, `struck 1` (by a heavy blow),
 ## `near 44,139`, `level 5 Salvaging`, `eaten 1`, `shows words` (a button or label on screen).
 ##
 ## By itself it fights back, eats when low and steps off a marked tile, after a human pause (`REACTION`). It clicks only
@@ -43,8 +43,8 @@ var asks: Array[String] = []
 var setup: Array[String] = []
 var goals: Array[Dictionary] = []  # {name, ok, seconds, why}
 var moments: Array[Dictionary] = []  # {at, what, still}
-var reflexes := {"fight": true, "eat": true, "dodge": true, "parry": false}
-var counts := {"dodged": 0, "parried": 0, "struck": 0, "lucky": 0, "eaten": 0, "deaths": 0, "clicks": 0, "helped": 0, "hurt": 0, "dealt": 0}
+var reflexes := {"fight": true, "eat": true, "dodge": true}
+var counts := {"dodged": 0, "struck": 0, "lucky": 0, "eaten": 0, "deaths": 0, "clicks": 0, "helped": 0, "hurt": 0, "dealt": 0}
 var felled := {}  # name -> how many
 var xp := {}  # skill -> how much
 var reactions: Array[float] = []
@@ -215,7 +215,7 @@ func _goal(what: String, condition: String, seconds: float, keep: bool) -> Strin
 	return "`%s` did not come in %d s%s" % [condition, int(seconds), "" if why.is_empty() else "; last: " + why]
 
 func _known(condition: String) -> bool:
-	return condition.get_slice(" ", 0) in ["heard", "has", "without", "felled", "dodged", "parried", "struck", "near", "level", "eaten", "shows"]
+	return condition.get_slice(" ", 0) in ["heard", "has", "without", "felled", "dodged", "struck", "near", "level", "eaten", "shows"]
 
 func _holds(condition: String) -> bool:
 	var word := condition.get_slice(" ", 0)
@@ -227,7 +227,7 @@ func _holds(condition: String) -> bool:
 		"has": return _carried(name) >= number
 		"without": return _carried(rest) == 0
 		"felled": return felled.get(name, 0) - _starting.felled.get(name, 0) >= number
-		"dodged", "parried", "struck", "eaten": return counts[word] - _starting.counts[word] >= number
+		"dodged", "struck", "eaten": return counts[word] - _starting.counts[word] >= number
 		"near": return Vector2(_here() - _tile(rest)).length() < 1.6
 		"level": return world.slot_panels.skills.level_of(name) >= number
 		"shows": return _button(rest) != null or _label(rest)
@@ -557,20 +557,19 @@ func _watch_marks() -> void:
 	if not _dodging.is_empty() and (not world.views.has(_dodging.id) or not world.views[_dodging.id].winding_up()):
 		_dodging = {}
 
-## An aimed blow is coming: turn it as its tile flashes, not to the frame.
-func _parry(foe: int) -> void:
-	var early := _rng.randf_range(0.12, 0.38)
-	if await _until(func() -> bool: return not world.views.has(foe) or world.views[foe].lands_in() < early, 4.0):
-		await _hold("C", 0.06)
-
-## A heavy blow is coming at our tile: step off it, after a human pause.
-func _dodge(from: Vector2i, reach := 0) -> void:
+## A heavy blow of `foe`'s is coming at our tile: step off it, after a human pause, away from them if that way is open.
+func _dodge(from: Vector2i, reach: int, foe: int) -> void:
 	var pause := _rng.randf_range(REACTION[0], REACTION[1])
 	await _wait(pause)
 	await _until(func() -> bool: return not _busy, 1.0)
-	for step: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, -1),
-			Vector2i(1, -1), Vector2i(-1, 1)]:
+	var ways: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, -1),
+			Vector2i(1, -1), Vector2i(-1, 1)]
+	var away: Vector2 = Vector2(from) - conn.entity_position(foe)
+	ways.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return Vector2(a).normalized().dot(away) > Vector2(b).normalized().dot(away))
+	for step in ways:
 		var to := from + step * (reach + 1)
+		if not world._library.can_walk(from, to, world.plane):
+			continue
 		if world.npcs.keys().any(func(id: int) -> bool: return world.views.has(id) and TileSpace.to_tile(world.views[id].position) == to):
 			continue
 		if await _step_to(to):
@@ -604,10 +603,8 @@ func _on_news(event: Dictionary) -> void:
 			if event.seconds > 0.0 and Vector2i(event.x, event.y) == _here():
 				_dodging = {"id": event.id, "tile": _here()}
 				_heavy[event.id] = _here()
-				if reflexes.parry and event.reach == 0:
-					_parry(event.id)
-				elif reflexes.dodge:
-					_dodge(_here(), event.reach)
+				if reflexes.dodge:
+					_dodge(_here(), event.reach, event.id)
 		"hit":
 			_new_at = Time.get_ticks_msec()
 			if event.target == own:
@@ -616,8 +613,6 @@ func _on_news(event: Dictionary) -> void:
 					print("BOT_HEAVY %.1f by %d: %d" % [_now(), event.attacker, event.damage])
 					if event.damage > 0:
 						counts.struck += 1
-					elif event.kind == "parried":
-						counts.parried += 1
 					elif _here() != _heavy[event.attacker]:
 						counts.dodged += 1
 						_last_blow = 0  # back to it at once
@@ -688,7 +683,7 @@ func _end(why: String) -> void:
 		lines.append("| %s (%s) | %s | %.0f |" % [goal.name, goal.condition, "yes" if goal.ok else "**no**", goal.seconds])
 	lines.append_array(["", "| Number | Value |", "|---|---|",
 		"| Damage taken, dealt | %d, %d |" % [counts.hurt, counts.dealt], "| Knocked out | %d |" % counts.deaths,
-		"| Heavy blows dodged, parried, taken, missed anyway | %d, %d, %d, %d |" % [counts.dodged, counts.parried, counts.struck, counts.lucky], "| Meals | %d |" % counts.eaten,
+		"| Heavy blows dodged, taken, missed anyway | %d, %d, %d |" % [counts.dodged, counts.struck, counts.lucky], "| Meals | %d |" % counts.eaten,
 		"| Felled | %s |" % ", ".join(felled.keys().map(func(n: String) -> String: return "%d %s" % [felled[n], n]))])
 	for skill: String in xp:
 		lines.append("| %s XP, and a minute | %d, %d |" % [skill, xp[skill], int(xp[skill] * 60.0 / seconds)])

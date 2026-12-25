@@ -7,6 +7,7 @@ const BankPanel := preload("res://scripts/ui/bank_panel.gd")
 const EquipmentPanel := preload("res://scripts/ui/equipment_panel.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
 const JournalPanel := preload("res://scripts/ui/journal_panel.gd")
+const CombatPanel := preload("res://scripts/ui/combat_panel.gd")
 const AbilityBook := preload("res://scripts/ui/ability_book.gd")
 const AbilityState := preload("res://scripts/ui/ability_state.gd")
 const ChatBox := preload("res://scripts/chat_box.gd")
@@ -27,14 +28,14 @@ func check(host: Node) -> Variant:
 	_library = ClassDB.instantiate("ContentLibrary")
 	if not _library.load(ContentFolder.path()):
 		return "content: %s" % _library.last_error()
-	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _journal, _abilities, _messages, _reload, _second_look, _watch]:
+	for part: Callable in [_files, _layout, _answers, _sums, _shop, _bank_layout, _bank_menus, _inventory, _equipment, _skills, _character, _combat, _journal, _abilities, _messages, _reload, _second_look, _watch]:
 		var wrong: Variant = await part.call()
 		if not (wrong is String and wrong.is_empty()):
 			return "kit: %s" % wrong
 	return ""
 
 func _files() -> Variant:
-	if UiTheme.files.windows() != PackedStringArray(["abilities", "bank", "character", "equipment", "exchange", "inventory", "journal", "messages", "shop", "skills", "trade"]):
+	if UiTheme.files.windows() != PackedStringArray(["abilities", "bank", "character", "combat", "equipment", "exchange", "inventory", "journal", "messages", "shop", "skills", "trade"]):
 		return "the windows are %s" % [UiTheme.files.windows()]
 	if not UiTheme.files.window("nothing").is_empty():
 		return "a window that is not there is described"
@@ -387,19 +388,33 @@ func _skills() -> Variant:
 	panel.queue_free()
 	return ""
 
-## The character window made again keeps its figures and the style in force, and its buttons still say what they did.
+## The character window made again keeps its figures.
 func _character() -> Variant:
 	var panel := CharacterPanel.new()
 	_host.add_child(panel)
 	panel.show_health(7, 10)
+	var said: String = panel.reload(UiTheme.files)
+	if not said.is_empty() or panel.figure("Health") != "7/10":
+		return "the character made again holds %s %s" % [panel.figure("Health"), said]
+	panel.queue_free()
+	return ""
+
+## The combat window made again keeps the weapon, its styles and the choices, and its buttons still say what they did.
+func _combat() -> Variant:
+	var panel := CombatPanel.new()
+	_host.add_child(panel)
+	panel.show_figures("Nail gun", {"level": 3, "max_hit": 9, "gun": true})
 	panel.show_style(2)
+	panel.show_retaliate(false)
 	var said: String = panel.reload(UiTheme.files)
 	var picked := []
 	panel.style_chosen.connect(func(style: int) -> void: picked.append(style))
-	var kept := [panel.figure("Health"), panel.chosen_style()]
+	panel.retaliate_chosen.connect(func(on: bool) -> void: picked.append(on))
+	var kept := [panel.shown_text("combat.weapon"), panel.chosen_style(), panel.retaliates(), panel.parts.style.visible, panel.parts.gun_style.visible]
 	panel.style_button(1).pressed.emit()
-	if not said.is_empty() or kept != ["7/10", 2] or picked != [1]:
-		return "the character made again holds %s and said %s %s" % [kept, picked, said]
+	panel.retaliate_button(true).pressed.emit()
+	if not said.is_empty() or kept != ["Nail gun", 2, false, false, true] or picked != [1, true]:
+		return "the combat window made again holds %s and said %s %s" % [kept, picked, said]
 	panel.queue_free()
 	return ""
 

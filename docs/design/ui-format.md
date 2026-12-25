@@ -2,8 +2,8 @@
 
 Status: steps 1 to 6 of `docs/plans/2026-12-22-ui-from-data.md` are built: `shared::ui` reads and checks the files,
 `content-check` runs it, the client takes its whole look from `base`, and
-`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the character, the journal, the abilities and the messages are made so. Decision: ADR 0033.
-It holds what the **bank, inventory, shop, equipment, skills, character, journal, abilities and messages windows** and the **whole of today's look** need. A widget, key, data name or
+`built_window.gd` makes a window from its file. The bank, the inventory, the shop, the equipment, the skills, the combat, the character, the journal, the abilities and the messages are made so. Decision: ADR 0033.
+It holds what the **bank, inventory, shop, equipment, skills, combat, character, journal, abilities and messages windows** and the **whole of today's look** need. A widget, key, data name or
 intent is added with the first window that needs it (grid, fixed, meter, theme inheritance, ...).
 
 ## Files
@@ -107,7 +107,7 @@ Words, for a `label`: `implants.load`, `implants.charge`, `skills.health`, `skil
 The Exchange also has the words `exchange.picked`, `exchange.going`, `exchange.refusal`, the choice `exchange.side` (2) and
 the lists `exchange.offers`, `exchange.found`.
 For a `label` or a `line` also `character.level`, `.health`, `.max_hit`, `.accuracy`, `.armour`, `.playtime`, `.gathered`, `.made`, `.felled`,
-`.knocked_out`. For a `choice`, `dropdown` or `cycle`: `character.style` (4), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `abilities.book`, `messages.lines`.
+`.knocked_out`; for a `label`, `combat.weapon`. For a `choice`, `dropdown` or `cycle`: `combat.style` (4), `combat.gun_style` (3), `combat.retaliate` (2), `journal.filter` (4), `journal.order` (2). Rows, for a `list`: `skills.tiles`, `skills.ladder`, `journal.quests`, `abilities.book`, `messages.lines`.
 A file only names an intent; its arguments (`slot`, the `item` seen there, the picked `amount`, a drag's `from` and
 `to`, `worn`) come from where it is used and are taken **when the menu is built**, because the bank closes up.
 | Intent | Sends | Allowed as |
@@ -336,6 +336,7 @@ amounts, `when`) and `Intent::message`, the message each intent becomes.
 - **`ability_book.gd`** makes the headings and the abilities under them.
 - **`journal_panel.gd`** filters, sorts and searches the quests and makes their rows.
 - **`character_panel.gd`** gives the lines their words.
+- **`combat_panel.gd`** shows the styles of what is held: of its two choices, `style` or `gun_style`.
 - **`bank_panel.gd` is an adapter**: it extends the built window and gives its nodes the names the rest of the client uses
   (`grid` = `stored`, `title_label` = `heading`, `close_button` = `shut`, `deposit_all` = `bank_all`, `tab`, `show_tab`, `open`).
 - Export builds: the files are read like the rest of `content/`, from the folder beside the game or `--content=`, never

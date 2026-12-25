@@ -17,7 +17,7 @@ const SNAP := 10.0
 ## Named arrangements saved beside the live one (slots "1" to "3"), each just `frames` and `closed`.
 const SLOTS := ["1", "2", "3"]
 ## Windows that never share a frame.
-const SOLO := ["minimap", "bar"]
+const SOLO := ["minimap", "vitals"]
 
 static func anchor(rect: Rect2, screen: Vector2) -> Dictionary:
 	var centre := rect.get_center()

@@ -410,7 +410,7 @@ impl GameConnection {
         }
     }
 
-    /// Train Attack (0), Strength (1) or Defence (2) with the hits that follow.
+    /// Fight in this style of the weapon's, by its number: what the hits that follow train and what it adds.
     #[func]
     fn set_combat_style(&mut self, style: i64) {
         let Ok(style) = u8::try_from(style) else {
@@ -419,6 +419,14 @@ impl GameConnection {
         };
         if let Some(session) = self.ready() {
             session.set_combat_style(style);
+        }
+    }
+
+    /// Whether we hit back by ourselves when something attacks us.
+    #[func]
+    fn set_auto_retaliate(&mut self, on: bool) {
+        if let Some(session) = self.ready() {
+            session.set_auto_retaliate(on);
         }
     }
 

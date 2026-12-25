@@ -39,9 +39,8 @@ const Goals := preload("res://scripts/ui/goals.gd")
 const QuestCard := preload("res://scripts/ui/quest_card.gd")
 const LevelCard := preload("res://scripts/ui/level_card.gd")
 const CharacterPanel := preload("res://scripts/ui/character_panel.gd")
-const AbilityState := preload("res://scripts/ui/ability_state.gd")
-const AbilityBar := preload("res://scripts/ui/ability_bar.gd")
-const AbilityBook := preload("res://scripts/ui/ability_book.gd")
+const CombatPanel := preload("res://scripts/ui/combat_panel.gd")
+const Vitals := preload("res://scripts/ui/vitals.gd")
 const HelpPanel := preload("res://scripts/ui/help_panel.gd")
 const RecoveryCache := preload("res://scripts/recovery_cache.gd")
 const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
@@ -251,15 +250,21 @@ func _build_windows(layer: CanvasLayer) -> void:
 	var skills := SkillsPanel.new()
 	skills.goal_toggled.connect(func(skill: String, level: int) -> void: world.toggle_pin(Goals.name_of(skill, level)))
 	world.character = CharacterPanel.new()
-	world.character.style_chosen.connect(func(style: int) -> void:
-		if world._can_send():
-			world.conn.set_combat_style(style))
 	world.slot_panels = {"inventory": world.bag_window.parts.bag, "equipment": gear, "skills": skills}
 	world.veils = {"inventory": Veil.new(world.bag_window, world.bag_window.window.title), "equipment": Veil.new(gear, gear.window.title)}
 	_add_built(world.bag_window, world.veils.inventory)
 	_add_built(gear, world.veils.equipment)
 	_add_built(skills)
 	_add_built(world.character)
+	world.fighting = CombatPanel.new()
+	world.fighting.style_chosen.connect(func(style: int) -> void:
+		if world._can_send():
+			world.conn.set_combat_style(style)
+		world.show_style(style))
+	world.fighting.retaliate_chosen.connect(func(on: bool) -> void:
+		if world._can_send():
+			world.conn.set_auto_retaliate(on))
+	_add_built(world.fighting)
 	world.journal = JournalPanel.new()
 	_add_built(world.journal)
 	world.tracker = TrackerPanel.new()
@@ -269,70 +274,14 @@ func _build_windows(layer: CanvasLayer) -> void:
 	world.tracker.book_requested.connect(func(quest: String) -> void:
 		world.help.close()
 		world.quest_book.show_quest(quest))
-	_build_abilities()
+	# Along the bottom, between the messages and the side windows.
+	world.vitals = Vitals.new()
+	world.windows.add_window("vitals", "Health", world.vitals, Vector2(160, 34), Rect2(810, 958, 300, 34))
+	world.vitals.lock_pressed.connect(func() -> void: world.windows.set_locked(not world.windows.locked()))
+	world.windows.locked_changed.connect(world.vitals.set_locked)
+	world.abilities.load_from(world._library)
 
 ## A dock window made from its file, as it says to open it. `content` is what holds it, if not itself.
 func _add_built(built: BuiltWindow, content: Control = built) -> void:
 	var said: Dictionary = built.window
 	world.windows.add_window(built.id(), said.title, content, said.min, said.home, said.max if said.max != Vector2.ZERO else Vector2.INF)
-
-## The bar sits along the bottom, between the messages and the side windows; the book shares their tabs.
-func _build_abilities() -> void:
-	world.ability_bar = AbilityBar.new(world.abilities)
-	world.ability_book = AbilityBook.new(world.abilities)
-	world.windows.add_window("bar", "Ability bar", world.ability_bar, Vector2(220, 76), Rect2(666, 910, 588, 82))
-	_add_built(world.ability_book)
-	world.abilities.load_from(world._library)
-	world.ability_bar.set_slots([])
-	world.abilities.pressed.connect(func(id: int) -> void:
-		if world._can_send():
-			world.fight_with(id)
-			world.conn.use_ability(id))
-	world.ability_bar.arranged.connect(func(keys: Array) -> void:
-		world.windows.set_bar_slots(keys)
-		send_auto())
-	world.binds.changed.connect(world.ability_bar.refresh)
-	world.ability_bar.lock_pressed.connect(func() -> void: world.windows.set_locked(not world.windows.locked()))
-	world.windows.locked_changed.connect(world.ability_bar.set_locked)
-	world.ability_bar.menu_requested.connect(func(slot: int, at: Vector2) -> void:
-		world.menu.open(at, _ability_entries(world.ability_bar.slots[slot], slot)))
-	world.ability_book.menu_wanted.connect(func(key: String, at: Vector2) -> void:
-		world.menu.open(at, _ability_entries(key, -1)))
-	world.ability_book.clicked.connect(func(key: String) -> void: world.perform(_ability_entries(key, -1)[0]))
-
-func send_auto() -> void:
-	if world._can_send():
-		world.conn.set_auto_abilities(world.ability_bar.auto_ids())
-
-func _toggle_auto(key: String) -> void:
-	var keys: Array = world.windows.auto_keys().duplicate()
-	if keys.has(key):
-		keys.erase(key)
-	else:
-		keys.append(key)
-	world.windows.set_auto_keys(keys)
-	world.ability_bar.set_auto(keys)
-	send_auto()
-
-## What can be done with an ability, in the book (`slot` -1) or on the bar; the left click's choice first.
-func _ability_entries(key: String, slot: int) -> Array:
-	var def: Dictionary = world.abilities.by_key(key)
-	var target := {"kind": "item", "name": def.name, "examine": def.description, "level": 0}
-	var waiting: bool = def.id == world.abilities.queued or def.id == world.abilities.armed
-	var entries := [{"kind": "panel", "verb": "Unqueue" if waiting else "Use", "target": target,
-		"run": func() -> void: world.abilities.press(def.id)}]
-	# Only an attack can be left to itself. The lock holds the bar's arrangement, not this.
-	if slot >= 0 and def.get("targeted", false) and not AbilityState.of_implant(def):
-		entries.append({"kind": "panel", "verb": "Use by hand" if world.ability_bar.auto.has(key) else "Use automatically",
-			"target": target, "run": func() -> void: _toggle_auto(key)})
-	if world.ability_bar.is_locked():
-		pass  # the bar is locked: nothing is added or taken off
-	elif slot >= 0:
-		entries.append({"kind": "panel", "verb": "Remove", "target": target,
-			"run": func() -> void: world.ability_bar.remove(slot)})
-	elif not world.ability_bar.slots.has(key) and world.ability_bar.slots.has(""):
-		entries.append({"kind": "panel", "verb": "Add to bar", "target": target,
-			"run": func() -> void: world.ability_bar.add(key)})
-	entries.append({"kind": "examine", "target": target})
-	entries.append({"kind": "cancel"})
-	return entries

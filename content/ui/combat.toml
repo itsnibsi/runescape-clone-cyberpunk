@@ -1,0 +1,67 @@
+# How you fight (docs/design/ui-format.md), as the game shows it. `client/scripts/ui/combat_panel.gd` fills it in, and shows
+# the styles of what is held: `style` for the hand, `gun_style` for a gun.
+
+[window.combat]
+title = "Combat"
+place = "dock"
+icon = "combat"
+min = [160, 100]
+home = [1700, 624, 212, 328]
+root = "all"
+
+[window.combat.node]
+all = { type = "scroll", gap = "tight", children = ["held", "fighting", "answering"] }
+held = { type = "panel", style = "card", gap = "tight", children = ["weapon", "level", "max_hit"] }
+weapon = { type = "label", text = "Unarmed", bind = "combat.weapon" }
+level = { type = "line", text = "Combat level", bind = "character.level" }
+max_hit = { type = "line", text = "Max hit", bind = "character.max_hit" }
+fighting_heading = { type = "label", style = "small", text = "Fighting style" }
+answering_heading = { type = "label", style = "small", text = "Auto retaliate" }
+
+[window.combat.node.fighting]
+type = "panel"
+style = "card"
+gap = "tight"
+children = ["fighting_heading", "style", "gun_style"]
+
+[window.combat.node.style]
+type = "choice"
+bind = "combat.style"
+across = 2
+gap = "tight"
+titles = ["Accurate", "Aggressive", "Defensive", "Controlled"]
+tips = [
+    "Trains Attack. You fight as if 3 levels higher in it, so more hits land.\nConstitution gains with it.",
+    "Trains Strength. You fight as if 3 levels higher in it, so hits are harder.\nConstitution gains with it.",
+    "Trains Defence. You fight as if 3 levels higher in it, so fewer hits land on you.\nConstitution gains with it.",
+    "Trains Attack, Strength and Defence, a third each. You fight as if 1 level higher in all three.\nConstitution gains with it.",
+]
+
+[window.combat.node.gun_style]
+type = "choice"
+bind = "combat.gun_style"
+across = 2
+gap = "tight"
+titles = ["Accurate", "Rapid", "Long range"]
+tips = [
+    "Trains Ranged. You fight as if 3 levels higher in it, so shots land more often and hit harder.\nConstitution gains with it.",
+    "Trains Ranged. You shoot one beat sooner.\nConstitution gains with it.",
+    "Trains Ranged and Defence, half each. You shoot 2 tiles further, and as if 3 levels higher in Defence.\nConstitution gains with it.",
+]
+
+[window.combat.node.answering]
+type = "panel"
+style = "card"
+gap = "tight"
+children = ["answering_heading", "retaliate"]
+
+[window.combat.node.retaliate]
+type = "choice"
+bind = "combat.retaliate"
+across = 2
+gap = "tight"
+titles = ["On", "Off"]
+tips = [
+    "When something attacks you, you stop what you are doing and hit back.",
+    "When something attacks you, you go on with what you are doing.",
+]

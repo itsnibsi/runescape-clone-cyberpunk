@@ -206,8 +206,7 @@ func run(args: PackedStringArray) -> void:
 		world.slot_panels.equipment.show_tab(1)
 		for def: Dictionary in world.abilities.list:
 			if def.key == "ability.clamp":
-				world.ability_bar.place(def.key, 0)
-				world.abilities.press(def.id)
+				conn.use_ability(def.id)
 		await get_tree().create_timer(2.0).timeout
 	if "--cache" in args:
 		for name: String in ["scrap_steel", "scrip 400", "copper_wire 12", "::die"]:
@@ -326,9 +325,8 @@ func run(args: PackedStringArray) -> void:
 		world.menu.close()
 		world.settings.open()
 		await get_tree().process_frame
-	if "--abilities" in args:  # the book on the Defence tab, pointing at Brace
-		world.windows.show_window("abilities")
-		world.ability_book.show_ability("ability.brace")
+	if "--combat" in args:  # how you fight
+		world.windows.show_window("combat")
 		await get_tree().create_timer(0.3).timeout
 	for arg: String in args:
 		if arg.begins_with("--search="):
@@ -353,7 +351,7 @@ func run(args: PackedStringArray) -> void:
 		world.set_process(false)
 		world.banner.announce("Fishing level 15", "You can now catch eel.")
 		world.combat_hud.show_self({"Guarding": 6.0, "Bleeding": 3.0}, 18, 100, Vector2(640, 636), 0.1)
-		world.ability_bar.set_health(18, 100)
+		world.vitals.set_health(18, 100)
 		for id: int in world.views:  # every kind of blow on everyone, to see the splats
 			for kind: String in ["hit", "miss", "guarded", "sure", "over_time"]:
 				world.views[id].show_hit(7, kind)

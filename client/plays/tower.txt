@@ -1,4 +1,4 @@
-# The tower mechanics (docs/world/tower/pitch.md): two ways to salvage, and the noise. The heavy blow is `sweeper.txt`.
+# The tower mechanics (docs/world/tower/pitch.md): two ways to salvage, and the noise. The boss's slam is `slam.txt`.
 title The tower: Pry, Rip and the noise
 ask Pry is quiet and slow, Rip is loud and quick. Is the difference clear from what you see?
 ask A rat comes when the noise is heard. Fair warning, or out of nowhere?

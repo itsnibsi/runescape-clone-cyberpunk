@@ -145,6 +145,7 @@ func _fill() -> void:
 	for line: Array in [["level", "34"], ["health", "72/100"], ["max_hit", "21"], ["accuracy", "+6"], ["armour", "+12"],
 			["playtime", "3 h 20 min"], ["gathered", "412"], ["made", "87"], ["felled", "33"], ["knocked_out", "2"]]:
 		built.tell("character." + line[0], line[1])
+	built.tell("combat.weapon", "Pry bar")
 	built.tell("skills.health", "72/100")
 	built.tell("skills.total", "145")
 	built.fill_list("skills.tiles", _library.skills().map(func(skill: Dictionary) -> Control: return SkillTile.make(skill.name, 50, 0.4)))

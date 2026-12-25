@@ -12,7 +12,7 @@ Status: **Built** (in the game), **Planned** (decided, not built), **Backlog** (
 | Tab row (windows sharing a frame) | front, behind, hovered, labelled or icon-only | Built |
 | Cross (put away) | normal, hovered, hidden while locked or editing | Built |
 | Ribbon button | window in front, behind, put away, hovered; menu | Built |
-| Padlock (end of the ability bar's vitals strip) | locked, unlocked, hovered | Built |
+| Padlock (end of the health bar) | locked, unlocked, hovered | Built |
 | Resize edges and corners, move handle | hidden, shown while editing | Built |
 | Snap guide and size readout while dragging | none, snapping | Built |
 | Layout slot button (edit bar) | empty, saved | Built |
@@ -23,7 +23,6 @@ Status: **Built** (in the game), **Planned** (decided, not built), **Backlog** (
 | Element | States | Status |
 |---|---|---|
 | Item slot | empty, filled, hovered, selected, drag source, drop target, use mode, placeholder (used up) | Built, except placeholder (Backlog) |
-| Ability slot | ready, just used, queued, armed, cooldown, locked (level shown), not enough adrenaline, implant | Built |
 | Right-click menu | caption, first option is the left-click default, names coloured by kind, unusable options in grey with the reason, Cancel | Built; kind colours and grey options Planned |
 | Hover tip at the pointer | words in colours, optional second line, "+ N more options" | Built; the hint Planned |
 | Item tooltip with comparison to worn gear | name, kind, stats, difference, requirement | Planned (needs item stats on the client) |
@@ -36,8 +35,7 @@ Status: **Built** (in the game), **Planned** (decided, not built), **Backlog** (
 | Element | States | Status |
 |---|---|---|
 | Minimap | compass, run orb, click to walk, scroll to zoom | Built: world map button under the compass, local-time clock under the run orb |
-| Vitals | health, adrenaline, implant charge as bars on the ability bar; run as an orb on the minimap | Built (2026-12-14); effect icons with timers above the bar |
-| Ability bar | slots, adrenaline meter, wraps to fit | Built |
+| Vitals | health as a bar at the bottom; run as an orb on the minimap | Built; effect icons with timers above the bar |
 | Effects strip | helpful, harmful, implant, with time left | Built; icons with timers Planned |
 | Enemy strip | name, level, health bar with number, effects | Built |
 | Hits over heads | damage, critical, blocked, heal, bleed, miss | Built |
@@ -51,7 +49,7 @@ Status: **Built** (in the game), **Planned** (decided, not built), **Backlog** (
 ## Panels
 | Element | States | Status |
 |---|---|---|
-| Inventory, equipment (gear and implants), skills, character, abilities | normal, scrolling when small | Built |
+| Inventory, equipment (gear and implants), skills, combat, character | normal, scrolling when small | Built |
 | Quest journal and quest book | not started, under way, finished | Built |
 | Dialogue | line, up to five options, locked options in grey | Built |
 | Bank | normal, search; tabs, placeholders | Built; tabs and placeholders Backlog |
