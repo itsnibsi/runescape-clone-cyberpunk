@@ -11,10 +11,12 @@ signal place_picked(place: String)
 
 const SIZE := Vector2(760, 568)
 const KEYS := [
-	["Left click", "Walk there, or do the first thing offered"],
+	["Left click", "Walk there, or do the first thing offered; hold it on the ground to go on walking"],
 	["Right click", "Everything you can do there"],
 	["R", "Run or walk (keys can be changed in Settings > Controls)"],
 	["W A S D, arrows", "Turn and tilt the camera (or drag with the middle button)"],
+	["Space, C", "In a fight: dodge towards the pointer, parry"],
+	["F, Tab", "Use what is in front of you; next enemy"],
 	["Scroll", "Zoom; on the minimap, zoom the map"],
 	["Minimap", "Click to walk; the compass faces north"],
 	["M", "World map"],

@@ -1,36 +1,19 @@
 # Playtest
 
-In this order; each is a section below. The first and the third decide what is built next, so if you do only one thing, do the first.
+In this order; each is a section below. The first two decide what is built next, so if you do only one thing, do the first.
 
-0. **Click to walk again** (15 minutes): is this the set to keep? The other two are deleted once you say so.
-1. **Running about** (10 minutes): only if you want the camera behind you after all. Pick it in Settings > Graphics > Controls first.
-2. **Fighting back** (10 minutes): do the marks and the answers make a fight you want to be in?
-3. **The caretaker in the lift shaft** (10 minutes): is this a fight worth calling four friends for?
-4. **Losing your line** (5 minutes, two windows): do you trust the server with your character?
-5. **Trading** and **the Exchange** (10 minutes): is it plain what you give and get?
-6. **Bounties** and **Digging** (20 minutes): does one make you want another?
-7. **The Dead Tower's town** (10 minutes): walk it.
+1. **Fighting back** (10 minutes): do the marks and the answers make a fight you want to be in?
+2. **The caretaker in the lift shaft** (10 minutes): is this a fight worth calling four friends for?
+3. **Losing your line** (5 minutes, two windows): do you trust the server with your character?
+4. **Trading** and **the Exchange** (10 minutes): is it plain what you give and get?
+5. **Bounties** and **Digging** (20 minutes): does one make you want another?
+6. **The Dead Tower's town** (10 minutes): walk it.
 
 When you have an evening: the quality passes (sound above all), the developer tools, the new look of the world, the map editor, and the old systems
 whose rules are scripts now (combat, gathering and making, bank and shops): tests hold their numbers, only you can say whether they feel the same.
 
 Start: `cargo run -q -p studio -- play` builds and starts the game. Everything is on `feat/new-skills`. Dev commands go in
 the chat box.
-
-## Click to walk again, 15 minutes
-RuneScape 3's controls, with dodge and parry kept. A separate character, so your own save is not touched.
-
-```powershell
-cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/click.db --name=Clicker "--cmd=::tele salvage"
-```
-
-1. **Move.** Click the ground; then hold the button and lead yourself about. `W A S D`, the arrows or a middle-drag turn the camera, the wheel zooms.
-2. **A working trip.** Take the pry bar, work a slag heap, take the scrap to the workbench.
-3. **A fight.** `::tele dog`. Click a dog, `1` for an ability. As a blow is shown, click a tile away: you should step out and go back in by yourself. Then the same with `Space`, and `C`.
-4. **Leaving.** Click away with no blow coming: you should stay there. An ability takes you back in.
-
-Judge: is this the set to keep? Does holding to walk feel right? When you step out of a blow, is going back in by yourself what you want?
-The Controls page still names `W A S D` after the old set. The other two sets are in Settings > Graphics > Controls.
 
 ## The caretaker in the lift shaft, 10 minutes
 A boss for five. Alone you can look at it and lose; whether it is fun for five nobody has tried: bots of level 15 beat it in under three
@@ -82,28 +65,12 @@ Judge: is it plain what you give and what you get? Is the ring round a removed i
 ## Fighting back, 10 minutes
 Creatures now show their heavy blows, and you can answer them. A filmed example: `studio godot play-bot answers`.
 1. Find a feral dog on the Line. An orange tile under you is an aimed blow: press `C` as it flashes pale. Does the parry feel like your doing?
-2. Do the same with `V` and a direction at the last moment, then with *Shove* (on the bar). Each should leave the dog reeling: hit it then.
+2. Do the same with `Space`, the pointer to one side, at the last moment, then with *Shove* (on the bar). Each should leave the dog reeling: hit it then.
 3. East of the Cokeworks, fight a scavenger. The striped red square cannot be parried. Did you see the difference in time?
 4. Down the manhole, the yard shunter. It gets worse at half health. Too hard, too easy, or about right with food?
 5. Three dogs at once, with *Sweep* (Strength 5).
 - Are the sounds, the short hang of a heavy blow and the camera kick enough, or too much? (Settings > Sound, and Graphics)
 - Is walking away still the easy way out?
-
-## Running about, 10 minutes
-The controls with the camera behind you: pick them in Settings > Graphics > Controls. A separate character, so your own save is not touched.
-
-```powershell
-cargo run -q -p studio -- play --db=D:/Projects/runescape-clone-cyberpunk/target/running.db --name=Runner "--cmd=::tele 33 23"
-```
-
-1. **Move.** `W` `S` run, `A` `D` turn, `Q` `E` step aside. Hold the right mouse button and steer; both buttons run. Wheel right in, then right out.
-2. **Jump and dodge.** `Space`, and `V` with a direction held. Two dodges, then they come back.
-3. **Use things.** Walk up to a stall, a person or something lying about and press `F`; press it again to read on.
-4. **Fight.** `::tele arena`, `::spawn feral_dog`, `Tab`, then `1`. Keep moving round it, then run: it should keep up and bite. Then `::spawn floor_sweeper`, and dodge its marked blows.
-5. **Look about.** Run through the market, a house and out into the country. Say where something blocks the view.
-
-Tell me: is it too fast, too slow, too stiff or too loose? Is the camera too near, too far, or too eager to come round? Is `V` right for the dodge?
-Clicking the ground no longer walks; Settings > Graphics brings that back.
 
 ## Digging, 10 minutes
 A separate character, so your own save is not touched. The question: is this its own skill now, or still salvaging?

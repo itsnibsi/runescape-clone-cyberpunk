@@ -345,3 +345,9 @@ ones about the game and the road.
 - **The boss is held back by mending, not by numbers of people** (Claude): one strong enough may one day beat it alone, which is fine.
 - **Superintendent, inspection gloves, the lift shaft** (Claude, placeholders): Concord's caretaker, still working through its tickets. It wears the
   Shunter's model half as big again until it has one of its own (`docs/design/art-wishlist.md`).
+
+## 2026-12-25: The controls
+- **Click to walk, RuneScape 3's way, is the one set of controls** (the user, 2026-12-25, over steering by keys and a view from overhead). It replaces the classic
+  controls of 2026-12-24; running stays free (ADR 0040).
+- **A step out of a blow goes back in by itself, any other step stays** (Claude): the user chose to keep the fight on a click away; staying put after every sidestep lost the boss fight.
+- **`Space` dodges**, `V` too (Claude). **Revisit** if a dodge goes off by accident while reading a conversation.

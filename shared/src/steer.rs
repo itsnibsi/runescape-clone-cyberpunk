@@ -10,9 +10,8 @@ use serde::{Deserialize, Serialize};
 
 /// Parts of a tile that places are told in.
 pub const PARTS: i32 = 256;
-/// How fast one runs and backs away, in tiles a second.
+/// How fast one runs, in tiles a second.
 pub const RUN_SPEED: f32 = 5.0;
-pub const BACK_SPEED: f32 = 2.8;
 /// Parts of a tile the budget grows by each tick: running speed and a tenth, for clocks that do not agree.
 pub const BUDGET_PER_TICK: i32 = 141;
 /// The most that is saved up, so that a late bunch of messages is still believed.

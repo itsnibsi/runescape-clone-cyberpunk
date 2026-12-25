@@ -46,7 +46,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Developer commands: the list is `shared/src/commands.rs`; handled in `world::devtools`, `world::devplay`, `world::spawn`, `world::inspect`. `godot-tools.md`.
 
 ## Game systems
-- Walking and interaction: paths `shared/src/pathfinding.rs`, movement `world::movement`, steering by keys and mouse `shared/src/steer.rs`, `world::steering` and `client/scripts/steering.gd` (ADR 0037); walk-then-act `world::interaction`, `world::scene`, rule `shared/src/reach.rs`; client `scripts/interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`. `docs/design/interaction.md`.
+- Walking and interaction: paths `shared/src/pathfinding.rs`, movement `world::movement`, controls `client/scripts/mouse_look.gd` and `camera_rig.gd` (ADR 0040), the dodge `shared/src/steer.rs`, `world::steering` and `client/scripts/steering.gd`; walk-then-act `world::interaction`, `world::scene`, rule `shared/src/reach.rs`; client `scripts/interaction.gd`, `context_menu.gd`, `ui/hover_tip.gd`. `docs/design/interaction.md`.
 - NPCs: wandering, routes, spoken lines `world::npc`; client `scripts/entity_view.gd`.
 - Combat: rules in `content/scripts/server/combat/` and `shared/combat.luau`; engine `world::combat`; display copies and constants `shared/src/combat.rs`; client `ui/combat_hud.gd`, `scripts/hit_badge.gd`. `docs/design/combat.md`, ADR 0015.
 - Abilities: `content/data/abilities.toml`, `world::abilities`; client `ui/ability_bar.gd`, `ability_book.gd`.

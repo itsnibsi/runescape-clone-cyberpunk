@@ -12,8 +12,8 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 ## Every check, in the order they run. A part may lean on what an earlier part of its own group left behind (`banking`
 ## needs the gear `dressing` puts on), never on another group: `studio godot world` runs the groups side by side.
 const GROUPS := [
-	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "clicking", "steering"],
-	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange", "overhead"],
+	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "clicking", "keys"],
+	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange"],
 	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "instance", "logging_out",
 			"dropped_line"],
 ]
@@ -647,9 +647,9 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "a heap left alone stayed squashed: %s, at rest %s" % [heap.scale, rest]
 	world.run_enabled = false
 
-	# The page keys tilt the camera.
+	# The camera's keys tilt it.
 	world.rig.set_angles(0.0, deg_to_rad(52.0))
-	for press: Array in [[KEY_PAGEUP, Vector2(0, 1)], [KEY_PAGEDOWN, Vector2(0, -1)]]:
+	for press: Array in [[KEY_W, Vector2(0, 1)], [KEY_DOWN, Vector2(0, -1)]]:
 		var from_angles := Vector2(world.rig.yaw, world.rig.pitch)
 		_hold(press[0], true)
 		for i in 5:
@@ -687,7 +687,7 @@ func _interaction(world: Node3D, conn: Node) -> Variant:
 		return "never came back"
 	return ""
 
-## The click controls: a click on the ground walks, held it goes on after the pointer, and the keys turn the camera.
+## A click on the ground walks, held it goes on after the pointer, and the keys turn the camera.
 func _clicking(world: Node3D, conn: Node) -> Variant:
 	var own: int = conn.own_id()
 	var rig: Node3D = world.rig
@@ -817,14 +817,8 @@ func _clicking(world: Node3D, conn: Node) -> Variant:
 		return "the dodges never came back"
 	return ""
 
-## We steer ourselves: keys and mouse on the real client against the real server.
-func _steering(world: Node3D, conn: Node) -> Variant:
-	world.options.graphics_changed.emit("controls", world.rig.BEHIND)
-	var problem: Variant = await _steered(world, conn)
-	world.options.graphics_changed.emit("controls", world.rig.CLICK)
-	return problem
-
-func _steered(world: Node3D, conn: Node) -> Variant:
+## What the keys do: a dodge is spent, believed by the server and seen by others; F uses what is before us.
+func _keys(world: Node3D, conn: Node) -> Variant:
 	var own: int = conn.own_id()
 	world.menu.close()
 	world.dialogue.dismiss()
@@ -832,33 +826,7 @@ func _steered(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == Vector2i(32, 23)):
 		return "could not get to the square"
 	await _pause()
-	var here := func() -> Vector2: return conn.entity_position(own)
-	# Ahead, by the way we face, at once and at running speed; the server agrees where that is.
-	world.views[own].face(world.views[own].position + Vector3(5.0, 0.0, 0.0))
-	await _pause()
-	var from: Vector2 = here.call()
-	_hold(KEY_W, true)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if here.call() == from:
-		return "holding W moved nothing in two frames"
-	var began := Time.get_ticks_msec()
-	var since: Vector2 = here.call()
-	while Time.get_ticks_msec() - began < 700:
-		await get_tree().process_frame
-	var went: Vector2 = here.call() - since
-	var pace := went.length() / ((Time.get_ticks_msec() - began) / 1000.0)
-	_hold(KEY_W, false)
-	if went.x <= 0.0 or absf(went.y) > absf(went.x) * 0.2 or pace < 3.2 or pace > 5.6:
-		return "W facing east went %s at %.1f tiles a second" % [went, pace]
-	if world.views[own].clip() != "Run":
-		return "steering plays %s" % world.views[own].clip()
-	if not await _until(func() -> bool: return not world.steering.moving()):
-		return "letting go did not stop us: %s" % world.steering.velocity
-	var stopped: Vector2 = here.call()
-	await _pause()
-	if here.call() != stopped:
-		return "the server moved us from %s to %s after we stopped" % [stopped, here.call()]
+	world.rig.set_angles(0.0, deg_to_rad(42.0))
 	var peer: Node = ClassDB.instantiate("GameConnection")
 	add_child(peer)
 	if not peer.connect_to("127.0.0.1", conn.server_port(), "Onlooker"):
@@ -867,60 +835,33 @@ func _steered(world: Node3D, conn: Node) -> Variant:
 		for event: Dictionary in peer.poll_events():
 			if event.type == "welcomed":
 				peer.say("::tele 33 23")  # a new character rides in from the tunnel, far outside our view
-		return peer.has_entity(own) and peer.entity_position(own).distance_to(here.call()) < 0.02
+		return peer.has_entity(own) and peer.entity_position(own).distance_to(conn.entity_position(own)) < 0.02
 	if not await _until(seen):
-		return "an onlooker sees us at %s, we are at %s" % [peer.entity_position(own), here.call()]
-	peer.shutdown()
-	peer.queue_free()
-	# Turning by key takes the camera along; Q steps aside.
-	var yaw: float = world.rig.yaw
-	_hold(KEY_A, true)
-	for i in 6:
-		await get_tree().process_frame
-	_hold(KEY_A, false)
-	if world.steering.heading >= PI / 2.0 or world.rig.yaw <= yaw:
-		return "A turned us to %s and the camera from %s to %s" % [world.steering.heading, yaw, world.rig.yaw]
-	# Steering with the right button faces the camera's way; a drag is no click.
-	var middle := Vector2(900, 400)
-	for part: Array in [[MOUSE_BUTTON_RIGHT, true], [0, true], [MOUSE_BUTTON_RIGHT, false]]:
-		if part[0] == 0:
-			var move := InputEventMouseMotion.new()
-			move.position = middle + Vector2(60, 0)
-			move.global_position = move.position
-			move.relative = Vector2(60, 0)
-			world.get_viewport().push_input(move, true)
-			await get_tree().process_frame
-			if absf(wrapf(world.steering.heading + world.rig.yaw, -PI, PI)) > 0.001:
-				return "steering by mouse faces %s under a camera at %s" % [world.steering.heading, world.rig.yaw]
-			continue
-		var button := InputEventMouseButton.new()
-		button.button_index = part[0]
-		button.pressed = part[1]
-		button.position = middle
-		button.global_position = middle
-		world.get_viewport().push_input(button, true)
-	if world.menu.visible or world.mouse_look.holding():
-		return "a drag with the right button opened the menu or was not let go"
-	# Up and down again, and a dodge that spends one and is believed.
-	_key(world, KEY_SPACE)
-	if not await _until(func() -> bool: return world.steering.height > 0.3):
-		return "Space did not jump"
-	var stepped: int = world.step_sound.steps
-	if not await _until(func() -> bool: return world.steering.height == 0.0):
-		return "never landed"
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if world.step_sound.steps <= stepped:
-		return "landing made no sound"
-	var before: Vector2 = here.call()
+		return "an onlooker sees us at %s, we are at %s" % [peer.entity_position(own), conn.entity_position(own)]
+	if not await _until(func() -> bool: return world.steering.dodges == world.steering.most_dodges, 2 * TIMEOUT_MS):
+		return "the dodges never came back"
+	var before: Vector2 = conn.entity_position(own)
+	world.pointer_put = world.rig.camera.unproject_position(world.views[own].position + Vector3(3.0, 0.0, 0.0))
 	_key(world, KEY_V)
 	if world.steering.dodges != world.steering.most_dodges - 1:
 		return "V spent no dodge"
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if conn.entity_position(own) == before:
+		return "a dodge moved nothing in two frames"
 	if not await _until(func() -> bool: return not world.steering.moving()):
 		return "the dodge never ended"
+	world.pointer_put = null
+	var stopped: Vector2 = conn.entity_position(own)
 	await _pause()
-	if here.call().distance_to(before) < 1.0:
-		return "a dodge went from %s to %s" % [before, here.call()]
+	if conn.entity_position(own) != stopped:
+		return "the server moved us from %s to %s after a dodge" % [stopped, conn.entity_position(own)]
+	if stopped.x < before.x + 1.0 or absf(stopped.y - before.y) > 0.4:
+		return "a dodge to the east went from %s to %s" % [before, stopped]
+	if not await _until(seen):
+		return "after a dodge an onlooker sees us at %s, we are at %s" % [peer.entity_position(own), stopped]
+	peer.shutdown()
+	peer.queue_free()
 	# F speaks to who is before us; Tab finds nobody to fight in the square.
 	var folk: Array = world.npcs.keys().filter(func(id: int) -> bool:
 		return world.npcs[id].options.size() > 0 and world.npcs[id].options[0] == "Talk to" and world.views.has(id))
@@ -940,153 +881,6 @@ func _steered(world: Node3D, conn: Node) -> Variant:
 	if not await _until(func() -> bool: return world.dialogue.visible or world._panel() != null or world.messages.lines() != lines):
 		return "F on %s did nothing: marked '%s', allowed %s, log %s" % [world.near_action.best.get("name", ""), world.selected_name(), world.steering.allowed(), lines.slice(-3)]
 	world.dialogue.dismiss()
-	return ""
-
-## Seen from overhead: the camera stays put as we run, comes lower as it comes nearer, and the keys go by the screen.
-func _overhead(world: Node3D, conn: Node) -> Variant:
-	world.menu.close()
-	world.dialogue.dismiss()
-	world.options.graphics_changed.emit("controls", world.rig.OVERHEAD)
-	var wrong: String = await _from_above(world, conn)
-	world.pointer_put = null
-	world.options.graphics_changed.emit("controls", world.rig.CLICK)
-	if wrong.is_empty() and (world.rig.overhead or world.rig.distance != 14.0):
-		return "the camera did not come back down"
-	return wrong
-
-func _from_above(world: Node3D, conn: Node) -> String:
-	var own: int = conn.own_id()
-	var rig: Node3D = world.rig
-	world.chat.submit_text("::tele 32 23")
-	if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == Vector2i(32, 23)):
-		return "could not get to the square"
-	await _pause()
-	rig.set_angles(0.0, rig.pitch)
-	if rig.distance != rig.HIGH_FAR or rig.pitch < deg_to_rad(45.0):
-		return "the overhead camera hangs at %s, tilted %s" % [rig.distance, rad_to_deg(rig.pitch)]
-	rig.distance = rig.HIGH_NEAR
-	if not await _until(func() -> bool: return rig.pitch < deg_to_rad(26.0)):
-		return "zooming in did not lower the camera: %s" % rad_to_deg(rig.pitch)
-	rig.distance = rig.HIGH_FAR
-	# Each of eight ways by the screen, under two camera angles, at full speed and never put back.
-	for yaw: float in [0.0, 1.0]:
-		rig.set_angles(yaw, rig.pitch)
-		for way: Array in [[[KEY_W], 0.0], [[KEY_W, KEY_D], 0.25], [[KEY_D], 0.5], [[KEY_S, KEY_D], 0.75], [[KEY_S], 1.0],
-				[[KEY_S, KEY_A], -0.75], [[KEY_A], -0.5], [[KEY_W, KEY_A], -0.25]]:
-			world.chat.submit_text("::tele 32 23")
-			if not await _until(func() -> bool: return _tile(conn.entity_position(own)) == Vector2i(32, 23) and not world.steering.moving()):
-				return "could not get back to the square"
-			await _pause()
-			for key: Key in way[0]:
-				_hold(key, true)
-			await get_tree().create_timer(0.15).timeout
-			var from: Vector2 = conn.entity_position(own)
-			var began := Time.get_ticks_msec()
-			await get_tree().create_timer(0.25).timeout
-			var went: Vector2 = conn.entity_position(own) - from
-			var pace := went.length() / ((Time.get_ticks_msec() - began) / 1000.0)
-			var heading: float = world.steering.heading
-			for key: Key in way[0]:
-				_hold(key, false)
-			var wanted: float = way[1] * PI - yaw
-			if absf(wrapf(atan2(went.x, went.y) - wanted, -PI, PI)) > 0.1 or pace < 3.2 or pace > 5.6:
-				return "%s with the camera at %s went %s at %.1f tiles a second" % [way[0], yaw, went, pace]
-			if absf(wrapf(heading - wanted, -PI, PI)) > 0.2:
-				return "%s with the camera at %s faces %s, not %s" % [way[0], yaw, heading, wanted]
-			if rig.yaw != yaw:
-				return "running turned the overhead camera to %s" % rig.yaw
-			await _until(func() -> bool: return not world.steering.moving())
-			var stopped: Vector2 = conn.entity_position(own)
-			await _pause()
-			if conn.entity_position(own) != stopped:
-				return "the server put us back from %s to %s" % [stopped, conn.entity_position(own)]
-	# Space dodges towards the cursor when nothing is held, and nothing jumps.
-	world.chat.submit_text("::tele 32 23")
-	await _pause()
-	rig.set_angles(0.0, rig.pitch)
-	await _pause()
-	world.pointer_put = rig.camera.unproject_position(world.views[own].position + Vector3(3.0, 0.0, 0.0))
-	var stood: Vector2 = conn.entity_position(own)
-	var left: int = world.steering.dodges
-	_key(world, KEY_SPACE)
-	if world.steering.dodges != left - 1 or world.steering.height > 0.0:
-		return "Space from overhead left %d dodges of %d, %s up" % [world.steering.dodges, left, world.steering.height]
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if not await _until(func() -> bool: return not world.steering.moving()):
-		return "the dodge never ended"
-	var thrown: Vector2 = conn.entity_position(own) - stood
-	if thrown.x < 1.0 or absf(thrown.y) > 0.4:
-		return "a dodge towards a cursor to the east went %s" % thrown
-	return await _by_cursor(world, conn)
-
-## Overhead, of two dogs the one by the pointer is marked and set upon, by a click beside it and by an ability; what is
-## right under the pointer comes first; and the right button opens the menu at once.
-func _by_cursor(world: Node3D, conn: Node) -> String:
-	await _stand_at(world, conn, Vector2i(48, 50))
-	var before: Array = world.npcs.keys()
-	conn.say("::god")
-	conn.say("::spawn feral_dog 2")
-	var dogs := func() -> Array:
-		return world.npcs.keys().filter(func(id: int) -> bool:
-			return not id in before and world.npcs[id].name == "Feral dog" and world.views.has(id))
-	if not await _until(func() -> bool: return dogs.call().size() >= 2):
-		return "two dogs were not made: %s" % [world.messages.lines().slice(-2)]
-	await _pause()
-	var size: Vector2 = world.get_viewport().get_visible_rect().size
-	for go in 2:
-		var pack: Array = dogs.call()
-		if pack.size() < 2:
-			return "a dog went before the check was done"
-		var dog: int = pack[go]
-		var on: Vector2 = world.rig.camera.unproject_position(world.views[dog].bounds().get_center())
-		world.pointer_put = on
-		if world.near_action.foe_by(on) != dog:
-			return "the pointer on one dog means %s" % world.near_action.foe_by(on)
-		if world.near_action.foe_by(on + Vector2(0.0, size.y * 0.5)) >= 0:
-			return "a pointer half a screen away means a dog"
-		if go == 0:
-			world.click_world(on)
-		else:
-			var hits: Array = world.abilities.list.filter(func(a: Dictionary) -> bool: return a.get("targeted", false))
-			world.fight_with(hits[0].id)
-		if world._attacking != dog:
-			return "%s by the pointer set upon %s, not %s" % ["a click" if go == 0 else "an ability", world._attacking, dog]
-	# Beside a dog and on nothing: the click is meant for it. On something to use: it is not.
-	var near: int = dogs.call()[0]
-	var middle: Vector2 = world.rig.camera.unproject_position(world.views[near].bounds().get_center())
-	var bare: Variant = null
-	for step in 24:
-		var at: Vector2 = middle + Vector2.from_angle(step * TAU / 24.0) * size.y * 0.06
-		if world._entries_at(at)[0].kind != "option" and world.near_action.foe_by(at) >= 0:
-			bare = at
-			break
-	if bare == null or world._pointed(bare)[0].get("target", {}).get("name", "") != "Feral dog":
-		return "a click just beside a dog (%s) is not meant for it" % [bare]
-	_press(world, bare, MOUSE_BUTTON_RIGHT)
-	if not world.menu.visible:
-		return "the right button did not open the menu"
-	world.menu.close()
-	conn.say("::spawn clear")
-	await _stand_at(world, conn, Vector2i(22, 12))
-	conn.say("::spawn feral_dog")
-	if not await _until(func() -> bool: return world.near_action.foe_by(size / 2.0) >= 0 or not dogs.call().is_empty()):
-		return "no dog was made by the heap"
-	await _pause()
-	var heaps: Array = world.map.targets().filter(func(t: Dictionary) -> bool: return t.name == "Slag heap")
-	heaps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var me: Vector3 = world.views[conn.own_id()].position
-		return a.bounds.get_center().distance_to(me) < b.bounds.get_center().distance_to(me))
-	var heap: Vector2 = world.rig.camera.unproject_position(heaps[0].bounds.get_center())
-	var share: float = world.near_action.pointed
-	world.near_action.pointed = 2.0  # every enemy in sight counts as beside the pointer
-	var meant: bool = world.near_action.foe_by(heap) >= 0
-	var first: Dictionary = world._pointed(heap)[0]
-	world.near_action.pointed = share
-	if not meant or first.get("target", {}).get("name", "") != "Slag heap":
-		return "with a dog about (%s), a click on a slag heap is for %s" % [meant, first.get("target", {}).get("name", first.kind)]
-	conn.say("::spawn clear")
-	conn.say("::god")
 	return ""
 
 ## The minimap: its geometry, its picture, and what its clicks do. Returns what went wrong, or an empty string.

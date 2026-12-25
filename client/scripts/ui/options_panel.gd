@@ -8,8 +8,8 @@ const DisplayPrefs := preload("res://scripts/ui/display_prefs.gd")
 const Quality := preload("res://scripts/quality.gd")
 const COST_WORDS := {"light": "Light on the frame rate.", "medium": "Some cost.", "heavy": "Heavy."}
 ## Which keys go under which heading on the Controls page, by the start of the action's id.
-const KEY_GROUPS := [["Moving", ["forward", "back", "turn_", "strafe_", "jump", "dodge", "parry", "autorun", "run"]],
-	["General", ["interact", "target", "map", "lock"]], ["Camera", ["tilt_"]], ["Abilities", ["slot_"]]]
+const KEY_GROUPS := [["Moving and fighting", ["run", "dodge", "parry"]],
+	["General", ["interact", "target", "map", "lock"]], ["Camera", ["camera_"]], ["Abilities", ["slot_"]]]
 const FRAME_CAPS := [0, 30, 60, 120, 144, 240]
 
 ## A quality level or preset was picked; `levels` is the whole set, effect id -> level.
@@ -304,20 +304,6 @@ func _build_graphics() -> void:
 		box.toggled.connect(func(on: bool) -> void: graphics_changed.emit(entry[0], on))
 		page.add_child(box)
 		_graphics[entry[0]] = box
-	var ways_row := HBoxContainer.new()
-	var ways_title := Label.new()
-	ways_title.text = "Controls"
-	ways_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ways_row.add_child(ways_title)
-	var ways := OptionButton.new()
-	for way: String in ["Click to walk", "Behind you", "Overhead"]:
-		ways.add_item(way)
-	ways.focus_mode = Control.FOCUS_NONE
-	ways.custom_minimum_size.x = 108.0
-	ways.item_selected.connect(func(index: int) -> void: graphics_changed.emit("controls", index))
-	ways_row.add_child(ways)
-	page.add_child(ways_row)
-	_graphics.controls = ways
 	var cap_row := HBoxContainer.new()
 	var cap_title := Label.new()
 	cap_title.text = "Frame limit"
@@ -359,7 +345,6 @@ func show_graphics(values: Dictionary) -> void:
 	for name: String in ["fullscreen", "vsync", "see_through", "camera_kick"]:
 		(_graphics[name] as CheckBox).set_pressed_no_signal(values.get(name, false))
 	(_graphics.frame_cap as OptionButton).select(maxi(FRAME_CAPS.find(values.frame_cap), 0))
-	(_graphics.controls as OptionButton).select(values.get("controls", 0))
 	(_graphics.camera_speed as HSlider).set_value_no_signal(values.camera_speed)
 	_speed_label.text = "%d%%" % values.camera_speed
 	for name: String in _readouts:

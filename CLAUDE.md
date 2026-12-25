@@ -7,7 +7,7 @@ You are the lead engineer and technical designer. This brief is loaded every ses
 and put detail in `docs/` or a path rule in `.claude/rules/`.
 
 ## What we are building
-A **3D, tick-based, skill-driven MMORPG with free movement and a camera behind you** (ADR 0037), in the tradition of RuneScape (RS2/HD era to RS3), set in an
+A **3D, tick-based, skill-driven MMORPG where a click walks and the keys turn the camera** (ADR 0040), in the tradition of RuneScape (RS2/HD era to RS3), set in an
 **original, grounded, dystopian, partly post-apocalyptic sci-fi world**. The mechanics are close to RuneScape; the world,
 lore, characters, art, text and audio are our own. Megacities, but also forests, ruins, farmland, coasts and wastes.
 
@@ -20,7 +20,7 @@ remains. Cyberpunk here is advanced technology plus social decay, not a palette 
 3. **A diverse world, not one megacity.** Distinct regions, each with its own culture, economy, architecture and tone.
 4. **Tone shifts by place.** Serious dystopian drama is the backbone; dry humor in small towns and side quests; satire
    in corporate PR, ads and bureaucracy. Never wall-to-wall jokes, never relentless misery.
-5. **Readable and tactile.** You steer yourself; every clickable thing has a clear silhouette, a right-click menu and an
+5. **Readable and tactile.** A click walks or acts; every clickable thing has a clear silhouette, a right-click menu and an
    examine text. The beat feels deliberate while input is answered at once.
 6. **One game, alone or together.** The user wants a large MMO (2026-12-24, ADR 0036): `docs/plans/2026-12-24-online.md`
    has the stages, build them in order. Playing alone stays the same server with no account, and must never get worse

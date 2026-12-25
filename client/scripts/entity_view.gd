@@ -615,17 +615,14 @@ func on_foot() -> bool:
 
 var _feet: Variant = null  # as `on_foot` found it
 
-## Off the ground by `height`, and leaning `lean` radians (east, north).
-func set_air(height: float, lean: Vector2) -> void:
-	if height == _air and lean == _lean:
+## Leaning `to` radians (east, north).
+func lean(to: Vector2) -> void:
+	if to == _lean:
 		return
-	_air = height
-	_lean = lean
-	_character.position.y = height
-	var over := Vector3(lean.x, 0.0, -lean.y).rotated(Vector3.UP, -rotation.y)
+	_lean = to
+	var over := Vector3(to.x, 0.0, -to.y).rotated(Vector3.UP, -rotation.y)
 	_character.rotation = Vector3(over.z, 0.0, -over.x)
 
-var _air := 0.0
 var _lean := Vector2.ZERO
 
 func working() -> bool:

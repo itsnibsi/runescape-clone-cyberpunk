@@ -1,13 +1,13 @@
 ---
 status: playtest
 milestone: m4
-depends: [2026-12-24-free-movement.md]
+depends: []
 updated: 2026-12-24
 ---
 # Active combat: read the blow, answer it, punish it
 
-Status: asked for and approved ahead by the user, 2026-12-24 ("make action and combat more reactive and active. Then finish it"). It takes over
-step 4 of `2026-12-24-free-movement.md`. The choices below are Claude's, logged in `decision-log.md`, and easy to reverse.
+Status: asked for and approved ahead by the user, 2026-12-24 ("make action and combat more reactive and active. Then finish it"). It took over
+a step of the free movement plan (in git). The choices below are Claude's, logged in `decision-log.md`, and easy to reverse.
 
 ## Goal
 Today a fight runs itself: pick a target, stand near it, and dice decide. Only the floor sweeper asks anything of you. After this, every creature

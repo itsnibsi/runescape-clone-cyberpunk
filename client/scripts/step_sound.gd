@@ -44,30 +44,26 @@ static func kind_of(letter: String) -> String:
 		return "soft"
 	return "loose" if letter == Surfaces.ALL.gravel.letter else "hard"
 
-## `at` is where someone is now, off the ground by `height`; `ground` says what letter a tile has.
-func walk(id: int, at: Vector3, height: float, ours: bool, ground: Callable, delta: float) -> void:
+## `at` is where someone is now; `ground` says what letter a tile has.
+func walk(id: int, at: Vector3, ours: bool, ground: Callable, delta: float) -> void:
 	var was: Array = _were.get(id, [])
 	if was.is_empty():
-		_were[id] = [at, 0.0, height]
+		_were[id] = [at, 0.0]
 		return
 	var gone := Vector2(at.x - was[0].x, at.z - was[0].z).length()
-	var landed: bool = was[2] > 0.0 and height <= 0.0
 	was[0] = at
-	was[2] = height
 	if gone > LEAP:
-		return
-	if height > 0.0:
 		return
 	was[1] += gone
 	var far := RUN_STEP if gone / maxf(delta, 0.001) > RUNS else WALK_STEP
 	if gone < 0.0005:
 		was[1] = far * 0.5  # the first step comes soon after setting off
-	if was[1] < far and not landed:
+	if was[1] < far:
 		return
 	was[1] = 0.0
 	if ours:
 		steps += 1
-	_play(kind_of(ground.call(at)), at, (OURS_DB if ours else THEIRS_DB) + (5.0 if landed else 0.0))
+	_play(kind_of(ground.call(at)), at, OURS_DB if ours else THEIRS_DB)
 
 func forget(id: int) -> void:
 	_were.erase(id)

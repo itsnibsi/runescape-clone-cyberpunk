@@ -11,8 +11,8 @@ database in Godot's user data directory (`-- --db=<path>` overrides). The server
 `target/debug/server[.exe]`, content to `content/` (`-- --server=`, `-- --content=`). A second instance joins its own
 server; for two players in one world run `server` yourself and use `GameConnection.connect_to`.
 
-Controls (`docs/design/interaction.md`, Steering): `WASD` and `QE` move, right-drag steers, left-drag looks, `F` uses, `Tab` targets, `V` dodges,
-`Space` jumps, `R` runs or walks; left click does the first option, right click opens the menu, scroll zooms, `M` opens the world map (keys can be
+Controls (`docs/design/interaction.md`): `WASD`, the arrows or a middle-drag turn the camera, `F` uses, `Tab` targets, `Space` dodges, `C` parries,
+`R` runs or walks; left click walks or does the first option, right click opens the menu, scroll zooms, `M` opens the world map (keys can be
 rebound in Settings). Minimap: click walks, scroll zooms, the compass faces north, the orb toggles run. `Enter` chats,
 `Esc` leaves chat or opens the Esc screen (Edit interface). `F1` cycles the dev view (compact, full, off); `F2`, `::help`
 or Esc > Help lists dev commands. Inventory: drag moves, left click does the first option, right click lists all.

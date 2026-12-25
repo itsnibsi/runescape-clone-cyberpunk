@@ -469,17 +469,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		mouse_look.press(MOUSE_BUTTON_LEFT, event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		mouse_look.press(MOUSE_BUTTON_RIGHT, event.position)
-	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("jump", event):
-		if rig.controls != rig.BEHIND:
-			dodge()  # the jump is only for show, and only behind us
-		else:
-			steering.jump()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("dodge", event):
 		dodge()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("parry", event):
 		parry()
-	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("autorun", event):
-		steering.autorun = not steering.autorun
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("interact", event):
 		interact()
 	elif event is InputEventKey and event.pressed and not event.echo and binds.matches("target", event):
@@ -745,8 +738,6 @@ func _apply_preferences() -> void:
 	for name: String in DisplayPrefs.DEFAULTS:
 		var usual: Variant = DisplayPrefs.DEFAULTS[name]
 		graphics[name] = DisplayPrefs.clean(name, preferences.read("graphics", name, usual))
-		if name == "controls" and "--overhead" in OS.get_cmdline_user_args():
-			graphics[name] = rig.OVERHEAD  # to try it, or take its picture, without keeping it
 		# Of the display only what was changed is applied: the window is otherwise left as it was opened.
 		if graphics[name] != usual or name.ends_with("volume"):
 			DisplayPrefs.apply(name, graphics[name], rig)
@@ -1093,27 +1084,16 @@ func click_at(pos: Vector2) -> bool:
 	stop_using()
 	return _walk(tile_at_screen(pos))
 
-## A click of the mouse on the world. On open ground it walks there, or with the controls that do not, lets go of the
-## target. Returns "walk" if it set us walking to a spot.
-func click_world(pos: Vector2) -> String:
-	if rig.overhead:
-		var first: Dictionary = _pointed(pos)[0]
-		if first.kind == "option" and perform(first):
-			if first.target.kind == "npc" and _attacking == first.target.id:
-				steering.strike(views[first.target.id].position)
-			return ""
-	var kind: String = _entries_at(pos)[0].kind
-	if rig.clicks or using.size() > 0 or Phone.touch() or kind == "option":
-		var went := click_at(pos)
-		return "walk" if went and kind == "walk" else ""
-	combat_hud.forget()
-	return ""
+## A click of the mouse on the world. Whether it set us walking to a spot.
+func click_world(pos: Vector2) -> bool:
+	var ground: bool = _entries_at(pos)[0].kind == "walk"
+	return click_at(pos) and ground
 
 ## Go on towards the pointer: the left button is held on the ground.
 func lead_to(tile: Vector2i) -> void:
 	_walk(tile)
 
-## We have set off by steering: what was being walked to is off.
+## We have thrown ourselves aside: what was being walked to is off.
 func steered_off() -> void:
 	stop_using()
 	departures.close()
@@ -1139,18 +1119,12 @@ func attack_target() -> bool:
 func fight_with(ability: int) -> void:
 	if not abilities.by_id(ability).get("targeted", false):
 		return
-	if rig.overhead:
-		var meant: int = near_action.foe_by(pointer()) if pointer_in_world(pointer()) else -1
-		if meant >= 0 and meant != combat_hud.target:
-			combat_hud.choose(meant)
 	if combat_hud.target < 0:
 		var foe: int = near_action.nearest_foe()
 		if foe >= 0:
 			combat_hud.choose(foe)
 	if combat_hud.target != _attacking:
 		attack_target()
-	if rig.overhead and views.has(combat_hud.target):
-		steering.strike(views[combat_hud.target].position)
 
 ## Set against a blow. Shown at once; the server says whether it turned one.
 func parry() -> void:
@@ -1161,13 +1135,13 @@ func parry() -> void:
 	conn.parry()
 
 var _attacking := -1  # whom we last set about
-## With the click controls a dodge out of a fight goes back in once the blow has landed: to whom, or -1.
+## A dodge out of a fight goes back in once the blow has landed: to whom, or -1.
 var _go_back_to := -1
 
 func dodge() -> void:
 	var left: int = steering.dodges
 	steering.dodge()
-	if rig.clicks and steering.dodges < left and npcs.has(_attacking):
+	if steering.dodges < left and npcs.has(_attacking):
 		_go_back_to = _attacking
 
 func _go_back() -> void:
@@ -1198,16 +1172,6 @@ func _entries_at(pos: Variant) -> Array:
 	if using.is_empty():
 		return Interaction.entries(targets, walkable)
 	return Interaction.use_entries(targets, walkable, using.slot, using.name)
-
-## The same, but overhead a click beside an enemy, with nothing to do right under it, is meant for the enemy.
-func _pointed(pos: Variant) -> Array:
-	var entries := _entries_at(pos)
-	if pos == null or not rig.overhead or not using.is_empty() or entries[0].kind == "option":
-		return entries
-	var foe: int = near_action.foe_by(pos)
-	if foe < 0 or npcs[foe].options[0] != "Attack":
-		return entries
-	return [{"kind": "option", "target": _npc_target(foe, views[foe].bounds()), "option": 0}] + entries
 
 ## We are on a Line tram: carried to the end of the line, taking no orders.
 var riding := false
@@ -1692,7 +1656,7 @@ func _hear_steps(own: int, at: Vector3, delta: float) -> void:
 			continue
 		if views[id].riding or not views[id].on_foot():
 			continue
-		step_sound.walk(id, there, steering.height if id == own else 0.0, id == own, _ground_letter, delta)
+		step_sound.walk(id, there, id == own, _ground_letter, delta)
 
 func _ground_letter(at: Vector3) -> String:
 	return map.ground_letter(TileSpace.to_tile(at), plane)
@@ -1707,7 +1671,7 @@ func _remove_view(id: int) -> void:
 		step_sound.forget(id)
 
 func _update_hover() -> void:
-	hover_at(null if _pointer_gone or mouse_look.dragging() else pointer())
+	hover_at(null if _pointer_gone else pointer())
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
 		tooltip.hide()  # turning the camera
 
@@ -1725,7 +1689,7 @@ func _over_dialogue(point: Vector2) -> bool:
 ## Highlight and tooltip for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
 	var in_world: bool = pos != null and pointer_in_world(pos)
-	var entries := _pointed(pos if in_world else null)
+	var entries := _entries_at(pos if in_world else null)
 	var first: Dictionary = entries[0]
 	var acting: bool = first.kind == "option" or first.kind == "useon"
 	Cursors.point(("Use" if first.kind == "useon" else str(first.get("verb", ""))) if acting else "")

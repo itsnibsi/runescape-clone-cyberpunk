@@ -12,13 +12,14 @@ extends "res://scripts/play_bot.gd"
 ##   at 2.5 do Hand in Build board   any step of `play_bot.gd`, that long into the shot
 ##   hide me                    the player is not in the picture
 ##   interface                  filmed as it is played: the interface shows and the game keeps its own camera (`look`)
-##   bare                       as `interface`, with the interface put away: running about by `hold` and `steer`
+##   bare                       as `interface`, with the interface put away: running about by `ahead` and `turn`
 ##   evade                      a marked blow is dodged with the key, half a second after the mark
 ##   parry                      an aimed blow is turned as its tile flashes, and a wide one is dodged; the body answers, not the camera
 ##   marks                      the numbers and bars over fighters stay in a picture without the interface
 ##   handheld 0.5               the camera is held by someone: how many degrees it wanders
 ##   blur 0.08                  what is nearer or further than what it looks at goes soft; more is softer
-##   at 1 face 90               turned that way at once (0 north, 90 east); with `hold W 2` they run where they face
+##   at 1 face 90               turned that way at once (0 north, 90 east); with `at 1 ahead 2` they run that way for 2 s
+##   at 1 turn 57 1.2          the camera and whoever it follows turn that many degrees to the right, over so long; `orbit` turns the camera alone
 ##   rain on, rain off          the weather
 ##   clear                      nothing small flying past the lens; the slow barges stay
 ##   light 1.2                  how much brighter the lens lets the picture be
@@ -76,7 +77,6 @@ func run(args: PackedStringArray) -> void:
 			and world.rig._move == null, 30.0)
 	world.quality.choose(LOOK.merged({"film": 0, "lamp_shadows": 0, "ao": 1, "aa": 1}, true) if "--plain" in args else LOOK)
 	_exposure = world._env.tonemap_exposure
-	world.rig.controls = world.rig.BEHIND  # the scenes steer by heading
 	world.rig.locked = true
 	_put_away()
 	for shot: Dictionary in shots:
@@ -102,14 +102,10 @@ func _on_news(event: Dictionary) -> void:
 			_parry(event.id)
 		else:
 			await _wait(event.seconds - 0.7)
-			_act("hold S 0.5")
-			await _wait(0.05)
-			_act("key V")
+			world.steering.dodge(-_way())
 	if _clock >= 0.0 and event.type == "wind_up" and _scene.evade:
 		await _wait(0.5)
-		_act("hold E 0.6")
-		await _wait(0.05)
-		_act("key V")
+		world.steering.dodge(Vector2(_way().y, -_way().x))
 
 func _over(why: String) -> void:
 	if world != null:
@@ -170,6 +166,8 @@ func _roll(shot: Dictionary) -> String:
 		for notice: Node in world.notices._stack.get_children():
 			notice.queue_free()
 	_scene = shot
+	_ahead = 0.0
+	_turning = {}
 	for flying: Array in world._horizon._crossing.slice(0, world._horizon.DRONES) + world._horizon._bats:
 		(flying[0] as Node3D).visible = not shot.clear
 	for lanes: Node in world.find_children("*", "MultiMeshInstance3D", true, false):
@@ -228,8 +226,7 @@ func _act(step: String) -> void:
 	if step.begins_with("do "):
 		why = _ask_for(step.trim_prefix("do "))
 	elif step.begins_with("face "):
-		world.steering.heading = deg_to_rad(float(step.get_slice(" ", 1)))
-		world.steering._lost = false
+		_face(deg_to_rad(float(step.get_slice(" ", 1))))
 	elif step.begins_with("walk ") or step.begins_with("run "):
 		var to := _tile(step.get_slice(" ", 1))
 		conn.walk_to(to.x, to.y, step.begins_with("run"))
@@ -237,6 +234,45 @@ func _act(step: String) -> void:
 		why = await _step(step)
 	if not why.is_empty():
 		print("FILM_PROBLEM `%s`: %s" % [step, why])
+
+## The steps only a film has, before those of the play bot.
+func _step(step: String) -> String:
+	var words := step.split(" ", false)
+	match words[0]:
+		"ahead":
+			_ahead = float(words[1])
+		"turn", "orbit":
+			_turning = {"left": float(words[2]), "speed": deg_to_rad(float(words[1])) / maxf(float(words[2]), 0.01), "body": words[0] == "turn"}
+			if _turning.body:
+				_face(-world.rig.yaw)
+		_:
+			return await super(step)
+	return ""
+
+var _ahead := 0.0  # seconds left to run
+var _turning := {}
+
+## The way we face, as (east, north).
+func _way() -> Vector2:
+	var facing: float = PI - world.views[conn.own_id()].facing()
+	return Vector2(sin(facing), cos(facing))
+
+func _face(heading: float) -> void:
+	world.steering.heading = heading
+	conn.steer_to(conn.entity_position(conn.own_id()), heading)
+
+func _lead(delta: float) -> void:
+	if not _turning.is_empty():
+		var share := minf(delta, _turning.left)
+		_turning.left -= delta
+		world.rig.set_angles(world.rig.yaw - _turning.speed * share, world.rig.pitch)
+		if _turning.body:
+			_face(-world.rig.yaw)
+		if _turning.left <= 0.0:
+			_turning = {}
+	var heading: float = world.steering.heading
+	world.steering.led = Vector2(sin(heading), cos(heading)) * float(conn.steering_rules().run) if _ahead > 0.0 else Vector2.ZERO
+	_ahead -= delta
 
 ## Equip, or eat, without opening the bag.
 func _bag(option: String, name: String) -> String:
@@ -268,6 +304,7 @@ func _ask_for(words: String) -> String:
 func _process(delta: float) -> void:
 	if world == null or _clock < 0.0:
 		return
+	_lead(delta)
 	if _scene.ui:
 		if _scene.bare:
 			_put_away()

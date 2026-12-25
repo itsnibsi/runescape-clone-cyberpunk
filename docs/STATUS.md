@@ -16,8 +16,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   equipment, the skills, the character, the journal, the abilities and the messages are made from `content/ui` and follow it while the
   game runs. **The interface editor** (`F7`, `design/ui-editor.md`) changes them all and waits for your tour. Parked: client performance.
 - **Developer tools** (`plans/2026-12-22-dev-tools.md`): built; Claude played the tour (`playtest.md`, "Played by Claude"), your own is still welcome.
-- **You steer yourself now** (your ask and choices, 2026-12-24; `plans/2026-12-24-free-movement.md`, ADR 0037): classic keys, a camera behind you, F to use,
-  Tab to target, dodge on V, no run energy. Built; waits for your play. Creatures run you down, and no longer dance round someone at a tile's edge. A walk of every reachable tile found nothing to catch on.
+- **Click to walk** is the one set of controls (your choice, 2026-12-25; ADR 0040): RuneScape 3's, with hold to walk, a dodge on `Space` and parry on `C`. Steering by keys and
+  the overhead view are out. Creatures still run you down, and running is free.
 - **Active combat** (your ask, 2026-12-24; `plans/2026-12-24-active-combat.md`): all five steps built. Creatures show heavy blows (orange: turn it with `C`; red
   stripes: get out), a good answer opens them, Shove and Sweep are new, blows and footsteps are heard. Waits for your play.
 - **Towards a large MMO** (your ask, 2026-12-24; `plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built and wait for your play. Others can join over TLS,
@@ -26,7 +26,6 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   round, and behind the core door on floor 1 is a boss for five in a shaft each group has to itself. Next is stage 5, regions in processes of their own.
 - **Two new skills** (`plans/2026-12-24-excavation-bounty.md`): Excavation with its collectors, and Bounty Hunting (contracts from Halka in Brakeman's Cross),
   both to level 15. Built; wait for your play.
-- **Overhead mode** (your ask, `plans/2026-12-25-overhead-mode.md`): Diablo 4's camera and controls as a trial beside the present ones, built. You chose neither (2026-12-25): click to walk comes back.
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,
@@ -48,8 +47,7 @@ bots; never with real people, over a slow line, or for a week untended.
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
 
 ## Waiting for you
-**Play first: click to walk again** (`plans/2026-12-25-click-controls.md`), with dodge and parry kept. On your yes it replaces and deletes "Behind you" and "Overhead".
-**Play, in the order `docs/playtest.md` lists**: fighting back first (the controls are about to change, so leave running about and overhead), the caretaker in the lift shaft, losing your line, trade.
+**Play, in the order `docs/playtest.md` lists**: fighting back first, the caretaker in the lift shaft, losing your line, trade.
 **Watch the trailers** (`world/trailer.md`): which story sells the game?
 **Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.
 **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), and **review** the Dead Tower draft (`world/tower/content.md`).

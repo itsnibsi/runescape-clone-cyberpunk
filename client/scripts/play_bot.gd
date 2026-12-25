@@ -14,8 +14,7 @@ extends Node
 ##   close bank             the window's cross
 ##   goal words | condition | seconds              waits for it, and fails if it does not come
 ##   keep Pry Wire shutter | condition | seconds   does it again whenever idle, as a goal
-##   hold W,D 1.5           steer 300,20 1         keys held down for so long; the right button dragged so far, over so long
-##   orbit 300,20 1         as `steer`, with the left button: the camera goes round
+##   hold W,D 1.5                                  keys held down for so long
 ##   key V                                         a key pressed once
 ##   speed 4                shot name              film that much faster from here; a still for the report
 ##   reflex dodge off       (also `eat`, `fight`; `parry on` turns an aimed blow in place of stepping off it)
@@ -157,10 +156,6 @@ func _step(line: String) -> String:
 		"hold":
 			await _hold(rest.get_slice(" ", 0), float(rest.get_slice(" ", 1)))
 		"key": await _hold(rest, 0.06)
-		"steer", "orbit":
-			var drag := rest.get_slice(" ", 0).split_floats(",")
-			var button := MOUSE_BUTTON_RIGHT if word == "steer" else MOUSE_BUTTON_LEFT
-			await _drag(button, Vector2(drag[0], drag[1]), float(rest.get_slice(" ", 1)))
 		"talk": return await _talk(rest)
 		"goal", "keep":
 			var parts := rest.split("|")
@@ -184,21 +179,6 @@ func _send_key(code: Key, down: bool) -> void:
 	event.pressed = down
 	Input.parse_input_event(event)
 
-func _drag(button: MouseButton, by: Vector2, seconds: float) -> void:
-	var middle := Vector2(SIZE) * Vector2(0.5, 0.4)
-	_send_button(button, middle, true)
-	var began := Time.get_ticks_msec()
-	var done := 0.0
-	while done < 1.0:
-		await get_tree().process_frame
-		var now := clampf((Time.get_ticks_msec() - began) / 1000.0 / seconds, 0.0, 1.0)
-		var move := InputEventMouseMotion.new()
-		move.position = middle
-		move.global_position = middle
-		move.relative = by * (now - done)
-		get_viewport().push_input(move, true)
-		done = now
-	_send_button(button, middle, false)
 
 func _send_button(button: MouseButton, at: Vector2, down: bool) -> void:
 	var event := InputEventMouseButton.new()

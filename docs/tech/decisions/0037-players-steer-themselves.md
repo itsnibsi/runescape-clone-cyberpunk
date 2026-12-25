@@ -1,6 +1,7 @@
 # 0037: Players steer themselves
 
-2026-12-24. Status: accepted. Plan: `docs/plans/2026-12-24-free-movement.md`. How it works in play: `docs/design/interaction.md`.
+2026-12-24. Status: replaced by ADR 0040 on 2026-12-25, except how the server checks a move the client makes at once (`Steer`, `Spot`, the budget, `turn`,
+`Strides`), which the dodge still uses, free running, and how creatures chase.
 
 ## Context
 The user did not like click-to-walk and asked for free movement and a modern camera. After a browser sketch of three schemes they

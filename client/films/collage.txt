@@ -1,5 +1,5 @@
 # The gameplay collage: running about, fighting and working, through the game's own camera. `docs/world/trailer.md` has how to make it.
-# `steer 8,0 0.2` turns the player the way the camera looks before the shot begins.
+# `turn 0 0` turns the player the way the camera looks before the shot begins.
 shot warmup 1
   arrive 33,23
   cmd ::god
@@ -9,18 +9,18 @@ shot market 6
   rain on
   bare
   look 0,10,4.5
-  steer 8,0 0.2
-  at 0 hold W 5.8
-  at 2 steer 200,0 1.2
-  at 4 steer -260,0 1.2
+  turn 0 0
+  at 0 ahead 5.8
+  at 2 turn 57 1.2
+  at 4 turn -74 1.2
 shot canal 6
   arrive 146,25
   rain on
   bare
   look -90,10,5
-  steer 8,0 0.2
-  at 0 hold W 5.8
-  at 4 steer 260,0 1.5
+  turn 0 0
+  at 0 ahead 5.8
+  at 4 turn 74 1.5
 shot tower 6
   arrive 22,60
   cmd ::var footing_band 1
@@ -28,77 +28,74 @@ shot tower 6
   light 1.3
   bare
   look 0,-4,5
-  steer 8,0 0.2
-  at 0 hold W 5.8
-  at 2 key Space
+  turn 0 0
+  at 0 ahead 5.8
 shot acres 6
   arrive 476,12
   bare
   look 90,12,6
-  steer 8,0 0.2
-  at 0 hold W 5.8
-  at 3 steer -240,0 1.6
+  turn 0 0
+  at 0 ahead 5.8
+  at 3 turn -69 1.6
 shot fields 6
   arrive -414,74
   bare
   look 0,10,6
-  steer 8,0 0.2
-  at 0 hold W 5.8
-  at 2.5 key Space
+  turn 0 0
+  at 0 ahead 5.8
 shot deer 6
   arrive -158,33
   light 1.5
   bare
   look -90,10,6
-  steer 8,0 0.2
-  at 0 hold W 5.8
+  turn 0 0
+  at 0 ahead 5.8
 shot coke 6
   arrive 281,46
   bare
   look 0,8,5
-  steer 8,0 0.2
-  at 0 hold W 5.8
-  at 1 steer 260,0 2
+  turn 0 0
+  at 0 ahead 5.8
+  at 1 turn 74 2
 shot city 6
   arrive 938,46
   bare
   look 0,0,5
-  steer 8,0 0.2
-  at 0 hold W 5.8
+  turn 0 0
+  at 0 ahead 5.8
 shot city2 6
   arrive 919,70
   light 1.4
   bare
   look 0,-3,5
-  steer 8,0 0.2
-  at 0 hold W 5.8
+  turn 0 0
+  at 0 ahead 5.8
 shot gate 6
   arrive floor1
   light 1.4
   bare
   look 0,8,6
-  steer 8,0 0.2
-  at 0 hold W 5.8
+  turn 0 0
+  at 0 ahead 5.8
 shot dodge 5
   arrive -414,76
   bare
   look 0,14,4.5
-  steer 8,0 0.2
-  at 0 hold W 4.8
+  turn 0 0
+  at 0 ahead 4.8
   at 0.9 key V
-  at 1.6 key Space
-  at 2.4 hold D 0.4
+  at 2.4 turn 66 0.4
   at 2.5 key V
 shot chase 7
   arrive -414,72
   bare
   look 0,14,6
-  steer 8,0 0.2
+  turn 0 0
   cmd ::spawn feral_dog
   cmd ::spawn feral_dog
   cmd ::spawn feral_dog
-  at 0 hold W 6.8
-  at 1.6 orbit 560,0 2
+  at 0 ahead 6.8
+  at 1.6 orbit 160 2
 shot fight 8
   arrive -414,84
   cmd ::setlevel attack 20
@@ -107,12 +104,12 @@ shot fight 8
   bag Equip Shiv
   interface
   look 0,16,4.5
-  steer 8,0 0.2
+  turn 0 0
   cmd ::adrenaline 100
   cmd ::spawn feral_dog
   at 0 key Tab
   at 0.3 key 1
-  at 1 orbit 300,0 3.5
+  at 1 orbit 86 3.5
   at 1.6 key 2
   at 3 key 4
   at 4.6 key 5
@@ -132,7 +129,7 @@ shot fish 6
   bare
   look 0,14,5
   at 0 do Fish Fishing spot
-  at 1 orbit 340,0 4.5
+  at 1 orbit 97 4.5
 shot salvage 6
   arrive 15,16
   rain on
@@ -141,4 +138,4 @@ shot salvage 6
   bare
   look -60,14,4.5
   at 0 do Salvage Slag heap
-  at 1 orbit -300,0 4.5
+  at 1 orbit -86 4.5

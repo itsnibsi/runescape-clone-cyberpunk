@@ -1,7 +1,6 @@
 extends Node
 ## What the interact key does: the best thing within a few steps in front of us, named beside it with the key. The key
-## does what a left click on it would. `Tab` picks out whom to fight: the nearest to straight ahead, or, seen from
-## overhead, to the pointer.
+## does what a left click on it would. `Tab` picks out whom to fight: the nearest to the pointer.
 
 const Interaction := preload("res://scripts/interaction.gd")
 const HoverTip := preload("res://scripts/ui/hover_tip.gd")
@@ -18,11 +17,8 @@ const TURN_COST := 1.1
 ## Whoever can be fought waits behind what can be used.
 const FOE_COST := 1.5
 const LOOK_EVERY := 0.1
-## `Tab` looks this far, and this wide.
+## `Tab` looks this far.
 const SIGHT := 22.0
-const SIGHT_WIDE := deg_to_rad(75.0)
-## Overhead, a click this near someone is meant for them: a share of the screen's height.
-var pointed := 0.07
 
 var world: Node3D
 ## How far off someone may be for an attack to take them unasked.
@@ -70,7 +66,6 @@ func act() -> bool:
 	best = _look()
 	if best.is_empty() or not world.steering.allowed():
 		return false
-	world.steering.autorun = false
 	return world.perform(_entry())
 
 func _look() -> Dictionary:
@@ -93,7 +88,7 @@ func _look() -> Dictionary:
 			found = target
 	return found
 
-## Pick out the next one that can be fought, the nearest to straight ahead first. Its id, or -1.
+## Pick out the next one that can be fought, the nearest to the pointer first. Its id, or -1.
 func next_foe() -> int:
 	var foes := _foes(SIGHT)
 	if foes.is_empty():
@@ -106,18 +101,13 @@ func next_foe() -> int:
 	_passed.append(fresh[0][1])
 	return fresh[0][1]
 
-## Whom an attack with nobody picked out is for: the nearest to straight ahead within a short run. An id, or -1.
+## Whom an attack with nobody picked out is for: the nearest to the pointer within a short run. An id, or -1.
 func nearest_foe() -> int:
 	var foes := _foes(CLOSE)
 	return -1 if foes.is_empty() else foes[0][1]
 
-## Who can be fought nearest to `at` on the screen, if a click there is meant for them. An id, or -1.
-func foe_by(at: Vector2) -> int:
-	var foes := _by_pointer(SIGHT, at)
-	return foes[0][1] if not foes.is_empty() and foes[0][0] <= pointed * get_viewport().get_visible_rect().size.y else -1
-
-## Who can be fought within `reach`, as [pixels from `at`, id], the nearest first.
-func _by_pointer(reach: float, at: Vector2) -> Array:
+## Who can be fought within `reach`, as [pixels from the pointer, id], the nearest first.
+func _foes(reach: float) -> Array:
 	var own: int = world.conn.own_id()
 	if not world.views.has(own):
 		return []
@@ -127,27 +117,7 @@ func _by_pointer(reach: float, at: Vector2) -> Array:
 			continue
 		var box: AABB = world.views[id].bounds()
 		if _away(world.views[own].position, box) <= reach and not world.rig.camera.is_position_behind(box.get_center()):
-			foes.append([world.rig.camera.unproject_position(box.get_center()).distance_to(at), id])
-	foes.sort()
-	return foes
-
-## Who can be fought within `reach` and before us, as [how far out of the way, id], the likeliest first.
-func _foes(reach: float) -> Array:
-	if world.rig.controls != world.rig.BEHIND:
-		return _by_pointer(reach, world.pointer())
-	var own: int = world.conn.own_id()
-	if not world.views.has(own):
-		return []
-	var here: Vector3 = world.views[own].position
-	var foes := []
-	for id: int in world.npcs:
-		if not world.npcs[id].options.has("Attack") or not world.views.has(id):
-			continue
-		var box: AABB = world.views[id].bounds()
-		var away := _away(here, box)
-		var off := absf(wrapf(_way(here, box) + world.rig.yaw, -PI, PI))
-		if away <= reach and off <= SIGHT_WIDE:
-			foes.append([away * (1.0 + off), id])
+			foes.append([world.rig.camera.unproject_position(box.get_center()).distance_to(world.pointer()), id])
 	foes.sort()
 	return foes
 

@@ -207,5 +207,5 @@ has no effect; rag, empty tin and bone have no use; several market people cannot
 - A search box in the window finds names only; no categories.
 - One generic container message in the protocol for bank, shop and inventory (rework, cut 8): when a script needs to show a container the engine has no message for.
 
-## Overhead mode, if it wins (2026-12-25)
-- Aimed shots that can miss, holding the left button to run, gamepad, larger packs of creatures, roofs made to be seen from above.
+## Controls (2026-12-25)
+- More ability bars, one-tap menus, a free camera, a gamepad, aimed shots that can miss, larger packs of creatures.

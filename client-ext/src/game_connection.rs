@@ -1339,12 +1339,11 @@ impl GameConnection {
         }
     }
 
-    /// What steering goes by: `run` and `back` in tiles a second, and the `dodges` there are, each back in `refill` seconds.
+    /// What steering goes by: `run` in tiles a second, and the `dodges` there are, each back in `refill` seconds.
     #[func]
     fn steering_rules() -> VarDictionary {
         vdict! {
             "run" => steer::RUN_SPEED,
-            "back" => steer::BACK_SPEED,
             "dodges" => i64::from(steer::DODGE_CHARGES),
             "refill" => Duration::from_millis(steer::DODGE_REFILL_TICKS * TICK_MS).as_secs_f32(),
         }
