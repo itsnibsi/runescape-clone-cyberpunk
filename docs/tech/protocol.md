@@ -73,6 +73,11 @@ task, not the tick. A connection whose outbound queue is full or whose write sta
   by `PutOff`), and the standing is read again after a wait in the queue.
 - **Parcels:** everything the server has for a connection in one tick is written at once, still as separate frames.
 
+## Internal realm channel (stage 5, separate)
+Gate <-> region processes use a different, versioned length-prefixed JSON frame (`server/src/realm/proto.rs`, `wire.rs`,
+`REALM_PROTO`). It carries admit/release, forwarded client/server frames, and (planned) save/handover messages. It is not
+the client protocol: do not mix the two. Bump `REALM_PROTO` on breaking changes.
+
 ## Changing the protocol
 - postcard encodes enum variants by **index**, so message enums are **append-only**: new variants go last; never reorder,
   remove or change a field's type.

@@ -35,3 +35,4 @@ Goal: one realm, several region processes, players cross borders without a new l
 
 ## Log
 - 2026-12-25: step 1 done — `content/regions.toml` (west/mid/east split by x), `shared/src/regions.rs` (lookup/borders/coverage validation), schema + `content-check` validation; no behaviour change.
+- 2026-12-25: step 2 started — `server/src/realm/{proto,wire}.rs` internal framed channel (hello/admit/forward/disconnect/release) + tests; ADR 0043 drafted; protocol doc note. Gate/region runtime wiring and parity integration test still to do.

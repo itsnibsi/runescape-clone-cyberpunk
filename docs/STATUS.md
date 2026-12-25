@@ -13,7 +13,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 - **The Dead Tower** (`world/tower/pitch.md`): the town, floor 1 and the boss for five in the lift shaft stand; things "appear when" (`design/maps.md`).
 - **Click to walk** is the one set of controls (ADR 0040), running is free.
 - **Towards a large MMO** (`plans/2026-12-24-online.md`, ADR 0036): stages 1 to 4 of 6 are built: joining over TLS, whispers, parties, trade, the Exchange, running a realm (ADR 0038), group
-  play (ADR 0039). Stage 5 is in progress (`plans/2026-12-25-online-stage-5.md`): step 1 (region map/config, no behaviour change) done.
+  play (ADR 0039). Stage 5 in progress (`plans/2026-12-25-online-stage-5.md`): step 1 done; step 2 started (realm channel proto/wire + ADR 0043, gate runtime still to wire).
 - **Skills:** the gathering and making skills, Excavation with its collectors, and Bounty Hunting (`design/skills.md`).
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.

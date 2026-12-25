@@ -14,6 +14,7 @@ pub mod numbers;
 pub mod online;
 pub mod persist;
 pub mod ranks;
+pub mod realm;
 pub mod repro;
 pub mod scenario;
 #[cfg(test)]
