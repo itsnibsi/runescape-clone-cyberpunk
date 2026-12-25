@@ -884,6 +884,75 @@ func _from_above(world: Node3D, conn: Node) -> String:
 	var thrown: Vector2 = conn.entity_position(own) - stood
 	if thrown.x < 1.0 or absf(thrown.y) > 0.4:
 		return "a dodge towards a cursor to the east went %s" % thrown
+	return await _by_cursor(world, conn)
+
+## Overhead, of two dogs the one by the pointer is marked and set upon, by a click beside it and by an ability; what is
+## right under the pointer comes first; and the right button opens the menu at once.
+func _by_cursor(world: Node3D, conn: Node) -> String:
+	await _stand_at(world, conn, Vector2i(48, 50))
+	var before: Array = world.npcs.keys()
+	conn.say("::god")
+	conn.say("::spawn feral_dog 2")
+	var dogs := func() -> Array:
+		return world.npcs.keys().filter(func(id: int) -> bool:
+			return not id in before and world.npcs[id].name == "Feral dog" and world.views.has(id))
+	if not await _until(func() -> bool: return dogs.call().size() >= 2):
+		return "two dogs were not made: %s" % [world.messages.lines().slice(-2)]
+	await _pause()
+	var size: Vector2 = world.get_viewport().get_visible_rect().size
+	for go in 2:
+		var pack: Array = dogs.call()
+		if pack.size() < 2:
+			return "a dog went before the check was done"
+		var dog: int = pack[go]
+		var on: Vector2 = world.rig.camera.unproject_position(world.views[dog].bounds().get_center())
+		world.pointer_put = on
+		if world.near_action.foe_by(on) != dog:
+			return "the pointer on one dog means %s" % world.near_action.foe_by(on)
+		if world.near_action.foe_by(on + Vector2(0.0, size.y * 0.5)) >= 0:
+			return "a pointer half a screen away means a dog"
+		if go == 0:
+			world.click_world(on)
+		else:
+			var hits: Array = world.abilities.list.filter(func(a: Dictionary) -> bool: return a.get("targeted", false))
+			world.fight_with(hits[0].id)
+		if world._attacking != dog:
+			return "%s by the pointer set upon %s, not %s" % ["a click" if go == 0 else "an ability", world._attacking, dog]
+	# Beside a dog and on nothing: the click is meant for it. On something to use: it is not.
+	var near: int = dogs.call()[0]
+	var middle: Vector2 = world.rig.camera.unproject_position(world.views[near].bounds().get_center())
+	var bare: Variant = null
+	for step in 24:
+		var at: Vector2 = middle + Vector2.from_angle(step * TAU / 24.0) * size.y * 0.06
+		if world._entries_at(at)[0].kind != "option" and world.near_action.foe_by(at) >= 0:
+			bare = at
+			break
+	if bare == null or world._pointed(bare)[0].get("target", {}).get("name", "") != "Feral dog":
+		return "a click just beside a dog (%s) is not meant for it" % [bare]
+	_press(world, bare, MOUSE_BUTTON_RIGHT)
+	if not world.menu.visible:
+		return "the right button did not open the menu"
+	world.menu.close()
+	conn.say("::spawn clear")
+	await _stand_at(world, conn, Vector2i(22, 12))
+	conn.say("::spawn feral_dog")
+	if not await _until(func() -> bool: return world.near_action.foe_by(size / 2.0) >= 0 or not dogs.call().is_empty()):
+		return "no dog was made by the heap"
+	await _pause()
+	var heaps: Array = world.map.targets().filter(func(t: Dictionary) -> bool: return t.name == "Slag heap")
+	heaps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var me: Vector3 = world.views[conn.own_id()].position
+		return a.bounds.get_center().distance_to(me) < b.bounds.get_center().distance_to(me))
+	var heap: Vector2 = world.rig.camera.unproject_position(heaps[0].bounds.get_center())
+	var share: float = world.near_action.pointed
+	world.near_action.pointed = 2.0  # every enemy in sight counts as beside the pointer
+	var meant: bool = world.near_action.foe_by(heap) >= 0
+	var first: Dictionary = world._pointed(heap)[0]
+	world.near_action.pointed = share
+	if not meant or first.get("target", {}).get("name", "") != "Slag heap":
+		return "with a dog about (%s), a click on a slag heap is for %s" % [meant, first.get("target", {}).get("name", first.kind)]
+	conn.say("::spawn clear")
+	conn.say("::god")
 	return ""
 
 ## The minimap: its geometry, its picture, and what its clicks do. Returns what went wrong, or an empty string.

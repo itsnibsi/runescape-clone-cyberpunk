@@ -747,6 +747,8 @@ func _apply_preferences() -> void:
 	for name: String in DisplayPrefs.DEFAULTS:
 		var usual: Variant = DisplayPrefs.DEFAULTS[name]
 		graphics[name] = DisplayPrefs.clean(name, preferences.read("graphics", name, usual))
+		if name == "overhead" and "--overhead" in OS.get_cmdline_user_args():
+			graphics[name] = true  # to try it, or take its picture, without keeping it
 		# Of the display only what was changed is applied: the window is otherwise left as it was opened.
 		if graphics[name] != usual or name.ends_with("volume"):
 			DisplayPrefs.apply(name, graphics[name], rig)
@@ -1098,6 +1100,12 @@ func click_at(pos: Vector2) -> bool:
 
 ## A click of the mouse on the world. On open ground it lets go of the target; it walks there only if that is asked for.
 func click_world(pos: Vector2) -> void:
+	if rig.overhead:
+		var first: Dictionary = _pointed(pos)[0]
+		if first.kind == "option" and perform(first):
+			if first.target.kind == "npc" and _attacking == first.target.id:
+				steering.strike(views[first.target.id].position)
+			return
 	if click_to_walk or using.size() > 0 or Phone.touch() or _entries_at(pos)[0].kind == "option":
 		click_at(pos)
 	else:
@@ -1129,12 +1137,18 @@ func attack_target() -> bool:
 func fight_with(ability: int) -> void:
 	if not abilities.by_id(ability).get("targeted", false):
 		return
+	if rig.overhead:
+		var meant: int = near_action.foe_by(pointer()) if pointer_in_world(pointer()) else -1
+		if meant >= 0 and meant != combat_hud.target:
+			combat_hud.choose(meant)
 	if combat_hud.target < 0:
 		var foe: int = near_action.nearest_foe()
 		if foe >= 0:
 			combat_hud.choose(foe)
 	if combat_hud.target != _attacking:
 		attack_target()
+	if rig.overhead and views.has(combat_hud.target):
+		steering.strike(views[combat_hud.target].position)
 
 ## Set against a blow. Shown at once; the server says whether it turned one.
 func parry() -> void:
@@ -1162,6 +1176,16 @@ func _entries_at(pos: Variant) -> Array:
 	if using.is_empty():
 		return Interaction.entries(targets, walkable)
 	return Interaction.use_entries(targets, walkable, using.slot, using.name)
+
+## The same, but overhead a click beside an enemy, with nothing to do right under it, is meant for the enemy.
+func _pointed(pos: Variant) -> Array:
+	var entries := _entries_at(pos)
+	if pos == null or not rig.overhead or not using.is_empty() or entries[0].kind == "option":
+		return entries
+	var foe: int = near_action.foe_by(pos)
+	if foe < 0 or npcs[foe].options[0] != "Attack":
+		return entries
+	return [{"kind": "option", "target": _npc_target(foe, views[foe].bounds()), "option": 0}] + entries
 
 ## We are on a Line tram: carried to the end of the line, taking no orders.
 var riding := false
@@ -1657,7 +1681,7 @@ func _remove_view(id: int) -> void:
 		step_sound.forget(id)
 
 func _update_hover() -> void:
-	hover_at(null if _pointer_gone or mouse_look.dragging() else get_viewport().get_mouse_position())
+	hover_at(null if _pointer_gone or mouse_look.dragging() else pointer())
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
 		tooltip.hide()  # turning the camera
 
@@ -1675,7 +1699,7 @@ func _over_dialogue(point: Vector2) -> bool:
 ## Highlight and tooltip for a screen position (null for none).
 func hover_at(pos: Variant) -> void:
 	var in_world: bool = pos != null and pointer_in_world(pos)
-	var entries := _entries_at(pos if in_world else null)
+	var entries := _pointed(pos if in_world else null)
 	var first: Dictionary = entries[0]
 	var acting: bool = first.kind == "option" or first.kind == "useon"
 	Cursors.point(("Use" if first.kind == "useon" else str(first.get("verb", ""))) if acting else "")
