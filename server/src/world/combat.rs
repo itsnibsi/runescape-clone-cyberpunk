@@ -27,6 +27,7 @@ use shared::pathfinding::{find_path, find_path_avoiding, find_path_to};
 use shared::protocol::{Effect, EntityMove, HitKind, Pace, ServerMessage};
 use shared::reach::{Footprint, in_reach, line_of_fire};
 use shared::stats::StatId;
+use std::collections::BTreeMap;
 
 /// What every fighter has: health, whom it is fighting, and when it may swing next.
 #[derive(Clone, Debug, Default)]
@@ -48,11 +49,9 @@ pub struct Creature {
     pub bleed: Option<Bleed>,
     /// Until this tick its next hit cannot miss.
     pub sure_until: u64,
-    /// Damage taken from players and from guards since it was last whole, to say whose kill it is.
-    pub from_players: u32,
+    /// Damage taken from each player, by entity id, and from guards since it was last whole: whose kill it is.
+    pub dealt: BTreeMap<u32, u32>,
     pub from_guards: u32,
-    /// Entity id of the last player to hurt it.
-    pub last_player: Option<u32>,
     /// How many swings it has begun, for a script that does something every few.
     pub swings: u32,
     /// The blow it is winding up: it stands still for it.
@@ -255,10 +254,44 @@ impl World {
             c.landing = Some((tick, mark.reach == 0));
             return true;
         }
+        if mark.reach > 0 {
+            // It comes down all the same, on whoever else is there.
+            c.landing = Some((tick, false));
+        }
         if mark.slipped && mark.target == target {
             self.open(id, target);
         }
         false
+    }
+
+    /// The players under the blow `id` is winding up, by id.
+    pub(super) fn marked(&self, id: u32) -> Vec<u32> {
+        let Some(mark) = self.creature(id).and_then(|c| c.mark) else {
+            return Vec::new();
+        };
+        let under = self.players.values().filter(|p| mark.covers(p.pos));
+        under.map(|p| p.id.0).collect()
+    }
+
+    /// Once a beat, a creature that mends itself does so in the middle of a fight too.
+    fn stage_mending(&mut self) {
+        if !self.tick.is_multiple_of(TICKS_PER_BEAT) {
+            return;
+        }
+        let mut mended = Vec::new();
+        for (&id, npc) in &mut self.npcs {
+            let Some(fight) = npc.scene.life.fight.as_ref().filter(|f| f.mends > 0) else {
+                continue;
+            };
+            let c = &mut npc.creature;
+            if c.target.is_some() && c.health < fight.health {
+                c.health = c.health.saturating_add(fight.mends).min(fight.health);
+                mended.push(id);
+            }
+        }
+        for id in mended {
+            self.tell_health(id);
+        }
     }
 
     /// `id` has been answered well by `by`: it reels, and they are the better for it.
@@ -764,6 +797,7 @@ impl World {
         ids.extend(self.npcs.keys());
         ids.sort_unstable();
         self.stage_bleeds(&ids);
+        self.stage_mending();
         for &id in &ids {
             self.drop_stale_abilities(id);
             if self.use_self_ability(id) {
@@ -986,25 +1020,6 @@ impl World {
         damage
     }
 
-    /// Remember who hurt an NPC: a kill that was mostly a guard's work leaves nothing.
-    fn credit(&mut self, attacker: u32, target: u32, damage: u32) {
-        let player = self.players.contains_key(&PlayerId(attacker));
-        let guard = self
-            .npcs
-            .get(&attacker)
-            .and_then(|n| n.scene.life.fight.as_ref())
-            .is_some_and(|f| f.guard);
-        let Some(npc) = self.npcs.get_mut(&target) else {
-            return;
-        };
-        if player {
-            npc.creature.from_players += damage;
-            npc.creature.last_player = Some(attacker);
-        } else if guard {
-            npc.creature.from_guards += damage;
-        }
-    }
-
     /// Choose which skill hits train; a number that is no style is ignored.
     pub(super) fn set_combat_style(&mut self, id: PlayerId, style: u8) {
         if let Some(var) = self.combat_style
@@ -1041,23 +1056,16 @@ impl World {
         let fell_at = npc.pos;
         let mut credited = None;
         if let Some(fight) = npc.scene.life.fight.clone() {
-            // The drop is the killer's, or the player's whom a guard helped out.
-            let by = if self.players.contains_key(&PlayerId(killer)) {
-                Some(killer)
-            } else {
-                npc.creature.last_player
-            };
-            let owner = by.and_then(|p| self.players.get(&PlayerId(p)).map(|p| p.character_id));
-            if let Some(by) = by {
+            let whose = self.credited(&npc.creature, &fight, npc.pos);
+            for &by in &whose {
                 self.tally(PlayerId(by), self.record.felled);
             }
-            if npc.creature.from_guards <= npc.creature.from_players {
-                credited = by.map(|by| (by, npc.scene.clone()));
-                for stack in self.roll_drops(&fight) {
-                    self.lay_drop(npc.pos, stack, owner);
-                }
+            if npc.creature.from_guards <= npc.creature.dealt_by_players() {
+                self.share_out(&fight, &whose, npc.pos);
+                credited = Some((whose, npc.scene.clone()));
             }
-            let spawned = self.spawned.remove(&victim);
+            // Nor does anything come back in a copy, while it stands.
+            let spawned = self.spawned.remove(&victim) || fell_at.copy() != 0;
             let wait = u64::from(fight.respawn) * TICKS_PER_BEAT;
             npc.creature = Creature {
                 health: fight.health,
@@ -1067,7 +1075,9 @@ impl World {
             npc.pos = npc.scene.pos;
             npc.busy = 0;
             // One made to order is gone for good.
-            if !spawned {
+            if spawned {
+                self.timers.retain(|(id, _), _| *id != victim);
+            } else {
                 self.respawning.push(Respawn {
                     at: self.tick + wait,
                     id: victim,
@@ -1078,8 +1088,10 @@ impl World {
         if let Some(player) = self.players.get(&PlayerId(killer)) {
             self.saves.push(save_of(player));
         }
-        if let Some((by, scene)) = credited {
-            self.raise_fell(by, victim, &scene, fell_at);
+        if let Some((whose, scene)) = credited {
+            for by in whose {
+                self.raise_fell(by, victim, &scene, fell_at);
+            }
         }
     }
 
@@ -1095,7 +1107,7 @@ impl World {
         Some((0..kills).map(|_| self.roll_drops(&fight)).collect())
     }
 
-    fn roll_drops(&mut self, fight: &Fight) -> Vec<ItemStack> {
+    pub(super) fn roll_drops(&mut self, fight: &Fight) -> Vec<ItemStack> {
         Self::roll_drops_with(&mut self.rng, fight)
     }
 
@@ -1141,7 +1153,7 @@ impl World {
         let (lines, mut told) = self.raise_death(id);
         self.tally(id, self.record.knocked_out);
         let fell = self.players.get(&id).map_or(self.cfg.spawn, |p| p.pos);
-        let clinic = wake_at(&self.clinics_for(id), self.cfg.spawn, fell);
+        let clinic = wake_at(&self.clinics_for(id), self.cfg.spawn, self.outside(fell));
         self.teleport(id, clinic);
         self.jumped.insert(id.0);
         self.end_work(id, "moved");
@@ -1265,9 +1277,8 @@ impl World {
         if heal_now && npc.creature.target.is_none() && npc.creature.health < max {
             npc.creature.health = (npc.creature.health + (max / 10).max(1)).min(max);
             if npc.creature.health == max {
-                npc.creature.from_players = 0;
+                npc.creature.dealt.clear();
                 npc.creature.from_guards = 0;
-                npc.creature.last_player = None;
             }
             self.tell_health(id);
         }
@@ -1382,8 +1393,11 @@ impl World {
                 c.stunned_until,
                 c.guarded_until,
                 c.sure_until,
-                u64::from(c.from_players) << 32 | u64::from(c.from_guards),
-                u64::from(c.last_player.unwrap_or(0)),
+                u64::from(c.dealt_by_players()) << 32 | u64::from(c.from_guards),
+                // Whose blows they were.
+                c.dealt.iter().fold(0, |all, (&id, &dealt)| {
+                    (all ^ (u64::from(id) << 32 | u64::from(dealt))).wrapping_mul(0x0100_0000_01b3)
+                }),
                 c.bleed.map_or(0, |b| u64::from(b.left) << 32 | b.next),
             ]);
             // Nothing for who has never fought, so that recordings of peaceful work keep their digests.

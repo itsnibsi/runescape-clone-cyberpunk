@@ -64,7 +64,7 @@ impl World {
     }
 
     /// The nearest tile to `from`, other than itself, where all of `npc` fits and nothing stands.
-    fn room_for(&self, npc: &SceneNpc, from: TileCoord) -> Option<TileCoord> {
+    pub(super) fn room_for(&self, npc: &SceneNpc, from: TileCoord) -> Option<TileCoord> {
         let size = i32::from(npc.size);
         let free = |at: TileCoord| {
             (0..size)

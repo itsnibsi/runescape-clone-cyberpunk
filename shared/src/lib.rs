@@ -14,6 +14,7 @@ pub mod data_edit;
 mod edited;
 pub mod exchange;
 pub mod implant;
+pub mod instances;
 pub mod inventory;
 pub mod map;
 pub mod map_edit;

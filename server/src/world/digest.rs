@@ -35,6 +35,9 @@ impl World {
         for word in self.combat_digest() {
             h.u64(word);
         }
+        for word in self.copies.digest() {
+            h.u64(word);
+        }
         for n in self.npcs.values() {
             h.tile(n.pos);
             for v in [n.busy, n.pause, n.stop as u64, n.linger, n.line as u64] {
@@ -77,6 +80,10 @@ impl World {
                 h.u64(u64::from(at.y.cast_unsigned()));
             }
             h.u64(p.chat_ready);
+            // Only when there is one, so that a world without operators hashes as it did.
+            if let Some(until) = p.muted_until {
+                h.u64(until);
+            }
             if let Some(at) = p.animating {
                 h.tile(at);
             }

@@ -6,7 +6,7 @@
 )]
 
 use server::net::{RunningServer, ServerConfig, start_server};
-use server::persist::SqliteStore;
+use server::persist::{SqliteStore, backup};
 use server::world::demo::demo_map;
 use shared::coords::TileCoord;
 use shared::protocol::{
@@ -290,7 +290,7 @@ async fn two_simultaneous_logins_have_exactly_one_winner() {
             (verdict, c)
         };
         let ((a, _ca), (b, _cb)) = tokio::join!(attempt(name.clone()), attempt(name));
-        let accepted = [a, b]
+        let accepted = [a.clone(), b.clone()]
             .iter()
             .filter(|v| matches!(v, LoginReply::Accepted { .. }))
             .count();
@@ -750,4 +750,143 @@ fn an_offer_at_the_exchange_outlives_two_killed_servers() {
         assert_eq!((offers[0].items, offers[0].scrip), (1, 20));
     });
     kill(child);
+}
+
+#[tokio::test]
+async fn a_restored_backup_brings_back_the_characters_as_they_were() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    let (id, start_at) = c.enter("Ann Old").await;
+    c.walk_to(id, start_at.x + 3, start_at.x).await;
+    drop(c);
+    server.stop().await;
+    let made = backup::back_up(&db, 1_798_162_200).await.expect("backup");
+
+    // Ann moves on, and somebody new arrives.
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    let (id, at) = c.enter("Ann Old").await;
+    c.walk_to(id, at.x + 4, at.x).await;
+    let mut late = Client::connect(server.addr).await;
+    late.enter("Bo Late").await;
+    drop((c, late));
+    server.stop().await;
+
+    backup::restore(&db, &made, 1_798_162_200)
+        .await
+        .expect("restore");
+
+    let server = start(&db).await;
+    let mut c = Client::connect(server.addr).await;
+    let (_, again) = c.enter("Ann Old").await;
+    assert_eq!(again.x, start_at.x + 3);
+    server.stop().await;
+    let store = SqliteStore::open(&db).await.unwrap();
+    let (late,): (i64,) =
+        sqlx::query_as("SELECT count(*) FROM accounts WHERE username_key = 'bo late'")
+            .fetch_one(store.pool())
+            .await
+            .unwrap();
+    assert_eq!(late, 0);
+}
+
+/// The binary on `db` with what `more` adds, once it listens.
+fn spawn_binary(db: &Path, more: &[&str]) -> std::process::Child {
+    use std::io::{BufRead, BufReader};
+    use std::process::Stdio;
+    let mut child = binary(db)
+        .args(["--port", "0", "--exit-on-stdin-close"])
+        .args(more)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("spawn server");
+    let mut line = String::new();
+    BufReader::new(child.stdout.as_mut().unwrap())
+        .read_line(&mut line)
+        .unwrap();
+    assert!(line.starts_with("LISTENING "), "{line:?}");
+    child
+}
+
+fn binary(db: &Path) -> std::process::Command {
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_server"));
+    command
+        .args([
+            "--content",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/../content"),
+        ])
+        .arg("--db")
+        .arg(db)
+        .stderr(std::process::Stdio::null());
+    command
+}
+
+/// Close its stdin, which is how it is told to stop, and wait.
+fn stop(mut child: std::process::Child) {
+    drop(child.stdin.take());
+    assert!(child.wait().unwrap().success());
+}
+
+fn files(dir: &Path) -> Vec<String> {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect()
+}
+
+#[test]
+fn an_online_server_backs_up_as_it_stops_and_cannot_be_restored_over() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+    let server = spawn_binary(&db, &["--online"]);
+    let restore = |from: &Path| {
+        binary(&db)
+            .arg("--restore")
+            .arg(from)
+            .status()
+            .unwrap()
+            .success()
+    };
+    stop(server);
+    let backups = dir.path().join("backups");
+    let made = files(&backups);
+    assert_eq!(made.len(), 1, "{made:?}");
+    let made = backups.join(&made[0]);
+
+    let server = spawn_binary(&db, &["--online"]);
+    assert!(!restore(&made), "restored over a running server");
+    // Nor will a second server share the database.
+    let second = binary(&db)
+        .args(["--online", "--port", "0", "--exit-on-stdin-close"])
+        .stdin(std::process::Stdio::null())
+        .status()
+        .unwrap();
+    assert!(!second.success());
+    assert!(
+        !files(dir.path())
+            .iter()
+            .any(|f| f.contains("before-restore"))
+    );
+    stop(server);
+    assert!(restore(&made));
+    assert!(
+        files(dir.path())
+            .iter()
+            .any(|f| f.contains("before-restore"))
+    );
+}
+
+#[test]
+fn a_server_for_one_player_makes_no_backups_and_no_lock() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = db_in(&dir);
+    stop(spawn_binary(&db, &[]));
+    let left = files(dir.path());
+    let name = db.file_name().unwrap().to_str().unwrap();
+    assert!(left.iter().all(|f| f.starts_with(name)), "{left:?}");
+    assert!(!left.iter().any(|f| f.ends_with(".lock")), "{left:?}");
 }

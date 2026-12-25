@@ -242,6 +242,36 @@ pub const VERBS: &[Verb] = &[
         group: "entity",
     },
     Verb {
+        name: "near",
+        lua: "players_near",
+        group: "entity",
+    },
+    Verb {
+        name: "marked",
+        lua: "players_marked",
+        group: "entity",
+    },
+    Verb {
+        name: "go_for",
+        lua: "go_for",
+        group: "entity",
+    },
+    Verb {
+        name: "call_in",
+        lua: "call_in",
+        group: "entity",
+    },
+    Verb {
+        name: "enter_instance",
+        lua: "enter_instance",
+        group: "entity",
+    },
+    Verb {
+        name: "leave_instance",
+        lua: "leave_instance",
+        group: "entity",
+    },
+    Verb {
         name: "mark",
         lua: "mark",
         group: "entity",
@@ -441,6 +471,23 @@ pub enum Request {
     },
     /// Whether the target is still on the tile the owner wound up at.
     OnMark(u32),
+    /// The `nth` player near the owner, nearest first; 0 past the last.
+    Near {
+        tiles: u32,
+        nth: u32,
+    },
+    /// The `nth` player under the blow the owner is winding up; 0 past the last.
+    Marked(u32),
+    /// The owner turns on this player.
+    GoFor(u32),
+    /// So many of a creature appear by the owner, if it is in a copy of a place.
+    CallIn {
+        npc: String,
+        amount: u32,
+    },
+    /// Into this instance, in the group's own copy.
+    EnterInstance(String),
+    LeaveInstance,
     /// Creatures that start fights, within this many tiles, come for the run's owner. Answered with how many.
     Noise(u32),
     /// The owner turns aside a share of what hits them for some beats.

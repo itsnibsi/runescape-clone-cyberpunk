@@ -35,7 +35,8 @@ impl World {
     pub(super) fn stage_timers(&mut self, out: &mut Vec<Outbound>) {
         let mut due = Vec::new();
         for (key, left) in &mut self.timers {
-            *left -= 1;
+            // One that is due while its creature is down stays due until it is back.
+            *left = left.saturating_sub(1);
             if *left == 0 {
                 due.push(key.clone());
             }

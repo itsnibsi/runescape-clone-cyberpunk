@@ -56,6 +56,11 @@ pub const FORMULAS: &[Formula] = &[
         about: "an item's value, the counter's times: what a buy-back counter asks for one",
     },
     Formula {
+        name: "kill_credit",
+        args: 3,
+        about: "damage somebody did, the creature's full health, tiles they are from where it fell: 1 if the kill counts for them",
+    },
+    Formula {
         name: "max_hit",
         args: 2,
         about: "strength level, weapon damage: the largest ordinary hit",
@@ -195,6 +200,12 @@ declare function guard(percent: number, beats: number): ()
 declare function mark(target: Handle | number, beats: number, reach: number?): ()
 declare function on_mark(target: Handle | number): boolean
 declare function noise(tiles: number): number
+declare function players_near(tiles: number): {{ number }}
+declare function players_marked(): {{ number }}
+declare function go_for(target: Handle | number): boolean
+declare function call_in(npc: NpcKey, count: number): number
+declare function enter_instance(key: string): "ok" | "full" | "shut"
+declare function leave_instance(): boolean
 declare function sure(beats: number): ()
 declare function take_shot(target: Handle | number): boolean
 declare function ability(option: string, name: "accuracy" | "hits" | "hit" | "bleed_percent" | "bleed_beats" | "stun" | "guard_percent" | "guard_beats" | "heal" | "sure", index: number?): number

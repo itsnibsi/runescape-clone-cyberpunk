@@ -674,6 +674,18 @@
           "description": "It watches for creatures that start fights, not for players, and players cannot attack it.",
           "default": false
         },
+        "each": {
+          "type": "boolean",
+          "description": "Everyone credited with it gets a roll of its drops of their own, instead of one that goes round.",
+          "default": false
+        },
+        "mends": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "description": "Health it gets back every beat, even in the middle of a fight.",
+          "default": 0
+        },
         "drops": {
           "$ref": "#/definitions/DropsDef"
         }

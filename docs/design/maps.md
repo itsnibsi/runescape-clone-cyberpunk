@@ -154,7 +154,8 @@ models per stop.
 and whatever still hides the player, the rows of shops and shacks that are one mesh each included, is cut open round the
 line of sight,
 and placed things over 5 m (arches, the colossus, screen masts) go transparent (`MapView.step_aside`).
-Outside the City a named thing over 5 m (most trees) that hides the player or who they fight fades to 15%, each as a whole,
+Below ground the camera also stops short of anything as solid as a wall and 4 tiles across (`blocks_projectiles`), however tall.
+Outside the City, and below ground, a named thing over 5 m (most trees) that hides the player or who they fight fades to 15%, each as a whole,
 with the same `step_aside`; "Fade trees and buildings that hide you" on the Graphics page turns it off. Things without a name are
 drawn in batches and do not fade. Trees and town pieces also dissolve close to the lens (`client/models/near_fade.gdshaderinc`).
 
@@ -205,6 +206,15 @@ A placed object or NPC may carry `var`, `from` and `until`: it is there, **for e
 - Two things may share a tile if their ranges of the same var never meet: rubble until 2, a shop from 2.
 - `content-check` counts a room behind a conditional door as reachable: it asks what can be walked to with nothing conditional in the way.
 - Try it: `::var crossing 1`, or the Dead Tower's town: `::tele footing`, then `::var footing_street 1`.
+
+## Instances
+A place each group has to itself (ADR 0039). `content/instances.toml` gives its rectangle on one level, where you stand going in, the door you
+come out at, and how many it takes. Place its creatures on the map as usual: they stand only in the copies, and do not come back in
+one once felled. A script opens it: `enter_instance(key)`, `leave_instance()` (`scripts/server/objects/instances.luau`).
+- You join the copy somebody of your party is in, else one you have been in yourself, else a new one. Leaving the party does not put you out.
+- A copy ends when nobody is in it and nothing lies in it. Knocked out, your recovery cache waits at the door; logged out, so do you.
+- The rectangle must be closed by walls, and hold nothing that runs dry: objects are shared by all copies.
+- The one there is: the lift shaft behind the core door on floor 1 of the Dead Tower.
 
 ## Client and server agreement
 At login the server sends a fingerprint of its maps and object and NPC definitions; a client with another one refuses to

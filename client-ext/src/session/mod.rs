@@ -7,6 +7,8 @@
 pub mod entities;
 pub mod launcher;
 pub mod meter;
+pub mod reconnect;
+pub mod signin;
 mod wire;
 
 use entities::Steer;
@@ -22,7 +24,7 @@ use shared::steer::Spot;
 use std::io::{ErrorKind, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::{Duration, Instant};
 use thiserror::Error;
@@ -281,6 +283,8 @@ pub enum ClientEvent {
         avg_us: u32,
         max_us: u32,
     },
+    /// An operator is putting us off the server, in words for the player.
+    PutOff(String),
     /// The connection ended. Always the last event, and sent exactly once.
     Disconnected(DisconnectCause),
 }
@@ -309,8 +313,93 @@ pub enum SessionError {
     Protocol(String),
     #[error("{}", describe_rejection(.0))]
     LoginRejected(LoginRejection),
+    #[error("{}", describe_ban(*.seconds_left, .why))]
+    Banned {
+        seconds_left: Option<u64>,
+        why: String,
+    },
     #[error("the maps differ between this client and the server; update both to the same version")]
     MapsDiffer,
+    #[error("{}", describe_reason(*.0))]
+    Disconnected(DisconnectReason),
+    #[error("called off")]
+    CalledOff,
+    /// An operator would not have us, in words for the player.
+    #[error("{0}")]
+    PutOff(String),
+}
+
+impl SessionError {
+    /// The whole sentence a player reads.
+    pub fn sentence(&self) -> String {
+        match self {
+            SessionError::Io(e) => format!("Cannot connect to the server: {e}."),
+            SessionError::Timeout => "The server did not answer in time.".into(),
+            SessionError::VersionMismatch { .. } => {
+                describe_reason(DisconnectReason::VersionMismatch)
+            }
+            SessionError::Protocol(_) => {
+                "The server answered in a way this version of the game does not understand.".into()
+            }
+            SessionError::MapsDiffer => {
+                "The maps differ between this game and the server. Update both to the same version."
+                    .into()
+            }
+            SessionError::CalledOff => "You stopped waiting.".into(),
+            SessionError::LoginRejected(_)
+            | SessionError::PutOff(_)
+            | SessionError::Banned { .. }
+            | SessionError::Disconnected(_) => self.to_string(),
+        }
+    }
+}
+
+/// Player-facing text for why the server hung up.
+pub fn describe_reason(reason: DisconnectReason) -> String {
+    let text = match reason {
+        DisconnectReason::TakenOver => "Somebody has signed in as this character somewhere else.",
+        DisconnectReason::ServerShutdown => "The server has shut down.",
+        DisconnectReason::PutOff => "An operator has put you off the server.",
+        DisconnectReason::VersionMismatch => {
+            "The server runs another version of the game. Update so that both are the same."
+        }
+        DisconnectReason::ProtocolError => {
+            "The server could not understand this game and closed the connection."
+        }
+        #[allow(
+            unreachable_patterns,
+            reason = "a reason added to the protocol still reads as a sentence"
+        )]
+        _ => "The server closed the connection.",
+    };
+    text.to_string()
+}
+
+/// Player-facing text for a ban: how much longer, in the two largest units, and why.
+pub fn describe_ban(seconds_left: Option<u64>, why: &str) -> String {
+    let Some(left) = seconds_left else {
+        return format!("This account is banned for good: {why}");
+    };
+    let minutes = left.div_ceil(60);
+    let (days, hours, minutes) = (minutes / 1440, minutes / 60 % 24, minutes % 60);
+    let part = |n: u64, unit: &str| match n {
+        0 => None,
+        1 => Some(format!("1 {unit}")),
+        _ => Some(format!("{n} {unit}s")),
+    };
+    let parts: Vec<String> = [
+        part(days, "day"),
+        part(hours, "hour"),
+        part(minutes, "minute"),
+    ]
+    .into_iter()
+    .flatten()
+    .take(2)
+    .collect();
+    format!(
+        "This account is banned for another {}: {why}",
+        parts.join(" and ")
+    )
 }
 
 /// Player-facing text for a refused login.
@@ -361,6 +450,9 @@ pub struct ConnectOptions {
     pub protocol_version: u16,
     /// The fingerprint of this client's maps; the server's must match. `None` skips the check.
     pub fingerprint: Option<u64>,
+    /// In line at a full server: how often to ping, and how long to hear nothing at all before giving the line up.
+    pub queue_ping: Duration,
+    pub queue_silence: Duration,
 }
 
 impl Default for ConnectOptions {
@@ -370,48 +462,106 @@ impl Default for ConnectOptions {
             handshake_timeout: Duration::from_secs(5),
             protocol_version: PROTOCOL_VERSION,
             fingerprint: None,
+            queue_ping: PING_EVERY,
+            queue_silence: SILENCE,
         }
     }
 }
 
+/// How often a waiting or playing client of a server with accounts asks whether the line is still there.
+pub const PING_EVERY: Duration = Duration::from_secs(5);
+/// Nothing at all heard for this long, pings or not, and the line is dead.
+pub const SILENCE: Duration = Duration::from_secs(20);
+/// How long saying goodbye may hold the caller while the server hangs up.
+const FAREWELL: Duration = Duration::from_millis(500);
+/// How often a waiting read looks up, to see whether it has been called off.
+const LOOK_UP: Duration = Duration::from_millis(50);
+
 /// What the client calls itself in `Hello` (for server logs).
 const CLIENT_NAME: &str = "last-neon-client";
 
-/// Read one server message, waiting until `deadline`.
+/// Who follows a sign-in as it happens.
+pub(crate) struct Watch<'a> {
+    /// Set to call the sign-in off.
+    pub off: &'a AtomicBool,
+    /// Our place in line at a full server, each time it is told.
+    pub queued: &'a mut dyn FnMut(u32),
+}
+
+/// The next server message, or `None` once `until` has passed. `heard` is moved up whenever any bytes arrive.
 fn next_message(
     stream: &mut Wire,
     fb: &mut FrameBuffer,
-    deadline: Instant,
-) -> Result<ServerMessage, SessionError> {
+    until: Instant,
+    off: &AtomicBool,
+    heard: &mut Instant,
+) -> Result<Option<ServerMessage>, SessionError> {
     let io = |e: std::io::Error| SessionError::Io(e.to_string());
     loop {
+        if off.load(Ordering::SeqCst) {
+            return Err(SessionError::CalledOff);
+        }
         if let Some(frame) = fb
             .next_frame()
             .map_err(|e| SessionError::Protocol(e.to_string()))?
         {
             return decode::<ServerMessage>(&frame)
+                .map(Some)
                 .map_err(|e| SessionError::Protocol(e.to_string()));
         }
-        let remaining = deadline.saturating_duration_since(Instant::now());
+        let remaining = until.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
-            return Err(SessionError::Timeout);
+            return Ok(None);
         }
-        stream.set_read_timeout(Some(remaining)).map_err(io)?;
+        stream
+            .set_read_timeout(Some(remaining.min(LOOK_UP)))
+            .map_err(io)?;
         let mut buf = [0u8; 1024];
         match stream.read(&mut buf) {
             Ok(0) => {
-                return Err(SessionError::Protocol(
-                    "connection closed during the handshake".into(),
+                return Err(SessionError::Io(
+                    "the connection was closed during the handshake".into(),
                 ));
             }
-            Ok(n) => fb.push(&buf[..n]),
-            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {
-                return Err(SessionError::Timeout);
+            Ok(n) => {
+                *heard = Instant::now();
+                fb.push(&buf[..n]);
             }
-            Err(e) if e.kind() == ErrorKind::Interrupted => {}
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
+                ) => {}
             Err(e) => return Err(io(e)),
         }
     }
+}
+
+fn write_message(stream: &mut Wire, msg: &ClientMessage) -> Result<(), SessionError> {
+    let frame = encode_frame(msg).map_err(|e| SessionError::Protocol(e.to_string()))?;
+    stream
+        .write_all(&frame)
+        .map_err(|e| SessionError::Io(e.to_string()))
+}
+
+/// Say that we are going on purpose, and give the server a moment to hang up, so that closing cannot lose the word.
+fn farewell(stream: &mut Wire) {
+    if write_message(stream, &ClientMessage::Goodbye).is_err() {
+        return;
+    }
+    stream.close_writing();
+    let until = Instant::now() + FAREWELL;
+    let _ = stream.set_read_timeout(Some(LOOK_UP));
+    let mut buf = [0u8; 1024];
+    while Instant::now() < until {
+        match stream.read(&mut buf) {
+            Ok(0) => break,
+            Ok(_) => {}
+            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {}
+            Err(_) => break,
+        }
+    }
+    stream.close();
 }
 
 /// A single write may block this long before the connection is considered dead.
@@ -461,14 +611,29 @@ impl Session {
             name: name.to_owned(),
         };
         let (tcp, _) = reach(&[addr], &opts)?;
-        Self::enter(Wire::plain(tcp), &login, &opts)
+        Self::enter_unwatched(Wire::plain(tcp), &login, &opts)
     }
 
-    /// Connect to a server with accounts. The password only ever goes over TLS, or to this very machine.
+    /// Connect to a server with accounts, waiting in line for as long as it takes. The password only ever goes over TLS,
+    /// or to this very machine. A game on screen uses [`signin::SigningIn`], which does not block.
     pub fn sign_in(
         addrs: &[SocketAddr],
         account: &Account,
         opts: ConnectOptions,
+    ) -> Result<Session, SessionError> {
+        let off = AtomicBool::new(false);
+        let watch = Watch {
+            off: &off,
+            queued: &mut |_| {},
+        };
+        Self::sign_in_watched(addrs, account, opts, watch)
+    }
+
+    pub(crate) fn sign_in_watched(
+        addrs: &[SocketAddr],
+        account: &Account,
+        opts: ConnectOptions,
+        watch: Watch<'_>,
     ) -> Result<Session, SessionError> {
         let (tcp, addr) = reach(addrs, &opts)?;
         let wire = if addr.ip().is_loopback() && account.extra_authority.is_none() {
@@ -482,61 +647,37 @@ impl Session {
             password: account.password.clone(),
             create: account.create,
         };
-        Self::enter(wire, &login, &opts)
+        Self::enter(wire, &login, &opts, watch)
     }
 
-    /// Shake hands, log in with `login` and start listening.
+    fn enter_unwatched(
+        stream: Wire,
+        login: &ClientMessage,
+        opts: &ConnectOptions,
+    ) -> Result<Session, SessionError> {
+        let off = AtomicBool::new(false);
+        let watch = Watch {
+            off: &off,
+            queued: &mut |_| {},
+        };
+        Self::enter(stream, login, opts, watch)
+    }
+
+    /// Shake hands, log in with `login`, wait in line if the server is full, and start listening.
     fn enter(
         mut stream: Wire,
         login: &ClientMessage,
         opts: &ConnectOptions,
+        watch: Watch<'_>,
     ) -> Result<Session, SessionError> {
         let io = |e: std::io::Error| SessionError::Io(e.to_string());
-
-        let hello = ClientMessage::Hello(Hello {
-            protocol_version: opts.protocol_version,
-            client_name: CLIENT_NAME.to_owned(),
-        });
-        let frame = encode_frame(&hello).map_err(|e| SessionError::Protocol(e.to_string()))?;
-        stream.write_all(&frame).map_err(io)?;
-
         let mut fb = FrameBuffer::new();
-        let deadline = Instant::now() + opts.handshake_timeout;
-        let reply = next_message(&mut stream, &mut fb, deadline)?;
-        match reply {
-            ServerMessage::HelloReply(HelloReply::Accepted { .. }) => {}
-            ServerMessage::HelloReply(HelloReply::VersionMismatch { server_version }) => {
-                return Err(SessionError::VersionMismatch { server_version });
+        if let Err(e) = Self::log_in(&mut stream, &mut fb, login, opts, watch) {
+            if matches!(e, SessionError::CalledOff) {
+                farewell(&mut stream);
             }
-            ServerMessage::Disconnect { reason } => {
-                return Err(SessionError::Protocol(format!("refused: {reason:?}")));
-            }
-            other => {
-                return Err(SessionError::Protocol(format!(
-                    "unexpected first message: {other:?}"
-                )));
-            }
+            return Err(e);
         }
-
-        // Log in: the server answers `LoginReply`, then `Welcome` arrives through the normal event stream.
-        let frame = encode_frame(login).map_err(|e| SessionError::Protocol(e.to_string()))?;
-        stream.write_all(&frame).map_err(io)?;
-        match next_message(&mut stream, &mut fb, deadline)? {
-            ServerMessage::LoginReply(LoginReply::Accepted { fingerprint }) => {
-                if opts.fingerprint.is_some_and(|mine| mine != fingerprint) {
-                    return Err(SessionError::MapsDiffer);
-                }
-            }
-            ServerMessage::LoginReply(LoginReply::Rejected(reason)) => {
-                return Err(SessionError::LoginRejected(reason));
-            }
-            other => {
-                return Err(SessionError::Protocol(format!(
-                    "unexpected message while logging in: {other:?}"
-                )));
-            }
-        }
-
         stream.set_read_timeout(None).map_err(io)?;
         let reader = stream.clone();
         let (tx, events) = mpsc::channel();
@@ -552,6 +693,112 @@ impl Session {
             sent: 0,
             received,
         })
+    }
+
+    /// `Hello` and `login`, up to the server's yes. `Welcome` then arrives through the normal event stream.
+    fn log_in(
+        stream: &mut Wire,
+        fb: &mut FrameBuffer,
+        login: &ClientMessage,
+        opts: &ConnectOptions,
+        watch: Watch<'_>,
+    ) -> Result<(), SessionError> {
+        let mut heard = Instant::now();
+        let deadline = heard + opts.handshake_timeout;
+        write_message(
+            stream,
+            &ClientMessage::Hello(Hello {
+                protocol_version: opts.protocol_version,
+                client_name: CLIENT_NAME.to_owned(),
+            }),
+        )?;
+        let reply = next_message(stream, fb, deadline, watch.off, &mut heard)?
+            .ok_or(SessionError::Timeout)?;
+        match reply {
+            ServerMessage::HelloReply(HelloReply::Accepted { .. }) => {}
+            ServerMessage::HelloReply(HelloReply::VersionMismatch { server_version }) => {
+                return Err(SessionError::VersionMismatch { server_version });
+            }
+            ServerMessage::Disconnect { reason } => {
+                return Err(SessionError::Disconnected(reason));
+            }
+            other => {
+                return Err(SessionError::Protocol(format!(
+                    "unexpected first message: {other:?}"
+                )));
+            }
+        }
+
+        write_message(stream, login)?;
+        let mut in_line = false;
+        let mut pinged = Instant::now();
+        loop {
+            // In line there is no time limit, only a line that has to stay alive.
+            let until = if in_line {
+                if heard.elapsed() >= opts.queue_silence {
+                    return Err(SessionError::Timeout);
+                }
+                if pinged.elapsed() >= opts.queue_ping {
+                    pinged = Instant::now();
+                    write_message(stream, &ClientMessage::Ping { nonce: 0 })?;
+                }
+                (pinged + opts.queue_ping).min(heard + opts.queue_silence)
+            } else {
+                deadline
+            };
+            let Some(reply) = next_message(stream, fb, until, watch.off, &mut heard)? else {
+                if in_line {
+                    continue;
+                }
+                return Err(SessionError::Timeout);
+            };
+            match reply {
+                ServerMessage::LoginReply(LoginReply::Accepted { fingerprint }) => {
+                    if opts.fingerprint.is_some_and(|mine| mine != fingerprint) {
+                        return Err(SessionError::MapsDiffer);
+                    }
+                    return Ok(());
+                }
+                ServerMessage::LoginReply(LoginReply::Rejected(reason)) => {
+                    return Err(SessionError::LoginRejected(reason));
+                }
+                ServerMessage::LoginReply(LoginReply::Banned { seconds_left, why }) => {
+                    return Err(SessionError::Banned { seconds_left, why });
+                }
+                ServerMessage::Queued { place } => {
+                    in_line = true;
+                    (watch.queued)(place);
+                }
+                ServerMessage::Pong { .. } if in_line => {}
+                ServerMessage::PutOff { text } => return Err(SessionError::PutOff(text)),
+                ServerMessage::Disconnect { reason } => {
+                    return Err(SessionError::Disconnected(reason));
+                }
+                other => {
+                    return Err(SessionError::Protocol(format!(
+                        "unexpected message while logging in: {other:?}"
+                    )));
+                }
+            }
+        }
+    }
+
+    /// Leave on purpose: say goodbye and close. A session that is only dropped closes without a word, and a server with
+    /// accounts then keeps the character a while for us to come back to.
+    pub fn leave(mut self) {
+        if write_message(&mut self.stream, &ClientMessage::Goodbye).is_err() {
+            return;
+        }
+        self.stream.close_writing();
+        // The reader goes on until the server hangs up, so that nothing unread makes closing reset the line.
+        let until = Instant::now() + FAREWELL;
+        loop {
+            let left = until.saturating_duration_since(Instant::now());
+            match self.events.recv_timeout(left) {
+                Ok(ClientEvent::Disconnected(_)) | Err(_) => break,
+                Ok(_) => {}
+            }
+        }
     }
 
     /// Everything that arrived since the last call. Never blocks.
@@ -1071,6 +1318,7 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             *reason = Some(r);
             Vec::new()
         }
+        ServerMessage::PutOff { text } => vec![ClientEvent::PutOff(text)],
         ServerMessage::Pong { nonce } => vec![ClientEvent::Pong {
             nonce,
             at: Instant::now(),
@@ -1082,7 +1330,9 @@ fn to_events(msg: ServerMessage, reason: &mut Option<DisconnectReason>) -> Vec<C
             avg_us: tick_avg_us,
             max_us: tick_max_us,
         }],
-        ServerMessage::HelloReply(_) | ServerMessage::LoginReply(_) => Vec::new(),
+        ServerMessage::HelloReply(_)
+        | ServerMessage::LoginReply(_)
+        | ServerMessage::Queued { .. } => Vec::new(),
         ServerMessage::MakeOpened { station } => vec![ClientEvent::MakeOpened(station)],
         ServerMessage::MakeClosed => vec![ClientEvent::MakeClosed],
     }

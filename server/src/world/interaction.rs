@@ -108,7 +108,11 @@ impl World {
                 fights: npc.scene.life.fight.is_some(),
             }),
             Target::Object(key) => self.object_for(id, key).map(|object| Found {
-                footprint: object.footprint,
+                // As it stands in the copy they are in.
+                footprint: Footprint {
+                    plane: self.players.get(&id).map_or(key.3, |p| p.pos.plane),
+                    ..object.footprint
+                },
                 standable: object.standable,
                 on_top: false,
                 options: &object.options,
@@ -265,7 +269,10 @@ impl World {
                 option,
                 run,
             } => (
-                act(Target::Object((object, x, y, player.pos.plane)), option),
+                act(
+                    Target::Object((object, x, y, player.pos.real().plane)),
+                    option,
+                ),
                 run,
             ),
             ClientMessage::PickUp { ground, run } => (act(Target::Ground(ground), 0), run),
@@ -275,7 +282,7 @@ impl World {
                 let target = match on {
                     UseTarget::Npc(entity) => Target::Npc(entity),
                     UseTarget::Object { object, x, y } => {
-                        Target::Object((object, x, y, player.pos.plane))
+                        Target::Object((object, x, y, player.pos.real().plane))
                     }
                     UseTarget::Ground(id) => Target::Ground(id),
                     UseTarget::Slot(_) => return None,

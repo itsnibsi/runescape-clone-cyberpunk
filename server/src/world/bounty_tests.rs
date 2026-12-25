@@ -194,8 +194,7 @@ impl Hunt {
             let standing = self.w.world.npcs.iter().find(|(_, n)| n.scene.npc == npc);
             if let Some((&entity, _)) = standing {
                 let creature = &mut self.w.world.npcs.get_mut(&entity).unwrap().creature;
-                creature.last_player = Some(killer.0);
-                creature.from_players = 10;
+                creature.dealt = [(killer.0, 10)].into();
                 creature.from_guards = guards;
                 self.w.world.fell(killer.0, entity);
                 return texts(&self.w.step(1), by);

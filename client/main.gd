@@ -5,6 +5,7 @@ const WorldView := preload("res://scripts/world_view.gd")
 const Phone := preload("res://scripts/phone.gd")
 const OldName := preload("res://scripts/old_name.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const LinePanel := preload("res://scripts/ui/line_panel.gd")
 
 ## Smoke modes must never hang a CI job: if one is still running after this long, fail loudly.
 const SMOKE_WATCHDOG_S := 60.0
@@ -15,6 +16,14 @@ const BOT_WATCHDOG_S := 880.0
 
 ## Below this the interface no longer fits.
 const MIN_WINDOW := Vector2i(1024, 640)
+
+## The world being played, or null at the login screen.
+var world: Node3D
+## The panel over the world while a dropped line is being got back.
+var line_panel: CanvasLayer
+## Signing in to a server from the login screen, and the screen that shows it.
+var _signing: Node
+var _screen: Control
 
 func _ready() -> void:
 	get_window().min_size = MIN_WINDOW
@@ -105,18 +114,26 @@ func _show_broken(why: String, args: PackedStringArray) -> void:
 	add_child(words)
 	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
 
-func _show_login(error := "") -> void:
+## `remember` off keeps a test's screen away from the player's own saved name and server.
+func _show_login(error := "", remember := true) -> Control:
 	var screen: Control = LoginScreen.new()
+	screen.remember_name = remember
 	screen.initial_error = error
 	screen.submitted.connect(func(character_name: String) -> void:
+		var remote: Dictionary = screen.remote()
+		if not remote.is_empty():
+			screen.forget_password()
+			sign_in(screen, character_name, remote)
+			return
 		if Phone.touch():  # building the world holds the screen still for a while: say so first
 			screen.show_loading()
 			await get_tree().process_frame
 			await get_tree().process_frame
-		var remote: Dictionary = screen.remote()
 		screen.queue_free()
-		_enter_world(character_name, remote))
+		_enter_world(character_name))
+	screen.called_off.connect(_call_off)
 	add_child(screen)
+	return screen
 
 ## A certificate file to trust besides the public ones, for a server with one of its own making: `--server-ca=<pem>`.
 func _authority() -> String:
@@ -125,22 +142,97 @@ func _authority() -> String:
 			return arg.substr("--server-ca=".length())
 	return ""
 
-func _enter_world(character_name: String, remote := {}) -> void:
-	var world: Node3D = WorldView.new()
-	world.player_name = character_name
-	if not remote.is_empty():
-		remote.authority = _authority()
-		world.remote = remote
-	world.start_failed.connect(func(message: String) -> void:
-		world.queue_free()
+## Join the server `remote` names (`LoginScreen.remote`), with `screen` showing how it goes, and enter its world once in.
+func sign_in(screen: Control, character_name: String, remote: Dictionary) -> void:
+	_call_off()
+	var link: Node = ClassDB.instantiate("GameConnection")
+	add_child(link)  # in the tree, so that closing the window says goodbye
+	var started: bool = link.begin_sign_in(remote.host, remote.port, character_name, remote.password, remote.create,
+			WorldView.content_path(), remote.get("authority", _authority()))
+	remote.password = ""  # not needed again, so not kept
+	if not started:
+		screen.show_failed(link.last_error())
+		link.queue_free()
+		return
+	_screen = screen
+	_signing = link
+	_screen.set_meta("character", character_name)
+	screen.show_connecting()
+
+func _call_off() -> void:
+	if _signing != null:
+		_signing.shutdown()
+		_signing.queue_free()
+		_signing = null
+
+func _process(_delta: float) -> void:
+	if _signing == null:
+		return
+	var state: Dictionary = _signing.sign_in_progress()
+	match state.state:
+		"queued":
+			_screen.show_place(state.place)
+		"failed":
+			_screen.show_failed(state.error)
+			_call_off()
+		"in":
+			var link := _signing
+			_signing = null
+			_enter_world(_screen.get_meta("character"), link)
+			link.queue_free()
+			_screen.queue_free()
+
+## Build a world. `link` is a connection already signed in to a server; without one the world starts its own server.
+func _enter_world(character_name: String, link: Node = null) -> void:
+	var made: Node3D = WorldView.new()
+	world = made
+	made.player_name = character_name
+	made.link = link
+	made.start_failed.connect(func(message: String) -> void:
+		_leave_world()
 		_show_login(message))
-	world.connection_lost.connect(func(message: String) -> void:
-		world.queue_free()
+	made.connection_lost.connect(func(message: String) -> void:
+		_leave_world()
 		_show_login(message))
-	world.logged_out.connect(func() -> void:
-		world.queue_free()
+	made.logged_out.connect(func() -> void:
+		_leave_world()
 		_show_login())
-	add_child(world)
+	made.line_dropped.connect(_on_line_dropped)
+	add_child(made)
+
+func _leave_world() -> void:
+	if line_panel != null:
+		line_panel.queue_free()
+		line_panel = null
+	world.queue_free()
+	world = null
+
+## The world stays on screen, still, under a panel, until the line is back or given up.
+func _on_line_dropped(restart: bool) -> void:
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # it may have dropped in the middle of turning the camera
+	line_panel = LinePanel.new()
+	line_panel.link = world.conn
+	line_panel.restart = restart
+	line_panel.back.connect(_rebuild_world)
+	line_panel.ended.connect(func(why: String) -> void:
+		_leave_world()
+		_show_login(why))
+	add_child(line_panel)
+
+## Back in: the server tells everything again, so a fresh world is built on it, with nothing left over from before. The
+## panel stays up until the old world is gone.
+func _rebuild_world() -> void:
+	var held: Node = ClassDB.instantiate("GameConnection")
+	held.take_over(world.conn)
+	var character_name: String = world.player_name
+	var panel := line_panel
+	line_panel = null
+	world.queue_free()
+	await get_tree().process_frame
+	_enter_world(character_name, held)
+	held.free()
+	panel.queue_free()
 
 func _run_smoke(script_path: String, args: PackedStringArray, seconds := SMOKE_WATCHDOG_S) -> void:
 	get_tree().create_timer(seconds).timeout.connect(func() -> void:

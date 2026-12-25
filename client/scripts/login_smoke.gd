@@ -31,6 +31,10 @@ func run(_args: PackedStringArray) -> void:
 	if not screen.remote().is_empty():
 		return _fail("would join a server without being asked to")
 	var wrong := _joins_a_server(screen)
+	if wrong.is_empty():
+		wrong = _waits_to_get_in(screen)
+	if wrong.is_empty():
+		wrong = await _the_line_drops()
 	if not wrong.is_empty():
 		return _fail(wrong)
 	screen.queue_free()
@@ -130,3 +134,55 @@ func _brings_the_old_save() -> String:
 
 func _write(path: String, text: String) -> void:
 	FileAccess.open(path, FileAccess.WRITE).store_string(text)
+
+## While signing in the screen says how it goes, holds the form still and offers a way out.
+func _waits_to_get_in(screen: Control) -> String:
+	screen.forget_password()
+	if not screen.password_field.text.is_empty():
+		return "the password was kept in its field"
+	screen.password_field.text = "long enough one"
+	var sent: Array[int] = [0, 0]  # submitted, called off
+	screen.submitted.connect(func(_n: String) -> void: sent[0] += 1)
+	screen.called_off.connect(func() -> void: sent[1] += 1)
+	screen.show_connecting()
+	if screen.status.text != "Connecting..." or not screen.status.visible or not screen.cancel.visible:
+		return "nothing says that it is connecting"
+	if screen.submit_text("Mara Voss") or sent[0] != 0:
+		return "signed in again while signing in"
+	screen.show_place(3)
+	if screen.status.text != "The server is full. You are number 3 in line.":
+		return "in line it says '%s'" % screen.status.text
+	screen.cancel.pressed.emit()
+	if sent[1] != 1 or screen.status.visible or screen.cancel.visible or not screen.server_field.editable:
+		return "Cancel did not give the form back"
+	screen.show_connecting()
+	screen.show_failed("No account with that name and password.")
+	if screen.error_text() != "No account with that name and password." or screen.cancel.visible:
+		return "a failure says '%s'" % screen.error_text()
+	if not screen.submit_text("Mara Voss"):
+		return "could not try again after a failure: " + screen.error_text()
+	return ""
+
+## The panel over the world: what it says while trying and in line, and giving up.
+func _the_line_drops() -> String:
+	var panel: CanvasLayer = load("res://scripts/ui/line_panel.gd").new()
+	var why: Array[String] = []
+	panel.ended.connect(func(said: String) -> void: why.append(said))
+	add_child(panel)
+	await get_tree().process_frame
+	for row: Array in [[{"state": "trying", "seconds_left": 113}, "The line has dropped. Trying again...", "113 seconds left"],
+			[{"state": "trying", "seconds_left": 1}, "The line has dropped. Trying again...", "1 second left"],
+			[{"state": "queued", "place": 2}, "The server is full. You are number 2 in line.",
+					"You will be back in by yourself."]]:
+		panel.show_state(row[0])
+		if panel.heading.text != row[1] or panel.note.text != row[2]:
+			return "the panel says '%s' '%s' for %s" % [panel.heading.text, panel.note.text, row[0]]
+	panel.restart = true
+	panel.show_state({"state": "trying", "seconds_left": 60})
+	if not panel.heading.text.begins_with("The server has shut down"):
+		return "a restart is not told apart: '%s'" % panel.heading.text
+	panel.give_up.pressed.emit()
+	panel.queue_free()
+	if why != [panel.GIVEN_UP]:
+		return "giving up said %s" % [why]
+	return ""

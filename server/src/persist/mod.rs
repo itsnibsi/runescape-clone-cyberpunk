@@ -1,9 +1,13 @@
 //! Persistence: repository traits, the snapshot format and the SQLite implementation (ADR 0006, once written).
 
 pub mod actor;
+pub mod backup;
+pub mod backup_names;
+pub mod moderation;
 pub mod offers;
 pub mod snapshot;
 pub mod sqlite;
+mod sqlite_moderation;
 
 use offers::{OffersError, StoredExchange};
 use snapshot::{CharacterSnapshot, SnapshotError};

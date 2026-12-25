@@ -17,6 +17,9 @@ mod answer_tests;
 mod arrival;
 #[cfg(test)]
 mod arrival_tests;
+pub(crate) mod away;
+#[cfg(test)]
+mod away_tests;
 #[cfg(test)]
 mod bank_tests;
 #[cfg(test)]
@@ -41,6 +44,12 @@ mod combat_tests;
 mod command_tests;
 #[cfg(test)]
 mod conservation_tests;
+mod copies;
+#[cfg(test)]
+mod copies_tests;
+mod credit;
+#[cfg(test)]
+mod credit_tests;
 mod crowd;
 #[cfg(test)]
 mod death_event_tests;
@@ -87,6 +96,9 @@ mod noise_tests;
 pub mod npc;
 #[cfg(test)]
 mod npc_tests;
+pub mod orders;
+#[cfg(test)]
+mod orders_tests;
 pub mod player;
 #[cfg(test)]
 mod quest_tests;
@@ -113,6 +125,8 @@ mod skills;
 #[cfg(test)]
 mod skills_tests;
 mod station;
+#[cfg(test)]
+mod superintendent_tests;
 mod trade;
 #[cfg(test)]
 mod trade_golden_tests;
@@ -197,6 +211,8 @@ pub struct WorldConfig {
     pub clinics: Vec<TileCoord>,
     /// Tile rectangles with a rule (`shared::zones`).
     pub zones: Vec<shared::zones::Zone>,
+    /// Places each group has a copy of (`copies.rs`).
+    pub instances: Vec<shared::instances::Instance>,
     /// The Exchange's numbers (`shared::exchange`); without them it is shut.
     pub exchange: Option<shared::exchange::Rules>,
     pub max_intents_per_player_per_tick: usize,
@@ -208,6 +224,10 @@ pub struct WorldConfig {
     pub dev: bool,
     /// Most other players shown to one: in a bigger crowd they see less far, and only the nearest. `None` is no limit.
     pub crowd: Option<usize>,
+    /// A character stays a while when its player's line drops, and as long as it is in a fight.
+    pub linger: bool,
+    /// Operators' commands and `/report` (`orders.rs`).
+    pub orders: bool,
     /// Where `::mark` keeps developer bookmarks (a dev server only); `None` keeps them in memory.
     pub marks_file: Option<std::path::PathBuf>,
 }
@@ -224,6 +244,8 @@ impl WorldConfig {
     /// The same world for many: see `crowd`.
     pub fn online(mut self) -> Self {
         self.crowd = Some(ONLINE_CROWD);
+        self.linger = true;
+        self.orders = true;
         self
     }
 }
@@ -234,12 +256,15 @@ impl Default for WorldConfig {
             spawn: TileCoord::new(32, 32, 0),
             clinics: Vec::new(),
             zones: Vec::new(),
+            instances: Vec::new(),
             exchange: None,
             max_intents_per_player_per_tick: DEFAULT_MAX_INTENTS_PER_TICK,
             autosave_ticks: DEFAULT_AUTOSAVE_TICKS,
             seed: 1,
             dev: false,
             crowd: None,
+            linger: false,
+            orders: false,
             marks_file: None,
         }
     }
@@ -250,7 +275,20 @@ impl Default for WorldConfig {
 pub enum WorldInput {
     Join(ConnId, Box<PlayerProfile>),
     Intent(ConnId, ClientMessage),
+    /// They meant to go.
     Leave(ConnId),
+    /// The line dropped, or they were cut off.
+    Lost(ConnId),
+    /// Somebody has signed in as the character of this canonical name, which is in the world already, with the rank and
+    /// mute that sign-in found.
+    TakeOver(
+        ConnId,
+        String,
+        crate::persist::moderation::Rank,
+        Option<u64>,
+    ),
+    /// From the desk: written down already.
+    Order(orders::Order),
 }
 
 /// A message the world wants delivered to one connection.
@@ -289,6 +327,10 @@ pub struct World {
     saves: Vec<SaveRequest>,
     /// Names online, parties and invitations.
     social: social::Social,
+    /// What waits for the desk, and what was said lately.
+    orders: orders::Orders,
+    /// Connections whose character another has taken over, old and new, for the tick runner.
+    taken_over: Vec<(ConnId, ConnId)>,
     /// Requests to trade and trades under way.
     trades: trade::Trades,
     /// Everyone's offers and what things have gone for.
@@ -379,6 +421,7 @@ pub struct World {
     bestiary: BTreeMap<String, SceneNpc>,
     /// Entity ids of the NPCs it made.
     spawned: BTreeSet<u32>,
+    copies: copies::Copies,
     /// `::mark` bookmarks, by name.
     marks: BTreeMap<String, TileCoord>,
     /// `::save` savestates when there is no folder to keep them in, by name.
@@ -390,8 +433,10 @@ impl World {
         World::with_scene(cfg, collision, Scene::default())
     }
 
-    pub fn with_scene(cfg: WorldConfig, collision: CollisionMap, scene: Scene) -> World {
+    pub fn with_scene(cfg: WorldConfig, collision: CollisionMap, mut scene: Scene) -> World {
         let mut rng = Rng(cfg.seed);
+        let mut copies = copies::Copies::default();
+        copies.keep(&mut scene.npcs, &cfg.instances);
         let marks = match &cfg.marks_file {
             Some(path) if cfg.dev => devtools::read_marks(path),
             _ => BTreeMap::new(),
@@ -439,6 +484,8 @@ impl World {
             clock: clock::StageClock::default(),
             saves: Vec::new(),
             social: social::Social::default(),
+            orders: Default::default(),
+            taken_over: Vec::new(),
             trades: trade::Trades::default(),
             exchange: exchange::Market::default(),
             said: Vec::new(),
@@ -487,6 +534,7 @@ impl World {
             abilities: scene.abilities,
             bestiary: scene.bestiary,
             spawned: BTreeSet::new(),
+            copies,
             marks,
             dev_states: BTreeMap::new(),
         };
@@ -536,8 +584,12 @@ impl World {
         // After fights and feet, so that what happened this tick ends a trade this tick.
         self.stage_trades(&mut out);
         self.stage_items();
+        // After the fights, before the saves.
+        self.stage_away(&mut out);
+        self.stage_forget();
         self.stage_caches();
         self.stage_respawns();
+        self.stage_copies();
         self.stage_shops();
         self.stage_exchange(&mut out);
         self.stage_playtime();

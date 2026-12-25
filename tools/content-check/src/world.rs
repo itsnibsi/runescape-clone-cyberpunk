@@ -168,6 +168,71 @@ pub fn unreachable(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
     out
 }
 
+/// `root/instances.toml`: places a group has to itself. The door must be reachable and the place closed all round, or people
+/// would walk out of a copy into nothing. Its creatures are reached from its entry. Nothing in it may run dry: objects are the
+/// same ones in every copy.
+pub fn instances(root: &std::path::Path, map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
+    match shared::instances::load(root) {
+        Ok(list) => instance_problems(map, defs, &list),
+        Err(e) => {
+            vec![Diagnostic::new(Category::Syntax, e).in_file(shared::instances::INSTANCES_FILE)]
+        }
+    }
+}
+
+fn instance_problems(
+    map: &WorldMap,
+    defs: &Defs,
+    list: &[shared::instances::Instance],
+) -> Vec<Diagnostic> {
+    let reached = reachable(map, defs);
+    let mut out = unreachable(map, defs);
+    let mut found = Vec::new();
+    for place in list {
+        let mut flag = |at: TileCoord, problem: String| {
+            found.push(
+                Diagnostic::new(Category::World, problem)
+                    .in_file(shared::instances::INSTANCES_FILE)
+                    .for_key(&place.key)
+                    .at_tile(at.x, at.y, at.plane),
+            );
+        };
+        let (entry, door) = (place.inside(), place.outside());
+        if !reached.contains(&door) {
+            flag(door, "its door cannot be reached on foot".into());
+        }
+        if !standable(map, entry) {
+            flag(entry, "its entry is on a blocked tile".into());
+            continue;
+        }
+        let mut inside = HashSet::new();
+        flood_into(map.stages.base(), &mut inside, &[entry]);
+        if let Some(at) = inside.iter().find(|at| !place.contains(**at)) {
+            flag(*at, "it is not closed: one can walk out of it here".into());
+        }
+        let within = |x, y, plane| place.contains(TileCoord::new(x, y, plane));
+        let dry = |key: &str| {
+            let def = defs.objects.get(key);
+            def.is_some_and(|d| d.data.contains_key("gather"))
+        };
+        for object in &map.objects {
+            if within(object.x, object.y, object.plane) && dry(&object.key) {
+                let at = TileCoord::new(object.x, object.y, object.plane);
+                flag(at, format!("{} would run dry in every copy", object.key));
+            }
+        }
+        // What stands in it is walked to from its entry.
+        let met = |d: &Diagnostic| {
+            d.tile.is_some_and(|(x, y, plane)| {
+                within(x, y, plane) && inside.contains(&TileCoord::new(x, y, plane))
+            })
+        };
+        out.retain(|d| !met(d));
+    }
+    out.extend(found);
+    out
+}
+
 /// Ways between levels that lead nowhere: no rule for where they land, or a landing that is walled up or off the map
 /// (the game says "The way is blocked").
 pub fn broken_climbs(map: &WorldMap, defs: &Defs) -> Vec<Diagnostic> {
@@ -445,5 +510,28 @@ mod tests {
         );
         map.objects.push(placed("object.ladder_up", 10, 10, 0));
         assert!(anchor_problems(&map, &defs(), &[up]).is_empty());
+    }
+
+    #[test]
+    fn an_instance_is_closed_and_its_creatures_are_met_from_its_entry() {
+        let mut collision = open_square();
+        for (x, y) in (20..=30).flat_map(|x| (20..=30).map(move |y| (x, y))) {
+            if x == 20 || x == 30 || y == 20 || y == 30 {
+                collision.add(TileCoord::new(x, y, 0), CollisionFlags::BLOCKED);
+            }
+        }
+        let mut map = fixture(collision.clone());
+        map.objects.push(placed("object.window", 25, 25, 0));
+        let text = "[[instance]]\nkey = \"instance.t\"\nmin = [21, 21]\nmax = [29, 29]\nentry = [22, 22]\ndoor = [22, 18, 0]\nmost = 5\n";
+        let list = shared::instances::parse(text).unwrap();
+        assert_eq!(
+            keys(&instance_problems(&map, &defs(), &[])),
+            ["object.window"]
+        );
+        assert!(instance_problems(&map, &defs(), &list).is_empty());
+        collision.remove(TileCoord::new(20, 25, 0), CollisionFlags::BLOCKED);
+        map.stages = shared::stages::Stages::new(collision);
+        let found = instance_problems(&map, &defs(), &list);
+        assert_eq!(keys(&found), ["instance.t"]);
     }
 }

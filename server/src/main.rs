@@ -2,6 +2,9 @@
 use server::access::{Access, Limits};
 use server::cli::{USAGE, parse_args};
 use server::net::{NetConfig, ServerConfig, start_server};
+use server::numbers::NUMBERS;
+use server::persist::actor::unix_now;
+use server::persist::backup::{Backups, DbLock, Every};
 use server::script::{Reloader, ScriptHost, read_sources};
 use server::world::scene::Scene;
 use shared::content::{Content, ContentError, Kind};
@@ -49,6 +52,32 @@ async fn main() {
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
         )
         .init();
+    if let Some((name, rank)) = &cli.grant {
+        let code = match server::ranks::grant(&cli.db, name, *rank).await {
+            Ok(said) => {
+                tracing::info!("{said}");
+                0
+            }
+            Err(why) => {
+                tracing::error!("{why}");
+                1
+            }
+        };
+        std::process::exit(code);
+    }
+    if let Some(backup) = &cli.restore {
+        let code = match server::persist::backup::restore(&cli.db, backup, unix_now()).await {
+            Ok(said) => {
+                tracing::info!("{said}");
+                0
+            }
+            Err(why) => {
+                tracing::error!("{why}");
+                1
+            }
+        };
+        std::process::exit(code);
+    }
     tracing::info!("{DISPLAY_NAME} server starting (tick = {TICK_MS} ms)");
 
     let tls = cli.tls.as_ref().map(|(cert, key)| {
@@ -125,6 +154,18 @@ async fn main() {
         fingerprint: map.fingerprint,
         ..ServerConfig::default()
     };
+    // Before the database is opened: a restore must not be under way, nor another online server on the same file.
+    let lock = cli.online.then(|| lock_database(&cli.db));
+    NUMBERS.started(unix_now());
+    if let Some(port) = cli.metrics {
+        match server::metrics::serve(port).await {
+            Ok(addr) => tracing::info!("numbers at http://{addr}/metrics"),
+            Err(e) => {
+                tracing::error!(error = %e, port, "cannot serve the numbers");
+                std::process::exit(1);
+            }
+        }
+    }
     let server = match start_server(cfg, map.collision).await {
         Ok(s) => s,
         Err(e) => {
@@ -133,6 +174,9 @@ async fn main() {
         }
     };
     println!("LISTENING {}", server.addr);
+    let backups = cli
+        .online
+        .then(|| Backups::start(cli.db.clone(), Every::default()));
 
     let stdin_closed = watch_stdin(cli.exit_on_stdin_close);
     tokio::select! {
@@ -143,9 +187,52 @@ async fn main() {
             }
         }
         _ = stdin_closed => tracing::info!("stdin closed (parent gone)"),
+        () = told_to_stop() => tracing::info!("told to stop"),
     }
     tracing::info!("shutting down");
     server.stop().await;
+    // After the final saves are written.
+    if let Some(backups) = backups {
+        backups.finish().await;
+    }
+    drop(lock);
+}
+
+/// The lock of an online server on its database, or give up.
+fn lock_database(db: &Path) -> DbLock {
+    match DbLock::take(db) {
+        Ok(Some(lock)) => lock,
+        Ok(None) => {
+            tracing::error!(db = %db.display(), "another server or a restore is using this database");
+            std::process::exit(1);
+        }
+        Err(e) => {
+            tracing::error!(db = %db.display(), error = %e, "cannot lock the database");
+            std::process::exit(1);
+        }
+    }
+}
+
+/// Resolves when the system asks the process to end: `systemctl stop`, `docker stop`, a plain `kill`. Without this it
+/// would end at once, and with it everything since the last autosave.
+#[cfg(unix)]
+async fn told_to_stop() {
+    use tokio::signal::unix::{SignalKind, signal};
+    match signal(SignalKind::terminate()) {
+        Ok(mut asked) => {
+            asked.recv().await;
+        }
+        Err(e) => {
+            tracing::error!(error = %e, "cannot listen for SIGTERM; ctrl-c still stops cleanly");
+            std::future::pending::<()>().await;
+        }
+    }
+}
+
+/// Windows has no such signal.
+#[cfg(not(unix))]
+async fn told_to_stop() {
+    std::future::pending::<()>().await;
 }
 
 /// Resolves when stdin hits EOF, if `enabled`; otherwise never resolves.

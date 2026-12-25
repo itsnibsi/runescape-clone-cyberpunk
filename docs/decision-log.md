@@ -319,3 +319,29 @@ ones about the game and the road.
 
 ## 2026-12-24: Closing the rework's cuts
 - **No generic container message for now** (Claude): each container has its own tested message, and nothing is blocked by that. **Revisit when** content wants a container of its own on screen.
+
+## 2026-12-25: Running a realm, choices made while building
+- **A dropped line keeps the character 30 s** (Claude), and in a fight until 6 beats after the last blow and nothing hunts it, but never over 5 min: some
+  fights do not end. Leaving on purpose at peace is still at once. What was on automatic goes on fighting meanwhile.
+- **Signing in takes the character over even from a live session** (Claude): the password is right, and the usual reason is a line that died without
+  saying so. The old client is told. A server on your own machine still says "already logged in".
+- **A second sign-in takes the first one's place in the line** (Claude), and moderators and operators do not queue: they are needed most when it is full.
+- **`/eject`, not `/kick`** (Claude): `/kick` is already how a party's leader puts somebody out.
+- **Being ejected is no way out of a fight; a ban is at once** (Claude). An ejected character lingers by the same rule as a dropped line.
+- **Backups are the newest 14 days that have one**, the hour's copies above that (Claude): a server off for a month does not come back to an empty shelf.
+  Restoring takes a lock on the database, so it cannot be done under a running server.
+- **A mute or ban counts from the moment it is given** (Claude), also for somebody signing in just then. A rank given while its owner is on counts from their next sign-in.
+- **Moderators neither see nor close reports about themselves** (Claude). Somebody muted can still `/invite`.
+- **The client tries for two minutes to get back** (Claude), at once and then ever more slowly; in the queue there is no limit. It never tries again after
+  being ejected, banned or signed in elsewhere: two windows would throw each other out for ever. The password is kept in memory only, while you play.
+- **Coming back builds the world anew** (Claude): nothing old can be left over, but the Messages window starts empty. **Revisit** if that bothers you.
+
+## 2026-12-25: Group play, choices made while building
+- **A kill is the group's that did the most** (Claude), no longer whoever struck last: with others about, the last blow is luck or theft.
+- **It counts for whoever did a fiftieth and is within 32 tiles** (Claude): a tap from the doorway earns nothing, and a bounty can be hunted together.
+- **Ordinary loot goes round the party; a boss rolls for each** (Claude). No windows to roll in and no leader who hands out: nothing to argue about.
+- **Copies are planes** (Claude, ADR 0039). **Instances in `content/instances.toml`** and not in `zones.toml`, which the map editor rewrites whole.
+- **No lockouts, key or level to go in** (Claude): the fight is the gate, and friends at different points of the town's story can still play together.
+- **The boss is held back by mending, not by numbers of people** (Claude): one strong enough may one day beat it alone, which is fine.
+- **Superintendent, inspection gloves, the lift shaft** (Claude, placeholders): Concord's caretaker, still working through its tickets. It wears the
+  Shunter's model half as big again until it has one of its own (`docs/design/art-wishlist.md`).

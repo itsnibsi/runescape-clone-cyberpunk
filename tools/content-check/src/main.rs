@@ -248,7 +248,7 @@ fn run(
             problems.extend(assets::missing_models(root, &content.defs));
             problems.extend(semantic::icon_formats(root, &content.defs));
             problems.extend(semantic::recipe_cycles(&content.defs));
-            problems.extend(world::unreachable(&map, &content.defs));
+            problems.extend(world::instances(root, &map, &content.defs));
             problems.extend(world::broken_climbs(&map, &content.defs));
             problems.extend(world::anchors(root, &map, &content.defs));
             if !problems.is_empty() {
@@ -276,7 +276,7 @@ fn run(
         Action::World => {
             let content = Content::load(root).map_err(from_errors)?;
             let map = load_maps(root, &content.defs).map_err(from_errors)?;
-            let mut problems = world::unreachable(&map, &content.defs);
+            let mut problems = world::instances(root, &map, &content.defs);
             problems.extend(world::broken_climbs(&map, &content.defs));
             problems.extend(world::anchors(root, &map, &content.defs));
             if !problems.is_empty() {

@@ -175,6 +175,7 @@ out. It cannot call a verb, and answers are cached by name and arguments, so it 
 | `max_hit` | strength level, weapon damage | hit points |
 | `buy_price`, `sell_price` | an item's value | Scrip for one |
 | `implant_capacity` | Constitution level | the most implant load that fits |
+| `kill_credit` | damage somebody did, the creature's health, tiles from where it fell | 1 if the kill counts for them |
 | `buy_back_price` | value, the counter's `buy_back` | Scrip for one |
 
 The names are fixed in `FORMULAS` (`shared/src/content/typings.rs`); shipped scripts must bind all of them or a server test fails.
@@ -248,6 +249,7 @@ run next waits or ends, so a turn is written together.
 | `level_of(stat)` | The player's level |
 | `add_xp(stat, amount)` | 1 to 1,000,000 |
 | `move_to(x, y, level)` | Stands the player there at once; `false` if blocked or unmapped |
+| `enter_instance(key)`, `leave_instance()` | Into the group's own copy of a place: `"ok"`, `"full"` or `"shut"`; out by its door, `false` if in none (`maps.md`, "Instances") |
 | `fit_implant(item)`, `remove_implant(item)` | Move between pack and implant slot; return whether it worked |
 | `charge()`, `recharge()` | Implant charge (0 to 100); fill it (`false` if already full) |
 
@@ -267,6 +269,9 @@ run next waits or ends, so a turn is written together.
 | `guard(percent, beats)` | The owner turns aside that share of what hits it |
 | `sure(beats)` | The owner's next hit within that time cannot miss |
 | `mark(target, beats, reach?)`, `on_mark(target)` | A wind-up: shows a mark on the target's tile, and `reach` tiles each way of it, and roots the owner; after `wait_ticks(beats * 6)`, whether the target is still on it. Strike on that same tick: the engine turns an aimed blow (`reach` 0) that is parried |
+| `players_near(tiles)`, `players_marked()` | Ids of the players that near the owner, nearest first; of those under the blow it is winding up (ask before `on_mark`) |
+| `go_for(target)` | The creature turns on that player; `false` if they are gone |
+| `call_in(npc, count)` | So many appear beside the creature, only in a copy of an instance and at most 8 alive; returns how many |
 | `noise(tiles)` | Creatures that start fights, that near the owner, come for them (`combat.md`); returns how many |
 | `take_sure()` | Whether a cannot-miss hit was waiting; asking uses it up |
 

@@ -143,3 +143,14 @@ value = 0
 weight_g = 900
 actions = ["Wear"]
 wear = { slot = "head", model = "neon/items/worn_welding_mask.tscn" }
+
+# From the Superintendent, one in sixteen for each person.
+[item.inspection_gloves]
+model = "neon/items/work_gloves.glb"
+name = "Inspection gloves"
+examine = "Never worn. It was keeping them for the inspection."
+value = 400
+weight_g = 400
+actions = ["Wear"]
+wear = { slot = "hands", model = "neon/items/worn_work_gloves.tscn" }
+gear = { accuracy = 3, armour = 8 }

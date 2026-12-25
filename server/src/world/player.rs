@@ -5,6 +5,7 @@ use super::interaction::Action;
 use super::interest::IdSet;
 use super::scene::ObjectKey;
 use super::stages::Stage;
+use crate::persist::moderation::Rank;
 use serde::{Deserialize, Serialize};
 use shared::coords::TileCoord;
 use shared::inventory::{Container, SlotItem};
@@ -53,6 +54,12 @@ pub struct PlayerProfile {
     /// A character entering the world for the first time: they ride in on the cart, where there is one.
     #[serde(default)]
     pub arrive: bool,
+    /// What the account may do to others, as this sign-in found it. Not saved with the character.
+    #[serde(default)]
+    pub rank: Rank,
+    /// The tick a mute ends on, `u64::MAX` for ever. Not saved with the character.
+    #[serde(default)]
+    pub muted_until: Option<u64>,
 }
 
 impl PlayerProfile {
@@ -76,6 +83,8 @@ impl PlayerProfile {
             cache: None,
             ignored: Vec::new(),
             arrive: false,
+            rank: Rank::Player,
+            muted_until: None,
         }
     }
 }
@@ -217,6 +226,11 @@ pub struct Player {
     pub ride_sent: bool,
     /// A jump announced to the client and not yet made. Not saved.
     pub jump: Option<Jump>,
+    /// Nobody is playing them just now (`away.rs`). Not saved.
+    pub away: Option<super::away::Away>,
+    /// What they may do to others, and the tick their mute ends on (`orders.rs`). Not saved.
+    pub rank: Rank,
+    pub muted_until: Option<u64>,
     /// Which conditional things are there for them. Worked out from their vars, never saved.
     pub stage: Stage,
 }

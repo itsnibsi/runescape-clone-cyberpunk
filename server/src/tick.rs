@@ -4,21 +4,25 @@
 //! outbound queue the runner fills with `try_send`. The runner never awaits, so a slow socket cannot delay a tick.
 //! The wall clock is used here for pacing and diagnostics only; the world never sees it.
 
+use crate::numbers::NUMBERS;
 use crate::online::OnlineClaim;
 use crate::persist::PersistHandle;
+use crate::persist::moderation::Rank;
 use crate::repro::Recorder;
 use crate::script::Reloader;
+use crate::world::orders::{self, Act, Order};
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::{Outbound, World, WorldInput};
 use shared::coords::TileCoord;
+use shared::names::canonical_key;
 use shared::numeric::sat_u64;
-use shared::protocol::{ClientMessage, ServerMessage};
+use shared::protocol::{ClientMessage, DisconnectReason, ServerMessage};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc as std_mpsc};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 
 /// Most network events drained per tick; the rest wait for the next tick (order is kept).
 pub const MAX_EVENTS_PER_TICK: usize = 8192;
@@ -42,6 +46,13 @@ pub struct Reloading {
 /// fills one place in the queue and one write to the socket.
 pub type Outbox = mpsc::Sender<Vec<ServerMessage>>;
 
+/// How a sign-in found the account: its rank and what is left of a mute, in ticks (`u64::MAX` for ever).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Seat {
+    pub rank: Rank,
+    pub mute_ticks: Option<u64>,
+}
+
 /// What the network layer tells the tick thread.
 // A character arrives once per login; the many small messages after it are what the size matters for.
 #[allow(clippy::large_enum_variant)]
@@ -55,13 +66,27 @@ pub enum NetEvent {
         profile: PlayerProfile,
         /// Keeps the character marked online until its last save has been handed to persistence.
         claim: Option<OnlineClaim>,
+        seat: Seat,
     },
     Message {
         conn: ConnId,
         msg: ClientMessage,
     },
+    /// Somebody has signed in as a character that is in the world already (canonical name `key`): give it to them. The
+    /// answer is whether it was still there; if not it has to be loaded.
+    TakeOver {
+        conn: ConnId,
+        key: String,
+        outbound: Outbox,
+        reply: oneshot::Sender<bool>,
+        seat: Seat,
+    },
+    /// From the desk, which has written it down already.
+    Order(Order),
     Disconnected {
         conn: ConnId,
+        /// They said they were going.
+        on_purpose: bool,
     },
 }
 
@@ -294,6 +319,19 @@ impl TickRunner {
         persist: Option<PersistHandle>,
         reloading: Option<Reloading>,
     ) -> TickHandle {
+        Self::spawn_full(world, events, interval, budget, persist, reloading, None)
+    }
+
+    /// [`Self::spawn_reloading`] with somewhere to send what operators ask for (`desk.rs`).
+    pub fn spawn_full(
+        world: World,
+        events: mpsc::Receiver<NetEvent>,
+        interval: Duration,
+        budget: TickBudget,
+        persist: Option<PersistHandle>,
+        reloading: Option<Reloading>,
+        desk: Option<mpsc::Sender<Act>>,
+    ) -> TickHandle {
         let (stop, stop_rx) = std_mpsc::channel();
         let ticks = Arc::new(AtomicU64::new(0));
         let players = Arc::new(AtomicUsize::new(0));
@@ -319,6 +357,10 @@ impl TickRunner {
             persist,
             claims: HashMap::new(),
             leaving: Vec::new(),
+            taking_over: Vec::new(),
+            desk,
+            banned: BTreeMap::new(),
+            muted: BTreeMap::new(),
             reloading,
             recorder,
             inputs: Vec::new(),
@@ -339,6 +381,13 @@ impl TickRunner {
     }
 }
 
+/// A ban as the runner remembers it. By the wall clock, as the database has it.
+struct Banned {
+    /// `None` for ever.
+    until: Option<Instant>,
+    why: String,
+}
+
 struct LoopState {
     world: World,
     events: mpsc::Receiver<NetEvent>,
@@ -355,6 +404,14 @@ struct LoopState {
     /// Online claims, released once the tick that processed the connection's `Leave` has queued its save.
     claims: HashMap<ConnId, OnlineClaim>,
     leaving: Vec<ConnId>,
+    /// Asked for a character that is in the world, to be answered after the next tick.
+    taking_over: Vec<(ConnId, oneshot::Sender<bool>)>,
+    desk: Option<mpsc::Sender<Act>>,
+    /// Banned since the server started, by canonical name. A sign-in may have read its standing before the ban was
+    /// written and arrive after; it is refused here.
+    banned: BTreeMap<String, Banned>,
+    /// The same for mutes: the tick each ends on, or `None` for one lifted. Newer than what a sign-in read.
+    muted: BTreeMap<String, Option<u64>>,
     /// Only a dev server tells clients how long its ticks take.
     stats: Option<TickStats>,
     reloading: Option<Reloading>,
@@ -426,7 +483,7 @@ impl LoopState {
         }
         for tx in self.conns.values() {
             let _ = tx.try_send(vec![ServerMessage::Disconnect {
-                reason: shared::protocol::DisconnectReason::ServerShutdown,
+                reason: DisconnectReason::ServerShutdown,
             }]);
         }
         // Everyone still in the world is saved where they stand; the persistence actor flushes on its own shutdown.
@@ -461,18 +518,33 @@ impl LoopState {
         if let Some(persist) = &self.persist {
             persist.try_record(log);
         }
-        // Their final saves are queued now, so a relogin can be allowed.
-        for conn in self.leaving.drain(..) {
-            self.claims.remove(&conn);
-        }
+        let put_off = self.world.drain_put_off();
+        self.hand_over(&put_off);
         let ticked = Instant::now();
         self.route(outbound);
+        // Told, and now cut. A character that a fight keeps still holds its name.
+        for conn in put_off {
+            self.conns.remove(&conn);
+            self.leaving.push(conn);
+        }
+        self.pass_to_desk();
+        // Their final saves are queued now, so a relogin can be allowed. A character that stays without its player is
+        // still claimed.
+        let (world, claims) = (&self.world, &mut self.claims);
+        self.leaving.retain(|conn| {
+            let still_there = world.player_for(*conn).is_some();
+            if !still_there {
+                claims.remove(conn);
+            }
+            still_there
+        });
         let done = Instant::now();
 
         let tick = self.world.tick_count();
         self.ticks.store(tick, Ordering::Relaxed);
         self.players
             .store(self.world.player_count(), Ordering::Relaxed);
+        NUMBERS.tick(done - started, self.budget.soft, self.world.player_count());
         report_tick(
             &TickReport {
                 tick,
@@ -491,12 +563,106 @@ impl LoopState {
         }
     }
 
+    /// Characters that went to another connection this tick: the old one is cut off first, then the new one is told that
+    /// it may go on. What the world has said to it already waits in its queue.
+    fn hand_over(&mut self, put_off: &[ConnId]) {
+        for (old, new) in self.world.drain_taken_over() {
+            if let Some(tx) = self.conns.remove(&old) {
+                let _ = tx.try_send(vec![ServerMessage::Disconnect {
+                    reason: DisconnectReason::TakenOver,
+                }]);
+            }
+            // The claim on the name goes along, so it is never free in between.
+            if let Some(claim) = self.claims.remove(&old) {
+                self.claims.insert(new, claim);
+            }
+        }
+        for (conn, reply) in std::mem::take(&mut self.taking_over) {
+            // Somebody put off in the same tick still has to hear why.
+            let given = self.world.player_for(conn).is_some() || put_off.contains(&conn);
+            let heard = reply.send(given).is_ok();
+            if !given {
+                self.conns.remove(&conn);
+            } else if !heard {
+                // Gone again before it was answered.
+                self.conns.remove(&conn);
+                self.dropped.push(conn);
+            }
+        }
+    }
+
+    /// Hand what operators asked for to the desk, without waiting for it.
+    fn pass_to_desk(&mut self) {
+        for act in self.world.drain_acts() {
+            let conn = act.conn;
+            let sent = self.desk.as_ref().is_some_and(|d| d.try_send(act).is_ok());
+            if !sent && let Some(tx) = self.conns.get(&conn) {
+                // A full queue only misses the answer.
+                let _ = tx.try_send(vec![ServerMessage::GameMessage {
+                    text: "Not done: the server is busy.".into(),
+                    speaker: None,
+                }]);
+            }
+        }
+    }
+
+    /// Turn away somebody who has been banned since their sign-in was looked at. `true` if they were.
+    fn refuse_banned(&self, key: &str, outbound: &Outbox) -> bool {
+        let Some(ban) = self.banned.get(key) else {
+            return false;
+        };
+        let left = ban
+            .until
+            .map(|until| until.saturating_duration_since(Instant::now()));
+        if left.is_some_and(|d| d.is_zero()) {
+            return false;
+        }
+        let text = orders::banned_text(left.map(|d| d.as_secs()), &ban.why);
+        // The queue is new and empty.
+        let _ = outbound.try_send(orders::put_off_messages(text).into());
+        true
+    }
+
+    /// The tick a sign-in's mute ends on, as this run of the server last knew it.
+    fn muted_until(&self, key: &str, seat: Seat) -> Option<u64> {
+        match self.muted.get(key) {
+            Some(&until) => until,
+            None => seat
+                .mute_ticks
+                .map(|ticks| self.world.tick_count().saturating_add(ticks)),
+        }
+    }
+
+    /// Note what a sign-in still on its way will have to be told, then give it to the world.
+    fn take_order(&mut self, order: Order) {
+        match &order {
+            Order::Ban { whom, seconds, why } => {
+                let until =
+                    seconds.and_then(|s| Instant::now().checked_add(Duration::from_secs(s)));
+                let why = why.clone();
+                self.banned.insert(whom.clone(), Banned { until, why });
+            }
+            Order::Unban { whom } => {
+                self.banned.remove(whom);
+            }
+            Order::Mute { whom, seconds, .. } => {
+                let until = orders::until_tick(self.world.tick_count(), *seconds);
+                self.muted.insert(whom.clone(), Some(until));
+            }
+            Order::Unmute { whom } => {
+                self.muted.insert(whom.clone(), None);
+            }
+            _ => {}
+        }
+        self.inputs.push(WorldInput::Order(order));
+    }
+
     /// Stage 1 input: network events join the input queue of the next tick, in arrival order. `::tick` is answered
     /// here, since a held world hears nothing.
     fn drain_events(&mut self) {
         for conn in std::mem::take(&mut self.dropped) {
             self.leaving.push(conn);
-            self.inputs.push(WorldInput::Leave(conn));
+            self.inputs.push(WorldInput::Lost(conn));
             self.resume();
             self.speed = 1;
         }
@@ -508,9 +674,17 @@ impl LoopState {
                 NetEvent::Connected {
                     conn,
                     outbound,
-                    profile,
+                    mut profile,
                     claim,
+                    seat,
                 } => {
+                    let key = canonical_key(&profile.name);
+                    // The claim goes with the event, so the name is free again.
+                    if self.refuse_banned(&key, &outbound) {
+                        continue;
+                    }
+                    profile.rank = seat.rank;
+                    profile.muted_until = self.muted_until(&key, seat);
                     self.conns.insert(conn, outbound);
                     if let Some(claim) = claim {
                         self.claims.insert(conn, claim);
@@ -533,10 +707,33 @@ impl LoopState {
                     }
                     self.queue_intent(conn, msg);
                 }
-                NetEvent::Disconnected { conn } => {
+                NetEvent::TakeOver {
+                    conn,
+                    key,
+                    outbound,
+                    reply,
+                    seat,
+                } => {
+                    if self.refuse_banned(&key, &outbound) {
+                        // "Given", so that it reads the reason and does not try to load the character.
+                        let _ = reply.send(true);
+                        continue;
+                    }
+                    let muted_until = self.muted_until(&key, seat);
+                    self.conns.insert(conn, outbound);
+                    self.taking_over.push((conn, reply));
+                    let input = WorldInput::TakeOver(conn, key, seat.rank, muted_until);
+                    self.inputs.push(input);
+                }
+                NetEvent::Order(order) => self.take_order(order),
+                NetEvent::Disconnected { conn, on_purpose } => {
                     if self.conns.remove(&conn).is_some() {
                         self.leaving.push(conn);
-                        self.inputs.push(WorldInput::Leave(conn));
+                        self.inputs.push(if on_purpose {
+                            WorldInput::Leave(conn)
+                        } else {
+                            WorldInput::Lost(conn)
+                        });
                         self.resume();
                         self.speed = 1;
                     }
@@ -829,6 +1026,10 @@ mod tests {
             persist: None,
             claims: HashMap::new(),
             leaving: Vec::new(),
+            taking_over: Vec::new(),
+            desk: None,
+            banned: BTreeMap::new(),
+            muted: BTreeMap::new(),
             stats: None,
             reloading,
             recorder: None,
@@ -1211,6 +1412,7 @@ mod tests {
                 outbound: tx,
                 profile: PlayerProfile::guest(conn, TileCoord::new(32, 32, 0)),
                 claim: None,
+                seat: Seat::default(),
             })
             .unwrap();
         (conn, Heard::new(rx))
@@ -1262,7 +1464,10 @@ mod tests {
         let (conn, _rx) = connect(&r, 1, 64);
         eventually("player joined", || r.handle.player_count() == 1);
         r.events
-            .blocking_send(NetEvent::Disconnected { conn })
+            .blocking_send(NetEvent::Disconnected {
+                conn,
+                on_purpose: false,
+            })
             .unwrap();
         eventually("player left", || r.handle.player_count() == 0);
         r.handle.shutdown();
@@ -1304,7 +1509,7 @@ mod tests {
             saw |= matches!(
                 m,
                 ServerMessage::Disconnect {
-                    reason: shared::protocol::DisconnectReason::ServerShutdown
+                    reason: DisconnectReason::ServerShutdown
                 }
             );
         }
@@ -1533,7 +1738,10 @@ mod tests {
         command(&r, conn, "::tick pause");
         settled(&r);
         r.events
-            .blocking_send(NetEvent::Disconnected { conn })
+            .blocking_send(NetEvent::Disconnected {
+                conn,
+                on_purpose: false,
+            })
             .unwrap();
         eventually("player left", || r.handle.player_count() == 0);
         r.handle.shutdown();

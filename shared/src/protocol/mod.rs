@@ -19,7 +19,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 45;
+pub const PROTOCOL_VERSION: u16 = 46;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -259,6 +259,8 @@ pub enum ClientMessage {
     },
     /// The client has closed the Exchange.
     ExchangeClose,
+    /// The player means to go: outside a fight the character leaves at once, instead of waiting for them to come back.
+    Goodbye,
 }
 
 /// One of the recipient's offers at the Exchange.
@@ -697,6 +699,15 @@ pub enum ServerMessage {
         limit: u32,
         bought: u32,
     },
+    /// Before the answer to `SignIn`: the server is full, and this many are to be let in up to and including the
+    /// recipient. Sent again as it changes; the client only has to stay connected.
+    Queued {
+        place: u32,
+    },
+    /// An operator is putting the recipient off the server, in words to show them. `Disconnect(PutOff)` follows.
+    PutOff {
+        text: String,
+    },
 }
 
 /// Which screen of a trade is shown. Append-only.
@@ -756,13 +767,18 @@ pub struct Stop {
 }
 
 /// Outcome of a `Login`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LoginReply {
     /// `fingerprint` is the server's `shared::map::WorldMap::fingerprint`; a client with other maps leaves.
     Accepted {
         fingerprint: u64,
     },
     Rejected(LoginRejection),
+    /// The account is banned. Said only to whoever gave its password. `seconds_left` is `None` for ever.
+    Banned {
+        seconds_left: Option<u64>,
+        why: String,
+    },
 }
 
 /// Why a login was refused. The server closes the connection after a rejection; the client reconnects to retry.
@@ -850,4 +866,8 @@ pub enum DisconnectReason {
     VersionMismatch,
     ProtocolError,
     ServerShutdown,
+    /// Somebody signed in as the same account and goes on with the character.
+    TakenOver,
+    /// An operator put them off; `ServerMessage::PutOff` has said why.
+    PutOff,
 }

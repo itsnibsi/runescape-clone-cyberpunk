@@ -294,6 +294,37 @@ mod tests {
         );
     }
 
+    /// Protocol 46 appends what running a server for strangers needs.
+    #[test]
+    fn golden_bytes_running_a_realm() {
+        let banned = ServerMessage::LoginReply(LoginReply::Banned {
+            seconds_left: Some(5),
+            why: "no".into(),
+        });
+        let bytes = encode(&banned).unwrap();
+        // LoginReply = 6, Banned = 2, Some, 5, the words.
+        assert_eq!(bytes, [6, 2, 1, 5, 2, b'n', b'o']);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), banned);
+        // The last of protocol 45 in each direction, and what follows it.
+        let last = encode(&ClientMessage::ExchangeClose).unwrap()[0];
+        assert_eq!(encode(&ClientMessage::Goodbye).unwrap(), [last + 1]);
+        let last = encode(&ServerMessage::ExchangeClosed).unwrap()[0] + 1;
+        let queued = ServerMessage::Queued { place: 7 };
+        assert_eq!(encode(&queued).unwrap(), [last + 1, 7]);
+        let cut = ServerMessage::Disconnect {
+            reason: DisconnectReason::TakenOver,
+        };
+        assert_eq!(encode(&cut).unwrap(), [2, 3]);
+        let off = ServerMessage::PutOff { text: "no".into() };
+        let bytes = encode(&off).unwrap();
+        assert_eq!(bytes, [last + 2, 2, b'n', b'o']);
+        assert_eq!(decode::<ServerMessage>(&bytes).unwrap(), off);
+        let cut = ServerMessage::Disconnect {
+            reason: DisconnectReason::PutOff,
+        };
+        assert_eq!(encode(&cut).unwrap(), [2, 4]);
+    }
+
     /// Protocol 40 appends `SignIn`, `ChannelChat` (after `WindUp`) and the reasons a server with accounts refuses.
     #[test]
     fn golden_bytes_accounts_and_channels() {

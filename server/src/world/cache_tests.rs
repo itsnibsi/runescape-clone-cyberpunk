@@ -557,3 +557,35 @@ fn a_counter_buys_nothing() {
     assert_eq!(carried(&w, id), vec![(BONE, 1)]);
     assert!(said(&out).iter().any(|m| m.contains("only sell")));
 }
+
+#[test]
+fn what_falls_in_a_groups_own_place_waits_at_its_door() {
+    let mut w = world();
+    let door = t(35, 40);
+    w.world.cfg.instances = vec![shared::instances::Instance {
+        key: "instance.den".into(),
+        min: [38, 28],
+        max: [46, 36],
+        level: 0,
+        entry: [FIELD.0, FIELD.1],
+        door: (door.x, door.y, door.plane),
+        most: 5,
+    }];
+    let c = w.join_carrying(door, &[(0, BONE, 1), (1, COIN, 50)]);
+    w.step(1);
+    let id = w.world.player_for(c).unwrap();
+    let went = w.world.enter_instance(id, "instance.den", &mut Vec::new());
+    assert_eq!(went, "ok");
+    w.world.knock_out(id);
+    w.step(3);
+    assert_eq!(w.pos(c), t(CLINIC.0, CLINIC.1));
+    let left = cache(&w, id).unwrap();
+    assert_eq!(left.position, door, "not in a copy that is gone by now");
+    assert_eq!(left.items, [stack(BONE, 1), stack(COIN, 50)]);
+    // And it can be fetched there.
+    w.tele(c, door.x, door.y);
+    w.send(c, ClientMessage::RecoverCache { run: true });
+    w.step(5);
+    assert!(cache(&w, id).is_none());
+    assert_eq!(carried(&w, id).len(), 2);
+}

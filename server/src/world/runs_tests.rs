@@ -386,8 +386,7 @@ fn a_kill_a_guard_finished_is_the_players_only_if_they_did_the_most() {
     let told = |mine: u32, guards: u32| {
         let (mut w, c, id) = hunt(SAYS_WHO_FELL);
         let dog = &mut w.world.npcs.get_mut(&DOG).unwrap().creature;
-        dog.last_player = Some(id.0);
-        dog.from_players = mine;
+        dog.dealt = [(id.0, mine)].into();
         dog.from_guards = guards;
         // Somebody who is no player lands the last blow.
         w.world.fell(u32::MAX, DOG);
@@ -403,8 +402,7 @@ fn a_kill_nobody_here_made_is_told_to_nobody() {
     let stranger = w.join();
     w.step(1);
     let dog = &mut w.world.npcs.get_mut(&DOG).unwrap().creature;
-    dog.last_player = Some(id.0);
-    dog.from_players = 20;
+    dog.dealt = [(id.0, 20)].into();
     w.leave(c);
     w.step(1);
     assert!(w.world.player_for(c).is_none(), "gone from the world");

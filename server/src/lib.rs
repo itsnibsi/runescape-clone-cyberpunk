@@ -2,14 +2,18 @@
 pub mod access;
 pub mod cli;
 pub mod db;
+pub mod desk;
 pub mod find;
 pub mod harness;
 pub mod loadtest;
 #[cfg(test)]
 mod loadtest_tests;
+pub mod metrics;
 pub mod net;
+pub mod numbers;
 pub mod online;
 pub mod persist;
+pub mod ranks;
 pub mod repro;
 pub mod scenario;
 #[cfg(test)]

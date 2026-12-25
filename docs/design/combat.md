@@ -27,7 +27,7 @@ Any two creatures can fight; all creatures are melee.
   the `leash` from home; past that, or past one `leash` for another creature, it gives up. A player who is
   working or walking away is not pulled into a fight by being hit.
 - **Death of an NPC:** its drops (the `always` table, then one pick from `main` by weight, `nothing` being a weight) fall
-  where it stood, the killer's alone for 100 beats (audit `npc_drop`). It comes back at home after `respawn` beats.
+  where it stood, one player's alone for 100 beats (audit `npc_drop`; whose: "Credit and loot"). It comes back at home after `respawn` beats.
 - **Death of a player:** wake at full health at the nearest NPC marked `clinic = true` (same level first; the spawn if
   there is none). Worn gear and implants stay on; everything carried goes into a recovery cache.
 - **Client:** a health bar over anyone hurt and hit splats drawn by kind (`HitKind`, `hit_badge.gd`): a badge shape and
@@ -61,6 +61,23 @@ Any two creatures can fight; all creatures are melee.
   for them.
 - **Kills with help:** XP is only for your own damage. A creature that took more damage from guards than from players drops
   nothing. Healing to full forgets the count.
+
+## Credit and loot
+- A creature remembers what each player took off it since it was last whole. When it falls it belongs to the **group that did the most**: a
+  party, or somebody alone. Not to whoever struck last (changed 2026-12-25).
+- Of that group the kill counts for those who did a fiftieth of its health and are within 32 tiles (`kill_credit` in
+  `scripts/server/shared/combat.luau`): each gets the `fell` event (contracts, quests) and the tally.
+- **Loot** is rolled once and goes to them in turn. With `each = true` in its `fight` everyone the kill counts for gets a roll of their own.
+- Tests: `credit_tests.rs`.
+
+## The Superintendent
+One boss for five, in the lift shaft (`maps.md`, "Instances"). Everything about it is data and Luau: `npc.superintendent`, `combat/superintendent.luau`.
+- **It mends itself** 10 health a beat (`mends`), more than one person of level 15 takes off. That, not a lock, is why it takes a group.
+- Every third attack is shown: a wide slam that strikes **everybody** under it (`all` in a tell), or an aimed ram. Then it turns on
+  somebody at random. Whoever it is on can parry the ram, and it reels for the whole group.
+- At 60% it slams a tile wider, and every twelfth attack calls two floor sweepers.
+- Everyone credited gets a roll of their own: scrip always, then parts, or 1 in 16 the inspection gloves.
+- Proof, by bots through the real door: `superintendent_tests.rs`.
 
 ## The recovery cache
 - It stands on the tile where you fell; only you are told of it. Left click or **Recover** walks over and takes what fits;
@@ -104,7 +121,7 @@ Any two creatures can fight; all creatures are melee.
 - Dev: `::adrenaline 100`, `::die`, `::setlevel <skill> <level>`.
 
 ## Content
-`fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard, drops = {
+`fight = { health, attack, strength, defence, accuracy, damage, armour, speed, leash, respawn, sight, guard, each, mends, drops = {
 always, main = [{ item, count, weight }], nothing } }` on an NPC; `gear = { accuracy, damage, armour, speed }` on a worn
 item (`speed` only on a main-hand weapon, and required there); `heal` and `actions = ["Eat"]` on food. A creature with its
 own way of fighting binds `attack:<npc key>` in a script.

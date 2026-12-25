@@ -84,6 +84,8 @@ impl World {
     pub(super) fn drop_pack(&mut self, id: PlayerId, ticks: u32) -> Option<bool> {
         self.dying.as_ref().filter(|(who, _)| *who == id)?;
         let tick = self.tick;
+        // What fell in a copy waits at its door: the copy may be gone before its owner is back.
+        let fell = self.outside(self.players.get(&id)?.pos);
         let player = self.players.get_mut(&id)?;
         let carried: Vec<ItemStack> = (0..self.layout.inventory)
             .filter_map(|slot| player.inventory.take(slot))
@@ -109,7 +111,7 @@ impl World {
             gather(&mut items, stack);
         }
         player.cache = Some(RecoveryCache {
-            position: player.pos,
+            position: fell,
             items,
             ticks_left: ticks,
         });

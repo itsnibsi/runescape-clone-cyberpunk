@@ -75,3 +75,33 @@ fight = { health = 45, attack = 5, strength = 8, defence = 3, speed = 8, leash =
         2,
     ], weight = 1 },
 ] } }
+
+# One boss for five, in the lift shaft. It mends itself faster than one person of the tower's levels can break it; how it fights is
+# `scripts/server/combat/superintendent.luau`. Everybody credited with it gets a roll of what it leaves.
+[npc.superintendent]
+name = "Superintendent"
+examine = "Has been told about you. Has opened a ticket."
+options = ["Attack"]
+combat_level = 28
+model = "neon/machines/superintendent.tscn"
+size = 2
+fight = { health = 4500, attack = 18, strength = 16, defence = 12, speed = 5, leash = 20, respawn = 100, sight = 14, mends = 10, each = true, drops = { always = [
+    { item = "item.scrip", count = [
+        60,
+        120,
+    ] },
+], main = [
+    { item = "item.servo_motor", count = [
+        1,
+        2,
+    ], weight = 5 },
+    { item = "item.charge_cell", count = [
+        1,
+        3,
+    ], weight = 5 },
+    { item = "item.spent_cell", count = [
+        3,
+        6,
+    ], weight = 5 },
+    { item = "item.inspection_gloves", weight = 1 },
+] } }

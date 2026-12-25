@@ -13,7 +13,7 @@ use shared::xp::xp_for_level;
 const OTHER: u32 = 2;
 
 /// A dog of combat level 3 that goes for people within 4 tiles. It outlasts the test.
-fn hunter() -> Fight {
+pub(super) fn hunter() -> Fight {
     Fight {
         health: 100_000,
         sight: 4,
@@ -55,7 +55,7 @@ fn world(npcs: &[(Fight, TileCoord)], map: CollisionMap) -> TestWorld {
     TestWorld::with_scene(cfg, map, scene)
 }
 
-fn one(fight: Fight) -> TestWorld {
+pub(super) fn one(fight: Fight) -> TestWorld {
     world(&[(fight, t(HOME.0, HOME.1))], open_map())
 }
 
@@ -66,7 +66,7 @@ fn joined(w: &mut TestWorld) -> (ConnId, PlayerId) {
     (c, w.world.player_for(c).unwrap())
 }
 
-fn target_of(w: &TestWorld, npc: u32) -> Option<u32> {
+pub(super) fn target_of(w: &TestWorld, npc: u32) -> Option<u32> {
     w.world.npcs[&npc].creature.target
 }
 
@@ -226,9 +226,9 @@ fn what_you_mostly_killed_still_drops_for_you_when_a_guard_finishes_it() {
     let (c, id) = joined(&mut w);
     attack(&mut w, c);
     w.beats(40);
-    assert!(w.world.npcs[&DOG].creature.from_players > 0);
+    assert!(w.world.npcs[&DOG].creature.dealt_by_players() > 0);
     // All but one point of it was the player's work; the guard turns up for the last.
-    w.world.npcs.get_mut(&DOG).unwrap().creature.from_players = 999;
+    w.world.npcs.get_mut(&DOG).unwrap().creature.dealt = [(id.0, 999)].into();
     w.world.npcs.get_mut(&DOG).unwrap().creature.health = 1;
     let xp = w.world.players[&id].skills[StatId::ATTACK.index()];
     w.world.hurt(OTHER, DOG, 50, HitKind::Hit);

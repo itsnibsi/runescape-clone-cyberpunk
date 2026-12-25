@@ -1,13 +1,13 @@
 ---
-status: in-progress
+status: playtest
 milestone: m3
 depends: [2026-12-24-online.md]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Running a realm: stage 3 of the online road
 
-Status: being built. Same standing request and same way of deciding as `2026-12-24-online.md`: choices are Claude's, logged, reversible.
+Status: built, waits for the user's play. Same standing request and same way of deciding as `2026-12-24-online.md`: choices are Claude's, logged, reversible.
 
 ## Goal
 Somebody can run a server for people they do not know: remove who misbehaves, keep the world safe on disk, see how it is doing, and a
@@ -48,3 +48,6 @@ word), appeals, a web page for operators, filters on words, automatic detection 
 Full `studio check` and Godot smokes; two real clients over TLS; the soak. "A week untended" cannot be shown here and stays open.
 
 ## Log
+- 2026-12-25: steps 1 to 6 built (protocol 46). `server/tests/soak.rs`, run for ten minutes: 300 bots sign in, trade, are cut off, taken over and leave, and the money in the
+  database is the same afterwards. `client-ext/tests/realm.rs`: a cut line and a restarted server are come back to. Not tried: real people, a slow
+  line, a week untended, and `systemctl stop` on a Linux machine (compiled only).

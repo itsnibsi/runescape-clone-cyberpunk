@@ -128,7 +128,7 @@ impl World {
                 name: player.name.clone(),
                 x: player.pos.x,
                 y: player.pos.y,
-                level: player.pos.plane,
+                level: player.pos.real().plane,
             });
         }
         let npc = self.npcs.get(&id)?;
@@ -138,7 +138,7 @@ impl World {
             name: npc.scene.name.clone(),
             x: npc.pos.x,
             y: npc.pos.y,
-            level: npc.pos.plane,
+            level: npc.pos.real().plane,
         })
     }
 
@@ -240,7 +240,7 @@ impl World {
             name: npc.name.clone(),
             x: at.x,
             y: at.y,
-            level: at.plane,
+            level: at.real().plane,
         };
         self.raise(Raised::Fell { actor, target });
     }
@@ -630,6 +630,18 @@ impl World {
                 self.mark(owner, target, beats, reach);
                 Answer::Go
             }
+            Request::Near { tiles, nth } => {
+                Answer::Number(nth_of(&self.people_near(owner, tiles), nth))
+            }
+            Request::Marked(nth) => Answer::Number(nth_of(&self.marked(owner), nth)),
+            Request::GoFor(target) => {
+                let here = self.players.contains_key(&PlayerId(target));
+                let turned = self.npcs.get_mut(&owner).filter(|_| here);
+                Answer::Yes(turned.map(|n| n.creature.target = Some(target)).is_some())
+            }
+            Request::CallIn { npc, amount } => {
+                Answer::Number(count(self.call_in(owner, &npc, amount)))
+            }
             Request::OnMark(target) => Answer::Yes(self.on_mark(owner, target)),
             Request::Noise(tiles) => Answer::Number(count(self.noise(owner, tiles))),
             Request::Sure(beats) => {
@@ -801,4 +813,10 @@ impl World {
 /// A count as the `i32` scripts are answered with.
 pub(super) fn count(n: u32) -> i32 {
     i32::try_from(n).unwrap_or(i32::MAX)
+}
+
+/// The `nth` of `ids`, from 1; 0 past the last, which is nobody's id.
+fn nth_of(ids: &[u32], nth: u32) -> i32 {
+    let at = usize::try_from(nth).unwrap_or(usize::MAX).saturating_sub(1);
+    ids.get(at).map_or(0, |&id| count(id))
 }

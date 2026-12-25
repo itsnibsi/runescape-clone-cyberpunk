@@ -5,13 +5,17 @@
 //! so when it drops a connection (queue full, or a `Leave`) the writer ends and the socket closes.
 
 use crate::access::{Access, Gate, Pace};
-use crate::online::{OnlineSet, Refused};
+use crate::numbers::NUMBERS;
+use crate::online::{OnlineClaim, OnlineSet, Place, Refused};
+use crate::persist::actor::unix_now;
+use crate::persist::moderation::{InForce, Rank, Standing};
 use crate::persist::snapshot::CharacterSnapshot;
 use crate::persist::{
-    ExchangeRepo, PersistConfig, PersistError, PersistHandle, Persistence, SqliteStore,
+    ExchangeRepo, LoadedCharacter, PersistConfig, PersistError, PersistHandle, Persistence,
+    SqliteStore,
 };
 use crate::script::{Reloader, ScriptHost};
-use crate::tick::{Entry, NetEvent, Reloading, TickBudget, TickHandle, TickRunner};
+use crate::tick::{Entry, NetEvent, Reloading, Seat, TickBudget, TickHandle, TickRunner};
 use crate::world::player::{ConnId, PlayerProfile};
 use crate::world::scene::Scene;
 use crate::world::{World, WorldConfig};
@@ -30,7 +34,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpListener;
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::timeout;
 use tokio_rustls::TlsAcceptor;
 
@@ -128,6 +132,7 @@ pub struct RunningServer {
     handle: TickHandle,
     shutdown: watch::Sender<bool>,
     persistence: Persistence,
+    desk: Option<tokio::task::JoinHandle<()>>,
 }
 
 impl RunningServer {
@@ -146,6 +151,10 @@ impl RunningServer {
         let handle = self.handle;
         // The tick thread queues a final save for everyone still online, then the actor writes them all.
         let _ = tokio::task::spawn_blocking(move || handle.shutdown()).await;
+        // With the tick thread gone the desk finishes what it holds; it needs the database for that.
+        if let Some(desk) = self.desk {
+            let _ = desk.await;
+        }
         self.persistence.shutdown().await;
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
@@ -176,18 +185,21 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
         access: cfg.access,
         peer: cfg.bind,
     };
+    let desk = (cfg.world.orders).then(|| crate::desk::start(persist.clone(), events_tx.clone()));
+    let (acts, desk) = desk.unzip();
     let mut world = World::with_scene(cfg.world, collision, cfg.scene);
     if let Some(scripts) = cfg.scripts {
         world.set_scripts(scripts);
     }
     world.load_exchange(&exchange);
-    let handle = TickRunner::spawn_reloading(
+    let handle = TickRunner::spawn_full(
         world,
         events_rx,
         cfg.tick_interval,
         cfg.budget,
         Some(persist),
         cfg.reload.map(|reloader| Reloading { reloader, entry }),
+        acts,
     );
     let (shutdown, shutdown_rx) = watch::channel(false);
     tokio::spawn(accept_loop(
@@ -203,6 +215,7 @@ pub async fn start_server(cfg: ServerConfig, collision: CollisionMap) -> io::Res
         handle,
         shutdown,
         persistence,
+        desk,
     })
 }
 
@@ -280,6 +293,7 @@ async fn read_message<R: AsyncRead + Unpin, T: DeserializeOwned>(
         if n == 0 {
             return Ok(None);
         }
+        NUMBERS.received(n);
         fb.push(&buf[..n]);
     }
 }
@@ -308,9 +322,11 @@ async fn write_parcel<W: AsyncWrite + Unpin>(
     }
     // TLS keeps what the socket had no room for until it is flushed.
     match timeout(write_timeout, wr.flush()).await {
-        Ok(result) => result,
-        Err(_) => Err(io::ErrorKind::TimedOut.into()),
+        Ok(result) => result?,
+        Err(_) => return Err(io::ErrorKind::TimedOut.into()),
     }
+    NUMBERS.sent(frames.len());
+    Ok(())
 }
 
 /// Best effort: tell the peer why we are hanging up.
@@ -355,22 +371,47 @@ async fn wait_for_login<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
     }
 }
 
-/// Check the password for `name` (already validated), or make the account.
+/// Why somebody is not let in.
+enum Refusal {
+    Rejected(LoginRejection),
+    /// Told only after the password.
+    Banned(InForce),
+}
+
+impl From<LoginRejection> for Refusal {
+    fn from(why: LoginRejection) -> Self {
+        Refusal::Rejected(why)
+    }
+}
+
+impl Refusal {
+    fn reply(self) -> LoginReply {
+        match self {
+            Refusal::Rejected(why) => LoginReply::Rejected(why),
+            Refusal::Banned(ban) => LoginReply::Banned {
+                seconds_left: ban.left(unix_now()),
+                why: ban.why,
+            },
+        }
+    }
+}
+
+/// Check the password for `name` (already validated), or make the account. Returns how the account stands.
 async fn check_secret(
     name: &str,
     (password, create): (Password, bool),
     gate: &Gate,
     login: &LoginContext,
-) -> Result<(), LoginRejection> {
+) -> Result<Standing, Refusal> {
     if create && !password_fits(&password.0) {
-        return Err(LoginRejection::WeakPassword);
+        return Err(LoginRejection::WeakPassword.into());
     }
     if password.0.len() > PASSWORD_MAX_BYTES {
-        return Err(LoginRejection::BadCredentials);
+        return Err(LoginRejection::BadCredentials.into());
     }
     if !gate.may_try(login.peer, create, Instant::now()) {
         tracing::warn!(peer = %login.peer, create, "too many sign-in attempts");
-        return Err(LoginRejection::TooManyAttempts);
+        return Err(LoginRejection::TooManyAttempts.into());
     }
     let busy = |e: PersistError| {
         tracing::error!(%name, error = %e, "sign-in failed");
@@ -383,42 +424,108 @@ async fn check_secret(
         return made
             .map_err(busy)?
             .then_some(())
-            .ok_or(LoginRejection::NameTaken);
+            .ok_or(LoginRejection::NameTaken)
+            .map(|()| Standing::default())
+            .map_err(Refusal::from);
     }
     let stored = login.persist.password_hash(name).await.map_err(busy)?;
     // Names are no secret here (everyone online sees them), so an unknown one may answer sooner.
     let stored = stored.ok_or(LoginRejection::BadCredentials)?;
     if !gate.matches(password.0, stored).await {
-        return Err(LoginRejection::BadCredentials);
+        return Err(LoginRejection::BadCredentials.into());
     }
     gate.forgive(login.peer);
-    Ok(())
+    let standing = login.persist.standing(name).await.map_err(busy)?;
+    match standing.ban {
+        Some(ban) => Err(Refusal::Banned(ban)),
+        None => Ok(standing),
+    }
 }
 
-/// Validate the name, claim it online and load the character. The claim is returned with the character and must
-/// be kept until the player has left the world.
-async fn log_in(
-    entrant: Entrant,
+/// Somebody who may come in: their name is right and so is their password, where there are any.
+struct Admitted {
+    name: String,
+    /// Most people in the world for them to be let in.
+    most: usize,
+    /// They have shown that they own the name, so a character already in the world is theirs to go on with.
+    owner: bool,
+    standing: Standing,
+}
+
+/// Validate the name and check the password.
+async fn admit(entrant: Entrant, login: &LoginContext) -> Result<Admitted, Refusal> {
+    let name = validate_name(&entrant.name).map_err(|_| LoginRejection::InvalidName)?;
+    match (login.access.gate(), entrant.secret) {
+        (None, None) => Ok(Admitted {
+            name,
+            most: usize::MAX,
+            owner: false,
+            standing: Standing::default(),
+        }),
+        (None, Some(_)) => Err(LoginRejection::NoAccounts.into()),
+        (Some(_), None) => Err(LoginRejection::PasswordNeeded.into()),
+        (Some(gate), Some(secret)) => {
+            let standing = check_secret(&name, secret, gate, login).await?;
+            // A full server is when its moderators are needed most.
+            let most = match standing.rank {
+                Rank::Player => gate.limits().players,
+                Rank::Moderator | Rank::Operator => usize::MAX,
+            };
+            Ok(Admitted {
+                name,
+                most,
+                owner: true,
+                standing,
+            })
+        }
+    }
+}
+
+/// How often somebody waiting for a place looks whether there is one.
+const QUEUE_LOOK: Duration = Duration::from_millis(500);
+
+/// Wait in line until there is room, telling them their place as it changes and answering pings. `Ok(None)` if they
+/// left, or somebody signed in as the same account later and has the place now.
+async fn wait_in_line<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
+    (rd, wr): (&mut R, &mut W),
+    fb: &mut FrameBuffer,
+    cfg: &NetConfig,
+    place: Place,
+    most: usize,
+) -> io::Result<Option<Result<OnlineClaim, Refused>>> {
+    let mut told = None;
+    loop {
+        match place.claim(most) {
+            Err(Refused::Full) => {}
+            done => return Ok(Some(done)),
+        }
+        let Some(number) = place.number() else {
+            return Ok(None);
+        };
+        if told != Some(number) {
+            told = Some(number);
+            let place = u32::try_from(number).unwrap_or(u32::MAX);
+            write_message(wr, &ServerMessage::Queued { place }, cfg.write_timeout).await?;
+        }
+        // `read_message` keeps what it has read of a frame in `fb`, so giving up on it loses nothing.
+        match timeout(QUEUE_LOOK, read_message::<_, ClientMessage>(rd, fb)).await {
+            Err(_) => {}
+            Ok(Ok(Some(ClientMessage::Ping { nonce }))) => {
+                write_message(wr, &ServerMessage::Pong { nonce }, cfg.write_timeout).await?;
+            }
+            Ok(Ok(Some(ClientMessage::Goodbye) | None)) => return Ok(None),
+            Ok(Ok(Some(_))) => return Err(io::ErrorKind::InvalidData.into()),
+            Ok(Err(e)) => return Err(e),
+        }
+    }
+}
+
+/// Load the character of somebody whose name is claimed.
+async fn load_character(
+    name: String,
     login: &LoginContext,
     cfg: &NetConfig,
-) -> Result<(crate::online::OnlineClaim, crate::persist::LoadedCharacter), LoginRejection> {
-    let name = validate_name(&entrant.name).map_err(|_| LoginRejection::InvalidName)?;
-    let most = match (login.access.gate(), entrant.secret) {
-        (None, None) => usize::MAX,
-        (None, Some(_)) => return Err(LoginRejection::NoAccounts),
-        (Some(_), None) => return Err(LoginRejection::PasswordNeeded),
-        (Some(gate), Some(secret)) => {
-            check_secret(&name, secret, gate, login).await?;
-            gate.limits().players
-        }
-    };
-    let claim = login
-        .online
-        .claim_one_of(&canonical_key(&name), most)
-        .map_err(|why| match why {
-            Refused::Already => LoginRejection::AlreadyLoggedIn,
-            Refused::Full => LoginRejection::ServerFull,
-        })?;
+) -> Result<LoadedCharacter, Refusal> {
     let spawn = CharacterSnapshot {
         inventory: Vec::new(),
         worn: Vec::new(),
@@ -436,24 +543,26 @@ async fn log_in(
         layout: String::new(),
     };
     match timeout(cfg.load_timeout, login.persist.load(name.clone(), spawn)).await {
-        Ok(Ok(loaded)) => Ok((claim, loaded)),
+        Ok(Ok(loaded)) => Ok(loaded),
         Ok(Err(PersistError::Unreadable(reason))) => {
             tracing::error!(%name, %reason, "refusing login: saved character is unreadable");
-            Err(LoginRejection::DataUnreadable)
+            Err(LoginRejection::DataUnreadable.into())
         }
         Ok(Err(e)) => {
             tracing::error!(%name, error = %e, "login failed");
-            Err(LoginRejection::ServerBusy)
+            Err(LoginRejection::ServerBusy.into())
         }
         Err(_) => {
             tracing::error!(%name, "login timed out waiting for the database");
-            Err(LoginRejection::ServerBusy)
+            Err(LoginRejection::ServerBusy.into())
         }
     }
 }
 
 enum End {
-    /// Peer closed cleanly.
+    /// They said they were going.
+    Goodbye,
+    /// Peer closed cleanly, which a killed program does too.
     Eof,
     /// Bad frame, undecodable message, or a message that is illegal in this state.
     Protocol,
@@ -461,6 +570,139 @@ enum End {
     ServerGone,
     /// The writer finished first (the tick thread dropped us, or a write failed or timed out).
     WriterDone,
+}
+
+/// Ask the tick thread for a character that is in the world already. The new connection's queue, if it was given.
+async fn take_over(
+    conn: ConnId,
+    name: &str,
+    seat: Seat,
+    events: &mpsc::Sender<NetEvent>,
+    cfg: &NetConfig,
+) -> Option<(
+    mpsc::Sender<Vec<ServerMessage>>,
+    mpsc::Receiver<Vec<ServerMessage>>,
+)> {
+    let (tx, rx) = mpsc::channel(cfg.outbound_capacity);
+    let (reply, answer) = oneshot::channel();
+    let asked = NetEvent::TakeOver {
+        conn,
+        key: canonical_key(name),
+        outbound: tx.clone(),
+        reply,
+        seat,
+    };
+    events.send(asked).await.ok()?;
+    answer.await.ok()?.then_some((tx, rx))
+}
+
+/// How somebody comes into the world.
+enum Entrance {
+    /// Loaded from the database.
+    Fresh(OnlineClaim, Box<LoadedCharacter>, Seat),
+    /// Theirs again, where it stood.
+    Resumed(
+        mpsc::Sender<Vec<ServerMessage>>,
+        mpsc::Receiver<Vec<ServerMessage>>,
+    ),
+}
+
+/// Between two tries at a character that is on its way into the world or out of it.
+const ENTER_AGAIN: Duration = Duration::from_millis(100);
+
+/// The part of an account's standing the world is told. Seconds become ticks of game time.
+fn seat_of(standing: &Standing) -> Seat {
+    let now = unix_now();
+    Seat {
+        rank: standing.rank,
+        mute_ticks: (standing.mute.as_ref())
+            .map(|mute| crate::world::orders::until_tick(0, mute.left(now))),
+    }
+}
+
+/// Claim the name, or take over the character that has it, or wait for a place. `Ok(None)` if they went away.
+async fn enter<R: AsyncRead + Unpin, W: AsyncWrite + Unpin>(
+    (rd, wr): (&mut R, &mut W),
+    fb: &mut FrameBuffer,
+    who: Admitted,
+    conn: ConnId,
+    events: &mpsc::Sender<NetEvent>,
+    login: &LoginContext,
+    cfg: &NetConfig,
+) -> Result<Option<Entrance>, Refusal> {
+    let key = canonical_key(&who.name);
+    let mut seat = seat_of(&who.standing);
+    let mut waited = false;
+    let until = Instant::now() + cfg.load_timeout;
+    let claim = loop {
+        match login.online.claim_one_of(&key, who.most) {
+            Ok(claim) => break claim,
+            Err(Refused::Full) => {
+                waited = true;
+                let place = login.online.wait(&key);
+                match wait_in_line((&mut *rd, &mut *wr), fb, cfg, place, who.most).await {
+                    Ok(Some(Ok(claim))) => break claim,
+                    // In the world after all: somebody else with the password got in while this one waited.
+                    Ok(Some(Err(_))) => {}
+                    Ok(None) | Err(_) => return Ok(None),
+                }
+            }
+            // A name is all it takes on a player's own server, and no proof of anything.
+            Err(Refused::Already) if !who.owner => {
+                return Err(LoginRejection::AlreadyLoggedIn.into());
+            }
+            Err(Refused::Already) => {
+                if let Some((tx, rx)) = take_over(conn, &who.name, seat, events, cfg).await {
+                    return Ok(Some(Entrance::Resumed(tx, rx)));
+                }
+                // Not in the world: just leaving it, or not there yet.
+                if Instant::now() >= until {
+                    return Err(LoginRejection::AlreadyLoggedIn.into());
+                }
+                tokio::time::sleep(ENTER_AGAIN).await;
+            }
+        }
+    };
+    // The wait may have been long: a ban or a mute given during it holds. A player's own server has neither.
+    if waited && who.owner {
+        let standing = login.persist.standing(&who.name).await.map_err(|e| {
+            tracing::error!(name = %who.name, error = %e, "sign-in failed after the queue");
+            LoginRejection::ServerBusy
+        })?;
+        if let Some(ban) = standing.ban {
+            return Err(Refusal::Banned(ban));
+        }
+        seat = seat_of(&standing);
+    }
+    let loaded = load_character(who.name, login, cfg).await?;
+    Ok(Some(Entrance::Fresh(claim, Box::new(loaded), seat)))
+}
+
+/// What the world has to know of a character that was loaded.
+fn profile_of(loaded: LoadedCharacter, cfg: &NetConfig) -> PlayerProfile {
+    let saved = loaded.snapshot;
+    PlayerProfile {
+        inventory: saved.inventory,
+        worn: saved.worn,
+        bank: saved.bank,
+        implants: saved.implants,
+        charge: saved.charge,
+        known_stops: saved.known_stops,
+        lost: saved.lost,
+        ignored: saved.ignored,
+        vars: saved.vars,
+        skills: saved.skills,
+        pools: saved.pools,
+        cache: saved.cache,
+        character_id: loaded.id,
+        name: loaded.name,
+        position: saved.position,
+        layout: saved.layout,
+        arrive: loaded.is_new && cfg.arrivals,
+        // The tick runner fills these in from the sign-in's seat.
+        rank: Rank::Player,
+        muted_until: None,
+    }
 }
 
 /// Drive one connection to completion. Generic over the stream so tests can use in-memory pipes.
@@ -521,10 +763,26 @@ pub async fn handle_connection<S>(
             return;
         }
     };
-    let (claim, loaded) = match log_in(entrant, &login, &cfg).await {
-        Ok(ok) => ok,
-        Err(rejection) => {
-            let reply = ServerMessage::LoginReply(LoginReply::Rejected(rejection));
+    let entered = match admit(entrant, &login).await {
+        Ok(who) => {
+            enter(
+                (&mut rd, &mut wr),
+                &mut fb,
+                who,
+                conn,
+                &events,
+                &login,
+                &cfg,
+            )
+            .await
+        }
+        Err(refusal) => Err(refusal),
+    };
+    let entrance = match entered {
+        Ok(Some(entrance)) => entrance,
+        Ok(None) => return,
+        Err(refusal) => {
+            let reply = ServerMessage::LoginReply(refusal.reply());
             let _ = write_message(&mut wr, &reply, cfg.write_timeout).await;
             let _ = wr.shutdown().await;
             return;
@@ -533,47 +791,31 @@ pub async fn handle_connection<S>(
     let accepted = ServerMessage::LoginReply(LoginReply::Accepted {
         fingerprint: login.entry.borrow().fingerprint,
     });
-    if write_message(&mut wr, &accepted, cfg.write_timeout)
-        .await
-        .is_err()
-    {
-        return;
-    }
-    let profile = PlayerProfile {
-        inventory: loaded.snapshot.inventory.clone(),
-        worn: loaded.snapshot.worn.clone(),
-        bank: loaded.snapshot.bank.clone(),
-        implants: loaded.snapshot.implants.clone(),
-        charge: loaded.snapshot.charge,
-        known_stops: loaded.snapshot.known_stops.clone(),
-        lost: loaded.snapshot.lost.clone(),
-        ignored: loaded.snapshot.ignored.clone(),
-        vars: loaded.snapshot.vars.clone(),
-        skills: loaded.snapshot.skills.clone(),
-        pools: loaded.snapshot.pools.clone(),
-        cache: loaded.snapshot.cache,
-        character_id: loaded.id,
-        name: loaded.name,
-        position: loaded.snapshot.position,
-        layout: loaded.snapshot.layout,
-        arrive: loaded.is_new && cfg.arrivals,
+    let told = write_message(&mut wr, &accepted, cfg.write_timeout).await;
+    let (tx, mut rx) = match entrance {
+        // Theirs already, so from here the tick thread has to hear of it if the line drops.
+        Entrance::Resumed(tx, rx) => (tx, rx),
+        Entrance::Fresh(claim, loaded, seat) => {
+            if told.is_err() {
+                return;
+            }
+            let (tx, rx) = mpsc::channel::<Vec<ServerMessage>>(cfg.outbound_capacity);
+            let joined = NetEvent::Connected {
+                conn,
+                outbound: tx.clone(),
+                profile: profile_of(*loaded, &cfg),
+                claim: Some(claim),
+                seat,
+            };
+            if events.send(joined).await.is_err() {
+                return;
+            }
+            (tx, rx)
+        }
     };
-
-    let (tx, mut rx) = mpsc::channel::<Vec<ServerMessage>>(cfg.outbound_capacity);
     // The reader answers pings through a weak handle so that only the tick thread keeps the queue alive.
     let weak = tx.downgrade();
-    if events
-        .send(NetEvent::Connected {
-            conn,
-            outbound: tx,
-            profile,
-            claim: Some(claim),
-        })
-        .await
-        .is_err()
-    {
-        return;
-    }
+    drop(tx);
 
     let mut writer = tokio::spawn(async move {
         while let Some(parcel) = rx.recv().await {
@@ -606,6 +848,7 @@ pub async fn handle_connection<S>(
                         let _ = tx.try_send(vec![ServerMessage::Pong { nonce }]);
                     }
                 }
+                Ok(Some(ClientMessage::Goodbye)) => break End::Goodbye,
                 Ok(Some(
                     ClientMessage::Hello(_)
                     | ClientMessage::Login { .. }
@@ -635,7 +878,12 @@ pub async fn handle_connection<S>(
             reason: DisconnectReason::ProtocolError,
         }]);
     }
-    let _ = events.send(NetEvent::Disconnected { conn }).await;
+    let _ = events
+        .send(NetEvent::Disconnected {
+            conn,
+            on_purpose: matches!(end, End::Goodbye),
+        })
+        .await;
     // Once the tick thread drops its sender the writer drains the queue (including the Disconnect above) and
     // closes the socket. Do not wait forever for it.
     if !matches!(end, End::WriterDone)
