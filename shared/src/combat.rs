@@ -13,7 +13,7 @@ pub const HEALTH_PER_LEVEL: u32 = 10;
 /// Unarmed swing speed, in beats.
 pub const UNARMED_SPEED_BEATS: u8 = 4;
 /// How far eating pushes back the next swing, in beats.
-pub const EAT_DELAY_BEATS: u8 = 2;
+pub const EAT_DELAY_BEATS: u8 = 3;
 
 /// After any swing or ability, how long before the next ability, in beats.
 pub const GLOBAL_COOLDOWN_BEATS: u8 = 2;

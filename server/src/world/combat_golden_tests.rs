@@ -299,13 +299,14 @@ const GOLD_XP: [(u32, u32); 9] = [
 const GOLD_COMBAT_LEVELS: [u32; 4] = [3, 34, 96, 113];
 const GOLD_SHARES: [u32; 3] = [3, 3, 4];
 type DogFight = ((usize, usize, u32, u32), u32, Option<u32>, [u32; 4], u64);
+// The fights again on 2026-12-25, when styles began to help: Accurate adds 3 levels of Attack.
 const GOLD_DOG_FIGHTS: [DogFight; 3] = [
     (
-        (10, 10, 2, 42),
-        58,
-        Some(58),
-        [1, 0, 0, 1],
-        15_393_366_674_452_491_054,
+        (10, 10, 18, 28),
+        72,
+        Some(42),
+        [7, 0, 0, 10],
+        8_290_795_602_085_227_652,
     ),
     (
         (10, 10, 28, 31),
@@ -315,17 +316,17 @@ const GOLD_DOG_FIGHTS: [DogFight; 3] = [
         14_548_583_912_724_821_569,
     ),
     (
-        (10, 10, 3, 36),
-        64,
-        Some(57),
-        [1, 0, 0, 2],
-        17_920_060_920_733_765_318,
+        (10, 10, 19, 45),
+        55,
+        Some(41),
+        [8, 0, 0, 11],
+        4_050_826_684_080_622_251,
     ),
 ];
 const GOLD_CONTROLLED: ((usize, usize, u32, u32), [u32; 4], u64) =
-    ((10, 10, 32, 24), [7, 5, 1, 19], 11_971_782_986_804_165_508);
+    ((10, 10, 31, 13), [6, 4, 2, 17], 7_291_789_110_478_247_347);
 const GOLD_KILLER: ((usize, usize, u32, u32), u32, Option<u32>, u64) =
-    ((2, 2, 0, 100), 100, Some(20), 4_996_701_718_661_662_833);
+    ((1, 1, 0, 100), 100, Some(20), 805_664_979_332_637_303);
 
 /// What eating says and does.
 #[test]

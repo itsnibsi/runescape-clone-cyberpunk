@@ -5,7 +5,7 @@ version = 1
 item = 115
 npc = 260
 object = 1092
-var = 42
+var = 43
 shop = 10
 recipe = 54
 quest = 6
@@ -1360,6 +1360,7 @@ wreck_van = 795
 yard_lamp = 11
 
 [var]
+auto_retaliate = 42
 bounty_contract = 40
 bounty_done = 41
 coke_jobs = 8

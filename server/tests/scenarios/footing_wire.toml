@@ -5,6 +5,8 @@ seed = 1
 [start]
 at = [44, 140, -1]
 items = { "item.pry_bar" = 1, "item.copper_wire" = 2 }
+# Works on through the bites.
+vars = { "var.auto_retaliate" = 0 }
 
 [[step]]
 do = "interact"

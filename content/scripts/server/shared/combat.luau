@@ -94,16 +94,45 @@ function Combat.xp_for_damage(damage: number): (number, number)
     return (tenths + 5) // 10, (tenths * 133 + 500) // 1000
 end
 
--- The skills a style trains, by the style's number (a number that is no style trains Attack).
-local STYLES = {
-    { "stat.attack" },
-    { "stat.strength" },
-    { "stat.defence" },
-    { "stat.attack", "stat.strength", "stat.defence" },
+-- What a style trains and what it adds while it is chosen: levels, beats off the time between attacks, tiles of reach.
+type Style = {
+    trains: { string },
+    attack: number?,
+    strength: number?,
+    defence: number?,
+    faster: number?,
+    further: number?,
 }
 
-function Combat.style_skills(style: number): { string }
-    return STYLES[style + 1] or STYLES[1]
+-- By the style's number. Accurate, Aggressive, Defensive, Controlled.
+local STYLES: { Style } = {
+    { trains = { "stat.attack" }, attack = 3 },
+    { trains = { "stat.strength" }, strength = 3 },
+    { trains = { "stat.defence" }, defence = 3 },
+    { trains = { "stat.attack", "stat.strength", "stat.defence" }, attack = 1, strength = 1, defence = 1 },
+}
+-- With a gun: Accurate (Ranged is its `attack`, for aim and for harm), Rapid, Long range.
+local GUN_STYLES: { Style } = {
+    { trains = { "stat.ranged" }, attack = 3 },
+    { trains = { "stat.ranged" }, faster = 1 },
+    { trains = { "stat.ranged", "stat.defence" }, defence = 3, further = 2 },
+}
+
+-- A number that is no style of the weapon's is the first.
+local function style_of(style: number, range: number): Style
+    local styles = if range > 0 then GUN_STYLES else STYLES
+    return styles[style + 1] or styles[1]
+end
+
+function Combat.style_skills(style: number, range: number): { string }
+    return style_of(style, range).trains
+end
+
+-- What a style adds, asked by number: 0 Attack (Ranged with a gun), 1 Strength, 2 Defence, 3 beats faster, 4 tiles further.
+function Combat.style_bonus(style: number, range: number, what: number): number
+    local s = style_of(style, range)
+    local adds = { s.attack or 0, s.strength or 0, s.defence or 0, s.faster or 0, s.further or 0 }
+    return adds[what + 1] or 0
 end
 
 -- `total` cut into `parts` shares that differ by one at most; the odd points start at share `first` (0-based).

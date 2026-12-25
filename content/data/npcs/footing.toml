@@ -85,7 +85,7 @@ options = ["Attack"]
 combat_level = 28
 model = "neon/machines/superintendent.tscn"
 size = 2
-fight = { health = 4500, attack = 18, strength = 16, defence = 12, speed = 5, leash = 20, respawn = 100, sight = 14, mends = 10, each = true, drops = { always = [
+fight = { health = 2000, attack = 18, strength = 16, defence = 12, speed = 5, leash = 20, respawn = 100, sight = 14, mends = 3, each = true, drops = { always = [
     { item = "item.scrip", count = [
         60,
         120,

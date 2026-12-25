@@ -9,6 +9,7 @@ use super::scene::{Fight, ItemInfo, Recipe, SceneObject};
 use super::work_fixture::{id_of, shipped};
 use super::*;
 use crate::harness::{TestWorld, gear_slot};
+use crate::script::CombatStat;
 use shared::collision::CollisionFlags;
 use shared::combat::AbilityKind;
 use shared::content::{AbilityDef, GearDef};
@@ -477,4 +478,42 @@ fn the_save_after_a_kill_holds_the_xp_of_the_killing_blow() {
     let saved = &saves.last().expect("a save").snapshot().skills;
     let saved: Vec<u32> = saved.iter().map(|s| s.1).collect();
     assert_eq!(saved, skills);
+}
+
+/// The same four numbers a gun is made of: Attack, Defence, beats between shots and reach.
+#[test]
+fn a_gun_has_styles_of_its_own() {
+    let mut w = world(tough());
+    let (c, id) = armed(&mut w, 100);
+    let mut of = |style| {
+        w.send(c, ClientMessage::SetCombatStyle { style });
+        w.step(1);
+        [
+            CombatStat::Attack,
+            CombatStat::Strength,
+            CombatStat::Defence,
+            CombatStat::Speed,
+            CombatStat::Range,
+        ]
+        .map(|stat| w.world.combat_stat_of(id.0, stat))
+    };
+    assert_eq!(of(0), [4, 4, 1, 4, 7], "Accurate");
+    assert_eq!(of(1), [1, 1, 1, 3, 7], "Rapid");
+    assert_eq!(of(2), [1, 1, 4, 4, 9], "Long range");
+    // Controlled is not a gun's.
+    assert_eq!(of(3), of(0));
+}
+
+#[test]
+fn long_range_trains_defence_as_well() {
+    let mut w = world(tough());
+    let (c, id) = armed(&mut w, 500);
+    w.send(c, ClientMessage::SetCombatStyle { style: 2 });
+    attack(&mut w, c);
+    w.beats(60);
+    let (ranged, defence) = (xp(&w, id, StatId::RANGED), xp(&w, id, StatId::DEFENCE));
+    assert!(
+        ranged > 0 && ranged.abs_diff(defence) <= 20,
+        "{ranged} {defence}"
+    );
 }

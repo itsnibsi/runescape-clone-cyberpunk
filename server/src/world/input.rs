@@ -143,6 +143,8 @@ impl World {
                         self.skip_arrival(id);
                     } else if let ClientMessage::SetCombatStyle { style } = msg {
                         self.set_combat_style(id, style);
+                    } else if let ClientMessage::SetAutoRetaliate { on } = msg {
+                        self.set_auto_retaliate(id, on);
                     } else if let ClientMessage::Unequip { slot } = msg {
                         self.unequip(id, slot, out);
                     } else if matches!(

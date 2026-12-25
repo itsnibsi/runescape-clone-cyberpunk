@@ -372,13 +372,8 @@ impl World {
             }) => self.npcs.get(&npc).map(|n| n.pos),
             _ => None,
         };
-        // Stepping away in a fight goes on with it, from there; doing anything else ends it.
-        let kept = (self.players.get(&id))
-            .and_then(|p| p.creature.target)
-            .filter(|_| pending.is_none());
-        let holds_until = kept.map_or(0, |foe| self.holds_until(id, foe));
         // An ability meant for a target is dropped by setting off to do anything but fight.
-        let fighting = kept.is_some() || pending.is_some_and(|a| self.attacked_by(a).is_some());
+        let fighting = pending.is_some_and(|a| self.attacked_by(a).is_some());
         if !fighting {
             self.drop_targeted_ability(id);
         }
@@ -390,8 +385,8 @@ impl World {
             player.path = VecDeque::from(path.steps);
             player.run = run;
             player.pending = pending;
-            player.creature.target = kept;
-            player.steering.holds_until = holds_until;
+            // Setting off for anywhere ends a fight; an attack starts it again on arrival.
+            player.creature.target = None;
             // Setting off to do something else leaves the bank and the shop.
             player.bank_open = false;
             player.shop = None;

@@ -8,6 +8,7 @@ use super::player::ConnId;
 use super::scene::{Drop, Fight, ItemInfo, NpcLife, Scene, SceneNpc, VarInfo};
 use super::*;
 use crate::harness::{TestWorld, gear_slot};
+use crate::script::CombatStat;
 use shared::content::GearDef;
 use shared::protocol::{ClientMessage, HitKind, ServerMessage};
 use shared::stats::{StatId, StatTable};
@@ -24,6 +25,8 @@ pub(super) fn t(x: i32, y: i32) -> TileCoord {
 
 /// The variable holding the chosen combat style.
 pub(super) const STYLE: u32 = 500;
+/// The one holding whether they strike back when struck.
+const RETALIATE: u32 = 501;
 
 pub(super) fn dog() -> Fight {
     Fight {
@@ -101,15 +104,21 @@ pub(super) fn scene(fight: Fight) -> Scene {
         npcs: vec![dog],
         items: [(BONE, item("bone")), (FISH, fish), (CLUB, club)].into(),
         combat_style: Some(STYLE),
-        vars: [(
-            STYLE,
-            VarInfo {
-                name: "combat_style".into(),
-                default: 0,
-                sync: true,
-            },
-        )]
-        .into(),
+        auto_retaliate: Some(RETALIATE),
+        vars: [(STYLE, "combat_style", 0), (RETALIATE, "auto_retaliate", 1)]
+            .map(|(id, name, default)| {
+                let name = name.into();
+                let sync = true;
+                (
+                    id,
+                    VarInfo {
+                        name,
+                        default,
+                        sync,
+                    },
+                )
+            })
+            .into(),
         ..Scene::default()
     }
 }
@@ -384,9 +393,9 @@ fn eating_heals_costs_the_food_and_delays_the_next_swing() {
             .iter()
             .any(|s| s.audit.iter().any(|a| a.reason == "eat"))
     );
-    // The swing that would have fallen at once now waits two beats.
+    // The swing that would have fallen at once now waits three beats.
     attack(&mut w, c);
-    let out = w.step(11);
+    let out = w.step(17);
     assert!(swings(&out, c).iter().all(|s| s.0 != id.0));
     let out = w.step(2);
     assert!(swings(&out, c).iter().any(|s| s.0 == id.0));
@@ -463,18 +472,6 @@ max = [34, 60]
         ..WorldConfig::default()
     };
     TestWorld::with_scene(cfg, open_map(), scene(dog()))
-}
-
-#[test]
-fn health_comes_back_slowly_away_from_a_fight() {
-    let mut w = world_with(dog(), 1);
-    let (_, id) = joined(&mut w);
-    hurt(&mut w, id, 50);
-    // Nothing for six quiet beats, then one percent of 100 per beat.
-    w.step(6 * 6 - 1);
-    assert_eq!(health(&w, id), 50);
-    w.step(6 * 10 + 1);
-    assert_eq!(health(&w, id), 60);
 }
 
 #[test]
@@ -577,30 +574,6 @@ fn being_knocked_out_wakes_you_at_the_clinic_with_full_health() {
     assert_eq!(w.world.npcs[&DOG].creature.target, None);
 }
 
-#[test]
-fn walking_away_ends_the_fight_and_the_dog_gives_up_three_leashes_out() {
-    let mut w = world_with(
-        Fight {
-            health: 100_000,
-            ..dog()
-        },
-        3,
-    );
-    let (c, id) = joined(&mut w);
-    w.world.players.get_mut(&id).unwrap().creature.health = 100_000;
-    w.tele(c, HOME.0 - 1, HOME.1);
-    attack(&mut w, c);
-    w.beats(2);
-    assert_eq!(w.world.npcs[&DOG].creature.target, Some(id.0));
-    w.walk(c, HOME.0 - 26, HOME.1, true);
-    w.beats(40);
-    let dog = &w.world.npcs[&DOG];
-    assert_eq!(w.world.players[&id].creature.target, None);
-    assert_eq!(dog.creature.target, None, "it should have given up");
-    w.beats(40);
-    assert_eq!(w.world.npcs[&DOG].pos, t(HOME.0, HOME.1));
-}
-
 /// A dog that does nothing and cannot move, and someone beside it, fighting it.
 fn beside_a_stunned_dog() -> (TestWorld, ConnId, PlayerId) {
     let mut w = world_with(
@@ -622,39 +595,6 @@ fn beside_a_stunned_dog() -> (TestWorld, ConnId, PlayerId) {
 }
 
 #[test]
-fn a_step_away_in_a_fight_keeps_it_and_stays_where_it_was_sent() {
-    let (mut w, c, id) = beside_a_stunned_dog();
-    let to = t(HOME.0 - 5, HOME.1);
-    w.walk(c, to.x, to.y, true);
-    w.beats(4);
-    assert_eq!(w.pos(c), to);
-    let out = w.beats(8);
-    assert_eq!(w.pos(c), to, "walked back to it");
-    assert_eq!(w.world.players[&id].creature.target, Some(DOG));
-    assert!(swings(&out, c).is_empty(), "struck from five tiles off");
-    // It comes to us: we strike, unasked.
-    w.world.npcs.get_mut(&DOG).unwrap().pos = t(to.x + 1, to.y);
-    let out = w.beats(8);
-    assert!(swings(&out, c).iter().any(|s| s.0 == id.0), "never struck");
-    assert_eq!(w.pos(c), to);
-}
-
-#[test]
-fn attacking_again_after_a_step_away_goes_after_it() {
-    let (mut w, c, id) = beside_a_stunned_dog();
-    w.walk(c, HOME.0 - 5, HOME.1, true);
-    w.beats(4);
-    attack(&mut w, c);
-    w.beats(8);
-    assert_eq!(w.pos(c), t(HOME.0 - 1, HOME.1));
-    // And after it from then on, as before.
-    w.world.npcs.get_mut(&DOG).unwrap().pos = t(HOME.0 + 3, HOME.1);
-    w.beats(8);
-    assert_eq!(w.pos(c), t(HOME.0 + 2, HOME.1));
-    assert_eq!(w.world.players[&id].creature.target, Some(DOG));
-}
-
-#[test]
 fn a_step_away_before_the_fight_has_begun_calls_it_off() {
     let mut w = world_with(dog(), 3);
     let (c, id) = joined(&mut w);
@@ -666,38 +606,6 @@ fn a_step_away_before_the_fight_has_begun_calls_it_off() {
     w.beats(8);
     assert_eq!(w.pos(c), t(HOME.0 - 8, HOME.1));
     assert_eq!(w.world.players[&id].creature.target, None);
-}
-
-#[test]
-fn setting_off_to_do_something_else_ends_the_fight() {
-    let (mut w, c, id) = beside_a_stunned_dog();
-    let options = &mut w.world.npcs.get_mut(&DOG).unwrap().scene.options;
-    options.push("Talk to".into());
-    w.walk(c, HOME.0 - 3, HOME.1, false);
-    w.step(1);
-    assert_eq!(w.world.players[&id].creature.target, Some(DOG));
-    w.send(
-        c,
-        ClientMessage::InteractNpc {
-            entity: DOG,
-            option: 1,
-            run: false,
-        },
-    );
-    w.step(1);
-    assert_eq!(w.world.players[&id].creature.target, None);
-}
-
-/// Bitten afresh after a step away, someone turns on the biter and goes after it as they always did.
-#[test]
-fn holding_ground_ends_with_the_fight_it_was_for() {
-    let (mut w, c, id) = beside_a_stunned_dog();
-    w.walk(c, HOME.0 - 3, HOME.1, true);
-    w.beats(4);
-    w.world.players.get_mut(&id).unwrap().creature.target = None;
-    w.world.provoke(DOG, id.0);
-    w.beats(6);
-    assert_eq!(w.pos(c), t(HOME.0 - 1, HOME.1));
 }
 
 #[test]
@@ -1030,4 +938,128 @@ fn a_respawn_waits_until_its_tile_is_free() {
     w.world.npcs.remove(&9000);
     w.step(5);
     assert!(w.world.npcs.contains_key(&DOG));
+}
+
+#[test]
+fn health_comes_back_slowly_away_from_a_fight() {
+    let mut w = world_with(dog(), 1);
+    let (_, id) = joined(&mut w);
+    hurt(&mut w, id, 50);
+    // One percent of 100 every ten beats, once it has been quiet for six.
+    w.step(6 * 30);
+    assert_eq!(health(&w, id), 53);
+}
+
+#[test]
+fn walking_off_ends_the_fight_and_a_click_goes_back_to_it() {
+    let (mut w, c, id) = beside_a_stunned_dog();
+    let to = t(HOME.0 - 5, HOME.1);
+    w.walk(c, to.x, to.y, true);
+    w.step(1);
+    assert_eq!(w.world.players[&id].creature.target, None);
+    let out = w.beats(12);
+    assert_eq!(w.pos(c), to);
+    assert!(swings(&out, c).is_empty());
+    // Nor does it start again by itself when the dog, which does nothing, stands beside them.
+    w.world.npcs.get_mut(&DOG).unwrap().pos = t(to.x + 1, to.y);
+    assert!(swings(&w.beats(8), c).is_empty());
+    w.world.npcs.get_mut(&DOG).unwrap().pos = t(HOME.0, HOME.1);
+    attack(&mut w, c);
+    let out = w.beats(12);
+    assert_eq!(w.pos(c), t(HOME.0 - 1, HOME.1));
+    assert!(swings(&out, c).iter().any(|s| s.0 == id.0));
+}
+
+/// Someone who sets off from beside the dog, and how far behind them it is when they arrive.
+fn left_behind(run: bool) -> i32 {
+    let fight = Fight {
+        health: 100_000,
+        leash: 20,
+        ..dog()
+    };
+    let mut w = world_with(fight, 3);
+    let (c, id) = joined(&mut w);
+    w.world.players.get_mut(&id).unwrap().creature.health = 100_000;
+    w.tele(c, HOME.0 - 1, HOME.1);
+    attack(&mut w, c);
+    w.beats(2);
+    assert_eq!(w.world.npcs[&DOG].creature.target, Some(id.0));
+    w.walk(c, HOME.0 - 21, HOME.1, run);
+    w.beats(if run { 10 } else { 20 });
+    assert_eq!(w.world.npcs[&DOG].creature.target, Some(id.0));
+    w.world.npcs[&DOG].pos.x - w.pos(c).x
+}
+
+#[test]
+fn a_creature_walks_after_you_so_running_gets_away() {
+    let ran = left_behind(true);
+    assert!((9..=13).contains(&ran), "{ran}");
+    let walked = left_behind(false);
+    assert!((1..=2).contains(&walked), "{walked}");
+}
+
+#[test]
+fn whoever_runs_far_enough_is_given_up_on() {
+    let mut w = world_with(
+        Fight {
+            health: 100_000,
+            ..dog()
+        },
+        3,
+    );
+    let (c, id) = joined(&mut w);
+    w.world.players.get_mut(&id).unwrap().creature.health = 100_000;
+    w.tele(c, HOME.0 - 1, HOME.1);
+    attack(&mut w, c);
+    w.beats(2);
+    w.walk(c, HOME.0 - 26, HOME.1, true);
+    w.beats(40);
+    assert_eq!(w.world.npcs[&DOG].creature.target, None);
+    w.beats(40);
+    assert_eq!(w.world.npcs[&DOG].pos, t(HOME.0, HOME.1));
+}
+
+/// Someone who stands about beside a dog that goes for them; whether they strike back.
+fn strikes_back(on: bool) -> bool {
+    let fight = Fight {
+        health: 100_000,
+        ..dog()
+    };
+    let mut w = world_with(fight, 3);
+    let (c, id) = joined(&mut w);
+    w.send(c, ClientMessage::SetAutoRetaliate { on });
+    w.step(1);
+    w.world.players.get_mut(&id).unwrap().creature.health = 100_000;
+    w.tele(c, HOME.0 - 1, HOME.1);
+    w.world.npcs.get_mut(&DOG).unwrap().creature.target = Some(id.0);
+    let out = w.beats(12);
+    assert!(swings(&out, c).iter().any(|s| s.0 == DOG));
+    swings(&out, c).iter().any(|s| s.0 == id.0)
+}
+
+#[test]
+fn auto_retaliate_decides_whether_a_blow_is_answered() {
+    assert!(strikes_back(true));
+    assert!(!strikes_back(false));
+}
+
+/// Attack, Strength and Defence in this style, with bare hands.
+#[test]
+fn each_style_helps_what_it_trains() {
+    let mut w = world_with(dog(), 1);
+    let (c, id) = joined(&mut w);
+    let mut of = |style| {
+        w.send(c, ClientMessage::SetCombatStyle { style });
+        w.step(1);
+        [
+            CombatStat::Attack,
+            CombatStat::Strength,
+            CombatStat::Defence,
+        ]
+        .map(|stat| w.world.combat_stat_of(id.0, stat))
+    };
+    assert_eq!(of(0), [4, 1, 1]);
+    assert_eq!(of(1), [1, 4, 1]);
+    assert_eq!(of(2), [1, 1, 4]);
+    assert_eq!(of(3), [2, 2, 2]);
 }

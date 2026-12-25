@@ -1,8 +1,15 @@
 # The level crossing: 0 not met, 1 fined and undecided, 2 appealing, 3 learned where the deed went,
 # 4 deed handed to the association, 5 deed kept for the junction, 6 fine paid.
-# Which skill hits train, an index into `combat::STYLES`: 0 Attack, 1 Strength, 2 Defence. The engine reads it.
+# The combat style: 0 Accurate, 1 Aggressive, 2 Defensive, 3 Controlled; with a gun 0 Accurate, 1 Rapid, 2 Long range
+# (`STYLES` in `scripts/server/shared/combat.luau`). The engine reads it.
 [var.combat_style]
 type = "int"
+sync = true
+
+# Whether they strike back when struck while doing nothing else, or at work: 1 or 0. The engine reads it.
+[var.auto_retaliate]
+type = "int"
+default = 1
 sync = true
 
 # Minutes this character has been in the world. The engine counts it.

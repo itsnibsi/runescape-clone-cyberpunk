@@ -20,7 +20,7 @@ const MOST_TICKS: u64 = 6000;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Plays {
-    /// Parries what can be parried and steps out of the rest, half a second after it is shown.
+    /// Eats, and steps out of every slam, half a second after it is shown.
     Well,
     /// Only stands and swings.
     Stands,
@@ -79,12 +79,6 @@ fn bot(w: &mut TestWorld, name: &str, level: u8) -> Bot {
     for slot in 0..3 {
         w.send(conn, ClientMessage::Equip { slot });
     }
-    w.send(
-        conn,
-        ClientMessage::SetAutoAbilities {
-            abilities: vec![id_of("ability.haymaker")],
-        },
-    );
     w.step(1);
     Bot {
         conn,
@@ -116,11 +110,7 @@ fn play(w: &mut TestWorld, bot: &mut Bot, plays: Plays) {
         let left = mark.until.saturating_sub(tick);
         let reach = i32::try_from(mark.reach).unwrap();
         let far = (here.x - mark.at.x).abs().max((here.y - mark.at.y).abs());
-        if mark.reach == 0 {
-            if far == 0 && left == 3 {
-                w.send(bot.conn, ClientMessage::Parry);
-            }
-        } else if far <= reach && left <= 13 && bot.out_until < tick {
+        if far <= reach && left <= 13 && bot.out_until < tick {
             // Whichever way is open and out from under it soonest.
             bot.out_until = mark.until + 1;
             let away = [(1, 0), (-1, 0), (0, -1), (0, 1), (1, -1), (-1, -1)];

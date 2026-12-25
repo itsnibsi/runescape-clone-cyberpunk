@@ -294,6 +294,16 @@ mod tests {
         );
     }
 
+    /// Protocol 47 appends `SetAutoRetaliate`.
+    #[test]
+    fn golden_bytes_auto_retaliate() {
+        let last = encode(&ClientMessage::Goodbye).unwrap()[0];
+        let off = ClientMessage::SetAutoRetaliate { on: false };
+        let bytes = encode(&off).unwrap();
+        assert_eq!(bytes, [last + 1, 0]);
+        assert_eq!(decode::<ClientMessage>(&bytes).unwrap(), off);
+    }
+
     /// Protocol 46 appends what running a server for strangers needs.
     #[test]
     fn golden_bytes_running_a_realm() {

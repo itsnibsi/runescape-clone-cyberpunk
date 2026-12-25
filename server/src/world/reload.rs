@@ -61,6 +61,7 @@ impl World {
         self.stats = scene.stats.clone();
         self.currency = scene.currency;
         self.combat_style = scene.combat_style;
+        self.auto_retaliate = scene.auto_retaliate;
         self.playtime = scene.playtime;
         self.record = scene.record;
         self.trading = None;

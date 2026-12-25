@@ -12,22 +12,21 @@ Any two creatures can fight; all creatures are melee.
   so a new character has 100. Health is saved.
 - **Starting:** right click an NPC with `Attack`, or left click when it is first. The player walks up and swings the tick
   they arrive. Melee reach is orthogonal, like every action.
-- **Style:** chosen in the Character window. Attack, Strength or Defence gets the XP, or Controlled shares it between the
-  three; Constitution gains either way.
+- **Style:** says what a fight trains and adds levels while it is chosen (`STYLES` in `combat.luau`; Constitution gains either way). By hand: Accurate (Attack, +3),
+  Aggressive (Strength, +3), Defensive (Defence, +3), Controlled (a third each, +1 each). With a gun: Accurate (Ranged, +3), Rapid (Ranged, shoots a beat sooner),
+  Long range (Ranged and Defence by halves, +3 Defence, 2 tiles further). As in Old School RuneScape.
 - **Swings:** every `speed` beats: unarmed 4, otherwise the weapon's. Changing target keeps the timer. Acting on
   anything else ends the fight.
-- **Stepping away** (a walk ordered in a fight; `Steering::holds_until`): the fight goes on. Out of a blow being wound up it is a sidestep: they go back in by themselves once it
-  has landed. At any other time they stay where they went and strike whoever comes in reach. It ends when the creature gives up or is out of sight.
+- **Walking off** ends the fight; click the enemy to go back.
+- **Auto retaliate** (`var.auto_retaliate`, on at first): struck while doing nothing, or at work, you strike back. On your way somewhere you walk on.
 - **Hit chance and damage** (`combat.luau`): the attacker's level and accuracy against the defender's level and armour,
   about even odds when matched; a hit rolls from 0 to a maximum set by Strength and weapon damage (9 at level 1
   bare-handed). Accuracy, damage and armour are summed over what is worn.
 - **XP:** 4 per 10 damage to the style, and a third more to Constitution. Only damage actually taken off counts.
 - **Eating:** food (`heal`) has the one option `Eat`. It heals at once, costs the item (audit `eat`) and delays the next
-  swing 2 beats. It is eaten even at full health: a waste is the player's own.
-- **NPCs:** retaliate when hit, and heal while idle. They chase as fast as you run (5 tiles a second) and sprint (6.7) with two
-  tiles to go or more, so running alone does not shake one off: a dodge, a door, safe ground or distance does. A player is followed to three times
-  the `leash` from home; past that, or past one `leash` for another creature, it gives up. A player who is
-  working or walking away is not pulled into a fight by being hit.
+  swing 3 beats. It is eaten even at full health: a waste is the player's own.
+- **NPCs:** retaliate when hit, and heal while idle. They walk after you, so running gets away. A player is followed to three times the `leash` from home;
+  past that, or past one `leash` for another creature, it gives up. All of them only swing, but the Superintendent.
 - **Death of an NPC:** its drops (the `always` table, then one pick from `main` by weight, `nothing` being a weight) fall
   where it stood, one player's alone for 100 beats (audit `npc_drop`; whose: "Credit and loot"). It comes back at home after `respawn` beats.
 - **Death of a player:** wake at full health at the nearest NPC marked `clinic = true` (same level first; the spawn if
@@ -52,10 +51,8 @@ Any two creatures can fight; all creatures are melee.
     an opening.
   - **Opening:** 4 beats in which the creature does not act or move, and every blow on it lands and does half as much again (`Combat.blow`). Won by parrying an
     aimed blow, by a dodge from under the mark in its last 8 ticks, or by stunning it mid-tell. Each gives 15 adrenaline. Walking off wins nothing.
-- **Heavy blows:** a creature with its own `attack` script may wind up (`mark`, `on_mark`): it stands still, the tile you were on
-  is marked, and the blow lands there. Off the tile is a miss; on it, it always lands, for at least half its most (`Combat.heavy`).
-  Stunning it, or getting away for good, calls it off. `combat/creatures.luau` has a table of who does what: dogs lunge and rats bite
-  (aimed), scavengers swing overhead then wide, the floor sweeper hits its tile twice as hard, the yard shunter slams and rams, and worse below half health.
+- **Heavy blows:** a creature with its own `attack` script may wind up (`mark`, `on_mark`): it stands still, the tiles round you are marked, and the blow lands there.
+  Off them is a miss; on them it always lands, for at least half its most (`Combat.heavy`). Only the Superintendent has one. Getting away for good calls it off.
 - **Noise** (the script verb `noise(tiles)`) sets every such creature within that many tiles on whoever made it, if it has
   nothing to fight and can walk to them within its leash. It carries through walls and to people it would leave alone for their
   level; safe ground stops it. *Rip* on a wire shutter makes it.
@@ -74,9 +71,9 @@ Any two creatures can fight; all creatures are melee.
 
 ## The Superintendent
 One boss for five, in the lift shaft (`maps.md`, "Instances"). Everything about it is data and Luau: `npc.superintendent`, `combat/superintendent.luau`.
-- **It mends itself** 10 health a beat (`mends`), more than one person of level 15 takes off. That, not a lock, is why it takes a group.
-- Every third attack is shown: a wide slam that strikes **everybody** under it (`all` in a tell), or an aimed ram. Then it turns on
-  somebody at random. Whoever it is on can parry the ram, and it reels for the whole group.
+- **It mends itself** 3 health a beat (`mends`), more than one person of level 15 takes off. That, not a lock, is why it takes a group.
+- Every third attack is a slam, shown on the floor for 3 beats, that strikes **everybody** still under it: walk out, then click it to go back. Then it turns on
+  somebody at random.
 - At 60% it slams a tile wider, and every twelfth attack calls two floor sweepers.
 - Everyone credited gets a roll of their own: scrip always, then parts, or 1 in 16 the inspection gloves.
 - Proof, by bots through the real door: `superintendent_tests.rs`.
@@ -96,13 +93,11 @@ One boss for five, in the lift shaft (`maps.md`, "Instances"). Everything about 
 - Cache audit reasons: `cache_store`, `cache_take`, `cache_lost`. Quest items go in too.
 
 ## Abilities
+Going out: no abilities, parry or dodge after step 4 of `plans/2026-12-25-old-school-combat.md`.
 - **Bar and book:** twelve slots on keys 1 to 0, - and =, and a window listing every ability. The arrangement is saved
   with the interface layout.
 - **A press is the swing:** it replaces the next ordinary attack and restarts the swing timer. Every swing starts the
   **global cooldown** of 2 beats.
-- **What answering is worth** (`answer_balance_tests.rs`: even level, pry bar, automatic Haymaker, a press within half a second of the blow, 200 ms of delay
-  allowed for the parry). Time to win and health lost, standing against parrying: feral dog 11 s and 19, 7 s and 5; scavenger 14 s and 42, 12 s and 13;
-  yard shunter 23 s and 78, 16 s and 13. Dodging does about as well.
 - **Next:** a press during the global cooldown, or while walking up, is kept (the latest only) and used when it can be.
 - **Armed:** in a fight, pressing one that lacks adrenaline, or whose own wait is longer than the global one, arms it. It
   goes first once it can. One at a time; press again to take it back.
@@ -129,7 +124,7 @@ item (`speed` only on a main-hand weapon, and required there); `heal` and `actio
 own way of fighting binds `attack:<npc key>` in a script.
 
 ## Health and safe zones
-- A player quiet for 6 beats heals 1% of maximum health (at least 1) each beat; in a safe zone 10%.
+- A player quiet for 6 beats heals 1% of maximum health (at least 1) every 10 beats; in a safe zone 10% every beat.
 - Safe zones are tile rectangles in `content/zones.toml`. No fight starts in one, and any fight ends when either side is
   inside.
 
@@ -138,7 +133,7 @@ own way of fighting binds `attack:<npc key>` in a script.
 - Messages for kills and knock-outs, the dog model and the attack animations are placeholders.
 
 ## Intended (later parts)
-- A ranged style choice, recovering ammunition, creatures that shoot.
+- Recovering ammunition, creatures that shoot.
 - **Ability bars:** several, with rebindable keys. Weapon-specific and area abilities.
 - **Combat triangle:** Melee > Ranged > Netrunning > Melee (affects accuracy and damage taken).
 - Crits; binds, DoTs; boss mechanics.

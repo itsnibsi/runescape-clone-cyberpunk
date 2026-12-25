@@ -175,6 +175,7 @@ out. It cannot call a verb, and answers are cached by name and arguments, so it 
 | `max_hit` | strength level, weapon damage | hit points |
 | `buy_price`, `sell_price` | an item's value | Scrip for one |
 | `implant_capacity` | Constitution level | the most implant load that fits |
+| `style_bonus` | style, how far the weapon shoots, what is asked (0 Attack or Ranged, 1 Strength, 2 Defence, 3 beats faster, 4 tiles further) | what the style adds |
 | `kill_credit` | damage somebody did, the creature's health, tiles from where it fell | 1 if the kill counts for them |
 | `buy_back_price` | value, the counter's `buy_back` | Scrip for one |
 

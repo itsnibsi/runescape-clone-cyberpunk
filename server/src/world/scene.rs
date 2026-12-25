@@ -17,6 +17,7 @@ use std::sync::Arc;
 
 /// The content variable that holds a player's combat style.
 const COMBAT_STYLE_KEY: &str = "var.combat_style";
+const AUTO_RETALIATE_KEY: &str = "var.auto_retaliate";
 /// The content variable that counts a character's minutes in the world.
 const PLAYTIME_KEY: &str = "var.playtime";
 
@@ -302,6 +303,8 @@ pub struct Scene {
     pub vars: BTreeMap<u32, VarInfo>,
     /// The variable holding which combat style a player chose, if the content has it.
     pub combat_style: Option<u32>,
+    /// The variable holding whether a player strikes back when struck, if the content has it.
+    pub auto_retaliate: Option<u32>,
     /// The variable counting minutes played, if the content has it.
     pub playtime: Option<u32>,
     pub record: Record,
@@ -533,6 +536,7 @@ impl Scene {
             unlocks,
             vars,
             combat_style: content.ids.id(COMBAT_STYLE_KEY),
+            auto_retaliate: content.ids.id(AUTO_RETALIATE_KEY),
             playtime: content.ids.id(PLAYTIME_KEY),
             record: Record {
                 felled: content.ids.id("var.record_felled"),

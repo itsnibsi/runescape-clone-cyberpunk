@@ -19,7 +19,7 @@ use shared::combat::{
     GLOBAL_COOLDOWN_BEATS, LATE_DODGE_TICKS, Levels, OPEN_BEATS, PARRY_TICKS, PARRY_WAIT_TICKS,
     UNARMED_SPEED_BEATS, max_health,
 };
-use shared::constants::{CHASE_STEP_TICKS, SPRINT_STEP_TICKS, TICKS_PER_BEAT, TICKS_PER_BEAT_U32};
+use shared::constants::{TICKS_PER_BEAT, TICKS_PER_BEAT_U32, step_ticks};
 use shared::coords::TileCoord;
 use shared::inventory::ItemStack;
 use shared::numeric::{sat_u8, sat_u32_from_u64};
@@ -154,17 +154,20 @@ pub(super) struct Stats {
     pub(super) range: u8,
 }
 
-/// How many combat styles the client offers; `combat.luau` says what each trains.
 /// How many of its leashes from home a creature follows a player it is fighting.
 const CHASE_LEASHES: i64 = 3;
+/// How many combat styles there are; `combat.luau` says what each trains and adds.
 const COMBAT_STYLES: usize = 4;
+/// The default of `var.auto_retaliate`.
+const RETALIATE_AT_FIRST: i32 = 1;
 const NO_NAILS: &str = "You have no nails.";
 const NOT_FOOD: &str = "You can't eat that.";
 pub(super) const NO_FIGHTING: &str = "You can't fight here.";
 /// Quiet beats before health starts to come back.
 const QUIET_BEATS: u64 = 6;
-/// Percent of maximum health that comes back each beat, out in the world and in a safe zone.
+/// Percent of maximum health that comes back each time, out in the world and in a safe zone: every [`REGEN_EVERY_BEATS`], or every beat in a safe zone.
 const REGEN_PERCENT: u32 = 1;
+const REGEN_EVERY_BEATS: u64 = 10;
 const REGEN_PERCENT_SAFE: u32 = 10;
 
 fn footprint_of(pos: TileCoord) -> Footprint {
@@ -449,11 +452,19 @@ impl World {
                     stats.range = gear.range;
                 }
             }
-            // With a gun, one skill decides both how often and how hard.
+            // What the style adds. With a gun, one skill decides both how often and how hard.
+            let adds = |what| self.style_bonus(PlayerId(id), stats.range, what);
+            let [attack, strength, defence, faster, further] = [0, 1, 2, 3, 4].map(adds);
             if stats.range > 0 {
-                stats.attack = levels.ranged;
-                stats.strength = levels.ranged;
+                stats.attack = levels.ranged.saturating_add(attack);
+                stats.strength = stats.attack;
+                stats.range = stats.range.saturating_add(further);
+            } else {
+                stats.attack = stats.attack.saturating_add(attack);
+                stats.strength = stats.strength.saturating_add(strength);
             }
+            stats.defence = stats.defence.saturating_add(defence);
+            stats.speed = stats.speed.saturating_sub(faster).max(1);
             return Some(stats);
         }
         let fight = self.npcs.get(&id)?.scene.life.fight.as_ref()?;
@@ -468,6 +479,13 @@ impl World {
             boost: 0,
             range: 0,
         })
+    }
+
+    /// What the chosen style adds to `what`, as the `style_bonus` formula numbers it, with a weapon that shoots `range` tiles.
+    fn style_bonus(&self, id: PlayerId, range: u8, what: i64) -> u8 {
+        let style = self.combat_style.map_or(0, |var| self.var(id, var, 0));
+        self.formula("style_bonus", &[style.into(), range.into(), what])
+            .map_or(0, |n| u8::try_from(n).unwrap_or(0))
     }
 
     /// One of the numbers a swing is made of; 0 if `id` is not a fighter.
@@ -849,6 +867,7 @@ impl World {
         if !self.tick.is_multiple_of(TICKS_PER_BEAT) {
             return;
         }
+        let slow = (self.tick).is_multiple_of(REGEN_EVERY_BEATS * TICKS_PER_BEAT);
         let quiet_since = self.tick.saturating_sub(QUIET_BEATS * TICKS_PER_BEAT);
         let ids: Vec<PlayerId> = self.players.keys().copied().collect();
         for id in ids {
@@ -866,23 +885,13 @@ impl World {
             }
             let percent = if safe {
                 REGEN_PERCENT_SAFE
-            } else {
+            } else if slow {
                 REGEN_PERCENT
+            } else {
+                continue;
             };
             c.health = (c.health + (max * percent / 100).max(1)).min(max);
             self.tell_health(id.0);
-        }
-    }
-
-    /// How long someone who walks off from fighting `foe` stays where they go: until its blow has landed if it is winding
-    /// one up, since that is a step out of the way, else for good.
-    pub(super) fn holds_until(&self, id: PlayerId, foe: u32) -> u64 {
-        let before = (self.players.get(&id)).map_or(0, |p| p.steering.holds_until);
-        match self.npcs.get(&foe).and_then(|n| n.creature.mark) {
-            Some(mark) => mark.until + 1,
-            // A second step on the way out of the same blow.
-            None if before >= self.tick && before != u64::MAX => before,
-            None => u64::MAX,
         }
     }
 
@@ -901,13 +910,9 @@ impl World {
             }
             return;
         };
-        // Someone who steers, or has stepped away, is not dragged after their target. It is dropped once out of sight, and
-        // by one who stepped away also once it has given up.
-        let holds = self.tick <= player.steering.holds_until;
-        if player.steering.free || holds {
-            let gave_up =
-                holds && (self.npcs.get(&target)).is_some_and(|n| n.creature.target.is_none());
-            if (gave_up || !player.known.contains(&target))
+        // Someone who steers is not dragged after their target. It is dropped once out of sight.
+        if player.steering.free {
+            if !player.known.contains(&target)
                 && let Some(p) = self.players.get_mut(&PlayerId(id))
             {
                 p.creature.target = None;
@@ -963,24 +968,31 @@ impl World {
         }
     }
 
-    /// Being hit is an answer: whoever was not fighting turns on the one who hit. Someone busy, or walking away, or
-    /// with an empty gun, is not pulled into it.
+    /// Being hit is an answer: whoever was not fighting turns on the one who hit, leaving any work they were at. Someone who
+    /// does not retaliate, is on their way somewhere, or has an empty gun, is not pulled into it.
     pub(super) fn provoke(&mut self, attacker: u32, target: u32) {
-        let free = self
-            .players
-            .get(&PlayerId(target))
-            .is_none_or(|p| p.path.is_empty() && p.pending.is_none())
-            && self.working_at(PlayerId(target)).is_none()
-            && !self.out_of_ammo(target);
-        if let Some(c) = self.creature_mut(target)
-            && c.target.is_none()
-            && free
-        {
-            c.target = Some(attacker);
-            // A new fight, with no ground chosen in it.
-            if let Some(player) = self.players.get_mut(&PlayerId(target)) {
-                player.steering.holds_until = 0;
+        if self.creature(target).is_none_or(|c| c.target.is_some()) || self.out_of_ammo(target) {
+            return;
+        }
+        let id = PlayerId(target);
+        if let Some(player) = self.players.get(&id) {
+            if !player.path.is_empty() || player.pending.is_some() || !self.retaliates(id) {
+                return;
             }
+            self.end_work(id, "started");
+        }
+        if let Some(c) = self.creature_mut(target) {
+            c.target = Some(attacker);
+        }
+    }
+
+    fn retaliates(&self, id: PlayerId) -> bool {
+        (self.auto_retaliate).is_none_or(|var| self.var(id, var, RETALIATE_AT_FIRST) != 0)
+    }
+
+    pub(super) fn set_auto_retaliate(&mut self, id: PlayerId, on: bool) {
+        if let Some(var) = self.auto_retaliate {
+            self.set_var(id, var, i32::from(on), RETALIATE_AT_FIRST);
         }
     }
 
@@ -1040,7 +1052,7 @@ impl World {
         damage
     }
 
-    /// Choose which skill hits train; a number that is no style is ignored.
+    /// Choose a combat style; a number that is no style is ignored.
     pub(super) fn set_combat_style(&mut self, id: PlayerId, style: u8) {
         if let Some(var) = self.combat_style
             && usize::from(style) < COMBAT_STYLES
@@ -1257,18 +1269,18 @@ impl World {
         let path = find_path_avoiding(self.map_for(id), here, goal, reach, crowded);
         let npc = self.npcs.get_mut(&id)?;
         let Some(&step) = path.steps.first() else {
-            npc.busy = CHASE_STEP_TICKS;
+            npc.busy = step_ticks(false);
             return Some(None);
         };
-        // With two tiles to go or more it sprints.
-        let (steps, pace, busy) = match path.steps.get(1) {
-            Some(&next) => (vec![step, next], Pace::Sprint, SPRINT_STEP_TICKS),
-            _ => (vec![step], Pace::Chase, CHASE_STEP_TICKS),
-        };
-        npc.pos = steps.last().copied().unwrap_or(step);
+        // At a walk, so that whoever runs gets away.
+        npc.pos = step;
         npc.path.clear();
-        npc.busy = busy;
-        Some(Some(EntityMove { id, steps, pace }))
+        npc.busy = step_ticks(false);
+        Some(Some(EntityMove {
+            id,
+            steps: vec![step],
+            pace: Pace::Walk,
+        }))
     }
 
     /// An NPC with nothing to fight heals, and walks home if it is out of its place.

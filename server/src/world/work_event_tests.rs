@@ -480,20 +480,26 @@ fn a_spot_that_moves_on_ends_the_fishing_and_says_so() {
 }
 
 #[test]
-fn being_hit_does_not_pull_someone_at_work_into_a_fight() {
-    let (mut w, c) = busy(false);
-    let id = w.world.player_for(c).unwrap();
-    w.world.provoke(SPOT, id.0);
-    assert_eq!(w.world.players[&id].creature.target, None);
-    assert_eq!(w.world.runs.len(), 1);
-}
-
-#[test]
 fn new_scripts_leave_no_one_looking_busy() {
     let (mut w, c) = busy(false);
     let me = w.world.player_for(c).unwrap().0;
     w.world
         .set_scripts_quietly(shipped_gather([100, 100], 1), None);
     assert_eq!(working(&w.step(1), c), [(me, None)]);
+    assert_stopped(&mut w, c);
+}
+
+#[test]
+fn being_hit_pulls_someone_at_work_into_a_fight_if_they_retaliate() {
+    let (mut w, c) = busy(false);
+    let id = w.world.player_for(c).unwrap();
+    w.world.auto_retaliate = Some(id_of("var.auto_retaliate"));
+    w.world.set_auto_retaliate(id, false);
+    w.world.provoke(SPOT, id.0);
+    assert_eq!(w.world.players[&id].creature.target, None);
+    assert_eq!(w.world.runs.len(), 1);
+    w.world.set_auto_retaliate(id, true);
+    w.world.provoke(SPOT, id.0);
+    assert_eq!(w.world.players[&id].creature.target, Some(SPOT));
     assert_stopped(&mut w, c);
 }

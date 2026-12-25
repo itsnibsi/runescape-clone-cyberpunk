@@ -411,15 +411,12 @@ fn a_press_on_the_way_there_lands_on_arrival() {
 }
 
 #[test]
-fn stepping_away_keeps_what_was_waiting_and_the_end_drops_it() {
+fn walking_off_drops_what_was_waiting() {
     let mut w = world(tough(), 1);
     let (c, id) = fighting(&mut w);
     press(&mut w, c, HAYMAKER);
     w.step(1);
     w.walk(c, HOME.0 - 6, HOME.1, false);
-    w.step(1);
-    assert_eq!(w.world.players[&id].queued, Some(HAYMAKER));
-    let_go(&mut w, c, id);
     w.step(1);
     assert_eq!(w.world.players[&id].queued, None);
 }
@@ -587,7 +584,7 @@ fn eating_holds_an_ability_back_too() {
     w.step(GCD);
     w.send(c, ClientMessage::Eat { slot: 0 });
     press(&mut w, c, HAYMAKER);
-    assert_eq!(swing_ticks(&mut w, c, id.0, 13), [13]);
+    assert_eq!(swing_ticks(&mut w, c, id.0, 19), [19]);
 }
 
 #[test]

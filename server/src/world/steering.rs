@@ -17,9 +17,6 @@ pub(super) const MAX_STEERS_PER_TICK: usize = 32;
 pub struct Steering {
     /// They go where they steer: the server walks them nowhere of its own accord.
     pub free: bool,
-    /// They walked off in the middle of a fight, and up to this tick they stay there and strike whoever comes in reach.
-    /// 0 when they did not.
-    pub(super) holds_until: u64,
     /// Where in their tile they stand. Read it with [`Player::spot`], which knows when it is out of date.
     pub(super) spot: Option<Spot>,
     /// Where they stood when they were last walked off by an order. A `Steer` from there was sent before they heard of it.
@@ -44,7 +41,6 @@ impl Default for Steering {
     fn default() -> Self {
         Self {
             free: false,
-            holds_until: 0,
             spot: None,
             set_off: None,
             facing: 0,
@@ -88,7 +84,6 @@ impl Steering {
     pub(super) fn displaced(&mut self) {
         self.turn = self.turn.wrapping_add(1);
         self.free = false;
-        self.holds_until = 0;
         self.spot = None;
         self.set_off = None;
     }

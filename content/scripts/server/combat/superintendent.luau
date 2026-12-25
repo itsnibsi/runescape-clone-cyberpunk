@@ -1,12 +1,15 @@
 --!strict
--- The Superintendent, one boss for five (docs/design/combat.md, "The Superintendent"). Every third attack is shown first, in
--- turn: a wide slam on everybody round it, an aimed blow, then it turns on somebody else. Whoever is
--- turned on parries for the whole group, since a good answer leaves it open to all. Hurt, it calls the sweepers in.
-local Tells = require("../shared/tells")
+-- The Superintendent, one boss for five (docs/design/combat.md, "The Superintendent"), and the only creature that does more
+-- than swing. Every third attack is a slam, shown on the floor first, on everybody round it; walk out from under it. Then
+-- it turns on somebody else. Hurt, it slams wider and calls the sweepers in.
+local Combat = require("../shared/combat")
 
-local SLAM: Tells.Tell = { beats = 3, reach = 2, power = 170, all = true }
-local WIDE: Tells.Tell = { beats = 3, reach = 3, power = 170, all = true }
-local RAM: Tells.Tell = { beats = 2, reach = 0, power = 180 }
+-- How many beats a slam is shown for, and what it does in percent of the largest plain blow.
+local WARNING = 3
+local POWER = 170
+-- How many tiles each way it takes in, and how many once hurt.
+local REACH = 2
+local WIDE = 3
 
 -- How far it looks for somebody else to turn on.
 local ROOM = 20
@@ -16,20 +19,35 @@ local HURT = 60
 local CALL_EVERY = 12
 local CALLED = 2
 
-local WHOLE: Tells.Way = { every = 3, tells = { SLAM, RAM } }
-local WORN: Tells.Way = { every = 3, tells = { WIDE, RAM, RAM } }
+local function slam(e: AttackEvent, reach: number)
+    mark(e.target, WARNING, reach)
+    wait_ticks(WARNING * 6)
+    -- Asked first: `on_mark` ends it.
+    local under = players_marked()
+    if on_mark(e.target) then
+        Combat.heavy(e.actor, e.target, POWER)
+    else
+        hp.strike(e.target, 0, "miss")
+    end
+    for _, other in under do
+        if other ~= e.target.id then
+            Combat.heavy(e.actor, other, POWER)
+        end
+    end
+end
 
 on_event("attack:npc.superintendent", function(e: AttackEvent)
     local worn = hp.get(e.actor) * 100 <= hp.max(e.actor) * HURT
     if worn and e.nth % CALL_EVERY == 0 then
         call_in("npc.floor_sweeper", CALLED)
     end
-    Tells.fight(e, if worn then WORN else WHOLE)
-    -- After every shown blow it picks who is next.
-    if e.nth % 3 == 0 then
-        local here = players_near(ROOM)
-        if #here > 1 then
-            go_for(here[random(#here)])
-        end
+    if e.nth % 3 ~= 0 then
+        Combat.blow(e.actor, e.target, 100, 0)
+        return
+    end
+    slam(e, if worn then WIDE else REACH)
+    local here = players_near(ROOM)
+    if #here > 1 then
+        go_for(here[random(#here)])
     end
 end)

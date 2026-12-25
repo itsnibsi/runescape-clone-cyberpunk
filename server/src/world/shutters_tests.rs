@@ -137,14 +137,13 @@ fn mean(content: &Content, map: &WorldMap, option: u8, level: u8) -> Took {
 
 /// A tuning test: if it fails after a change of numbers or of the arcade, look at the four results and decide again.
 #[test]
-fn ripping_pays_a_good_fighter_and_not_a_new_one() {
+fn ripping_pays_more_and_costs_more_health() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../content");
     let map = shared::map::load_maps(&root, &content().defs).unwrap();
     let both = |level| [0, 1].map(|option| mean(content(), &map, option, level));
-    let [pry, rip] = both(1);
-    assert!(pry.wire > rip.wire, "level 1: {pry:?} {rip:?}");
-    assert!(pry.hurt < rip.hurt, "level 1: {pry:?} {rip:?}");
-    let [pry, rip] = both(15);
-    assert!(pry.wire < rip.wire, "level 15: {pry:?} {rip:?}");
-    assert!(pry.hurt < rip.hurt, "level 15: {pry:?} {rip:?}");
+    for level in [1, 15] {
+        let [pry, rip] = both(level);
+        assert!(pry.wire < rip.wire, "level {level}: {pry:?} {rip:?}");
+        assert!(pry.hurt < rip.hurt, "level {level}: {pry:?} {rip:?}");
+    }
 }

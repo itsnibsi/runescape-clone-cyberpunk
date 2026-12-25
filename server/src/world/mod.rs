@@ -11,8 +11,6 @@ mod acceptance_tests;
 #[cfg(test)]
 mod aggression_tests;
 #[cfg(test)]
-mod answer_balance_tests;
-#[cfg(test)]
 mod answer_tests;
 mod arrival;
 #[cfg(test)]
@@ -360,6 +358,7 @@ pub struct World {
     var_info: BTreeMap<u32, scene::VarInfo>,
     /// The variable holding a player's combat style.
     combat_style: Option<u32>,
+    auto_retaliate: Option<u32>,
     playtime: Option<u32>,
     record: scene::Record,
     /// By content id.
@@ -502,6 +501,7 @@ impl World {
             dying: None,
             var_info: scene.vars,
             combat_style: scene.combat_style,
+            auto_retaliate: scene.auto_retaliate,
             playtime: scene.playtime,
             record: scene.record,
             stats: scene.stats,

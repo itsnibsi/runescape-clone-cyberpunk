@@ -1,4 +1,4 @@
-//! A heavy blow is shown first, and stepping off the marked tile dodges it (`combat/creatures.luau`).
+//! A heavy blow is shown first, and stepping off the marked tile dodges it (`combat/superintendent.luau`).
 
 use super::combat_tests::{DOG, HOME, attack, dog, scene, t};
 use super::demo::open_map;
@@ -13,13 +13,13 @@ use shared::stats::StatId;
 
 const WARNING: u32 = 3 * TICKS_PER_BEAT_U32;
 
-/// A sweeper that always hits, and someone beside it who will not fall.
+/// A Superintendent that always hits, and someone beside it who will not fall.
 fn arena(seed: u64) -> (TestWorld, ConnId, PlayerId) {
     arena_with(seed, 99)
 }
 
 fn arena_with(seed: u64, accuracy: u8) -> (TestWorld, ConnId, PlayerId) {
-    arena_of("npc.floor_sweeper", seed, accuracy)
+    arena_of("npc.superintendent", seed, accuracy)
 }
 
 fn arena_of(key: &str, seed: u64, accuracy: u8) -> (TestWorld, ConnId, PlayerId) {
@@ -51,10 +51,16 @@ fn arena_of(key: &str, seed: u64, accuracy: u8) -> (TestWorld, ConnId, PlayerId)
 fn marks(out: &[Outbound]) -> Vec<(TileCoord, u32)> {
     out.iter()
         .filter_map(|o| match o.msg {
-            ServerMessage::WindUp {
+            ServerMessage::WindUpWide {
                 entity: DOG,
                 at,
                 ticks,
+                reach: 2,
+            }
+            | ServerMessage::WindUp {
+                entity: DOG,
+                at,
+                ticks: ticks @ 0,
             } => Some((at, ticks)),
             _ => None,
         })
@@ -75,43 +81,17 @@ fn blows(out: &[Outbound]) -> Vec<(u32, HitKind)> {
         .collect()
 }
 
-/// Everything that can be fought, guards apart, has a blow to answer, and each of them lands on who stays.
+/// Everything else only swings.
 #[test]
-fn every_creature_shows_some_of_its_blows() {
-    let fighters: Vec<&String> = content()
-        .defs
-        .npcs
-        .iter()
-        .filter(|(_, npc)| npc.fight.as_ref().is_some_and(|f| !f.guard))
-        .map(|(key, _)| key)
-        .collect();
-    assert!(fighters.len() >= 6, "{fighters:?}");
-    for key in fighters {
-        for health in [100_000, 1] {
-            let (mut w, c, _) = arena_of(key, 4, 99);
-            let mut shown = 0;
-            let mut landed = 0;
-            for _ in 0..600 {
-                w.world.npcs.get_mut(&DOG).unwrap().creature.health = 100 * health;
-                let out = w.step(1);
-                shown += out
-                    .iter()
-                    .filter(|o| {
-                        o.conn == c
-                            && matches!(
-                                o.msg,
-                                ServerMessage::WindUp { ticks: 1.., .. }
-                                    | ServerMessage::WindUpWide { .. }
-                            )
-                    })
-                    .count();
-                let before = w.world.npcs[&DOG].creature.landing;
-                landed += usize::from(before.is_some_and(|(at, _)| at == w.world.tick))
-                    * blows(&out).iter().filter(|b| b.0 > 0).count();
-            }
-            assert!(shown >= 3, "{key} at health {health}: {shown} shown");
-            assert!(landed + 1 >= shown, "{key}: {landed} of {shown} landed");
-        }
+fn only_the_superintendent_shows_a_blow() {
+    let npcs = content().defs.npcs.iter();
+    let fighters = npcs.filter(|(_, npc)| npc.fight.is_some());
+    for (key, _) in fighters {
+        let (mut w, _, _) = arena_of(key, 4, 99);
+        let out = w.step(400);
+        assert!(blows(&out).len() >= 5, "{key} fights");
+        let shown = !marks(&out).is_empty();
+        assert_eq!(shown, key == "npc.superintendent", "{key}");
     }
 }
 
@@ -142,7 +122,7 @@ fn every_third_swing_is_shown_and_lands_on_who_stays() {
         assert_eq!(until_marked(&mut w), 2);
     }
     // The largest plain blow at Strength 20 is 28.
-    assert!(most > 28, "{most}: a heavy one is twice as hard");
+    assert!(most > 28, "{most}: a slam is harder");
 }
 
 /// What a mark says will come does come: however well armoured, whoever stays is hit, and hard.
@@ -154,18 +134,18 @@ fn a_heavy_blow_never_misses_who_stays() {
         until_marked(&mut w);
         let landed = blows(&w.step(WARNING));
         assert!(
-            matches!(landed[..], [(28..=56, HitKind::Hit)]),
+            matches!(landed[..], [(24..=47, HitKind::Hit)]),
             "seed {seed}: {landed:?}"
         );
     }
 }
 
 #[test]
-fn stepping_off_the_tile_is_a_miss_however_near() {
+fn walking_out_from_under_it_is_a_miss() {
     for seed in 1..=8 {
         let (mut w, c, _) = arena(seed);
         until_marked(&mut w);
-        w.walk(c, HOME.0 - 1, HOME.1 + 1, false);
+        w.walk(c, HOME.0 - 4, HOME.1, true);
         let home = w.world.npcs[&DOG].pos;
         assert!(blows(&w.step(WARNING - 1)).is_empty());
         assert_eq!(w.world.npcs[&DOG].pos, home, "it stands still for it");

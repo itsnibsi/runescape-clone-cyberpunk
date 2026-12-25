@@ -65,6 +65,11 @@ pub const FORMULAS: &[Formula] = &[
         args: 2,
         about: "strength level, weapon damage: the largest ordinary hit",
     },
+    Formula {
+        name: "style_bonus",
+        args: 3,
+        about: "a combat style, how far the weapon shoots (0 for melee), what is asked (0 Attack or Ranged, 1 Strength, 2 Defence, 3 beats faster, 4 tiles further): what the style adds",
+    },
 ];
 
 /// Where the typings live, under the content folder.

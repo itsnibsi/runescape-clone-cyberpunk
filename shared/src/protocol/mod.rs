@@ -19,7 +19,7 @@ pub use codec::{CodecError, FrameBuffer, MAX_FRAME_BYTES, decode, encode, encode
 pub use handshake::{Hello, HelloReply, negotiate};
 
 /// Current protocol version. Bump on any incompatible wire change.
-pub const PROTOCOL_VERSION: u16 = 46;
+pub const PROTOCOL_VERSION: u16 = 47;
 
 /// Messages sent by the client.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -261,6 +261,10 @@ pub enum ClientMessage {
     ExchangeClose,
     /// The player means to go: outside a fight the character leaves at once, instead of waiting for them to come back.
     Goodbye,
+    /// Intent: strike back when struck while doing nothing else, or not; kept with the character.
+    SetAutoRetaliate {
+        on: bool,
+    },
 }
 
 /// One of the recipient's offers at the Exchange.

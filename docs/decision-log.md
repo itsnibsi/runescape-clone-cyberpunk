@@ -356,3 +356,4 @@ ones about the game and the road.
 - **Everything on the list is accepted** (the user: "I finished the whole playtest"), with no change asked for. Where the list asked a question, its default or what is built stands.
 - **Combat becomes Old School RuneScape's** (the user), with the first of each choice in `plans/2026-12-25-old-school-combat.md`: the boss keeps its slam, no special attacks, creatures walk,
   slow healing, hits in tens.
+- **Ripping a shutter pays more at every level and always costs more health** (it used to pay a new fighter less): creatures that walk are easier to live with. Its numbers are unchanged.
