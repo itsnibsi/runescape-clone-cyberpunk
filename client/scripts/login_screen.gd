@@ -6,6 +6,8 @@ extends Control
 ## remembered in `user://login.cfg`; a password never is.
 
 signal submitted(character_name: String)
+## The player stopped waiting to get into a server.
+signal called_off
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const CONFIG_PATH := "user://login.cfg"
@@ -24,6 +26,10 @@ var _rules := NameRules.new()
 var _field: LineEdit
 var _error: Label
 var _play: Button
+## While signing in to a server: what is happening, and the way out of it.
+var status := Label.new()
+var cancel: Button
+var _waiting := false
 ## Off: this computer, by name alone.
 var online_box := CheckBox.new()
 var server_field := LineEdit.new()
@@ -31,6 +37,7 @@ var password_field := LineEdit.new()
 var create_box := CheckBox.new()
 
 const DEFAULT_PORT := 43600
+const ActionButton := preload("res://scripts/ui/widgets/action_button.gd")
 
 func _ready() -> void:
 	theme = UiTheme.theme()
@@ -104,6 +111,16 @@ func _ready() -> void:
 	_play.pressed.connect(_on_play)
 	box.add_child(_play)
 
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.visible = false
+	box.add_child(status)
+	cancel = ActionButton.make("Cancel", func() -> void:
+		_wait("")
+		called_off.emit())
+	cancel.visible = false
+	box.add_child(cancel)
+
 	online_box.button_pressed = remember_name and bool(_config(config_path).get_value("login", "online", false))
 	_show_fields()
 	_field.grab_focus()
@@ -161,6 +178,8 @@ func error_text() -> String:
 	return _error.text
 
 func _on_play() -> bool:
+	if _waiting:
+		return false
 	var problem: String = _rules.problem(_field.text)
 	if not problem.is_empty():
 		_error.text = problem[0].to_upper() + problem.substr(1) + "."
@@ -205,3 +224,33 @@ func _save(key: String, value: Variant) -> void:
 func show_loading() -> void:
 	_play.text = "Loading..."
 	_play.disabled = true
+
+func forget_password() -> void:
+	password_field.text = ""
+
+func show_connecting() -> void:
+	_wait("Connecting...")
+
+## The server is full and has put us in line.
+func show_place(place: int) -> void:
+	_wait("The server is full. You are number %d in line." % place)
+	create_box.button_pressed = false  # the account exists by now
+
+## Signing in did not work: the form again, saying why.
+func show_failed(why: String) -> void:
+	_wait("")
+	_error.text = why
+
+## Show `what` in place of the Play button and hold the form still, or with "" give it back.
+func _wait(what: String) -> void:
+	_waiting = not what.is_empty()
+	status.text = what
+	status.visible = _waiting
+	cancel.visible = _waiting
+	_play.visible = not _waiting
+	for field: LineEdit in [_field, server_field, password_field]:
+		field.editable = not _waiting
+	for box: CheckBox in [online_box, create_box]:
+		box.disabled = _waiting
+	if _waiting:
+		_error.text = ""

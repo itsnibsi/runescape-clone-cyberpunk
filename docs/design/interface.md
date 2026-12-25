@@ -122,7 +122,16 @@ the tooltip. Health, adrenaline and implant charge are bars on the ability bar.
 ## Logging in
 - "Log in automatically" on the login screen goes straight in when the game next starts, with the remembered name. A
   failed attempt shows the screen with the error.
-- **Log out** saves, stops the local server and returns to the login screen, which waits to be told.
+- **Log out** saves, stops the local server and returns to the login screen, which waits to be told. Leaving on purpose
+  (this, or closing the window) is told to the server, so the character goes at once.
+- **Joining a server** keeps the login screen up, saying "Connecting...", with a Cancel button. At a full server it says
+  "The server is full. You are number 3 in line." and goes in by itself. A failure is a sentence on the same screen; the
+  password is typed again.
+- **A dropped line** (a server with accounts only): the world stays on screen, still, under a small panel
+  (`scripts/ui/line_panel.gd`) saying that it is trying again, with the seconds left and Give up; nothing else answers.
+  It tries at once, then after 1, 2, 4, 8 and every 10 s, for two minutes. Back in, the world is built afresh from what
+  the server says, so no window, mark or person is left over. It does not try after being taken over, put out, or
+  refused for something that will not change; the login screen says which.
 - Debug builds print `[login]` lines to Godot's Output panel, timing each step from Play to the first frame.
 
 ## Spacing and type

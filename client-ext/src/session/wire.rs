@@ -58,6 +58,11 @@ impl Wire {
         self.tcp.set_read_timeout(limit)
     }
 
+    /// No more from us; what the server still says can be read.
+    pub fn close_writing(&self) {
+        let _ = self.tcp.shutdown(Shutdown::Write);
+    }
+
     pub fn close(&self) {
         let _ = self.tcp.shutdown(Shutdown::Both);
     }

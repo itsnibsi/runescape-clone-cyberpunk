@@ -979,6 +979,7 @@ fn ping_traffic_and_tick_stats_reach_the_client() {
 
 mod accounts {
     use super::*;
+    use client_ext::session::signin::{Progress, SigningIn};
     use client_ext::session::{Account, ConnectOptions};
     use server::access::{Access, Limits};
     use server::persist::SqliteStore;
@@ -1059,7 +1060,7 @@ mod accounts {
             LoginRejection::WeakPassword
         );
         let mut mara = enter(&server, &who("Mara", GOOD, true, &cert)).expect("signed up");
-        mara.welcomed();
+        let id = mara.welcomed();
         assert_eq!(
             refusal(&server, &who("MARA", GOOD, true, &cert)),
             LoginRejection::NameTaken
@@ -1068,20 +1069,12 @@ mod accounts {
             refusal(&server, &who("Mara", "another password", false, &cert)),
             LoginRejection::BadCredentials
         );
-        assert_eq!(
-            refusal(&server, &who("Mara", GOOD, false, &cert)),
-            LoginRejection::AlreadyLoggedIn
-        );
-        drop(mara);
-        let deadline = Instant::now() + WAIT;
-        let mut again = loop {
-            match enter(&server, &who("mara", GOOD, false, &cert)) {
-                Ok(client) => break client,
-                Err(e) => assert!(Instant::now() < deadline, "{e}"),
-            }
-            std::thread::sleep(Duration::from_millis(20));
-        };
-        again.welcomed();
+        // Signing in once more goes on with the character, and the older connection is told why it ends.
+        let mut again = enter(&server, &who("mara", GOOD, false, &cert)).expect("taken over");
+        assert_eq!(again.welcomed(), id);
+        mara.wait("being taken over", |l| {
+            disconnects(l) == [&DisconnectCause::Server(DisconnectReason::TakenOver)]
+        });
         // Something goes each way at once, for a while.
         again.session.walk_to(t(40, 32), false);
         again.wait("steps over TLS", |l| {
@@ -1178,7 +1171,7 @@ mod accounts {
     }
 
     #[test]
-    fn guessing_stops_and_a_full_server_says_so() {
+    fn guessing_stops_and_a_full_server_has_a_line() {
         let dir = tempfile::tempdir().unwrap();
         let limits = Limits {
             players: 1,
@@ -1188,10 +1181,14 @@ mod accounts {
         let (server, cert) = online(limits, dir.path());
         let mut mara = enter(&server, &who("Mara", GOOD, true, &cert)).expect("signed up");
         mara.welcomed();
-        assert_eq!(
-            refusal(&server, &who("Al B", GOOD, true, &cert)),
-            LoginRejection::ServerFull
-        );
+        let al = who("Al B", GOOD, true, &cert);
+        let mut al = SigningIn::start(server.addr().port(), al, ConnectOptions::default());
+        let deadline = Instant::now() + WAIT;
+        while !matches!(al.poll(), Progress::InLine(1)) {
+            assert!(Instant::now() < deadline, "never put in line");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        drop(al);
         for _ in 0..2 {
             assert_eq!(
                 refusal(&server, &who("Mara", "wrong wrong wrong", false, &cert)),

@@ -14,7 +14,8 @@ const Accessibility := preload("res://scripts/ui/accessibility.gd")
 const GROUPS := [
 	["interaction", "minimap", "windows", "chat", "panels", "dev_tools", "skyline", "wildlife", "life", "steering"],
 	["carrying", "dressing", "banking", "shopping", "cutaway", "second_player", "trading", "exchange"],
-	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out"],
+	["gathering", "click_through", "abilities", "dying", "guarded", "dodging", "shooting", "jumping", "logging_out",
+			"dropped_line"],
 ]
 
 func run(args: PackedStringArray) -> void:
@@ -193,7 +194,7 @@ func run(args: PackedStringArray) -> void:
 	if parts.is_empty():
 		return _fail("no such part: %s" % [args])
 	for part: String in parts:
-		if part == "logging_out":
+		if part in ["logging_out", "dropped_line"]:
 			continue
 		var problem: Variant = await _timed(part, Callable(self, "_" + part).bind(world, conn))
 		# Compared this way so that a script error inside the check (which returns null) cannot pass.
@@ -206,6 +207,13 @@ func run(args: PackedStringArray) -> void:
 		var forgotten: Variant = await _timed("logging_out", _logging_out)
 		if not (forgotten is String and forgotten.is_empty()):
 			return _fail(str(forgotten))
+	if parts.has("dropped_line"):
+		var line: Node = load("res://scripts/line_smoke.gd").new()
+		add_child(line)
+		var lost: Variant = await _timed("dropped_line", line.check.bind(args))
+		if not (lost is String and lost.is_empty()):
+			return _fail(str(lost))
+		line.queue_free()
 	print("WORLD_OK")
 	get_tree().quit(0)
 

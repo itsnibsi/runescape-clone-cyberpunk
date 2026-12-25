@@ -441,7 +441,10 @@ func _on_facing(event: Dictionary) -> void:
 		world.views[event.id].face(TileSpace.to_world(Vector2(event.x, event.y)))
 
 func _on_disconnected(event: Dictionary) -> void:
-	world.connection_lost.emit("Disconnected: %s" % event.reason)
+	world.connection_lost.emit(event.reason)
+
+func _on_line_dropped(event: Dictionary) -> void:
+	world.line_dropped.emit(event.restart)
 
 ## How long a shot of `steps` lasts: the cart's moment standing, then two ticks a tile. The server pads a shot's steps
 ## by the tiles a cart brakes over (`CART_BRAKE_TILES`), so that it does not.

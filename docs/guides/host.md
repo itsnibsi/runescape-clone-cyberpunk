@@ -23,6 +23,7 @@ reset a forgotten password, and nobody can appeal a ban but by writing to you: t
    certificate is read at the next start.
 4. **Join:** tick "Join a server" on the login screen, type the address (the port only if it is not 43600), a password, and
    the first time tick "Make a new account". With a certificate of your own, start the client with `-- --server-ca=<path to cert.pem>`.
+   If the server is full the screen shows the place in line and goes in by itself.
 5. **Back up:** the server does it itself (below).
 
 6. **Stop it** with ctrl-c, or `systemctl stop` and the like on Linux: everybody is saved and a last backup made. Killing it outright loses up to a minute.
