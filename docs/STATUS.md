@@ -26,7 +26,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   round, and behind the core door on floor 1 is a boss for five in a shaft each group has to itself. Next is stage 5, regions in processes of their own.
 - **Two new skills** (`plans/2026-12-24-excavation-bounty.md`): Excavation with its collectors, and Bounty Hunting (contracts from Halka in Brakeman's Cross),
   both to level 15. Built; wait for your play.
-- **Overhead mode** (your ask, `plans/2026-12-25-overhead-mode.md`): Diablo 4's camera and controls as a trial beside the present ones, built. Your play decides which is deleted. No plan is being built.
+- **Overhead mode** (your ask, `plans/2026-12-25-overhead-mode.md`): Diablo 4's camera and controls as a trial beside the present ones, built. You chose neither (2026-12-25): click to walk comes back.
 - **Neon rework, 2026-12-22**: new models for the whole world, every town rebuilt and
   peopled, new light, rain and traffic. Unfinished: `design/art-wishlist.md`.
 - **Quality passes, 2026-12-23 and 24**: each region's own light and weather, sound,
@@ -48,7 +48,8 @@ bots; never with real people, over a slow line, or for a week untended.
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
 
 ## Waiting for you
-**Play, in the order `docs/playtest.md` lists**: overhead or behind you first, then running about, then fighting back, the caretaker in the lift shaft, losing your line, trade.
+**Being built**, approved 2026-12-25: `plans/2026-12-25-click-controls.md`, click to walk again, with dodge and parry kept; it replaces "Behind you" and "Overhead".
+**Play, in the order `docs/playtest.md` lists**: fighting back first (the controls are about to change, so leave running about and overhead), the caretaker in the lift shaft, losing your line, trade.
 **Watch the trailers** (`world/trailer.md`): which story sells the game?
 **Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.
 **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), and **review** the Dead Tower draft (`world/tower/content.md`).
