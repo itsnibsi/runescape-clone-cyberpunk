@@ -48,7 +48,7 @@ bots; never with real people, over a slow line, or for a week untended.
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 13 abilities, 9 shops, 160 map squares.
 
 ## Waiting for you
-**Being built**, approved 2026-12-25: `plans/2026-12-25-click-controls.md`, click to walk again, with dodge and parry kept; it replaces "Behind you" and "Overhead".
+**Play first: click to walk again** (`plans/2026-12-25-click-controls.md`), with dodge and parry kept. On your yes it replaces and deletes "Behind you" and "Overhead".
 **Play, in the order `docs/playtest.md` lists**: fighting back first (the controls are about to change, so leave running about and overhead), the caretaker in the lift shaft, losing your line, trade.
 **Watch the trailers** (`world/trailer.md`): which story sells the game?
 **Watch the play bot's videos** (`plans/2026-12-23-play-bot.md`) and answer the questions in each report, from a phone.

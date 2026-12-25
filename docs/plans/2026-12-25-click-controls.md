@@ -1,12 +1,12 @@
 ---
-status: in-progress
+status: playtest
 milestone: m4
 depends: [2026-12-24-active-combat.md]
 updated: 2026-12-25
 ---
 # Click to walk again: RuneScape 3's controls, brought up to date
 
-Status: asked for by the user, 2026-12-25, after trying to replace them twice. Approved 2026-12-25 with the first of each choice. It takes the place of `2026-12-24-free-movement.md` and
+Status: asked for by the user, 2026-12-25, after trying to replace them twice. Approved 2026-12-25 with the first of each choice. Steps 1 to 3 are built and wait for play; step 4 deletes the others after it. It takes the place of `2026-12-24-free-movement.md` and
 `2026-12-25-overhead-mode.md`: both are closed by step 4.
 
 ## Goal
@@ -50,3 +50,8 @@ More ability bars, one-tap menus, a free camera, gamepad.
 
 ## Log
 - 2026-12-25: written from the code before `7e34ba8c`, today's code and the RuneScape wiki. No RuneScape 3 update with walking on `W A S D` was found: there those keys move the camera.
+- 2026-12-25: steps 1 and 2 built. The three sets stand side by side in Settings > Graphics > Controls until step 4. A step away first held its ground for good; the boss for five could not
+  be beaten that way, since it does not follow, and it cost the extra click choice 1 was to spare. So a step out of a blow goes back in once it has landed; any other stays.
+- 2026-12-25: step 3: the balance tests and the boss hold with no number changed. The play bot stepped off a sweeper's and a shunter's blow by clicking, and parried one.
+- 2026-12-25: seen once each in the world smoke and not again: the shooting part's dog missing from the target box (then 6 of 6), and `F` on a Mechanic unanswered (then 4 of 4, after
+  the new check stopped sending two commands at once, which is the likely cause).
