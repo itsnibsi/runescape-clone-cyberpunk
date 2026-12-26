@@ -247,6 +247,22 @@ examine = "Locked. Reeve has views on the key."
 width = 2
 blocks_projectiles = true
 
+[object.clinic_bed]
+model = "neon/footing/bench.glb"
+category = "tower"
+name = "Clinic bed"
+examine = "Clean is a direction."
+width = 3
+
+[object.clinic_machine]
+model = "neon/footing/pump.glb"
+category = "tower"
+name = "Clinic machine"
+examine = "It hums. That is the main thing."
+width = 4
+length = 3
+blocks_projectiles = true
+
 # ---- Floor 1
 
 [object.tower_wall_8]

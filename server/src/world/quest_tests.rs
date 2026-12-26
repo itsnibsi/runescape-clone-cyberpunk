@@ -280,3 +280,65 @@ fn the_model_home_runs_from_gus_to_the_hostess_and_back() {
     assert_eq!(e.count(c, "item.service_tag"), 0);
     assert_eq!(e.count(c, "item.scrip"), 50);
 }
+
+/// Footing clinic: at the Water stage, handing in beds/machine/broth completes the clinic and advances the quest.
+#[test]
+fn footing_clinic_hands_in_and_advances() {
+    let mut s = estate(by_marjorie());
+    let rag = s.id("item.rag");
+    let med = s.id("item.med_case");
+    let fish = s.id("item.cooked_canal_fish");
+    let stage = s.id("var.footing_stage");
+    let lamp = s.id("var.footing_lamp");
+    let street = s.id("var.footing_street");
+    let kitchen = s.id("var.footing_kitchen");
+    let band = s.id("var.footing_band");
+    let tank = s.id("var.footing_tank");
+    let pumps = s.id("var.footing_pumps");
+    let clinic_open = s.id("var.footing_clinic_open");
+    let beds = s.id("var.footing_beds");
+    let machine = s.id("var.footing_machine");
+    let broth = s.id("var.footing_broth");
+    // At Water stage with Lights+Water lines done, standing by the board.
+    let c = s.w.join_carrying_with_vars(
+        TileCoord::new(16, 85, 0),
+        &[(0, rag, 4), (1, med, 4), (2, fish, 6)],
+        &[
+            (stage, 4), // water
+            (lamp, 1),
+            (street, 1),
+            (kitchen, 1),
+            (band, 1),
+            (tank, 1),
+            (pumps, 1),
+        ],
+    );
+    let board = s.id("object.footing_board");
+    let heard = s.send(
+        c,
+        ClientMessage::InteractObject {
+            object: board,
+            x: 15,
+            y: 84,
+            option: 0, // Hand in
+            run: false,
+        },
+    );
+    let lines: Vec<&str> = heard
+        .iter()
+        .filter_map(|m| match m {
+            ServerMessage::GameMessage { text, .. } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        lines.iter().any(|t| t.contains("4 of 4")),
+        "handed in: {lines:?}"
+    );
+    let p = s.w.world.player_for(c).unwrap();
+    assert_eq!(s.w.world.var(p, clinic_open, 0), 1, "clinic opened");
+    assert_eq!(s.w.world.var(p, beds, 0), 1, "beds done");
+    assert_eq!(s.w.world.var(p, machine, 0), 1, "machine done");
+    assert_eq!(s.w.world.var(p, broth, 0), 1, "broth done");
+    assert_eq!(s.w.world.var(p, stage, 0), 5, "advanced to clinic");
+}

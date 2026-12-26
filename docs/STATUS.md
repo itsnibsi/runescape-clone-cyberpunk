@@ -5,7 +5,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Now
 - **Combat is Old School RuneScape's** (`design/combat.md`, ADR 0041/0042): weapon, armour, style and food. Abilities, adrenaline, parry, dodge and implant charge are deleted, on your word; implants themselves are deleted too - the Grip Brace is hands gear and netrunning is a weapon leg (the signal jack), with the triangle live between legged fighters.
 - **You finished the whole playtest on 2026-12-25** with nothing sent back, so everything built until then is signed off and its plans are in git.
-- **Decisions 2026-12-25** (`decision-log.md`): all merged to `main`; sequence is close the editor/UI plans, then implant replacement (design), then the Tower Clinic; online stage 5 after. Trailers and placeholder names wait. **Next focus:** implant replacement (design), then Tower Clinic (`plans/2026-12-25-tower-clinic.md`); stage 5 real-IO/soak deferred.
+- **Decisions 2026-12-25** (`decision-log.md`): all merged to `main`; the 2026-12-25 sequence is done (editor/UI plans closed, implant replacement done as netrunning weapon legs / ADR 0042, Tower Clinic done). Trailers and placeholder names wait. **Next focus:** stage 5 real-IO/soak is deferred; pick the next item from `backlog.md` / open questions.
 - **The engine is small and the game is data and scripts** (ADR 0032): combat, gathering, making, bank, shops, equipment, death and departures are TOML and Luau. Parked: a generic
   container message (`backlog.md`).
 - **Editors in the running game:** the map (`F4`), data (`F6`), windows (`F7`): `design/map-editor.md`, `data-editor.md`, `ui-editor.md`. The editor suite is closed (git history): piece 5 polish is in place (command palette in all three editors; crash recovery journal on open/edit).
@@ -22,8 +22,8 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
   canteen and coal heap (Back Row's washing too).
 
 ## Open branches
-- **`main` = `feat/new-skills` = 42ce0544** (merged and pushed 2026-12-25). Of 59 local branches, 56 are merged into `main`; merged-branch worktrees removed. Only unmerged: `art/tower-grey`, `art/cutting-torch`, `art/server-stack` (grey drafts, kept apart on purpose, each in its own worktree).
-- Dependabot PR #6 is open but CONFLICTING against the new `main` (CI was green on its old base); regenerate it before merging. PR #5 is merged.
+- **`main`** is current (2026-12-26, includes merged `feat/online-stage-5`). Only unmerged: `art/tower-grey`, `art/cutting-torch`, `art/server-stack` (grey drafts, kept apart on purpose, each in its own worktree).
+- Dependabot PR #6 is open but CONFLICTING against `main` (CI was green on its old base); regenerate it before merging. PR #5 is merged.
 
 ## Last session
 2026-12-26: stage 5 continued - socketed gate load spread. Gate routes login by saved position; `bench_realm --socketed --processes` pre-seeds spread bot saves. Release run (3000 bots, 20s, separate `region` processes): 3000 connected, 3000 welcomed, 0 failed, 0 disconnected, 1000/region. Real-IO path was over 50 ms (in-process load-model bar still met). Pushed plan reorg: defer stage 5 real-IO/untended soak and return to earlier-plan leftovers next session.
@@ -32,7 +32,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 9 shops, 160 map squares.
 
 ## Waiting for you
-- **Stage 5 deferred (real-IO/soak only)** (`plans/2026-12-25-online-stage-5.md`): structurally landed. Deferred to a later date: bring real-IO socketed path under 50 ms (collect p99 inside region processes) and a real-network/untended run. Next session focus per 2026-12-25 sequence: implant replacement (design), then Tower Clinic (`2026-12-25-tower-clinic.md`).
+- **Stage 5 deferred (real-IO/soak only)** (`plans/2026-12-25-online-stage-5.md`): structurally landed. Deferred to a later date: bring real-IO socketed path under 50 ms (collect p99 inside region processes) and a real-network/untended run.
 - **Watch the trailers** (`world/trailer.md`): deferred by you on 2026-12-25 ("decide later"). Note *One night's work* and the collage show the deleted parry/ability combat; a reshoot is needed either way.
 - **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), including the 2026-12-25 housekeeping entries.
-- Open questions deferred: region and faction names stay placeholders (Concord, the Constant Clerk, the Superintendent, ...); the Dead Tower draft is approved as drafted, Clinic next after implants.
+- Open questions deferred: region and faction names stay placeholders (Concord, the Constant Clerk, the Superintendent, ...). Tower Clinic is built (2026-12-26); playtest/judge when you want.

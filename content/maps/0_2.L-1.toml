@@ -1478,6 +1478,38 @@ x = 40
 y = 131
 rot = 0
 
+[[object]]
+key = "object.pharmacy_grille"
+x = 38
+y = 141
+rot = 0
+var = "var.footing_clinic_open"
+until = 1
+
+[[object]]
+key = "object.clinic_bed"
+x = 38
+y = 133
+rot = 0
+var = "var.footing_beds"
+from = 1
+
+[[object]]
+key = "object.clinic_bed"
+x = 41
+y = 143
+rot = 0
+var = "var.footing_beds"
+from = 1
+
+[[object]]
+key = "object.clinic_machine"
+x = 40
+y = 128
+rot = 0
+var = "var.footing_machine"
+from = 1
+
 [[npc]]
 key = "npc.tower_rat"
 x = 41
