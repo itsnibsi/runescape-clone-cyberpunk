@@ -7,9 +7,10 @@ use crate::world::player::{ConnId, PlayerProfile};
 use shared::protocol::{ClientMessage, ServerMessage, decode, encode_frame};
 use std::collections::HashMap;
 use std::io;
+use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, oneshot};
 
 pub struct RegionBridge {
     pub addr: std::net::SocketAddr,
@@ -82,8 +83,13 @@ async fn run_bridge(
         io::Result::Ok(())
     });
 
+    // Sessions this bridge has admitted, by gate session id. Shared with the save forwarder, which
+    // learns from the tick when a character has really left and must drop its mapping then.
+    let sessions: Arc<Mutex<HashMap<u64, SessionInfo>>> = Arc::new(Mutex::new(HashMap::new()));
+
     // Forward saves/records from the tick's PersistHandle to the gate on the same ordered channel.
     let out_tx_saves = out_tx.clone();
+    let sessions_saves = sessions.clone();
     let save_forwarder = tokio::task::spawn_blocking(move || {
         while let Ok(msg) = save_rx.recv() {
             let out = match msg {
@@ -101,6 +107,12 @@ async fn run_bridge(
                         None
                     }
                 },
+                ForwardMsg::Gone(session) => {
+                    // The character has left the world and its final save went ahead of this note on
+                    // this same channel, so the gate may release the name claim now (ADR 0038).
+                    let key = gone_key(&sessions_saves, session);
+                    Some(RealmMsg::ClaimRelease { session, key })
+                }
             };
             if let Some(msg) = out
                 && out_tx_saves.blocking_send(msg).is_err()
@@ -132,7 +144,6 @@ async fn run_bridge(
         }
     });
 
-    let mut sessions: HashMap<u64, SessionInfo> = HashMap::new();
     let mut buf = Vec::new();
     let mut tmp = [0u8; 4096];
     loop {
@@ -161,14 +172,7 @@ async fn run_bridge(
                     mute_ticks,
                 } => {
                     admit_session(
-                        &events,
-                        &out_tx,
-                        &mut sessions,
-                        session,
-                        key,
-                        profile,
-                        rank,
-                        mute_ticks,
+                        &events, &out_tx, &sessions, session, key, profile, rank, mute_ticks,
                     )
                     .await;
                 }
@@ -183,25 +187,15 @@ async fn run_bridge(
                     }
                 }
                 RealmMsg::Disconnect { session, reason } => {
-                    let key = sessions
-                        .get(&session)
-                        .map(|s| s.key.clone())
-                        .unwrap_or_default();
-                    sessions.remove(&session);
+                    // The mapping stays: the character may linger in the world without its player, and a
+                    // reconnect finds it here. It goes when the tick says the character has left
+                    // (`ForwardMsg::Gone` above), never on the line dropping alone.
                     let _ = events
                         .send(NetEvent::Disconnected {
                             conn: ConnId(session),
                             on_purpose: reason == "leave",
                         })
                         .await;
-                    // The tick will queue the final save through the forwarding PersistHandle. The forwarder
-                    // writes Save messages to the same out_tx before this delayed ClaimRelease, so the gate
-                    // sees Save then ClaimRelease (ADR 0038 invariant).
-                    let out = out_tx.clone();
-                    tokio::spawn(async move {
-                        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-                        let _ = out.send(RealmMsg::ClaimRelease { session, key }).await;
-                    });
                 }
                 RealmMsg::HandoverDeliver {
                     token,
@@ -212,21 +206,18 @@ async fn run_bridge(
                     mute_ticks,
                     profile,
                 } => {
-                    if sessions.contains_key(&session) {
+                    if sessions
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .contains_key(&session)
+                    {
                         let _ = out_tx
                             .send(RealmMsg::HandoverAccept { token, session })
                             .await;
                         continue;
                     }
                     admit_session(
-                        &events,
-                        &out_tx,
-                        &mut sessions,
-                        session,
-                        key,
-                        profile,
-                        rank,
-                        mute_ticks,
+                        &events, &out_tx, &sessions, session, key, profile, rank, mute_ticks,
                     )
                     .await;
                     let _ = out_tx
@@ -236,7 +227,10 @@ async fn run_bridge(
                 RealmMsg::HandoverCommit { session, .. } => {
                     // Source world already removed the player when it emitted the handover.
                     // Drop session mapping without sending ClaimRelease.
-                    sessions.remove(&session);
+                    sessions
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .remove(&session);
                 }
                 RealmMsg::HandoverAbort {
                     session, reason, ..
@@ -252,6 +246,49 @@ async fn run_bridge(
                         })
                         .await;
                 }
+                RealmMsg::TakeOver {
+                    session,
+                    old_session,
+                    key,
+                    rank,
+                    mute_ticks,
+                } => {
+                    let tx = spawn_forwarder(&out_tx, session);
+                    {
+                        let mut held = sessions.lock().unwrap_or_else(|p| p.into_inner());
+                        held.remove(&old_session);
+                        held.insert(session, SessionInfo { key: key.clone() });
+                    }
+                    let (reply_tx, reply_rx) = oneshot::channel();
+                    let _ = events
+                        .send(NetEvent::TakeOver {
+                            conn: ConnId(session),
+                            key,
+                            outbound: tx,
+                            reply: reply_tx,
+                            seat: Seat {
+                                rank: Rank::from_number(i64::from(rank)),
+                                mute_ticks,
+                            },
+                        })
+                        .await;
+                    // Answered from another task: the tick replies after its next tick, and this loop
+                    // must keep bridging everyone else meanwhile.
+                    let sessions_reply = sessions.clone();
+                    let out_reply = out_tx.clone();
+                    tokio::spawn(async move {
+                        let ok = reply_rx.await.unwrap_or(false);
+                        if !ok {
+                            sessions_reply
+                                .lock()
+                                .unwrap_or_else(|p| p.into_inner())
+                                .remove(&session);
+                        }
+                        let _ = out_reply
+                            .send(RealmMsg::TakeOverReply { session, ok })
+                            .await;
+                    });
+                }
                 RealmMsg::Release { .. }
                 | RealmMsg::HelloAck { .. }
                 | RealmMsg::AdmitOk { .. }
@@ -262,12 +299,19 @@ async fn run_bridge(
                 | RealmMsg::ClaimRelease { .. }
                 | RealmMsg::HandoverOffer { .. }
                 | RealmMsg::HandoverAccept { .. }
-                | RealmMsg::HandoverRefuse { .. } => {}
+                | RealmMsg::HandoverRefuse { .. }
+                | RealmMsg::TakeOverReply { .. } => {}
             }
         }
     }
     // gate disconnected: drop all sessions
-    for (session, _) in sessions.drain() {
+    let drained: Vec<u64> = sessions
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .drain()
+        .map(|(session, _)| session)
+        .collect();
+    for session in drained {
         let _ = events
             .send(NetEvent::Disconnected {
                 conn: ConnId(session),
@@ -281,28 +325,22 @@ async fn run_bridge(
     Ok(())
 }
 
-#[allow(clippy::too_many_arguments)]
-async fn admit_session(
-    events: &mpsc::Sender<NetEvent>,
+/// Drop a session's mapping and give back its key (the tick says its character has left the world).
+fn gone_key(sessions: &Arc<Mutex<HashMap<u64, SessionInfo>>>, session: u64) -> String {
+    sessions
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .remove(&session)
+        .map(|s| s.key)
+        .unwrap_or_default()
+}
+
+/// The tick's outbound queue for one session, forwarded to the gate as server frames under its id.
+fn spawn_forwarder(
     out_tx: &mpsc::Sender<RealmMsg>,
-    sessions: &mut HashMap<u64, SessionInfo>,
     session: u64,
-    key: String,
-    profile: Vec<u8>,
-    rank: u8,
-    mute_ticks: Option<u64>,
-) {
-    let Ok(profile) = serde_json::from_slice::<PlayerProfile>(&profile) else {
-        let _ = out_tx
-            .send(RealmMsg::AdmitRefused {
-                session,
-                reason: "bad profile".into(),
-            })
-            .await;
-        return;
-    };
+) -> mpsc::Sender<Vec<ServerMessage>> {
     let (tx, mut rx) = mpsc::channel::<Vec<ServerMessage>>(256);
-    let conn = ConnId(session);
     let out = out_tx.clone();
     tokio::spawn(async move {
         while let Some(parcel) = rx.recv().await {
@@ -320,7 +358,35 @@ async fn admit_session(
             }
         }
     });
-    sessions.insert(session, SessionInfo { key: key.clone() });
+    tx
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn admit_session(
+    events: &mpsc::Sender<NetEvent>,
+    out_tx: &mpsc::Sender<RealmMsg>,
+    sessions: &Arc<Mutex<HashMap<u64, SessionInfo>>>,
+    session: u64,
+    key: String,
+    profile: Vec<u8>,
+    rank: u8,
+    mute_ticks: Option<u64>,
+) {
+    let Ok(profile) = serde_json::from_slice::<PlayerProfile>(&profile) else {
+        let _ = out_tx
+            .send(RealmMsg::AdmitRefused {
+                session,
+                reason: "bad profile".into(),
+            })
+            .await;
+        return;
+    };
+    let tx = spawn_forwarder(out_tx, session);
+    let conn = ConnId(session);
+    sessions
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .insert(session, SessionInfo { key: key.clone() });
     let rank = Rank::from_number(i64::from(rank));
     let _ = events
         .send(NetEvent::Connected {

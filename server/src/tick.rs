@@ -536,13 +536,21 @@ impl LoopState {
         // Their final saves are queued now, so a relogin can be allowed. A character that stays without its player is
         // still claimed.
         let (world, claims) = (&self.world, &mut self.claims);
+        let mut gone: Vec<ConnId> = Vec::new();
         self.leaving.retain(|conn| {
             let still_there = world.player_for(*conn).is_some();
             if !still_there {
                 claims.remove(conn);
+                gone.push(*conn);
             }
             still_there
         });
+        // Realm regions: tell the gate these claims may go now (their final saves were queued above).
+        if let Some(persist) = &self.persist {
+            for conn in gone {
+                persist.note_gone(conn.0);
+            }
+        }
         let done = Instant::now();
 
         let tick = self.world.tick_count();

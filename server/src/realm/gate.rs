@@ -1,7 +1,7 @@
 use super::proto::RealmMsg;
 use super::wire;
-use crate::access::Access;
-use crate::online::{OnlineClaim, OnlineSet};
+use crate::access::{Access, Pace};
+use crate::online::{OnlineClaim, OnlineSet, Place, Refused};
 use crate::persist::actor::unix_now;
 use crate::persist::moderation::Rank;
 use crate::persist::snapshot::CharacterSnapshot;
@@ -10,18 +10,18 @@ use crate::world::player::PlayerProfile;
 use shared::coords::TileCoord;
 use shared::names::{canonical_key, validate_name};
 use shared::protocol::{
-    Channel, ClientMessage, FrameBuffer, HelloReply, LoginRejection, LoginReply, ServerMessage,
-    decode, encode_frame, negotiate, password_fits,
+    Channel, ClientMessage, DisconnectReason, FrameBuffer, HelloReply, LoginRejection, LoginReply,
+    ServerMessage, decode, encode_frame, negotiate, password_fits,
 };
 use shared::social::{Command as SocialCommand, parse as parse_command};
 use std::collections::HashMap;
 use std::io;
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::{Mutex, mpsc};
+use tokio::sync::{Mutex, mpsc, oneshot};
 use tokio::time::timeout;
 use tokio_rustls::TlsAcceptor;
 
@@ -51,9 +51,12 @@ impl RunningGate {
     }
 }
 
+#[derive(Clone)]
 struct SessionRoute {
     region: String,
     out: mpsc::Sender<Vec<u8>>,
+    /// Tell that connection's handler to stop: its character was taken over by a new sign-in.
+    gone: mpsc::Sender<()>,
 }
 
 #[derive(Default)]
@@ -64,6 +67,7 @@ struct Directory {
     name_to_session: Mutex<HashMap<String, u64>>, // canonical -> session
     session_to_name: Mutex<HashMap<u64, (String, String)>>, // session -> (display, canonical)
     party: Mutex<PartyBook>,
+    pending_takeover: Mutex<HashMap<u64, oneshot::Sender<bool>>>, // new session -> reply
 }
 
 impl Directory {
@@ -74,11 +78,17 @@ impl Directory {
         let region = self.sessions.lock().await.get(&session)?.region.clone();
         self.region_tx(&region).await
     }
-    async fn set_session(&self, session: u64, region: String, out: mpsc::Sender<Vec<u8>>) {
+    async fn set_session(
+        &self,
+        session: u64,
+        region: String,
+        out: mpsc::Sender<Vec<u8>>,
+        gone: mpsc::Sender<()>,
+    ) {
         self.sessions
             .lock()
             .await
-            .insert(session, SessionRoute { region, out });
+            .insert(session, SessionRoute { region, out, gone });
     }
     async fn retarget(&self, session: u64, region: String) {
         if let Some(s) = self.sessions.lock().await.get_mut(&session) {
@@ -115,8 +125,12 @@ impl Claims {
             inner.remove(&session);
         }
     }
-    async fn release_session(&self, session: u64) {
-        self.inner.lock().await.remove(&session);
+    /// A takeover moved the character to a new session; the claim goes with it, never free in between.
+    async fn move_session(&self, old: u64, new: u64) {
+        let mut inner = self.inner.lock().await;
+        if let Some(claim) = inner.remove(&old) {
+            inner.insert(new, claim);
+        }
     }
 }
 
@@ -144,6 +158,17 @@ pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
             let Ok((stream, peer)) = listener.accept().await else {
                 break;
             };
+            // Turned away before anything is spent on them.
+            let ticket = match cfg.access.gate() {
+                None => None,
+                Some(gate) => match gate.admit(peer.ip()) {
+                    Some(ticket) => Some(ticket),
+                    None => {
+                        tracing::debug!(%peer, "gate connection refused: too many");
+                        continue;
+                    }
+                },
+            };
             let session = next_session;
             next_session += 1;
             let cfg = cfg.clone();
@@ -152,6 +177,7 @@ pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
             let claims = claims.clone();
             let tls = tls.clone();
             tokio::spawn(async move {
+                let _ticket = ticket;
                 let result = if let Some(tls) = tls {
                     match timeout(Duration::from_secs(10), tls.accept(stream)).await {
                         Ok(Ok(stream)) => {
@@ -230,8 +256,7 @@ async fn connect_region(
                         }
                     }
                     RealmMsg::Disconnect { session, .. } => {
-                        dir_in.remove_session(session).await;
-                        claims.release_session(session).await;
+                        forget_session(&dir_in, &claims, session, "").await;
                     }
                     RealmMsg::Save { requests } => {
                         match serde_json::from_slice::<Vec<crate::persist::SaveRequest>>(&requests)
@@ -249,7 +274,12 @@ async fn connect_region(
                     RealmMsg::ClaimRelease { session, key } => {
                         // Save was forwarded on this same ordered channel before this message,
                         // so it is already queued in the persist actor (ADR 0038 invariant).
-                        claims.release(session, &key).await;
+                        forget_session(&dir_in, &claims, session, &key).await;
+                    }
+                    RealmMsg::TakeOverReply { session, ok } => {
+                        if let Some(reply) = dir_in.pending_takeover.lock().await.remove(&session) {
+                            let _ = reply.send(ok);
+                        }
                     }
                     RealmMsg::HandoverOffer {
                         token,
@@ -329,7 +359,7 @@ async fn connect_region(
 
 async fn handle_client<S>(
     stream: S,
-    _peer: SocketAddr,
+    peer: SocketAddr,
     session: u64,
     cfg: Arc<GateConfig>,
     online: OnlineSet,
@@ -357,13 +387,14 @@ where
     }
 
     let msg = read_msg::<ClientMessage>(&mut read, &mut fb, &mut tmp).await?;
-    let ClientMessage::SignIn {
-        name,
-        password,
-        create,
-    } = msg
-    else {
-        return Ok(());
+    let (name, secret) = match msg {
+        ClientMessage::SignIn {
+            name,
+            password,
+            create,
+        } => (name, Some((password, create))),
+        ClientMessage::Login { name } => (name, None),
+        _ => return Ok(()),
     };
     let name = name.trim().to_string();
     let key = canonical_key(&name);
@@ -372,22 +403,85 @@ where
             write_login_refused(&mut write, LoginRejection::InvalidName, &msg.to_string()).await;
         return Ok(());
     }
-    if !password_fits(&password.0) {
-        let _ = write_login_refused(&mut write, LoginRejection::WeakPassword, "bad password").await;
-        return Ok(());
-    }
     let mut rank = Rank::Player;
     let mut mute_ticks = None;
-    if let Some(gate) = cfg.access.gate() {
-        let stored = cfg
-            .persist
-            .password_hash(&key)
-            .await
-            .map_err(io::Error::other)?;
-        let stored = if let Some(stored) = stored {
-            stored
-        } else {
-            if !create {
+    // Proven ownership of the name (a checked password), and how crowded the realm may be for them.
+    let mut owner = false;
+    let mut most = usize::MAX;
+    match (cfg.access.gate(), secret) {
+        (None, None) => {}
+        (Some(_), None) => {
+            let _ = write_login_refused(
+                &mut write,
+                LoginRejection::PasswordNeeded,
+                "password needed",
+            )
+            .await;
+            return Ok(());
+        }
+        (None, Some((password, create))) => {
+            let _ = password;
+            if create {
+                let _ = cfg
+                    .persist
+                    .create_account(name.clone(), String::new())
+                    .await
+                    .map_err(io::Error::other)?;
+            }
+        }
+        (Some(gate), Some((password, create))) => {
+            owner = true;
+            if !password_fits(&password.0) {
+                let _ =
+                    write_login_refused(&mut write, LoginRejection::WeakPassword, "bad password")
+                        .await;
+                return Ok(());
+            }
+            if !gate.may_try(peer.ip(), create, Instant::now()) {
+                tracing::warn!(peer = %peer.ip(), create, "too many sign-in attempts");
+                let _ = write_login_refused(
+                    &mut write,
+                    LoginRejection::TooManyAttempts,
+                    "too many attempts",
+                )
+                .await;
+                return Ok(());
+            }
+            let stored = cfg
+                .persist
+                .password_hash(&key)
+                .await
+                .map_err(io::Error::other)?;
+            let stored = if let Some(stored) = stored {
+                stored
+            } else {
+                if !create {
+                    let _ = write_login_refused(
+                        &mut write,
+                        LoginRejection::BadCredentials,
+                        "wrong password",
+                    )
+                    .await;
+                    return Ok(());
+                }
+                let Some(hash) = gate.hash(password.0.clone()).await else {
+                    let _ =
+                        write_login_refused(&mut write, LoginRejection::ServerBusy, "hash failed")
+                            .await;
+                    return Ok(());
+                };
+                let _ = cfg
+                    .persist
+                    .create_account(name.clone(), hash)
+                    .await
+                    .map_err(io::Error::other)?;
+                cfg.persist
+                    .password_hash(&key)
+                    .await
+                    .map_err(io::Error::other)?
+                    .ok_or_else(|| io::Error::other("account missing after create"))?
+            };
+            if !gate.matches(password.0.clone(), stored).await {
                 let _ = write_login_refused(
                     &mut write,
                     LoginRejection::BadCredentials,
@@ -396,28 +490,86 @@ where
                 .await;
                 return Ok(());
             }
-            let Some(hash) = gate.hash(password.0.clone()).await else {
-                let _ = write_login_refused(&mut write, LoginRejection::ServerBusy, "hash failed")
-                    .await;
+            gate.forgive(peer.ip());
+            let standing = cfg.persist.standing(&key).await.map_err(io::Error::other)?;
+            if let Some(ban) = standing.ban {
+                let _ = write_login_banned(&mut write, ban.left(unix_now()), &ban.why).await;
                 return Ok(());
+            }
+            rank = standing.rank;
+            mute_ticks = standing
+                .mute
+                .as_ref()
+                .map(|m| crate::world::orders::until_tick(0, m.left(unix_now())));
+            // A full realm is when its moderators are needed most.
+            most = match rank {
+                Rank::Player => gate.limits().players,
+                Rank::Moderator | Rank::Operator => usize::MAX,
             };
-            let _ = cfg
-                .persist
-                .create_account(name.clone(), hash)
-                .await
-                .map_err(io::Error::other)?;
-            cfg.persist
-                .password_hash(&key)
-                .await
-                .map_err(io::Error::other)?
-                .ok_or_else(|| io::Error::other("account missing after create"))?
-        };
-        if !gate.matches(password.0.clone(), stored).await {
-            let _ =
-                write_login_refused(&mut write, LoginRejection::BadCredentials, "wrong password")
-                    .await;
-            return Ok(());
         }
+    }
+
+    // Claim the name, queue for a place, or take over the character that has it (as in `net::enter`).
+    let (out_tx, mut out_rx) = mpsc::channel::<Vec<u8>>(256);
+    let (gone_tx, mut gone_rx) = mpsc::channel::<()>(1);
+    let mut waited = false;
+    let until = Instant::now() + cfg.load_timeout;
+    let fresh_claim: Option<OnlineClaim> = loop {
+        match online.claim_one_of(&key, most) {
+            Ok(claim) => break Some(claim),
+            Err(Refused::Full) => {
+                waited = true;
+                let place = online.wait(&key);
+                match wait_in_line(&mut read, &mut write, &mut fb, place, most).await {
+                    Some(Ok(claim)) => break Some(claim),
+                    // In the world after all: somebody else with the password got in while this one waited.
+                    Some(Err(_)) => {}
+                    None => return Ok(()),
+                }
+            }
+            // A name is all it takes on a player's own realm, and no proof of anything.
+            Err(Refused::Already) if !owner => {
+                let _ = write_login_refused(
+                    &mut write,
+                    LoginRejection::AlreadyLoggedIn,
+                    "already logged in",
+                )
+                .await;
+                return Ok(());
+            }
+            Err(Refused::Already) => {
+                let took = try_takeover(
+                    &dir,
+                    &claims,
+                    session,
+                    &key,
+                    &name,
+                    rank,
+                    mute_ticks,
+                    &out_tx,
+                    &gone_tx,
+                    cfg.load_timeout,
+                )
+                .await;
+                if took {
+                    break None;
+                }
+                // Not in the world: just leaving it, lingering past its welcome, or not there yet.
+                if Instant::now() >= until {
+                    let _ = write_login_refused(
+                        &mut write,
+                        LoginRejection::AlreadyLoggedIn,
+                        "already logged in",
+                    )
+                    .await;
+                    return Ok(());
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        }
+    };
+    // The wait may have been long: a ban or a mute given during it holds.
+    if waited && owner && fresh_claim.is_some() {
         let standing = cfg.persist.standing(&key).await.map_err(io::Error::other)?;
         if let Some(ban) = standing.ban {
             let _ = write_login_banned(&mut write, ban.left(unix_now()), &ban.why).await;
@@ -428,56 +580,43 @@ where
             .mute
             .as_ref()
             .map(|m| crate::world::orders::until_tick(0, m.left(unix_now())));
-    } else if create {
-        let _ = cfg
-            .persist
-            .create_account(name.clone(), String::new())
-            .await
-            .map_err(io::Error::other)?;
     }
 
-    let Some(claim) = online.claim(&key) else {
-        let _ = write_login_refused(
-            &mut write,
-            LoginRejection::AlreadyLoggedIn,
-            "already logged in",
-        )
-        .await;
-        return Ok(());
-    };
-
-    let loaded = load_profile(&name, &cfg).await.map_err(io::Error::other)?;
-    let profile = profile_of(loaded, cfg.arrivals);
-    let profile_bytes = serde_json::to_vec(&profile).map_err(io::Error::other)?;
-
-    let (out_tx, mut out_rx) = mpsc::channel::<Vec<u8>>(256);
     let home = cfg.home_region.clone();
-    let Some(home_tx) = dir.region_tx(&home).await else {
-        return Err(io::Error::new(
-            io::ErrorKind::NotConnected,
-            "home region missing",
-        ));
-    };
-    dir.set_session(session, home.clone(), out_tx).await;
-    dir.name_to_session
-        .lock()
-        .await
-        .insert(key.clone(), session);
-    dir.session_to_name
-        .lock()
-        .await
-        .insert(session, (name.clone(), key.clone()));
-    claims.insert(session, key.clone(), claim).await;
-    home_tx
-        .send(RealmMsg::Admit {
-            session,
-            key: key.clone(),
-            profile: profile_bytes,
-            rank: rank as u8,
-            mute_ticks,
-        })
-        .await
-        .map_err(|_| io::Error::new(io::ErrorKind::BrokenPipe, "region down"))?;
+    if let Some(claim) = fresh_claim {
+        let loaded = load_profile(&name, &cfg).await.map_err(io::Error::other)?;
+        let profile = profile_of(loaded, cfg.arrivals);
+        let profile_bytes = serde_json::to_vec(&profile).map_err(io::Error::other)?;
+        let Some(home_tx) = dir.region_tx(&home).await else {
+            return Err(io::Error::new(
+                io::ErrorKind::NotConnected,
+                "home region missing",
+            ));
+        };
+        dir.set_session(session, home.clone(), out_tx.clone(), gone_tx.clone())
+            .await;
+        dir.name_to_session
+            .lock()
+            .await
+            .insert(key.clone(), session);
+        dir.session_to_name
+            .lock()
+            .await
+            .insert(session, (name.clone(), key.clone()));
+        claims.insert(session, key.clone(), claim).await;
+        home_tx
+            .send(RealmMsg::Admit {
+                session,
+                key: key.clone(),
+                profile: profile_bytes,
+                rank: rank as u8,
+                mute_ticks,
+            })
+            .await
+            .map_err(|_| io::Error::new(io::ErrorKind::BrokenPipe, "region down"))?;
+    }
+    // Resumed by takeover: the region already holds the character under this session; the mappings,
+    // claim and party were moved over in `try_takeover`.
 
     let accepted = ServerMessage::LoginReply(LoginReply::Accepted {
         fingerprint: cfg.fingerprint,
@@ -496,49 +635,239 @@ where
         let _ = client_done_tx.send(()).await;
     });
 
+    let mut pace = cfg
+        .access
+        .gate()
+        .map(|gate| Pace::new(gate.limits(), Instant::now()));
+    let mut goodbye = false;
+    let mut taken_over = false;
     loop {
         tokio::select! {
             _ = client_done_rx.recv() => break,
+            _ = gone_rx.recv() => {
+                // A new sign-in took this character over; the mappings already moved. Give the
+                // writer a moment to deliver the Disconnect(TakenOver) that went ahead of this.
+                taken_over = true;
+                tokio::time::sleep(Duration::from_millis(10)).await;
+                break;
+            }
             r = read.read(&mut tmp) => {
                 let n = match r { Ok(0) | Err(_) => break, Ok(n) => n };
                 fb.push(&tmp[..n]);
                 while let Some(frame) = fb.next_frame().map_err(io::Error::other)? {
-                    if let Ok(ClientMessage::Say { text }) = decode::<ClientMessage>(&frame) {
-                        if let Some((target, body)) = parse_whisper(&text)
-                            && try_cross_region_whisper(session, &dir, &target, &body).await
-                        {
+                    if let Some(pace) = &mut pace {
+                        let wait = pace.take(Instant::now());
+                        if !wait.is_zero() {
+                            tokio::time::sleep(wait).await;
+                        }
+                    }
+                    match decode::<ClientMessage>(&frame) {
+                        Ok(ClientMessage::Ping { nonce }) => {
+                            let _ = out_tx.try_send(
+                                encode_frame(&ServerMessage::Pong { nonce })
+                                    .map_err(io::Error::other)?,
+                            );
                             continue;
                         }
-                        if is_world_chat(&text) {
-                            let regions = dir.regions.lock().await;
-                            for tx in regions.values() {
-                                let _ = tx
-                                    .send(RealmMsg::ClientFrame {
-                                        session,
-                                        bytes: frame.clone(),
-                                    })
-                                    .await;
+                        Ok(ClientMessage::Goodbye) => {
+                            goodbye = true;
+                            break;
+                        }
+                        Ok(ClientMessage::Say { text }) => {
+                            if let Some((target, body)) = parse_whisper(&text)
+                                && try_cross_region_whisper(session, &dir, &target, &body).await
+                            {
+                                continue;
                             }
-                            continue;
+                            if is_world_chat(&text) {
+                                let regions = dir.regions.lock().await;
+                                for tx in regions.values() {
+                                    let _ = tx
+                                        .send(RealmMsg::ClientFrame {
+                                            session,
+                                            bytes: frame.clone(),
+                                        })
+                                        .await;
+                                }
+                                continue;
+                            }
+                            if try_handle_party_command(session, &dir, &text).await {
+                                continue;
+                            }
                         }
-                        if try_handle_party_command(session, &dir, &text).await {
-                            continue;
-                        }
+                        _ => {}
                     }
                     let Some(region_tx) = dir.session_region_tx(session).await else { break; };
                     if region_tx.send(RealmMsg::ClientFrame { session, bytes: frame.clone() }).await.is_err() { break; }
-                    // Goodbye handled by region.
+                }
+                if goodbye {
+                    break;
                 }
             }
         }
     }
 
+    if taken_over {
+        writer.abort();
+        return Ok(());
+    }
     let region_tx = dir
         .session_region_tx(session)
         .await
         .or(dir.region_tx(&home).await);
-    // Leave realm-global party before removing name mapping.
-    let _ = handle_leave(session, &dir).await;
+    if let Some(region_tx) = region_tx {
+        let _ = region_tx
+            .send(RealmMsg::Disconnect {
+                session,
+                reason: if goodbye { "leave" } else { "disconnect" }.into(),
+            })
+            .await;
+    }
+    // Nothing else is forgotten here: the name mapping, the claim and any party stay until the region
+    // says the character has left the world (`ClaimRelease`, see `forget_session`), so a reconnect in
+    // between can take the character over where it stands instead of loading a stale save beside it.
+    writer.abort();
+    Ok(())
+}
+
+/// How often somebody waiting for a place looks whether there is one.
+const QUEUE_LOOK: Duration = Duration::from_millis(500);
+
+/// Wait in line until there is room, telling them their place as it changes and answering pings.
+/// `None` if they left.
+async fn wait_in_line<R, W>(
+    read: &mut R,
+    write: &mut W,
+    fb: &mut FrameBuffer,
+    place: Place,
+    most: usize,
+) -> Option<Result<OnlineClaim, Refused>>
+where
+    R: AsyncReadExt + Unpin,
+    W: AsyncWriteExt + Unpin,
+{
+    let mut tmp = [0u8; 1024];
+    let mut told = None;
+    loop {
+        match place.claim(most) {
+            Err(Refused::Full) => {}
+            done => return Some(done),
+        }
+        let number = place.number()?;
+        if told != Some(number) {
+            told = Some(number);
+            let place = u32::try_from(number).unwrap_or(u32::MAX);
+            let _ = write
+                .write_all(&encode_frame(&ServerMessage::Queued { place }).ok()?)
+                .await;
+        }
+        match timeout(QUEUE_LOOK, read_msg::<ClientMessage>(read, fb, &mut tmp)).await {
+            Err(_) => {}
+            Ok(Ok(ClientMessage::Ping { nonce })) => {
+                let _ = write
+                    .write_all(&encode_frame(&ServerMessage::Pong { nonce }).ok()?)
+                    .await;
+            }
+            Ok(Ok(ClientMessage::Goodbye)) => return None,
+            Ok(Ok(_)) => return None,
+            Ok(Err(_)) => return None,
+        }
+    }
+}
+
+/// Ask the region holding `key`'s character to give it to this sign-in (`session`), replacing the old
+/// connection there. On success everything the gate keys by session — route, name mapping, claim,
+/// party — moves to the new session, and the old client is told it was taken over.
+#[allow(clippy::too_many_arguments)]
+async fn try_takeover(
+    dir: &Directory,
+    claims: &Claims,
+    session: u64,
+    key: &str,
+    display: &str,
+    rank: Rank,
+    mute_ticks: Option<u64>,
+    out: &mpsc::Sender<Vec<u8>>,
+    gone: &mpsc::Sender<()>,
+    reply_timeout: Duration,
+) -> bool {
+    let Some(old) = dir.name_to_session.lock().await.get(key).copied() else {
+        return false;
+    };
+    if old == session {
+        return false;
+    }
+    let Some(old_route) = dir.sessions.lock().await.get(&old).cloned() else {
+        return false;
+    };
+    let Some(region_tx) = dir.region_tx(&old_route.region).await else {
+        return false;
+    };
+    // The new session's route goes in before the ask: the region's welcome for it can arrive
+    // before its reply does, and must find somewhere to go (it buffers in the out channel).
+    dir.set_session(session, old_route.region.clone(), out.clone(), gone.clone())
+        .await;
+    let (reply_tx, reply_rx) = oneshot::channel();
+    dir.pending_takeover.lock().await.insert(session, reply_tx);
+    if region_tx
+        .send(RealmMsg::TakeOver {
+            session,
+            old_session: old,
+            key: key.to_string(),
+            rank: rank as u8,
+            mute_ticks,
+        })
+        .await
+        .is_err()
+    {
+        dir.pending_takeover.lock().await.remove(&session);
+        dir.remove_session(session).await;
+        return false;
+    }
+    let reply = timeout(reply_timeout, reply_rx).await;
+    dir.pending_takeover.lock().await.remove(&session);
+    if !matches!(reply, Ok(Ok(true))) {
+        dir.remove_session(session).await;
+        return false;
+    }
+    // The region gave the character to `session`; move the gate's books from `old` to it.
+    let Some(old_route) = dir.sessions.lock().await.remove(&old) else {
+        return false;
+    };
+    dir.sessions.lock().await.insert(
+        session,
+        SessionRoute {
+            region: old_route.region.clone(),
+            out: out.clone(),
+            gone: gone.clone(),
+        },
+    );
+    dir.name_to_session
+        .lock()
+        .await
+        .insert(key.to_string(), session);
+    let names = dir.session_to_name.lock().await.remove(&old);
+    let (display_name, canon) = names.unwrap_or_else(|| (display.to_string(), key.to_string()));
+    dir.session_to_name
+        .lock()
+        .await
+        .insert(session, (display_name, canon));
+    claims.move_session(old, session).await;
+    dir.party.lock().await.remap(old, session);
+    // Tell the old client, then stop its handler (it leaves without touching the moved books).
+    if let Ok(bytes) = encode_frame(&ServerMessage::Disconnect {
+        reason: DisconnectReason::TakenOver,
+    }) {
+        let _ = old_route.out.send(bytes).await;
+    }
+    let _ = old_route.gone.send(()).await;
+    true
+}
+
+/// The character behind `session` has left the world (its final save went ahead of the note that
+/// brought us here): leave its party, drop its name mapping and release its claim.
+async fn forget_session(dir: &Directory, claims: &Claims, session: u64, key: &str) {
+    let _ = handle_leave(session, dir).await;
     {
         let mut party = dir.party.lock().await;
         party.invites.remove(&session);
@@ -546,19 +875,12 @@ where
     }
     dir.remove_session(session).await;
     if let Some((_, canon)) = dir.session_to_name.lock().await.remove(&session) {
-        dir.name_to_session.lock().await.remove(&canon);
+        let mut names = dir.name_to_session.lock().await;
+        if names.get(&canon) == Some(&session) {
+            names.remove(&canon);
+        }
     }
-    if let Some(region_tx) = region_tx {
-        let _ = region_tx
-            .send(RealmMsg::Disconnect {
-                session,
-                reason: "disconnect".into(),
-            })
-            .await;
-    }
-    // Do NOT release the claim here: the region will forward the final save and then send ClaimRelease.
-    writer.abort();
-    Ok(())
+    claims.release(session, key).await;
 }
 
 async fn load_profile(name: &str, cfg: &GateConfig) -> io::Result<LoadedCharacter> {
@@ -654,7 +976,7 @@ async fn write_login_banned(
 struct PartyBook {
     parties: HashMap<u32, Vec<u64>>, // leader first
     party_of: HashMap<u64, u32>,
-    invites: HashMap<u64, (u64, std::time::Instant)>, // to -> (from, expires)
+    invites: HashMap<u64, (u64, Instant)>, // to -> (from, expires)
     next_party: u32,
 }
 
@@ -679,6 +1001,28 @@ impl PartyBook {
             return Vec::new();
         };
         self.parties.get(n).cloned().unwrap_or_default()
+    }
+
+    /// A takeover moved the character to a new session; its party and invitations go with it.
+    fn remap(&mut self, old: u64, new: u64) {
+        if let Some(number) = self.party_of.remove(&old) {
+            self.party_of.insert(new, number);
+            if let Some(members) = self.parties.get_mut(&number) {
+                for member in members.iter_mut() {
+                    if *member == old {
+                        *member = new;
+                    }
+                }
+            }
+        }
+        if let Some(invite) = self.invites.remove(&old) {
+            self.invites.insert(new, invite);
+        }
+        for invite in self.invites.values_mut() {
+            if invite.0 == old {
+                invite.0 = new;
+            }
+        }
     }
 }
 
@@ -902,7 +1246,7 @@ async fn handle_invite(session: u64, dir: &Directory, name: &str) -> bool {
         }
         party.invites.insert(
             target_session,
-            (session, std::time::Instant::now() + Duration::from_secs(60)),
+            (session, Instant::now() + Duration::from_secs(60)),
         );
     }
     send_direct(
@@ -927,7 +1271,7 @@ async fn handle_accept(session: u64, dir: &Directory) -> bool {
         let Some((from, expires)) = party.invites.get(&session).copied() else {
             return false; // no gate invite; let region handle (trade etc.)
         };
-        if std::time::Instant::now() > expires {
+        if Instant::now() > expires {
             party.invites.remove(&session);
             drop(party);
             send_direct(dir, session, game_msg("That invitation has lapsed.")).await;

@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the internal realm channel.
-pub const REALM_PROTO: u16 = 1;
+pub const REALM_PROTO: u16 = 2;
 
 /// A message on the internal gate <-> region channel.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -119,5 +119,21 @@ pub enum RealmMsg {
         session: u64,
         /// Member session ids in party order (leader first), only those on this region.
         members: Vec<u64>,
+    },
+    /// Gate asks a region to hand the character `key` over to a new connection (`session`), replacing
+    /// `old_session`'s connection in the same world (reconnect after a dropped line, or a second sign-in).
+    TakeOver {
+        session: u64,
+        old_session: u64,
+        key: String,
+        /// Account rank (see `ranks`).
+        rank: u8,
+        /// Remaining mute in ticks, `u64::MAX` for ever.
+        mute_ticks: Option<u64>,
+    },
+    /// Region answers a [`RealmMsg::TakeOver`]: whether the character was there to take over.
+    TakeOverReply {
+        session: u64,
+        ok: bool,
     },
 }

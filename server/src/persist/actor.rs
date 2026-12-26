@@ -227,6 +227,10 @@ impl Pending {
 pub enum ForwardMsg {
     Save(Vec<SaveRequest>),
     Record(Vec<AuditEntry>),
+    /// This connection's character has actually left the world (a lingering character taken out, or one that
+    /// left at once) and its final save is already queued ahead of this in the same channel: the name claim
+    /// may be released now. Realm regions only; a local handle ignores it.
+    Gone(u64),
 }
 
 /// Cheap to clone; shared by the tick thread and the connection tasks.
@@ -506,6 +510,26 @@ impl PersistHandle {
                     pending.lock().log.extend(audit);
                     self.wake();
                 }
+            }
+        }
+    }
+
+    /// Note that a connection's character has left the world for good. Forwarded handles pass it on in order
+    /// after the saves queued before it; a local handle needs nothing (the tick releases its own claim).
+    pub fn note_gone(&self, session: u64) {
+        let PersistInner::Forward { tx } = &self.inner else {
+            return;
+        };
+        match tx.try_send(ForwardMsg::Gone(session)) {
+            Ok(()) => {}
+            Err(std::sync::mpsc::TrySendError::Full(msg)) => {
+                // Block rather than lose it: a claim stuck forever is worse than a late one.
+                if tx.send(msg).is_err() {
+                    warn!("gone note forwarded after the realm channel stopped");
+                }
+            }
+            Err(std::sync::mpsc::TrySendError::Disconnected(_)) => {
+                warn!("gone note forwarded after the realm channel stopped");
             }
         }
     }
