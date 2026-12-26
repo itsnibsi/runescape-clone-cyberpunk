@@ -19,7 +19,8 @@ Realm (stage 5, gate + one region process per `content/regions.toml` entry, in-p
 cargo run --release -p server --bin bench_realm -- [--players 3000] [--npcs 100] [--ticks 200] [--seed 1] [--activity 10] [--smoke] [--json]
 ```
 `bench_realm` splits `--players` evenly across configured regions, runs a per-region tick benchmark (same load model as
-`bench_tick`, each region centred in its square range) and reports per-region p99. `--smoke` also boots the realm runner
+`bench_tick`, each region's crowd centred on the anchor nearest the centre of its ground map squares — a real place
+with real ground to stand on) and reports per-region p99. `--smoke` also boots the realm runner
 (gate + region bridges) to confirm the gate/bridge wiring starts and stops cleanly. The runner is wired into the
 server CLI as `--realm` (online/TLS/access/db-lock honoured).
 
@@ -62,12 +63,21 @@ Realm stage 5 skeleton (2026-12-25, debug, this machine, 3 regions west/mid/east
 `--smoke`): gate + 3 region bridges started and stopped cleanly; per-region p99 tick 6.7-6.9 ms (debug, not budget-comparable).
 
 3000-bot release run (2026-12-26, this machine, `--players 3000 --ticks 200`, 1000 players + 100 NPCs per region,
-activity 10): **the 50 ms goal is not met** — west mean 47.8 ms / p99 57.9 ms, mid 24.6 / 30.3, east 47.5 / 57.0
-(digests `d04d423e4686788e`, `5488546a0573b6c5`, `395a67a4f71408c2`). The same day, one process with 1000 players at
-the Junction (`bench_tick`, 704 NPCs) measured mean 31.2 ms / p99 54.5 ms with views the largest stage (17 ms mean),
-against 28.6 / 38 on 2026-12-24 — so the miss is the known cost of a 1000-player crowd in 120x120 tiles (above),
-not gate or channel overhead: splitting 3000 bots three ways still puts ~1000 in each region's crowd. Closing it
-needs the views work named there (several threads, or smaller crowds per region process), not realm plumbing.
+activity 10): **the 50 ms goal is met** — west (centre -225,46) mean 24.2 ms / p99 38.8 ms, mid (473,22) 23.3 / 44.6,
+east (1004,46) 27.3 / 36.5 (digests `b9ba8f8c00b74d49`, `91c4965ae1b2bc99`, `9a5acf9a3b553bdc`; ~8.2-8.4k messages
+and ~650 kB a tick per region). p99 varies run to run on this machine (east has read 36-49 ms across runs; means are
+steady at 23-27 ms), so the margin is real but not wide. The first run of this bench centred west/east on their region
+rectangles' midpoints, which fall in empty map margins: every bot failed to find an open tile and stacked on the centre
+tile (22k messages a tick, p99 ~57 ms) — that measured the bench, not a realm, and is superseded by the centres above.
+Same day, one process with 1000 players at the Junction (`bench_tick`, 704 NPCs) measured mean ~28-30 ms with views
+the largest stage (~15 ms mean) — splitting 3000 bots three ways still puts ~1000 in each region's crowd.
+
+What changed for this run (all with identical outbound messages — every digest and out-hash above and on `bench_tick`
+is unchanged from before): the interest grid is a sorted cell directory at 32-tile cells instead of a per-tick hash
+map at 64-tile cells (a search scans about half the tiles, no hashing or growth); known-and-near pairs skip a distance
+check the grid already settled; looks/work/ride state is plain id-ordered lists instead of three per-tick trees; who
+gets whose `Sync` is a merge of two sorted runs into a bitmap instead of a known-set search per move per player; and
+pathfinding reuses its parent/depth/queue/window buffers (some 200 KB a search) instead of allocating them per search.
 
 One player beside 644 creatures, with the rules in Luau (2026-12-23, the user's PC, release, area 120): mean 1.4 ms, p99 5.7 ms;
 50 players 2.4 ms, 200 players 6.9 ms. Before a walker asked about one tile instead of listing everybody's, the same run took

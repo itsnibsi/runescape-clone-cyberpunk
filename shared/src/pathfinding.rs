@@ -3,9 +3,32 @@
 //! Walking is 1 tile per beat and running 2 (`constants::step_ticks`). When the target cannot be reached, the path leads to the explored
 //! tile nearest to it. Entities are 1x1 for now.
 
-use crate::collision::CollisionMap;
+use crate::collision::{CollisionFlags, CollisionMap};
 use crate::coords::{Direction, TileCoord};
-use crate::numeric::sat_i32;
+use crate::numeric::{sat_i32, sat_u32};
+use std::cell::RefCell;
+
+/// Search buffers reused across searches on this thread: a search otherwise allocates its parent,
+/// depth, queue and window flags afresh (some 200 KB), dozens of times a tick. Holdings are reset
+/// from the discovery order before the next search, so reuse cannot leak one search into another;
+/// `goal`/`blocked` are asked while borrowed, so they must not search themselves.
+struct SearchScratch {
+    parent: Vec<u32>,
+    depth: Vec<u32>,
+    order: Vec<usize>,
+    flags: Vec<CollisionFlags>,
+}
+
+thread_local! {
+    static SEARCH_SCRATCH: RefCell<SearchScratch> = const {
+        RefCell::new(SearchScratch {
+            parent: Vec::new(),
+            depth: Vec::new(),
+            order: Vec::new(),
+            flags: Vec::new(),
+        })
+    };
+}
 
 /// Edge length of the square search window centred on the start tile.
 pub const SEARCH_SIZE: i32 = 128;
@@ -55,10 +78,42 @@ pub fn find_path_avoiding(
     goal: impl Fn(TileCoord) -> bool,
     blocked: impl Fn(TileCoord) -> bool,
 ) -> PathResult {
+    SEARCH_SCRATCH
+        .with(|cell| find_path_inner(map, from, nearest_to, goal, blocked, &mut cell.borrow_mut()))
+}
+
+fn find_path_inner(
+    map: &CollisionMap,
+    from: TileCoord,
+    nearest_to: TileCoord,
+    goal: impl Fn(TileCoord) -> bool,
+    blocked: impl Fn(TileCoord) -> bool,
+    scratch: &mut SearchScratch,
+) -> PathResult {
     let half = SEARCH_SIZE / 2;
     let (ox, oy) = (from.x - half, from.y - half);
-    let window = map.window(TileCoord::new(ox, oy, from.plane), SEARCH_SIZE);
     let width = usize::try_from(SEARCH_SIZE).unwrap_or(0);
+    let SearchScratch {
+        parent,
+        depth,
+        order,
+        flags,
+    } = scratch;
+    if parent.len() != width * width || depth.len() != width * width {
+        *parent = vec![u32::MAX; width * width];
+        *depth = vec![0; width * width];
+    }
+    // Anything a search that panicked left behind (a finished search resets itself below).
+    for &i in order.iter() {
+        parent[i] = u32::MAX;
+        depth[i] = 0;
+    }
+    order.clear();
+    let window = map.window_with(
+        TileCoord::new(ox, oy, from.plane),
+        SEARCH_SIZE,
+        std::mem::take(flags),
+    );
     let index_of = |c: TileCoord| -> Option<usize> {
         // i64: `c` can come from an untrusted client, so `c.x - ox` must not overflow i32.
         let (dx, dy) = (
@@ -75,28 +130,35 @@ pub fn find_path_avoiding(
     let tile_of =
         |i: usize| TileCoord::new(ox + sat_i32(i % width), oy + sat_i32(i / width), from.plane);
 
-    // `parent[i]` is `usize::MAX` for undiscovered tiles and `i` itself for the start tile.
-    let mut parent = vec![usize::MAX; width * width];
-    let mut depth = vec![0u32; width * width];
+    // `parent[i]` is `u32::MAX` for undiscovered tiles and `i` itself for the start tile.
     let start = index_of(from).expect("start is the window centre");
-    parent[start] = start;
+    parent[start] = sat_u32(start);
     // Discovery order doubles as the BFS queue and the deterministic tie-break order.
-    let mut order = vec![start];
+    order.push(start);
     let mut head = 0;
     let mut found = goal(from).then_some(start);
+    // Neighbours are worked out from the current tile's window coordinates: same tiles in the same
+    // order as stepping tile by tile, without converting back and forth per neighbour.
     while found.is_none() && head < order.len() {
         let cur = order[head];
         head += 1;
-        let cur_tile = tile_of(cur);
+        let (cx, cy) = (sat_i32(cur % width), sat_i32(cur / width));
         for dir in NEIGHBOUR_ORDER {
-            let next_tile = cur_tile.offset(dir);
-            let Some(next) = index_of(next_tile) else {
-                continue;
-            };
-            if parent[next] != usize::MAX || !window.can_step(cur_tile, dir) || blocked(next_tile) {
+            let (dx, dy) = dir.delta();
+            let (nx, ny) = (cx + dx, cy + dy);
+            if nx < 0 || ny < 0 || nx >= SEARCH_SIZE || ny >= SEARCH_SIZE {
                 continue;
             }
-            parent[next] = cur;
+            let next = usize::try_from(ny).unwrap_or(0) * width + usize::try_from(nx).unwrap_or(0);
+            if parent[next] != u32::MAX || !window.can_step_at(cx, cy, dir) {
+                continue;
+            }
+            let next_tile =
+                TileCoord::new(ox.saturating_add(nx), oy.saturating_add(ny), from.plane);
+            if blocked(next_tile) {
+                continue;
+            }
+            parent[next] = sat_u32(cur);
             depth[next] = depth[cur] + 1;
             order.push(next);
             if goal(next_tile) {
@@ -112,7 +174,7 @@ pub fn find_path_avoiding(
         // Nearest explored tile; `<` keeps the earliest-discovered of equal candidates.
         let mut best = start;
         let mut best_key = (dist2(from, nearest_to), 0);
-        for &i in &order {
+        for &i in order.iter() {
             let key = (dist2(tile_of(i), nearest_to), depth[i]);
             if key < best_key {
                 best = i;
@@ -126,10 +188,17 @@ pub fn find_path_avoiding(
     let mut cur = end;
     while cur != start {
         steps.push(tile_of(cur));
-        cur = parent[cur];
+        cur = parent[cur] as usize;
     }
     steps.reverse();
-    PathResult { steps, reached }
+    let result = PathResult { steps, reached };
+    for &i in order.iter() {
+        parent[i] = u32::MAX;
+        depth[i] = 0;
+    }
+    order.clear();
+    *flags = window.into_flags();
+    result
 }
 
 /// Fixed expansion order (W, E, S, N, then diagonals) so equal-length paths resolve identically every time.

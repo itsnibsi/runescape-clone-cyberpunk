@@ -128,6 +128,16 @@ impl CollisionMap {
     /// Copies whole row spans per map square instead of probing tile by tile, so one search pays a handful of
     /// hash lookups instead of one per neighbour test.
     pub fn window(&self, origin: TileCoord, size: i32) -> FlagWindow {
+        self.window_with(origin, size, Vec::new())
+    }
+
+    /// [`CollisionMap::window`], reusing `flags`' allocation for the copy (its length is reset).
+    pub fn window_with(
+        &self,
+        origin: TileCoord,
+        size: i32,
+        mut flags: Vec<CollisionFlags>,
+    ) -> FlagWindow {
         let n = MAP_SQUARE_SIZE;
         // A negative size is an empty window, not a huge allocation.
         let size = size.max(0);
@@ -135,7 +145,8 @@ impl CollisionMap {
         // checking bounds (`FlagWindow::can_step`).
         let stride = size + 2;
         let stride_len = usize::try_from(stride).unwrap_or(0);
-        let mut flags = vec![CollisionFlags::BLOCKED; stride_len * stride_len];
+        flags.clear();
+        flags.resize(stride_len * stride_len, CollisionFlags::BLOCKED);
         for y in 0..size {
             let ty = origin.y + y;
             let mut x = 0;
@@ -185,6 +196,41 @@ impl FlagWindow {
             .unwrap_or(CollisionFlags::BLOCKED)
     }
 
+    /// The flags this window was copied into, for reuse by the next [`CollisionMap::window_with`].
+    pub fn into_flags(self) -> Vec<CollisionFlags> {
+        self.flags
+    }
+
+    /// [`FlagWindow::can_step`] for a tile given by its offsets from the window's origin, for searches
+    /// that already track window coordinates instead of recomputing them from a tile each neighbour.
+    pub(crate) fn can_step_at(&self, dx: i32, dy: i32, dir: Direction) -> bool {
+        if !(0..self.size).contains(&dx) || !(0..self.size).contains(&dy) {
+            return self.can_step(
+                TileCoord::new(
+                    self.origin.x.saturating_add(dx),
+                    self.origin.y.saturating_add(dy),
+                    self.origin.plane,
+                ),
+                dir,
+            );
+        }
+        let row = self.size + 2;
+        let (Ok(at), Ok(stride)) = (
+            usize::try_from((dy + 1) * row + dx + 1),
+            isize::try_from(row),
+        ) else {
+            return self.can_step(
+                TileCoord::new(
+                    self.origin.x.saturating_add(dx),
+                    self.origin.y.saturating_add(dy),
+                    self.origin.plane,
+                ),
+                dir,
+            );
+        };
+        step_legal_at(&self.flags, stride, at, dir)
+    }
+
     /// Same rules as [`CollisionMap::can_step`], evaluated on the snapshot.
     pub fn can_step(&self, from: TileCoord, dir: Direction) -> bool {
         let (dx, dy) = (from.x - self.origin.x, from.y - self.origin.y);
@@ -209,7 +255,8 @@ impl FlagWindow {
 fn step_legal_at(flags: &[CollisionFlags], stride: isize, at: usize, dir: Direction) -> bool {
     use CollisionFlags as F;
     use Direction::*;
-    let flag = |i: usize| flags.get(i).copied().unwrap_or(F::BLOCKED);
+    // Direct indexing: the contract above puts every read inside `flags` (the border ring included).
+    let flag = |i: usize| flags[i];
     let shift = |i: usize, d: Direction| {
         let (dx, dy) = d.delta();
         i.wrapping_add_signed(dx as isize + dy as isize * stride)

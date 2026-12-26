@@ -2,11 +2,10 @@
 
 use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS};
 use shared::coords::TileCoord;
-use std::collections::HashMap;
 
-/// Cells are 64 tiles on a side: wider than the interest radius plus its band, so what one can see is in at most
-/// three cells along an axis.
-const CELL_SHIFT: u32 = 6;
+/// Cells are 32 tiles on a side, so what one can see is in at most four cells along an axis and a search
+/// scans at most about twice the tiles it keeps (64-tile cells scanned about three times the kept square).
+const CELL_SHIFT: u32 = 5;
 
 /// One entity for the grid.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -20,10 +19,14 @@ pub struct Seen {
     pub when: Option<usize>,
 }
 
-/// Entities bucketed by plane and 64-tile cell, so that "who is near this tile" does not scan the whole world.
-/// Only ever looked up by key, never iterated, so its hash order cannot reach the simulation.
+/// Entities bucketed by plane and cell, so that "who is near this tile" does not scan the whole world.
+/// Buckets are one sorted directory searched by binary search: built fresh each tick, a hash map's
+/// hashing and growth cost more than it saved, and a sorted directory searches in a few integer compares.
 pub struct EntityGrid {
-    cells: HashMap<(i16, i32, i32), Vec<u32>>,
+    /// `(cell, start, end)` runs into `at`, in ascending cell order.
+    cells: Vec<((i16, i32, i32), u32, u32)>,
+    /// Entity indices, grouped by cell.
+    at: Vec<u32>,
 }
 
 /// The indices found near a tile, as bits: reading them back is in ascending order without sorting, which was most of
@@ -52,14 +55,31 @@ impl Near {
 impl EntityGrid {
     /// `entities` in ascending id order; the grid holds indices into that slice.
     pub fn new(entities: &[Seen]) -> Self {
-        let mut cells: HashMap<(i16, i32, i32), Vec<u32>> = HashMap::new();
-        for (i, e) in entities.iter().enumerate() {
-            cells
-                .entry((e.at.plane, e.at.x >> CELL_SHIFT, e.at.y >> CELL_SHIFT))
-                .or_default()
-                .push(shared::numeric::sat_u32(i));
+        let mut keyed: Vec<((i16, i32, i32), u32)> = entities
+            .iter()
+            .enumerate()
+            .map(|(i, e)| {
+                (
+                    (e.at.plane, e.at.x >> CELL_SHIFT, e.at.y >> CELL_SHIFT),
+                    shared::numeric::sat_u32(i),
+                )
+            })
+            .collect();
+        keyed.sort_unstable();
+        let mut cells: Vec<((i16, i32, i32), u32, u32)> = Vec::new();
+        let mut at: Vec<u32> = Vec::with_capacity(keyed.len());
+        for (key, i) in keyed {
+            match cells.last_mut() {
+                Some((k, _, end)) if *k == key => *end += 1,
+                _ => cells.push((
+                    key,
+                    shared::numeric::sat_u32(at.len()),
+                    shared::numeric::sat_u32(at.len()) + 1,
+                )),
+            }
+            at.push(i);
         }
-        Self { cells }
+        Self { cells, at }
     }
 
     /// Fill `out` with every entity within `INTEREST_RADIUS + INTEREST_HYSTERESIS` of `at` on its plane. `entities`
@@ -78,10 +98,12 @@ impl EntityGrid {
         );
         for cx in x0..=x1 {
             for cy in y0..=y1 {
-                let Some(found) = self.cells.get(&(at.plane, cx, cy)) else {
+                let key = (at.plane, cx, cy);
+                let Ok(found) = self.cells.binary_search_by(|(k, _, _)| k.cmp(&key)) else {
                     continue;
                 };
-                for &i in found {
+                let (_, start, end) = self.cells[found];
+                for &i in &self.at[start as usize..end as usize] {
                     let i = i as usize;
                     if chebyshev(at, entities[i].at) <= i64::from(reach) {
                         out.words[i / 64] |= 1 << (i % 64);
@@ -131,7 +153,22 @@ impl IdSet {
     /// Take out `left` and put in `entered`, both in ascending order.
     pub fn update(&mut self, left: &[u32], entered: &[u32]) {
         if !left.is_empty() {
-            self.0.retain(|id| left.binary_search(id).is_err());
+            // Both runs are in order: compact in place in one pass instead of a search per id.
+            let mut write = 0;
+            let mut gone = 0;
+            for read in 0..self.0.len() {
+                let id = self.0[read];
+                while gone < left.len() && left[gone] < id {
+                    gone += 1;
+                }
+                if gone < left.len() && left[gone] == id {
+                    gone += 1;
+                    continue;
+                }
+                self.0[write] = id;
+                write += 1;
+            }
+            self.0.truncate(write);
         }
         if !entered.is_empty() {
             self.0.extend_from_slice(entered);

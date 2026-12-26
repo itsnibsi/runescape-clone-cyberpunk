@@ -4,6 +4,13 @@ use super::interest::{chebyshev, crowd_radius};
 use super::*;
 use shared::constants::{INTEREST_HYSTERESIS, INTEREST_RADIUS};
 
+/// `id`'s entry in a `(id, what)` list built in ascending id order (every player's turn below).
+fn by_id<T>(list: &[(u32, T)], id: u32) -> Option<&T> {
+    list.binary_search_by_key(&id, |(k, _)| *k)
+        .ok()
+        .map(|i| &list[i].1)
+}
+
 impl World {
     /// Stages 6 and 8 for each recipient, in player-id order: update who it can see, then send what changed.
     ///
@@ -28,8 +35,10 @@ impl World {
             .collect();
         entities.sort_unstable_by_key(|e| e.id);
         let grid = EntityGrid::new(&entities);
-        // What shows on each player now, and who differs from what onlookers were last told.
-        let looks: BTreeMap<u32, (Vec<u32>, bool)> = self
+        // What shows on each player now, and who differs from what onlookers were last told. These are
+        // plain lists in player-id order (the players map iterates that way), looked up by binary
+        // search: building three trees a tick cost more than the searches saved.
+        let looks: Vec<(u32, (Vec<u32>, bool))> = self
             .players
             .values()
             .map(|p| {
@@ -39,7 +48,7 @@ impl World {
             })
             .collect();
         // The same for what each is working at.
-        let working: BTreeMap<u32, (Option<TileCoord>, bool)> = self
+        let working: Vec<(u32, (Option<TileCoord>, bool))> = self
             .players
             .values()
             .map(|p| {
@@ -48,13 +57,13 @@ impl World {
             })
             .collect();
         // And whether each is on a handcar.
-        let riding: BTreeMap<u32, (bool, bool)> = self
+        let riding: Vec<(u32, (bool, bool))> = self
             .players
             .values()
             .map(|p| (p.id.0, (p.riding, p.riding != p.ride_sent)))
             .collect();
         // The tram called by each who has just set off.
-        let started: BTreeMap<u32, ServerMessage> = self
+        let started: Vec<(u32, ServerMessage)> = self
             .players
             .values()
             .filter(|p| p.riding && p.riding != p.ride_sent)
@@ -86,17 +95,17 @@ impl World {
         let looks_changed: Vec<u32> = looks
             .iter()
             .filter(|(_, v)| v.1)
-            .map(|(&id, _)| id)
+            .map(|(id, _)| *id)
             .collect();
         let work_changed: Vec<u32> = working
             .iter()
             .filter(|(_, v)| v.1)
-            .map(|(&id, _)| id)
+            .map(|(id, _)| *id)
             .collect();
         let ride_changed: Vec<u32> = riding
             .iter()
             .filter(|(_, v)| v.1)
-            .map(|(&id, _)| id)
+            .map(|(id, _)| *id)
             .collect();
         let tick = self.tick;
         // Who each player stops and starts seeing, decided from the world as it is now, in ascending id order.
@@ -140,15 +149,12 @@ impl World {
                         known.next();
                         left.push(k);
                     }
-                    // Known and near: stays unless it jumped or is beyond the hysteresis band.
+                    // Known and near: stays unless it jumped or is beyond the hysteresis band. Near already
+                    // means within the band on this plane, so the distance check that would drop it cannot fire.
                     (Ordering::Equal, Some(k), Some(e)) => {
                         known.next();
                         seen.next();
-                        if e.jumped
-                            || !there(&e)
-                            || lost_in_it(&e, INTEREST_HYSTERESIS)
-                            || visibility_change(true, player.pos, e.at) == Change::Leave
-                        {
+                        if e.jumped || !there(&e) || lost_in_it(&e, INTEREST_HYSTERESIS) {
                             left.push(k);
                         }
                     }
@@ -168,32 +174,39 @@ impl World {
             }
             changes.push((left, entered, radius));
         }
+        // This tick's moves by entity id, so who gets whose Sync is a merge of two sorted runs and a
+        // bitmap, instead of a search of the known set for every move and every player.
+        let mut moves_by_id: Vec<usize> = (0..moves.len()).collect();
+        moves_by_id.sort_unstable_by_key(|&i| moves[i].id);
+        let mut move_marks = vec![0u64; moves.len().div_ceil(64)];
         for ((_, player), (left, entered, radius)) in self.players.iter_mut().zip(changes) {
             player.crowd_radius = radius;
             let id = player.id;
             player.known.update(&left, &[]);
             let seen_before = &player.known;
             // Someone arriving is described if they wear anything; someone already here when it changes.
-            let arrived = entered.iter().map(|e| e.id).filter(|id| {
-                let worn = looks.get(id);
-                worn.is_some_and(|(worn, _)| !worn.is_empty())
-            });
+            let arrived = entered
+                .iter()
+                .map(|e| e.id)
+                .filter(|id| by_id(&looks, *id).is_some_and(|(worn, _)| !worn.is_empty()));
             let changed = looks_changed
                 .iter()
                 .copied()
                 .filter(|id| seen_before.contains(id));
             let dressed: Vec<Outbound> = arrived
                 .chain(changed)
-                .map(|entity| Outbound {
-                    conn: player.conn,
-                    msg: ServerMessage::Appearance {
-                        entity,
-                        worn: looks[&entity].0.clone(),
-                    },
+                .filter_map(|entity| {
+                    by_id(&looks, entity).map(|(worn, _)| Outbound {
+                        conn: player.conn,
+                        msg: ServerMessage::Appearance {
+                            entity,
+                            worn: worn.clone(),
+                        },
+                    })
                 })
                 .collect();
             let busy = entered.iter().map(|e| e.id);
-            let busy = busy.filter(|id| working.get(id).is_some_and(|w| w.0.is_some()));
+            let busy = busy.filter(|id| by_id(&working, *id).is_some_and(|w| w.0.is_some()));
             // Their own, and those of whoever they already saw, when it changes.
             let switched = work_changed
                 .iter()
@@ -204,7 +217,7 @@ impl World {
             let on_cars: Vec<Outbound> = entered
                 .iter()
                 .map(|e| e.id)
-                .filter(|id| riding.get(id).is_some_and(|r| r.0))
+                .filter(|id| by_id(&riding, *id).is_some_and(|r| r.0))
                 .chain(
                     ride_changed
                         .iter()
@@ -212,12 +225,11 @@ impl World {
                         .filter(|e| seen_before.contains(e))
                         .chain(ride_changed.binary_search(&id.0).ok().map(|_| id.0)),
                 )
-                .map(|entity| Outbound {
-                    conn: player.conn,
-                    msg: ServerMessage::Riding {
-                        entity,
-                        on: riding[&entity].0,
-                    },
+                .filter_map(|entity| {
+                    by_id(&riding, entity).map(|r| Outbound {
+                        conn: player.conn,
+                        msg: ServerMessage::Riding { entity, on: r.0 },
+                    })
                 })
                 .collect();
             let entered_ids: Vec<u32> = entered.iter().map(|e| e.id).collect();
@@ -236,23 +248,42 @@ impl World {
                 .iter()
                 .filter(|(e, _)| seen_before.contains(e))
                 .map(|(_, msg)| msg)
-                .chain(started.get(&id.0));
+                .chain(by_id(&started, id.0));
             out.extend(calls.map(|msg| Outbound {
                 conn: player.conn,
                 msg: msg.clone(),
             }));
             out.extend(on_cars);
-            out.extend(busy.into_iter().map(|entity| Outbound {
-                conn: player.conn,
-                msg: ServerMessage::Working {
-                    entity,
-                    at: working[&entity].0,
-                },
+            out.extend(busy.into_iter().filter_map(|entity| {
+                by_id(&working, entity).map(|w| Outbound {
+                    conn: player.conn,
+                    msg: ServerMessage::Working { entity, at: w.0 },
+                })
             }));
+            // Their Sync: moves of whoever they already saw, and their own, in this tick's move order.
+            move_marks.fill(0);
+            let mark = |marks: &mut Vec<u64>, i: usize| marks[i / 64] |= 1 << (i % 64);
+            let mut at = 0;
+            for &known_id in seen_before {
+                while at < moves_by_id.len() && moves[moves_by_id[at]].id < known_id {
+                    at += 1;
+                }
+                while at < moves_by_id.len() && moves[moves_by_id[at]].id == known_id {
+                    mark(&mut move_marks, moves_by_id[at]);
+                    at += 1;
+                }
+            }
+            if let Ok(mut at) = moves_by_id.binary_search_by_key(&id.0, |&i| moves[i].id) {
+                while at < moves_by_id.len() && moves[moves_by_id[at]].id == id.0 {
+                    mark(&mut move_marks, moves_by_id[at]);
+                    at += 1;
+                }
+            }
             let visible: Vec<EntityMove> = moves
                 .iter()
-                .filter(|m| m.id == id.0 || seen_before.contains(&m.id))
-                .cloned()
+                .enumerate()
+                .filter(|(i, _)| move_marks[i / 64] >> (i % 64) & 1 == 1)
+                .map(|(_, m)| m.clone())
                 .collect();
             if !visible.is_empty() {
                 out.push(Outbound {
@@ -265,10 +296,15 @@ impl World {
             }
             player.known.update(&[], &entered_ids);
         }
-        for (id, player) in &mut self.players {
-            player.looks_sent.clone_from(&looks[&id.0].0);
-            player.work_sent = working[&id.0].0;
-            player.ride_sent = riding[&id.0].0;
+        // All three lists are in player-id order, like the players themselves.
+        for (player, (((_, l), (_, w)), (_, r))) in self
+            .players
+            .values_mut()
+            .zip(looks.iter().zip(working.iter()).zip(riding.iter()))
+        {
+            player.looks_sent.clone_from(&l.0);
+            player.work_sent = w.0;
+            player.ride_sent = r.0;
             player.ride_announce = None;
         }
         self.jumped.clear();
