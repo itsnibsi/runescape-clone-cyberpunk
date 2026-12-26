@@ -21,8 +21,10 @@ processes with no visible seam inside one. ADR 0038 requires a name claim owner 
   child per region beside its own binary, reads the child's `LISTENING <addr>` line, and shares a fresh token for the
   start (sent in the realm `Hello`, checked before the gate connects its books; a bad token fails the gate start). The
   internal channel stays on loopback; a region process exits when its gate connection drops, so killing the gate does
-  not leave regions ticking orphaned (their unsent saves are then simply lost, as with any hard kill). In-process
-  regions remain only as a test/bench mode (`RealmConfig::separate_processes`).
+  not leave regions ticking orphaned (their unsent saves are then simply lost, as with any hard kill). The runner
+  respawns a dead region at the same reserved loopback address and the gate redials it, dropping that region's
+  sessions with `Disconnect(ServerShutdown)` so they can sign in again onto the last save the gate received (unsent
+  tail is lost, as with any hard kill). In-process regions remain only as a test/bench mode (`RealmConfig::separate_processes`).
 
 ## Consequences
 - Single-process mode (`--dev` / local) remains the default and unchanged.

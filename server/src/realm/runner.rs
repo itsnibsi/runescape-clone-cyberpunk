@@ -11,17 +11,18 @@ use crate::tick::{TickBudget, TickHandle, TickRunner};
 use shared::coords::TileCoord;
 use shared::regions::RegionMap;
 use std::io::{BufRead, BufReader};
-use std::net::SocketAddr;
+use std::net::{SocketAddr, TcpListener as StdTcpListener};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::sync::mpsc;
 
 /// How long a spawned region process may take to load its world and report `LISTENING`.
 const REGION_START_TIMEOUT: Duration = Duration::from_secs(180);
 
-/// A running region owned by a realm. Exactly one of the in-process pieces or the child is set.
+/// A running region owned by a realm. Exactly one of the in-process pieces or the child/supervisor is set.
 pub struct RunningRegion {
     pub id: String,
     pub bridge_addr: SocketAddr,
@@ -30,6 +31,14 @@ pub struct RunningRegion {
     child: Option<Child>,
     /// OS process id when the region runs as its own process; `None` in-process.
     pub child_pid: Option<u32>,
+    /// Keeps a separate-process region alive by restarting it at the same address.
+    supervisor: Option<RegionSupervisor>,
+}
+
+struct RegionSupervisor {
+    stop: Arc<AtomicBool>,
+    child: Arc<Mutex<Option<Child>>>,
+    task: Option<tokio::task::JoinHandle<()>>,
 }
 
 /// A running realm (gate + regions). Stops on drop of the handle pieces via explicit `stop`.
@@ -48,6 +57,17 @@ impl RunningRealm {
             }
             if let Some(bridge) = r.bridge.take() {
                 bridge.stop().await;
+            }
+            if let Some(mut sup) = r.supervisor.take() {
+                sup.stop.store(true, Ordering::Relaxed);
+                if let Some(mut child) = sup.child.lock().unwrap_or_else(|p| p.into_inner()).take()
+                {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                }
+                if let Some(task) = sup.task.take() {
+                    let _ = task.await;
+                }
             }
             if let Some(mut child) = r.child.take() {
                 let _ = child.kill();
@@ -140,6 +160,9 @@ pub async fn start_realm(cfg: RealmConfig) -> Result<RunningRealm, String> {
         fingerprint: 0,
         tls: cfg.tls,
         realm_token: token,
+        // Separate-process regions are respawned at the same address by the runner; the gate
+        // redials them there. In-process regions have no process to restart.
+        reconnect_regions: cfg.separate_processes,
     })
     .await
     .map_err(|e| format!("gate: {e}"))?;
@@ -161,15 +184,16 @@ async fn start_region(
 ) -> Result<RunningRegion, String> {
     if cfg.separate_processes {
         let exe = cfg.region_exe.clone().unwrap_or_else(default_region_exe);
-        let (addr, child) = spawn_region_process(&exe, cfg, &region_id, token)?;
-        let child_pid = child.id();
+        let (addr, supervisor, child_pid) =
+            spawn_supervised_region(&exe, cfg, region_id.clone(), token.to_owned())?;
         return Ok(RunningRegion {
             id: region_id,
             bridge_addr: addr,
             tick: None,
             bridge: None,
-            child: Some(child),
+            child: None,
             child_pid: Some(child_pid),
+            supervisor: Some(supervisor),
         });
     }
 
@@ -201,18 +225,147 @@ async fn start_region(
         bridge: Some(bridge),
         child: None,
         child_pid: None,
+        supervisor: None,
     })
 }
 
-/// Spawn one `region` binary, wait for its `LISTENING <addr>` line, and hand back the address it
-/// bound (127.0.0.1, ephemeral) with the child. The child's stdout keeps draining on a thread so
-/// its pipe can never fill; its log goes to stderr, inherited.
-fn spawn_region_process(
+/// Pick a loopback port for a region to bind. The probe listener is dropped before the child
+/// starts, so there is a small race; the supervisor retries the whole spawn if the child fails.
+fn reserve_loopback_port() -> Result<u16, String> {
+    let listener = StdTcpListener::bind("127.0.0.1:0").map_err(|e| format!("reserve port: {e}"))?;
+    let port = listener
+        .local_addr()
+        .map_err(|e| format!("reserve port: {e}"))?
+        .port();
+    drop(listener);
+    Ok(port)
+}
+
+/// Spawn a region child process and keep it alive at the same address. The first start must
+/// succeed (and report `LISTENING`) before this returns; later crashes are restarted with backoff
+/// on the same port so the gate can redial it (ADR 0043).
+fn spawn_supervised_region(
     exe: &std::path::Path,
     cfg: &RealmConfig,
+    region_id: String,
+    token: String,
+) -> Result<(SocketAddr, RegionSupervisor, u32), String> {
+    let port = reserve_loopback_port()?;
+    let addr: SocketAddr = format!("127.0.0.1:{port}")
+        .parse()
+        .map_err(|e| format!("region {region_id}: bad port: {e}"))?;
+    let spawn_cfg = RegionSpawnCfg::from(cfg);
+    let child = spawn_region_process(exe, &region_id, &spawn_cfg, &token, addr)?;
+    let pid = child.id();
+    let shared = Arc::new(Mutex::new(Some(child)));
+    let shared_child = shared.clone();
+    let stop = Arc::new(AtomicBool::new(false));
+    let stop_flag = stop.clone();
+    let exe = exe.to_path_buf();
+    let cfg = RegionSpawnCfg::from(cfg);
+    let task = tokio::spawn(async move {
+        let mut backoff = Duration::from_millis(250);
+        loop {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            if stop_flag.load(Ordering::Relaxed) {
+                break;
+            }
+            let exited = {
+                let mut guard = shared_child.lock().unwrap_or_else(|p| p.into_inner());
+                match guard.as_mut() {
+                    Some(child) => match child.try_wait() {
+                        Ok(Some(status)) => Some(Ok(status)),
+                        Ok(None) => continue,
+                        Err(e) => Some(Err(e)),
+                    },
+                    None => None,
+                }
+            };
+            let Some(status) = exited else {
+                break;
+            };
+            if stop_flag.load(Ordering::Relaxed) {
+                break;
+            }
+            match status {
+                Ok(status) => {
+                    tracing::warn!(region = %region_id, %status, "region process exited; restarting");
+                }
+                Err(e) => {
+                    tracing::warn!(region = %region_id, error = %e, "region process wait failed; restarting");
+                }
+            }
+            // Drop the dead handle before waiting to restart.
+            {
+                let mut guard = shared_child.lock().unwrap_or_else(|p| p.into_inner());
+                let _ = guard.take();
+            }
+            tokio::time::sleep(backoff).await;
+            if stop_flag.load(Ordering::Relaxed) {
+                break;
+            }
+            match spawn_region_process(&exe, &region_id, &cfg, &token, addr) {
+                Ok(new_child) => {
+                    tracing::info!(region = %region_id, pid = new_child.id(), "region process restarted");
+                    let mut guard = shared_child.lock().unwrap_or_else(|p| p.into_inner());
+                    if stop_flag.load(Ordering::Relaxed) {
+                        let mut child = new_child;
+                        let _ = child.kill();
+                        let _ = child.wait();
+                    } else {
+                        *guard = Some(new_child);
+                    }
+                    backoff = Duration::from_millis(250);
+                }
+                Err(e) => {
+                    tracing::warn!(region = %region_id, error = %e, "region restart failed; retrying");
+                    backoff = (backoff * 2).min(Duration::from_secs(5));
+                }
+            }
+        }
+    });
+    Ok((
+        addr,
+        RegionSupervisor {
+            stop,
+            child: shared,
+            task: Some(task),
+        },
+        pid,
+    ))
+}
+
+#[derive(Clone)]
+struct RegionSpawnCfg {
+    content: PathBuf,
+    seed: u64,
+    tick: Duration,
+    dev: bool,
+    online: bool,
+}
+
+impl From<&RealmConfig> for RegionSpawnCfg {
+    fn from(cfg: &RealmConfig) -> Self {
+        Self {
+            content: cfg.content.clone(),
+            seed: cfg.seed,
+            tick: cfg.tick,
+            dev: cfg.dev,
+            online: cfg.online,
+        }
+    }
+}
+
+/// Spawn one `region` binary, wait for its `LISTENING <addr>` line, and hand back the child.
+/// The child's stdout keeps draining on a thread so its pipe can never fill; its log goes to
+/// stderr, inherited. `bind` is the address the child must listen on (fixed for restarts).
+fn spawn_region_process(
+    exe: &std::path::Path,
     region_id: &str,
+    cfg: &RegionSpawnCfg,
     token: &str,
-) -> Result<(SocketAddr, Child), String> {
+    bind: SocketAddr,
+) -> Result<Child, String> {
     if !exe.is_file() {
         return Err(format!(
             "region {region_id}: region binary not found at {} \
@@ -228,7 +381,7 @@ fn spawn_region_process(
         "--content",
         &cfg.content.to_string_lossy(),
         "--bind",
-        "127.0.0.1:0",
+        &bind.to_string(),
         "--seed",
         &cfg.seed.to_string(),
         "--tick-ms",
@@ -286,7 +439,7 @@ fn spawn_region_process(
             ));
         }
     };
-    let addr: SocketAddr = line
+    let reported: SocketAddr = line
         .strip_prefix("LISTENING ")
         .and_then(|s| s.trim().parse().ok())
         .ok_or_else(|| {
@@ -295,13 +448,19 @@ fn spawn_region_process(
                 format!("region {region_id}: unexpected first line {line:?}"),
             )
         })?;
-    if !addr.ip().is_loopback() {
+    if !reported.ip().is_loopback() {
         return Err(fail(
             &mut child,
-            format!("region {region_id}: bound non-loopback {addr}; refusing"),
+            format!("region {region_id}: bound non-loopback {reported}; refusing"),
         ));
     }
-    Ok((addr, child))
+    if reported != bind {
+        return Err(fail(
+            &mut child,
+            format!("region {region_id}: listened on {reported}, expected {bind}"),
+        ));
+    }
+    Ok(child)
 }
 
 /// The `region` binary beside this executable (`region` on Unix, `region.exe` on Windows).

@@ -126,6 +126,7 @@ async fn login_move_logout_through_gate() {
         fingerprint: 0,
         tls: None,
         realm_token: String::new(),
+        reconnect_regions: false,
     })
     .await
     .unwrap();
@@ -191,6 +192,7 @@ async fn logout_saves_through_gate_and_releases_claim() {
         fingerprint: 0,
         tls: None,
         realm_token: String::new(),
+        reconnect_regions: false,
     })
     .await
     .unwrap();
@@ -276,6 +278,7 @@ async fn region_kill_after_logout_does_not_lose_save() {
         fingerprint: 0,
         tls: None,
         realm_token: String::new(),
+        reconnect_regions: false,
     })
     .await
     .unwrap();
@@ -395,6 +398,7 @@ async fn cross_border_handover_preserves_state() {
         fingerprint: 0,
         tls: None,
         realm_token: String::new(),
+        reconnect_regions: false,
     })
     .await
     .unwrap();
@@ -546,6 +550,7 @@ async fn crash_during_handover_keeps_save() {
         fingerprint: 0,
         tls: None,
         realm_token: String::new(),
+        reconnect_regions: false,
     })
     .await
     .unwrap();
@@ -680,6 +685,7 @@ async fn cross_region_whisper_routes_through_gate() {
         fingerprint: 0,
         tls: None,
         realm_token: String::new(),
+        reconnect_regions: false,
     })
     .await
     .unwrap();
@@ -840,6 +846,7 @@ async fn cross_region_party_invite_and_chat_routes_through_gate() {
         fingerprint: 0,
         tls: None,
         realm_token: String::new(),
+        reconnect_regions: false,
     })
     .await
     .unwrap();
@@ -1028,6 +1035,7 @@ async fn party_survives_border_crossing() {
         fingerprint: 0,
         tls: None,
         realm_token: String::new(),
+        reconnect_regions: false,
     })
     .await
     .unwrap();
@@ -1209,6 +1217,7 @@ async fn one_region_gate(
         fingerprint: 0,
         tls: None,
         realm_token: String::new(),
+        reconnect_regions: false,
     })
     .await
     .unwrap();
@@ -1403,6 +1412,7 @@ async fn gate_with_the_wrong_token_is_refused_at_start() {
         fingerprint: 0,
         tls: None,
         realm_token: "the wrong token".into(),
+        reconnect_regions: false,
     })
     .await;
     assert!(
@@ -1513,4 +1523,123 @@ async fn separate_process_region_serves_and_saves_through_the_gate() {
         !loaded.is_new,
         "character ticked by the child process should have been saved through the gate"
     );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn dead_region_process_is_restarted_and_accepts_players_again() {
+    // A crashed region process is respawned by the runner on the same address; the gate drops the
+    // dead region's sessions and redials, so a fresh sign-in reaches the new process.
+    use server::realm::runner::{RealmConfig, start_realm};
+    let content =
+        std::fs::canonicalize(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content"))
+            .unwrap();
+    let regions = shared::regions::RegionMap::new(vec![shared::regions::Region {
+        id: "west".into(),
+        min: [-99, -99],
+        max: [99, 99],
+    }])
+    .unwrap();
+    let spawn = shared::anchors::all()
+        .iter()
+        .find(|a| a.level == 0 && !a.isolated)
+        .unwrap()
+        .tile();
+    let dir = tempfile::tempdir().unwrap();
+    let db_path = dir.path().join("realm.db");
+    let realm = start_realm(RealmConfig {
+        content,
+        regions,
+        spawn,
+        tick: Duration::from_millis(10),
+        seed: 1,
+        online: false,
+        dev: false,
+        db_path: Some(db_path.clone()),
+        bind: "127.0.0.1:0".parse().unwrap(),
+        access: Access::Local,
+        tls: None,
+        separate_processes: true,
+        region_exe: Some(env!("CARGO_BIN_EXE_region").into()),
+    })
+    .await
+    .unwrap();
+    let pid = realm.regions[0].child_pid.expect("child pid");
+
+    let mut c = Client::enter(realm.gate_addr, "Ada").await;
+    // Kill the region hard. The runner should restart it; the gate should drop Ada and redial.
+    kill_process(pid);
+    // Ada's connection is dropped when the gate loses the region.
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    let mut saw_disconnect = false;
+    while tokio::time::Instant::now() < deadline && !saw_disconnect {
+        match timeout(Duration::from_millis(200), c.recv()).await {
+            Ok(Some(ServerMessage::Disconnect { .. }) | None) => saw_disconnect = true,
+            Ok(Some(_)) => {}
+            Err(_) => {}
+        }
+    }
+    assert!(
+        saw_disconnect,
+        "player should be disconnected when their region dies"
+    );
+
+    // Wait for the runner to respawn the region and the gate to redial it.
+    // (world load + gate redial backoff; generous for debug builds.)
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(45);
+    let mut admitted = false;
+    while tokio::time::Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        let Ok(stream) = TcpStream::connect(realm.gate_addr).await else {
+            continue;
+        };
+        let mut probe = Client {
+            stream,
+            fb: FrameBuffer::new(),
+        };
+        probe
+            .send(&ClientMessage::Hello(Hello {
+                protocol_version: PROTOCOL_VERSION,
+                client_name: "test".into(),
+            }))
+            .await;
+        let Some(ServerMessage::HelloReply(_)) = probe.recv().await else {
+            continue;
+        };
+        probe
+            .send(&ClientMessage::SignIn {
+                name: "Ben".into(),
+                password: Password(PASSWORD.into()),
+                create: true,
+            })
+            .await;
+        let reply = probe.recv().await;
+        if !matches!(
+            reply,
+            Some(ServerMessage::LoginReply(LoginReply::Accepted { .. }))
+        ) {
+            continue;
+        }
+        if matches!(probe.recv().await, Some(ServerMessage::Welcome { .. })) {
+            probe.send(&ClientMessage::Goodbye).await;
+            admitted = true;
+            break;
+        }
+    }
+    assert!(admitted, "fresh sign-in should work after region restart");
+    realm.stop().await;
+}
+
+fn kill_process(pid: u32) {
+    #[cfg(windows)]
+    {
+        let _ = std::process::Command::new("taskkill")
+            .args(["/PID", &pid.to_string(), "/T", "/F"])
+            .status();
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = std::process::Command::new("kill")
+            .args(["-9", &pid.to_string()])
+            .status();
+    }
 }
