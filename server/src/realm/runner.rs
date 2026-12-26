@@ -1,5 +1,5 @@
 //! Boots a realm: one gate and one region process (in-process over loopback TCP) per configured region.
-//! Used by tests and the realm load bench. Not wired into the server CLI yet.
+//! Used by the server CLI (`--realm`), tests and the realm load bench.
 
 use super::{gate, region};
 use crate::access::Access;
@@ -10,6 +10,7 @@ use shared::coords::TileCoord;
 use shared::regions::RegionMap;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::mpsc;
 
@@ -57,6 +58,10 @@ pub struct RealmConfig {
     pub db_path: Option<PathBuf>,
     /// Gate listen address (default 127.0.0.1:0).
     pub bind: SocketAddr,
+    /// Who may sign in and how many at once.
+    pub access: Access,
+    /// TLS for the public gate listener.
+    pub tls: Option<Arc<rustls::ServerConfig>>,
 }
 
 /// Start a realm with one in-process region per configured region entry.
@@ -75,8 +80,9 @@ pub async fn start_realm(cfg: RealmConfig) -> Result<RunningRealm, String> {
     let mut regions = Vec::new();
     for def in cfg.regions.regions() {
         let (events_tx, events_rx) = mpsc::channel(256);
-        let world = build_world_with(&cfg.content, cfg.seed, cfg.dev, cfg.online)
+        let mut world = build_world_with(&cfg.content, cfg.seed, cfg.dev, cfg.online)
             .map_err(|e| format!("world {}: {e}", def.id))?;
+        world.set_region(def.id.clone(), cfg.regions.clone());
         let bind: SocketAddr = "127.0.0.1:0"
             .parse()
             .expect("loopback socket address is valid");
@@ -84,6 +90,7 @@ pub async fn start_realm(cfg: RealmConfig) -> Result<RunningRealm, String> {
             region::listen_named(bind, def.id.clone(), events_tx)
                 .await
                 .map_err(|e| format!("bridge {}: {e}", def.id))?;
+        world.set_handover_tx(handover_tx);
         let tick = TickRunner::spawn_full(
             world,
             events_rx,
@@ -93,8 +100,6 @@ pub async fn start_realm(cfg: RealmConfig) -> Result<RunningRealm, String> {
             None,
             None,
         );
-        // World-side handover emission is not wired yet; keep the sender alive with the region handle.
-        drop(handover_tx);
         region_addrs.push((def.id.clone(), bridge.addr));
         regions.push(RunningRegion {
             id: def.id.clone(),
@@ -112,12 +117,13 @@ pub async fn start_realm(cfg: RealmConfig) -> Result<RunningRealm, String> {
         public_addr: cfg.bind,
         region_addrs,
         home_region,
-        access: Access::Local,
+        access: cfg.access,
         persist,
         spawn: cfg.spawn,
         arrivals: false,
         load_timeout: Duration::from_secs(10),
         fingerprint: 0,
+        tls: cfg.tls,
     })
     .await
     .map_err(|e| format!("gate: {e}"))?;

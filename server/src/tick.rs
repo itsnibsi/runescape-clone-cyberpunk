@@ -88,6 +88,11 @@ pub enum NetEvent {
         /// They said they were going.
         on_purpose: bool,
     },
+    /// Realm gate pushed a party membership mirror for loot/credit in this region.
+    PartySync {
+        conn: ConnId,
+        members: Vec<u64>,
+    },
 }
 
 /// Tick duration limits: over `soft` is a warning, over `hard` (the tick interval) is an error.
@@ -737,6 +742,9 @@ impl LoopState {
                         self.resume();
                         self.speed = 1;
                     }
+                }
+                NetEvent::PartySync { conn, members } => {
+                    self.inputs.push(WorldInput::PartySync(conn, members));
                 }
             }
         }

@@ -113,4 +113,11 @@ pub enum RealmMsg {
         session: u64,
         reason: String,
     },
+    /// Gate tells a region the player's realm-global party membership (session ids on this region only).
+    /// Replaces the player's local party view; empty members means no party.
+    PartySync {
+        session: u64,
+        /// Member session ids in party order (leader first), only those on this region.
+        members: Vec<u64>,
+    },
 }

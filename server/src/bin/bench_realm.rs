@@ -3,6 +3,7 @@
 //! Run with `--release`. Exit code 1 if any region's p99 tick is over the 50 ms budget.
 #![forbid(unsafe_code)]
 
+use server::access::Access;
 use server::loadtest::{Load, run, table};
 use server::realm::runner::{RealmConfig, start_realm};
 use shared::coords::TileCoord;
@@ -66,6 +67,8 @@ async fn run_main() -> ExitCode {
             bind: "127.0.0.1:0"
                 .parse()
                 .expect("loopback socket address is valid"),
+            access: Access::Local,
+            tls: None,
         };
         match start_realm(cfg).await {
             Ok(realm) => {

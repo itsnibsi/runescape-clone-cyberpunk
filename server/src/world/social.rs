@@ -1,7 +1,7 @@
 //! People who are not beside each other: whispers, the world channel, parties and who is ignored. Words are read by
 //! `shared::social`. A party lasts as long as its members are online; whom a character ignores is saved with it.
 
-use super::player::{Player, PlayerId};
+use super::player::{ConnId, Player, PlayerId};
 use super::{Outbound, World};
 use crate::persist::moderation::Rank;
 use shared::chat::{CHAT_GAP_TICKS, clean};
@@ -472,5 +472,35 @@ impl World {
     /// Whether `player` has asked not to hear `name`.
     pub(super) fn is_ignoring(player: &Player, name: &str) -> bool {
         ignores(player, name)
+    }
+
+    /// Apply a realm-gate party mirror (leader first). Only local members matter.
+    pub(super) fn apply_party_sync(&mut self, id: PlayerId, members: Vec<u64>) {
+        let members: Vec<PlayerId> = members
+            .into_iter()
+            .filter_map(|m| self.by_conn.get(&ConnId(m)).copied())
+            .filter(|m| self.players.contains_key(m))
+            .collect();
+        let current = self.social.party(id).to_vec();
+        if current == members {
+            return;
+        }
+        // Remove these members from any existing local party.
+        for &m in &members {
+            self.social.part(m);
+        }
+        self.social.part(id);
+        if members.len() < 2 || !members.contains(&id) {
+            return;
+        }
+        self.social.parties.retain(|_, v| v.len() >= 2);
+        let alive: std::collections::BTreeSet<u32> = self.social.parties.keys().copied().collect();
+        self.social.party_of.retain(|_, n| alive.contains(n));
+        let number = self.social.next_party.max(1);
+        self.social.next_party = number.wrapping_add(1);
+        for &m in &members {
+            self.social.party_of.insert(m, number);
+        }
+        self.social.parties.insert(number, members);
     }
 }

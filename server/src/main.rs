@@ -134,16 +134,19 @@ async fn main() {
                 }
             }
         }
+        let _lock = cli.online.then(|| lock_database(&cli.db));
         let realm = server::realm::runner::start_realm(server::realm::runner::RealmConfig {
             content: cli.content.clone(),
             regions,
             spawn: map.spawn,
             tick: std::time::Duration::from_millis(TICK_MS),
             seed,
-            online: false,
+            online: cli.online,
             dev: cli.dev,
             db_path: Some(cli.db.clone()),
             bind,
+            access: access.clone(),
+            tls: tls.clone(),
         })
         .await
         .unwrap_or_else(|e| {

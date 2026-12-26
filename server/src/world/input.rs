@@ -30,6 +30,11 @@ impl World {
                         orders.remove(&id);
                     }
                 }
+                WorldInput::PartySync(conn, members) => {
+                    if let Some(id) = self.by_conn.get(&conn).copied() {
+                        self.apply_party_sync(id, members);
+                    }
+                }
                 WorldInput::TakeOver(conn, key, rank, muted_until) => {
                     if let Some(id) = self.take_over(conn, &key, (rank, muted_until), out) {
                         // Asked for by whoever had it before.

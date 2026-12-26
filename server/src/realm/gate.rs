@@ -10,18 +10,20 @@ use crate::world::player::PlayerProfile;
 use shared::coords::TileCoord;
 use shared::names::{canonical_key, validate_name};
 use shared::protocol::{
-    ClientMessage, FrameBuffer, HelloReply, LoginRejection, LoginReply, ServerMessage, decode,
-    encode_frame, negotiate, password_fits,
+    Channel, ClientMessage, FrameBuffer, HelloReply, LoginRejection, LoginReply, ServerMessage,
+    decode, encode_frame, negotiate, password_fits,
 };
+use shared::social::{Command as SocialCommand, parse as parse_command};
 use std::collections::HashMap;
 use std::io;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Mutex, mpsc};
 use tokio::time::timeout;
+use tokio_rustls::TlsAcceptor;
 
 #[derive(Clone)]
 pub struct GateConfig {
@@ -34,6 +36,7 @@ pub struct GateConfig {
     pub arrivals: bool,
     pub load_timeout: Duration,
     pub fingerprint: u64,
+    pub tls: Option<Arc<rustls::ServerConfig>>,
 }
 
 pub struct RunningGate {
@@ -60,6 +63,7 @@ struct Directory {
     pending_handover: Mutex<HashMap<u64, String>>, // token -> from_region
     name_to_session: Mutex<HashMap<String, u64>>, // canonical -> session
     session_to_name: Mutex<HashMap<u64, (String, String)>>, // session -> (display, canonical)
+    party: Mutex<PartyBook>,
 }
 
 impl Directory {
@@ -132,6 +136,7 @@ pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
         )
         .await?;
     }
+    let tls = cfg.tls.clone().map(TlsAcceptor::from);
     let cfg = Arc::new(cfg);
     let task = tokio::spawn(async move {
         let mut next_session = 1u64;
@@ -145,8 +150,22 @@ pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
             let online = online.clone();
             let dir = dir.clone();
             let claims = claims.clone();
+            let tls = tls.clone();
             tokio::spawn(async move {
-                let _ = handle_client(stream, peer, session, cfg, online, dir, claims).await;
+                let result = if let Some(tls) = tls {
+                    match timeout(Duration::from_secs(10), tls.accept(stream)).await {
+                        Ok(Ok(stream)) => {
+                            handle_client(stream, peer, session, cfg, online, dir, claims).await
+                        }
+                        Ok(Err(e)) => Err(io::Error::other(e)),
+                        Err(_) => Err(io::Error::new(io::ErrorKind::TimedOut, "tls handshake")),
+                    }
+                } else {
+                    handle_client(stream, peer, session, cfg, online, dir, claims).await
+                };
+                if let Err(e) = result {
+                    tracing::debug!(session, peer = %peer, error = %e, "gate client ended");
+                }
             });
         }
     });
@@ -271,18 +290,15 @@ async fn connect_region(
                     RealmMsg::HandoverAccept { token, session } => {
                         let from = dir_in.pending_handover.lock().await.remove(&token);
                         if let Some(from_region) = from {
-                            // Retarget to the region that sent the accept (current handler is target region context? no)
-                            // Accept comes from target region. We don't know target id here except by looking up who sent?
-                            // Easier: gate remembers target too; for now retarget by scanning - but we don't have target id.
-                            // Store pending as (from_region, to_region) would be better. Instead: accept means keep current target.
-                            // We'll retarget in accept handler by using the region_id_in? No, this handler runs on the connection that received the msg.
-                            // So region_id_in is the sender region (target).
+                            // Accept comes from the target region (this handler is running on that region's channel).
                             dir_in.retarget(session, region_id_in.clone()).await;
                             if let Some(source_tx) = dir_in.region_tx(&from_region).await {
                                 let _ = source_tx
                                     .send(RealmMsg::HandoverCommit { token, session })
                                     .await;
                             }
+                            // Moved session changed region; refresh party mirrors on both sides.
+                            resync_party_for(&dir_in, session).await;
                         }
                     }
                     RealmMsg::HandoverRefuse {
@@ -311,16 +327,19 @@ async fn connect_region(
     Ok(())
 }
 
-async fn handle_client(
-    stream: TcpStream,
+async fn handle_client<S>(
+    stream: S,
     _peer: SocketAddr,
     session: u64,
     cfg: Arc<GateConfig>,
     online: OnlineSet,
     dir: Arc<Directory>,
     claims: Arc<Claims>,
-) -> io::Result<()> {
-    let (mut read, mut write) = stream.into_split();
+) -> io::Result<()>
+where
+    S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
+{
+    let (mut read, mut write) = tokio::io::split(stream);
     let mut fb = FrameBuffer::new();
     let mut tmp = [0u8; 1024];
 
@@ -502,6 +521,9 @@ async fn handle_client(
                             }
                             continue;
                         }
+                        if try_handle_party_command(session, &dir, &text).await {
+                            continue;
+                        }
                     }
                     let Some(region_tx) = dir.session_region_tx(session).await else { break; };
                     if region_tx.send(RealmMsg::ClientFrame { session, bytes: frame.clone() }).await.is_err() { break; }
@@ -515,6 +537,13 @@ async fn handle_client(
         .session_region_tx(session)
         .await
         .or(dir.region_tx(&home).await);
+    // Leave realm-global party before removing name mapping.
+    let _ = handle_leave(session, &dir).await;
+    {
+        let mut party = dir.party.lock().await;
+        party.invites.remove(&session);
+        party.invites.retain(|_, (from, _)| *from != session);
+    }
     dir.remove_session(session).await;
     if let Some((_, canon)) = dir.session_to_name.lock().await.remove(&session) {
         dir.name_to_session.lock().await.remove(&canon);
@@ -621,6 +650,38 @@ async fn write_login_banned(
         .await
 }
 
+#[derive(Default)]
+struct PartyBook {
+    parties: HashMap<u32, Vec<u64>>, // leader first
+    party_of: HashMap<u64, u32>,
+    invites: HashMap<u64, (u64, std::time::Instant)>, // to -> (from, expires)
+    next_party: u32,
+}
+
+impl PartyBook {
+    fn leave_members(&mut self, session: u64) -> Option<Vec<u64>> {
+        let number = self.party_of.remove(&session)?;
+        let members = self.parties.get_mut(&number)?;
+        members.retain(|&m| m != session);
+        let left = members.clone();
+        if left.len() < 2 {
+            self.parties.remove(&number);
+            for m in &left {
+                self.party_of.remove(m);
+            }
+            return Some(Vec::new());
+        }
+        Some(left)
+    }
+
+    fn party_members(&self, session: u64) -> Vec<u64> {
+        let Some(n) = self.party_of.get(&session) else {
+            return Vec::new();
+        };
+        self.parties.get(n).cloned().unwrap_or_default()
+    }
+}
+
 fn is_world_chat(text: &str) -> bool {
     let lower = text.trim_start();
     lower.starts_with("/world")
@@ -679,12 +740,12 @@ async fn try_cross_region_whisper(session: u64, dir: &Directory, target: &str, b
         return false;
     };
     let to_sender = ServerMessage::ChannelChat {
-        channel: shared::protocol::Channel::WhisperTo,
+        channel: Channel::WhisperTo,
         name: target_name,
         text: body.to_string(),
     };
     let to_target = ServerMessage::ChannelChat {
-        channel: shared::protocol::Channel::WhisperFrom,
+        channel: Channel::WhisperFrom,
         name: sender_name,
         text: body.to_string(),
     };
@@ -696,5 +757,409 @@ async fn try_cross_region_whisper(session: u64, dir: &Directory, target: &str, b
     };
     let _ = sender_out.send(a).await;
     let _ = target_out.send(b).await;
+    true
+}
+async fn send_direct(dir: &Directory, session: u64, msg: ServerMessage) {
+    if let Some(out) = dir.client_out(session).await
+        && let Ok(bytes) = encode_frame(&msg)
+    {
+        let _ = out.send(bytes).await;
+    }
+}
+
+async fn send_party_sync(dir: &Directory, session: u64, members: Vec<u64>) {
+    let Some(region) = dir
+        .sessions
+        .lock()
+        .await
+        .get(&session)
+        .map(|s| s.region.clone())
+    else {
+        return;
+    };
+    let Some(tx) = dir.region_tx(&region).await else {
+        return;
+    };
+    // only include members that are on this same region (local party view for loot/credit)
+    let local_members: Vec<u64> = {
+        let sessions = dir.sessions.lock().await;
+        members
+            .into_iter()
+            .filter(|m| sessions.get(m).is_some_and(|s| s.region == region))
+            .collect()
+    };
+    let _ = tx
+        .send(RealmMsg::PartySync {
+            session,
+            members: local_members,
+        })
+        .await;
+}
+
+async fn resync_party_for(dir: &Directory, session: u64) {
+    let members = dir.party.lock().await.party_members(session);
+    if members.is_empty() {
+        return;
+    }
+    for &m in &members {
+        send_party_sync(dir, m, members.clone()).await;
+    }
+}
+
+fn game_msg(text: impl Into<String>) -> ServerMessage {
+    ServerMessage::GameMessage {
+        speaker: None,
+        text: text.into(),
+    }
+}
+
+async fn try_handle_party_command(session: u64, dir: &Directory, text: &str) -> bool {
+    let Some(cmd) = parse_command(text) else {
+        return false;
+    };
+    match cmd {
+        SocialCommand::Invite(name) => handle_invite(session, dir, name).await,
+        SocialCommand::Accept => handle_accept(session, dir).await,
+        SocialCommand::Decline => handle_decline(session, dir).await,
+        SocialCommand::Leave => handle_leave(session, dir).await,
+        SocialCommand::Kick(name) => handle_kick(session, dir, name).await,
+        SocialCommand::Party => handle_party_list(session, dir).await,
+        SocialCommand::PartySay(body) => handle_party_say(session, dir, body).await,
+        _ => false,
+    }
+}
+
+async fn session_name(dir: &Directory, session: u64) -> Option<String> {
+    dir.session_to_name
+        .lock()
+        .await
+        .get(&session)
+        .map(|(n, _)| n.clone())
+}
+
+async fn session_region(dir: &Directory, session: u64) -> Option<String> {
+    dir.sessions
+        .lock()
+        .await
+        .get(&session)
+        .map(|s| s.region.clone())
+}
+
+async fn handle_invite(session: u64, dir: &Directory, name: &str) -> bool {
+    let target_key = canonical_key(name);
+    let Some(target_session) = dir.name_to_session.lock().await.get(&target_key).copied() else {
+        // might be local to region; let region handle
+        return false;
+    };
+    if target_session == session {
+        send_direct(dir, session, game_msg("You cannot invite yourself.")).await;
+        return true;
+    }
+    let sender_region = session_region(dir, session).await;
+    let target_region = session_region(dir, target_session).await;
+    let sender_in_gate_party = !dir.party.lock().await.party_members(session).is_empty();
+    let target_in_gate_party = !dir
+        .party
+        .lock()
+        .await
+        .party_members(target_session)
+        .is_empty();
+    let cross = sender_region != target_region;
+    if !cross && !sender_in_gate_party && !target_in_gate_party {
+        return false; // let local world handle
+    }
+    let sender_name = session_name(dir, session)
+        .await
+        .unwrap_or_else(|| "Someone".into());
+    let target_name = session_name(dir, target_session)
+        .await
+        .unwrap_or_else(|| name.to_string());
+    {
+        let mut party = dir.party.lock().await;
+        if party.party_members(target_session).len() > 1 {
+            drop(party);
+            send_direct(
+                dir,
+                session,
+                game_msg(format!("{target_name} is in a party already.")),
+            )
+            .await;
+            return true;
+        }
+        let members = party.party_members(session);
+        if !members.is_empty() && members.first().copied() != Some(session) {
+            send_direct(dir, session, game_msg("Only a party's leader can do that.")).await;
+            return true;
+        }
+        if members.len() >= shared::social::PARTY_MAX {
+            send_direct(
+                dir,
+                session,
+                game_msg("That party has no room for one more."),
+            )
+            .await;
+            return true;
+        }
+        party.invites.insert(
+            target_session,
+            (session, std::time::Instant::now() + Duration::from_secs(60)),
+        );
+    }
+    send_direct(
+        dir,
+        session,
+        game_msg(format!("You invite {target_name} to your party.")),
+    )
+    .await;
+    send_direct(
+        dir,
+        target_session,
+        game_msg(format!(
+            "{sender_name} has invited you to a party. /accept or /decline."
+        )),
+    )
+    .await;
+    true
+}
+async fn handle_accept(session: u64, dir: &Directory) -> bool {
+    let invite = {
+        let mut party = dir.party.lock().await;
+        let Some((from, expires)) = party.invites.get(&session).copied() else {
+            return false; // no gate invite; let region handle (trade etc.)
+        };
+        if std::time::Instant::now() > expires {
+            party.invites.remove(&session);
+            drop(party);
+            send_direct(dir, session, game_msg("That invitation has lapsed.")).await;
+            return true;
+        }
+        party.invites.remove(&session);
+        from
+    };
+    let Some(inviter_name) = session_name(dir, invite).await else {
+        send_direct(dir, session, game_msg("Nobody has invited you.")).await;
+        return true;
+    };
+    let joiner_name = session_name(dir, session)
+        .await
+        .unwrap_or_else(|| "Someone".into());
+    let (members, newly_formed) = {
+        let mut party = dir.party.lock().await;
+        if !party.party_members(session).is_empty() {
+            send_direct(dir, session, game_msg("You are in a party already.")).await;
+            return true;
+        }
+        let mut members = party.party_members(invite);
+        if members.is_empty() {
+            // form new party
+            let id = party.next_party.max(1);
+            party.next_party = id.wrapping_add(1);
+            members = vec![invite, session];
+            party.parties.insert(id, members.clone());
+            party.party_of.insert(invite, id);
+            party.party_of.insert(session, id);
+            (members, true)
+        } else {
+            if members.first().copied() != Some(invite) {
+                // inviter is not leader anymore
+                (Vec::new(), false)
+            } else if members.len() >= shared::social::PARTY_MAX {
+                send_direct(
+                    dir,
+                    session,
+                    game_msg("That party has no room for one more."),
+                )
+                .await;
+                return true;
+            } else {
+                let Some(&id) = party.party_of.get(&invite) else {
+                    send_direct(dir, session, game_msg("That invitation no longer stands.")).await;
+                    return true;
+                };
+                members.push(session);
+                party.parties.insert(id, members.clone());
+                party.party_of.insert(session, id);
+                (members, false)
+            }
+        }
+    };
+    if members.is_empty() {
+        send_direct(dir, session, game_msg("That invitation no longer stands.")).await;
+        return true;
+    }
+    let _ = newly_formed;
+    for &m in &members {
+        send_direct(
+            dir,
+            m,
+            game_msg(format!("{joiner_name} has joined the party.")),
+        )
+        .await;
+        send_party_sync(dir, m, members.clone()).await;
+    }
+    send_direct(
+        dir,
+        invite,
+        game_msg(format!("{joiner_name} has joined your party.")),
+    )
+    .await;
+    let _ = inviter_name;
+    true
+}
+
+async fn handle_decline(session: u64, dir: &Directory) -> bool {
+    let invite = {
+        let mut party = dir.party.lock().await;
+        party.invites.remove(&session)
+    };
+    let Some((from, _)) = invite else {
+        return false; // let region handle (trade decline)
+    };
+    let name = session_name(dir, session)
+        .await
+        .unwrap_or_else(|| "Someone".into());
+    send_direct(dir, from, game_msg(format!("{name} would rather not."))).await;
+    send_direct(dir, session, game_msg("You decline.")).await;
+    true
+}
+
+async fn handle_leave(session: u64, dir: &Directory) -> bool {
+    let (old_members, remaining) = {
+        let mut party = dir.party.lock().await;
+        let members = party.party_members(session);
+        if members.is_empty() {
+            return false;
+        }
+        let remaining = party.leave_members(session).unwrap_or_default();
+        (members, remaining)
+    };
+    let name = session_name(dir, session)
+        .await
+        .unwrap_or_else(|| "Someone".into());
+    send_direct(dir, session, game_msg("You leave the party.")).await;
+    // sync leaver (no party)
+    send_party_sync(dir, session, Vec::new()).await;
+    for &m in &old_members {
+        if m == session {
+            continue;
+        }
+        if remaining.is_empty() {
+            // party disbanded
+            send_direct(
+                dir,
+                m,
+                game_msg(format!("{name} has left the party. The party is over.")),
+            )
+            .await;
+            send_party_sync(dir, m, Vec::new()).await;
+        } else {
+            send_direct(dir, m, game_msg(format!("{name} has left the party."))).await;
+            send_party_sync(dir, m, remaining.clone()).await;
+        }
+    }
+    true
+}
+
+async fn handle_kick(session: u64, dir: &Directory, name: &str) -> bool {
+    let target_key = canonical_key(name);
+    let target_session = dir.name_to_session.lock().await.get(&target_key).copied();
+    let (members, target, remaining) = {
+        let mut party = dir.party.lock().await;
+        let members = party.party_members(session);
+        if members.is_empty() {
+            return false;
+        }
+        if members.first().copied() != Some(session) {
+            drop(party);
+            send_direct(dir, session, game_msg("Only a party's leader can do that.")).await;
+            return true;
+        }
+        let Some(target) = target_session.filter(|t| members.contains(t) && *t != session) else {
+            drop(party);
+            send_direct(
+                dir,
+                session,
+                game_msg("Nobody of that name is in your party."),
+            )
+            .await;
+            return true;
+        };
+        let remaining = party.leave_members(target).unwrap_or_default();
+        (members, target, remaining)
+    };
+    let target_name = session_name(dir, target)
+        .await
+        .unwrap_or_else(|| name.to_string());
+    send_direct(dir, target, game_msg("You were put out of the party.")).await;
+    send_party_sync(dir, target, Vec::new()).await;
+    for &m in &members {
+        if m == target {
+            continue;
+        }
+        if remaining.is_empty() {
+            send_direct(
+                dir,
+                m,
+                game_msg(format!(
+                    "{target_name} was put out of the party. The party is over."
+                )),
+            )
+            .await;
+            send_party_sync(dir, m, Vec::new()).await;
+        } else {
+            send_direct(
+                dir,
+                m,
+                game_msg(format!("{target_name} was put out of the party.")),
+            )
+            .await;
+            send_party_sync(dir, m, remaining.clone()).await;
+        }
+    }
+    true
+}
+
+async fn handle_party_list(session: u64, dir: &Directory) -> bool {
+    let members = dir.party.lock().await.party_members(session);
+    if members.is_empty() {
+        return false; // let region answer (may have local-only party)
+    }
+    let mut names = Vec::new();
+    for m in &members {
+        names.push(
+            session_name(dir, *m)
+                .await
+                .unwrap_or_else(|| "Someone".into()),
+        );
+    }
+    let text = match names.split_first() {
+        None => "You are not in a party.".to_string(),
+        Some((leader, [])) => format!("Party: {leader} (leader)."),
+        Some((leader, others)) => format!("Party: {leader} (leader), {}.", others.join(", ")),
+    };
+    send_direct(dir, session, game_msg(text)).await;
+    true
+}
+
+async fn handle_party_say(session: u64, dir: &Directory, body: &str) -> bool {
+    let members = dir.party.lock().await.party_members(session);
+    if members.is_empty() {
+        return false;
+    }
+    let body = body.trim();
+    if body.is_empty() {
+        return true;
+    }
+    let name = session_name(dir, session)
+        .await
+        .unwrap_or_else(|| "Someone".into());
+    for &m in &members {
+        let msg = ServerMessage::ChannelChat {
+            channel: Channel::Party,
+            name: name.clone(),
+            text: body.to_string(),
+        };
+        send_direct(dir, m, msg).await;
+    }
     true
 }

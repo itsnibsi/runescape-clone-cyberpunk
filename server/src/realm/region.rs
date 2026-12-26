@@ -244,6 +244,14 @@ async fn run_bridge(
                     tracing::warn!(session, %reason, "handover aborted");
                     // Skeleton: player was already removed on source; a full restore is follow-up work.
                 }
+                RealmMsg::PartySync { session, members } => {
+                    let _ = events
+                        .send(NetEvent::PartySync {
+                            conn: ConnId(session),
+                            members,
+                        })
+                        .await;
+                }
                 RealmMsg::Release { .. }
                 | RealmMsg::HelloAck { .. }
                 | RealmMsg::AdmitOk { .. }

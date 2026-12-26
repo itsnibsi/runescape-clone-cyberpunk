@@ -280,6 +280,8 @@ pub enum WorldInput {
     Order(orders::Order),
     /// Session moved to another region; drop local state without releasing the claim.
     HandoverAway(ConnId),
+    /// Realm gate party mirror (member conn ids in leader-first order; empty = no party).
+    PartySync(ConnId, Vec<u64>),
 }
 
 /// A message the world wants delivered to one connection.
