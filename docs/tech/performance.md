@@ -16,15 +16,16 @@ they differ, two builds do not do the same thing and their times are not compara
 
 Realm (stage 5, gate + one region process per `content/regions.toml` entry):
 ```
-cargo run --release -p server --bin bench_realm -- [--players 3000] [--npcs 100] [--ticks 200] [--seed 1] [--activity 10] [--smoke] [--processes] [--json]
+cargo run --release -p server --bin bench_realm -- [--players 3000] [--npcs 100] [--ticks 200] [--seed 1] [--activity 10] [--smoke] [--processes] [--socketed] [--duration 20] [--json]
 ```
 `bench_realm` splits `--players` evenly across configured regions, runs a per-region tick benchmark (same load model as
-`bench_tick`, each region's crowd centred on the anchor nearest the centre of its ground map squares — a real place
+`bench_tick`, each region's crowd centred on the anchor nearest the centre of its ground map squares - a real place
 with real ground to stand on) and reports per-region p99. `--smoke` also boots the realm runner to confirm the
 gate/region wiring starts and stops cleanly; with `--processes` the regions are real `region` child processes beside
-the bench binary, not in-process tasks. The tick numbers below are that per-region load model, not bots driven over
-sockets through the gate. The runner is wired into the server CLI as `--realm` (online/TLS/access/db-lock honoured;
-the gate spawns the regions).
+the bench binary, not in-process tasks. `--socketed` drives real TCP bot connections through the gate (handshake, login,
+then idle/walk) into the realm; combine with `--processes` for the separate-process path. The p99 numbers below are the
+per-region in-process load model; the socketed mode reports connection/login survival, not per-region tick p99. The
+runner is wired into the server CLI as `--realm` (online/TLS/access/db-lock honoured; the gate spawns the regions).
 
 Other measures:
 - `server/src/loadtest_tests.rs` (in `cargo test`): the same load gives the same hashes, a 100-player crowd stays far
@@ -78,8 +79,23 @@ Separate region processes (2026-12-26, debug, this machine): `server --realm` bo
 processes for west/mid/east (each printing its `LISTENING` line, gate LISTENING after), a client can sign in, walk and
 log out through the gate with the save landing in the gate's database (`server/tests/realm_gate.rs`), killing the gate
 process leaves no orphaned regions and no panics, and `bench_realm --smoke --processes` starts/stops all three cleanly.
-Not measured: 3000 socketed bots through the gate into separate processes, or a region dying mid-service (no restart
-supervision yet — the gate logs the loss and drops that region's routes).
+A dead region process is restarted at the same address and the gate redials it (drops that region's sessions with
+`Disconnect(ServerShutdown)`; a fresh sign-in reaches the restarted process, `server/tests/realm_gate.rs`).
+
+Socketed through the gate into separate processes (2026-12-26, release, this machine): `bench_realm --socketed
+--processes --players 3000 --duration 20` started the gate + 3 `region` child processes and drove 3000 real TCP
+connections through the gate (handshake/login/walk). First run (before login routing): 3000 connected, 1829 welcomed,
+1171 failed to complete login within 30s, all landed in the home region (gate admitted to home), which logged
+300-420 ms ticks at ~3000 players - over budget, but the 50 ms bar was established at 1000/region.
+
+After gate login routing by saved position and pre-seeded spread bot saves: 3000 connected, 3000 welcomed, 0 failed,
+0 disconnected during the 20s hold, spread 1000/region (west/mid/east). Each region's tick ran at ~1000 players but
+exceeded the 50 ms budget on this real-IO path (separate processes + gate forwarding + real protocol encode/decode;
+ticks observed in the ~55-340 ms range under load on this machine). This proves the socketed gate -> separate-process
+path works end-to-end and spreads across regions; the 50 ms p99 bar remains met only by the in-process load-model
+measurement, not by this real-IO path.
+
+Not measured: a real-network/untended run, or p99 collected inside the separate region processes during a socketed run.
 
 What changed for this run (all with identical outbound messages — every digest and out-hash above and on `bench_tick`
 is unchanged from before): the interest grid is a sorted cell directory at 32-tile cells instead of a per-tick hash

@@ -152,6 +152,7 @@ pub async fn start_realm(cfg: RealmConfig) -> Result<RunningRealm, String> {
         public_addr: cfg.bind,
         region_addrs,
         home_region,
+        regions: cfg.regions.clone(),
         access: cfg.access,
         persist,
         spawn: cfg.spawn,

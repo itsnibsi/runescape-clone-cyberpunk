@@ -118,6 +118,10 @@ async fn login_move_logout_through_gate() {
         public_addr: "127.0.0.1:0".parse().unwrap(),
         region_addrs: vec![("west".into(), bridge.addr)],
         home_region: "west".into(),
+        regions: shared::regions::parse(
+            "[[region]]\nid = \"west\"\nmin = [-200, -200]\nmax = [200, 200]\n",
+        )
+        .unwrap(),
         access: Access::Local,
         persist,
         spawn: shared::coords::TileCoord::new(10, 10, 0),
@@ -184,6 +188,10 @@ async fn logout_saves_through_gate_and_releases_claim() {
         public_addr: "127.0.0.1:0".parse().unwrap(),
         region_addrs: vec![("west".into(), bridge.addr)],
         home_region: "west".into(),
+        regions: shared::regions::parse(
+            "[[region]]\nid = \"west\"\nmin = [-200, -200]\nmax = [200, 200]\n",
+        )
+        .unwrap(),
         access: Access::Local,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(10, 10, 0),
@@ -270,6 +278,10 @@ async fn region_kill_after_logout_does_not_lose_save() {
         public_addr: "127.0.0.1:0".parse().unwrap(),
         region_addrs: vec![("west".into(), bridge.addr)],
         home_region: "west".into(),
+        regions: shared::regions::parse(
+            "[[region]]\nid = \"west\"\nmin = [-200, -200]\nmax = [200, 200]\n",
+        )
+        .unwrap(),
         access: Access::Local,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(10, 10, 0),
@@ -390,6 +402,7 @@ async fn cross_border_handover_preserves_state() {
             ("mid".into(), bridge_m.addr),
         ],
         home_region: "west".into(),
+        regions: regions.clone(),
         access: Access::Local,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(190, 10, 0),
@@ -542,6 +555,7 @@ async fn crash_during_handover_keeps_save() {
             ("mid".into(), bridge_m.addr),
         ],
         home_region: "west".into(),
+        regions: regions.clone(),
         access: Access::Local,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(190, 10, 0),
@@ -677,6 +691,7 @@ async fn cross_region_whisper_routes_through_gate() {
             ("mid".into(), bridge_m.addr),
         ],
         home_region: "west".into(),
+        regions: regions.clone(),
         access: Access::Local,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(190, 10, 0),
@@ -838,6 +853,7 @@ async fn cross_region_party_invite_and_chat_routes_through_gate() {
             ("mid".into(), bridge_m.addr),
         ],
         home_region: "west".into(),
+        regions: regions.clone(),
         access: Access::Local,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(190, 10, 0),
@@ -1027,6 +1043,7 @@ async fn party_survives_border_crossing() {
             ("mid".into(), bridge_m.addr),
         ],
         home_region: "west".into(),
+        regions: regions.clone(),
         access: Access::Local,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(190, 10, 0),
@@ -1209,6 +1226,10 @@ async fn one_region_gate(
         public_addr: "127.0.0.1:0".parse().unwrap(),
         region_addrs: vec![("west".into(), bridge.addr)],
         home_region: "west".into(),
+        regions: shared::regions::parse(
+            "[[region]]\nid = \"west\"\nmin = [-200, -200]\nmax = [200, 200]\n",
+        )
+        .unwrap(),
         access,
         persist: persist.clone(),
         spawn: shared::coords::TileCoord::new(10, 10, 0),
@@ -1404,6 +1425,10 @@ async fn gate_with_the_wrong_token_is_refused_at_start() {
         public_addr: "127.0.0.1:0".parse().unwrap(),
         region_addrs: vec![("west".into(), bridge.addr)],
         home_region: "west".into(),
+        regions: shared::regions::parse(
+            "[[region]]\nid = \"west\"\nmin = [-200, -200]\nmax = [200, 200]\n",
+        )
+        .unwrap(),
         access: Access::Local,
         persist,
         spawn: shared::coords::TileCoord::new(10, 10, 0),

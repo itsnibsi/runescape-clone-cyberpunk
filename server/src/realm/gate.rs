@@ -13,6 +13,7 @@ use shared::protocol::{
     Channel, ClientMessage, DisconnectReason, FrameBuffer, HelloReply, LoginRejection, LoginReply,
     ServerMessage, decode, encode_frame, negotiate, password_fits,
 };
+use shared::regions::RegionMap;
 use shared::social::{Command as SocialCommand, parse as parse_command};
 use std::collections::HashMap;
 use std::io;
@@ -30,6 +31,7 @@ pub struct GateConfig {
     pub public_addr: SocketAddr,
     pub region_addrs: Vec<(String, SocketAddr)>,
     pub home_region: String,
+    pub regions: RegionMap,
     pub access: Access,
     pub persist: PersistHandle,
     pub spawn: TileCoord,
@@ -784,14 +786,22 @@ where
     if let Some(claim) = fresh_claim {
         let loaded = load_profile(&name, &cfg).await.map_err(io::Error::other)?;
         let profile = profile_of(loaded, cfg.arrivals);
+        // Route to the region that owns the saved position (a returning player comes back where
+        // they were). Fall back to home when the position is outside every region.
+        let (sx, sy) = profile.position.map_square();
+        let target = cfg
+            .regions
+            .region_of(sx, sy)
+            .map(str::to_owned)
+            .unwrap_or_else(|| home.clone());
         let profile_bytes = serde_json::to_vec(&profile).map_err(io::Error::other)?;
-        let Some(home_tx) = dir.region_tx(&home).await else {
+        let Some(target_tx) = dir.region_tx(&target).await else {
             return Err(io::Error::new(
                 io::ErrorKind::NotConnected,
-                "home region missing",
+                format!("target region missing: {target}"),
             ));
         };
-        dir.set_session(session, home.clone(), out_tx.clone(), gone_tx.clone())
+        dir.set_session(session, target.clone(), out_tx.clone(), gone_tx.clone())
             .await;
         dir.name_to_session
             .lock()
@@ -802,7 +812,7 @@ where
             .await
             .insert(session, (name.clone(), key.clone()));
         claims.insert(session, key.clone(), claim).await;
-        home_tx
+        target_tx
             .send(RealmMsg::Admit {
                 session,
                 key: key.clone(),
