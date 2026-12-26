@@ -11,6 +11,7 @@ const Form := preload("res://scripts/editor/data/data_form.gd")
 const Dialogs := preload("res://scripts/editor/ui/ui_dialogs.gd")
 const Modal := preload("res://scripts/editor/panels/modal.gd")
 const Kit := preload("res://scripts/editor/panels/panel_kit.gd")
+const CommandPalette := preload("res://scripts/editor/panels/command_palette.gd")
 const ContextMenu := preload("res://scripts/context_menu.gd")
 const BuiltWindow := preload("res://scripts/ui/built_window.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
@@ -697,6 +698,8 @@ func _input(event: InputEvent) -> void:
 			dialogs.create()
 		[KEY_T, true, false]:
 			_try.button_pressed = not _try.button_pressed
+		[KEY_P, true, false]:
+			CommandPalette.open(self, [_find])
 		[KEY_D, true, false]:
 			if not part.is_empty() and look.is_empty():
 				duplicate_part()
@@ -731,3 +734,31 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event is InputEventKey:
 		get_viewport().set_input_as_handled()
+
+func _find(query: String) -> Array:
+	var out: Array = []
+	for id: String in doc.window_names():
+		var score := CommandPalette.score(query, id, "window")
+		if score >= 0:
+			out.append({"text": id, "note": "window", "score": score, "run": show_window.bind(id)})
+	var look_note := "look"
+	var look_score := CommandPalette.score(query, "The look", look_note)
+	if look_score >= 0:
+		out.append({"text": "The look", "note": look_note, "score": look_score, "run": show_look.bind("color.amber")})
+	if window.is_empty():
+		return out
+	for name: String in _part_names(doc.window(window).get("parts", [])):
+		var score := CommandPalette.score(query, name, window)
+		if score >= 0:
+			out.append({"text": name, "note": window + " part", "score": score + 1, "run": choose.bind(name)})
+	return out
+
+func _part_names(parts: Array) -> Array:
+	var out: Array = []
+	for one: Variant in parts:
+		var entry: Dictionary = one
+		var name := str(entry.get("name", ""))
+		if not name.is_empty():
+			out.append(name)
+		out.append_array(_part_names(entry.get("parts", [])))
+	return out

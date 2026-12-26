@@ -5,10 +5,10 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 ## Now
 - **Combat is Old School RuneScape's** (`design/combat.md`, ADR 0041/0042): weapon, armour, style and food. Abilities, adrenaline, parry, dodge and implant charge are deleted, on your word; implants themselves are deleted too - the Grip Brace is hands gear and netrunning is a weapon leg (the signal jack), with the triangle live between legged fighters.
 - **You finished the whole playtest on 2026-12-25** with nothing sent back, so everything built until then is signed off and its plans are in git.
-- **Decisions 2026-12-25** (`decision-log.md`): all merged to `main`; sequence is close the editor/UI plans, then implant replacement (design), then the Tower Clinic; online stage 5 after. Trailers and placeholder names wait. **Next focus:** finish earlier-plan leftovers (editor suite piece 5 polish, then implant replacement design, then Tower Clinic); stage 5 real-IO/soak deferred.
+- **Decisions 2026-12-25** (`decision-log.md`): all merged to `main`; sequence is close the editor/UI plans, then implant replacement (design), then the Tower Clinic; online stage 5 after. Trailers and placeholder names wait. **Next focus:** implant replacement (design), then Tower Clinic (`plans/2026-12-25-tower-clinic.md`); stage 5 real-IO/soak deferred.
 - **The engine is small and the game is data and scripts** (ADR 0032): combat, gathering, making, bank, shops, equipment, death and departures are TOML and Luau. Parked: a generic
   container message (`backlog.md`).
-- **Editors in the running game:** the map (`F4`), data (`F6`), windows (`F7`): `design/map-editor.md`, `data-editor.md`, `ui-editor.md`. Plan still open: `2026-12-21-editor-suite.md` (piece 5 polish);
+- **Editors in the running game:** the map (`F4`), data (`F6`), windows (`F7`): `design/map-editor.md`, `data-editor.md`, `ui-editor.md`. The editor suite is closed (git history): piece 5 polish is in place (command palette in all three editors; crash recovery journal on open/edit).
   `2026-12-15-client-performance.md` (parked). The UI editor and UI-from-data plans are closed (git history): the make window is from data, and dialogue, departures, options, help, login, the `Esc` screen, ribbon and tracker stay hand-written by decision (`design/ui-format.md`).
 - **The Dead Tower** (`world/tower/pitch.md`): the town, floor 1 and the boss for five in the lift shaft stand; things "appear when" (`design/maps.md`).
 - **Click to walk** is the one set of controls (ADR 0040), running is free.
@@ -32,7 +32,7 @@ Keep this under 60 lines. Overwrite "Last session" each session (`/handoff`); hi
 113 items, 258 NPCs, 969 objects, 52 recipes, 4 quests, 9 shops, 160 map squares.
 
 ## Waiting for you
-- **Stage 5 deferred (real-IO/soak only)** (`plans/2026-12-25-online-stage-5.md`): structurally landed. Deferred to a later date: bring real-IO socketed path under 50 ms (collect p99 inside region processes) and a real-network/untended run. Next session focus per 2026-12-25 sequence: editor suite piece 5 polish (`2026-12-21-editor-suite.md`), then implant replacement (design), then Tower Clinic (`2026-12-25-tower-clinic.md`).
+- **Stage 5 deferred (real-IO/soak only)** (`plans/2026-12-25-online-stage-5.md`): structurally landed. Deferred to a later date: bring real-IO socketed path under 50 ms (collect p99 inside region processes) and a real-network/untended run. Next session focus per 2026-12-25 sequence: implant replacement (design), then Tower Clinic (`2026-12-25-tower-clinic.md`).
 - **Watch the trailers** (`world/trailer.md`): deferred by you on 2026-12-25 ("decide later"). Note *One night's work* and the collage show the deleted parry/ability combat; a reshoot is needed either way.
 - **Read the choices** made for you (`decision-log.md`, 2026-12-24 and 25), including the 2026-12-25 housekeeping entries.
 - Open questions deferred: region and faction names stay placeholders (Concord, the Constant Clerk, the Superintendent, ...); the Dead Tower draft is approved as drafted, Clinic next after implants.
