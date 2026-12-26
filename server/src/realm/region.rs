@@ -20,7 +20,17 @@ pub struct RegionBridge {
 impl RegionBridge {
     pub async fn stop(self) {
         self.task.abort();
-        let _ = self.task.await;
+        // A bridge that already ended (its gate went away) must not be awaited again:
+        // polling a completed JoinHandle panics.
+        if !self.task.is_finished() {
+            let _ = self.task.await;
+        }
+    }
+
+    /// Resolves when the bridge task ends: the gate disconnected (or the channel broke).
+    /// A region process watches this so it exits with its gate instead of ticking on orphaned.
+    pub async fn wait(&mut self) {
+        let _ = std::pin::Pin::new(&mut self.task).await;
     }
 }
 
@@ -44,6 +54,21 @@ pub async fn listen_named(
     PersistHandle,
     std::sync::mpsc::SyncSender<crate::world::HandoverRequest>,
 )> {
+    listen_named_token(bind, region_id, events, None).await
+}
+
+/// Like `listen_named`, but expects a shared realm token in the gate's `Hello` (`None` accepts any).
+/// A separate region process is started with one (ADR 0043); the gate must send the same token.
+pub async fn listen_named_token(
+    bind: std::net::SocketAddr,
+    region_id: String,
+    events: mpsc::Sender<NetEvent>,
+    token: Option<String>,
+) -> io::Result<(
+    RegionBridge,
+    PersistHandle,
+    std::sync::mpsc::SyncSender<crate::world::HandoverRequest>,
+)> {
     let listener = tokio::net::TcpListener::bind(bind).await?;
     let addr = listener.local_addr()?;
     let (save_tx, save_rx) = std::sync::mpsc::sync_channel::<ForwardMsg>(1024);
@@ -53,7 +78,7 @@ pub async fn listen_named(
     let task = tokio::spawn(async move {
         // Only one gate connection is supported; move receiver into it.
         if let Ok((stream, _)) = listener.accept().await
-            && let Err(e) = run_bridge(stream, region_id, events, save_rx, handover_rx).await
+            && let Err(e) = run_bridge(stream, region_id, events, save_rx, handover_rx, token).await
         {
             tracing::debug!(error = %e, "realm bridge ended");
         }
@@ -71,6 +96,7 @@ async fn run_bridge(
     events: mpsc::Sender<NetEvent>,
     save_rx: std::sync::mpsc::Receiver<ForwardMsg>,
     handover_rx: std::sync::mpsc::Receiver<crate::world::HandoverRequest>,
+    expected_token: Option<String>,
 ) -> io::Result<()> {
     let (mut read, mut write) = stream.into_split();
     let (out_tx, mut out_rx) = mpsc::channel::<RealmMsg>(256);
@@ -155,14 +181,21 @@ async fn run_bridge(
         while let Some((msg, used)) = wire::decode(&buf)? {
             buf.drain(..used);
             match msg {
-                RealmMsg::Hello { .. } => {
-                    tracing::info!(region = %region_id, "realm gate connected");
+                RealmMsg::Hello { token, .. } => {
+                    let ok = expected_token.as_deref().is_none_or(|want| want == token);
                     let _ = out_tx
                         .send(RealmMsg::HelloAck {
-                            ok: true,
-                            reason: None,
+                            ok,
+                            reason: (!ok).then(|| "bad realm token".to_string()),
                         })
                         .await;
+                    if !ok {
+                        tracing::warn!(region = %region_id, "realm gate refused: bad token");
+                        // Give the refusal a moment to reach the gate before the line drops.
+                        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+                        break;
+                    }
+                    tracing::info!(region = %region_id, "realm gate connected");
                 }
                 RealmMsg::Admit {
                     session,

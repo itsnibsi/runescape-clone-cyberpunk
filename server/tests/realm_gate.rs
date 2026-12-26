@@ -125,6 +125,7 @@ async fn login_move_logout_through_gate() {
         load_timeout: Duration::from_secs(5),
         fingerprint: 0,
         tls: None,
+        realm_token: String::new(),
     })
     .await
     .unwrap();
@@ -189,6 +190,7 @@ async fn logout_saves_through_gate_and_releases_claim() {
         load_timeout: Duration::from_secs(5),
         fingerprint: 0,
         tls: None,
+        realm_token: String::new(),
     })
     .await
     .unwrap();
@@ -273,6 +275,7 @@ async fn region_kill_after_logout_does_not_lose_save() {
         load_timeout: Duration::from_secs(5),
         fingerprint: 0,
         tls: None,
+        realm_token: String::new(),
     })
     .await
     .unwrap();
@@ -391,6 +394,7 @@ async fn cross_border_handover_preserves_state() {
         load_timeout: Duration::from_secs(5),
         fingerprint: 0,
         tls: None,
+        realm_token: String::new(),
     })
     .await
     .unwrap();
@@ -541,6 +545,7 @@ async fn crash_during_handover_keeps_save() {
         load_timeout: Duration::from_secs(5),
         fingerprint: 0,
         tls: None,
+        realm_token: String::new(),
     })
     .await
     .unwrap();
@@ -674,6 +679,7 @@ async fn cross_region_whisper_routes_through_gate() {
         load_timeout: Duration::from_secs(5),
         fingerprint: 0,
         tls: None,
+        realm_token: String::new(),
     })
     .await
     .unwrap();
@@ -833,6 +839,7 @@ async fn cross_region_party_invite_and_chat_routes_through_gate() {
         load_timeout: Duration::from_secs(5),
         fingerprint: 0,
         tls: None,
+        realm_token: String::new(),
     })
     .await
     .unwrap();
@@ -1020,6 +1027,7 @@ async fn party_survives_border_crossing() {
         load_timeout: Duration::from_secs(5),
         fingerprint: 0,
         tls: None,
+        realm_token: String::new(),
     })
     .await
     .unwrap();
@@ -1200,6 +1208,7 @@ async fn one_region_gate(
         load_timeout: Duration::from_secs(5),
         fingerprint: 0,
         tls: None,
+        realm_token: String::new(),
     })
     .await
     .unwrap();
@@ -1363,4 +1372,145 @@ async fn full_realm_queues_the_next_sign_in() {
         }
     }
     assert!(accepted, "Ben should be let in once Ada has left");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn gate_with_the_wrong_token_is_refused_at_start() {
+    // A region process expecting a token refuses a gate that sends another, and the gate's start
+    // fails instead of coming up with nowhere to route anybody.
+    let (events_tx, _events_rx) = mpsc::channel(256);
+    let (bridge, _persist, _handover) = region::listen_named_token(
+        "127.0.0.1:0".parse().unwrap(),
+        "west".into(),
+        events_tx,
+        Some("the right token".into()),
+    )
+    .await
+    .unwrap();
+    let store = SqliteStore::open(std::path::Path::new(":memory:"))
+        .await
+        .unwrap();
+    let (persist, _persistence) = Persistence::start_with(store, PersistConfig::default());
+    let started = gate::start(gate::GateConfig {
+        public_addr: "127.0.0.1:0".parse().unwrap(),
+        region_addrs: vec![("west".into(), bridge.addr)],
+        home_region: "west".into(),
+        access: Access::Local,
+        persist,
+        spawn: shared::coords::TileCoord::new(10, 10, 0),
+        arrivals: false,
+        load_timeout: Duration::from_secs(5),
+        fingerprint: 0,
+        tls: None,
+        realm_token: "the wrong token".into(),
+    })
+    .await;
+    assert!(
+        started.is_err(),
+        "gate must not start against a refusing region"
+    );
+    bridge.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn separate_process_region_serves_and_saves_through_the_gate() {
+    // The stage-5 shape `server --realm` runs: the gate here, the region ticking in a real
+    // `region` child process (built beside this test as CARGO_BIN_EXE_region), saves forwarded
+    // back over the channel into the gate's database file.
+    use server::realm::runner::{RealmConfig, start_realm};
+    let content =
+        std::fs::canonicalize(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../content"))
+            .unwrap();
+    let regions = shared::regions::RegionMap::new(vec![shared::regions::Region {
+        id: "west".into(),
+        min: [-99, -99],
+        max: [99, 99],
+    }])
+    .unwrap();
+    let spawn = shared::anchors::all()
+        .iter()
+        .find(|a| a.level == 0 && !a.isolated)
+        .unwrap()
+        .tile();
+    let dir = tempfile::tempdir().unwrap();
+    let db_path = dir.path().join("realm.db");
+    let realm = start_realm(RealmConfig {
+        content,
+        regions,
+        spawn,
+        tick: Duration::from_millis(10),
+        seed: 1,
+        online: false,
+        dev: false,
+        db_path: Some(db_path.clone()),
+        bind: "127.0.0.1:0".parse().unwrap(),
+        access: Access::Local,
+        tls: None,
+        separate_processes: true,
+        region_exe: Some(env!("CARGO_BIN_EXE_region").into()),
+    })
+    .await
+    .unwrap();
+    assert_eq!(realm.regions.len(), 1);
+    let child_pid = realm.regions[0]
+        .child_pid
+        .expect("a separate-process region");
+    assert_ne!(
+        child_pid,
+        std::process::id(),
+        "the region must tick in its own process, not this one"
+    );
+
+    let mut c = Client::enter(realm.gate_addr, "Proc").await;
+    c.send(&ClientMessage::WalkTo {
+        x: spawn.x + 3,
+        y: spawn.y,
+        run: false,
+    })
+    .await;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    let mut walked = false;
+    while tokio::time::Instant::now() < deadline && !walked {
+        match timeout(Duration::from_millis(200), c.recv()).await {
+            Ok(Some(ServerMessage::Sync { .. } | ServerMessage::Visibility { .. })) => {
+                walked = true;
+            }
+            Ok(Some(_)) => {}
+            _ => {}
+        }
+    }
+    assert!(walked, "the child region should answer through the gate");
+    c.send(&ClientMessage::Goodbye).await;
+    drop(c);
+    tokio::time::sleep(Duration::from_millis(800)).await;
+    realm.stop().await;
+
+    // The save crossed back into the gate's store: reopening the file finds the character.
+    let store = SqliteStore::open(&db_path).await.unwrap();
+    let (persist, _persistence) = Persistence::start_with(store, PersistConfig::default());
+    let loaded = persist
+        .load(
+            "Proc".to_owned(),
+            server::persist::snapshot::CharacterSnapshot {
+                inventory: Vec::new(),
+                worn: Vec::new(),
+                bank: Vec::new(),
+                implants: Vec::new(),
+                known_stops: Some(Vec::new()),
+                lost: Vec::new(),
+                ignored: Vec::new(),
+                vars: Vec::new(),
+                skills: Vec::new(),
+                pools: Vec::new(),
+                cache: None,
+                position: spawn,
+                layout: String::new(),
+            },
+        )
+        .await
+        .unwrap();
+    assert!(
+        !loaded.is_new,
+        "character ticked by the child process should have been saved through the gate"
+    );
 }

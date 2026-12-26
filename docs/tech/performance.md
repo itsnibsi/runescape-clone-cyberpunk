@@ -14,15 +14,17 @@ each report ends with a `digest` (world hash) and `out` (hash of every encoded o
 they differ, two builds do not do the same thing and their times are not comparable. Times are reported per stage group
 (`tick-order.md`), for the whole tick and for encoding. Exit code 1 if any p99 tick is over 50 ms.
 
-Realm (stage 5, gate + one region process per `content/regions.toml` entry, in-process over loopback):
+Realm (stage 5, gate + one region process per `content/regions.toml` entry):
 ```
-cargo run --release -p server --bin bench_realm -- [--players 3000] [--npcs 100] [--ticks 200] [--seed 1] [--activity 10] [--smoke] [--json]
+cargo run --release -p server --bin bench_realm -- [--players 3000] [--npcs 100] [--ticks 200] [--seed 1] [--activity 10] [--smoke] [--processes] [--json]
 ```
 `bench_realm` splits `--players` evenly across configured regions, runs a per-region tick benchmark (same load model as
 `bench_tick`, each region's crowd centred on the anchor nearest the centre of its ground map squares — a real place
-with real ground to stand on) and reports per-region p99. `--smoke` also boots the realm runner
-(gate + region bridges) to confirm the gate/bridge wiring starts and stops cleanly. The runner is wired into the
-server CLI as `--realm` (online/TLS/access/db-lock honoured).
+with real ground to stand on) and reports per-region p99. `--smoke` also boots the realm runner to confirm the
+gate/region wiring starts and stops cleanly; with `--processes` the regions are real `region` child processes beside
+the bench binary, not in-process tasks. The tick numbers below are that per-region load model, not bots driven over
+sockets through the gate. The runner is wired into the server CLI as `--realm` (online/TLS/access/db-lock honoured;
+the gate spawns the regions).
 
 Other measures:
 - `server/src/loadtest_tests.rs` (in `cargo test`): the same load gives the same hashes, a 100-player crowd stays far
@@ -71,6 +73,13 @@ rectangles' midpoints, which fall in empty map margins: every bot failed to find
 tile (22k messages a tick, p99 ~57 ms) — that measured the bench, not a realm, and is superseded by the centres above.
 Same day, one process with 1000 players at the Junction (`bench_tick`, 704 NPCs) measured mean ~28-30 ms with views
 the largest stage (~15 ms mean) — splitting 3000 bots three ways still puts ~1000 in each region's crowd.
+
+Separate region processes (2026-12-26, debug, this machine): `server --realm` boots the gate with `region` child
+processes for west/mid/east (each printing its `LISTENING` line, gate LISTENING after), a client can sign in, walk and
+log out through the gate with the save landing in the gate's database (`server/tests/realm_gate.rs`), killing the gate
+process leaves no orphaned regions and no panics, and `bench_realm --smoke --processes` starts/stops all three cleanly.
+Not measured: 3000 socketed bots through the gate into separate processes, or a region dying mid-service (no restart
+supervision yet — the gate logs the loss and drops that region's routes).
 
 What changed for this run (all with identical outbound messages — every digest and out-hash above and on `bench_tick`
 is unchanged from before): the interest grid is a sorted cell directory at 32-tile cells instead of a per-tick hash

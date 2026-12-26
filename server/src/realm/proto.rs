@@ -12,6 +12,9 @@ pub enum RealmMsg {
         region_id: String,
         /// Map squares owned by this region.
         squares: Vec<(i32, i32)>,
+        /// Shared realm token for this start; empty when no token is set (in-process/tests).
+        #[serde(default)]
+        token: String,
     },
     HelloAck {
         ok: bool,

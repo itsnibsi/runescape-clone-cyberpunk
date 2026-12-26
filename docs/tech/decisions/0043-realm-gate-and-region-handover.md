@@ -1,6 +1,6 @@
 # 0043: Realm gate and region handover
 
-2026-12-25. Status: proposed. Plan: `docs/plans/2026-12-25-online-stage-5.md`.
+2026-12-25. Status: accepted (separate region processes landed 2026-12-26). Plan: `docs/plans/2026-12-25-online-stage-5.md`.
 
 ## Context
 One server process holds about 1000 players (ADR 0036, `performance.md`). Stage 5 needs one realm across several region
@@ -17,10 +17,17 @@ processes with no visible seam inside one. ADR 0038 requires a name claim owner 
   source; the crossing tile lands in the target region.
 - Saves are routed through the gate to one realm store; a claim is released only after the save ack (ADR 0038 invariant). Step 3 skeleton: regions use a forwarding `PersistHandle` that emits `Save`/`Record` realm messages; the gate applies them to its persist actor and releases the name claim on `ClaimRelease` (sent by the region after the final save was forwarded on the same ordered channel).
 - Cross-region whisper/party/world/who/ignore are routed by the gate; local say/combat/items remain region-local.
+- A region runs as its own `region` process (`server/src/bin/region.rs`): `server --realm` is the gate and spawns one
+  child per region beside its own binary, reads the child's `LISTENING <addr>` line, and shares a fresh token for the
+  start (sent in the realm `Hello`, checked before the gate connects its books; a bad token fails the gate start). The
+  internal channel stays on loopback; a region process exits when its gate connection drops, so killing the gate does
+  not leave regions ticking orphaned (their unsent saves are then simply lost, as with any hard kill). In-process
+  regions remain only as a test/bench mode (`RealmConfig::separate_processes`).
 
 ## Consequences
 - Single-process mode (`--dev` / local) remains the default and unchanged.
-- Internal channel is trusted only with a shared realm token (TLS on non-loopback, like public).
+- Internal channel is loopback-only, today guarded by the shared per-start token (TLS on non-loopback, like public, if
+  regions ever leave the machine; a non-loopback region bind refuses to start without a token).
 - Global Exchange and cross-region combat are deferred.
 
 ## Revisit if

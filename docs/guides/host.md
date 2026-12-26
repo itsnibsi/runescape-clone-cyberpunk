@@ -7,7 +7,8 @@ strangers or for a week: start with people you know, and look at its log and its
 reset a forgotten password, and nobody can appeal a ban but by writing to you: tell people where.
 
 1. **Build:** `cargo build --release -p server`. Take `target/release/server` and the `content/` folder. Every player needs a
-   client built from the same version, with the same maps.
+   client built from the same version, with the same maps. (For a realm split in processes, below, the `region`
+   binary from the same build must sit beside `server`.)
 2. **A certificate** for the name people will type. With a domain of your own, any ACME client makes one (`fullchain.pem`,
    `privkey.pem`). To try it at home, make your own and give `cert.pem` to the players:
 
@@ -34,6 +35,23 @@ their place; moderators and operators do not.
 
 Chat: `/help` lists the commands. To try it alone, on one machine and without a certificate: `server --online --port 43600`, then
 join `127.0.0.1` with two clients.
+
+## A realm in several processes
+One process holds about a thousand people; for more, split the world by `content/regions.toml` across processes:
+
+```
+cargo build --release -p server
+server --realm --online --bind 0.0.0.0 --port 43600 --tls-cert cert.pem --tls-key key.pem --db realm.db --content content
+```
+
+`server --realm` is the gate (logins, passwords, queue, the database). For each region in `regions.toml` it starts a
+`region` process beside its own binary — so the `region` binary must be in the same folder as `server` (copy both
+when deploying) — and people walk across region borders without signing in again. Stopping the gate (ctrl-c) stops
+every region with its saves sent; killing the gate outright loses whatever the regions had not yet sent, and the
+regions exit instead of running on without it. Regions talk to the gate on this machine only, under a token invented
+per start. The regions' log lines mix with the gate's on stderr, each tagged with its region. A region that dies while
+running is not restarted for you: its people are stranded until the gate is started again. Not yet tried with real
+people: start with people you know (as above).
 
 ## Keeping order
 **The first operator.** Join the server once to make your account, then on the server's machine (it may keep running):

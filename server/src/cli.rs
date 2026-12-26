@@ -43,11 +43,12 @@ pub struct Cli {
     pub restore: Option<PathBuf>,
     /// Serve `GET /metrics` on 127.0.0.1 at this port.
     pub metrics: Option<u16>,
-    /// Run as a realm (gate + one region process per `content/regions.toml`). Stage 5 skeleton.
+    /// Run as a realm: this process is the gate, and one `region` child process per
+    /// `content/regions.toml` entry ticks its squares (online stage 5).
     pub realm: bool,
 }
 
-pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]\n       server --online --port <n> [--bind <ip> --tls-cert <pem> --tls-key <pem>] [--max-players <n>] [--db <path>] [--content <dir>]\n       server --db <path> --operator <name> | --moderator <name> | --no-operator <name>\n       server --db <path> --restore <backup file>\n       with --online also: [--metrics <port>]\n       add --realm to start as a realm (stage 5 skeleton, local only)";
+pub const USAGE: &str = "usage: server [--port <0-65535>] [--db <path>] [--content <dir>] [--exit-on-stdin-close] [--dev]\n       server --online --port <n> [--bind <ip> --tls-cert <pem> --tls-key <pem>] [--max-players <n>] [--db <path>] [--content <dir>]\n       server --db <path> --operator <name> | --moderator <name> | --no-operator <name>\n       server --db <path> --restore <backup file>\n       with --online also: [--metrics <port>]\n       add --realm to start as a realm (gate here, one region process per content/regions.toml entry; needs the region binary beside this one)";
 
 /// Parse arguments (without the program name).
 pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String> {
@@ -150,12 +151,6 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Cli, String>
     };
     if cli.metrics.is_some() && !cli.online && !cli.realm {
         return Err("--metrics is for a server others join: it needs --online (or --realm)".into());
-    }
-    if cli.realm && cli.online {
-        return Err("--realm is a stage 5 skeleton and does not support --online yet".into());
-    }
-    if cli.realm && cli.tls.is_some() {
-        return Err("--realm does not support --tls yet".into());
     }
     if cli.restore.is_some() && cli.grant.is_some() {
         return Err("--restore and a rank change are two runs".into());
@@ -296,6 +291,30 @@ mod tests {
         assert!(parse(&["--restore"]).is_err());
         assert!(parse(&["--restore", ""]).is_err());
         assert!(parse(&["--restore", "b.db", "--operator", "Jon"]).is_err());
+    }
+
+    #[test]
+    fn a_realm_takes_online_and_tls_like_a_server() {
+        // The gate is the public listener, so a realm open to others needs the same
+        // passwords and certificate as one process does.
+        let cli = parse(&["--realm"]).unwrap();
+        assert!(cli.realm && !cli.online);
+        let cli = parse(&[
+            "--realm",
+            "--online",
+            "--bind",
+            "0.0.0.0",
+            "--tls-cert",
+            "c.pem",
+            "--tls-key",
+            "k.pem",
+            "--metrics",
+            "9100",
+        ])
+        .unwrap();
+        assert!(cli.realm && cli.online && cli.metrics == Some(9100));
+        assert!(parse(&["--realm", "--bind", "0.0.0.0"]).is_err());
+        assert!(parse(&["--realm", "--online", "--bind", "0.0.0.0"]).is_err());
     }
 
     #[test]

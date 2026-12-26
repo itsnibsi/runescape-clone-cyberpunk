@@ -53,6 +53,7 @@ mod tests {
             proto: REALM_PROTO,
             region_id: "west".into(),
             squares: vec![(-1, 0), (0, 0)],
+            token: "secret".into(),
         };
         let bytes = encode(&msg).unwrap();
         let (got, used) = decode(&bytes).unwrap().unwrap();

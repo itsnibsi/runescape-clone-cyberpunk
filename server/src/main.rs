@@ -147,6 +147,10 @@ async fn main() {
             bind,
             access: access.clone(),
             tls: tls.clone(),
+            // `server --realm` is the gate: each region ticks in its own `region` process
+            // (found beside this binary), never in this one.
+            separate_processes: true,
+            region_exe: None,
         })
         .await
         .unwrap_or_else(|e| {

@@ -37,6 +37,9 @@ pub struct GateConfig {
     pub load_timeout: Duration,
     pub fingerprint: u64,
     pub tls: Option<Arc<rustls::ServerConfig>>,
+    /// Shared realm token sent in each region `Hello`; empty means no token (in-process/tests).
+    /// A separate region process expects the same token (ADR 0043).
+    pub realm_token: String,
 }
 
 pub struct RunningGate {
@@ -147,6 +150,7 @@ pub async fn start(cfg: GateConfig) -> io::Result<RunningGate> {
             cfg.persist.clone(),
             claims.clone(),
             dir.clone(),
+            cfg.realm_token.clone(),
         )
         .await?;
     }
@@ -204,6 +208,7 @@ async fn connect_region(
     persist: PersistHandle,
     claims: Arc<Claims>,
     dir: Arc<Directory>,
+    token: String,
 ) -> io::Result<()> {
     let stream = TcpStream::connect(addr).await?;
     let (mut read, mut write) = stream.into_split();
@@ -225,16 +230,66 @@ async fn connect_region(
         proto: super::proto::REALM_PROTO,
         region_id: region_id.clone(),
         squares: Vec::new(),
+        token,
     })
     .await
     .map_err(|_| io::Error::new(io::ErrorKind::BrokenPipe, "realm channel closed"))?;
+
+    // The region answers the hello before anything else can arrive on this channel (the gate has
+    // sent nothing else yet), so a refused token fails the start here instead of stranding sessions.
+    {
+        let mut buf = Vec::new();
+        let mut tmp = [0u8; 4096];
+        let handshake = timeout(Duration::from_secs(10), async {
+            loop {
+                match wire::decode(&buf) {
+                    Ok(Some((RealmMsg::HelloAck { ok, reason }, used))) => {
+                        buf.drain(..used);
+                        return Ok((ok, reason));
+                    }
+                    Ok(Some((_, used))) => {
+                        buf.drain(..used);
+                    }
+                    Ok(None) => {}
+                    Err(e) => return Err(e),
+                }
+                match read.read(&mut tmp).await {
+                    Ok(0) => {
+                        return Err(io::Error::new(
+                            io::ErrorKind::UnexpectedEof,
+                            "region closed the realm channel during hello",
+                        ));
+                    }
+                    Ok(n) => buf.extend_from_slice(&tmp[..n]),
+                    Err(e) => return Err(e),
+                }
+            }
+        })
+        .await;
+        match handshake {
+            Ok(Ok((true, _))) => {}
+            Ok(Ok((false, reason))) => {
+                return Err(io::Error::other(format!(
+                    "region {region_id} refused the realm hello{}",
+                    reason.map_or(String::new(), |r| format!(": {r}"))
+                )));
+            }
+            Ok(Err(e)) => return Err(e),
+            Err(_) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::TimedOut,
+                    format!("region {region_id} did not answer the realm hello"),
+                ));
+            }
+        }
+    }
 
     let dir_in = dir.clone();
     let region_id_in = region_id.clone();
     tokio::spawn(async move {
         let mut buf = Vec::new();
         let mut tmp = [0u8; 4096];
-        loop {
+        'pairs: loop {
             let n = match read.read(&mut tmp).await {
                 Ok(0) | Err(_) => break,
                 Ok(n) => n,
@@ -247,7 +302,7 @@ async fn connect_region(
                         msg
                     }
                     Ok(None) => break,
-                    Err(_) => return,
+                    Err(_) => break 'pairs,
                 };
                 match msg {
                     RealmMsg::ServerFrame { session, bytes } => {
@@ -353,6 +408,10 @@ async fn connect_region(
                 }
             }
         }
+        // The region process is gone (or its channel broke): sends to it must fail, not vanish
+        // into a channel nobody drains, and the loss belongs in the log.
+        dir_in.regions.lock().await.remove(&region_id_in);
+        tracing::warn!(region = %region_id_in, "realm region connection lost");
     });
     Ok(())
 }

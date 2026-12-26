@@ -51,6 +51,11 @@ impl RegionMap {
         &self.regions
     }
 
+    /// The region with this id, if the map knows one.
+    pub fn get(&self, id: &str) -> Option<&Region> {
+        self.regions.iter().find(|r| r.id == id)
+    }
+
     pub fn region_of(&self, sx: i32, sy: i32) -> Option<&str> {
         self.regions
             .iter()

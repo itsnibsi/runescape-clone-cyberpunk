@@ -1,5 +1,5 @@
 //! Realm load benchmark (stage 5): spread bots across configured regions and measure per-region tick p99.
-//! Usage: `bench_realm [--content <dir>] [--players 3000] [--npcs 100] [--ticks 200] [--seed 1] [--activity 10] [--json] [--smoke]`
+//! Usage: `bench_realm [--content <dir>] [--players 3000] [--npcs 100] [--ticks 200] [--seed 1] [--activity 10] [--json] [--smoke] [--processes]`
 //! Run with `--release`. Exit code 1 if any region's p99 tick is over the 50 ms budget.
 #![forbid(unsafe_code)]
 
@@ -93,6 +93,7 @@ async fn run_main() -> ExitCode {
     let activity = num("--activity", 10);
     let json = args.iter().any(|a| a == "--json");
     let smoke = args.iter().any(|a| a == "--smoke");
+    let processes = args.iter().any(|a| a == "--processes");
 
     let regions = match shared::regions::load(&content) {
         Ok(r) => r,
@@ -122,13 +123,25 @@ async fn run_main() -> ExitCode {
                 .expect("loopback socket address is valid"),
             access: Access::Local,
             tls: None,
+            // --processes: real `region` child processes beside this binary, not in-process tasks.
+            separate_processes: processes,
+            region_exe: None,
         };
         match start_realm(cfg).await {
             Ok(realm) => {
+                let pids: Vec<String> = realm
+                    .regions
+                    .iter()
+                    .map(|r| match r.child_pid {
+                        Some(pid) => format!("{}=pid {pid}", r.id),
+                        None => format!("{}=in-process", r.id),
+                    })
+                    .collect();
                 eprintln!(
-                    "bench_realm: realm smoke started (gate {}, {} regions)",
+                    "bench_realm: realm smoke started (gate {}, {} regions: {})",
                     realm.gate_addr,
-                    realm.regions.len()
+                    realm.regions.len(),
+                    pids.join(", ")
                 );
                 // Give regions a moment to connect.
                 tokio::time::sleep(Duration::from_millis(200)).await;

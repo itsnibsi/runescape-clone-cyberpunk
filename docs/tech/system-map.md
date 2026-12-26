@@ -43,7 +43,7 @@ One line per system: what it does, where it lives, design doc. Keep it current. 
 - Vars (quest state, varbits): `content/data/core/vars.toml`, `world::vars`.
 - Quests: data `content/data/quests/`, script `content/scripts/server/quests/`; client `ui/journal_panel.gd`, `quest_book.gd`, `tracker_panel.gd`, `quest_card.gd`, `goals.gd`.
 - Zones (safe rectangles): `content/zones.toml`, `shared/src/zones.rs`. ADR 0016.
-- Regions (online stage 5, which map squares a region process owns): `content/regions.toml`, `shared/src/regions.rs`; validated by `content-check`. Gate/region realm channel and cross-region whisper relay/broadcast skeleton: `server/src/realm/{gate,region,proto,wire,runner}.rs`; load bench `server/src/bin/bench_realm.rs`. `plans/2026-12-25-online-stage-5.md`.
+- Regions (online stage 5, which map squares a region process owns): `content/regions.toml`, `shared/src/regions.rs`; validated by `content-check`. Gate/region realm channel and cross-region social routing: `server/src/realm/{gate,region,proto,wire,runner}.rs`; a region ticks in its own `region` process (`server/src/bin/region.rs`), spawned by the runner beside the gate binary (loopback + per-start token, ADR 0043); load bench `server/src/bin/bench_realm.rs`. `plans/2026-12-25-online-stage-5.md`.
 - Developer commands: the list is `shared/src/commands.rs`; handled in `world::devtools`, `world::devplay`, `world::spawn`, `world::inspect`. `godot-tools.md`.
 
 ## Game systems
